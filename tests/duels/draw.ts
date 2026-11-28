@@ -4,7 +4,14 @@ import { waitForPhase } from '../browser/ui';
 /** Draws the course centreline, or a Hop shortcut when named, as a real stroke (mouse or touch) and locks the line. */
 export async function draw(page:Page,touch:boolean,shortcut?:string){
   await waitForPhase(page,'drawing',35000);
-  await page.waitForFunction(()=>Boolean((window as any).__roadster?.getGraphics().renderReady));
+  // Drawing starts while the modal paddock is still fading. A real down must
+  // hit the canvas, and the drawing camera must accept the projected point.
+  await page.waitForFunction(()=>{
+    const game=(window as any).__roadster;
+    if (!game?.getGraphics().renderReady || game.getWorld().cameraMoving) return false;
+    const start=game.project(game.getTrack().centerline[0]);
+    return document.elementFromPoint(start.x,start.y) instanceof HTMLCanvasElement;
+  });
   const points=await page.evaluate((shortcut?:string)=>{
     type P={x:number;z:number};
     const g=(window as any).__roadster,t=g.getTrack();
