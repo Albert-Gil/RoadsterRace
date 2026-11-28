@@ -93,6 +93,19 @@ describe('your own car near Fleet jumps', () => {
   });
 });
 
+describe('your own car after a landing', () => {
+  it('returns to the full lead at once instead of lagging behind the room', () => {
+    const display = new OwnCarDisplay(route, track);
+    let now = 0;
+    for (let d = 100; d < 110; d += 2, now += 67) display.update(now, car(d), 200, undefined);
+    for (let d = 110; d < 130; d += 2, now += 67) display.update(now, car(d, { movement: 'airborne', elevation: 2 }), 200, undefined);
+    // Landed: the room's car is at 130 m; the lead puts yours 200 ms ahead (6 m at 30 m/s) on the very next frame.
+    const pose = display.update(now, car(130), 200, undefined);
+    expect(routeDistanceNear(route, pose, 130)).toBeCloseTo(136, 0);
+    expect(display.state).toMatchObject({ mode: 'lead', catchingUp: false });
+  });
+});
+
 describe('your own car when the lead shrinks', () => {
   it('slows to meet a lead that fell behind it instead of stopping, and stays close to the room', () => {
     const display = new OwnCarDisplay(route, track);

@@ -57,10 +57,10 @@ type Mode = 'lead' | 'flight' | 'buffer';
 /**
  * Where your own car is drawn online, frame by frame. Grounded: the lead pose (stopping at lips). In flight:
  * the newest authoritative pose (the room has confirmed the takeoff). Recovery or finish: the 100 ms buffer.
- * Switching between them, or a target that falls behind what is drawn (a shorter lead, braking the lead did
- * not foresee), shrinks the gap over 1.5x the time needed to cover it, so the car slows instead of stepping
- * backwards or stopping (it waits only for a target that stops). A recovery resets everything (the car is
- * moved by the room).
+ * A target ahead of what is drawn is taken at once (a landing hands back to the lead without lagging). A target
+ * that falls behind what is drawn (entering a flight, a shorter lead, braking the lead did not foresee) is
+ * closed over 1.5x the time needed to cover it, so the car slows instead of stepping backwards or stopping (it
+ * waits only for a target that stops). A recovery resets everything (the car is moved by the room).
  */
 export class OwnCarDisplay {
   private serverDistance?: number;
@@ -91,7 +91,8 @@ export class OwnCarDisplay {
       const offset = { x: from.x - target.x, z: from.z - target.z, y: from.y - target.y };
       this.handoff = { offset, start: now, duration: Math.max(200, 1500 * Math.hypot(offset.x, offset.z) / Math.max(5, car.speed)) };
     };
-    if (this.shown && this.shown.mode !== mode) blendFrom(this.shown.pose);
+    // A mode switch that moves the target ahead (landing back into the lead) is taken at once; one that moves it
+    // behind what is drawn is closed by the catch-up below, so the car never steps backwards.
     const blended = () => {
       if (this.handoff && now - this.handoff.start >= this.handoff.duration) this.handoff = undefined;
       const k = this.handoff ? 1 - (now - this.handoff.start) / this.handoff.duration : 0;

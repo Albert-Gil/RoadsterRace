@@ -89,8 +89,9 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect.poll(tick).toBeGreaterThan(openedAt);
     await guest.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    const racing = await renderId(guest); await guest.waitForTimeout(800);
-    expect(await renderId(guest)).toBeGreaterThan(racing);
+    // The scene draws again once the menu is gone (polled: software WebGL frames can take seconds on CI).
+    const racing = await renderId(guest);
+    await expect.poll(() => renderId(guest), { timeout: 20000 }).toBeGreaterThan(racing);
     for (const page of [host, guest]) {
       const d = page.getByRole('dialog');
       await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 200000 });
