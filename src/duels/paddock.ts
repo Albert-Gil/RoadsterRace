@@ -339,8 +339,8 @@ export class Paddock {
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
     list.push(button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home()));
     this.actions.replaceChildren(...list);
-    if (screen.kind === 'menu' && !focused) list[0]?.focus({ preventScroll: true });
-    if (focused) list.find(b => b.textContent === focused)?.focus();
+    if (screen.kind === 'menu') list[0]?.focus({ preventScroll: true });
+    else if (focused) list.find(b => b.textContent === focused)?.focus();
   }
   /** One status line per meaningful change (screen readers hear it once). */
   private announce(screen: DuelScreen) {
