@@ -4,6 +4,11 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { DuelRoom, duelTracks } from './duel-room';
 import { guardJoins } from './join-limiter';
 import { stats } from './stats';
+import { CupService } from './cup/service';
+import { MemoryCupStore, type CupStore } from './cup/store';
+import { PostgresCupStore } from './cup/postgres';
+import { cupHandler } from './cup/http';
+import { CUP_PROTOCOL } from '../src/cup/protocol';
 import { DUEL_PROTOCOL, duelVenues } from '../src/duels/protocol';
 import { RULES } from '../src/core/simulation';
 import { COMPILER_VERSION } from '../src/core/route';
@@ -13,12 +18,21 @@ function releaseContract(): string | null {
   try { return JSON.parse(readFileSync(new URL('./contract.json', import.meta.url), 'utf8')).contract ?? null; } catch { return null; }
 }
 const contract = releaseContract();
+/** Weekend Cup storage: Postgres with DATABASE_URL; in memory with CUP_MEMORY=1 (tests, local play); otherwise off. */
+async function cupService(): Promise<CupService | undefined> {
+  const store: CupStore | undefined = process.env.DATABASE_URL ? new PostgresCupStore(process.env.DATABASE_URL) : process.env.CUP_MEMORY === '1' ? new MemoryCupStore() : undefined;
+  if (!store) return undefined;
+  try { await store.init(); return new CupService(store); }
+  catch (error) { console.error(JSON.stringify({ type: 'cup-storage-unavailable', message: (error as Error).message })); return undefined; }
+}
+const cups = await cupService();
 const enabled = duelTracks(), venues = Object.keys(duelVenues).filter(id => enabled.has(id));
 const health = JSON.stringify({
   ok: true, revision: process.env.RENDER_GIT_COMMIT ?? null, contract,
   protocol: DUEL_PROTOCOL, physics: RULES.version, compiler: COMPILER_VERSION,
   tracks: Object.fromEntries([...enabled.values()].map(track => [track.id, track.version])),
   venues,
+  cup: cups ? CUP_PROTOCOL : null,
 });
 
 const server = new Server({
@@ -52,4 +66,17 @@ stats.readyMs = Date.now() - stats.startedAt;
 console.log(JSON.stringify({ type: 'duel-ready', readyMs: stats.readyMs }));
 // Repeated failed joins from one address (guessed room codes) are refused for a minute.
 const http = (server.transport as unknown as { server?: import('node:http').Server }).server;
-if (http) guardJoins(http);
+if (http) {
+  guardJoins(http);
+  // Weekend Cup requests are answered here, ahead of Colyseus and Express.
+  const handleCup = cupHandler(cups), handlers = http.listeners('request') as ((req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => void)[];
+  http.removeAllListeners('request');
+  http.on('request', (req, res) => {
+    if (req.url === '/cup' || req.url?.startsWith('/cup/') || req.url?.startsWith('/cup?')) { void handleCup(req, res); return; }
+    for (const handler of handlers) handler.call(http, req, res);
+  });
+}
+if (cups) {
+  const sweep = setInterval(() => { void cups.sweep().catch(error => console.error(JSON.stringify({ type: 'cup-sweep', message: (error as Error).message }))); }, 60_000);
+  sweep.unref?.();
+}

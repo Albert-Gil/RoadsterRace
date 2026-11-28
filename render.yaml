@@ -11,5 +11,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
-      # San Diego Fleet stays out of duels until the real-device 4-player test passes.
-      # To enable it, set DUEL_EXTRA_VENUES=san-diego-fleet in the Render dashboard (docs/PRIVATE_DUELS.md).
+      # Further circuits stay out of duels until /stats shows the free server can run them. Enable them one by one
+      # with DUEL_EXTRA_VENUES (comma-separated ids) in the Render dashboard (docs/PRIVATE_DUELS.md).
+      # Weekend Cup storage: the Neon connection string (sslmode=require), set in the dashboard. Without it the
+      # cup API answers storage-unavailable and the game hides the Weekend Cup.
+      - key: DATABASE_URL
+        sync: false
