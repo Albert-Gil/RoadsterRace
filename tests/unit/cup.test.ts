@@ -76,7 +76,7 @@ describe('Weekend Cup service', () => {
     // A repeated finish changes nothing.
     expect((await service.finish(cup.id, { token, circuit: 'coastal-launch', presses: [] })).time).toBe(finished.time);
     await expect(service.finish(cup.id, { token, circuit: 'golden-gate', presses: [] })).rejects.toThrow('run-not-found');
-    await expect(service.finish(cup.id, { token, circuit: 'coastal-launch', presses: [{ tick: 5, ability: 'hop' }, { tick: 5, ability: 'thrust' }] })).rejects.toThrow('run-invalid');
+    await expect(service.finish(cup.id, { token, circuit: 'coastal-launch', presses: [{ tick: 5, ability: 'hop' }, { tick: 4, ability: 'thrust' }] })).rejects.toThrow('run-invalid');
   });
 
   it('shows another run only after your own counted run on that circuit, and never in the cup view', async () => {
@@ -128,6 +128,8 @@ describe('Weekend Cup service', () => {
 
   it('reads presses strictly', () => {
     expect(readPresses([{ tick: 1, ability: 'hop' }, { tick: 2, ability: 'thrust' }])).toHaveLength(2);
+    expect(readPresses([{ tick: 2, ability: 'hop' }, { tick: 2, ability: 'thrust' }])).toHaveLength(2);
+    expect(readPresses([{ tick: 2, ability: 'hop' }, { tick: 2, ability: 'hop' }])).toBeUndefined();
     for (const bad of [null, {}, [{ tick: -1, ability: 'hop' }], [{ tick: 1.5, ability: 'hop' }], [{ tick: 1, ability: 'boost' }], [{ tick: 2, ability: 'hop' }, { tick: 1, ability: 'hop' }], Array.from({ length: 401 }, (_, i) => ({ tick: i, ability: 'hop' }))])
       expect(readPresses(bad)).toBeUndefined();
   });

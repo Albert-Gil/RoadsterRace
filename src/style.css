@@ -10,6 +10,7 @@
 /* ---------- Base ---------- */
 * { box-sizing: border-box; }
 .duel-entry { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:16px; }
+.duel-entry-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
 .duel-dialog { box-sizing:border-box; width:min(430px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:clamp(16px,4vw,30px); border:1px solid var(--raised-border); border-radius:12px; color:var(--text); background:var(--ink); box-shadow:var(--shadow); }
 .duel-dialog::backdrop { background:rgb(5 10 15 / 78%); }
 .duel-dialog section { display:grid; gap:10px; }
@@ -70,6 +71,19 @@
 .paddock .paddock-coach strong { grid-column:1; font:italic 700 20px/1.1 var(--font-display); text-transform:uppercase; }
 .paddock .paddock-coach p { grid-column:1; margin:0; color:var(--muted); }
 .paddock .paddock-coach .paddock-coach-dismiss { grid-column:2; grid-row:1 / span 2; min-height:40px; }
+.cup-dialog .cup-circuits { display:grid; gap:10px; margin:0; padding:0; list-style:none; }
+.cup-dialog .cup-circuit { display:grid; grid-template-columns:96px 1fr; grid-template-areas:'art name' 'art status' 'actions actions'; column-gap:12px; row-gap:4px; padding:10px 12px; border:1px solid var(--raised-border); border-left:4px solid var(--accent); border-radius:10px; background:rgb(12 18 26 / 84%); }
+.cup-dialog .cup-circuit-art { grid-area:art; width:96px; height:60px; object-fit:cover; border-radius:6px; }
+.cup-dialog .cup-circuit strong { grid-area:name; align-self:end; font:italic 700 22px/1 var(--font-display); text-transform:uppercase; }
+.cup-dialog .cup-circuit-status { grid-area:status; margin:0; color:var(--muted); font-weight:600; }
+.cup-dialog .cup-circuit-actions { grid-area:actions; display:flex; flex-wrap:wrap; gap:8px; }
+.cup-dialog .cup-circuit-actions:empty { display:none; }
+.cup-dialog .cup-circuit-actions > * { flex:1 1 140px; min-height:40px; }
+.cup-dialog .cup-standings { width:100%; border-collapse:collapse; background:rgb(12 18 26 / 84%); border-radius:10px; overflow:hidden; font-variant-numeric:tabular-nums; }
+.cup-dialog .cup-standings :is(th, td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--raised-border); font-size:14px; }
+.cup-dialog .cup-standings th { color:var(--muted); font:700 11px/1.2 var(--font-body); letter-spacing:.1em; text-transform:uppercase; }
+.cup-dialog .cup-standings tr.cup-you td { color:var(--text); font-weight:700; background:color-mix(in srgb, var(--accent) 12%, transparent); }
+.cup-dialog .paddock-body:empty { display:none; }
 /* Short opacity fades in and out (src/duels/paddock.ts FADE_MS); none with reduced motion. */
 .duel-dialog.paddock { opacity:1; transition:opacity 180ms ease; }
 .duel-dialog.paddock[data-state="opening"], .duel-dialog.paddock[data-state="closing"] { opacity:0; }

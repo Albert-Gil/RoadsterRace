@@ -11,10 +11,12 @@ export function readyPanel({ playerCount, lapCount, readyPlayers, ghostSeconds, 
 }
 
 /** Pause sheet. `status` is the race position at the moment of pausing (lap and time). */
-export interface PausedView { soundOn: boolean; status: string }
-export function pausedPanel({ soundOn, status }: PausedView) {
-  return `<span class="eyebrow">RACE PAUSED${status ? ` · ${status}` : ''}</span><h2>Paused.</h2>
-    <div class="pause-actions"><button class="primary-button" data-action="resume">Resume ${playIcon}</button><button class="secondary-button" data-action="retry" aria-label="Restart race">${restartIcon}Restart</button><button class="secondary-button" data-action="redraw-all" aria-label="Draw new lines">${drawIcon}New lines</button></div>
+export interface PausedView { soundOn: boolean; status: string; counted?: boolean }
+export function pausedPanel({ soundOn, status, counted }: PausedView) {
+  // A Weekend Cup counted run has no restart and no new line: its line is locked.
+  const restart = counted ? '' : `<button class="secondary-button" data-action="retry" aria-label="Restart race">${restartIcon}Restart</button><button class="secondary-button" data-action="redraw-all" aria-label="Draw new lines">${drawIcon}New lines</button>`;
+  return `<span class="eyebrow">RACE PAUSED${status ? ` · ${status}` : ''}</span><h2>Paused.</h2>${counted ? '<p>This counted run cannot restart. Leaving still counts it.</p>' : ''}
+    <div class="pause-actions"><button class="primary-button" data-action="resume">Resume ${playIcon}</button>${restart}</div>
     <div class="pause-footer">${soundToggle(soundOn)}<button class="text-button" data-action="home" aria-label="Home">${homeIcon}Home</button></div>`;
 }
 export const errorPanel = (message?: string) => `<span class="eyebrow">A QUICK PIT STOP</span><h2>Let's get you racing.</h2><p>${message ?? 'The 3D circuit could not start. Try reloading in a current Safari or Chrome browser.'}</p><div class="panel-actions"><button class="primary-button" data-action="reload">Try again ${arrow}</button></div>`;

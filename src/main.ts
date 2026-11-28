@@ -1,4 +1,6 @@
 import type { DuelClient } from './duels/client';
+import type { CupClient, CountedRun } from './cup/client';
+import type { CupPress } from './cup/protocol';
 import { reclaimBeforeGraphics, wakeDuelServer } from './duels/seat';
 import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
@@ -134,6 +136,10 @@ let graphicsChoice = graphicsPreference.choice;
 let activeRenderer: RendererChoice = 'webgl2';
 const sessionOptions:SessionOptions={mode:'solo-race',difficulty:'normal',seed:1};
 let duel:DuelClient | undefined, openingDuel=false;
+/** Weekend Cup: the open cup screens, a counted run in progress (its presses by tick), or another driver's run replayed. */
+let cup:CupClient | undefined, openingCup=false;
+let cupRun:{run:CountedRun;presses:CupPress[];locked:boolean;finished:boolean;locking:boolean}|undefined;
+let cupReplay:{presses:readonly CupPress[];next:number;name:string}|undefined;
 /** Latest authoritative duel frame (HUD, standings) and the buffered frame the cars are drawn from. */
 let remote:RaceFrame | undefined, shown:RaceFrame | undefined;
 /** Diagnostics: where the 100 ms buffer alone would draw your own car this frame. */
@@ -454,10 +460,11 @@ function panelMarkup(message?: string): string | null {
     case 'handoff': return handoffPanel({ confirmedCount: confirmedRoutes.length, playerCount, turn, playerName });
     case 'drawing': case 'preview': return planningPanel({ preview: phase === 'preview', playerCount, turn, playerName, humans, inTour: !!activeTour, privateDuel: !!duel, tutorial: sessionOptions.mode === 'tutorial', message, note: phase === 'preview' ? planningNote : undefined, sector: drawing.sectorView(phase === 'drawing') });
     case 'ready': return readyPanel({ playerCount, lapCount, readyPlayers, ghostSeconds: CONTACT_RULES.ghostStartSeconds, playerName });
-    case 'paused': return pausedPanel({ soundOn: !audio.muted, status: pauseStatus() });
+    case 'paused': return pausedPanel({ soundOn: !audio.muted, status: pauseStatus(), counted: !!cupRun?.locked || !!cupReplay });
     case 'results':
       if (activeTour) return tournamentResultsMarkup(activeTour, roundIndex, ballotActive() ? ballotView() : undefined) + (tourSaveFailed ? '<p class="save-status">Progress could not be saved. Keep this page open.</p>' : '');
       if (!race) return null;
+      if (cupRun || cupReplay) return cupResultsPanel();
       if (sessionOptions.mode === 'tutorial') return tutorialCompletePanel(race.racers[0].state.finishTime ?? undefined);
       return playerCount === 1
         ? timeTrialResultsPanel({ state: race.racers[0].state, lapCount, driver: playerName(0), trackName: activeTrack.name, personalBest: personalLap?.duration, newRecord: sessionLapRecord })
@@ -512,6 +519,7 @@ function showPreview(compiled: CompiledRoute, trim?: DrawingTrim) {
 function confirmRoute() {
   if (!route) return;
   if(duel){duel.lock(drawing.samples);return;}
+  if(cupRun&&!cupRun.locked){lockCupRun();return;}
   world.showError();
   confirmedRoutes[turn] = route;
   if (humans()===1) { if(sessionOptions.mode==='solo-race'){try{confirmedRoutes=[route,...[0,1,2].map(i=>computerRoute(activeTrack,sessionOptions.difficulty,i,sessionOptions.seed+roundIndex))];}catch(error){renderPanel(error instanceof Error?error.message:'Computer plans could not start.');return;}} startRace(); return; }
@@ -534,7 +542,7 @@ function startRace(resume = false) {
     challengeAttemptComplete = false;
     challengeTracker = activeChallenge && activeChallenge !== 'frontier-champion' ? new ChallengeLapTracker(activeChallenge, { trackId: activeTrack.id, mode: sessionOptions.mode, laps: lapCount, human: true, source: practiceTurns.size ? 'practice' : 'live' }, confirmedRoutes[0]) : null;
   }
-  if (!resume) { resultAwards=[];sessionLapRecord=false; recorder=sessionOptions.mode==='time-trial'?new LapRecorder(lapRecordKey(activeTrack)):null;activeGhost=personalLap;world.setGhost(null); race = new LocalRace(confirmedRoutes, activeTrack, lapCount, activeTour ? roundIndex % playerCount : 0); recorder?.sample(race.racers[0].state); previousPoses = []; rechargeAnnounced = Array(playerCount).fill(true); world.vehicles.forEach(vehicle => vehicle.clearEffects()); }
+  if (!resume) { resultAwards=[];sessionLapRecord=false; recorder=sessionOptions.mode==='time-trial'&&!cupRun&&!cupReplay?new LapRecorder(lapRecordKey(activeTrack)):null;activeGhost=cupRun||cupReplay?null:personalLap;world.setGhost(null); race = new LocalRace(confirmedRoutes, activeTrack, lapCount, activeTour ? roundIndex % playerCount : 0); recorder?.sample(race.racers[0].state); previousPoses = []; rechargeAnnounced = Array(playerCount).fill(true); world.vehicles.forEach(vehicle => vehicle.clearEffects()); }
   clearRaceInput(); resuming = resume; countdownRemaining = 3; countdownBeat = 3;
   countdownElement.dataset.lights = '0';
   world.showVehicles(null, playerCount); showRaceLines();
@@ -543,6 +551,7 @@ function startRace(resume = false) {
 function pauseRace(reason='user') { if(duel){if(reason==='user' && phase==='racing')duel.pause();return;} if (phase !== 'racing' && phase !== 'countdown' && phase !== 'coaching') return;pauseReason=reason; clearRaceInput(); setPhase('paused'); }
 function goHome(force = false) {
   if(duel){duel.leave();return;}
+  if(cupRun||cupReplay){leaveCupRace();return;}
   if (activeTour && activeTour.state.results.length < activeTour.state.rounds.length && !force) { exitReturn = phase === 'racing' || phase === 'countdown' ? 'paused' : phase; cancelStroke(); clearRaceInput(); persistTour(); setPhase('tour-exit'); return; }
   if (activeTour && activeTour.state.results.length === activeTour.state.rounds.length) { savedTour = null; discardTournament(); }
   activeTour = null; exitTutorial(); leaveChallenge();
@@ -561,7 +570,11 @@ function activate(player: number, ability: Ability = 'thrust') {
     previousPoses = race.racers.map(racer => ({ ...racer.state.position, heading: racer.state.heading, y: racer.state.elevation })); race.step();
     showNotice(ability === 'thrust' ? TUTORIAL_COPY.afterThrust : TUTORIAL_COPY.afterHop, 3);
   }
-  else if (phase === 'racing') { if (ability === 'hop') race?.pressHop(player); else race?.pressThrust(player); }
+  else if (phase === 'racing') {
+    if (cupReplay) return;
+    if (cupRun && race && !cupRun.presses.some(p => p.tick === race!.tick && p.ability === ability)) cupRun.presses.push({ tick: race.tick, ability });
+    if (ability === 'hop') race?.pressHop(player); else race?.pressThrust(player);
+  }
 }
 function showNotice(message: string, seconds = 1.7) { notice.textContent = message; noticeUntil = performance.now() + seconds * 1000; }
 function updateHud() {
@@ -650,6 +663,8 @@ function releaseHeldAction() {
 function runAction(target: HTMLElement | undefined) {
   const action = target?.dataset.action;
   if(action==='private-duel'){void openDuel();return;}
+  if(action==='weekend-cup'){void openCup();return;}
+  if(action==='cup-back'){leaveCupRace();return;}
   if (action === 'tutorial') startTutorial();
   if (action === 'tutorial-draw' && phase === 'tutorial-intro') newSession(1);
   if (action === 'tutorial-example') usePractice(false);
@@ -711,6 +726,8 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'take-turn' && phase === 'handoff') beginDrawing();
   if (action === 'home') goHome();
   if (action === 'configure-race') { const count = challengeReturn?.setupCount ?? humans(); goHome(); setupCount = count; setPhase('setup'); }
+  // A locked counted run (or a replay) cannot be redrawn or restarted.
+  if ((cupRun?.locked || cupReplay) && ['redraw', 'redraw-all', 'retry'].includes(action ?? '')) return;
   if (action === 'redraw') { if (phase === 'results') newSession(playerCount); else beginDrawing(); }
   if (action === 'draw-whole' && drawing.overview && phase === 'drawing') {
     drawing.chooseWhole();
@@ -862,6 +879,69 @@ document.querySelectorAll<HTMLButtonElement>('.diagnostic-pad').forEach(pad => {
   for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(name, e => { ownership.up((e as PointerEvent).pointerId, name !== 'pointerup'); updateDiagnostics(); });
 });
 
+/** Weekend Cup (src/cup/client.ts): the cup screens over Home; counted runs and replays use the local race. */
+async function openCup(id?:string){
+  if(cup){void cup.openCup(id);return;}
+  if(openingCup||duel)return;
+  openingCup=true;
+  try{
+    const { CupClient }=await import('./cup/client');
+    cup=new CupClient({
+      driver:{...preferences.drivers[0],name:cleanDriverName(preferences.drivers[0].name,0)},
+      finishes:[...paintFinishes,...rewardPaintFinishes].filter(p=>paintUnlocked(p.id,collection.state)),
+      circuits:circuits.map(c=>({id:c.id,name:c.track.name,art:c.artwork?assetUrl(c.artwork)+'?v='+circuitArtRevision:undefined})),
+      saveDriver(driver){Object.assign(preferences.drivers[0],driver);saveSettings();},
+      race(circuit,laps,run){
+        cupReplay=undefined;cupRun={run,presses:[],locked:false,finished:false,locking:false};
+        prepareCupSession(circuit,laps);newSession(1);
+      },
+      watch(circuit,laps,line,presses,name){
+        const result=compileRoute(line,findCircuit(circuit).track);
+        if(!result.ok){showNotice('That run could not be replayed.',4);cup?.reopen();return;}
+        cupRun=undefined;cupReplay={presses,next:0,name};
+        prepareCupSession(circuit,laps);
+        clearRaceInput();playerCount=1;turn=0;confirmedRoutes=[result.route];readyPlayers=[];
+        renderControls();world.setPlayers(1);applyDriverPresentation();startRace();showNotice(`Watching ${name}`,3);
+      },
+      home(){cup=undefined;cupRun=undefined;cupReplay=undefined;goHome(true);},
+    });
+    void cup.openCup(id);
+  }catch{showNotice('Could not load the Weekend Cup. Please refresh.',5);}
+  finally{openingCup=false;}
+}
+function prepareCupSession(circuit:string,laps:number){
+  activeTour=null;exitTutorial();leaveChallenge();
+  sessionOptions.mode='time-trial';
+  if(activeCircuit.id!==circuit)loadCircuit(circuit,false);
+  lapCount=laps;
+}
+/** The counted attempt: the line is locked with the server as the countdown starts (src/cup/client.ts). */
+function lockCupRun(){
+  const counted=cupRun;
+  if(!counted||counted.locking||!route)return;
+  counted.locking=true;renderPanel('Locking your counted run…');
+  counted.run.lock(drawing.samples).then(samples=>{
+    counted.locking=false;
+    if(cupRun!==counted)return;
+    // Race exactly the line the server holds.
+    const result=compileRoute(samples,activeTrack);
+    if(!result.ok){renderPanel(result.message);return;}
+    route=result.route;counted.locked=true;confirmRoute();
+  },error=>{counted.locking=false;if(cupRun===counted)renderPanel(error instanceof Error?error.message:'The run could not be locked.');});
+}
+/** Leaves a counted run or a replay for the cup screens. A locked run that is left still counts. */
+function leaveCupRace(){
+  cupRun=undefined;cupReplay=undefined;
+  cancelStroke();clearRaceInput();playerCount=1;turn=0;route=null;race=null;confirmedRoutes=[];readyPlayers=[];
+  renderControls();world.setPlayers(1);applyDriverPresentation();world.setPlanningPlayer(null);world.drawLine(null);world.showError();world.vehicle.update(startPose());notice.textContent='';setPhase('welcome');
+  cup?.reopen();
+}
+function cupResultsPanel(){
+  const time=race?.racers[0].state.finishTime;
+  const title=cupReplay?`${escapeHtml(cupReplay.name)}'s run`:'Counted run finished';
+  const text=cupReplay?`Replay finished${time!=null?` · ${time.toFixed(2)} s`:''}.`:`Your time here: ${time!=null?time.toFixed(2)+' s':'DNF'}. The cup records the time the server computes from your line and presses.`;
+  return `<span class="eyebrow">WEEKEND CUP</span><h2>${title}</h2><p>${text}</p><div class="panel-actions"><button class="primary-button" data-action="cup-back">Back to the cup</button></div>`;
+}
 /** Test seam (development and duel-test builds): ?duelSceneDelay=ms treats each round's scene as still loading for that long. */
 const duelSceneDelayMs=import.meta.env.DEV?Number(circuitQuery.get('duelSceneDelay'))||0:0;
 let delayedRound=-1,delayedSince=0;
@@ -939,6 +1019,7 @@ try {
   releaseHeldAction();
   // An old or broken invite still opens the duel dialog, which explains what to do.
   if(validInvite || inviteCheck)void openDuel(validInvite ?? invitation!,reclaimed,returnCircuit);
+  else if(new URL(location.href).searchParams.get('cup'))void openCup();
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pauseRace(); showNotice('The graphics were interrupted. Reload if the circuit does not recover.', 10); });
   world.engine.runRenderLoop(() => {
     const now = performance.now(), elapsed = (now - lastFrame) / 1000; lastFrame = now;
@@ -976,6 +1057,8 @@ try {
       const session = race;
       const alpha = clock.advance(elapsed, () => { previousPoses = session.racers.map(racer => ({ ...racer.state.position, heading: racer.state.heading, y: racer.state.elevation }));
         if(sessionOptions.mode==='solo-race')stepComputers(session,sessionOptions.difficulty);
+        // A replayed counted run presses Hop and Thrust at the ticks its driver did.
+        if(cupReplay)while(cupReplay.next<cupReplay.presses.length&&cupReplay.presses[cupReplay.next].tick<=session.tick){const p=cupReplay.presses[cupReplay.next++];if(p.tick===session.tick){if(p.ability==='hop')session.pressHop(0);else session.pressThrust(0);}}
         session.step();
         const record=recorder?.sample(session.racers[0].state);
         if(record){if(!personalLap||record.duration<personalLap.duration){personalLap=record;sessionLapRecord=true;void saveLap(record);}activeGhost=personalLap;}
@@ -1002,7 +1085,7 @@ try {
       const moving = session.racers.map(racer => racer.state).filter(s => !s.finished);
       audio.mix({ active: true, speed: Math.max(0, ...moving.map(s => s.speed)), dirt:!!activeTrack.surface, snow:activeTrack.surface==='packed-snow', slip: Math.max(0, ...moving.map(s => s.drifting ? clamp(Math.abs(s.slipAngle) * 2, 0.1, 1) : 0)), sand: Math.max(0, ...moving.map(s => s.sandAmount)) });
       session.racers.forEach((racer, i) => { if (!rechargeAnnounced[i] && !racer.state.finished && racer.state.time >= racer.state.thrustReadyAt) { rechargeAnnounced[i] = true; audio.cue('ready'); } });
-      if (session.finished) { if (activeTour && activeTour.state.results.length === roundIndex) { activeTour.state = finalizeRound(activeTour.state, roundIndex, { circuitId: activeTrack.id, trackVersion: activeTrack.version }, session.standings().map(r => ({ player: r.player, rank: r.rank, finishTime: r.finishTime! }))); persistTour(); } recordRaceProgress(session); recordCupChallenge(); if (playerCount === 1 && sessionOptions.mode !== 'tutorial') { best = Math.min(best ?? Infinity, session.racers[0].state.finishTime!); bestTimes.set(bestKey(), best); } notice.textContent = ''; clearRaceInput(); setPhase('results'); }
+      if (session.finished) { if (activeTour && activeTour.state.results.length === roundIndex) { activeTour.state = finalizeRound(activeTour.state, roundIndex, { circuitId: activeTrack.id, trackVersion: activeTrack.version }, session.standings().map(r => ({ player: r.player, rank: r.rank, finishTime: r.finishTime! }))); persistTour(); } if (cupRun && !cupRun.finished) { cupRun.finished = true; void cupRun.run.finish(cupRun.presses); } if (!cupReplay) { recordRaceProgress(session); recordCupChallenge(); } if (playerCount === 1 && sessionOptions.mode !== 'tutorial' && !cupRun && !cupReplay) { best = Math.min(best ?? Infinity, session.racers[0].state.finishTime!); bestTimes.set(bestKey(), best); } notice.textContent = ''; clearRaceInput(); setPhase('results'); }
       else if (tutorial && phase === 'racing') {
         const due = duePrompt(tutorial, session.racers[0].state, confirmedRoutes[0]);
         if (due) { tutorial.awaiting = due; clearRaceInput(); audio.cue('ready'); setPhase('coaching'); }

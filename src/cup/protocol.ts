@@ -14,7 +14,7 @@ export const CUP_MAX_LAPS = 3;
 export const CUP_MAX_PLAYERS = 16;
 /** Cups are deleted this long after their deadline. */
 export const CUP_RETENTION_MS = 30 * 24 * 3600_000;
-/** A counted run's presses: at most this many, ticks strictly increasing. */
+/** A counted run's presses: at most this many, ticks in order (Hop and Thrust may share a tick). */
 export const CUP_MAX_PRESSES = 400;
 /** Seconds of countdown before a counted run's race clock starts (as in local races). */
 export const CUP_COUNTDOWN_SECONDS = 3;

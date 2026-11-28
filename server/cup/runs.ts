@@ -32,7 +32,9 @@ export function readPresses(input: unknown): CupPress[] | undefined {
   for (const p of input) {
     const press = p as Partial<CupPress> | null;
     if (!press || !Number.isInteger(press.tick) || press.tick! < 0 || press.tick! > RUN_TIME_LIMIT_SECONDS * 60 || (press.ability !== 'hop' && press.ability !== 'thrust')) return undefined;
-    if (presses.length && press.tick! <= presses.at(-1)!.tick) return undefined;
+    // Ticks never go back; Hop and Thrust may share a tick, the same ability twice in one tick may not.
+    const last = presses.at(-1);
+    if (last && (press.tick! < last.tick || press.tick === last.tick && presses.some(q => q.tick === press.tick && q.ability === press.ability))) return undefined;
     presses.push({ tick: press.tick!, ability: press.ability });
   }
   return presses;
