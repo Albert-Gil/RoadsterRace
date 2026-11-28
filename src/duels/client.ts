@@ -201,7 +201,7 @@ export class DuelClient {
       room.onLeave((code:number)=>{if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,code?(savedSeat(code)?'reconnect':'join'):'create'),()=>void this.connect(code,circuit,laps));}
-    finally{clearTimeout(wake);this.connecting=false;}
+    finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
   }
   private receive(view:RoomView) {
     if(this.closed)return;
@@ -226,7 +226,7 @@ export class DuelClient {
     const view=this.view;if(!view||!this.room)return;
     const screen=duelScreen({view,sessionId:this.room.sessionId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
-    if(screen.kind==='race'){this.paddock.close();return;}
+    if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
     const removable:{id:string;name:string}[]=[];
     if(screen.kind==='waiting'&&screen.isHost){
       const waited=(performance.now()-this.drawingShownAt)/1000;
@@ -312,7 +312,7 @@ export class DuelClient {
     this.pending=this.pending.filter(p=>{if(now-p.at<=1500)return true;this.log({round:p.round,sequence:p.sequence,ability:p.ability,outcome:'unconfirmed'});return false;});
   }
   pause(){this.menu=true;this.present();}
-  private resume(){this.menu=false;this.present();}
+  private resume(){this.menu=false;this.paddock.close(true);this.present();}
   leave(){
     this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);
     if(this.room)void this.room.leave().catch(()=>{});

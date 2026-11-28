@@ -44,6 +44,7 @@ test('the paddock updates in place: a focused circuit picker and existing cards 
     const dialog = host.getByRole('dialog');
     await expect(dialog.locator('.seat-card:not(.seat-open)')).toHaveCount(1);
     await expect(dialog.locator('.seat-open')).toHaveCount(3);
+    await expect(dialog.getByRole('progressbar', { name: '1 of 4 seats filled' })).toBeVisible();
     await dialog.getByLabel('Circuit', { exact: true }).focus();
     await host.evaluate(() => { (document.querySelector('.seat-card:not(.seat-open)') as any).__kept = true; });
     // The scene is fully covered: it is not drawn while the paddock is open.
@@ -52,6 +53,7 @@ test('the paddock updates in place: a focused circuit picker and existing cards 
     await join(guest, host.url());
     await expect(dialog.locator('.seat-card:not(.seat-open)')).toHaveCount(2, { timeout: 30000 });
     await expect(dialog.locator('.seat-open')).toHaveCount(2);
+    await expect(dialog.getByRole('progressbar', { name: '2 of 4 seats filled' })).toBeVisible();
     expect(await host.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Circuit');
     expect(await host.evaluate(() => (document.querySelector('.seat-card:not(.seat-open)') as any).__kept)).toBe(true);
     await expect(dialog.locator('.seat-card').nth(1)).toContainText('Guest 1');
@@ -78,6 +80,15 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect(guest.getByRole('dialog')).toHaveCount(0, { timeout: 5000 });
     await waitForPhase(guest, 'racing', 5000);
     await expect(guest.locator('.countdown')).toBeHidden();
+    await guest.locator('.pause-button').click();
+    const menu = guest.getByRole('dialog', { name: 'Race menu' });
+    await expect(menu.getByRole('button', { name: 'Resume' })).toBeFocused();
+    await expect(menu.getByRole('button', { name: 'Leave room' })).toBeVisible();
+    const tick = () => guest.evaluate(() => (window as any).__roadsterDuel.latest.tick as number);
+    const openedAt = await tick();
+    await expect.poll(tick).toBeGreaterThan(openedAt);
+    await guest.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
     const racing = await renderId(guest); await guest.waitForTimeout(800);
     expect(await renderId(guest)).toBeGreaterThan(racing);
     for (const page of [host, guest]) {
