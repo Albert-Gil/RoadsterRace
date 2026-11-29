@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { pickCircuit, pickLaps } from './pick';
 
 // San Diego Fleet is offered only when the room server sets DUEL_EXTRA_VENUES
 // (playwright.duels.config.ts does). Four devices: landscape mouse, portrait touch,
@@ -27,9 +28,8 @@ test('san-diego-fleet with 4 devices, both shortcuts, portrait drawing and priva
     await host.getByRole('button',{name:'Multiplayer'}).click();
     await host.getByRole('button',{name:'Private Duel'}).click();
     await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
-    const picker = host.getByRole('dialog').getByLabel('Circuit',{exact:true});
-    await expect(picker.locator('option[value="san-diego-fleet"]')).toHaveCount(1,{timeout:30000});
-    await picker.selectOption('san-diego-fleet');
+    await pickCircuit(host,'san-diego-fleet');
+    await pickLaps(host,1);
     await host.getByRole('button',{name:'Create room'}).click();
     await expect(host.getByText('Private room',{exact:true})).toBeVisible({timeout:45000});
     const invite = host.url();

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { pickLaps } from './pick';
 import { latencyProxy } from './latency-proxy';
 
 // Real browsers and the real room server, with every socket routed through a delaying proxy.
@@ -21,6 +22,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     await host.goto(`/?duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`);
     await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Duel' }).click();
+    await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
     await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' });

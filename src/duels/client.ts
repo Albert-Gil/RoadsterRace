@@ -8,7 +8,7 @@ import { checkRoomCode, decodeSince, encodeSince } from './codes';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure, type DuelError } from './errors';
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
 import { newerBuildDeployed } from '../app/stale-build';
-import { Paddock, type EntryForm } from './paddock';
+import { DEFAULT_DUEL_LAPS, Paddock, type EntryForm } from './paddock';
 import { duelScreen } from './screen';
 import { CoachCards } from './coach';
 import { cleanDriverName } from '../presentation/race-settings';
@@ -85,10 +85,10 @@ export class DuelClient {
     const invite=initialCode?checkRoomCode(initialCode):undefined;
     const form=this.paddock.entry(this.hooks.driver,this.hooks.finishes,this.venueList(),()=>this.leave(),!!invite?.ok);
     const saveDriver=()=>{
-      this.hooks.driver={name:cleanDriverName(form.name.value,0),paint:form.paint.value};
+      this.hooks.driver={name:cleanDriverName(form.name.value,0),paint:form.paint()};
       this.hooks.saveDriver(this.hooks.driver);
     };
-    const fillVenues=()=>Paddock.fillVenues(form.circuit,this.venueList());
+    const fillVenues=()=>form.setVenues(this.venueList());
     // Ask the server which circuits it offers; this also starts waking a sleeping free instance.
     if(duelEndpoint)void this.probe(20_000).then(verdict=>{
       if(this.closed)return;
@@ -96,7 +96,7 @@ export class DuelClient {
       else if(verdict.kind==='updating')void this.enterUpdating(verdict);
     });
     form.code.value=invite?.ok?invite.code:'';
-    form.create.onclick=()=>{saveDriver();void this.connect('',form.circuit.value as DuelVenue,Number(form.laps.value));};
+    form.create.onclick=()=>{saveDriver();void this.connect('',form.circuit() as DuelVenue,form.laps());};
     form.join.onclick=()=>{const check=checkRoomCode(form.code.value);if(check.ok){saveDriver();void this.connect(check.code);}else this.status.textContent=check.reason==='old-invite'?describeDuelError(duelError('old-invite')):'Enter the room code from your invite, for example TIGER7.';};
     this.entry={buttons:[form.create,form.join],notice:form.notice,fillVenues,form};
     if(invite?.ok&&!reclaimed&&savedSeat(invite.code)){
@@ -143,7 +143,7 @@ export class DuelClient {
     const action={label:newer?'Reload game':'Try again',run:newer?()=>location.reload():(b:HTMLButtonElement)=>{b.disabled=true;void this.probe(RECHECK_WINDOW_MS).then(v=>this.enterUpdating(v.kind==='asleep'?{kind:'updating',ahead:verdict.ahead}:v));}};
     say(newer?'A newer version of the game is ready.':verdict.ahead==='server'?'Online races need the newest version of the game, which is still being published.':'The race server is being updated. This usually takes a few minutes.',action);
   }
-  private async connect(code:string,circuit:DuelVenue='coastal-launch',laps=1,reclaimed?:Room) {
+  private async connect(code:string,circuit:DuelVenue='coastal-launch',laps=DEFAULT_DUEL_LAPS,reclaimed?:Room) {
     if(this.connecting||this.closed)return;
     if(!duelEndpoint){this.status.textContent=describeDuelError(duelError('not-configured'));return;}
     this.connecting=true;this.status.textContent='Connecting to the race server…';

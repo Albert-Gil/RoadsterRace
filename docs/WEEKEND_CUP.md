@@ -3,7 +3,7 @@
 A group races three circuits before a deadline, one counted run per circuit, on their own devices and at their own time. Multiplayer → **Weekend Cup ↗** creates a cup or opens one from its link (`?cup=CODE`).
 
 ## Rules
-- The creator picks a name, three different circuits, 1–3 laps and a deadline of 1, 3 or 7 days. Up to 16 drivers join from the link with their own name and paint.
+- The creator picks a name, three different circuits (tap circuit cards in race order; a fourth tap replaces the third), 1–3 laps (2 by default) and a deadline of 1, 3 or 7 days. The create, join and cup screens use the Race Setup frame (`src/presentation/setup-parts.ts`). Up to 16 drivers join from the link with their own name and paint.
 - **One counted run per circuit, no practice.** Draw your line; when the countdown starts the line is locked with the server: that is the attempt. A locked run has no restart and no new line, and leaving it still counts it.
 - The game sends the Hop and Thrust ticks at the finish. The room server compiles the locked line itself and re-simulates the run with those presses; the time it computes is the run's time (a time a device claims is ignored). The simulation is deterministic, so an honest run gets exactly the time its driver saw. If the presses never arrive (app closed, phone locked, connection lost), the server races the locked line with the presses it received once the run's time is up.
 - **Points per circuit by place:** 10, 6, 4, 3, 2, 1, then 0. Equal times share the place. A run that does not finish gets no place and no points.

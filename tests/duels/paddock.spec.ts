@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { circuitCard, pickLaps } from './pick';
 
 // The Private Duels paddock (src/duels/paddock.ts): in-place updates, covered rendering, a device that is
 // still loading its circuit, and leaving while a room is being reached.
@@ -12,10 +13,13 @@ async function player(browser: Browser) {
   });
   return context.newPage();
 }
-async function createRoom(host: Page, name = 'Harbor Racer') {
+async function createRoom(host: Page, name = 'Harbor Racer', laps = 1) {
   await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
   await host.getByRole('button', { name: 'Private Duel' }).click();
   await host.getByLabel('Driver name', { exact: true }).fill(name);
+  // New rooms default to 2 laps (as on Race Setup); other specs pick 1 to stay short.
+  if (laps === 2) await expect(host.getByRole('dialog').getByRole('group', { name: 'Race distance', exact: true }).getByRole('button', { name: '2 laps' })).toHaveAttribute('aria-pressed', 'true');
+  else await pickLaps(host, laps);
   await host.getByRole('button', { name: 'Create room' }).click();
   await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
 }
@@ -40,12 +44,13 @@ test('the paddock updates in place: a focused circuit picker and existing cards 
   test.setTimeout(240_000);
   const host = await player(browser), guest = await player(browser);
   try {
-    await createRoom(host);
+    await createRoom(host, 'Harbor Racer', 2);
     const dialog = host.getByRole('dialog');
+    await expect(dialog.locator('.paddock-line')).toHaveText('Newport Island · 2 laps');
     await expect(dialog.locator('.seat-card:not(.seat-open)')).toHaveCount(1);
     await expect(dialog.locator('.seat-open')).toHaveCount(3);
     await expect(dialog.getByRole('progressbar', { name: '1 of 4 seats filled' })).toBeVisible();
-    await dialog.getByLabel('Circuit', { exact: true }).focus();
+    await circuitCard(host, 'coastal-launch').focus();
     await host.evaluate(() => { (document.querySelector('.seat-card:not(.seat-open)') as any).__kept = true; });
     // The scene is fully covered: it is not drawn while the paddock is open.
     const before = await renderId(host); await host.waitForTimeout(800);
@@ -54,12 +59,14 @@ test('the paddock updates in place: a focused circuit picker and existing cards 
     await expect(dialog.locator('.seat-card:not(.seat-open)')).toHaveCount(2, { timeout: 30000 });
     await expect(dialog.locator('.seat-open')).toHaveCount(2);
     await expect(dialog.getByRole('progressbar', { name: '2 of 4 seats filled' })).toBeVisible();
-    expect(await host.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Circuit');
+    expect(await host.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Newport Island circuit');
     expect(await host.evaluate(() => (document.querySelector('.seat-card:not(.seat-open)') as any).__kept)).toBe(true);
     await expect(dialog.locator('.seat-card').nth(1)).toContainText('Guest 1');
     await expect(dialog.getByRole('button', { name: 'Start drawing' })).toBeEnabled();
     await expect(guest.getByRole('dialog').getByRole('button', { name: 'Start drawing' })).toHaveCount(0);
-    await expect(guest.getByRole('dialog').getByLabel('Circuit', { exact: true })).toHaveCount(0);
+    await expect(guest.getByRole('dialog').getByRole('group', { name: 'Circuit', exact: true })).toHaveCount(0);
+    // Guests see the host's choice, read-only.
+    await expect(guest.getByRole('dialog').getByRole('group', { name: 'Room circuit', exact: true }).getByRole('button')).toBeDisabled();
   } finally { await leave(host, guest); }
 });
 

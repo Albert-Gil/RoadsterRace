@@ -71,7 +71,9 @@ try {
   await host.getByRole('button', { name: 'Multiplayer' }).click();
   await host.getByRole('button', { name: 'Private Duel' }).click();
   await host.getByLabel('Driver name', { exact: true }).fill('Release check A');
-  await host.getByRole('dialog').getByLabel('Circuit', { exact: true }).selectOption('coastal-launch');
+  const newport = host.getByRole('dialog').getByRole('group', { name: 'Circuit', exact: true }).locator('[data-pick="coastal-launch"]');
+  await newport.waitFor({ timeout: 30000 }); await newport.click();
+  await host.getByRole('dialog').getByRole('group', { name: 'Race distance', exact: true }).getByRole('button', { name: '1 lap', exact: true }).click();
   await enterLobby(host, () => host.getByRole('button', { name: 'Create room' }).click());
   const invite = host.url();
   console.log(`Created room ${new URL(invite).searchParams.get('duel')}.`);

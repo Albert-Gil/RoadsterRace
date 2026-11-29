@@ -1,6 +1,7 @@
 import { pressTracker } from '../input/press-guard';
 import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCard } from './screen';
 import { COACH_CARDS, type CoachId } from './coach';
+import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
 /**
  * The Private Duels paddock: one full-screen, circuit-led overlay, mounted once (plan step 4.2).
@@ -31,9 +32,12 @@ export interface RoomExtras {
 }
 export interface EntryForm {
   name: HTMLInputElement;
-  paint: HTMLSelectElement;
-  circuit: HTMLSelectElement;
-  laps: HTMLSelectElement;
+  /** The chosen paint, circuit and laps (cards and buttons, as on Race Setup). */
+  paint(): string;
+  circuit(): string;
+  laps(): number;
+  /** Replaces the circuit cards with the circuits the server offers, keeping the choice when it is still offered. */
+  setVenues(venues: readonly { id: string; name: string }[]): void;
   code: HTMLInputElement;
   create: HTMLButtonElement;
   join: HTMLButtonElement;
@@ -55,7 +59,8 @@ function button(label: string, action: () => void, primary = false) {
 const setText = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
 /** Opacity fade of the paddock (ms); matches --motion-ms in the stylesheet's default. */
 export const FADE_MS = 180;
-const lapOptions = (select: HTMLSelectElement) => { for (let i = 1; i <= 6; i++) select.add(new Option(`${i} lap${i === 1 ? '' : 's'}`, String(i))); };
+/** A new room's distance unless the player picks another (Race Setup's default too). */
+export const DEFAULT_DUEL_LAPS = 2;
 
 export class Paddock {
   readonly dialog = el('dialog', '', 'duel-dialog paddock');
@@ -72,8 +77,18 @@ export class Paddock {
   private coach = el('aside', '', 'paddock-coach');
   private coachId = '';
   private settingsBox = el('div', '', 'paddock-settings');
-  private circuitSelect = el('select');
-  private lapsSelect = el('select');
+  private venueBox = el('div', '', 'paddock-venues');
+  private lapsBox = fromMarkup(lapButtonsMarkup(DEFAULT_DUEL_LAPS, 6, 'Race distance'));
+  private chosen = { circuit: '', laps: DEFAULT_DUEL_LAPS };
+  /** The room (lobby) in the Race Setup frame: seats in the main column, settings at the side, summary in the footer. */
+  private roomColumns = el('div', '', 'setup-columns');
+  private roomMain = el('div', '', 'setup-main');
+  private roomSide = el('div', '', 'setup-side');
+  private seatsSection = el('section', '', 'setup-section');
+  private guestBox = el('div', '', 'paddock-settings paddock-guest');
+  private guestKey = '';
+  private roomSummary = el('div', '', 'setup-summary');
+  private settingsNumbers: HTMLElement[] = [];
   private settingsNote = el('p', 'Changing the circuit means everyone draws new lines.', 'paddock-note');
   private actions = el('div', '', 'paddock-actions');
   readonly status = el('p', '', 'paddock-status');
@@ -89,12 +104,25 @@ export class Paddock {
     art.append(this.art);
     this.status.setAttribute('role', 'status');
     this.seats.setAttribute('aria-label', 'Drivers');
-    this.circuitSelect.setAttribute('aria-label', 'Circuit'); this.lapsSelect.setAttribute('aria-label', 'Race distance'); lapOptions(this.lapsSelect);
-    const send = () => this.handlers.settings(this.circuitSelect.value, Number(this.lapsSelect.value));
-    this.circuitSelect.onchange = send; this.lapsSelect.onchange = send;
-    const circuitLabel = el('label', 'Circuit'), lapsLabel = el('label', 'Laps');
-    circuitLabel.append(this.circuitSelect); lapsLabel.append(this.lapsSelect);
-    this.settingsBox.append(circuitLabel, lapsLabel, this.settingsNote);
+    // Host settings: circuit cards and lap buttons, as on Race Setup. A tap sends the change; the room's reply redraws.
+    this.venueBox.addEventListener('click', e => {
+      const card = (e.target as Element).closest<HTMLElement>('[data-pick]'); if (!card || card.dataset.pick === this.chosen.circuit) return;
+      this.chosen.circuit = card.dataset.pick!; pressOne(this.venueBox, 'data-pick', this.chosen.circuit); this.showArt(this.chosen.circuit);
+      this.handlers.settings(this.chosen.circuit, this.chosen.laps);
+    });
+    this.lapsBox.addEventListener('click', e => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-laps]'); if (!b || Number(b.dataset.laps) === this.chosen.laps) return;
+      this.chosen.laps = Number(b.dataset.laps); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps));
+      this.handlers.settings(this.chosen.circuit, this.chosen.laps);
+    });
+    const circuitSection = el('section', '', 'setup-section'), lapsSection = el('section', '', 'setup-section');
+    circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
+    lapsSection.append(fromMarkup(setupLabel(2, 'RACE DISTANCE', 'One drawn line, repeated each lap')), this.lapsBox);
+    this.settingsBox.append(circuitSection, lapsSection, this.settingsNote);
+    this.settingsNumbers = [...this.settingsBox.querySelectorAll<HTMLElement>('.setup-number')];
+    this.seatsSection.append(fromMarkup(setupLabel(1, 'DRIVERS', 'Two to four devices')));
+    this.roomColumns.append(this.roomMain, this.roomSide);
+    this.roomSummary.append(el('strong'), el('span'));
     this.title.id = 'private-duel-title';
     this.dialog.setAttribute('aria-labelledby', this.title.id);
     this.head.append(el('span', 'Private Duel', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress);
@@ -147,46 +175,83 @@ export class Paddock {
   private layout(kind: string) {
     this.progress.hidden = this.progressLabel.hidden = true;
     this.dialog.dataset.screen = kind; this.panel.removeAttribute('data-wide');
+    // Entry and room use the Race Setup frame (toggled, not flipped, so an update keeps the scroll position).
+    const framed = kind === 'entry' || kind === 'room';
+    this.panel.toggleAttribute('data-setup', framed); this.panel.toggleAttribute('data-room', kind === 'room');
+    this.body.classList.toggle('setup-scroll', framed); this.actions.classList.toggle('setup-footer', framed);
     // The race menu and a dropped connection during a race are small notices over the race (it keeps running).
     this.dialog.dataset.compact = String(kind === 'menu' || kind === 'reconnecting' && this.raceBehind);
+    // Room content is moved into the frame columns; outside the room it goes back in place.
+    if (kind === 'room') {
+      if (this.body.firstElementChild !== this.roomColumns || this.body.childElementCount !== 1) this.body.replaceChildren(this.roomColumns);
+      if (this.coach.parentElement !== this.roomMain) this.roomMain.prepend(this.coach);
+      if (this.seatsSection.parentElement !== this.roomMain) this.roomMain.append(this.seatsSection);
+      if (this.seats.parentElement !== this.seatsSection) this.seatsSection.append(this.seats);
+      this.body.hidden = false;
+      return;
+    }
+    if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
+    if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
+    this.guestBox.remove();
     this.body.replaceChildren(); this.body.hidden = true;
   }
 
-  /** Create/join form. Returns its controls; the client wires probing, connecting and updating. */
+  /**
+   * Create/join form in the Race Setup layout: circuit cards, lap buttons, the driver card and the room code, with
+   * the summary and the main button in the footer. Returns its controls; the client wires probing and connecting.
+   */
   entry(driver: { name: string; paint: string }, finishes: readonly { id: string; name: string }[], venues: readonly { id: string; name: string }[], home: () => void, invited = false): EntryForm {
-    this.enter('entry', 'Private Duel'); this.layout('entry'); this.showArt(venues[0]?.id);
+    this.enter('entry', 'Private Duel'); this.layout('entry');
     this.line.textContent = 'Race friends on your own devices. Only you can see your line.'; this.code.hidden = true;
     this.seats.hidden = true; this.renderCoach(undefined); this.settingsBox.remove(); this.cards.clear(); this.seats.replaceChildren(); this.actionKey = '';
-    const nameLabel = el('label', 'Driver name'), name = el('input'); name.value = driver.name; name.maxLength = 18; name.setAttribute('autocomplete', 'nickname'); nameLabel.append(name);
-    const paintLabel = el('label', 'Car color'), paint = el('select'); paint.setAttribute('aria-label', 'Car color');
-    for (const finish of finishes) paint.add(new Option(finish.name, finish.id));
-    paint.value = driver.paint; paintLabel.append(paint);
-    const circuit = el('select'); circuit.setAttribute('aria-label', 'Circuit');
-    for (const v of venues) circuit.add(new Option(v.name, v.id));
-    circuit.addEventListener('change', () => this.showArt(circuit.value));
-    const laps = el('select'); laps.setAttribute('aria-label', 'Race distance'); lapOptions(laps);
+    const paints = finishes.map(f => ({ ...f, color: this.paintColor(f.id) }));
+    let circuit = venues[0]?.id ?? '', laps = DEFAULT_DUEL_LAPS, offered = venues;
+    let section = 0;
+    const picker = el('div'), summary = el('div', '', 'setup-summary'), summaryName = el('strong'), summaryLine = el('span');
+    summary.append(summaryName, summaryLine);
+    const refresh = () => {
+      const name = offered.find(v => v.id === circuit)?.name ?? '';
+      setText(summaryName, name.toUpperCase()); setText(summaryLine, `Private room · ${lapsText(laps)}`);
+      this.showArt(circuit);
+    };
+    const drawVenues = () => { picker.replaceChildren(fromMarkup(circuitPickerMarkup(offered.map(v => v.id), [circuit]))); };
+    picker.addEventListener('click', e => {
+      const card = (e.target as Element).closest<HTMLElement>('[data-pick]'); if (!card) return;
+      circuit = card.dataset.pick!; pressOne(picker, 'data-pick', circuit); refresh();
+    });
+    const lapsGroup = fromMarkup(lapButtonsMarkup(laps, 6, 'Race distance'));
+    lapsGroup.addEventListener('click', e => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-laps]'); if (!b) return;
+      laps = Number(b.dataset.laps); pressOne(lapsGroup, 'data-laps', String(laps)); refresh();
+    });
+    const card = fromMarkup(driverCardMarkup(driver, paints));
+    const wired = wireDriverCard(card, paints);
     const notice = el('div', '', 'duel-updating'); notice.setAttribute('role', 'status'); notice.hidden = true;
-    const code = el('input'); code.placeholder = 'Room code, e.g. TIGER7'; code.setAttribute('aria-label', 'Room code'); code.maxLength = 8; code.autocapitalize = 'characters'; code.autocomplete = 'off';
+    const code = el('input', '', 'driver-name-input room-code-input'); code.placeholder = 'Room code, e.g. TIGER7'; code.setAttribute('aria-label', 'Room code'); code.maxLength = 8; code.autocapitalize = 'characters'; code.autocomplete = 'off';
     // With an invite the code is filled in and joining is the main action.
     const create = button('Create room', () => {}, !invited), join = button('Join room', () => {}, invited);
-    const createGroup = el('div', '', 'paddock-group'), joinGroup = el('div', '', 'paddock-group');
-    const venueLabel = el('label', 'Circuit'), distanceLabel = el('label', 'Laps');
-    venueLabel.append(circuit); distanceLabel.append(laps);
-    createGroup.append(el('h3', 'New room'), venueLabel, distanceLabel, create);
-    const codeLabel = el('label', 'Room code'); codeLabel.append(code);
-    joinGroup.append(el('h3', invited ? 'Join the invite' : 'Have a code?'), codeLabel, join);
-    const driverGroup = el('div', '', 'paddock-group'); driverGroup.append(nameLabel, paintLabel);
-    this.body.hidden = false; this.body.append(notice, driverGroup, ...(invited ? [joinGroup, createGroup] : [createGroup, joinGroup]));
-    this.panel.toggleAttribute('data-wide', true);
-    this.actions.replaceChildren(button('Home', home));
-    return { name, paint, circuit, laps, code, create, join, notice, addAction: (label, action) => { const b = button(label, action, true); notice.after(b); return b; } };
-  }
-
-  /** The circuit list of an open entry form (venues offered by the server). */
-  static fillVenues(select: HTMLSelectElement, venues: readonly { id: string; name: string }[]) {
-    const keep = select.value;
-    select.replaceChildren(...venues.map(v => new Option(v.name, v.id)));
-    if (venues.some(v => v.id === keep)) select.value = keep;
+    (invited ? join : create).insertAdjacentHTML('beforeend', ' ' + chevron);
+    const sectionOf = (title: string, hint: string, ...content: Node[]) => { const s = el('section', '', 'setup-section'); s.append(fromMarkup(setupLabel(++section, title, hint)), ...content); return s; };
+    const circuitSection = sectionOf('CIRCUIT', invited ? 'For a new room' : 'Online circuits', picker);
+    const codeRow = el('div', '', 'room-code-row'); codeRow.append(code); if (!invited) codeRow.append(join);
+    const codeSection = () => sectionOf(invited ? 'JOIN THE INVITE' : 'HAVE A CODE?', 'From your friend’s invite', codeRow);
+    const main = el('div', '', 'setup-main'), side = el('div', '', 'setup-side'), columns = el('div', '', 'setup-columns');
+    main.append(circuitSection);
+    if (invited) side.append(codeSection());
+    side.append(sectionOf('RACE DISTANCE', 'One drawn line, repeated each lap', lapsGroup), sectionOf('DRIVER & PAINT', 'What the room sees', card));
+    if (!invited) side.append(codeSection());
+    columns.append(main, side);
+    drawVenues(); refresh();
+    this.panel.toggleAttribute('data-setup', true);
+    this.body.classList.add('setup-scroll'); this.body.hidden = false; this.body.append(notice, columns);
+    const buttons = el('div', '', 'panel-actions'), homeButton = button('Home', home); homeButton.className = 'text-button';
+    buttons.append(homeButton, ...(invited ? [create, join] : [create]));
+    this.actions.classList.add('setup-footer'); this.actions.replaceChildren(summary, buttons);
+    return {
+      name: wired.name, paint: wired.paint, circuit: () => circuit, laps: () => laps, code, create, join, notice,
+      setVenues: list => { offered = list; if (!list.some(v => v.id === circuit)) circuit = list[0]?.id ?? circuit; drawVenues(); refresh(); },
+      addAction: (label, action) => { const b = button(label, action, true); notice.after(b); return b; },
+    };
   }
 
   /** The entry form's "Online play is updating" notice, with its action (Try again or Reload game). */
@@ -237,6 +302,10 @@ export class Paddock {
     this.renderCoach(extras.coach);
     this.renderCards(screen);
     this.renderSettings(screen, extras);
+    if (screen.kind === 'room') {
+      setText(this.roomSummary.firstElementChild!, (screen.circuitName ?? '').toUpperCase());
+      setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
+    }
     this.renderActions(screen, extras);
     this.announce(screen);
   }
@@ -305,15 +374,32 @@ export class Paddock {
   }
   private renderSettings(screen: DuelScreen, extras: RoomExtras) {
     this.settingsNote.hidden = !(screen.settings && screen.kind === 'results' && screen.circuitChangeRedraws);
+    const framed = screen.kind === 'room';
+    // Guests in the room see the host's choice, read-only.
+    if (framed && !screen.settings && screen.circuit) {
+      const key = `${screen.circuit}|${screen.laps}`;
+      if (key !== this.guestKey) {
+        this.guestKey = key;
+        const circuit = fromMarkup(circuitPickerMarkup([screen.circuit], [screen.circuit], 'Room circuit')), laps = fromMarkup(lapButtonsMarkup(screen.laps ?? 1, 6, 'Room distance'));
+        [...circuit.querySelectorAll('button'), ...laps.querySelectorAll('button')].forEach(b => { (b as HTMLButtonElement).disabled = true; });
+        const a = el('section', '', 'setup-section'), b = el('section', '', 'setup-section');
+        a.append(fromMarkup(setupLabel(2, 'CIRCUIT', 'Chosen by the host')), circuit); b.append(fromMarkup(setupLabel(3, 'RACE DISTANCE', 'Chosen by the host')), laps);
+        this.guestBox.replaceChildren(a, b);
+      }
+      if (this.guestBox.parentElement !== this.roomSide) this.roomSide.append(this.guestBox);
+    } else this.guestBox.remove();
     if (!screen.settings) { this.settingsBox.remove(); return; }
-    if (!this.settingsBox.isConnected) this.actions.before(this.settingsBox);
+    this.settingsNumbers.forEach((n, i) => setText(n, `${String(i + (framed ? 2 : 1)).padStart(2, '0')} /`));
+    if (framed) { if (this.settingsBox.parentElement !== this.roomSide) this.roomSide.append(this.settingsBox); }
+    else if (this.settingsBox.parentElement !== this.panel) this.actions.before(this.settingsBox);
     const venues = [...extras.venues];
     if (screen.circuit && !venues.some(v => v.id === screen.circuit)) venues.push({ id: screen.circuit, name: screen.circuitName ?? screen.circuit });
+    if (screen.circuit) this.chosen.circuit = screen.circuit;
+    if (screen.laps) this.chosen.laps = screen.laps;
+    // The cards are rebuilt only when the offered circuits change, so a focused card keeps focus across updates.
     const key = venues.map(v => v.id).join(',');
-    if (key !== this.venueKey) { this.venueKey = key; Paddock.fillVenues(this.circuitSelect, venues); }
-    // An open or focused picker keeps what the host is choosing.
-    if (document.activeElement !== this.circuitSelect && screen.circuit) this.circuitSelect.value = screen.circuit;
-    if (document.activeElement !== this.lapsSelect && screen.laps) this.lapsSelect.value = String(screen.laps);
+    if (key !== this.venueKey) { this.venueKey = key; this.venueBox.replaceChildren(fromMarkup(circuitPickerMarkup(venues.map(v => v.id), [this.chosen.circuit]))); }
+    pressOne(this.venueBox, 'data-pick', this.chosen.circuit); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps));
   }
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
@@ -321,11 +407,11 @@ export class Paddock {
     const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, extras.code, canShare, extras.removable.map(r => r.id).join(',')].join('|');
     if (key === this.actionKey) return;
     // Rebuilding the buttons would drop focus: restore it to the same action afterwards.
-    const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent;
+    const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent?.trim();
     this.actionKey = key;
     const list: HTMLButtonElement[] = [];
     if (screen.kind === 'room') {
-      if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, true));
+      if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
       if (screen.canStart) { const start = button('Start drawing', () => this.handlers.start(), true); start.disabled = !!screen.startBlocked; list.push(start); }
     }
@@ -337,10 +423,17 @@ export class Paddock {
       list.push(again, redraw);
     }
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
-    list.push(button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home()));
-    this.actions.replaceChildren(...list);
+    const home = button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home());
+    if (screen.kind === 'room') {
+      // Race Setup footer: summary on the left; Home, the invite and Start drawing on the right.
+      home.className = 'text-button';
+      const primary = list.find(b => b.classList.contains('primary-button') && b.textContent === 'Start drawing');
+      if (primary) primary.insertAdjacentHTML('beforeend', ' ' + chevron);
+      const wrap = el('div', '', 'panel-actions'); wrap.append(home, ...list);
+      this.actions.replaceChildren(this.roomSummary, wrap);
+    } else { list.push(home); this.actions.replaceChildren(...list); }
     if (screen.kind === 'menu') list[0]?.focus({ preventScroll: true });
-    else if (focused) list.find(b => b.textContent === focused)?.focus();
+    else if (focused) [...this.actions.querySelectorAll('button')].find(b => b.textContent?.trim() === focused)?.focus();
   }
   /** One status line per meaningful change (screen readers hear it once). */
   private announce(screen: DuelScreen) {

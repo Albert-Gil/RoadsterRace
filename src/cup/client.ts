@@ -3,6 +3,11 @@ import { duelEndpoint } from '../duels/seat';
 import { cleanDriverName } from '../presentation/race-settings';
 import type { DrawSample } from '../core/types';
 import { CUP_DEADLINE_DAYS, CUP_ERROR_TEXT, CUP_MAX_LAPS, CUP_PROTOCOL, type CupErrorReason, type CupPress, type CupView } from './protocol';
+import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, segmentedMarkup, setupLabel, wireDriverCard } from '../presentation/setup-parts';
+
+/** A new cup's distance unless the creator picks another (Race Setup and Private Duel default too). */
+export const DEFAULT_CUP_LAPS = 2;
+const CUP_CIRCUITS = 3;
 
 /**
  * Weekend Cup screens (plan step 6.3). Create and share a cup, join from its link, race one counted run per
@@ -77,9 +82,11 @@ export class CupClient {
   }
   get open() { return this.dialog.open; }
 
-  private show(key: string, title: string, line = '', circuit?: string) {
+  private show(key: string, title: string, line = '', circuit?: string, framed = false) {
     if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.screenKey = key; this.status.textContent = ''; }
     this.title.textContent = title; this.line.textContent = line;
+    // Create, join and the cup's home use the Race Setup frame; short messages keep the plain layout.
+    this.panel.toggleAttribute('data-setup', framed); this.body.classList.toggle('setup-scroll', framed); this.actions.classList.toggle('setup-footer', framed);
     const art = circuit ? this.hooks.circuits.find(c => c.id === circuit)?.art : this.hooks.circuits[0]?.art;
     if (art && this.art.getAttribute('src') !== art) { this.art.parentElement!.classList.remove('loaded'); this.art.src = art; }
     this.body.replaceChildren(); this.actions.replaceChildren();
@@ -125,47 +132,102 @@ export class CupClient {
     if (this.tokens[this.cup.id]) this.cupScreen(); else this.joinScreen();
   }
 
+  /** The driver card (name and paint swatches), as on Race Setup. */
   private driverFields() {
-    const nameLabel = el('label', 'Driver name'), name = el('input'); name.value = this.hooks.driver.name; name.maxLength = 18; nameLabel.append(name);
-    const paintLabel = el('label', 'Car color'), paint = el('select'); paint.setAttribute('aria-label', 'Car color');
-    for (const f of this.hooks.finishes) paint.add(new Option(f.name, f.id));
-    paint.value = this.hooks.driver.paint; paintLabel.append(paint);
-    const group = el('div', '', 'paddock-group'); group.append(nameLabel, paintLabel);
-    const read = () => { const driver = { name: cleanDriverName(name.value, 0), paint: paint.value }; this.hooks.driver = driver; this.hooks.saveDriver(driver); return driver; };
-    return { group, read };
+    const card = fromMarkup(driverCardMarkup(this.hooks.driver, this.hooks.finishes));
+    const wired = wireDriverCard(card, this.hooks.finishes);
+    const read = () => { const driver = { name: cleanDriverName(wired.name.value, 0), paint: wired.paint() }; this.hooks.driver = driver; this.hooks.saveDriver(driver); return driver; };
+    return { card, read };
+  }
+  /** "01 / TITLE" section with its content. */
+  private section(number: number, title: string, hint: string, ...content: Node[]) {
+    const s = el('section', '', 'setup-section'); s.append(fromMarkup(setupLabel(number, title, hint)), ...content); return s;
+  }
+  /** The frame's footer: summary on the left, actions (Home as a text button) on the right. */
+  private footer(name: string, detail: string, ...buttons: HTMLButtonElement[]) {
+    const summary = el('div', '', 'setup-summary'); summary.append(el('strong', name.toUpperCase()), el('span', detail));
+    const wrap = el('div', '', 'panel-actions'), home = button('Home', () => this.leave()); home.className = 'text-button';
+    wrap.append(home, ...buttons);
+    this.actions.replaceChildren(summary, wrap);
+    return summary;
+  }
+  private columns(main: Node[], side: Node[]) {
+    const columns = el('div', '', 'setup-columns'), a = el('div', '', 'setup-main'), b = el('div', '', 'setup-side');
+    a.append(...main); b.append(...side); columns.append(a, b); return columns;
   }
 
   private createScreen() {
-    this.show('create', 'Weekend Cup', 'Three circuits, one counted run each, before the deadline. Share the link with your group.');
+    this.show('create', 'Weekend Cup', 'Three circuits, one counted run each, before the deadline. Share the link with your group.', undefined, true);
     const driver = this.driverFields();
-    const cupName = el('input'); cupName.setAttribute('aria-label', 'Cup name'); cupName.maxLength = 24; cupName.placeholder = 'Cup name'; cupName.value = `${this.hooks.driver.name}'s cup`.slice(0, 24);
-    const pickers = [0, 1, 2].map(i => { const s = el('select'); s.setAttribute('aria-label', `Circuit ${i + 1}`); for (const c of this.hooks.circuits) s.add(new Option(c.name, c.id)); s.value = this.hooks.circuits[i]?.id ?? ''; return s; });
-    const laps = el('select'); laps.setAttribute('aria-label', 'Laps'); for (let i = 1; i <= CUP_MAX_LAPS; i++) laps.add(new Option(`${i} lap${i === 1 ? '' : 's'}`, String(i)));
-    const days = el('select'); days.setAttribute('aria-label', 'Deadline'); for (const d of CUP_DEADLINE_DAYS) days.add(new Option(`${d} day${d === 1 ? '' : 's'}`, String(d))); days.value = '3';
-    const group = el('div', '', 'paddock-group'); group.append(el('h3', 'New cup'), cupName, ...pickers, laps, days);
-    const code = el('input'); code.setAttribute('aria-label', 'Cup code'); code.placeholder = 'Cup code from a link'; code.autocapitalize = 'characters'; code.maxLength = 10;
-    const joinGroup = el('div', '', 'paddock-group'); joinGroup.append(el('h3', 'Have a cup code?'), code);
-    this.body.append(driver.group, group, joinGroup);
+    const all = this.hooks.circuits.map(c => c.id);
+    const picked = all.slice(0, CUP_CIRCUITS);
+    let laps = DEFAULT_CUP_LAPS, days: number = CUP_DEADLINE_DAYS.includes(3) ? 3 : CUP_DEADLINE_DAYS[0];
+    const cupName = el('input', '', 'driver-name-input'); cupName.setAttribute('aria-label', 'Cup name'); cupName.maxLength = 24; cupName.placeholder = 'Cup name'; cupName.value = `${this.hooks.driver.name}'s cup`.slice(0, 24);
+    const picker = fromMarkup(circuitPickerMarkup(all, picked, 'Cup circuits'));
+    const lapsGroup = fromMarkup(lapButtonsMarkup(laps, CUP_MAX_LAPS, 'Laps'));
+    const daysGroup = fromMarkup(segmentedMarkup(CUP_DEADLINE_DAYS.map(d => ({ value: String(d), label: `${d} day${d === 1 ? '' : 's'}` })), String(days), 'Deadline'));
+    const code = el('input', '', 'driver-name-input room-code-input'); code.setAttribute('aria-label', 'Cup code'); code.placeholder = 'Cup code from a link'; code.autocapitalize = 'characters'; code.maxLength = 10;
+    const open = button('Open cup', () => { const id = code.value.trim().toUpperCase(); if (id) void this.openCup(id); else this.status.textContent = 'Enter the code from the cup link.'; });
+    const codeRow = el('div', '', 'room-code-row'); codeRow.append(code, open);
+    let summary: HTMLElement | undefined;
+    const refresh = () => {
+      // Pressed cards show their race order (1–3).
+      picker.querySelectorAll<HTMLElement>('[data-pick]').forEach(card => {
+        const at = picked.indexOf(card.dataset.pick!); card.setAttribute('aria-pressed', String(at >= 0));
+        let badge = card.querySelector<HTMLElement>('.circuit-order');
+        if (at < 0) { badge?.remove(); return; }
+        if (!badge) { badge = el('span', '', 'circuit-order'); badge.setAttribute('aria-hidden', 'true'); card.querySelector('.circuit-visual')!.append(badge); }
+        badge.textContent = String(at + 1);
+      });
+      if (summary) {
+        summary.firstElementChild!.textContent = (cupName.value.trim() || 'Weekend Cup').toUpperCase();
+        summary.lastElementChild!.textContent = `${picked.length} of ${CUP_CIRCUITS} circuits · ${lapsText(laps)} · ${days} day${days === 1 ? '' : 's'}`;
+      }
+    };
+    picker.addEventListener('click', e => {
+      const card = (e.target as Element).closest<HTMLElement>('[data-pick]'); if (!card) return;
+      const id = card.dataset.pick!, at = picked.indexOf(id);
+      // Tap to add (in race order) or remove; a fourth tap replaces the last circuit.
+      if (at >= 0) picked.splice(at, 1); else if (picked.length < CUP_CIRCUITS) picked.push(id); else picked[CUP_CIRCUITS - 1] = id;
+      this.status.textContent = ''; refresh();
+    });
+    lapsGroup.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('[data-laps]'); if (!b) return; laps = Number(b.dataset.laps); pressOne(lapsGroup, 'data-laps', String(laps)); refresh(); });
+    daysGroup.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('[data-choice]'); if (!b) return; days = Number(b.dataset.choice); pressOne(daysGroup, 'data-choice', String(days)); refresh(); });
+    cupName.addEventListener('input', refresh);
     this.body.hidden = false;
+    this.body.append(this.columns(
+      [this.section(1, 'CIRCUITS', 'Pick three, in race order', picker)],
+      [this.section(2, 'CUP NAME', 'Shown to everyone who joins', cupName), this.section(3, 'RACE DISTANCE', 'Laps on every circuit', lapsGroup),
+        this.section(4, 'DEADLINE', 'Counted runs close after', daysGroup), this.section(5, 'DRIVER & PAINT', 'Your name in the standings', driver.card),
+        this.section(6, 'HAVE A CUP CODE?', 'From a friend’s cup link', codeRow)],
+    ));
     const create = button('Create cup', async () => {
-      const circuits = pickers.map(p => p.value);
-      if (new Set(circuits).size !== 3) { this.status.textContent = 'Choose three different circuits.'; return; }
+      if (new Set(picked).size !== CUP_CIRCUITS) { this.status.textContent = 'Choose three different circuits.'; return; }
       create.disabled = true; this.status.textContent = 'Creating the cup…';
       try {
-        const made = await this.api<{ cup: CupView; player: string; token: string }>('POST', '/cup', { name: cupName.value, circuits, laps: Number(laps.value), deadlineDays: Number(days.value), driver: driver.read() });
+        const made = await this.api<{ cup: CupView; player: string; token: string }>('POST', '/cup', { name: cupName.value, circuits: [...picked], laps, deadlineDays: days, driver: driver.read() });
         this.tokens[made.cup.id] = { player: made.player, token: made.token }; saveTokens(this.tokens);
         this.cup = made.cup; this.setAddress(made.cup.id); this.cupScreen();
       } catch (e) { create.disabled = false; this.status.textContent = describe(e); }
     }, true);
-    this.actions.append(create, button('Open cup', () => { const id = code.value.trim().toUpperCase(); if (id) void this.openCup(id); else this.status.textContent = 'Enter the code from the cup link.'; }), button('Home', () => this.leave()));
+    create.insertAdjacentHTML('beforeend', ' ' + chevron);
+    summary = this.footer('', '', create);
+    refresh();
   }
 
   private joinScreen() {
     const cup = this.cup!;
-    this.show('join', cup.name, `${cup.circuits.map(id => this.circuitName(id)).join(' · ')} · ${cup.laps} lap${cup.laps === 1 ? '' : 's'} · ${untilText(cup.deadline)}`, cup.circuits[0]);
+    this.show('join', cup.name, `${cup.circuits.map(id => this.circuitName(id)).join(' · ')} · ${lapsText(cup.laps)} · ${untilText(cup.deadline)}`, cup.circuits[0], true);
     const driver = this.driverFields();
-    this.body.hidden = false; this.body.append(driver.group, this.standingsTable(cup));
-    if (cup.closed) { this.actions.append(button('Home', () => this.leave())); return; }
+    const preview = fromMarkup(circuitPickerMarkup(cup.circuits, cup.circuits, 'Cup circuits'));
+    preview.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    this.body.hidden = false;
+    this.body.append(this.columns(
+      [this.section(1, 'CIRCUITS', 'One counted run on each', preview), this.section(2, 'STANDINGS', `${cup.players.length} driver${cup.players.length === 1 ? '' : 's'}`, this.standingsTable(cup))],
+      cup.closed ? [] : [this.section(3, 'DRIVER & PAINT', 'Your name in the standings', driver.card)],
+    ));
+    const detail = `${lapsText(cup.laps)} · ${untilText(cup.deadline)}`;
+    if (cup.closed) { this.footer(cup.name, detail); return; }
     const join = button('Join cup', async () => {
       join.disabled = true;
       try {
@@ -174,7 +236,8 @@ export class CupClient {
         this.cup = joined.cup; this.cupScreen();
       } catch (e) { join.disabled = false; this.status.textContent = describe(e); }
     }, true);
-    this.actions.append(join, button('Home', () => this.leave()));
+    join.insertAdjacentHTML('beforeend', ' ' + chevron);
+    this.footer(cup.name, detail, join);
   }
 
   private circuitName(id: string) { return this.hooks.circuits.find(c => c.id === id)?.name ?? id; }
@@ -201,26 +264,34 @@ export class CupClient {
   /** The cup's home: your three circuits (race, your time, watch others) and the standings. */
   private cupScreen() {
     const cup = this.cup!, me = this.tokens[cup.id]?.player, now = Date.now();
-    this.show('cup', cup.name, `${cup.laps} lap${cup.laps === 1 ? '' : 's'} · ${untilText(cup.deadline, now)} · ${cup.players.length} driver${cup.players.length === 1 ? '' : 's'}`, cup.circuits[0]);
+    const detail = `${lapsText(cup.laps)} · ${untilText(cup.deadline, now)} · ${cup.players.length} driver${cup.players.length === 1 ? '' : 's'}`;
+    this.show('cup', cup.name, detail, cup.circuits[0], true);
     const list = el('ul', '', 'cup-circuits');
-    for (const id of cup.circuits) {
+    cup.circuits.forEach((id, index) => {
       const mine = cup.runs.find(r => r.player === me && r.circuit === id);
       const li = el('li', '', 'cup-circuit'); li.dataset.circuit = id;
       const art = this.hooks.circuits.find(c => c.id === id)?.art;
       if (art) { const img = el('img', '', 'cup-circuit-art'); img.src = art; img.alt = ''; li.append(img); }
+      const order = el('span', String(index + 1), 'circuit-order'); order.setAttribute('aria-hidden', 'true'); li.append(order);
       li.append(el('strong', this.circuitName(id)));
       li.append(el('p', mine ? mine.status === 'running' ? 'Counted run in progress' : `Your counted time: ${formatTime(mine.time)}` : cup.closed ? 'Not raced' : 'Not raced yet: one counted run', 'cup-circuit-status'));
+      li.dataset.state = mine ? mine.status : 'open';
       const row = el('div', '', 'cup-circuit-actions');
       if (!mine && !cup.closed) row.append(button(`Race ${this.circuitName(id)} (counts)`, () => this.confirmRace(id), true));
       if (mine?.status === 'done') for (const r of cup.runs.filter(r => r.circuit === id && r.player !== me && r.status === 'done'))
         row.append(button(`Watch ${this.playerName(r.player)}`, () => void this.watch(id, r.player)));
       li.append(row); list.append(li);
-    }
-    this.body.hidden = false; this.body.append(list, this.standingsTable(cup));
+    });
+    this.body.hidden = false;
+    this.body.append(this.columns(
+      [this.section(1, 'YOUR CIRCUITS', 'One counted run each', list)],
+      [this.section(2, 'STANDINGS', cup.closed ? 'Final results' : 'Points per circuit', this.standingsTable(cup))],
+    ));
     const link = location.href, share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
-    if (typeof share.share === 'function' && !cup.closed) this.actions.append(button('Share cup', async () => { try { await share.share!({ title: 'Roadster Race Weekend Cup', text: `Join my Weekend Cup: ${cup.name}`, url: link }); } catch { /* Dismissed. */ } }, true));
-    if (!cup.closed) this.actions.append(button('Copy link', async () => { try { await navigator.clipboard.writeText(link); this.status.textContent = 'Cup link copied.'; } catch { this.status.textContent = link; } }));
-    this.actions.append(button('Refresh', () => void this.openCup(cup.id)), button('Home', () => this.leave()));
+    const buttons: HTMLButtonElement[] = [button('Refresh', () => void this.openCup(cup.id))];
+    if (!cup.closed) buttons.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(link); this.status.textContent = 'Cup link copied.'; } catch { this.status.textContent = link; } }));
+    if (typeof share.share === 'function' && !cup.closed) buttons.push(button('Share cup', async () => { try { await share.share!({ title: 'Roadster Race Weekend Cup', text: `Join my Weekend Cup: ${cup.name}`, url: link }); } catch { /* Dismissed. */ } }, true));
+    this.footer(cup.name, detail, ...buttons);
   }
 
   private confirmRace(circuit: string) {

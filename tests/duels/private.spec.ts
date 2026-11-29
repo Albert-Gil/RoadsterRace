@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { pickCircuit, pickLaps, pickPaint } from './pick';
 
 for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-gate',4],['santa-monica',4]] as const){
   test(venue+' with '+count+' devices',async({browser})=>{
@@ -31,8 +32,9 @@ for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-g
       await host.goto('/');await host.getByRole('button',{name:'Multiplayer'}).click();
       await host.getByRole('button',{name:'Private Duel'}).click();
       await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
-      await host.getByLabel('Car color',{exact:true}).selectOption('crimson');
-      await host.getByRole('dialog').getByLabel('Circuit',{exact:true}).selectOption(venue);
+      await pickPaint(host,'crimson');
+      await pickCircuit(host,venue);
+      await pickLaps(host,1);
       await host.getByRole('button',{name:'Create room'}).click();
       await expect(host.getByText('Private room',{exact:true})).toBeVisible({timeout:45000});
       const invite = host.url();
@@ -40,7 +42,7 @@ for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-g
       for (const [i,guest] of guests.entries()) {
         await guest.goto(invite, {waitUntil:'domcontentloaded'});
         await guest.getByLabel('Driver name',{exact:true}).fill('Guest '+(i+1));
-        await guest.getByLabel('Car color',{exact:true}).selectOption(['cobalt','solar','verdant'][i]);
+        await pickPaint(guest,['cobalt','solar','verdant'][i]);
         await guest.getByRole('button',{name:'Join room',exact:true}).click();
         await expect(guest.getByRole('dialog').getByText('Private room',{exact:true})).toBeVisible({timeout:60000});
       }

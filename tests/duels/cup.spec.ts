@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { circuitCard } from './pick';
 
 // Weekend Cup (plan step 6.3) against the test room server's in-memory cup storage (CUP_MEMORY=1): create and
 // share, a counted run whose time the server computes, joining from the link, watching only after your own run,
@@ -38,9 +39,13 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     const dialog = host.getByRole('dialog');
     await dialog.getByLabel('Driver name', { exact: true }).fill('Harbor Racer');
     await dialog.getByLabel('Cup name').fill('Test Cup');
-    await dialog.getByLabel('Circuit 1').selectOption('coastal-launch');
-    await dialog.getByLabel('Circuit 2').selectOption('golden-gate');
-    await dialog.getByLabel('Circuit 3').selectOption('santa-monica');
+    // Three cards in race order: Newport Island and Launchsite are picked by default; swap Launchsite for Santa Monica.
+    await expect(dialog.getByRole('group', { name: 'Laps', exact: true }).getByRole('button', { name: '2 laps' })).toHaveAttribute('aria-pressed', 'true');
+    await dialog.getByRole('group', { name: 'Laps', exact: true }).getByRole('button', { name: '1 lap', exact: true }).click();
+    await circuitCard(host, 'orbital-launchyard', 'Cup circuits').click();
+    await expect(circuitCard(host, 'orbital-launchyard', 'Cup circuits')).toHaveAttribute('aria-pressed', 'false');
+    await circuitCard(host, 'santa-monica', 'Cup circuits').click();
+    await expect(dialog.locator('.setup-footer .setup-summary')).toContainText('3 of 3 circuits · 1 lap');
     await dialog.getByRole('button', { name: 'Create cup' }).click();
     await expect(dialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 30000 });
     const link = host.url();

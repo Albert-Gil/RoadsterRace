@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
+import { pickCircuit, pickLaps } from './pick';
 
 // Plan step 5.3: two devices race each heavy venue (landscape workers, long loads) to Results. The other
 // further circuits are covered by unit equivalence (tests/unit/duel-venues.test.ts). The test room server
@@ -17,9 +18,8 @@ for (const venue of ['snowy-tahoe', 'capitan-yosemite', 'lax'] as const) test(`v
   try {
     await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Duel' }).click();
-    const picker = host.getByRole('dialog').getByLabel('Circuit', { exact: true });
-    await expect(picker.locator(`option[value="${venue}"]`)).toHaveCount(1, { timeout: 30000 });
-    await picker.selectOption(venue);
+    await pickCircuit(host, venue);
+    await pickLaps(host, 1);
     // Earlier specs may still hold seats in their reconnect window; a heavy venue needs the server to itself.
     for (let attempt = 0; ; attempt++) {
       await host.getByRole('button', { name: 'Create room' }).click();

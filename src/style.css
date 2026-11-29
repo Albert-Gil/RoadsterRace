@@ -84,6 +84,84 @@
 .cup-dialog .cup-standings th { color:var(--muted); font:700 11px/1.2 var(--font-body); letter-spacing:.1em; text-transform:uppercase; }
 .cup-dialog .cup-standings tr.cup-you td { color:var(--text); font-weight:700; background:color-mix(in srgb, var(--accent) 12%, transparent); }
 .cup-dialog .paddock-body:empty { display:none; }
+/* Cup screens in the Race Setup frame. */
+.cup-dialog .cup-circuit { position:relative; }
+.cup-dialog .cup-circuit > .circuit-order { left:18px; top:16px; }
+.cup-dialog .cup-circuit[data-state="done"] { border-left-color:#7bd88f; }
+.cup-dialog .cup-circuit[data-state="done"] .cup-circuit-status { color:var(--text); }
+.cup-dialog .paddock-panel[data-setup] .cup-circuit { background:rgb(255 255 255 / 4.5%); border-color:rgb(255 255 255 / 9%); }
+.cup-dialog .paddock-panel[data-setup] .cup-circuit-art { width:132px; height:74px; }
+.cup-dialog .paddock-panel[data-setup] .cup-circuit { grid-template-columns:132px 1fr; grid-template-areas:'art name' 'art status' 'art actions'; align-items:center; }
+.cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:0 1 auto; min-height:40px; padding-inline:16px; }
+@container race-setup (max-width: 480px) { .cup-dialog .paddock-panel[data-setup] .cup-circuit { grid-template-columns:96px 1fr; grid-template-areas:'art name' 'art status' 'actions actions'; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-art { width:96px; height:56px; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:1 1 auto; } }
+.cup-dialog .paddock-panel[data-setup] .cup-standings { background:rgb(255 255 255 / 4.5%); }
+.cup-dialog .setup-section:has(> .cup-standings) { overflow-x:auto; }
+.cup-dialog .circuit-card:disabled { opacity:1; cursor:default; }
+/* Online setup screens (Private Duel entry, Weekend Cup) in the Race Setup frame: numbered sections, circuit cards,
+   lap buttons and the driver card (src/presentation/setup-parts.ts), with the summary and main button in a footer. */
+.paddock .paddock-panel[data-setup] { position:absolute; inset:max(16px, env(safe-area-inset-top)) max(24px, calc(env(safe-area-inset-right) + 12px)) max(16px, env(safe-area-inset-bottom)) max(24px, calc(env(safe-area-inset-left) + 12px)); width:auto; height:auto; max-width:1180px; margin-inline:auto; padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; background:rgb(12 17 24 / 92%); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow); container:race-setup / inline-size; }
+.paddock .paddock-panel[data-setup] .paddock-head { padding:14px 22px 12px; gap:4px; border-bottom:1px solid rgb(255 255 255 / 8%); }
+.paddock .paddock-panel[data-setup] h2 { font-size:30px; }
+.paddock .paddock-panel[data-setup] .paddock-line { font-size:13px; }
+.paddock .paddock-panel[data-setup] .paddock-body { display:block; }
+.paddock .paddock-panel[data-setup] .paddock-body > .duel-updating, .paddock .paddock-panel[data-setup] .paddock-body > button { margin-bottom:14px; }
+.paddock .paddock-panel[data-setup] .paddock-actions { order:1; flex-wrap:nowrap; margin-top:0; padding:10px 22px; }
+.paddock .paddock-panel[data-setup] .paddock-actions > * { flex:0 1 auto; }
+.paddock .paddock-panel[data-setup] .panel-actions { display:flex; flex-wrap:nowrap; align-items:center; gap:10px; margin:0; }
+@container race-setup (max-width: 480px) { .paddock .paddock-panel[data-setup] .setup-footer { gap:8px; padding-inline:14px; } .paddock .paddock-panel[data-setup] .setup-summary span { display:none; } .paddock .paddock-panel[data-setup] .panel-actions .secondary-button { padding-inline:12px; }
+  .paddock .paddock-panel[data-room] .setup-summary { display:none; }
+  .paddock .paddock-panel[data-room] .setup-footer .panel-actions { flex:1 1 auto; flex-wrap:wrap; justify-content:flex-end; }
+  .paddock .paddock-panel[data-room] .setup-footer .panel-actions > :is(.primary-button, .secondary-button) { flex:1 1 40%; min-width:0; } }
+.paddock .paddock-panel[data-setup] .panel-actions .secondary-button { min-height:48px; }
+.paddock .paddock-panel[data-setup] .paddock-status { padding:8px 22px 0; min-height:0; }
+.paddock .paddock-panel[data-setup] .paddock-status:empty { display:none; }
+.paddock .setup-section, .paddock .driver-card { display:block; }
+.paddock h3.setup-label { margin:0 0 8px; color:var(--text); font:600 11px/1.3 var(--font-body); letter-spacing:.14em; text-transform:none; }
+/* The room in the frame: the code at the right of the header; settings and seats in plain sections. */
+.paddock .paddock-panel[data-room] .paddock-head { grid-template-columns:minmax(0, 1fr) auto; column-gap:18px; }
+.paddock .paddock-panel[data-room] .paddock-head > :not(.paddock-code) { grid-column:1; }
+.paddock .paddock-panel[data-room] .paddock-code { grid-column:2; grid-row:1 / span 5; align-self:center; margin:0; }
+.paddock .paddock-panel[data-room] .paddock-progress { width:min(320px, 100%); }
+.paddock .paddock-panel[data-room] .paddock-coach { margin-bottom:16px; }
+.paddock .paddock-panel[data-room] .paddock-seats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+.paddock .paddock-panel[data-room] .paddock-settings { padding:0; border:0; background:none; }
+.paddock .paddock-panel[data-room] .paddock-settings .circuit-options { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
+.paddock .paddock-panel[data-room] .paddock-settings .circuit-visual { height:64px; }
+.paddock .paddock-guest .circuit-card:disabled, .paddock .paddock-guest .segmented button:disabled { opacity:1; cursor:default; }
+.paddock .paddock-guest .segmented button:disabled:not([aria-pressed="true"]) { opacity:.45; }
+.duel-dialog .driver-name-input { min-height:44px; padding:8px 10px; border:1px solid rgb(255 255 255 / 16%); border-radius:8px; background:rgb(0 0 0 / 25%); font:600 16px var(--font-body); }
+.room-code-row { display:flex; gap:8px; }
+.room-code-row .room-code-input { flex:1; min-width:0; text-transform:uppercase; letter-spacing:.12em; }
+.room-code-row .room-code-input::placeholder { text-transform:none; letter-spacing:normal; }
+.room-code-row button { flex:0 0 auto; min-height:44px; }
+.room-code-input:focus { outline:2px solid var(--accent); outline-offset:1px; }
+.circuit-order { position:absolute; left:6px; top:6px; z-index:2; display:grid; place-items:center; min-width:24px; height:24px; padding:0 5px; border-radius:4px; background:var(--fill); color:var(--accent-text); font:italic 700 16px/1 var(--font-display); }
+/* Host settings in the room: compact circuit cards and lap buttons. */
+.paddock .paddock-settings { grid-template-columns:1fr; gap:12px; padding:12px 14px; border:1px solid var(--raised-border); border-radius:10px; background:rgb(12 18 26 / 82%); }
+.paddock .paddock-settings .circuit-options { grid-template-columns:repeat(auto-fill, minmax(128px, 1fr)); }
+.paddock .paddock-settings .circuit-visual { height:52px; }
+.paddock .paddock-settings .circuit-card strong { font-size:16px; }
+@media (max-height: 500px) and (orientation: landscape) {
+  .paddock .paddock-panel[data-setup] { inset:max(8px, env(safe-area-inset-top)) max(10px, calc(env(safe-area-inset-right) + 6px)) max(8px, env(safe-area-inset-bottom)) max(10px, calc(env(safe-area-inset-left) + 6px)); }
+  .paddock .paddock-panel[data-setup] .paddock-head { padding:8px 16px; grid-template-columns:auto 1fr; align-items:baseline; column-gap:14px; }
+  .paddock .paddock-panel[data-setup] .paddock-kicker { grid-column:1 / -1; }
+  .paddock .paddock-panel[data-setup] h2 { font-size:22px; }
+  .paddock .paddock-panel[data-setup] .paddock-actions { padding:6px 16px; }
+  .paddock .paddock-settings .circuit-visual { height:40px; }
+  .paddock .paddock-panel[data-setup] .paddock-kicker { display:none; }
+  .paddock .paddock-panel[data-room] .paddock-line { display:none; }
+  .paddock .paddock-panel[data-room] .paddock-head { grid-template-columns:auto minmax(0, 1fr) auto; align-items:center; }
+  .paddock .paddock-panel[data-room] .paddock-head > h2[id] { grid-column:1; grid-row:1 / span 2; }
+  .paddock .paddock-panel[data-room] .paddock-head > .paddock-progress-label { grid-column:2; grid-row:1; font-size:12px; }
+  .paddock .paddock-panel[data-room] .paddock-head > .paddock-progress { grid-column:2; grid-row:2; width:100%; max-width:220px; }
+  .paddock .paddock-panel[data-room] .paddock-head > .paddock-code { grid-column:3; grid-row:1 / span 2; }
+  .paddock .paddock-panel[data-room] .paddock-code { padding:3px 10px; font-size:20px; }
+  .paddock .paddock-panel[data-room] .paddock-coach { margin-bottom:10px; padding:8px 12px; }
+  .paddock .paddock-panel[data-room] .paddock-coach strong { font-size:17px; }
+  .paddock .paddock-panel[data-room] .paddock-settings .circuit-visual { height:44px; }
+}
+.paddock .paddock-settings .circuit-card-meta { font-size:10px; letter-spacing:.06em; white-space:nowrap; }
+.paddock .paddock-settings .circuit-card-meta > :first-child { overflow:hidden; text-overflow:ellipsis; }
 /* Short opacity fades in and out (src/duels/paddock.ts FADE_MS); none with reduced motion. */
 .duel-dialog.paddock { opacity:1; transition:opacity 180ms ease; }
 .duel-dialog.paddock[data-state="opening"], .duel-dialog.paddock[data-state="closing"] { opacity:0; }
