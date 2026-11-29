@@ -56,8 +56,12 @@ test('four-player ghost start uses race time, survives pause and resets on remat
   await voteEveryone(page, 'Race again');
   for (const key of ['KeyA', 'KeyL', 'KeyQ', 'KeyP']) await page.keyboard.press(key);
   await page.waitForFunction(() => { const s = (window as any).__roadster.getState(); return s.phase === 'racing' && s.race.time > 0.1; });
-  expect((await state(page)).ghostStartRemaining).toBeGreaterThan(CONTACT_RULES.ghostStartSeconds-1);
-  expect((await state(page)).contactCount).toBe(0); expect(errors).toEqual([]);
+  // A fresh ghost period on the new race clock, read from one snapshot: with the catch-up test clock one slow frame
+  // can advance the race by up to a second, so two separate reads could straddle it.
+  const rematch = await state(page);
+  expect(rematch.ghostStartRemaining).toBeCloseTo(CONTACT_RULES.ghostStartSeconds - rematch.race.time, 2);
+  expect(rematch.ghostStartRemaining).toBeGreaterThan(CONTACT_RULES.ghostStartSeconds - 2.5);
+  expect(rematch.contactCount).toBe(0); expect(errors).toEqual([]);
 });
 
 test('two-player handoff, ready check, independent thrust, finish order and fresh rematch', async ({ page }) => {

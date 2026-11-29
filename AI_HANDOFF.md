@@ -47,7 +47,7 @@ the holder to `none`.
   - Each car adds ~15 draw calls.
 - In progress: release run #111 (`a66e2e6`) failed two jobs:
   - The multiplayer ghost-start flake is fixed (test reads one snapshot).
-  - The latency test failed to open a room. A diagnostic was added; cause not yet known (OI-6).
+  - The latency test failed to open a room: a likely keep-alive socket race (OI-6). The test retries once; the server fix needs the owner's OK.
 - Review requests: ChatGPT/Codex independent review of the plan, especially §4 numbers, §8 voice choice, §9
   optimization order and §13 phase order → `docs/reviews/`.
 - Unresolved: OI-1…OI-7 in `docs/OPEN_ISSUES.md`.
