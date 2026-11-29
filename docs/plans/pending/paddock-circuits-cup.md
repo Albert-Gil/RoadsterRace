@@ -162,6 +162,13 @@ Verified when: a group can create a cup, race three circuits before a deadline, 
 - Verification command: `npx playwright test tests/browser/weekend-cup.spec.ts` + public smoke extended with a cup create/read.
 - Blocked by: 6.2, Phase 4 (reuses paddock cards)
 
+#### Weekend Cup drawing time limit
+
+- **Status:** Owner-requested improvement, pending design.
+- Add a maximum time and show the countdown while a driver draws their racing line for each Weekend Cup circuit.
+- Decide when the clock starts, its duration, and what happens at zero, including whether an unlocked line consumes the counted attempt.
+- Related work: [Private Multiplayer 2.0, Phase 3](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization) already tracks the private-room drawing deadline (B15/Q6).
+
 ### Phase 9: Verification and rollout
 #### Step 9.1: Full verification (Size: S)
 - Acceptance criteria: typecheck, unit, `LEGACY_BASELINE=067982d pnpm test:legacy`, builds, duel suite, browser suites incl. the new CI job, Pages smoke, public smoke.
