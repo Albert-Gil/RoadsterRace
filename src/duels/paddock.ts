@@ -14,6 +14,8 @@ export interface PaddockActions {
   start(): void;
   vote(choice: 'same' | 'redraw'): void;
   settings(circuit: string, laps: number): void;
+  /** Host on Results: everyone back to the room to pick another circuit. */
+  lobby(): void;
   remove(id: string): void;
   resume(): void;
   home(): void;
@@ -89,7 +91,6 @@ export class Paddock {
   private guestKey = '';
   private roomSummary = el('div', '', 'setup-summary');
   private settingsNumbers: HTMLElement[] = [];
-  private settingsNote = el('p', 'Changing the circuit means everyone draws new lines.', 'paddock-note');
   private actions = el('div', '', 'paddock-actions');
   readonly status = el('p', '', 'paddock-status');
   private cards = new Map<string, HTMLLIElement>();
@@ -118,7 +119,7 @@ export class Paddock {
     const circuitSection = el('section', '', 'setup-section'), lapsSection = el('section', '', 'setup-section');
     circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
     lapsSection.append(fromMarkup(setupLabel(2, 'RACE DISTANCE', 'One drawn line, repeated each lap')), this.lapsBox);
-    this.settingsBox.append(circuitSection, lapsSection, this.settingsNote);
+    this.settingsBox.append(circuitSection, lapsSection);
     this.settingsNumbers = [...this.settingsBox.querySelectorAll<HTMLElement>('.setup-number')];
     this.seatsSection.append(fromMarkup(setupLabel(1, 'DRIVERS', 'Two to four devices')));
     this.roomColumns.append(this.roomMain, this.roomSide);
@@ -373,7 +374,6 @@ export class Paddock {
     li.classList.toggle('seat-you', card.you);
   }
   private renderSettings(screen: DuelScreen, extras: RoomExtras) {
-    this.settingsNote.hidden = !(screen.settings && screen.kind === 'results' && screen.circuitChangeRedraws);
     const framed = screen.kind === 'room';
     // Guests in the room see the host's choice, read-only.
     if (framed && !screen.settings && screen.circuit) {
@@ -404,7 +404,7 @@ export class Paddock {
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const canShare = typeof share.share === 'function';
-    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, extras.code, canShare, extras.removable.map(r => r.id).join(',')].join('|');
+    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, extras.code, canShare, extras.removable.map(r => r.id).join(',')].join('|');
     if (key === this.actionKey) return;
     // Rebuilding the buttons would drop focus: restore it to the same action afterwards.
     const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent?.trim();
@@ -417,7 +417,9 @@ export class Paddock {
     }
     if (screen.kind === 'waiting') for (const d of extras.removable) list.push(button(`Remove ${d.name}`, () => this.handlers.remove(d.id)));
     if (screen.kind === 'results') {
-      const again = button('Race again', () => this.handlers.vote('same'), true), redraw = button('New lines', () => this.handlers.vote('redraw'));
+      // The host's main action is a new circuit; racing the same one again is the second choice (owner request 2026-11-29).
+      if (screen.canChangeCircuit) list.push(button('Change circuit', () => this.handlers.lobby(), true));
+      const again = button('Race again', () => this.handlers.vote('same'), !screen.canChangeCircuit), redraw = button('New lines', () => this.handlers.vote('redraw'));
       again.disabled = redraw.disabled = !screen.enoughForRematch;
       again.setAttribute('aria-pressed', String(screen.ownVote === 'same')); redraw.setAttribute('aria-pressed', String(screen.ownVote === 'redraw'));
       list.push(again, redraw);
@@ -441,7 +443,9 @@ export class Paddock {
     if (screen.kind === 'room' && screen.isHost) text = screen.startBlocked === 'needs-two' ? 'Share the invite: a race needs at least two drivers.' : screen.startBlocked === 'reconnecting' ? 'Waiting for a driver to reconnect.' : '';
     else if (screen.kind === 'room') text = 'Waiting for the host to start.';
     else if (screen.kind === 'waiting') { const drawing = screen.cards.filter(c => c.status === 'drawing').map(c => c.name); text = screen.cards.some(c => c.you && c.status === 'sending') ? 'Sending your line to the room…' : drawing.length ? `Waiting for ${drawing.join(', ')}.` : screen.cards.some(c => c.status === 'reconnecting') ? 'Waiting for a driver to reconnect.' : 'Lines locked. Countdown starts automatically.'; }
-    else if (screen.kind === 'results') text = !screen.enoughForRematch ? 'Another race needs at least two drivers.' : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';
+    else if (screen.kind === 'results') text = !screen.enoughForRematch ? (screen.canChangeCircuit ? 'Another race needs at least two drivers. Change circuit to invite more.' : 'Another race needs at least two drivers.')
+      : !screen.isHost && !screen.ownVote ? 'Vote to race again, or wait while the host picks a new circuit.'
+      : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';
     if (text !== this.announced) { this.announced = text; this.status.textContent = text; }
   }
 }

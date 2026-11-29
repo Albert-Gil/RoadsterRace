@@ -45,8 +45,8 @@ export interface DuelScreen {
   /** Results: drivers still choosing, and whether another race is possible. */
   waitingFor: string[];
   enoughForRematch: boolean;
-  /** The host changing the circuit on Results means everyone draws new lines. */
-  circuitChangeRedraws: boolean;
+  /** Results: the host's main action takes everyone back to the room to pick another circuit (plan §6.1). */
+  canChangeCircuit: boolean;
   /** Your own seat's vote on Results. */
   ownVote: DriverSeat['vote'];
 }
@@ -81,7 +81,7 @@ function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine:
 
 export function duelScreen(input: DuelScreenInput): DuelScreen {
   const { view, sessionId, connection } = input;
-  const empty: DuelScreen = { kind: 'entry', title: 'Private Duel', cards: [], openSeats: 0, isHost: false, settings: false, canStart: false, waitingFor: [], enoughForRematch: false, circuitChangeRedraws: false, ownVote: null };
+  const empty: DuelScreen = { kind: 'entry', title: 'Private Duel', cards: [], openSeats: 0, isHost: false, settings: false, canStart: false, waitingFor: [], enoughForRematch: false, canChangeCircuit: false, ownVote: null };
   if (!view) return connection === 'connecting' ? { ...empty, kind: 'connecting', title: 'Connecting' } : empty;
   const isHost = !!sessionId && view.host === sessionId, seatIndex = view.drivers.findIndex(d => d.id === sessionId), own = view.drivers[seatIndex];
   const standings = new Map((input.order ?? []).map(s => [s.player, s]));
@@ -111,7 +111,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
     case 'results': {
       const here = view.drivers.filter(d => d.connected);
       return {
-        ...base, kind: 'results', title: 'Race results', settings: isHost, circuitChangeRedraws: true,
+        ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost,
         waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.length >= 2,
       };
     }

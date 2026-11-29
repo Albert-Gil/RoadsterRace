@@ -2,7 +2,7 @@
 
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
-changes in §18). Next: B27 (owner request, §6.1, built locally, lands next turn), then Phase 1. Owner questions: §16 Q9–Q14.
+changes in §18). **B27 done** (§6.1, protocol 5). Next: B28b, then Phase 1. Owner questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
 Evidence labels used throughout: **[V]** verified in this repository or by a measurement in this session (file, function
@@ -366,9 +366,15 @@ the secondary choice:
   (default; owner may override). Circuit and laps change only in the lobby: the RESULTS `settings` path and
   `forceRedraw` are removed, which also removes the path that erased votes before a busy-circuit refusal. Room size
   and format arrive with B10/B22, not B27.
-- Tests: guest and stale-round requests ignored; full reset; a third driver joins; next round on a new circuit; browser
-  spec for the host's primary button and both devices reaching the lobby. To add before landing: last vote racing
-  `lobby`; same-line and fresh-line rematches; delayed line and press messages after the transition.
+- Tests [V]: `tests/unit/private-duels.test.ts` — guest and stale-round requests ignored; full reset; a third driver
+  joins; next round on a new circuit; the last vote committing before `lobby` (same-line rematch starts, `lobby`
+  dropped); `lobby` committing before a late vote, line and press (all ignored); a fresh-lines rematch after a change.
+  `tests/unit/duel-screen.test.ts` (only the host can change circuit, also when alone); `tests/duels/paddock.spec.ts`
+  (host's primary button, guests' Race again, both devices reach the lobby).
+- **Bug found by those tests and fixed:** a late press accepted in the lobby raised the seat's last sequence, so the
+  next round's first presses (clients restart at 1 on a round change) were answered `duplicate`. Start now resets
+  every seat's sequence (`server/duel-room.ts` `start` handler).
+- **Shipped 2026-11-29** in the current adapter, ahead of B08 (owner request).
 
 ### 6.2 Online render resolution (owner report 2026-11-29: "resolution is pretty low when playing online")
 
@@ -678,8 +684,8 @@ Verified when: every screen in §6 shows the five facts; transitions honour redu
 screenshots reviewed.
 - 4.1 Rename to Private Race (XS, Q5) · 4.2 Track intro + waiting/staging screens (S) · 4.3 Podium results (S) ·
   4.4 Shared transition helper (XS). Blocked by: 3.1, 3.2.
-- 4.5 Results → Change circuit (B27, §6.1) — not blocked; built in the current adapter at the owner's request, lands
-  next; B08 later migrates the transition.
+- 4.5 Results → Change circuit (B27, §6.1) — done 2026-11-29 in the current adapter at the owner's request; B08 later
+  migrates the transition.
 - 4.6 Online resolution (B28 → B28b → B29/B30, §6.2) — B28 shipped; B28b next; B29/B30 only after the owner's B28b
   reading.
 
@@ -747,7 +753,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B24 | Voice adapter + policy predicate + generation (6.2–6.3) | S | B15, owner LiveKit account, Q12, Q13 | grants stop at the boundary; removal < 1 s when the provider is up |
 | B25 | Voice client + controls (6.4–6.5) | M | B24 | B-voice incl. mobile capture cases |
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
-| B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
+| B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
 | B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
@@ -849,7 +855,7 @@ OI-8 corrected.
 | 1 Foundations | Not started |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
-| 4 UI | Not started (Race Setup frame shipped a66e2e6); B27 built locally, lands next turn |
+| 4 UI | B27 Change circuit done 2026-11-29 (protocol 5); rest not started (Race Setup frame shipped a66e2e6) |
 | 5 Grand Prix | Not started |
 | 6 Radio | Not started |
 | 7 Testing | Not started |

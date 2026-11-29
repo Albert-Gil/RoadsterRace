@@ -76,7 +76,6 @@ export class DuelRoom extends Room {
   private idleSince = Date.now();
   private drawingSince = 0;
   /** The host changed the circuit after a race: the next round needs fresh lines whatever the vote. */
-  private forceRedraw = false;
   private events: RaceFrame['events'] = [];
 
   async onCreate(options: Options) {
@@ -95,16 +94,17 @@ export class DuelRoom extends Room {
     this.onMessage('sync', c => this.sync(c));
     this.onMessage('start', c => {
       if (c.sessionId !== this.view.host || this.view.phase !== 'lobby' || this.seats.length < 2 || this.seats.some(s=>!s.connected)) return;
-      this.lock(); this.awaiting=[]; this.view.phase='drawing'; this.view.round++; this.drawingSince=Date.now(); this.publish();
+      // A new round starts its ability sequences from zero (clients reset theirs on the round change), so a late
+      // press accepted while in the lobby cannot turn the next round's first presses into duplicates.
+      this.lock(); this.awaiting=[]; this.seats.forEach(s=>{s.lastSequence=0;}); this.view.phase='drawing'; this.view.round++; this.drawingSince=Date.now(); this.publish();
     });
     this.onMessage('line', (c,data) => this.lockLine(c,data));
-    // The host may change circuit and laps in the lobby or on results; a circuit change means fresh lines.
+    // The host changes circuit and laps in the lobby; from Results the host's `lobby` message comes back here first.
     this.onMessage('settings',(c,data:{circuit?:string;laps?:number})=>{
-      if(c.sessionId!==this.view.host||(this.view.phase!=='lobby'&&this.view.phase!=='results'))return;
+      if(c.sessionId!==this.view.host||this.view.phase!=='lobby')return;
       const track=duelTracks().get(data?.circuit as DuelVenue), laps=data?.laps;
       if(!track||!Number.isInteger(laps)||laps!<1||laps!>6){this.fail(c,'settings-invalid');return;}
       if(this.seats.some(s=>s.versions[track.id]!==track.version)){this.fail(c,'circuit-version');return;}
-      if(track.id!==this.track.id&&this.view.phase==='results'){this.forceRedraw=true;this.seats.forEach(s=>s.vote=null);}
       if(this.counted&&track.id!==this.counted){
         if(!admits(openRooms,track.id,capacitySettings(),this.counted)){this.fail(c,'circuit-busy');return;}
         this.uncount();this.count(track.id);
@@ -132,6 +132,12 @@ export class DuelRoom extends Room {
       if (this.awaiting.some(a=>a.seat===seat&&a.ability===ability)) return reply('duplicate');
       if (!(ability==='hop'?this.race.pressHop(i):this.race.pressThrust(i))) return reply('unavailable');
       this.awaiting.push({seat,round:command.round,sequence:command.sequence,ability});
+    });
+    // After a race the host can take everyone back to the lobby to choose another circuit (owner request 2026-11-29,
+    // plan §6.1): seats, names and paints stay, lines and votes are cleared, and the room accepts joins again.
+    this.onMessage('lobby',(c,data:{round?:number}) => {
+      if(c.sessionId!==this.view.host||this.view.phase!=='results'||data?.round!==this.view.round)return;
+      this.toLobby();
     });
     this.onMessage('rematch',(c,data) => {
       if(this.view.phase!=='results' || data?.round!==this.view.round || !['same','redraw'].includes(data.vote)) return;
@@ -270,11 +276,19 @@ export class DuelRoom extends Room {
   private checkVotes() {
     const remaining=this.seats.filter(s=>s.connected), outcome=resolveBallot(remaining.map(s=>s.vote));
     if(remaining.length>=2 && !this.reserved.size && outcome!=='pending') {
-      const redraw=outcome==='redraw'||this.forceRedraw;this.forceRedraw=false;this.seats=remaining;this.view.round++;this.race=undefined;this.awaiting=[];
+      const redraw=outcome==='redraw';this.seats=remaining;this.view.round++;this.race=undefined;this.awaiting=[];
       for(const s of remaining){s.vote=null;s.withdrawn=false;s.lastSequence=0;s.ready=!redraw;if(redraw){s.samples=undefined;s.route=undefined;}}
       if(!redraw){this.startRace();return;}
       this.view.phase='drawing';this.drawingSince=Date.now();
     }
+    this.publish();
+  }
+  private toLobby() {
+    // Drivers who left for good drop out; seats still inside their reconnect window are kept.
+    this.seats=this.seats.filter(s=>s.connected||this.reserved.has(s.id));
+    for(const s of this.seats){s.ready=false;s.vote=null;s.withdrawn=false;s.lastSequence=0;s.route=undefined;s.samples=undefined;}
+    this.race=undefined;this.awaiting=[];this.events=[];this.view.phase='lobby';
+    void this.unlock();
     this.publish();
   }
   private count(circuit:string) { openRooms.push(circuit); this.counted=circuit; stats.roomOpened(circuit); }

@@ -74,6 +74,7 @@ export class DuelClient {
       start:()=>this.room?.send('start'),
       vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
       settings:(circuit,laps)=>this.room?.send('settings',{circuit,laps}),
+      lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
       remove:id=>this.room?.send('remove',{id}),
       resume:()=>this.resume(),
       home:()=>this.leave(),
@@ -211,7 +212,7 @@ export class DuelClient {
       invite.searchParams.set('since', encodeSince(view.created * 1000));
       history.replaceState(null, '', invite);
     }
-    if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;}
+    if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;}
     if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
     const previousPhase=this.view?.phase;
     this.view=view;

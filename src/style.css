@@ -55,7 +55,6 @@
 .paddock .seat-open { border-style:dashed; border-left-style:dashed; background:rgb(12 18 26 / 46%); color:var(--muted); grid-template-areas:'num name'; }
 .paddock .seat-open .seat-number { background:var(--raised); color:var(--muted); }
 .paddock .paddock-settings { display:grid; grid-template-columns:2fr 1fr; gap:10px; }
-.paddock .paddock-settings .paddock-note { grid-column:1 / -1; color:var(--muted); }
 .paddock .paddock-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:4px; }
 .paddock .paddock-actions > * { flex:1 1 160px; }
 .paddock .paddock-status { min-height:1.3em; color:var(--muted); font-weight:600; }

@@ -3,9 +3,10 @@ import type { Standing } from '../core/local-race';
 
 /**
  * 3: room codes became one English word. 4: private ability results, typed errors, word+digit codes and
- * invite stamps (`RoomView.created`). Frames are unchanged since 2.
+ * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
+ * Frames are unchanged since 2.
  */
-export const DUEL_PROTOCOL = 4;
+export const DUEL_PROTOCOL = 5;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',

@@ -49,16 +49,18 @@ describe('Private Duels screen model', () => {
     expect(screen.cards).toHaveLength(2);
   });
 
-  it('results: cards by rank with times and DNF, votes, who is still choosing, and the host keeps settings', () => {
+  it('results: cards by rank with times and DNF, votes, who is still choosing, and only the host can change circuit', () => {
     const view = room({ phase: 'results', round: 1, drivers: [seat('a', { vote: 'same' }), seat('b'), seat('c', { withdrawn: true })] });
     const order = [{ player: 1, rank: 1, progress: 1, finished: true, finishTime: 31.5 }, { player: 0, rank: 2, progress: 1, finished: true, finishTime: 33.25 }, { player: 2, rank: 3, progress: 0.5, finished: false, finishTime: null }];
     const screen = duelScreen(input({ view, order }));
-    expect(screen).toMatchObject({ kind: 'results', settings: true, circuitChangeRedraws: true, enoughForRematch: true, ownVote: 'same' });
+    expect(screen).toMatchObject({ kind: 'results', settings: false, canChangeCircuit: true, enoughForRematch: true, ownVote: 'same' });
     expect(screen.cards.map(c => [c.name, c.rank, c.finishTime, c.status])).toEqual([['B', 1, 31.5, 'deciding'], ['A', 2, 33.25, 'race-again'], ['C', 0, null, 'deciding']]);
     expect(screen.waitingFor).toEqual(['B', 'C']);
     const alone = duelScreen(input({ view: room({ phase: 'results', round: 1, drivers: [seat('a'), seat('b', { connected: false })] }), order }));
     expect(alone.enoughForRematch).toBe(false);
     expect(alone.waitingFor).toEqual(['A']);
-    expect(duelScreen(input({ view, order, sessionId: 'b' })).settings).toBe(false);
+    expect(duelScreen(input({ view, order, sessionId: 'b' })).canChangeCircuit).toBe(false);
+    // The host can take a lone driver back to the room to invite others.
+    expect(alone.canChangeCircuit).toBe(true);
   });
 });

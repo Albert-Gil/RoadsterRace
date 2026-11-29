@@ -10,7 +10,7 @@ export const COACH_CARDS: Record<CoachId, { title: string; text: string }> = {
   invite: { title: 'Invite your friends', text: 'Share the invite or read out the room code. Two to four drivers, each on their own device.' },
   'private-lines': { title: 'Your line stays private', text: 'When the host starts, everyone draws their own line. Nobody sees another line until the cars race.' },
   pads: { title: 'Hop and Thrust', text: 'During the race, tap Hop to jump a gap and Thrust for a burst of speed. The room decides when each one fires.' },
-  rematch: { title: 'Race again or new lines', text: 'Everyone votes. Once all drivers still here have chosen, any New lines vote starts a fresh drawing round.' },
+  rematch: { title: 'Race again or new lines', text: 'Everyone votes. Once all drivers still here have chosen, any New lines vote starts a fresh drawing round. The host can instead change the circuit.' },
 };
 /** Which cards each screen may show, in order (the first one not yet dismissed is shown). */
 export function coachOrder(kind: DuelScreenKind, isHost: boolean): CoachId[] {

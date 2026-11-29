@@ -201,6 +201,86 @@ describe('private duel transport and authority',()=>{
       expect(host.view!.phase).toBe('lobby');
     }finally{await Promise.allSettled([host.room.leave(),guest.room.leave()]);}
   });
+  it('takes everyone back to the lobby from Results when the host changes circuit, and reopens the room to joins',async()=>{
+    const newport=findCircuit('coastal-launch').track,gate=findCircuit('golden-gate').track,versions={[newport.id]:newport.version,[gate.id]:gate.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest];
+    try{
+      await until(()=>host.view?.drivers.length===2);
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;room.setTimestep();
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'));
+      // The room is locked to joins after a race starts.
+      await expect(client.joinById(host.room.roomId,{...opts,name:'C'})).rejects.toThrow();
+      guest.room.send('rematch',{round:1,vote:'same'});await until(()=>host.view?.drivers[1].vote==='same');
+      // Only the host can change circuit, and only for the round on screen.
+      guest.room.send('lobby',{round:1});host.room.send('lobby',{round:0});await delay(80);
+      expect(host.view!.phase).toBe('results');
+      host.room.send('lobby',{round:1});
+      await until(()=>drivers.every(d=>d.view?.phase==='lobby'));
+      expect(host.view!.drivers.map(d=>[d.name,d.ready,d.vote,d.withdrawn])).toEqual([['A',false,null,false],['B',false,null,false]]);
+      expect(room['race']).toBeUndefined();
+      expect(room['seats'].every((s:{samples?:unknown})=>!s.samples)).toBe(true);
+      // A friend can join now, the host picks a new circuit and the next round starts with fresh lines.
+      drivers.push(new Driver(await client.joinById(host.room.roomId,{...opts,name:'C'})));
+      await until(()=>host.view?.drivers.length===3);
+      host.room.send('settings',{circuit:gate.id,laps:2});await until(()=>drivers.every(d=>d.view?.circuit===gate.id&&d.view.laps===2));
+      host.room.send('start');await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+      expect(host.view!.drivers.every(d=>!d.ready)).toBe(true);
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
+  it('Change circuit and the rematch vote: the first message wins, late messages are harmless, and both rematch kinds still work',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+    const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+    const toResults=async(round:number)=>{
+      await until(()=>room['view'].round===round&&['countdown','racing'].includes(room['view'].phase));
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'&&d.view.round===round));
+    };
+    // Lines are rate-limited to one per 800 ms of wall time, and these races run faster than real time.
+    const draw=async(round:number)=>{await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===round));await delay(850);for(const d of drivers)d.room.send('line',{round,samples});};
+    try{
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();
+      host.room.send('start');await draw(1);await toResults(1);
+      // The last vote commits before the host's Change circuit: the same-line rematch starts and the stale request is dropped.
+      guest.room.send('rematch',{round:1,vote:'same'});await until(()=>host.view?.drivers[1].vote==='same');
+      host.room.send('rematch',{round:1,vote:'same'});host.room.send('lobby',{round:1});
+      await until(()=>host.view?.round===2);await delay(80);
+      expect(room['view'].phase).not.toBe('lobby');expect(room['seats'].every((s:{ready:boolean})=>s.ready)).toBe(true);
+      await toResults(2);
+      // Change circuit commits first: a late vote, line and press from the old results are ignored.
+      host.room.send('lobby',{round:2});
+      guest.room.send('rematch',{round:2,vote:'redraw'});guest.room.send('line',{round:2,samples});
+      guest.room.send('ability',{round:2,sequence:50,tick:0,ability:'hop'});
+      await until(()=>drivers.every(d=>d.view?.phase==='lobby'));await delay(80);
+      expect(host.view!.phase).toBe('lobby');expect(host.view!.drivers.every(d=>!d.ready&&d.vote===null)).toBe(true);
+      expect(guest.error).toBeUndefined();
+      // The next round's presses are not mistaken for duplicates of the late one.
+      host.room.send('start');await draw(3);
+      await until(()=>room['view'].round===3&&room['view'].phase==='countdown');
+      for(let i=0;i<400&&room['view'].phase!=='racing';i++)room['advance'](1000/60);
+      for(let i=0;i<120;i++)room['advance'](1000/60);
+      const tick=room['race']!.tick;
+      guest.room.send('ability',{round:3,sequence:1,tick,ability:'thrust'});
+      // A fired press is confirmed at the next fixed step.
+      await delay(40);room['advance'](1000/60);
+      await until(()=>guest.results.some(r=>r.round===3&&r.sequence===1));
+      expect(guest.results.find(r=>r.round===3&&r.sequence===1)!.outcome).toBe('fired');
+      await toResults(3);
+      // A fresh-lines rematch after a change still sends everyone back to drawing with no old lines.
+      for(const d of drivers)d.room.send('rematch',{round:3,vote:'redraw'});
+      await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===4));
+      expect(room['seats'].every((s:{samples?:unknown;ready:boolean})=>!s.samples&&!s.ready)).toBe(true);
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },90000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');

@@ -104,6 +104,16 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
       await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 200000 });
       await expect(d.locator('.seat-result')).toHaveCount(2);
     }
+    // Results: the host's main action is Change circuit; Race again is the second choice. Guests cannot change circuit.
+    const hostActions = host.getByRole('dialog').locator('.paddock-actions');
+    await expect(hostActions.getByRole('button', { name: 'Change circuit' })).toHaveClass(/primary-button/);
+    await expect(hostActions.getByRole('button', { name: 'Race again', exact: true })).not.toHaveClass(/primary-button/);
+    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Change circuit' })).toHaveCount(0);
+    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Race again', exact: true })).toHaveClass(/primary-button/);
+    await hostActions.getByRole('button', { name: 'Change circuit' }).click();
+    for (const page of [host, guest]) await expect(page.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
+    await expect(host.getByRole('button', { name: 'Start drawing' })).toBeEnabled();
+    await expect(guest.getByRole('dialog')).toContainText('Waiting for the host to start.');
   } finally { await leave(host, guest); }
 });
 
