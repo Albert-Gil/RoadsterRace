@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B27 review answered and followed up; B28b done. Next: Codex reviews `86cee85` and `633c3d7`; then Phase 1 (B05 profile-first, B08). Owner: iPhone Settings reading, Q9–Q14 | — |
+| ChatGPT/Codex | 2026-11-29 | Independent review of the B27 follow-up and B28b | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
