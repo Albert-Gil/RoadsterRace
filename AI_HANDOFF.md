@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B27 follow-up and B28b reviewed. Next Phase 1 (B05 profile-first, B08). Owner Q9–Q14 | — |
+| ChatGPT/Codex | 2026-11-29 | Record the owner's drawing countdown and partial-line rules | `AI_HANDOFF.md`, `docs/plans/pending/private-multiplayer-2.md`, `docs/plans/pending/paddock-circuits-cup.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
