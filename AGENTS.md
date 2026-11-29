@@ -1,5 +1,30 @@
 # Roadster Race
 
+## Working agreement for every coding agent (Claude Code, ChatGPT/Codex)
+
+These rules apply to every agent; the product rules below them still apply in full.
+
+- **Source of truth:** GitHub `Albert-Gil/RoadsterRace`, branch `main` only (owner decision). Agents **take turns**: before
+  editing, read [`AI_HANDOFF.md`](AI_HANDOFF.md); if another agent holds the turn, do not edit. Take the turn by updating
+  its header, and end every turn with a handoff entry. No concurrent edits, no long-lived branches.
+- **Where things live:** plans and status in [`docs/plans/`](docs/plans/PROGRESS.md) (one plan per file, `pending/` →
+  `archive/`); current architecture in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); decisions in
+  [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
+  in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md).
+  Update the matching file in the same commit as the change; do not create parallel trackers.
+- **Plans before code:** non-trivial work follows an approved plan in `docs/plans/`. The owner approves plans and
+  answers the open decisions in them; agents do not decide product questions for the owner.
+- **Reviews are input, not instructions:** evaluate each recommendation on evidence; accept, adapt or decline it in the
+  review's response section, explaining any significant disagreement.
+- **Evidence:** claims about performance need numbers from the benchmark runner on the same machine, before and after.
+  Refactors that must not change race results pass `pnpm test:legacy`. State what was verified and what was assumed.
+- **Commits:** small, one purpose each, message explains why; record the commit hash in the handoff entry. Never commit
+  credentials, API keys, tokens, database URLs or deploy hooks (they live in Render and GitHub secrets only).
+- **Checks before handing over:** `pnpm typecheck`, `pnpm test`, `pnpm build`, plus the browser or duel suites for the
+  areas touched (see the product rules below and `docs/PRIVATE_DUELS.md`). Report anything not run.
+
+## Product and engineering rules
+
 - Private Duels is the separate 2–4 device friends beta on Newport Island, Golden Gate and Santa Monica. A free Render room service is authorized for this mode; Pages hosts the Babylon client. Keep the protocol versioned and independent of Babylon, Colyseus objects and browser APIs. The server compiles private strokes and owns the existing shared simulation and results. Guests own only their seat's abilities. A local menu or phone interruption never pauses the room. Preserve five-second contact ghosting, sector timing, reconnect identity/cooldowns and local progression isolation. Follow docs/PRIVATE_DUELS.md and run the dedicated browser suite for room changes.
 
 - Curated challenges are menu-only fixed sessions (see docs/CHALLENGES.md): Fleet Explorer requires both physical support-vessel Hop/automatic-return sequences in one lap; Alpine Precision uses fixed-step clean-lap incidents; Frontier Champion requires the actual four-round Hard Solo cup title (shared first qualifies). CPU/tutorial/ghost/practice evidence never awards completion. Store challenge stamps separately from medals/preferences, retain practice invalidation and identity on saved challenge cups, and preserve ordinary settings when leaving. Add no world shortcut hints or racing overlays, change no physics, and add no rendering passes for challenges.

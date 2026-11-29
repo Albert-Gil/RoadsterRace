@@ -1,0 +1,17 @@
+# Architecture decision records
+
+One file per significant decision: context, decision, alternatives, consequences. Change a decision with a new ADR
+that supersedes the old one (mark the old one Superseded). Plan: `../plans/pending/private-multiplayer-2.md` §15.
+
+| ADR | Title | Status |
+| --- | --- | --- |
+| [0001](0001-one-authoritative-room-per-race-in-a-node-process-scale-by.md) | One authoritative room per race in a Node process; scale by processes | Accepted (existing) |
+| [0002](0002-keep-60-hz-simulation-and-20-hz-full-state-quantized-frames.md) | Keep 60 Hz simulation and 20 Hz full-state quantized frames | Accepted (existing) |
+| [0003](0003-optimize-static-track-queries-before-car-to-car-broad-phase.md) | Optimize static track queries before car-to-car broad phase | Accepted (planned, Phase 1) |
+| [0004](0004-one-championship-engine-for-local-and-online-grand-prix.md) | One championship engine for local and online Grand Prix | Accepted (planned, Phase 5) |
+| [0005](0005-roadster-radio-on-livekit-cloud-behind-an-adapter-lobby-onl.md) | Roadster Radio on LiveKit Cloud behind an adapter, lobby-only, server-enforced | Accepted (owner Q4; planned, Phase 6) |
+| [0006](0006-rooms-and-grand-prix-state-in-memory-postgres-only-for-cups.md) | Rooms and Grand Prix state in memory; Postgres only for cups | Accepted (owner Q8) |
+| [0007](0007-seat-count-is-configuration-and-a-server-flag.md) | Seat count is configuration and a server flag | Accepted (planned, Phases 1–2, 9) |
+| [0008](0008-two-row-starting-grid-for-more-than-four-cars-rotating.md) | Two-row starting grid for more than four cars, rotating | Accepted (owner Q1) |
+| [0009](0009-seats-survive-drops-for-the-room-s-life.md) | Seats survive drops for the room's life | Accepted (owner Q7; planned, Phase 3) |
+| [0010](0010-stay-on-render-free-larger-rooms-only-on-light-circuits.md) | Stay on Render Free; larger rooms only on light circuits | Accepted (owner Q3) |
