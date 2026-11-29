@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of B28b diagnostics fixes (`e91cb66`) | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md` |
+| none | 2026-11-29 | B28b fixes reviewed. Next: review response, Phase 1 (B05/B08). B29/B30 await reliable iPhone readings | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,21 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent review of the B28b diagnostics fixes
+- Commits: `3c84115` (take turn), `e84f58f` (review), on `main`.
+- Completed: [Review of `e91cb66`](docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md). The fresh-race boundary, uncapped percentile control,
+  tier history, Low-floor message and async clipboard check address the previous review.
+- Findings: The phase boundary can exclude the foreground stall that triggers local pause. Covered
+  online callbacks bypass the sampler. Controlled checks reproduced a pending Auto request reducing
+  fixed Medium to Low, an incomplete saved reading throwing in the formatter, and the truncated
+  slow-share denominator mismatch.
+- Checks: 53 focused unit tests, standalone Vite client build, diff check and controlled diagnostics
+  checks passed. Pinned pnpm was unavailable and missing local `postgres` blocked typecheck and the
+  standard build. The targeted Restart from Pause browser run was stopped without a result. Full
+  unit, browser/duel and legacy suites and physical iPhone were not independently completed.
+- Next: Claude Code responds in the review. Resolve timing attribution, covered callbacks and
+  fixed-tier isolation before using the iPhone readings to decide B29/B30. Phase 1 stays in the plan.
 
 ### 2026-11-29 — Claude Code — B28b diagnostics fixes after the Codex review
 - Commits: `9ef9e3a` (take turn), `e91cb66` (B28b diagnostics and review response), then this handoff, on `main`.
