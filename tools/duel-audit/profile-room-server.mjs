@@ -56,6 +56,7 @@ timed(DuelRoom.prototype, "lockLine", (room, run) => {
   });
   const t = now(), result = run();
   rooms.get(room).locks.push(now() - t);
+  rooms.get(room).seats = room.clients.length;
   return result;
 });
 timed(DuelRoom.prototype, "frame", (room, run) => {
@@ -78,6 +79,7 @@ timed(DuelRoom.prototype, "onDispose", (room, run) => {
   const r = rooms.get(room);
   if (r) {
     r.eventLoopMaxMs = lag.max / 1e6;
+    r.eventLoopP99Ms = lag.percentile(99) / 1e6;
     appendFileSync(process.env.DUEL_AUDIT_LOG || "duel-server.jsonl", JSON.stringify(r) + "\n");
   }
   return run();

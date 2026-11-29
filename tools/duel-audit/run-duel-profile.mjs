@@ -3,6 +3,10 @@ import { once } from "node:events";
 import { setTimeout as sleep } from "node:timers/promises";
 const port = process.env.DUEL_AUDIT_PORT || "2694";
 const env = {
+  // The harness's own server must not refuse rooms for capacity (production limits are server/capacity.ts).
+  DUEL_MAX_ROOMS: "8",
+  DUEL_CAPACITY: "100",
+  DUEL_EXTRA_VENUES: "san-diego-fleet,orbital-launchyard,canyon-south-rim,la-nights,snowy-tahoe,capitan-yosemite,lax",
   ...process.env,
   PORT: port,
   DUEL_AUDIT_PORT: port

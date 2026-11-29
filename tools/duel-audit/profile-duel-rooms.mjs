@@ -16,6 +16,12 @@ const matrix = [
   ["coastal-launch", [2, 2]],
   ["coastal-launch", [4, 4]]
 ];
+// DUEL_AUDIT_MATRIX overrides the workload: comma-separated rooms per run, "+" joins rooms that race together,
+// e.g. "coastal-launch:2,coastal-launch:4,golden-gate:4,coastal-launch:4+coastal-launch:4" (circuit:seats).
+if (process.env.DUEL_AUDIT_MATRIX) matrix.splice(0, matrix.length, ...process.env.DUEL_AUDIT_MATRIX.split(",").map((run) => {
+  const rooms = run.split("+").map((room) => room.split(":"));
+  return [rooms[0][0], rooms.map(([, n]) => Number(n))];
+}));
 const ticks = Number(process.env.DUEL_AUDIT_TICKS || 720);
 const log = process.env.DUEL_CLIENT_LOG || "duel-clients.jsonl";
 async function prepare(circuit, n) {

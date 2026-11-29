@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Plan approved 2026-11-29: Phase 0 (B01–B04) and the OI-6 keep-alive fix | `server/index.ts`, `tests/duels/latency.spec.ts`, `tools/duel-audit/*`, `docs/benchmarks/*`, plan progress |
+| none — owner decisions pending (OI-9 repository visibility) | 2026-11-29 | Next: B27 (Results → Change circuit), then Phase 1 | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,32 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — Phase 0 baseline, test-proxy fix, Settings readout
+- Commits on `main`: 98afe7b (take turn), 7195755 (proxy byte-order fix, OI-6), then the Phase 0 and Settings
+  readout commits listed by `git log` after 7195755.
+- Completed:
+  - Phase 0, B01–B04: `tools/duel-audit/bench-seats.mjs` (2–8 seats, optional baseline checkout); harness matrix and
+    `summarize-room-profile.mjs`; `probe-car-draw-calls.mjs`; record in `docs/benchmarks/2026-11-29-baseline.md`.
+  - B28: the Settings Graphics note shows render scale, typical/slow frame times and Auto step-downs.
+  - Plan §6.1 (owner request: after a race, the main option is Change circuit) and §6.2 (owner report: low resolution
+    online), with backlog B27–B30.
+- Findings (verified):
+  - Seats scale about linearly: 6/4 = 1.5–1.8×, 8/4 = 1.9–2.8×.
+  - Fan-out is 0.12–0.17 ms per frame on Linux, not a bottleneck.
+  - Each car adds ~15 draw calls.
+  - OI-6 was a test-proxy bug (chunks reordered by per-chunk timers), not a server problem; the keep-alive hypothesis
+    in e6e424f was wrong.
+- Findings (estimates): OI-8, two heavy four-seat rooms may exceed Render Free's CPU allowance.
+- Unresolved:
+  - OI-9: the repository is now private, so CI has 2 vCPU and 2,000 minutes, and Pages needs a public repository.
+    Release run #112 failed on timeouts for that reason.
+  - Owner decision needed.
+- Checks: `pnpm typecheck`, `pnpm build`, `pnpm test` (112 files, 1126 tests pass), latency duel spec 10/10 locally. Not run: the full
+  browser suite (no simulation or input change).
+- Next actions:
+  - Owner: OI-9 decision; read Settings → Graphics on the iPhone after an online race (for §6.2).
+  - Then B27, and Phase 1 starting with B05 (track index) and B08 (RoomMachine).
 
 ### 2026-11-28 — Claude Code — Private Multiplayer 2.0 plan and shared workflow
 - Commits: see `git log` on `main` after this entry lands (plan draft, owner decisions, workflow files, two test

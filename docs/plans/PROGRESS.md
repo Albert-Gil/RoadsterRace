@@ -5,7 +5,7 @@ work in progress (who holds the turn, what is half done) is in [`AI_HANDOFF.md`]
 
 | Plan | Status |
 | --- | --- |
-| [Private Multiplayer 2.0: 2–8 seat rooms, room lifecycle, Private Race UI, Private Grand Prix, Roadster Radio](pending/private-multiplayer-2.md) | Draft with owner decisions recorded 2026-11-28; awaiting approval to start Phase 0 |
+| [Private Multiplayer 2.0: 2–8 seat rooms, room lifecycle, Private Race UI, Private Grand Prix, Roadster Radio](pending/private-multiplayer-2.md) | Approved 2026-11-29; Phase 0 done (baseline `docs/benchmarks/2026-11-29-baseline.md`); next B27 (Results → Change circuit), then Phase 1 |
 | [Online fixes, CI and load time, capacity, paddock, more online circuits, Weekend Cup](pending/paddock-circuits-cup.md) | Approved 2026-11-27; stages 1–5 released (release run #110, `00939c4`); online setup screens in the Race Setup layout and 2-lap default released (`a66e2e6`); seven online circuits enabled 2026-11-29; owner device checks remain ([owner steps](pending/paddock-circuits-cup-owner-steps.md)) |
 
 ## Archived

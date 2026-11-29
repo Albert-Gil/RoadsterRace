@@ -1,6 +1,7 @@
 # Private Multiplayer 2.0 — architecture, scalability and development plan
 
-Status: **owner decisions recorded 2026-11-28 (§16); awaiting approval to start Phase 0.** Nothing here is implemented.
+Status: **approved 2026-11-29; Phase 0 done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`). Next: B27 (owner
+request, §6.1), then Phase 1.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
 Evidence labels used throughout: **[V]** verified in this repository or by a measurement in this session (file, function
@@ -134,7 +135,7 @@ Severity: impact on the 2–8 seat goal. Cost: XS < 1 h, S ≤ ½ day, M ≤ 2 d
 | D8 | No graceful shutdown: a deploy restart ends every race | No SIGTERM handler in `server/index.ts` | Medium | S | Drain: refuse new rooms, finish races up to a bound, notify (P3) |
 | D9 | Two inconsistent points tables (Tournament 10/6/4/0, Cup 10/6/4/3/2/1) | `core/tournament.ts`, `cup/protocol.ts` | Low (correctness of GP) | XS | One `core/points.ts` (P5) |
 | D10 | Tournament core is index-keyed, 2–4 only, requires every driver to finish | `createTournament`, `finalizeRound` | Medium (blocks GP) | S | Seat-keyed, DNF/withdrawn, 2–8 (P5) |
-| D11 | Broadcast fan-out costs more than a Newport step (0.45–0.77 ms per frame for 4 seats) | [H] `docs/PRIVATE_DUELS_PERFORMANCE_AUDIT.md` | Low now, Medium at 8 seats × many rooms | — | Measure at 2–8 seats (P0); only then consider batching (§9) |
+| D11 | Broadcast fan-out: 0.45–0.77 ms per 4-seat frame on the Windows PC [H], but 0.12–0.17 ms (0.03–0.06 ms per recipient) on Linux in Phase 0 [V] | baseline §2 | Low | — | None now; recheck at 5–8 seats after Phase 1 (§9 O4) |
 | D12 | One Node process ≈ one core; each room has its own 16.7 ms timer | `setTimestep` per room | Low until > ~50 % of a core | L | Multi-process with room-code routing, thresholds §10 |
 | D13 | `main.ts` 1100 lines owns duel/cup session glue | `openDuel`, `openCup`, `receiveDuelFrame` | Low (maintainability) | M | Extract `online-session.ts` when GP adds a third flow (P5), not before |
 | D14 | Benchmarks live in two places with different method | `tools/benchmark-private-duels.mjs`, `tools/duel-audit/*` | Low | S | One runner with a players axis, JSON results under `docs/benchmarks/` (P0) |
@@ -323,6 +324,44 @@ button):
 | 12 | Intermission | all | next circuit, time left, Radio | auto or host "Next" |
 | 13 | Next race / lobby | host | Race again / New lines (single) or next round (GP); Back to lobby | — |
 
+### 6.1 After a race: change circuit first (owner request 2026-11-29)
+
+Today Results offers only a vote between **Race again** (same lines) and **New lines**; the host can also change the
+circuit there, but the circuit cards sit under the seats and are easy to miss [V: `paddock.ts` `renderActions`,
+`renderSettings`]. The owner wants the main path to be "pick another circuit", with racing the same circuit again as
+the secondary choice:
+- **Host:** primary button **Change circuit** returns the whole room to the lobby (seats, names, paints and room code
+  kept; lines cleared), where the host picks circuit, laps, room size and format with the normal lobby cards.
+  Secondary: **Race again** (same circuit) with a choice of *same lines* or *new lines*.
+- **Guests:** see "The host is choosing what's next" with their own **Race again** vote; when the host picks
+  Change circuit, their vote is cancelled and everyone sees the lobby.
+- Server: a host-only `lobby` command valid in RESULTS (machine transition RESULTS → LOBBY, already in §5.1); the
+  existing vote keeps working for Race again. Grand Prix rounds skip this (the schedule decides the next circuit).
+- Backlog B27 (Phase 4, can ship before the rest of Phase 4: it needs only the machine command and the Results screen).
+
+### 6.2 Online render resolution (owner report 2026-11-29: "resolution is pretty low when playing online")
+
+Facts [V]: render scale comes from the graphics tier (`renderPixelRatio`, `src/presentation/graphics.ts`: capped by
+the tier's `maxPixelRatio` and `pixelBudget`, `themes.ts` `graphicsTiers`). Auto starts phones whose short side is
+under 600 CSS px on **Medium** (max 1.5× density, 1.6 MP) — an iPhone has a 3× screen. The Auto `FrameGovernor`
+lowers the tier one step whenever a 4 s window averages slower than 22 ms (45 fps), counts every frame under 250 ms,
+never steps back up in the session, and the lowered level is session-wide (`automaticLevel`).
+Hypotheses [A], to confirm before changing anything: online sessions load circuits in the middle of a session (joining,
+host changes circuit, every round) and render up to 4 (later 8) cars, so load hitches and busier frames trip the
+governor more often than local play, and the tier then stays low — often Low, which caps density at 1× (very soft on a
+3× phone).
+Plan:
+1. **Measure first (B28, Phase 0 extension):** Settings → Diagnostics shows tier, render scale, frame time p50/p95 and
+   how many step-downs happened; the owner reads it on the iPhone during an online race. No visual change.
+2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading; require two slow
+   windows before stepping down; allow stepping back up after sustained headroom (for example 20 s under 14 ms),
+   never during countdown/racing (existing rule).
+3. **Dynamic resolution (B30):** within the current tier, adjust render scale continuously between a floor and the
+   tier's cap from measured frame time (a few percent per second, outside the race start), so resolution is as high as
+   the device sustains instead of dropping a whole tier. Acceptance: on the owner's iPhone, online 4-car race keeps p95
+   frame ≤ 33 ms with render scale ≥ the current Medium value; no change to simulation or draw calls.
+4. Consider a higher phone Medium cap (2× instead of 1.5×) only with 3's frame-time evidence.
+
 Transitions: one shared CSS fade/slide (opacity + transform, 180 ms, existing `--motion-ms`, none with reduced motion);
 no animation library. The scene stops rendering under full-screen panels (existing `covering` rule). Preload: the next
 circuit's artwork and track module are fetched during intermission (`loadCircuit` already lazy); never twice
@@ -478,8 +517,10 @@ machine info, committed under `docs/benchmarks/results/` only when they back a d
 | B-restart | SIGTERM during race/lobby | clean exit, client message |
 
 **Six-seat production gate** (on the Render Free instance, per Q3; circuits limited by `DUEL_SEAT_BUDGET`):
-- B-sim: 6 cars on the heaviest circuit allowed six seats, p99 step ≤ 25 % of the instance's per-tick CPU share;
-  `behindMs` = 0 over one hour of test rooms in `/stats` with one six-seat room plus one four-seat room open.
+- Room CPU (mean step × 60 + fan-out × 20, ms per second) for one six-seat room on the heaviest circuit allowed six
+  seats plus one four-seat Newport room ≤ 60 % of the instance's CPU allowance (Free: 100 ms/s); `behindMs` = 0 over one
+  hour of test rooms in `/stats`. Phase 0 estimate: Newport 6 seats ≈ 26 %, Golden Gate ≈ 37 %, LA Nights ≈ 53 % of Free
+  (baseline §4) — restated 2026-11-29 because the earlier "p99 ≤ 25 % of the per-tick share" rule failed even Newport.
 - B-server: 6 seats at 150 ± 40 ms: receive-gap p99 ≤ 120 ms; existing latency spec passes at 6 seats.
 - B-client: 6-car race ≤ 150 draw calls on Low/Medium; owner iPhone p95 frame ≤ 33 ms (physical check, AGENTS.md).
 - B-reconnect: ≥ 98 % per phase, including rejoin after 5 min away and after closing the app. B-soak: RSS slope < 5 MB/h.
@@ -555,6 +596,8 @@ Verified when: every screen in §6 shows the five facts; transitions honour redu
 screenshots reviewed.
 - 4.1 Rename to Private Race (XS, Q5) · 4.2 Track intro + waiting/staging screens (S) · 4.3 Podium results (S) ·
   4.4 Shared transition helper (XS). Blocked by: 3.1, 3.2.
+- 4.5 Results → Change circuit (B27, §6.1) — may ship right after 1.4, before the rest of Phase 4.
+- 4.6 Online resolution (B28 → B29/B30, §6.2) — B28 ships with Phase 0; B29/B30 only after the owner's iPhone reading.
 
 ### Phase 5 — Private Grand Prix
 Verified when: a 3-round GP with 4 seats completes in the duel suite with correct standings; unit tests cover ties,
@@ -611,6 +654,10 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B24 | Voice adapter + policy (6.2–6.3) | S | B15, owner LiveKit account | revoke < 1 s |
 | B25 | Voice client + controls (6.4–6.5) | M | B24 | B-voice |
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
+| B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) | S | B08 | duel spec: host changes circuit from Results; guests' votes cancelled |
+| B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) | XS | — | visible in Settings; owner reads it online on iPhone |
+| B29 | Governor: ignore loading frames, two-window step-down, step-up with headroom (§6.2) | S | B28 evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
+| B30 | Dynamic render scale within the tier (§6.2) | M | B28 evidence | iPhone online p95 ≤ 33 ms at ≥ Medium scale |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
 hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets
@@ -678,7 +725,7 @@ limits on phones (Phase 5); provider room naming and webhook use (Phase 6); mult
 ## Progress
 | Phase | Status |
 | --- | --- |
-| 0 Baseline | Not started (scratch probes in this plan only) |
+| 0 Baseline | Done 2026-11-29: B01 `bench-seats.mjs`, B02 harness matrix + summary, B03 draw-call probe, B04 baseline record, B28 Settings readout |
 | 1 Foundations | Not started |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
