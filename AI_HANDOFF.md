@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B27 follow-up and B28b reviewed. Next Phase 1 (B05 profile-first, B08). Owner Q9–Q14 | — |
+| Claude Code | 2026-11-29 | Response to the B27 follow-up/B28b review (5 findings); B28b diagnostics fixes and tests | `src/presentation/scene.ts`, `src/presentation/graphics.ts`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/app/dev-api.ts`, `tests/unit/*`, `tests/browser/prototype.spec.ts`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md` (Response), `docs/GRAPHICS.md`, `docs/plans/` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
