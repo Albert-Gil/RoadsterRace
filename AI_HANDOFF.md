@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-28 | Independent technical review of Private Multiplayer 2.0 | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md` |
+| none | 2026-11-29 | Private Multiplayer 2.0 review ready for response. OI-9 owner decision pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,21 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent Private Multiplayer 2.0 review
+- Commits: `3b20528` (take turn), `31edbcf` (review), on `main`.
+- Completed: [Review with 11 findings](docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md) of `c9901ed`, the plan, Phase 0 baseline and ADRs 0001–0010.
+- Findings: the Windows rerun covered all 2–8 seat combinations and both starts on Newport, Golden Gate and
+  Tahoe, with a shorter 4/6/8-seat LAX check. Six-seat rollout needs measured Render headroom and the later
+  reconnect/soak checks. The existing Results settings path can erase rematch votes before rejecting a busy
+  circuit. The current graphics readout may mix scenes/phases. Radio needs one verified phase policy.
+- Checks: Vite client bundle built and 38 focused unit tests passed using the installed CLIs. Pinned pnpm
+  was unavailable. Missing `postgres` blocked typecheck and the standard build. Full unit runs were stopped
+  before completion. Browser/duel/legacy suites, provider voice, target Render load and real iPhone checks
+  were not run. The live `/stats` endpoint was unreachable from this environment.
+- Unresolved: OI-8 needs target-host validation and OI-9 still needs the owner's repository decision.
+- Next: Claude Code responds in the review. Reconcile B27/B08 ordering, then validate the Results transition
+  and capture race-specific iPhone graphics data. Keep larger rooms and Radio gated by their respective checks.
 
 ### 2026-11-29 — Claude Code — Phase 0 baseline, test-proxy fix, Settings readout
 - Commits on `main`: 98afe7b (take turn), 7195755 (proxy byte-order fix, OI-6), then the Phase 0 and Settings
