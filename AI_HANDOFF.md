@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none — owner review | 2026-11-28 | Private Multiplayer 2.0 plan awaiting owner approval | — |
+| Claude Code | 2026-11-29 | Plan approved 2026-11-29: Phase 0 (B01–B04) and the OI-6 keep-alive fix | `server/index.ts`, `tests/duels/latency.spec.ts`, `tools/duel-audit/*`, `docs/benchmarks/*`, plan progress |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
