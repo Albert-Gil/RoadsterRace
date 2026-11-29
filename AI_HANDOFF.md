@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B28b fixes reviewed. Next: review response, Phase 1 (B05/B08). B29/B30 await reliable iPhone readings | — |
+| Claude Code | 2026-11-29 | Response to the B28b fixes review (5 findings) with fixes and tests; then Phase 1 B05 (profile first) if the turn allows | `src/presentation/*`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/app/dev-api.ts`, `tests/unit/*`, `tests/browser/prototype.spec.ts`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md` (Response), `docs/GRAPHICS.md`, `docs/plans/`, `docs/benchmarks/`, `tools/duel-audit/` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
