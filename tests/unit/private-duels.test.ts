@@ -218,11 +218,16 @@ describe('private duel transport and authority',()=>{
       // The room is locked to joins after a race starts.
       await expect(client.joinById(host.room.roomId,{...opts,name:'C'})).rejects.toThrow();
       guest.room.send('rematch',{round:1,vote:'same'});await until(()=>host.view?.drivers[1].vote==='same');
-      // Only the host can change circuit, and only for the round on screen.
+      // Only the host can change circuit, and only for the round on screen; a refused request keeps the vote.
       guest.room.send('lobby',{round:1});host.room.send('lobby',{round:0});await delay(80);
-      expect(host.view!.phase).toBe('results');
+      expect(host.view!.phase).toBe('results');expect(host.view!.drivers.map(d=>d.vote)).toEqual([null,'same']);
+      const code=host.room.roomId,seatIds=host.view!.drivers.map(d=>d.id),created=host.view!.created;
       host.room.send('lobby',{round:1});
       await until(()=>drivers.every(d=>d.view?.phase==='lobby'));
+      // Same room (code and invite stamp) and the same seats, in the same order.
+      expect(room.roomId).toBe(code);expect(host.view!.created).toBe(created);
+      expect(drivers.every(d=>d.room.roomId===code)).toBe(true);
+      expect(host.view!.drivers.map(d=>d.id)).toEqual(seatIds);
       expect(host.view!.drivers.map(d=>[d.name,d.ready,d.vote,d.withdrawn])).toEqual([['A',false,null,false],['B',false,null,false]]);
       expect(room['race']).toBeUndefined();
       expect(room['seats'].every((s:{samples?:unknown})=>!s.samples)).toBe(true);
@@ -256,12 +261,18 @@ describe('private duel transport and authority',()=>{
       await until(()=>host.view?.round===2);await delay(80);
       expect(room['view'].phase).not.toBe('lobby');expect(room['seats'].every((s:{ready:boolean})=>s.ready)).toBe(true);
       await toResults(2);
-      // Change circuit commits first: a late vote, line and press from the old results are ignored.
+      // Change circuit commits first. Messages still in flight from the old Results (sent here only once both
+      // devices show the lobby, so they certainly arrive after the transition) change nothing.
       host.room.send('lobby',{round:2});
+      await until(()=>drivers.every(d=>d.view?.phase==='lobby'));
       guest.room.send('rematch',{round:2,vote:'redraw'});guest.room.send('line',{round:2,samples});
       guest.room.send('ability',{round:2,sequence:50,tick:0,ability:'hop'});
-      await until(()=>drivers.every(d=>d.view?.phase==='lobby'));await delay(80);
+      // The same-round press gets the usual private reply, `unavailable`, and no room error.
+      await until(()=>guest.results.some(r=>r.round===2&&r.sequence===50));
+      expect(guest.results.find(r=>r.round===2&&r.sequence===50)!.outcome).toBe('unavailable');
+      await delay(80);
       expect(host.view!.phase).toBe('lobby');expect(host.view!.drivers.every(d=>!d.ready&&d.vote===null)).toBe(true);
+      expect(room['seats'].every((s:{samples?:unknown})=>!s.samples)).toBe(true);
       expect(guest.error).toBeUndefined();
       // The next round's presses are not mistaken for duplicates of the late one.
       host.room.send('start');await draw(3);
@@ -281,6 +292,85 @@ describe('private duel transport and authority',()=>{
       expect(room['seats'].every((s:{samples?:unknown;ready:boolean})=>!s.samples&&!s.ready)).toBe(true);
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },90000);
+  it('a circuit change refused on Results keeps the rematch votes, and a refused change in the reopened lobby keeps the room',async()=>{
+    const newport=findCircuit('coastal-launch').track,gate=findCircuit('golden-gate').track,versions={[newport.id]:newport.version,[gate.id]:gate.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const before=process.env.DUEL_CAPACITY,open:Driver[]=[];
+    await until(()=>stats.openRooms===0);
+    try{
+      // Two Newport rooms fill a budget of 2, so Golden Gate (1.7) cannot fit beside the other room.
+      process.env.DUEL_CAPACITY='2';
+      const host=new Driver(await client.create('private_duel',opts));open.push(host);
+      const guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));open.push(guest);
+      open.push(new Driver(await client.create('private_duel',opts)));
+      const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'));
+      guest.room.send('rematch',{round:1,vote:'redraw'});await until(()=>host.view?.drivers[1].vote==='redraw');
+      // Results accepts no settings at all (circuit changes need the lobby); the busy circuit is not even tried.
+      host.room.send('settings',{circuit:gate.id,laps:3});await delay(100);
+      expect(host.view!).toMatchObject({phase:'results',round:1,circuit:newport.id,laps:1});
+      expect(host.view!.drivers.map(d=>d.vote)).toEqual([null,'redraw']);
+      expect(stats.snapshot().rooms).toEqual({[newport.id]:2});
+      // The kept New lines vote still decides the rematch: everyone draws fresh.
+      host.room.send('rematch',{round:1,vote:'same'});
+      await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+      expect(room['seats'].every((s:{samples?:unknown;ready:boolean})=>!s.samples&&!s.ready)).toBe(true);
+      await delay(850);for(const d of drivers)d.room.send('line',{round:2,samples});
+      await until(()=>room['view'].phase==='countdown');
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'&&d.view.round===2));
+      // In the reopened lobby the busy circuit is refused with a lobby error; room, seats and circuit stay.
+      const code=host.room.roomId,seatIds=host.view!.drivers.map(d=>d.id);
+      host.room.send('lobby',{round:2});await until(()=>drivers.every(d=>d.view?.phase==='lobby'));
+      host.room.send('settings',{circuit:gate.id,laps:3});
+      await until(()=>host.error);
+      expect(host.error).toMatchObject({category:'lobby',reason:'circuit-busy'});
+      await delay(60);
+      expect(host.view!).toMatchObject({phase:'lobby',circuit:newport.id,laps:1});
+      expect(room.roomId).toBe(code);expect(host.view!.drivers.map(d=>d.id)).toEqual(seatIds);
+      expect(stats.snapshot().rooms).toEqual({[newport.id]:2});
+    }finally{
+      if(before===undefined)delete process.env.DUEL_CAPACITY; else process.env.DUEL_CAPACITY=before;
+      await Promise.allSettled(open.map(d=>d.room.leave()));
+    }
+  },60000);
+  it('a driver who dropped on Results keeps their seat in the reopened lobby, blocks Start until reclaimed, and others can still join',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts));let guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+    try{
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'));
+      const token=guest.room.reconnectionToken,id=guest.room.sessionId,code=host.room.roomId;
+      guest.room.reconnection.enabled=false;guest.room.connection.close(4001);
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&!s.connected));
+      host.room.send('lobby',{round:1});await until(()=>host.view?.phase==='lobby');
+      // The reserved seat stays (same id, shown reconnecting) and Start waits for it.
+      expect(host.view!.drivers.map(d=>[d.id,d.connected])).toEqual([[host.room.sessionId,true],[id,false]]);
+      host.room.send('start');await delay(100);expect(host.view!.phase).toBe('lobby');
+      // A new friend can join beside the reserved seat.
+      const third=new Driver(await client.joinById(code,{...opts,name:'C'}));drivers.push(third);
+      await until(()=>host.view?.drivers.length===3);
+      // The dropped driver reclaims the original seat in the lobby; Start works again.
+      guest=new Driver(await client.reconnect(token));drivers[1]=guest;
+      await until(()=>host.view!.drivers.every(d=>d.connected));
+      expect(guest.room.sessionId).toBe(id);expect(guest.room.roomId).toBe(code);
+      expect(host.view!.drivers.map(d=>d.id)).toEqual([host.room.sessionId,id,third.room.sessionId]);
+      host.room.send('start');await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');

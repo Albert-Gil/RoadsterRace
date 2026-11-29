@@ -21,6 +21,8 @@ interface Hooks {
   draw(view:RoomView):void;
   frame(frame:RaceFrame,view:RoomView):void;
   ownLine(samples:DrawSample[]):void;
+  /** The room went back to the lobby after a race (host's Change circuit): stop presenting that race. */
+  lobby():void;
   home():void;
   /** The circuit's artwork URL for the paddock background. */
   circuitArt?(circuit:string):string|undefined;
@@ -206,15 +208,18 @@ export class DuelClient {
   }
   private receive(view:RoomView) {
     if(this.closed)return;
-    if (!this.view && this.room) {
+    // The address is the invite: its circuit hint follows the room's current circuit (so a new guest preloads the
+    // right scene); the room code and creation stamp never change.
+    if (this.room && (!this.view || this.view.circuit !== view.circuit)) {
       const invite = new URL(location.href);
       invite.searchParams.set('duelCircuit', view.circuit);
-      invite.searchParams.set('since', encodeSince(view.created * 1000));
+      if (!this.view) invite.searchParams.set('since', encodeSince(view.created * 1000));
       history.replaceState(null, '', invite);
     }
-    if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;}
-    if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
     const previousPhase=this.view?.phase;
+    if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;this.queued=undefined;this.pending=[];}
+    if(view.phase==='lobby'&&previousPhase&&previousPhase!=='lobby')this.hooks.lobby();
+    if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
     this.view=view;
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){

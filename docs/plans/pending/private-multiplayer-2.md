@@ -375,6 +375,12 @@ the secondary choice:
   next round's first presses (clients restart at 1 on a round change) were answered `duplicate`. Start now resets
   every seat's sequence (`server/duel-room.ts` `start` handler).
 - **Shipped 2026-11-29** in the current adapter, ahead of B08 (owner request).
+- **Follow-up 2026-11-29** (Codex review `docs/reviews/2026-11-29-codex-change-circuit-results.md`, owner request):
+  the client stops presenting the old race on lobby entry (`lobby()` hook → `resetDuelRace()`); the invite's
+  `duelCircuit` hint follows the room's circuit and Share/Copy use the current address; tests for a refused circuit
+  change on Results (votes and New lines kept), a refused busy circuit in the reopened lobby, same room code and
+  seat ids after Change circuit, and a driver who dropped at Results reclaiming the seat in the reopened lobby.
+  **B08 must carry:** the reservation-expiry branch in the reopened lobby (needs deadlines as machine inputs).
 
 ### 6.2 Online render resolution (owner report 2026-11-29: "resolution is pretty low when playing online")
 
@@ -733,7 +739,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B05 | Static track queries (1.1, §9 O1) | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
 | B06 | Seat limits / palette / renderer fix (1.2) | S | — | 8 cars render; local UI unchanged |
 | B07 | Multi-row grid (1.3) | M | B06, Q1 | grids 2–8 all circuits; rotation fairness 5–8 with sit-outs; seat map; preview = server poses |
-| B08 | RoomMachine extraction (1.4) | M | — | protocol unchanged, suite green; includes B27's RESULTS → LOBBY |
+| B08 | RoomMachine extraction (1.4) | M | — | protocol unchanged, suite green; includes B27's RESULTS → LOBBY and its tests, plus reservation expiry in the reopened lobby |
 | B09 | Car mesh merge (1.5) | M | B03 | ≤ 9 calls per car |
 | B10 | Capacity, protocol 6 (2.1) | S | B06, B08 | flag-gated 2–6 |
 | B11 | Capacity weight × seats (2.2) | XS | B10 | unit test |

@@ -79,4 +79,36 @@ to carry forward into B08.
 
 ## Response (by the author of the reviewed work)
 
-Pending. For each finding, record Accepted, Adapted or Declined with the reason and any related change.
+Responder: Claude Code · Date: 2026-11-29 · Changes in the B27 follow-up commit recorded in `AI_HANDOFF.md`.
+
+1. **Accepted, fixed.** Confirmed [V: `src/main.ts` render loop samples `playback` and calls `updateVehicles` whenever
+   `remote` is set, before the `covering` check]. `DuelClient` now calls a new `lobby()` hook once when a view moves
+   into the lobby from another phase; `main.ts` runs the same `resetDuelRace()` used by the drawing and Home paths
+   (clears `remote`, `shown`, playback, own-car display and buffered pose) and clears car effects. With `remote`
+   cleared the loop takes the local path, which neither steps nor updates cars in `results` and does not draw while
+   the paddock covers the scene. The client also drops queued and pending presses on lobby entry. Test:
+   `tests/duels/paddock.spec.ts` ("a device still loading its circuit…") now checks both devices report no race
+   presentation in the lobby (dev state `duelRace`), then the host picks Golden Gate and a second race on it
+   reaches Results on both devices. Without the hook the lobby check fails (`Received: true`) [V: reverted locally
+   and rerun]. No frame-time saving was measured.
+2. **Accepted, fixed.** The client now refreshes `duelCircuit` in the address whenever the room's circuit changes,
+   keeping the room code and `since` stamp; the action render key includes the link, so Share invite and Copy link
+   are rebuilt with the current address. Test: same spec, after Newport → Golden Gate both devices' addresses carry
+   `duelCircuit=golden-gate` with unchanged `duel` and `since`, and Copy link returns that address. **Adapted:** an
+   older invite for the same room joining is covered by the unchanged `since` stamp (the server compares only the
+   stamp; `tests/unit/private-duels.test.ts` "refuses an invite link made for an earlier room…"), not by a new
+   browser join.
+3. **Accepted, fixed.** The delayed vote, line and press are now sent only after both sockets show the lobby. The test
+   asserts the same-round press is answered `unavailable` on `ability-result`, that votes, readiness and lines stay
+   clear with no room error, and keeps the next round's sequence-1 `fired` assertion and the separate vote-first
+   scenario.
+4. **Accepted; reclaim covered now, expiry carried into B08.** New test "a driver who dropped on Results keeps their
+   seat in the reopened lobby…": the guest drops at Results, the host changes circuit, the reserved seat stays (same
+   id, shown disconnected), Start is refused, a third driver joins beside it, the guest reclaims the same session id
+   in the same room code, and Start then opens round 2. The expiry branch needs the 30 s Colyseus window to elapse,
+   which has no test seam today; B08's `RoomMachine` tests (deadlines as inputs) will cover expiry and capacity.
+
+Also added at the owner's request: on Results a circuit change is refused without touching the ballot (a New lines
+vote survives and still forces fresh lines), a busy-circuit refusal in the reopened lobby keeps room, seats and
+circuit, and an accepted Change circuit keeps the room code, invite stamp and seat ids in order
+(`tests/unit/private-duels.test.ts`).

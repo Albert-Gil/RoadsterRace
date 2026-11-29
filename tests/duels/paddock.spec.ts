@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { circuitCard, pickLaps } from './pick';
+import { circuitCard, pickCircuit, pickLaps } from './pick';
 
 // The Private Duels paddock (src/duels/paddock.ts): in-place updates, covered rendering, a device that is
 // still loading its circuit, and leaving while a room is being reached.
@@ -71,7 +71,7 @@ test('the paddock updates in place: a focused circuit picker and existing cards 
 });
 
 test('a device still loading its circuit shows Loading circuit, then joins the race where it is and keeps its seat', async ({ browser }) => {
-  test.setTimeout(360_000);
+  test.setTimeout(540_000);
   const host = await player(browser), guest = await player(browser);
   try {
     await createRoom(host);
@@ -110,10 +110,35 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect(hostActions.getByRole('button', { name: 'Race again', exact: true })).not.toHaveClass(/primary-button/);
     await expect(guest.getByRole('dialog').getByRole('button', { name: 'Change circuit' })).toHaveCount(0);
     await expect(guest.getByRole('dialog').getByRole('button', { name: 'Race again', exact: true })).toHaveClass(/primary-button/);
+    const before = new URL(host.url());
     await hostActions.getByRole('button', { name: 'Change circuit' }).click();
     for (const page of [host, guest]) await expect(page.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     await expect(host.getByRole('button', { name: 'Start drawing' })).toBeEnabled();
     await expect(guest.getByRole('dialog')).toContainText('Waiting for the host to start.');
+    // Back in the lobby, neither device keeps presenting the finished race under the paddock.
+    for (const page of [host, guest]) await expect.poll(() => page.evaluate(() => (window as any).__roadster.getState().duelRace)).toBe(false);
+    // The host picks another circuit: the invite's circuit hint follows it; room code and invite stamp stay.
+    await pickCircuit(host, 'golden-gate');
+    await expect(guest.getByRole('dialog').locator('.paddock-line')).toContainText('Golden Gate', { timeout: 20000 });
+    for (const page of [host, guest]) await expect.poll(() => new URL(page.url()).searchParams.get('duelCircuit')).toBe('golden-gate');
+    const after = new URL(host.url());
+    expect(after.searchParams.get('duel')).toBe(before.searchParams.get('duel'));
+    expect(after.searchParams.get('since')).toBe(before.searchParams.get('since'));
+    // Copy link hands out the current address, not the one the buttons were first built with.
+    await host.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await host.getByRole('dialog').getByRole('button', { name: 'Copy link' }).click();
+    const copied = await host.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch { return document.querySelector('.paddock-status')?.textContent ?? ''; } });
+    expect(new URL(copied).searchParams.get('duelCircuit')).toBe('golden-gate');
+    expect(new URL(copied).searchParams.get('duel')).toBe(before.searchParams.get('duel'));
+    // A second race on the new circuit completes.
+    await host.getByRole('button', { name: 'Start drawing' }).click();
+    await Promise.all([draw(host, false), draw(guest, true)]);
+    for (const page of [host, guest]) {
+      const d = page.getByRole('dialog');
+      await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 200000 });
+      await expect(d.locator('.paddock-line')).toContainText('Golden Gate');
+      expect(await page.evaluate(() => (window as any).__roadster.getState().circuitId)).toBe('golden-gate');
+    }
   } finally { await leave(host, guest); }
 });
 

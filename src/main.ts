@@ -957,7 +957,9 @@ async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id
       finishes:[...paintFinishes,...rewardPaintFinishes].filter(p=>paintUnlocked(p.id,collection.state)),
       saveDriver(driver){Object.assign(preferences.drivers[0],driver);saveSettings();},
       versions:Object.fromEntries(circuits.map(c=>[c.id,c.track.version])),
-      draw(view){remote=undefined;shown=undefined;playback.reset();ownDisplay=undefined;loadDuelVenue(view);turn=Math.max(0,duel!.seatIndex);beginDrawing();},
+      draw(view){resetDuelRace();loadDuelVenue(view);turn=Math.max(0,duel!.seatIndex);beginDrawing();},
+      // Back in the lobby after a race: the render loop stops sampling the old frames (the paddock covers the scene).
+      lobby(){resetDuelRace();world.vehicles.forEach(v=>v.clearEffects());},
       ownLine(samples){if(duel?.view && activeCircuit.id!==duel.view.circuit)loadDuelVenue(duel.view);const result=compileRoute(samples,activeTrack);if(result.ok){route=result.route;if(remote)world.drawLine(null);else world.drawLine(route,result.drawing);}},
       frame:receiveDuelFrame,
       circuitArt(id){const c=circuits.find(v=>v.id===id);return c?.artwork?assetUrl(c.artwork)+'?v='+circuitArtRevision:undefined;},
@@ -968,12 +970,14 @@ async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id
         return built&&performance.now()-delayedSince>=duelSceneDelayMs;
       },
       ownShown(){const v=world.vehicles[duel?.seatIndex??0]?.root.position;return v?{x:v.x,z:v.z,buffered:ownBuffered,display:ownDisplay&&{...ownDisplay.state}}:undefined;},
-      home(){duel=undefined;remote=undefined;shown=undefined;playback.reset();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
+      home(){duel=undefined;resetDuelRace();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
     });
     duel.open(code,reclaimed);
   } catch {showNotice('Could not load Private Duels. Please refresh.',5);}
   finally{openingDuel=false;}
 }
+/** Drops the previous online race's frames and own-car display (new drawing round, back to the lobby, or leaving). */
+function resetDuelRace(){remote=undefined;shown=undefined;playback.reset();ownDisplay=undefined;ownBuffered=undefined;}
 function loadDuelVenue(view:RoomView){
   if(activeCircuit.id!==view.circuit)loadCircuit(view.circuit,false);
   playerCount=view.drivers.length;lapCount=view.laps;world.setPlayers(playerCount);
@@ -1094,7 +1098,7 @@ try {
     if (now > noticeUntil && notice.textContent) notice.textContent = '';
     if (!duel?.covering) world.render(now / 1000, phase === 'welcome' || phase === 'tour-resume');
   });
-  if (import.meta.env.DEV) installDevApi(() => ({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke: drawing.samples, activeTrack, raceTouches: input.touches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge }));
+  if (import.meta.env.DEV) installDevApi(() => ({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke: drawing.samples, activeTrack, raceTouches: input.touches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace: !!remote }));
 } catch (error) { if(reclaimed)void reclaimed.leave().catch(()=>{}); console.error(error); canvas.hidden = true; setPhase('error'); renderPanel(error instanceof Error ? error.message : undefined); }
 }
 void start();
