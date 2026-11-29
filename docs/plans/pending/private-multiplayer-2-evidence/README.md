@@ -6,9 +6,9 @@ these with a maintained runner in `tools/duel-audit/`.
 
 | Probe | Command (repository root) | Plan section |
 | --- | --- | --- |
-| Step time and frame bytes for 1–8 cars | `npx tsx docs/plans/private-multiplayer-2-evidence/seat-scaling.ts coastal-launch,golden-gate,snowy-tahoe,lax 1800` | §4.1 |
-| CPU profile, 6 cars on LAX | `node --cpu-prof --import tsx docs/plans/private-multiplayer-2-evidence/profile-race.ts lax` | §4.2 |
-| Draw calls and car meshes for 1–8 cars | start `pnpm dev`, then `node docs/plans/private-multiplayer-2-evidence/car-draw-calls.mjs` (set `executablePath` in the file or remove it) | §4.3 |
+| Step time and frame bytes for 1–8 cars | `npx tsx docs/plans/pending/private-multiplayer-2-evidence/seat-scaling.ts coastal-launch,golden-gate,snowy-tahoe,lax 1800` | §4.1 |
+| CPU profile, 6 cars on LAX | `node --cpu-prof --import tsx docs/plans/pending/private-multiplayer-2-evidence/profile-race.ts lax` | §4.2 |
+| Draw calls and car meshes for 1–8 cars | start `pnpm dev`, then `node docs/plans/pending/private-multiplayer-2-evidence/car-draw-calls.mjs` (set `executablePath` in the file or remove it) | §4.3 |
 
 `seat-scaling.ts` bypasses the four-car limit of `LocalRace` by calling `stepRacers` directly and places cars on a
 two-row grid, four abreast, all on the practice line (collision-heavy). `car-draw-calls.mjs` sets eight paints before

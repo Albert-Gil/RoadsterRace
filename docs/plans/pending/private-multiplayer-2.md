@@ -1,7 +1,7 @@
 # Private Multiplayer 2.0 — architecture, scalability and development plan
 
-Status: **draft for review** (2026-11-28). Nothing here is implemented. Owner decisions are listed in §16 and must be
-answered before Phase 1 starts. Branch: `plan/private-multiplayer-2` (docs only), based on `main` a66e2e6.
+Status: **owner decisions recorded 2026-11-28 (§16); awaiting approval to start Phase 0.** Nothing here is implemented.
+Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
 Evidence labels used throughout: **[V]** verified in this repository or by a measurement in this session (file, function
 or command given); **[H]** historical claim from an existing document, not re-measured; **[A]** assumption; **[E]**
@@ -33,7 +33,7 @@ Phase 3 of the brief is *refinement*, not new architecture.
 **Hard blockers for 5–8 players (verified):**
 - The 16 m start gate fits exactly **4 cars per row** on all ten circuits (2.91 m car + 0.45 m gap) [V, §4.4]. Five or
   more cars need a second row, which contradicts the owner rule "every car the same distance behind the line"
-  (AGENTS.md). **Owner decision Q1.**
+  (AGENTS.md). **Owner decision Q1: two rows of up to four, back row rotating every race and Grand Prix round.**
 - `LocalRace` throws for more than four cars (`src/core/local-race.ts:93`); `staggeredGrid` assumes ≤ 8 slots;
   `maxClients = 4` (`server/duel-room.ts`); `MAX_SEATS = 4` (`src/duels/screen.ts`); theme `players` palettes have four
   colours and the renderer **crashes on a fifth car** (`VehicleView.setTheme` → `theme.players[4]` undefined,
@@ -42,19 +42,23 @@ Phase 3 of the brief is *refinement*, not new architecture.
 - Client draw calls grow ≈ 15 per car (Newport, Low tier, drawing phase: 57 / 102 / 131 / 160 for 1 / 4 / 6 / 8 cars,
   13 meshes and ~10.1 k triangles per car) against the existing 150-call budget for a four-car race [V, §4.3].
 - Render Free gives the room server 0.1 CPU [E]. A six-car LAX room needs ~2.8 ms per 16.7 ms tick on this machine
-  (~17 % of a core) before network fan-out [V]; even today's four-car LAX room exceeds 10 %. **Six seats on heavy
-  circuits need either the optimization in Phase 1 or a paid instance (owner decision Q3).**
+  (~17 % of a core) before network fan-out [V]; even today's four-car LAX room exceeds 10 %. **Owner decision Q3: stay
+  on Free.** Rooms of more than four seats are therefore offered only on circuits light enough to fit the per-room
+  seat budget (initially Newport Island, Golden Gate and LA Nights), one such room at a time, until measurements on the
+  Free instance say otherwise.
 
 **Recommendations, in priority order:**
 1. **Phase 0–1 first** (baseline harness for 2–8 seats; static-geometry spatial index with byte-identical results;
    generalize player-count constants; multi-row grid; extract a pure room state machine from `duel-room.ts`; cut per-car
    draw calls). These pay off for current 4-seat rooms too.
-2. **Six-seat rooms behind a server flag** (`DUEL_MAX_SEATS`, advertised in `/health`), host-chosen capacity 2–6,
-   capacity weighting by seats, protocol 5. Enable in production only against the acceptance criteria in §12.
+2. **Six-seat rooms behind a server flag** (`DUEL_MAX_SEATS`, advertised in `/health` per circuit), host-chosen
+   capacity 2–6, capacity weighting by seats, protocol 5, on the Free instance (Q3): more than four seats only where
+   `weight × seats / 4 ≤ DUEL_SEAT_BUDGET` and at most `DUEL_LARGE_ROOMS` (1) such rooms. Enable in production only
+   against the acceptance criteria in §12.
 3. **Lifecycle refinements** (loading/staging gate, server drawing deadline, intermission deadlines, graceful shutdown).
 4. **Private Grand Prix** on a generalized `core/tournament.ts` (seat-keyed, DNF-aware, 2–8 drivers, one points module).
-5. **Roadster Radio** as an independent, flag-gated subsystem on a managed SFU (recommended LiveKit Cloud, free Build
-   tier), lobby-only, with **server-enforced** publish revocation at gameplay phases. Never P2P mesh at 8 participants.
+5. **Roadster Radio** as an independent, flag-gated subsystem on LiveKit Cloud's free Build plan (Q4), lobby-only, with
+   **server-enforced** publish revocation at gameplay phases. Never P2P mesh at 8 participants.
 6. Seven and eight seats, and multi-process scaling, only when measurements cross the thresholds in §10.
 
 **What not to do now:** delta snapshots, binary custom codecs, car-car broad phase, Redis, message brokers,
@@ -144,7 +148,7 @@ Not debt (checked and kept): quantized full-state frames (§9 O3), the min-filte
 
 ### 4.1 Simulation cost per room versus cars [V]
 
-Command: `npx tsx docs/plans/private-multiplayer-2-evidence/seat-scaling.ts <circuits> 1800` — builds `RaceSimulation` per car on
+Command: `npx tsx docs/plans/pending/private-multiplayer-2-evidence/seat-scaling.ts <circuits> 1800` — builds `RaceSimulation` per car on
 the circuit's practice line (every car the same line, two-row grid four abreast — collision-heavy, near worst case),
 calls the real `stepRacers`, packs a frame every 3rd tick with the real `packFrame` and Colyseus `getMessageBytes`.
 Machine: this cloud sandbox, 2 vCPU, Node 22.23 [A: CPU model unknown; use ratios, not absolutes].
@@ -297,19 +301,19 @@ COUNTDOWN, RACING.
 
 ## 6. Private multiplayer UX specification
 
-Naming: rename the player-facing mode **Private Duel → Private Race** ("duel" implies two). Keep internal identifiers
-(`private_duel` room type, `DuelRoom`, `src/duels/`) to avoid churn and keep invite links valid (Q5).
+Naming (Q5, decided): the player-facing mode becomes **Private Race**. Internal identifiers stay (`private_duel` room
+type, `DuelRoom`, `src/duels/`) to avoid churn and keep invite links valid.
 
 Flow and screens (all in the Race Setup frame shipped in a66e2e6; numbered sections; footer with summary and main
 button):
 
 | # | Screen | Who acts | Shows | Exit |
 | --- | --- | --- | --- | --- |
-| 1 | Create / join | anyone | circuit cards (online circuits), laps, **room size 2–6**, driver card, room code | Create / Join |
+| 1 | Create / join | anyone | circuit cards (online circuits), laps, **room size 2–6** (sizes above 4 only on circuits the server allows), driver card, room code; **Rejoin your race** card when this device holds a seat | Create / Join / Rejoin |
 | 2 | Lobby | host configures | seats grid (2 columns ≤ 4, 3 columns 5–8), code, invite, **format: Single race / Grand Prix**, circuit or GP schedule, laps; Radio controls | Start (≥ 2 seats) |
 | 3 | Format config | host | GP: preset cups (Pacific/Frontier/Fleet from `core/progression.ts`) or custom 2–6 rounds | back to lobby |
 | 4 | Track intro | all | circuit card, round n/N, laps, 2 s, skippable | auto |
-| 5 | Route planning | each | own drawing, **deadline ring** (server time) | Lock in |
+| 5 | Route planning | each | own drawing, **90 s deadline ring** (server time, Q6) | Lock in, or sit out at 0 |
 | 6 | Waiting room | each | who is drawing / locked / loading, time left | auto |
 | 7 | Starting grid (staging) | all | cars on grid, row/slot per driver, loading status | all loaded or deadline |
 | 8 | Countdown | — | lights from server ticks (existing) | GO |
@@ -344,10 +348,24 @@ Plan (one engine, no fork):
    (0 points), standings tie-break unchanged. Local saves: bump `version` to 2 with an in-place reader for v1.
 3. Server `Series` wraps it: schedule chosen in lobby, round advance on RESULTS + intermission deadline, final standings
    screen, then back to lobby (room persists).
-4. Leave/join policy (Q7): joins only before round 1; a leaver keeps points and scores DNF afterwards; reconnect within
-   30 s keeps everything; host migration does not affect the series.
-5. Persistence (Q8): memory only in v1 (a server restart ends the GP, as it ends a race today). Persisting to Neon is
+4. Leave/join policy (Q7, decided): new players join only before round 1. **A dropped player can always reclaim their
+   seat** for the rest of the room's life, not only within 30 s: while away they score DNF for races they miss and keep
+   their points; host migration does not affect the series. See §7.1.
+5. Persistence (Q8, decided): memory only in v1 (a server restart ends the GP, as it ends a race today). Persisting to Neon is
    deferred until GPs are observed lasting > 30 min or restarts are observed mid-GP.
+
+### 7.1 Easier reconnection (Q7)
+
+Today a seat is kept 30 s (`allowReconnection(c, 30)`) and the reclaim token lives in `sessionStorage`
+(`src/duels/seat.ts`), so closing the tab or a longer phone interruption loses the seat [V]. Change:
+- At join the server issues a random **seat key** (sent only to that client); the device stores `{ code, created,
+  seatKey }` in `localStorage` per room, so reopening the app or the invite link finds it.
+- After the 30 s Colyseus window the seat becomes **Away** instead of being removed (GP: until the series ends; single
+  race rooms: for the room's life, the host may free an Away seat in the lobby). Away seats count against capacity.
+- Joining with a matching seat key (constant-time compare, rate-limited like failed joins) reattaches the same seat id,
+  name, paint, points and, mid-race, the same car (which kept following its line, as today).
+- UI: Home and the Private Race entry show **Rejoin your race** when a held seat exists; one tap, no code typing; a
+  failed rejoin says why (room closed, seat freed) and offers Create/Join.
 
 ---
 
@@ -366,7 +384,7 @@ Audio-only budget [A]: Opus 24–32 kbit/s per stream.
 | Cloudflare Realtime SFU | 1 | 7 | Low | Session/track API from our server (lower-level than LiveKit, no room SDK) | TURN free with SFU | Medium (we build room logic) | $0.05/GB egress after 1 000 GB/month free [E] |
 | RealtimeKit / other CPaaS (Daily, Agora, Fishjam) | 1 | 7 | Low | SDK | Built in | Low | Per-minute pricing [E] |
 
-Recommendation: **LiveKit Cloud on the free Build plan, behind a thin provider adapter** (`server/voice.ts`:
+Decision (Q4): **LiveKit Cloud on the free Build plan, behind a thin provider adapter** (`server/voice.ts`:
 `grant(roomCode, seatId) → {url, token}`, `revoke(roomCode)`), so Cloudflare Realtime can replace it if usage passes
 ~4 000 participant-minutes/month (80 % of free) and the Ship plan is unattractive. Mesh is rejected for 8 participants
 (upload and CPU on phones, renegotiation complexity). Self-hosting is rejected while the server is on Render.
@@ -410,7 +428,7 @@ Rule: an optimization merges only with before/after numbers from the same machin
 | Stage | Trigger (measured) | Change |
 | --- | --- | --- |
 | S0 now | — | Render Free (0.1 CPU) room server; Neon Free; Pages |
-| S1 | Six seats ready to enable **or** `/stats` p95 step × rooms > 60 % of the instance's CPU share **or** cold starts hurt tests | Paid single instance (Starter 0.5 CPU $7/month, or 1 CPU $25/month) [E]; keep one process; raise `DUEL_MAX_ROOMS`/`DUEL_CAPACITY` from measurements (Q3) |
+| S1 | `/stats` shows `behindMs` > 0 or p95 step × rooms > 60 % of the 0.1 CPU share in normal use, **or** the owner wants six seats on heavy circuits | Paid single instance (Starter 0.5 CPU $7/month, or 1 CPU $25/month) [E] — **needs owner approval** (Q3 chose Free for now); keep one process; raise limits from measurements |
 | S2 | One process > 60 % of a core at peak for a week, or event-loop lag p99 > 10 ms | Several processes; **route by room code** (encode instance in the code or invite URL; health lists instance) — no Redis yet |
 | S3 | > ~5 processes, or rooms must survive instance loss, or cross-instance lookup needed | Colyseus multi-process with Redis presence/driver; load balancer with sticky WebSocket; graceful drain per instance |
 | S4 | Users concentrated outside North America with RTT > 150 ms | Second region; client picks by `/health` latency at create |
@@ -459,12 +477,12 @@ machine info, committed under `docs/benchmarks/results/` only when they back a d
 | B-voice | 8 participants join/leave, phase transitions | connect success rate, time to revoke (< 1 s), no audio after revoke |
 | B-restart | SIGTERM during race/lobby | clean exit, client message |
 
-**Six-seat production gate** (all on the production instance type, or a same-spec staging service):
-- B-sim: 6 cars on the heaviest offered circuit, p99 step ≤ 25 % of the instance's per-tick CPU share; `behindMs` = 0
-  over one hour of test rooms in `/stats`.
+**Six-seat production gate** (on the Render Free instance, per Q3; circuits limited by `DUEL_SEAT_BUDGET`):
+- B-sim: 6 cars on the heaviest circuit allowed six seats, p99 step ≤ 25 % of the instance's per-tick CPU share;
+  `behindMs` = 0 over one hour of test rooms in `/stats` with one six-seat room plus one four-seat room open.
 - B-server: 6 seats at 150 ± 40 ms: receive-gap p99 ≤ 120 ms; existing latency spec passes at 6 seats.
 - B-client: 6-car race ≤ 150 draw calls on Low/Medium; owner iPhone p95 frame ≤ 33 ms (physical check, AGENTS.md).
-- B-reconnect: ≥ 98 % per phase. B-soak: RSS slope < 5 MB/h.
+- B-reconnect: ≥ 98 % per phase, including rejoin after 5 min away and after closing the app. B-soak: RSS slope < 5 MB/h.
 - Same gates, with 8 cars, for seven and eight seats (Phase 9).
 
 Regression: unit tests for machine transitions, grid 2–8 on all circuits, points/series; `pnpm test:legacy` for every
@@ -476,7 +494,7 @@ simulation change; duel browser suite extended with a 6-seat room (SDK clients f
 
 Ordering changes versus the brief: the state-machine extraction moves into Phase 1 (GP and deadlines depend on it);
 UI work is spread across phases (each feature ships with its screen) instead of one UI phase; voice (Phase 6) has no
-dependency on GP and can run in parallel on its own branch after Phase 3.
+dependency on GP and can be taken in any agent turn after Phase 3.
 
 ### Phase 0 — Baseline and harness
 Verified when: one command produces B-sim and B-server JSON for seats 2–8 on three circuits and a baseline file is
@@ -515,15 +533,19 @@ instance; production stays at 4 until the owner enables `DUEL_MAX_SEATS=6`.
 
 - **2.1 Capacity in protocol 5** (S) — `RoomView.capacity`; `settings.capacity` (lobby only, ≥ seats); `maxClients`;
   `/health.maxSeats`; Blocked by: 1.2, 1.4.
-- **2.2 Capacity weighting by seats** (XS) — weight × seats / 4 in `server/capacity.ts`; Blocked by: 2.1.
+- **2.2 Capacity weighting by seats** (S) — weight × seats / 4 in `server/capacity.ts`; per-circuit max seats from
+  `DUEL_SEAT_BUDGET`; at most `DUEL_LARGE_ROOMS` rooms above four seats; `/health.maxSeats` per circuit; Blocked by: 2.1.
 - **2.3 Paddock for 2–8 seats** (S) — room-size control on entry, seat grid columns, summary text; Blocked by: 2.1.
 - **2.4 Six-seat duel spec** (S) — 2 browsers + 4 SDK clients; Blocked by: 2.1, 1.3.
-- **2.5 Gate run and record** (S) — §12 gate on staging/production instance; Blocked by: 1.1, 1.5, 2.4, Q3.
+- **2.5 Gate run and record** (S) — §12 gate on the Free instance (a second free service for testing if the live one
+  is busy); Blocked by: 1.1, 1.5, 2.4.
 
 ### Phase 3 — Lifecycle and synchronization
 Verified when: machine tests cover every transition; duel suite covers deadline expiry, slow loader, host drop, drain.
 
-- **3.1 Server deadlines** (S) — drawing deadline (Q6), intermission deadline, `remainingMs` in views; Blocked by: 1.4.
+- **3.1 Server deadlines** (S) — 90 s drawing deadline then sit out (Q6), intermission deadline, `remainingMs` in
+  views; replaces the host's manual removal; Blocked by: 1.4.
+- **3.5 Seat keys and Away seats** (M) — §7.1; protocol 5; `localStorage` seat record; Rejoin card; Blocked by: 1.4.
 - **3.2 Staging phase + loaded acks** (S) — countdown starts when all loaded or after 10 s; Blocked by: 1.4.
 - **3.3 Host migration on drop** (XS) — after 10 s; Blocked by: 1.4.
 - **3.4 Graceful drain** (S) — SIGTERM handling, `server-updating` reason; Blocked by: none.
@@ -540,7 +562,7 @@ DNF, leavers; local tournaments unchanged (`tests/unit` tournament tests green, 
 - 5.1 `core/points.ts` and cup reuse (XS) · 5.2 Generalize tournament core (S) · 5.3 Server Series + format in lobby
   (M) · 5.4 Standings/intermission screens (S). Blocked by: 1.4, 3.1, Q2, Q7, Q8.
 
-### Phase 6 — Roadster Radio (own branch, parallelizable)
+### Phase 6 — Roadster Radio (self-contained, any turn after Phase 3)
 Verified when: B-voice passes; killing the provider (bad key) leaves rooms fully playable; no audio after revoke.
 - 6.1 Provider account and secrets (owner, Q4) · 6.2 `server/voice.ts` grant/revoke (S) · 6.3 Voice policy in machine
   (XS) · 6.4 Lazy client + controls (M) · 6.5 iOS permission string (XS). Blocked by: 3.1 (phases), Q4.
@@ -575,27 +597,29 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B11 | Capacity weight × seats (2.2) | XS | B10 | unit test |
 | B12 | Paddock 2–8 (2.3) | S | B10 | screenshots |
 | B13 | Six-seat duel spec (2.4) | S | B07, B10 | green in CI |
-| B14 | Six-seat gate run (2.5) | S | B05, B09, B13, Q3 | §12 numbers |
-| B15 | Server deadlines (3.1) | S | B08, Q6 | tests |
+| B14 | Six-seat gate run (2.5) | S | B05, B09, B13 | §12 numbers on Free |
+| B15 | Server deadlines, 90 s draw limit (3.1) | S | B08 | tests |
 | B16 | Staging + loaded (3.2) | S | B08 | tests |
 | B17 | Host migration on drop (3.3) | XS | B08 | test |
 | B18 | Graceful drain (3.4) | S | — | restart test |
-| B19 | Private Race naming + screens (4.x) | S–M | B15, B16, Q5 | screenshots |
-| B20 | Points module (5.1) | XS | Q2 | cup + tournament use it |
-| B21 | Tournament core v2 (5.2) | S | B20, Q7 | local saves migrate |
-| B22 | Server Series + GP lobby (5.3) | M | B08, B15, B21, Q8 | GP spec green |
+| B18a | Seat keys, Away seats, Rejoin (3.5) | M | B08 | rejoin after 5 min and after app close |
+| B19 | Private Race naming + screens (4.x) | S–M | B15, B16 | screenshots |
+| B20 | Points module (5.1) | XS | — | cup + tournament use it |
+| B21 | Tournament core v2 (5.2) | S | B20 | local saves migrate |
+| B22 | Server Series + GP lobby (5.3) | M | B08, B15, B18a, B21 | GP spec green |
 | B23 | Standings/intermission UI (5.4) | S | B22 | screenshots |
-| B24 | Voice adapter + policy (6.2–6.3) | S | B15, Q4 | revoke < 1 s |
+| B24 | Voice adapter + policy (6.2–6.3) | S | B15, owner LiveKit account | revoke < 1 s |
 | B25 | Voice client + controls (6.4–6.5) | M | B24 | B-voice |
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
 
-Suggested agent split (independent branches, no shared files): Claude Code B05/B08; Codex B06/B07/B09; voice
-(B24–B25) by either agent after B15. Shared files that need a claim in `AI_HANDOFF.md` before editing:
-`server/duel-room.ts`, `src/duels/protocol.ts`, `src/core/local-race.ts`, `src/main.ts`, `src/style.css`.
+Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
+hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets
+(B06, B07, B09, B12, B19) can alternate; voice (B24–B25) is self-contained. The other agent reviews the previous turn
+in `docs/reviews/` before starting.
 
 ---
 
-## 15. Architecture decision records (summary; full ADRs go to `docs/adr/` after approval)
+## 15. Architecture decision records (summary; full text in `docs/adr/`)
 
 | ADR | Decision | Alternatives rejected | Why |
 | --- | --- | --- | --- |
@@ -603,34 +627,36 @@ Suggested agent split (independent branches, no shared files): Claude Code B05/B
 | 002 | Keep 60 Hz simulation and 20 Hz full-state quantized frames | Delta frames, custom binary, adaptive rates | 8-car frame ≈ 80 kbit/s; simplicity and resync-free recovery |
 | 003 | Optimize static track queries before car-car broad phase | Sweep-and-prune now | Profile: contacts ~3 %, track queries ~70 % |
 | 004 | One championship engine: generalized `core/tournament.ts` | New online GP module | No online GP exists; avoid two implementations |
-| 005 | Voice on a managed SFU behind an adapter; server-enforced phase gating | P2P mesh; self-hosted SFU on Render | Mesh fails at 8 on phones; Render lacks UDP |
-| 006 | Rooms and GP in memory; Postgres only for cups | Persist rooms | No measured need; DB stays out of the tick |
+| 005 | Voice on LiveKit Cloud (free Build) behind an adapter; server-enforced phase gating | P2P mesh; self-hosted SFU on Render; Cloudflare Realtime (kept as fallback) | Mesh fails at 8 on phones; Render lacks UDP; best SDK for the effort |
+| 006 | Rooms and GP in memory; Postgres only for cups (Q8) | Persist rooms/GP | No measured need; DB stays out of the tick |
+| 009 | Seats survive drops for the room's life via device seat keys (Q7) | 30 s window only | Remote friends on phones drop often; rejoining must be one tap |
+| 010 | Stay on Render Free; > 4 seats only on light circuits, one such room (Q3) | Paid instance now | Owner keeps online play free; revisit at the S1 trigger |
 | 007 | Seat count is configuration + server flag; 8 architectural, 6 offered after gate | Hard-coded 6 | Expansion without redesign |
-| 008 | Multi-row grid for > 4 cars (pending Q1) | Narrower cars/road | Physical road width is fixed rules |
+| 008 | Two rows for > 4 cars, back row rotating per race/round (Q1) | Narrower cars/road; cap at 4 | Physical road width is fixed by the rules |
 
 ---
 
-## 16. Open questions and decisions requiring approval
+## 16. Owner decisions (2026-11-28) and remaining approval
 
-1. **Q1 Grid for 5–8 cars.** Two rows of up to four, second row 7.4 m back; driver order across rows rotates each race
-   in a room (and each GP round) so nobody always starts behind. *Recommended.* Alternative: cap rooms at 4.
-2. **Q2 Online Grand Prix points.** 10/6/4/3/2/1/0/0 for every room size (same as the Weekend Cup); local tournaments
-   keep 10/6/4/0. *Recommended.*
-3. **Q3 Hosting for six seats.** Develop and test on Free; before enabling six seats in production move the room
-   server to a paid instance (Starter 0.5 CPU, about $7/month, or 1 CPU about $25/month) chosen from Phase 0 numbers.
-   *Recommended.* Alternative: stay free and allow six seats only on light circuits.
-4. **Q4 Voice provider.** LiveKit Cloud free Build plan behind an adapter (you create the account; two secrets go in
-   Render). *Recommended.* Alternatives: Cloudflare Realtime; defer voice until after the Grand Prix.
-5. **Q5 Name.** Player-facing "Private Race", internal names unchanged. *Recommended.*
-6. **Q6 Drawing time limit.** 120 s server deadline shown to everyone; a driver without a locked line sits out that
-   race (stays in the room). *Recommended.*
-7. **Q7 Grand Prix joins/leaves.** Join only before round 1; leavers keep points and score DNF later; 30 s reconnect
-   keeps the seat. *Recommended.*
-8. **Q8 Grand Prix persistence.** Memory only in v1. *Recommended.*
-9. Collaboration decisions (plan location, branching, issue tracking) — see the coordination proposal in the chat and
-   `AI_HANDOFF.md` once approved.
+| # | Question | Decision |
+| --- | --- | --- |
+| Q1 | Grid for 5–8 cars | Two rows of up to four; back row rotates every race in the room and every GP round |
+| Q2 | Online GP points | 10/6/4/3/2/1/0/0 for every room size (same as the Weekend Cup); local tournaments keep 10/6/4/0 |
+| Q3 | Hosting | Stay on Render Free; more than four seats only on light circuits, one such room at a time |
+| Q4 | Voice | LiveKit Cloud free Build plan behind an adapter (owner creates the account; secrets only in Render) |
+| Q5 | Name | Player-facing "Private Race"; internal names unchanged |
+| Q6 | Drawing limit | 90 s server deadline; a driver without a locked line sits out that race and stays in the room |
+| Q7 | GP joins | Join only before round 1; dropped players can always reclaim their seat, and rejoining must be easy (§7.1) |
+| Q8 | GP persistence | Memory only in v1 |
+| — | Plans location | All plans move to `docs/plans/` |
+| — | Branching | `main` only; agents take turns (no concurrent edits) |
+| — | Issues/backlog | Files in the repository (`docs/OPEN_ISSUES.md`, backlog table here) |
 
-Assumptions (correct me): Render does not offer UDP for web services; Capacitor's WKWebView allows microphone access
+**Remaining approval:** the owner approves this plan before Phase 0 starts. After Phase 0 the baseline numbers are
+reported; if they show six seats cannot meet the §12 gate on Free even on light circuits, that is brought back as a
+question (it would revisit Q3), not worked around.
+
+Assumptions: Render does not offer UDP for web services; Capacitor's WKWebView allows microphone access
 with an Info.plist string; Opus voice at 24–32 kbit/s; the sandbox CPU ratios transfer to Render; average room 4 seats;
 40 % of users racing at a time.
 

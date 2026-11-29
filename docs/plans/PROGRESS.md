@@ -1,0 +1,18 @@
+# Plans in progress
+
+Current development status for every agent. Update a row when a phase lands, in the same commit. The live state of
+work in progress (who holds the turn, what is half done) is in [`AI_HANDOFF.md`](../../AI_HANDOFF.md).
+
+| Plan | Status |
+| --- | --- |
+| [Private Multiplayer 2.0: 2–8 seat rooms, room lifecycle, Private Race UI, Private Grand Prix, Roadster Radio](pending/private-multiplayer-2.md) | Draft with owner decisions recorded 2026-11-28; awaiting approval to start Phase 0 |
+| [Online fixes, CI and load time, capacity, paddock, more online circuits, Weekend Cup](pending/paddock-circuits-cup.md) | Approved 2026-11-27; stages 1–5 released (release run #110, `00939c4`); online setup screens in the Race Setup layout and 2-lap default released (`a66e2e6`); seven online circuits enabled 2026-11-29; owner device checks remain ([owner steps](pending/paddock-circuits-cup-owner-steps.md)) |
+
+## Archived
+| Plan | Outcome |
+| --- | --- |
+| [Multiplayer rematches, clearer cars, Private Duel fixes and San Diego Fleet](archive/multiplayer-rematch-fleet.md) | Done; owner real-device test folded into the next plans |
+| [Release handoff, duel messages, drawing and input cleanup, Fleet fixes](archive/release-multiplayer-input.md) | Done; stages 1 and 2 released (067982d); owner iPhone check and frame-time benchmark carried into paddock-circuits-cup Phase 9 |
+
+Plans moved from the top-level `plans/` folder to `docs/plans/` on 2026-11-28 (owner decision); paths inside archived
+plans are historical.

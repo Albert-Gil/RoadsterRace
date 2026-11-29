@@ -1,8 +1,8 @@
-import { findCircuit } from '../../../src/content/circuits';
-import { compileRoute, createPracticeSamples } from '../../../src/core/route';
-import { RaceSimulation } from '../../../src/core/simulation';
-import { stepRacers, createContactLog } from '../../../src/core/stepping';
-import { gridPose } from '../../../src/core/local-race';
+import { findCircuit } from '../../../../src/content/circuits';
+import { compileRoute, createPracticeSamples } from '../../../../src/core/route';
+import { RaceSimulation } from '../../../../src/core/simulation';
+import { stepRacers, createContactLog } from '../../../../src/core/stepping';
+import { gridPose } from '../../../../src/core/local-race';
 const track = findCircuit(process.argv[2] ?? 'lax').track;
 const r = compileRoute(createPracticeSamples(track), track); if (!r.ok) throw Error(r.message);
 console.log('barriers', track.barriers?.length, 'centerline', track.centerline.length, 'terrain', !!track.terrain, 'hazards', (track as any).hazards?.length);

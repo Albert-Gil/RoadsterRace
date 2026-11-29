@@ -1,11 +1,11 @@
 import { performance } from 'node:perf_hooks';
 import { getMessageBytes, Protocol } from '@colyseus/core';
-import { findCircuit } from '../../../src/content/circuits';
-import { compileRoute, createPracticeSamples } from '../../../src/core/route';
-import { RaceSimulation } from '../../../src/core/simulation';
-import { stepRacers, createContactLog } from '../../../src/core/stepping';
-import { gridPose } from '../../../src/core/local-race';
-import { packFrame } from '../../../src/duels/protocol';
+import { findCircuit } from '../../../../src/content/circuits';
+import { compileRoute, createPracticeSamples } from '../../../../src/core/route';
+import { RaceSimulation } from '../../../../src/core/simulation';
+import { stepRacers, createContactLog } from '../../../../src/core/stepping';
+import { gridPose } from '../../../../src/core/local-race';
+import { packFrame } from '../../../../src/duels/protocol';
 const circuitIds = (process.argv[2] ?? 'coastal-launch,golden-gate,snowy-tahoe,lax').split(',');
 const TICKS = Number(process.argv[3] ?? 1800);
 for (const id of circuitIds) {
