@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | Review answered; next B27 (built locally by Claude Code, lands with extra tests), then B28b and Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
+| Claude Code | 2026-11-29 | B27: Change circuit after Results (protocol 5), extra room tests | `server/duel-room.ts`, `src/duels/*`, `src/style.css`, `tests/unit/private-duels.test.ts`, `tests/unit/duel-screen.test.ts`, `tests/duels/paddock.spec.ts`, `docs/PRIVATE_DUELS.md`, `docs/plans/` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
