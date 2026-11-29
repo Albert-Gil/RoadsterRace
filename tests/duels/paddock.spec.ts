@@ -139,6 +139,13 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
       await expect(d.locator('.paddock-line')).toContainText('Golden Gate');
       expect(await page.evaluate(() => (window as any).__roadster.getState().circuitId)).toBe('golden-gate');
     }
+    // Leaving the room reloads the previous circuit, yet Settings still describes the last online race (B28b).
+    await host.getByRole('dialog').getByRole('button', { name: 'Home', exact: true }).click();
+    await expect(host.locator('.playground')).toHaveAttribute('data-phase', 'welcome', { timeout: 20000 });
+    await host.getByRole('button', { name: 'Settings', exact: true }).click();
+    const online = host.locator('#settings .race-graphics[data-race="online"]');
+    await expect(online).toContainText('Last online race · Golden Gate, 2 cars');
+    await expect(online).toContainText(/frames \d+\/\d+ ms \(typical\/slow\) over \d+/);
   } finally { await leave(host, guest); }
 });
 

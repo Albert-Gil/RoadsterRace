@@ -10,7 +10,7 @@ import { formatTime } from '../../src/ui/format';
 import { appShellMarkup } from '../../src/app/shell';
 import { arrivesHome, nextHero } from '../../src/app/hero';
 import { handoffPanel } from '../../src/ui/panels/planning';
-import { renderStatsNote, settingsPanel } from '../../src/ui/panels/settings';
+import { raceGraphicsNote, renderStatsNote, settingsPanel } from '../../src/ui/panels/settings';
 import { pausedPanel } from '../../src/ui/panels/race';
 import { raceSetupMarkup } from '../../src/presentation/race-setup';
 import { defaultPreferences } from '../../src/presentation/race-settings';
@@ -107,6 +107,13 @@ describe('navigation and sizing', () => {
     // Image-quality readout (plan B28): render scale, typical/slow frame times and Auto step-downs.
     expect(renderStatsNote({ scale: 1.5, frameP50Ms: 16.4, frameP95Ms: 24.6, stepDowns: 2 })).toContain('Rendering at 1.50× screen pixels · frames 16/25 ms (typical/slow) · lowered 2× this session');
     expect(renderStatsNote({ scale: 1, frameP50Ms: null, frameP95Ms: null, stepDowns: 0 })).toContain('Rendering at 1.00× screen pixels.');
+    // Race-scoped snapshot (plan B28b): the last online and local race, kept after leaving the room.
+    const race = { frames: 2400, frameP50Ms: 16.6, frameP95Ms: 24.4, longGaps: 3, levelAtStart: 'medium' as const, level: 'low' as const, stepDowns: 0, stepDownPending: true, scale: 1.5,
+      renderWidth: 585, renderHeight: 270, cssWidth: 390, cssHeight: 180, devicePixelRatio: 3, circuitName: 'Golden <Gate>', cars: 2, choice: 'auto' as const, renderer: 'webgl2' as const };
+    expect(raceGraphicsNote({ ...race, online: true })).toContain('Last online race · Golden &lt;Gate&gt;, 2 cars · Auto Low (started Medium) · WebGL 2 · 585×270 px for 390×180 CSS px at 3× density (scale 1.50) · frames 17/24 ms (typical/slow) over 2400 · 3 pauses over 250 ms · Auto lowers quality after this race.');
+    expect(raceGraphicsNote({ ...race, online: false, cars: 1, level: 'medium', choice: 'medium', longGaps: 0, stepDownPending: false, devicePixelRatio: 2.5, frameP50Ms: null, frameP95Ms: null, frames: 0 })).toContain('Last local race · Golden &lt;Gate&gt;, 1 car · Medium (fixed) · WebGL 2 · 585×270 px for 390×180 CSS px at 2.5× density (scale 1.50) · no frame samples.');
+    const both = settingsPanel({ soundOn: true, graphics: { choice: 'auto', level: 'low', renderer: 'webgl2', activeRenderer: 'webgl2', races: { online: { ...race, online: true }, local: { ...race, online: false } } }, buildId: 'x' });
+    expect(both.indexOf('data-race="online"')).toBeLessThan(both.indexOf('data-race="local"'));
     expect(appShellMarkup()).toContain('<dialog id="settings"'); expect(appShellMarkup()).not.toContain('Touch test');
     const setup = raceSetupMarkup(defaultPreferences(), 2, { enabled: false, custom: false, schedule: [] });
     expect(setup).not.toContain('data-action="graphics"'); expect(setup).not.toContain('data-action="renderer"'); expect(setup).toContain('01 /</span> RACE FORMAT');

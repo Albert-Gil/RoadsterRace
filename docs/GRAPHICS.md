@@ -24,6 +24,13 @@ preference (`localStorage` key `roadster-race.graphics.v1`), separate from race 
    ends or pauses, so a rebuild never interrupts driving. It never steps back up during a
    session, so it cannot oscillate. The setup screen shows the tier Auto is currently using.
 
+**Settings → Graphics** also shows the current scene's render scale and recent frame times, and one line each for
+the **last online race** and the **last local race** on this device: circuit and cars, selected and effective tier
+(and the tier at the start if Auto lowered it), renderer, render size versus CSS size and density, typical/slow frame
+times over the race (countdown to Results, pauses included), how many frames took over 250 ms, and whether Auto
+lowered or will lower quality. These lines are recorded at Results, so they survive leaving a room (which reloads
+the previous circuit) (`GameScene.beginRaceSample`/`endRaceSample`, `raceGraphicsNote` in `src/ui/panels/settings.ts`).
+
 A fixed choice never changes by itself.
 
 ## What each tier renders
@@ -192,8 +199,8 @@ Grand Canyon's natural rock Hop trail keeps its existing scenery.
 - `tests/browser/graphics.spec.ts`: switching tiers live, persistence, identical route
   compilation across tiers, every venue on Ultra without errors, zoom guard.
 - Performance on real devices is **not yet measured**. Software WebGL (CI and this project's
-  sandbox) is far slower than any GPU and is not representative; use the setup screen on the
-  iPhone/iPad and note which tier Auto settles on.
+  sandbox) is far slower than any GPU and is not representative (its frames often exceed 250 ms and appear only as
+  long pauses); on the iPhone/iPad, finish an online and a local race and read both lines in Settings → Graphics.
 
 ## Renderer: WebGL 2 or WebGPU (beta)
 

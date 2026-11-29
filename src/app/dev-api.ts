@@ -29,6 +29,8 @@ export interface DevContext {
   activeChallenge: ChallengeId | null;
   /** Private room: whether the previous race's buffered frames are still being presented. */
   duelRace?: boolean;
+  /** Last online/local race rendering snapshots shown in Settings (B28b). */
+  raceGraphics?: Record<string, unknown>;
 }
 
 /**
@@ -39,11 +41,11 @@ export function installDevApi(read: () => DevContext) {
   Object.assign(window, { __roadster: new Proxy({}, { get: (_, key) => (devApi(read()) as Record<string | symbol, unknown>)[key] }) });
 }
 
-function devApi({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke, activeTrack, raceTouches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace }: DevContext) {
+function devApi({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke, activeTrack, raceTouches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace, raceGraphics }: DevContext) {
   return {
     // Test fixture. Players reach the same practice line only through the tutorial's Example button.
     usePracticeLine: usePractice,
-    getState: () => ({ phase,pauseReason,activeChallenge,duelRace:!!duelRace,tutorial:tutorial?{...tutorial}:null,mode:sessionOptions.mode,difficulty:sessionOptions.difficulty,humanCount:humans(),controllers:Array.from({length:playerCount},(_,i)=>controllerFor(sessionOptions.mode,i)),personalBestLap:personalLap?.duration??null,ghostEnabled:preferences.ghost!==false, tournament: activeTour ? structuredClone(activeTour.state) : null, roundIndex, contactCount: race?.contactCount ?? 0, circuitId: activeCircuit.id, theme: theme.id, playerCount, lapCount, drivers: preferences.drivers.map((driver, i) => ({ name: driverName(i), paint: driverPaint(i), color: finishFor(driverPaint(i)).color })), turn, confirmedCount: confirmedRoutes.length, readyPlayers: [...readyPlayers], visibleRouteCount: world.visibleRouteCount, route: route ? { length: route.length, drawingDuration: route.drawingDuration, crossings: route.crossings?.map(c => c.id) ?? [], joined: drawingTrim?.joined ?? false, leadInCount: drawingTrim?.leadIn.length ?? 0, tailCount: drawingTrim?.tail.length ?? 0, cleanup: route.cleanup ? { ...route.cleanup } : null } : null, race: race ? { ...race.racers[0].state } : null, best,
+    getState: () => ({ phase,pauseReason,activeChallenge,duelRace:!!duelRace,raceGraphics:structuredClone(raceGraphics ?? {}),tutorial:tutorial?{...tutorial}:null,mode:sessionOptions.mode,difficulty:sessionOptions.difficulty,humanCount:humans(),controllers:Array.from({length:playerCount},(_,i)=>controllerFor(sessionOptions.mode,i)),personalBestLap:personalLap?.duration??null,ghostEnabled:preferences.ghost!==false, tournament: activeTour ? structuredClone(activeTour.state) : null, roundIndex, contactCount: race?.contactCount ?? 0, circuitId: activeCircuit.id, theme: theme.id, playerCount, lapCount, drivers: preferences.drivers.map((driver, i) => ({ name: driverName(i), paint: driverPaint(i), color: finishFor(driverPaint(i)).color })), turn, confirmedCount: confirmedRoutes.length, readyPlayers: [...readyPlayers], visibleRouteCount: world.visibleRouteCount, route: route ? { length: route.length, drawingDuration: route.drawingDuration, crossings: route.crossings?.map(c => c.id) ?? [], joined: drawingTrim?.joined ?? false, leadInCount: drawingTrim?.leadIn.length ?? 0, tailCount: drawingTrim?.tail.length ?? 0, cleanup: route.cleanup ? { ...route.cleanup } : null } : null, race: race ? { ...race.racers[0].state } : null, best,
       players: race?.racers.map(racer => ({ ...racer.state })) ?? [], standings: race?.standings() ?? [], ghostStartRemaining: race?.ghostStartRemaining ?? 0,
       renderedPlayers: world.vehicles.slice(0, playerCount).map(vehicle => ({ x: vehicle.root.position.x, y: vehicle.root.position.y, z: vehicle.root.position.z, heading: vehicle.root.rotation.y })),
       raceInputs: { activations: [...raceTouches.activations], cancellations: [...raceTouches.cancellations], active: [0, 1, 2, 3].map(i => raceTouches.active(i)) },

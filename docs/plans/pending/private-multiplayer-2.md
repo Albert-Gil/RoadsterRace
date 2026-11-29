@@ -2,7 +2,8 @@
 
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
-changes in §18). **B27 done** (§6.1, protocol 5). Next: B28b, then Phase 1. Owner questions: §16 Q9–Q14.
+changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). Next: Phase 1. Owner
+questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
 Evidence labels used throughout: **[V]** verified in this repository or by a measurement in this session (file, function
@@ -401,7 +402,9 @@ Plan:
    renderer, render and CSS size, DPR, circuit, seat count, phase, frame p50/p95, long-gap (> 250 ms) count; Settings
    shows the last online and the last local race. The owner then compares online and local four-car races on the same
    iPhone, circuit and orientation, with Auto and with fixed Medium. This separates low resolution from judder caused
-   by frame pacing or network delivery. No visual change.
+   by frame pacing or network delivery. No visual change. **B28b shipped 2026-11-29** [V: `GameScene.beginRaceSample`/
+   `endRaceSample`, `raceGraphicsNote`; `tests/unit/ui.test.ts`, `tests/browser/prototype.spec.ts` (local race across a
+   pause), `tests/duels/paddock.spec.ts` (online line survives Home)]. Owner reading pending (OI-3).
 2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner
@@ -761,7 +764,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
-| B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
+| B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time | XS | — | fields visible; unit test |
@@ -861,7 +864,7 @@ OI-8 corrected.
 | 1 Foundations | Not started |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
-| 4 UI | B27 Change circuit done 2026-11-29 (protocol 5); rest not started (Race Setup frame shipped a66e2e6) |
+| 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |
 | 5 Grand Prix | Not started |
 | 6 Radio | Not started |
 | 7 Testing | Not started |

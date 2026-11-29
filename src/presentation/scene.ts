@@ -64,6 +64,12 @@ import { JumpFeedback } from './jump-feedback';
 
 interface CameraFrame{away:Vector3;right:Vector3;up:Vector3;cx:number;cy:number;rx:number;ry:number;tangent:number;aspect:number;distance:number;height:(p:Point)=>number}
 
+/** One race's rendering, sampled from its countdown to Results (B28b). Frame times exclude gaps over 250 ms. */
+export interface RaceFrameSample {
+  frames: number; frameP50Ms: number | null; frameP95Ms: number | null; longGaps: number;
+  levelAtStart: GraphicsLevel; level: GraphicsLevel; stepDowns: number; stepDownPending: boolean; scale: number;
+  renderWidth: number; renderHeight: number; cssWidth: number; cssHeight: number; devicePixelRatio: number;
+}
 export class GameScene {
   private overviewFits = new Map<string, {position:Vector3;target:Vector3;distance:number;frame:CameraFrame}>();
   /** Overview orientation and safe rectangle from the last fit; sector zoom reuses them. */
@@ -121,6 +127,8 @@ export class GameScene {
   /** Recent rendered frame intervals (ms) and Auto step-downs this session, for the Settings readout (plan B28). */
   private recentFrames: number[] = [];
   private stepDowns = 0;
+  /** Frames of the race in progress (countdown to Results), for the race-scoped snapshot in Settings (plan §6.2, B28b). */
+  private raceSample?: { frames: number[]; longGaps: number; stepDowns: number; level: GraphicsLevel };
   private lastFrame = 0;
   private renderedOnce = false;
   private stepDownPending = false;
@@ -534,6 +542,19 @@ export class GameScene {
     this.setPlanningPlayer(this.activePlayer);
   }
   /** Render scale (device pixels per CSS pixel), recent frame times and Auto step-downs: what Settings shows. */
+  /** Starts sampling frame intervals for one race (countdown or a race joined in progress). */
+  beginRaceSample() { this.raceSample = { frames: [], longGaps: 0, stepDowns: this.stepDowns, level: this.graphicsLevel }; }
+  /** Ends the race's sample: frame times, long gaps, tier and render size, read before the scene can be replaced. */
+  endRaceSample(): RaceFrameSample | undefined {
+    const r = this.raceSample; this.raceSample = undefined;
+    if (!r) return undefined;
+    const sorted = [...r.frames].sort((a, b) => a - b), at = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
+    const canvas = this.engine.getRenderingCanvas();
+    return { frames: sorted.length, frameP50Ms: at(0.5), frameP95Ms: at(0.95), longGaps: r.longGaps, levelAtStart: r.level, level: this.graphicsLevel,
+      stepDowns: this.stepDowns - r.stepDowns, stepDownPending: this.stepDownPending, scale: 1 / this.engine.getHardwareScalingLevel(),
+      renderWidth: this.engine.getRenderWidth(), renderHeight: this.engine.getRenderHeight(), cssWidth: canvas?.clientWidth ?? 0, cssHeight: canvas?.clientHeight ?? 0,
+      devicePixelRatio: typeof devicePixelRatio === 'number' ? devicePixelRatio : 1 };
+  }
   renderStats() {
     const sorted = [...this.recentFrames].sort((a, b) => a - b), at = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
     return { scale: 1 / this.engine.getHardwareScalingLevel(), frameP50Ms: at(0.5), frameP95Ms: at(0.95), stepDowns: this.stepDowns };
@@ -665,6 +686,7 @@ export class GameScene {
     // The start box border and arrows breathe gently while visible, so a first-time player finds them.
     if (this.approach.isVisible && this.approach.material) { const z = startZoneAppearance; this.approach.material.alpha = reduced ? z.guideAlpha : z.pulseLow + (z.guideAlpha - z.pulseLow) * (0.5 + 0.5 * Math.cos(time * Math.PI * 2 * z.pulseHz)); }
     if (frameMs > 0 && frameMs <= 250) { this.recentFrames.push(frameMs); if (this.recentFrames.length > 600) this.recentFrames.shift(); }
+    if (this.raceSample && frameMs > 0) { if (frameMs > 250) this.raceSample.longGaps++; else if (this.raceSample.frames.length < 36000) this.raceSample.frames.push(frameMs); }
     if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs)) this.stepDownPending = true;
     // Rebuilding shadows and passes can stall a frame; never do it mid-race (it would trigger the slow-frame pause).
     if (this.stepDownPending && !['racing', 'countdown'].includes(this.layoutMode)) {

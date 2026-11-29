@@ -85,6 +85,11 @@ test('two-lap race, held thrust, pause/resume, results and retry', async ({ page
   await expect(page.locator('.finish-time')).toHaveText(formatTime(Math.min(...result.race.lapTimes)));
   await expect(page.locator('.result-detail span')).toHaveText(result.race.lapTimes.map((lap: number, i: number) => `Lap ${i + 1} ${formatTime(lap)}`));
   await page.screenshot({ path: 'artifacts/race-results.png' });
+  // The race's rendering snapshot for Settings (plan B28b) covers the whole race, across the pause.
+  const local = result.raceGraphics.local;
+  expect(local).toMatchObject({ online: false, circuitName: 'Newport Island', cars: 1 });
+  // Software WebGL here can take over 250 ms per frame; those count as long gaps instead of frame times.
+  expect(local.frames + local.longGaps).toBeGreaterThan(30); expect(local.renderWidth).toBeGreaterThan(0); expect(result.raceGraphics.online).toBeUndefined();
   await page.getByRole('button', { name: 'Restart' }).click();
   const retry = await state(page); expect(retry.phase).toBe('countdown'); expect(retry.race.time).toBe(0); expect(retry.race.thrustCount).toBe(0); expect(retry.route).toEqual(result.route);
 });

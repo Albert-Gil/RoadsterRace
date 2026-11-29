@@ -60,7 +60,7 @@ import { abilityControlsMarkup } from './ui/controls';
 import { gridLabelPositions, RACE_CHIP_SECONDS, type GridLabelAnchor } from './ui/grid-labels';
 import { welcomePanel } from './ui/panels/welcome';
 import { tourDiscardPanel, tourExitPanel, tourIntroPanel, tourReplacePanel, tournamentResultsMarkup } from './ui/panels/tournament';
-import { settingsPanel } from './ui/panels/settings';
+import { settingsPanel, type RaceGraphics } from './ui/panels/settings';
 import { handoffPanel, planningPanel } from './ui/panels/planning';
 import { errorPanel, pausedPanel, readyPanel } from './ui/panels/race';
 import { raceResultsPanel, timeTrialResultsPanel } from './ui/panels/results';
@@ -229,7 +229,9 @@ function showHero() {
 heroImage.addEventListener('load', () => heroPicture.classList.add('loaded'));
 heroImage.addEventListener('error', () => heroPicture.classList.remove('loaded'));
 /** Settings sheet (a modal dialog): sound, touch test, graphics and renderer. Rendered at start so it is always current. */
-const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats() }, buildId: __BUILD_ID__ });
+/** The last online and local race's rendering (B28b): kept here, outside the scene, so leaving a room keeps it. */
+const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = {};
+const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
 function refreshSettings(focus?: string) {
   const active = document.activeElement instanceof HTMLElement && settingsDialog.contains(document.activeElement) ? document.activeElement : null;
   settingsDialog.innerHTML = settingsPanel(settingsView());
@@ -419,6 +421,10 @@ function setPhase(next: Phase) {
   if (next !== phase) pressTracker.nextScreen();
   world?.showHopCue(hopCuePoint(next));
   if (next === 'results' && phase !== 'results') ballot = [];
+  // Race-scoped rendering sample: from the countdown (or a race joined in progress) to Results.
+  const inRace = (p: Phase) => p === 'countdown' || p === 'racing' || p === 'paused' || p === 'coaching';
+  if (inRace(next) && !inRace(phase)) world?.beginRaceSample();
+  if (next === 'results' && inRace(phase)) { const sample = world?.endRaceSample(); if (sample) raceGraphics[duel ? 'online' : 'local'] = { ...sample, online: !!duel, circuitName: activeTrack.name, cars: playerCount, choice: graphicsChoice, renderer: activeRenderer }; }
   if (next === 'drawing') strokeCompiler.prepare(activeTrack);
   else if (phase === 'drawing') strokeCompiler.close();
   // Coaching is a frozen race: it keeps the racing layout and is marked separately for the coach styles.
@@ -1098,7 +1104,7 @@ try {
     if (now > noticeUntil && notice.textContent) notice.textContent = '';
     if (!duel?.covering) world.render(now / 1000, phase === 'welcome' || phase === 'tour-resume');
   });
-  if (import.meta.env.DEV) installDevApi(() => ({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke: drawing.samples, activeTrack, raceTouches: input.touches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace: !!remote }));
+  if (import.meta.env.DEV) installDevApi(() => ({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke: drawing.samples, activeTrack, raceTouches: input.touches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace: !!remote, raceGraphics }));
 } catch (error) { if(reclaimed)void reclaimed.leave().catch(()=>{}); console.error(error); canvas.hidden = true; setPhase('error'); renderPanel(error instanceof Error ? error.message : undefined); }
 }
 void start();
