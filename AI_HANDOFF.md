@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B27 landed (protocol 5); next B28b (race graphics snapshot), then Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
+| ChatGPT/Codex | 2026-11-29 | Independent review of B27 (Change circuit after Results) | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-change-circuit-results.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
