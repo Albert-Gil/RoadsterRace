@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B27 follow-up/B28b review (5 findings); B28b diagnostics fixes and tests | `src/presentation/scene.ts`, `src/presentation/graphics.ts`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/app/dev-api.ts`, `tests/unit/*`, `tests/browser/prototype.spec.ts`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md` (Response), `docs/GRAPHICS.md`, `docs/plans/` |
+| none | 2026-11-29 | B28b diagnostics revised after review. Next: owner iPhone readings (procedure below); Codex may review `e91cb66`; agents Phase 1 (B05 profile-first, B08). B29/B30 pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,30 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B28b diagnostics fixes after the Codex review
+- Commits: `9ef9e3a` (take turn), `e91cb66` (B28b diagnostics and review response), then this handoff, on `main`.
+- Completed: [review response](docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md#response-by-the-author-of-the-reviewed-work),
+  5 findings accepted (finding 3 with one adapted part: readings are saved on the device). A fresh sample per race
+  (Restart from Pause included, kept across Resume); every foreground racing frame in p95; background, loading,
+  covered and paused frames counted and labelled separately; Auto's tier history with phases; no pending step
+  below Low; the Copy link check polls for the copied link. Reservation expiry stays with B08.
+- Decision flagged for the owner (no action needed unless you object): readings are kept in this browser's local
+  storage (`roadster-race-graphics-v2`), never sent anywhere, so one survives reopening the app.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (113 files, 1134 tests); duel browser suite 19/19;
+  `tests/browser/graphics.spec.ts` + `prototype.spec.ts` 13/13. Not run: the rest of the general browser suite
+  (`car-effects-budget` orbital cases time out locally, OI-2), `pnpm test:legacy` (no simulation change), physical
+  iPhone. The background/loading classification is unit-tested in the sampler; its wiring to real
+  `visibilitychange` and Babylon's pending-data count is not exercised by a browser test.
+- Owner iPhone procedure (needs this release live; Safari, landscape, Newport Island, 2 laps, 2 cars, no app
+  switching during a race):
+  1. Pass A, Auto: Settings → Graphics → Auto. Close the Safari tab, reopen the game. On the PC, create a Private
+     room (Newport Island, 2 laps); join on the iPhone; both draw; race to Results; tap Home.
+  2. Close the tab, reopen the game. Multiplayer → 2 players, Newport Island, 2 laps; draw both lines; race to
+     Results; tap Home. Settings → Graphics: screenshot both "Last online race" and "Last local race" notes.
+  3. Pass B, control: Settings → Graphics → Medium, then repeat steps 1–2 and screenshot again. Set Auto back.
+- Next actions: owner sends the two screenshots; then B29/B30 decisions (plan §6.2; Q14 only if needed). Agents:
+  Phase 1 (B05 profile-first, B08 with B27's transition, its tests and reservation expiry).
 
 ### 2026-11-29 — ChatGPT/Codex — Drawing countdown and partial drawings
 - Commits: `5b6eab1` (take turn), `ee39484` (private rooms), `7f2f61c` (Weekend Cup), on `main`.
