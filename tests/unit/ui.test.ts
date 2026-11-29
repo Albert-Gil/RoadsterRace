@@ -10,7 +10,7 @@ import { formatTime } from '../../src/ui/format';
 import { appShellMarkup } from '../../src/app/shell';
 import { arrivesHome, nextHero } from '../../src/app/hero';
 import { handoffPanel } from '../../src/ui/panels/planning';
-import { settingsPanel } from '../../src/ui/panels/settings';
+import { renderStatsNote, settingsPanel } from '../../src/ui/panels/settings';
 import { pausedPanel } from '../../src/ui/panels/race';
 import { raceSetupMarkup } from '../../src/presentation/race-setup';
 import { defaultPreferences } from '../../src/presentation/race-settings';
@@ -103,6 +103,10 @@ describe('navigation and sizing', () => {
     expect(html).toContain('id="sound-button" data-action="sound" aria-pressed="false"'); expect(html).toContain('data-action="diagnostics"');
     expect(html).toContain('aria-label="Graphics quality"'); expect(html).toContain('aria-label="Renderer"');
     expect(html).toContain('WebGPU unavailable here · using WebGL 2'); expect(html).toContain('TEST BUILD abc&lt;1&gt;');
+    expect(html).not.toContain('render-stats');
+    // Image-quality readout (plan B28): render scale, typical/slow frame times and Auto step-downs.
+    expect(renderStatsNote({ scale: 1.5, frameP50Ms: 16.4, frameP95Ms: 24.6, stepDowns: 2 })).toContain('Rendering at 1.50× screen pixels · frames 16/25 ms (typical/slow) · lowered 2× this session');
+    expect(renderStatsNote({ scale: 1, frameP50Ms: null, frameP95Ms: null, stepDowns: 0 })).toContain('Rendering at 1.00× screen pixels.');
     expect(appShellMarkup()).toContain('<dialog id="settings"'); expect(appShellMarkup()).not.toContain('Touch test');
     const setup = raceSetupMarkup(defaultPreferences(), 2, { enabled: false, custom: false, schedule: [] });
     expect(setup).not.toContain('data-action="graphics"'); expect(setup).not.toContain('data-action="renderer"'); expect(setup).toContain('01 /</span> RACE FORMAT');

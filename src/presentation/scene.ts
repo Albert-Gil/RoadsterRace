@@ -118,6 +118,9 @@ export class GameScene {
   private skyFailed = false;
   private post: PostEffects;
   private governor = new FrameGovernor();
+  /** Recent rendered frame intervals (ms) and Auto step-downs this session, for the Settings readout (plan B28). */
+  private recentFrames: number[] = [];
+  private stepDowns = 0;
   private lastFrame = 0;
   private renderedOnce = false;
   private stepDownPending = false;
@@ -530,6 +533,11 @@ export class GameScene {
     this.light.intensity = sceneTuning.lighting.sunlight * theme.scene.sunlight; this.vehicles.forEach(vehicle => vehicle.setTheme(theme));
     this.setPlanningPlayer(this.activePlayer);
   }
+  /** Render scale (device pixels per CSS pixel), recent frame times and Auto step-downs: what Settings shows. */
+  renderStats() {
+    const sorted = [...this.recentFrames].sort((a, b) => a - b), at = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
+    return { scale: 1 / this.engine.getHardwareScalingLevel(), frameP50Ms: at(0.5), frameP95Ms: at(0.95), stepDowns: this.stepDowns };
+  }
   setPlayers(count: number) {
     while (this.vehicles.length < count) {
       const vehicle = new VehicleView(this.scene, this.theme); this.vehicles.push(vehicle);
@@ -656,12 +664,13 @@ export class GameScene {
     if (this.hopCue.isEnabled()) this.hopCue.scaling.setAll(reduced ? 1 : 1 + 0.12 * Math.sin(time * Math.PI * 2 * 1.2));
     // The start box border and arrows breathe gently while visible, so a first-time player finds them.
     if (this.approach.isVisible && this.approach.material) { const z = startZoneAppearance; this.approach.material.alpha = reduced ? z.guideAlpha : z.pulseLow + (z.guideAlpha - z.pulseLow) * (0.5 + 0.5 * Math.cos(time * Math.PI * 2 * z.pulseHz)); }
+    if (frameMs > 0 && frameMs <= 250) { this.recentFrames.push(frameMs); if (this.recentFrames.length > 600) this.recentFrames.shift(); }
     if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs)) this.stepDownPending = true;
     // Rebuilding shadows and passes can stall a frame; never do it mid-race (it would trigger the slow-frame pause).
     if (this.stepDownPending && !['racing', 'countdown'].includes(this.layoutMode)) {
       this.stepDownPending = false;
       const next = lowerAutomaticLevel();
-      if (next && next !== this.graphicsLevel) { this.setGraphicsLevel(next); this.onGraphicsChange?.(next); }
+      if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.onGraphicsChange?.(next); }
     }
     SurfaceDetailPlugin.time = reduced ? 0 : time;
     if(this.cameraTween){

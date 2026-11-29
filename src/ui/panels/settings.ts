@@ -4,7 +4,8 @@ import { graphicsChoices, type GraphicsChoice, type RendererChoice } from '../..
 import { graphicsTiers, type GraphicsLevel } from '../../presentation/themes';
 import { chevronIcon, closeIcon, deviceIcon, soundIcon, switchMark } from './common';
 
-export interface GraphicsView { choice: GraphicsChoice; level: GraphicsLevel; renderer: RendererChoice; activeRenderer: RendererChoice }
+export interface RenderStats { scale: number; frameP50Ms: number | null; frameP95Ms: number | null; stepDowns: number }
+export interface GraphicsView { choice: GraphicsChoice; level: GraphicsLevel; renderer: RendererChoice; activeRenderer: RendererChoice; stats?: RenderStats }
 export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string }
 
 const graphicsName = (choice: GraphicsChoice) => choice === 'auto' ? 'Auto' : graphicsTiers[choice].label;
@@ -14,7 +15,13 @@ const rendererNote = (renderer: RendererChoice, active: RendererChoice) => rende
 export const soundToggle = (soundOn: boolean, id = false) => `<button class="setting-row sound-toggle"${id ? ' id="sound-button"' : ''} data-action="sound" aria-pressed="${soundOn}">${soundIcon}<span class="setting-name">Sound</span>${switchMark}</button>`;
 
 /** Settings sheet: sound, the four-player touch test, graphics quality and renderer. Opened from Home and race setup. */
-export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer }, buildId }: SettingsView) {
+/** One line for checking image quality on a device: render scale, recent frame times, Auto step-downs. */
+export function renderStatsNote(stats?: RenderStats) {
+  if (!stats) return '';
+  const frames = stats.frameP50Ms !== null && stats.frameP95Ms !== null ? ` · frames ${Math.round(stats.frameP50Ms)}/${Math.round(stats.frameP95Ms)} ms (typical/slow)` : '';
+  return `<p class="setting-note render-stats">Rendering at ${stats.scale.toFixed(2)}× screen pixels${frames}${stats.stepDowns ? ` · lowered ${stats.stepDowns}× this session` : ''}.</p>`;
+}
+export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats }, buildId }: SettingsView) {
   return `<div class="settings-body">
     <div class="settings-head"><h2 id="settings-title">Settings</h2><button class="icon-button" data-action="close-settings" aria-label="Close settings">${closeIcon}</button></div>
     <div class="settings-grid">
@@ -25,7 +32,7 @@ export function settingsPanel({ soundOn, graphics: { choice, level, renderer, ac
       <div class="settings-column">
         <section class="setting-group" aria-labelledby="settings-graphics"><h3 id="settings-graphics" class="setting-label">Graphics</h3>
           <div class="segmented graphics-options" role="group" aria-label="Graphics quality">${graphicsChoices.map(option => `<button data-action="graphics" data-graphics="${option}" aria-pressed="${choice === option}">${graphicsName(option)}</button>`).join('')}</div>
-          <p class="setting-note">${choice === 'auto' ? `Auto · ${graphicsTiers[level].label} on this device. Steps down if the frame rate drops.` : 'Fixed for this device.'}</p></section>
+          <p class="setting-note">${choice === 'auto' ? `Auto · ${graphicsTiers[level].label} on this device. Steps down if the frame rate drops.` : 'Fixed for this device.'}</p>${renderStatsNote(stats)}</section>
         <section class="setting-group" aria-labelledby="settings-renderer"><h3 id="settings-renderer" class="setting-label">Renderer</h3>
           <div class="segmented renderer-options" role="group" aria-label="Renderer">${(['webgl2', 'webgpu'] as const).map(option => `<button data-action="renderer" data-renderer="${option}" aria-pressed="${renderer === option}">${option === 'webgl2' ? 'WebGL 2' : 'WebGPU (beta)'}</button>`).join('')}</div>
           <p class="setting-note">${rendererNote(renderer, activeRenderer)}</p></section>

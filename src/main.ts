@@ -229,7 +229,7 @@ function showHero() {
 heroImage.addEventListener('load', () => heroPicture.classList.add('loaded'));
 heroImage.addEventListener('error', () => heroPicture.classList.remove('loaded'));
 /** Settings sheet (a modal dialog): sound, touch test, graphics and renderer. Rendered at start so it is always current. */
-const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer }, buildId: __BUILD_ID__ });
+const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats() }, buildId: __BUILD_ID__ });
 function refreshSettings(focus?: string) {
   const active = document.activeElement instanceof HTMLElement && settingsDialog.contains(document.activeElement) ? document.activeElement : null;
   settingsDialog.innerHTML = settingsPanel(settingsView());
