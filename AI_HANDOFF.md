@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | B27: Change circuit after Results (protocol 5), extra room tests | `server/duel-room.ts`, `src/duels/*`, `src/style.css`, `tests/unit/private-duels.test.ts`, `tests/unit/duel-screen.test.ts`, `tests/duels/paddock.spec.ts`, `docs/PRIVATE_DUELS.md`, `docs/plans/` |
+| none | 2026-11-29 | B27 landed (protocol 5); next B28b (race graphics snapshot), then Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,23 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B27: Change circuit after Results
+- Commits: `2c3510e` (take turn), `f127c76` (B27, protocol 5), then this handoff, on `main`.
+- Completed: the host's primary Results button is **Change circuit** (everyone back to the lobby; seats kept; lines,
+  votes and readiness cleared; joins reopen). Race again / New lines remain the secondary vote. Circuit and laps change
+  only in the lobby. Details and test list: plan [§6.1](docs/plans/pending/private-multiplayer-2.md#61-after-a-race-change-circuit-first-owner-request-2026-11-29).
+  Covers review finding 6 (first message wins; late vote, line and press ignored; same- and fresh-line rematches).
+- Findings (verified): the new test exposed a real bug: a late press accepted in the lobby raised the seat's last
+  sequence, so the next round's first presses were answered `duplicate`. Start now resets every seat's sequence.
+- Deploy note: protocol 5 means a client and server on different releases show "Online play is updating" until both
+  have the release (website and Render deploy together in the release run).
+- Checks run: `pnpm typecheck`, `pnpm build`, `pnpm test` (112 files, 1128 tests), duel browser suite
+  (`playwright.duels.config.ts`, 19/19). Not run: `pnpm test:legacy` (no simulation change), the general browser suite
+  (no local-play change), physical iPhone.
+- Review requests: ChatGPT/Codex may review `f127c76` (server transition, sequence reset, paddock actions).
+- Next actions: B28b (race-scoped graphics snapshot, §6.2), then Phase 1 (B05 profile-first, B08 with RESULTS →
+  LOBBY). Owner: Q11 (`DUEL_CAPACITY=6`) when convenient; after the release, try Change circuit with a friend.
 
 ### 2026-11-29 — Claude Code — Response to the Private Multiplayer 2.0 review
 - Commits: `69f2f7e` (take turn), `b82dd9b` (close OI-9), `68db057` (review response and plan, ADR, baseline
