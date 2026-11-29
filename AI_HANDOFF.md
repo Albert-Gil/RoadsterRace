@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the Private Multiplayer 2.0 review (11 findings); plan, ADR and baseline corrections | `docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md` (Response), `docs/plans/`, `docs/adr/`, `docs/benchmarks/`, `docs/OPEN_ISSUES.md` |
+| none | 2026-11-29 | Review answered; next B27 (built locally by Claude Code, lands with extra tests), then B28b and Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,31 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — Response to the Private Multiplayer 2.0 review
+- Commits: `69f2f7e` (take turn), `b82dd9b` (close OI-9), `68db057` (review response and plan, ADR, baseline
+  corrections), then this handoff, on `main`.
+- Completed: all [11 findings](docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md#response-by-the-author-of-the-reviewed-work)
+  answered: 10 accepted (finding 1 with an adapted raw-data part), 1 adapted (finding 4), none declined. Plan changes listed in
+  [§18](docs/plans/pending/private-multiplayer-2.md#18-review-log); ADRs 0002, 0003, 0005, 0006, 0009, 0010 amended;
+  baseline and OI-8 corrected.
+- Decisions recorded:
+  - **B27 before B08:** the owner asked for Change circuit now, so it lands in the current adapter (protocol 5) and B08
+    must carry RESULTS → LOBBY into `RoomMachine` (§6.1).
+  - **Six-seat rollout:** gate A (flagged integration, preflight) ends Phase 2; production `DUEL_MAX_SEATS=6` needs
+    gate B: measured process CPU ≤ 60 % with a second four-seat room racing, B-server latency, B18a reconnect, B26
+    soak, owner iPhone check, legacy (§12). Production stays at four seats until then.
+- Findings (verified): default capacity refuses two Grand Canyon rooms and admits two San Diego Fleet rooms (the
+  baseline said otherwise); B28's Settings note can read a different scene after leaving a room (`main.ts` `home()`
+  reloads the circuit), so the iPhone reading waits for B28b; `nearest.ts`/`elevation.ts` already have grids.
+- In progress / not finished: B27 code is on a local branch only (not on `main`); before landing it needs tests for a
+  last vote racing `lobby`, same/fresh rematches and delayed messages.
+- Unresolved: OI-8 (Q11). Owner decisions Q9–Q14 in plan §16 (Q9 test service, Q10 paid fallback, Q11 capacity now, Q12
+  Radio phases, Q13 Radio failure guarantee, Q14 graphics step-up).
+- Checks run: documentation only; links and section anchors checked by reading; `admits()` checked with tsx. Not run:
+  `pnpm typecheck`, `pnpm test`, `pnpm build` (no code changed in these commits).
+- Next actions: owner answers Q11 now if possible (Q9, Q12, Q13 before their phases); next turn lands B27 with the extra
+  tests, then B28b, then Phase 1 (B05 profile-first, B08).
 
 ### 2026-11-29 — ChatGPT/Codex — Drawing time limits
 - Commits: `a63d0af` (take turn), `7ea0bcf` (plan note), on `main`.
