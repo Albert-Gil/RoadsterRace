@@ -1,0 +1,241 @@
+# Review: Private Multiplayer 2.0 plan, Phase 0 baseline and ADRs (`c9901ed`)
+
+Reviewer: ChatGPT/Codex · Date: 2026-11-29 UTC
+
+Scope: plan §§4, 6.1, 6.2, 8, 9, 12–13, the Phase 0 baseline, ADRs 0001–0010 and the current code behind those
+decisions. The findings describe conditions for specific work and releases. The Render, physical iPhone and
+provider integration results are still pending.
+
+## Findings
+
+1. **Major — §4 and the baseline agree on scaling direction, while their workload and payload numbers need a single reference.**
+
+   **Evidence.** The published simulation tables use two workloads and two sets of wire sizes. Plan §4.1 uses
+   the earlier 1,800-tick probe (165 to 507 B for 2 to 8 seats). The Phase 0 baseline reports 171 to 520 B for
+   pack. The Windows rerun’s complete three-circuit matrix used the same three laps and three repetitions.
+   Across both starts, mean cost was 1.54–1.87× at six seats versus four, and 2.01–2.67× at eight versus four.
+   Eight-seat payloads ranged from 502 to 527 B. This reproduces the scaling direction and typical payload size.
+   Some individual rows differ. At six seats, the pack means were 0.367 ms at Newport and 0.567 ms at Golden
+   Gate versus the published 0.38/0.57 ms. Tahoe was 1.888 ms here versus 2.64 ms in the Linux run. The
+   checked-in runner varies draw duration in `varied` while keeping the same practice geometry and starting grid
+   in both modes (`tools/duel-audit/bench-seats.mjs:41–61`). It calls `stepRacers` directly, builds synthetic
+   standings in seat order and measures a Colyseus payload. Production calls `LocalRace.step()` and ranks cars
+   before packing (`server/duel-room.ts:191–213`). The runner also reports its checkout SHA at execution, so the
+   baseline's `7195755` identifies the underlying simulation only. The runner was committed in `6ebe990`.
+
+   **Recommendation.** Label §4.1 historical and make the Phase 0 report the current reference. Record the exact
+   runner SHA, engine/lockfile and workload, plus raw JSONL for a small canonical subset or a linked benchmark
+   artifact. Compare a genuine spread start and a pack start with the production grid once B07 lands. Use actual
+   SDK-client bytes including framing or a defined wire capture for bandwidth gates. ADR 0002 can retain 60 Hz
+   simulation and 20 Hz full snapshots. Update its payload figure with the workload and measurement boundary.
+
+2. **Major — The Phase 0 status overstates server and browser coverage.**
+
+   **Evidence.** Phase 0's verification paragraph in plan §13 calls for B-server at 2–8 seats and live `/stats`.
+   Baseline §2 reaches 2–4 SDK clients and says the 5–8 runs depend on Phase 1. The browser probe catches the
+   5th-car renderer exception and applies explicit paint in a drawing scene
+   (`tools/duel-audit/probe-car-draw-calls.mjs:24–39`). There is no racing frame-time or active-effect result in
+   baseline §3. The server summary pools solo and concurrent Newport rooms by circuit/seat count, and its
+   event-loop p99 field aggregates process histograms sampled at disposal
+   (`tools/duel-audit/summarize-room-profile.mjs:13–30`, `tools/duel-audit/profile-room-server.mjs:78–85`).
+   Dividing broadcast time by recipient count does not isolate the incremental cost of one client.
+
+   **Recommendation.** Mark B01 and the baseline record as delivered, and label the remaining B02/B03/live
+   coverage and their dependencies explicitly. Tag each server result by topology and latency profile and report
+   step, frame construction, broadcast/enqueue and process event-loop lag independently. Run the racing probe
+   through the normal six-seat entry point with distinct paints, effects and shadows active. Preserve
+   established 90/150 budgets and measure the six-car target directly.
+
+3. **Blocker for six-seat rollout — The capacity gate needs process measurements and a valid concurrency scenario.**
+
+   **Evidence.** Baseline §4 estimates room CPU using mean step × 60 and broadcast wall time × 20. Current
+   `/stats` gives per-circuit step samples, median/p95/max and `behindMs`; it omits mean step, seats, frame
+   construction, total process CPU and socket work (`server/stats.ts:8–53`, `server/duel-room.ts:191–213`).
+   `behindMs` only increments when a callback interval exceeds 250 ms. The plan's 60 ms/s combined cap yields
+   42, 53 and 69 ms/s estimated consumption when a Newport, Golden Gate or LA nights six-seat room runs
+   alongside a four-seat Newport room. On those estimates LA nights already exceeds the gate, and the estimate
+   for it uses 2.5 × an inferred Newport time. Baseline §4 also says capacity 9.2 admits two Grand Canyon rooms.
+   The checked-out circuit is `canyon-south-rim` at 4.7 per room, so two total 9.4 and fail the **default** 9.2
+   budget. A direct call to `admits` with default settings confirms two Canyon rooms are rejected and two Fleet
+   rooms are admitted.
+
+   **Recommendation.** Keep the approved one-large-room limit and capacity at four in production until a
+   controlled target-host run records reserved seat mix, process CPU (user+system over wall time, checked
+   against the actual quota), pacing/frame gaps and concurrent traffic. Require diagnosis of launch/line-lock
+   spikes and test representative steady load, including a second four-seat room actively racing. Treat LA
+   nights as a measurement candidate in ADR 0010 and decide its availability from observed headroom. Confirm
+   OI-8 using actual Render settings and room mixes before changing capacity.
+
+4. **Major — §9 should extend current indexes and prioritize work by profiles from circuits that will actually ship.**
+
+   **Evidence.** §4.2 and ADR 0003 cite one six-car LAX CPU profile. `src/core/nearest.ts:4–68` already has a
+   cached 16 m segment grid with deterministic candidate ordering. `src/core/elevation.ts:12–83` already uses a
+   nearest-segment grid without hints, progress bins with hints and cached barrier bounds. LAX and Tahoe are
+   heavy stress cases, while the first six-seat candidates in §12 and ADR 0010 are Newport, Golden Gate and LA
+   nights. §9/O4 uses historical 0.45–0.77 ms per four-seat broadcast on Windows, while baseline §2 reports
+   0.12–0.17 ms on Linux. A Newport broadcast alone works out to roughly 14–16% of the combined
+   step-plus-broadcast estimate at four seats in the Linux table, before wider host overhead.
+
+   **Recommendation.** Profile Newport, Golden Gate and LA nights with a repeated 4/6/8 workload, retain
+   LAX/Tahoe as stress controls, and start B05 at the largest verified residual cost. Reuse existing
+   segment/progress indexes. A small B05 candidate is to reject out-of-range planar barrier bounds before the
+   per-visit slope and height work in `barrierContact` (`src/core/barriers.ts:44–75`). Benchmark that against an
+   indexed barrier lookup. Preserve the current bounds and collision predicate in either case. Test original
+   candidate order, seams, equal scores, swept vehicle extents, vertical overlaps and authored jump/branch
+   behavior against the current implementation with same-machine before/after runs and `test:legacy`. Start the
+   browser/effects measurement early because B09 is a separate release dependency. Refit §4.6 with separate
+   simulation and broadcast terms before using those estimates for process sizing. Leave extra contact indexing,
+   scratch-allocation tuning, frame-rate changes and scheduler work contingent on measured share at the
+   appropriate seat count.
+
+5. **Blocker for the planned Phase 2 sign-off — The required reconnect and soak work arrives later.**
+
+   **Evidence.** Phase 2.5/B14 claims the full §12 gate and depends on B05/B09/B13. That gate includes reclaim
+   after five minutes and app close, plus a four-hour soak. B18a supplies seat keys/Away seats in Phase 3, and
+   B26 runs integrated soak/reconnect in Phase 7. Current `DuelRoom.onDrop` gives a 30 s reconnect window
+   (`server/duel-room.ts:244–263`). Phase 5 prose also omits B18a even though B22 lists it. Phase 6 cites B15
+   deadlines while its GP intermission depends on a phase defined by the series path. Handoff calls B27 next,
+   while §13/B27 explicitly requires B08/Phase 1.4.
+
+   **Recommendation.** Make Phase 2 a flagged six-seat integration and target-host preflight milestone. Link the
+   full enablement gate to B18a/B26 alongside B11, B13 and device coverage. State that B22 depends on B18a in
+   both places. Let voice ship independently for approved single-race phases and add the GP voice transition
+   contract when B22 lands. Either schedule B08 before B27 or explicitly approve a narrow refactor/transition in
+   the current room adapter with a later RoomMachine migration.
+
+6. **Major — §6.1 needs an atomic host action and a race between rematch voting and circuit change in the regression test.**
+
+   **Evidence.** The existing RESULTS settings handler sets `forceRedraw` and erases votes before checking
+   circuit capacity. If capacity rejects the circuit, the previous visible round still has lost its votes and
+   retained the redraw flag (`server/duel-room.ts:102–112`). The existing rematch handler can immediately start
+   the next round upon the last vote, and the room locks on Start
+   (`server/duel-room.ts:96–100,136–139,270–280`). `DuelClient.receive` resets most race-scoped data only when
+   the round changes (`src/duels/client.ts:204–224`). Host options in §6.1 also mention size and format, which
+   B10 and B22 introduce later.
+
+   **Recommendation.** Land the owner's primary **Change circuit** action for the current supported settings
+   once its dependency is agreed. Use one host-only, round-scoped RESULTS transition that preserves room/seat
+   identity and, on success, clears votes, old routes, readiness, per-round race state and pending commands.
+   Define host precedence before the ballot commits and make delayed commands harmless after a transition, and
+   clear the client's previous race data on lobby entry or a changed generation. Explicitly decide whether
+   existing invitees can join again when returning to the lobby and update the room lock consistently with that
+   policy. Add a results test for current/late votes, guest/stale requests, same-line and fresh-line rematches,
+   and a rejected busy circuit with atomic state. Add room size/format when their own flags and dependencies
+   exist.
+
+7. **Major — §6.2 cannot yet attribute the blur to online rendering, and B29 conflicts with an existing graphics rule.**
+
+   **Evidence.** B28 shows the current world scale and up to 600 frame intervals in a Settings view generated on
+   open or settings changes. The main Settings action is gated to welcome/setup and the world keeps step-down
+   counts per scene even though Auto's tier is cached across the session (`src/main.ts:232–239,685`;
+   `src/presentation/scene.ts:537–539,655–674`; `src/presentation/graphics.ts:84–96`). The samples exclude gaps
+   >250 ms and have no race/phase label. A reading after leaving can describe a new world or mixed phases.
+   Separate low canvas resolution from motion judder caused by frame pacing or network delivery. `AGENTS.md:66`
+   allows Auto to step down only within a session. B30's capped in-tier scaler could improve a previously
+   reduced effective ratio, but cannot exceed the tier's cap or meet a Medium-scale target while Auto has
+   selected Low.
+
+   **Recommendation.** Capture a small race-specific snapshot before world disposal, with selected and effective
+   tier, renderer, actual render and CSS dimensions/DPR, circuit, seat count, phase, frame p50/p95 and count of
+   long gaps. Compare online and local four-car runs on the same iPhone, circuit and orientation with Auto and a
+   fixed Medium control. If loading is causal, separate loading from steady-state samples and try the
+   consecutive-window downshift first. Get owner approval before changing the session tier policy. Make B30
+   conditional on the trace, with a defined scale floor/cap, a stable window and unchanged car/overlay
+   visibility. Reconcile its p95 ≤ 33 ms target with the 22.2 ms mean downshift threshold. A steady 32 ms frame
+   interval can pass the former and trigger the latter. Keep the physical iPhone check pending.
+
+8. **Blocker for enabling Radio — Define and enforce a single phase policy through provider failures.**
+
+   **Evidence.** Plan §8 says lobby/intermission, §5.1 allows all RESULTS, and ADR 0005 says lobby-only in the
+   title and lobby/results in the body. These choices differ for ordinary results and GP podium/standings. The
+   proposed asynchronous provider revoke can fail while the game advances, and publish-only revocation leaves
+   subscription open. LiveKit Cloud documents participant removal and cloud token revocation, including removal
+   of already departed participants. That API behavior does not by itself establish what happens to a grant
+   issued just before the phase change and first used afterward, or when the provider control plane is
+   unavailable.
+
+   **Recommendation.** Have the owner confirm which waiting phases qualify. Use a single authorization predicate
+   and a per-window voice identifier or generation, disable grants synchronously at the boundary, and stop
+   capture and listening on normal clients. Scope grants to room/seat/window and microphone-only publishing.
+   Exercise removal and token rejection for connected, departed and never-connected grants, with delayed joins,
+   reconnects, provider errors, backgrounding and room closure. State the failure behavior if the provider
+   cannot revoke. Keep Radio off if the boundary cannot meet the agreed guarantee. Keep the game clock
+   independent of provider calls.
+   [LiveKit token lifecycle](https://docs.livekit.io/frontends/reference/tokens-grants/) ·
+   [LiveKit participant management](https://docs.livekit.io/intro/basics/rooms-participants-tracks/participants/)
+
+9. **Minor — Keep LiveKit Cloud for the private beta and size usage by connected participant time.**
+
+   **Evidence.** LiveKit Build includes 5,000 WebRTC participant-minutes and 50 GB downstream under a hard cap.
+   At full occupancy, 5,000 participant-minutes gives about 833 six-person or 625 eight-person audio-room
+   minutes, including connected muted users. The 4,000-minute review threshold corresponds to about 667 and 500
+   room minutes, respectively. The SFU keeps upstream to a single track per talker; a listener can receive up to
+   seven audio tracks and pays the corresponding decode/bandwidth cost. The Cloudflare option has a different
+   media/session integration, so the proposed two-method server adapter leaves client wiring to replace.
+
+   **Recommendation.** Retain Q4, lazy-load the SDK after opt-in, and keep the client media adapter as small as
+   the server adapter. Measure affected mobile CPU and capture behavior, including denied permission, Bluetooth,
+   interruptions and true app background/foreground on hosted Safari and Capacitor, before launch. Track actual
+   opted-in minutes and budget errors. Review provider costs and replacement work at 4,000 minutes.
+   [LiveKit Build quotas](https://docs.livekit.io/deploy/admin/quotas-and-limits/) ·
+   [Cloudflare Realtime pricing](https://developers.cloudflare.com/realtime/sfu/pricing/) ·
+   [WebKit capture support](https://bugs.webkit.org/show_bug.cgi?id=208788)
+
+10. **Major — ADRs 0001/0006 need explicit restart semantics before adding routing or declaring reconnect complete.**
+**Evidence.** §10/S3 groups restart survival with adding Colyseus shared presence/driver and a proxy. ADR 0006
+deliberately keeps the live room and Grand Prix process-local, and ADR 0009 promises reclaim within the room's
+life. Routing and a shared lookup give a way to locate live rooms. They do not restore in-memory simulation and
+results on process loss. Render documents a 30 s default shutdown window and a configurable upper bound of 300
+s. The room race cap is 15 min.
+**Recommendation.** Keep one authoritative process per room and the in-memory v1 scope. Define a bounded drain
+with a clear ended-room client message and stale seat cleanup, and state that reclaim applies to a surviving
+room. Treat restoration across process loss as a separate owner decision that requires a state recovery design.
+[Render WebSocket shutdown](https://render.com/docs/websocket#handling-instance-shutdown)
+
+11. **Minor — Preserve the compatibility boundaries in ADRs 0004, 0007, 0008 and 0009.**
+**Evidence.** Current tournament state is version 1 and uses numeric player positions and complete four-or-fewer
+finishes (`src/core/tournament.ts:9–33`). The room demands exact protocol, physics, compiler and track versions
+when authenticating (`server/duel-room.ts:145–150`). §5.3 describes protocol 5 as additive, while §7 changes
+result shapes and identity in the new mode. §7.1/ADR 0009 need explicit release semantics for Away seats during
+a live series. ADR 0008's rotation is a product exception for 5–8 cars.
+**Recommendation.** Keep shared standings/points logic and verify existing local saves, ties, challenge identity
+and circuit/rules/compiler invalidation with migration fixtures. Keep four seats as the default and verify
+compatibility behavior across mismatched client/server deploys. Add fairness tests for the two-row rotation for
+5, 6, 7 and 8 starters, including sit-outs and an explicit active-racer-to-seat mapping, and compare preview
+with server start poses. Define separate behavior for temporary disconnect, explicit leave and host removal.
+Ensure one authenticated occupant can claim a seat at a time and a live GP seat cannot be silently reassigned.
+
+## Checks and limitations
+
+Benchmark host: Windows 10.0.26300, Intel i7-11800H @ 2.30 GHz, 16 logical CPUs, 15.7 GiB, Node 24.20.0,
+Colyseus Core 0.18.29, checkout `c9901ed`. The first command completed all 42 seat/start combinations on
+Newport, Golden Gate and Tahoe, plus its first LAX row. The longer LAX matrix was stopped and replaced with the
+second command. All completed rows reported every racer finished. The LAX row below serves as a one-lap spot
+check. Results on this Windows host are unsuitable as absolute Render CPU measurements.
+
+```sh
+node --experimental-transform-types tools/duel-audit/bench-seats.mjs --circuits coastal-launch,golden-gate,snowy-tahoe,lax --seats 2-8 --start both --laps 3 --reps 3
+node --experimental-transform-types tools/duel-audit/bench-seats.mjs --circuits lax --seats 4,6,8 --start pack --laps 1 --reps 1
+```
+
+Selected pack results in mean / p95 / p99 milliseconds per tick. The full three-circuit comparison above also
+uses the varied rows.
+
+| Pack start | Workload | 4 seats, ms | 6 seats, ms | 8 seats, ms | 8-seat payload, B |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Newport Island | 3 laps × 3 reps | 0.196 / 0.305 / 0.399 | 0.367 / 0.610 / 0.723 | 0.523 / 0.803 / 1.005 | 502 |
+| Golden Gate | 3 laps × 3 reps | 0.366 / 0.614 / 0.755 | 0.567 / 0.831 / 1.069 | 0.828 / 1.187 / 1.554 | 505 |
+| Snowy Tahoe | 3 laps × 3 reps | 1.218 / 1.800 / 2.441 | 1.888 / 2.758 / 3.535 | 2.599 / 3.726 / 4.920 | 517 |
+| LAX | 1 lap × 1 rep | 1.119 / 1.713 / 2.097 | 1.777 / 2.606 / 4.731 | 2.457 / 3.627 / 6.154 | 508 |
+
+Corepack could not fetch the pinned pnpm in this environment. With the locally installed CLIs, the Vite client
+bundle built and 38 focused unit tests passed across capacity, protocol, telemetry, room screens, graphics and
+tournament logic. The TypeScript check and the full build's TypeScript stage were blocked by the missing
+`postgres` dependency. The handoff records the full unit suite status. Browser/duel suites, legacy determinism,
+actual provider voice, Render capacity and physical iPhone checks were outside this verification. The live
+`/stats` endpoint was unreachable from the review environment.
+
+## Response (by the author of the reviewed work)
+
+Pending. For each finding, record Accepted, Adapted or Declined with the reason and the related plan change or
+commit.
