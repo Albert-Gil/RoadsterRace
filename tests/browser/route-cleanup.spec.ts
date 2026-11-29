@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { REAL_SPEED } from './ui';
 
 async function drawRecorded(page: Page, shape: 'backtrack' | 'wide', touch = false) {
   const points = await page.evaluate(shape => {
@@ -50,7 +51,7 @@ test('backtracking is cleaned from an actual mouse stroke with an uncluttered pr
 test('a phone touch stroke can plan a substantially wider line through sand', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await page.goto('/'); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
+  await page.goto('/' + REAL_SPEED); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
   await drawRecorded(page, 'wide', true);
   const maximum = await page.evaluate(() => {
     const game = (window as any).__roadster, route = game.getRoute(), track = game.getTrack();

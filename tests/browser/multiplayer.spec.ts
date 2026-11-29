@@ -1,11 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
-import { resultRows, waitForPhase, voteEveryone, softwareBudget } from './ui';
+import { resultRows, waitForPhase, voteEveryone, softwareBudget, REAL_SPEED } from './ui';
 import{CONTACT_RULES}from'../../src/core/vehicle-contact';
 import { formatTime } from '../../src/ui/format';
 
 const state = (page: Page) => page.evaluate(() => (window as any).__roadster.getState());
-async function planFriends(page: Page, count: number, steelPaint = false) {
-  await page.goto('/'); await page.waitForFunction(() => Boolean((window as any).__roadster));
+/** `REAL_SPEED` (simRate=1): real-time races that catch up after slow software-WebGL frames instead of pausing. */
+async function planFriends(page: Page, count: number, steelPaint = false, search = '') {
+  await page.goto('/' + search); await page.waitForFunction(() => Boolean((window as any).__roadster));
   await page.getByRole('button', { name: 'Multiplayer' }).click();
   await page.getByRole('button', { name: `${count} players`, exact: true }).click();
   if(steelPaint)for(let i=1;i<=count;i++)await page.getByRole('group',{name:`Driver ${i} paint`}).getByRole('button',{name:'Stainless steel gray',exact:true}).click();
@@ -31,7 +32,7 @@ async function planFriends(page: Page, count: number, steelPaint = false) {
 test('four-player ghost start uses race time, survives pause and resets on rematch', async ({ page }) => {
   test.setTimeout(softwareBudget(180_000)); // two four-car races at real speed (the test watches the ghost period)
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await planFriends(page, 4);
+  await planFriends(page, 4, false, REAL_SPEED);
   await expect(page.locator('#panel')).toContainText(`first ${CONTACT_RULES.ghostStartSeconds} s`);
   await page.waitForFunction(() => (window as any).__roadster.getGraphics().renderReady);
   for (const key of ['KeyA', 'KeyL', 'KeyQ', 'KeyP']) await page.keyboard.press(key);
@@ -61,7 +62,7 @@ test('four-player ghost start uses race time, survives pause and resets on remat
 
 test('two-player handoff, ready check, independent thrust, finish order and fresh rematch', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await planFriends(page, 2);
+  await planFriends(page, 2, false, REAL_SPEED);
   await page.getByRole('button', { name: 'Player 1 thrust', exact: true }).click();
   expect((await state(page)).phase).toBe('ready'); expect((await state(page)).readyPlayers).toEqual([true, false]);
   await page.getByRole('button', { name: 'Player 2 thrust', exact: true }).click();
@@ -101,7 +102,7 @@ test('two-player handoff, ready check, independent thrust, finish order and fres
 test('four simultaneous corner touches on a phone retain ownership, never auto-repeat, and clear on interruption', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(), errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
-  await planFriends(page, 4, true);
+  await planFriends(page, 4, true, REAL_SPEED);
   expect((await state(page)).drivers.every((d:any)=>d.paint==='glacier')).toBe(true);
   // Pads follow each driver's car paint, so all-steel cars give all-steel pads.
   for(let i=0;i<4;i++)await expect(page.locator(`.racer-${i} .racer-pad`)).toHaveCSS('color','rgb(174, 180, 184)');
@@ -152,7 +153,7 @@ test('four simultaneous corner touches on a phone retain ownership, never auto-r
 });
 
 test('three players require three ready pads and expose only their three controls', async ({ page }) => {
-  await planFriends(page, 3);
+  await planFriends(page, 3, false, REAL_SPEED);
   await expect(page.locator('.racer-pad')).toHaveCount(3);
   await page.keyboard.press('KeyA'); await page.keyboard.press('KeyL');
   expect((await state(page)).phase).toBe('ready');
@@ -176,8 +177,9 @@ async function raceToResults(page: Page, keys: string[]) {
 const seatButton = (page: Page, seat: number, label: string) => page.locator(`[data-action="vote"][data-seat="${seat}"]`).filter({ hasText: label });
 
 test('the results vote waits for every seat, can be changed, and any redraw or Home vote decides', async ({ page }) => {
+  // Real-time race to Results: catch up after slow frames on CI.
   test.setTimeout(720_000); // three complete races on the software renderer
-  await planFriends(page, 3);
+  await planFriends(page, 3, false, REAL_SPEED);
   await raceToResults(page, ['KeyA', 'KeyL', 'KeyQ']);
   await expect(page.locator('.ballot-seat')).toHaveCount(3);
   // Repeated taps are idempotent, and keyboard activation counts like a tap.
@@ -206,7 +208,7 @@ test('the results vote waits for every seat, can be changed, and any redraw or H
 });
 
 test('numbered chips identify identical cars on the grid and for the first two seconds of racing', async ({ page }) => {
-  await planFriends(page, 4, true);
+  await planFriends(page, 4, true, REAL_SPEED);
   const chips = () => page.evaluate(() => {
     const pads = [...document.querySelectorAll<HTMLElement>('.racer-pad')].map(p => p.getBoundingClientRect());
     return [...document.querySelectorAll<HTMLElement>('.vehicle-label')].filter(l => !l.hidden && getComputedStyle(l).display !== 'none').map(l => {

@@ -14,9 +14,6 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:5173',
     viewport: { width: 1440, height: 900 },
-    // Full Chromium in new headless mode (as local runs with CHROME_PATH), not chrome-headless-shell:
-    // the shell drew software WebGL far slower on GitHub runners, so real-speed races timed out.
-    channel: process.env.CHROME_PATH ? undefined : 'chromium',
     launchOptions: {
       executablePath: process.env.CHROME_PATH ?? (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : undefined),
       args: graphicsArgs,

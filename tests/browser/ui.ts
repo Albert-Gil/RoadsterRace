@@ -34,6 +34,8 @@ export async function voteEveryone(page: Page, label: string) {
 export const testPixelRatio = (gpu: number) => process.env.WEBGL_BACKEND === 'd3d11' ? gpu : 1;
 /** Test-only race speed (src/app/test-clock.ts) for specs that wait for whole races. */
 export const RACE_SPEED = 'simRate=4';
+/** Real speed, but slow test frames catch up instead of pausing the race (src/app/test-clock.ts). */
+export const REAL_SPEED = '?simRate=1';
 
 /**
  * Sends a whole touch stroke without waiting for each event's acknowledgement. The browser then coalesces

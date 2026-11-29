@@ -51,7 +51,8 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     const hostTime = Number((await dialog.locator('[data-circuit="coastal-launch"] .cup-circuit-status').textContent())!.match(/([\d.]+) s/)![1]);
     expect(hostTime).toBeGreaterThan(5);
 
-    await guest.goto(link);
+    // The guest watches a replay on the page's own clock: catch up after slow test frames instead of pausing it.
+    await guest.goto(link + '&simRate=1');
     const guestDialog = guest.getByRole('dialog');
     await expect(guestDialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 60000 });
     await guestDialog.getByLabel('Driver name', { exact: true }).fill('Guest 1');

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
-import { waitForPhase, voteEveryone, testPixelRatio, RACE_SPEED } from './ui';
+import { waitForPhase, voteEveryone, testPixelRatio, RACE_SPEED, REAL_SPEED } from './ui';
 
 mkdirSync('artifacts/race-settings', { recursive: true });
 
 test('solo preferences persist, one lap finishes cleanly, and six-lap bests stay separate', async ({ page }) => {
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/'); await page.getByRole('button', { name: "Time Trial" }).click();
+  await page.goto('/' + REAL_SPEED); await page.getByRole('button', { name: "Time Trial" }).click();
   await page.getByRole('button', { name: '6 laps', exact: true }).click();
   await page.getByRole('textbox', { name: 'Driver 1 name' }).fill('Taylor <b>');
   await page.getByRole('textbox', { name: 'Driver 1 name' }).press('End');
