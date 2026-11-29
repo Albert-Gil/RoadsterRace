@@ -332,7 +332,7 @@ button):
 | 2 | Lobby | host configures | seats grid (2 columns ≤ 4, 3 columns 5–8), code, invite, **format: Single race / Grand Prix**, circuit or GP schedule, laps; Radio controls | Start (≥ 2 seats) |
 | 3 | Format config | host | GP: preset cups (Pacific/Frontier/Fleet from `core/progression.ts`) or custom 2–6 rounds | back to lobby |
 | 4 | Track intro | all | circuit card, round n/N, laps, 2 s, skippable | auto |
-| 5 | Route planning | each | own drawing, **90 s deadline ring** (server time, Q6) | Lock in, or sit out at 0 |
+| 5 | Route planning | each | own drawing and a visible **45 s countdown** on every player's screen (server time, Q6) | Lock in or resolve the drawing at 0 |
 | 6 | Waiting room | each | who is drawing / locked / loading, time left | auto |
 | 7 | Starting grid (staging) | all | cars on grid, row/slot per driver, loading status | all loaded or deadline |
 | 8 | Countdown | — | lights from server ticks (existing) | GO |
@@ -560,7 +560,7 @@ survives, never across a restart.
 | Flooding | 30 msg/s per client; 800 ms line limit | Keep; add per-IP room creation limit (today global 30/min) |
 | Client manipulation | Server compiles lines, owns physics; clients send only presses | Keep; abilities remain bounded by server cooldowns |
 | Host leaves / idles | Migrates on leave | Migrate on drop after 10 s; host-less room still advances on deadlines |
-| Inactive players | Host may remove after 90 s drawing | Server drawing deadline (Q6); AFK seats sit out the race, not kicked |
+| Inactive players | Host may remove after 90 s drawing | Server drawing deadline (Q6); complete usable partial drawings. Drivers who provide no usable drawing sit out that race and keep their seats. |
 | Resource exhaustion | Room caps, idle close 15 min, race cap 15 min | Same; add memory and event-loop lag to `/stats` |
 | Server restart / deploy | Races lost | Graceful drain (§10); clients show "server updating" (existing flow) |
 | Database outage | Cup shows unavailable; races unaffected | Keep isolation; GP v1 has no DB dependency |
@@ -678,8 +678,14 @@ which also depends on B18a and B26 (Phases 3 and 7) and the owner's device check
 ### Phase 3 — Lifecycle and synchronization
 Verified when: machine tests cover every transition; duel suite covers deadline expiry, slow loader, host drop, drain.
 
-- **3.1 Server deadlines** (S) — 90 s drawing deadline then sit out (Q6), intermission deadline, `remainingMs` in
-  views; replaces the host's manual removal; Blocked by: 1.4.
+- **3.1 Server deadlines and partial drawings** (B15) — 45 s per drawing phase (Q6), intermission deadline,
+  and `remainingMs` in views. Show the remaining seconds on every player's drawing screen, including in sector view.
+  At zero, keep confirmed lines. For a usable partial drawing, preserve the player's path and complete only the
+  undrawn remainder with the circuit's standard reference line, then validate and compile the full route on the
+  server. Drivers who provide no usable drawing sit out that race and keep their seats. Plan how to capture in-progress
+  strokes at the cutoff, including when a finger is still down or earlier sectors are already complete.
+  [Weekend Cup uses the same completion rule](paddock-circuits-cup.md#weekend-cup-drawing-time-limit).
+  Blocked by: 1.4.
 - **3.5 Seat keys and Away seats** (M) — §7.1; protocol 6; `localStorage` seat record; Rejoin card; separate behaviour
   for temporary drop, explicit leave and host removal; one authenticated occupant per seat; a live Grand Prix seat is
   never silently reassigned; Blocked by: 1.4.
@@ -749,7 +755,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B12 | Paddock 2–8 (2.3) | S | B10 | screenshots |
 | B13 | Six-seat duel spec (2.4) | S | B07, B10 | green in CI |
 | B14 | Six-seat preflight (2.5, gate A) | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
-| B15 | Server deadlines, 90 s draw limit (3.1) | S | B08 | tests |
+| B15 | Server deadlines, visible 45 s drawing countdown and partial-drawing completion (3.1) | TBD | B08 | Confirmed, partial and missing drawings at expiry, plus mobile countdown |
 | B16 | Staging + loaded (3.2) | S | B08 | tests |
 | B17 | Host migration on drop (3.3) | XS | B08 | test |
 | B18 | Graceful drain (3.4) | S | — | restart test; bounded by shutdown delay; room-ended message |
@@ -802,7 +808,7 @@ in `docs/reviews/` before starting.
 | Q3 | Hosting | Stay on Render Free; more than four seats only on light circuits, one such room at a time |
 | Q4 | Voice | LiveKit Cloud free Build plan behind an adapter (owner creates the account; secrets only in Render) |
 | Q5 | Name | Player-facing "Private Race"; internal names unchanged |
-| Q6 | Drawing limit | 90 s server deadline; a driver without a locked line sits out that race and stays in the room |
+| Q6 | Drawing limit (updated 2026-11-29) | 45 s server deadline with the remaining time visible to every player. At zero, the car follows any usable portion the player drew and the circuit's standard reference line for the rest. A driver without a usable drawing sits out the race and keeps their seat. |
 | Q7 | GP joins | Join only before round 1; dropped players can always reclaim their seat, and rejoining must be easy (§7.1) |
 | Q8 | GP persistence | Memory only in v1 |
 | — | Plans location | All plans move to `docs/plans/` |
