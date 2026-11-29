@@ -108,10 +108,31 @@ describe('navigation and sizing', () => {
     expect(renderStatsNote({ scale: 1.5, frameP50Ms: 16.4, frameP95Ms: 24.6, stepDowns: 2 })).toContain('Rendering at 1.50× screen pixels · frames 16/25 ms (typical/slow) · lowered 2× this session');
     expect(renderStatsNote({ scale: 1, frameP50Ms: null, frameP95Ms: null, stepDowns: 0 })).toContain('Rendering at 1.00× screen pixels.');
     // Race-scoped snapshot (plan B28b): the last online and local race, kept after leaving the room.
-    const race = { frames: 2400, frameP50Ms: 16.6, frameP95Ms: 24.4, longGaps: 3, levelAtStart: 'medium' as const, level: 'low' as const, stepDowns: 0, stepDownPending: true, scale: 1.5,
-      renderWidth: 585, renderHeight: 270, cssWidth: 390, cssHeight: 180, devicePixelRatio: 3, circuitName: 'Golden <Gate>', cars: 2, choice: 'auto' as const, renderer: 'webgl2' as const };
-    expect(raceGraphicsNote({ ...race, online: true })).toContain('Last online race · Golden &lt;Gate&gt;, 2 cars · Auto Low (started Medium) · WebGL 2 · 585×270 px for 390×180 CSS px at 3× density (scale 1.50) · frames 17/24 ms (typical/slow) over 2400 · 3 pauses over 250 ms · Auto lowers quality after this race.');
-    expect(raceGraphicsNote({ ...race, online: false, cars: 1, level: 'medium', choice: 'medium', longGaps: 0, stepDownPending: false, devicePixelRatio: 2.5, frameP50Ms: null, frameP95Ms: null, frames: 0 })).toContain('Last local race · Golden &lt;Gate&gt;, 1 car · Medium (fixed) · WebGL 2 · 585×270 px for 390×180 CSS px at 2.5× density (scale 1.50) · no frame samples.');
+    const race = { frames: 2400, truncated: false, frameP50Ms: 16.6, frameP95Ms: 48.4, slowFrames: 120, countdownFrames: 180, otherFrames: 0, hiddenIntervals: 1, loadingIntervals: 2, coveredFrames: 30,
+      lateStart: false, resized: false, sessionStartLevel: 'medium' as const, levelAtStart: 'low' as const, level: 'low' as const,
+      changesBefore: [{ from: 'medium' as const, to: 'low' as const, phase: 'drawing' }], changesDuring: [], stepDownPending: false, scale: 1, renderWidth: 390, renderHeight: 180,
+      cssWidth: 390, cssHeight: 180, devicePixelRatio: 3, circuitName: 'Golden <Gate>', cars: 2, choice: 'auto' as const, renderer: 'webgl2' as const };
+    const online = raceGraphicsNote({ ...race, online: true });
+    expect(online).toContain('Last online race</strong> · Golden &lt;Gate&gt;, 2 cars · WebGL 2 · 390×180 px for 390×180 CSS px at 3× density (scale 1.00).');
+    expect(online).toContain('Race frames 17/48 ms (typical/slow, every foreground frame) over 2400, 5% over 250 ms.');
+    expect(online).toContain('Not counted: 1 across the app being in the background; 2 while loading; 30 covered by a panel.');
+    expect(online).toContain('Quality: Auto Medium when the game opened, Low at the start (lowered while drawing).');
+    // Low is the floor: a slow window there promises nothing.
+    expect(online).not.toContain('lowers to');
+    // A pending Medium → Low step and a step applied during the race (after the finish line, outside driving).
+    const pending = raceGraphicsNote({ ...race, online: false, levelAtStart: 'medium', level: 'medium', changesBefore: [], stepDownPending: true, hiddenIntervals: 0, loadingIntervals: 0, coveredFrames: 0, slowFrames: 0 });
+    expect(pending).toContain('Quality: Auto Medium when the game opened, unchanged at the start; lowers to Low after this race.');
+    expect(pending).not.toContain('Not counted');
+    const during = raceGraphicsNote({ ...race, online: false, sessionStartLevel: 'high', levelAtStart: 'high', level: 'medium', changesBefore: [], changesDuring: [{ from: 'high', to: 'medium', phase: 'paused' }] });
+    expect(during).toContain('Auto High when the game opened, unchanged at the start, Medium at the finish (lowered while paused).');
+    // Incomplete samples say so.
+    const odd = raceGraphicsNote({ ...race, online: true, frames: 0, frameP50Ms: null, frameP95Ms: null, slowFrames: 0, truncated: false, lateStart: true, resized: true, choice: 'medium', level: 'medium' });
+    expect(odd).toContain('No race frames were drawn in the foreground.');
+    expect(odd).toContain('joined after the start; the window size changed during the race.');
+    expect(odd).toContain('Quality: Medium (fixed).');
+    expect(raceGraphicsNote({ ...race, online: true, truncated: true, frames: 36000 })).toContain('over 36000 (first 36000 kept)');
+    // A reading saved by an older build is not shown.
+    expect(raceGraphicsNote({ online: true } as never)).toBe('');
     const both = settingsPanel({ soundOn: true, graphics: { choice: 'auto', level: 'low', renderer: 'webgl2', activeRenderer: 'webgl2', races: { online: { ...race, online: true }, local: { ...race, online: false } } }, buildId: 'x' });
     expect(both.indexOf('data-race="online"')).toBeLessThan(both.indexOf('data-race="local"'));
     expect(appShellMarkup()).toContain('<dialog id="settings"'); expect(appShellMarkup()).not.toContain('Touch test');

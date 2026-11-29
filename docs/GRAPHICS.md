@@ -24,12 +24,20 @@ preference (`localStorage` key `roadster-race.graphics.v1`), separate from race 
    ends or pauses, so a rebuild never interrupts driving. It never steps back up during a
    session, so it cannot oscillate. The setup screen shows the tier Auto is currently using.
 
-**Settings → Graphics** also shows the current scene's render scale and recent frame times, and one line each for
-the **last online race** and the **last local race** on this device: circuit and cars, selected and effective tier
-(and the tier at the start if Auto lowered it), renderer, render size versus CSS size and density, typical/slow frame
-times over the race (countdown to Results, pauses included), how many frames took over 250 ms, and whether Auto
-lowered or will lower quality. These lines are recorded at Results, so they survive leaving a room (which reloads
-the previous circuit) (`GameScene.beginRaceSample`/`endRaceSample`, `raceGraphicsNote` in `src/ui/panels/settings.ts`).
+**Settings → Graphics** also shows the current scene's render scale and recent frame times, and one note each for
+the **last online race** and the **last local race** on this device (`src/presentation/race-sampler.ts`,
+`raceGraphicsNote` in `src/ui/panels/settings.ts`):
+- circuit and cars, renderer, render size versus CSS size, density and scale at the finish;
+- **race frames**: typical/slow (p50/p95, nearest rank) over every foreground racing frame, however slow, and the
+  share over 250 ms; at most 36,000 kept (labelled if reached);
+- **not counted**, listed when present: intervals spanning the app being in the background, loading (data still
+  loading, or the frame after a tier rebuild), frames covered by a panel, paused/after-finish frames; plus "joined
+  after the start" and "the window size changed during the race";
+- **quality**: Auto's tier when the game opened, at the start (and the phases of any step down before it), at the
+  finish (and during), and "lowers to … after this race" only when a lower tier exists. Fixed choices say so.
+
+A sample starts with each fresh race (including Restart from Pause, and each online round), survives Pause and
+Resume, and is saved at Results on the device, so it survives leaving a room and reopening the app.
 
 A fixed choice never changes by itself.
 
@@ -200,7 +208,7 @@ Grand Canyon's natural rock Hop trail keeps its existing scenery.
   compilation across tiers, every venue on Ultra without errors, zoom guard.
 - Performance on real devices is **not yet measured**. Software WebGL (CI and this project's
   sandbox) is far slower than any GPU and is not representative (its frames often exceed 250 ms and appear only as
-  long pauses); on the iPhone/iPad, finish an online and a local race and read both lines in Settings → Graphics.
+  slow frames); on the iPhone/iPad, finish an online and a local race and read both notes in Settings → Graphics.
 
 ## Renderer: WebGL 2 or WebGPU (beta)
 

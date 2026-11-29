@@ -44,7 +44,8 @@ import type { CompiledRoute, DrawSample, DrawingTrim, Point, TrackDefinition } f
 import type { PresentationTheme } from './themes';
 import { sceneTuning, sceneryTheme, sceneryLighting, nightAppearance, graphicsTiers, venueSkies, venueSunDirections, colorGrade, raceSurfaceArt, type GraphicsLevel } from './themes';
 import { ColorCurves } from '@babylonjs/core/Materials/colorCurves';
-import { FrameGovernor, lowerAutomaticLevel, renderPixelRatio, resolveGraphics, type GraphicsChoice } from './graphics';
+import { automaticStartLevel, automaticTierChanges, canLowerAutomatic, FrameGovernor, lowerAutomaticLevel, renderPixelRatio, resolveGraphics, type GraphicsChoice } from './graphics';
+import { RaceSampler, type IntervalKind, type RaceFrameSample } from './race-sampler';
 import { applySurfaceFinishes, SurfaceDetailPlugin } from './surface-detail';
 import { PostEffects } from './post-processing';
 import { visualAssets } from './assets';
@@ -64,12 +65,7 @@ import { JumpFeedback } from './jump-feedback';
 
 interface CameraFrame{away:Vector3;right:Vector3;up:Vector3;cx:number;cy:number;rx:number;ry:number;tangent:number;aspect:number;distance:number;height:(p:Point)=>number}
 
-/** One race's rendering, sampled from its countdown to Results (B28b). Frame times exclude gaps over 250 ms. */
-export interface RaceFrameSample {
-  frames: number; frameP50Ms: number | null; frameP95Ms: number | null; longGaps: number;
-  levelAtStart: GraphicsLevel; level: GraphicsLevel; stepDowns: number; stepDownPending: boolean; scale: number;
-  renderWidth: number; renderHeight: number; cssWidth: number; cssHeight: number; devicePixelRatio: number;
-}
+export type { RaceFrameSample } from './race-sampler';
 export class GameScene {
   private overviewFits = new Map<string, {position:Vector3;target:Vector3;distance:number;frame:CameraFrame}>();
   /** Overview orientation and safe rectangle from the last fit; sector zoom reuses them. */
@@ -128,7 +124,12 @@ export class GameScene {
   private recentFrames: number[] = [];
   private stepDowns = 0;
   /** Frames of the race in progress (countdown to Results), for the race-scoped snapshot in Settings (plan §6.2, B28b). */
-  private raceSample?: { frames: number[]; longGaps: number; stepDowns: number; level: GraphicsLevel };
+  private raceSample?: RaceSampler;
+  /** Set by a visibility change (app or tab backgrounded, phone locked); the next interval spans it. */
+  private interrupted = false;
+  /** Set after a tier rebuild; the next interval includes the rebuild. */
+  private rebuilt = false;
+  private readonly markInterrupted = () => { this.interrupted = true; };
   private lastFrame = 0;
   private renderedOnce = false;
   private stepDownPending = false;
@@ -156,6 +157,7 @@ export class GameScene {
     this.graphicsChoice = graphics; this.graphicsLevel = resolveGraphics(graphics, rendererName(this.engine));
     this.engine.setHardwareScalingLevel(1 / Math.min(window.devicePixelRatio || 1, graphicsTiers[this.graphicsLevel].maxPixelRatio));
     this.scene = new Scene(this.engine);
+    document.addEventListener('visibilitychange', this.markInterrupted); window.addEventListener('pageshow', this.markInterrupted);
     this.scene.skipPointerMovePicking = true; this.scene.skipPointerDownPicking = true; this.scene.skipPointerUpPicking = true;
     this.scene.imageProcessingConfiguration.toneMappingEnabled = true;
     this.scene.imageProcessingConfiguration.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
@@ -543,17 +545,24 @@ export class GameScene {
   }
   /** Render scale (device pixels per CSS pixel), recent frame times and Auto step-downs: what Settings shows. */
   /** Starts sampling frame intervals for one race (countdown or a race joined in progress). */
-  beginRaceSample() { this.raceSample = { frames: [], longGaps: 0, stepDowns: this.stepDowns, level: this.graphicsLevel }; }
+  /**
+   * Starts sampling a fresh race (a new local race, Restart, or a new online round). `lateStart` marks a race joined
+   * in progress. The first interval is measured from the next drawn frame, never from before the race.
+   */
+  beginRaceSample(lateStart = false) {
+    this.lastFrame = 0;
+    const canvas = this.engine.getRenderingCanvas();
+    this.raceSample = new RaceSampler(this.graphicsLevel, automaticTierChanges(), lateStart, `${canvas?.clientWidth ?? 0}x${canvas?.clientHeight ?? 0}`);
+  }
   /** Ends the race's sample: frame times, long gaps, tier and render size, read before the scene can be replaced. */
   endRaceSample(): RaceFrameSample | undefined {
     const r = this.raceSample; this.raceSample = undefined;
     if (!r) return undefined;
-    const sorted = [...r.frames].sort((a, b) => a - b), at = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
-    const canvas = this.engine.getRenderingCanvas();
-    return { frames: sorted.length, frameP50Ms: at(0.5), frameP95Ms: at(0.95), longGaps: r.longGaps, levelAtStart: r.level, level: this.graphicsLevel,
-      stepDowns: this.stepDowns - r.stepDowns, stepDownPending: this.stepDownPending, scale: 1 / this.engine.getHardwareScalingLevel(),
+    const canvas = this.engine.getRenderingCanvas(), changes = automaticTierChanges();
+    return r.summary({ sessionStartLevel: automaticStartLevel(), level: this.graphicsLevel, changesDuring: changes.slice(r.changesBefore.length),
+      stepDownPending: this.stepDownPending && this.graphicsChoice === 'auto' && canLowerAutomatic(this.graphicsLevel), scale: 1 / this.engine.getHardwareScalingLevel(),
       renderWidth: this.engine.getRenderWidth(), renderHeight: this.engine.getRenderHeight(), cssWidth: canvas?.clientWidth ?? 0, cssHeight: canvas?.clientHeight ?? 0,
-      devicePixelRatio: typeof devicePixelRatio === 'number' ? devicePixelRatio : 1 };
+      devicePixelRatio: typeof devicePixelRatio === 'number' ? devicePixelRatio : 1 });
   }
   renderStats() {
     const sorted = [...this.recentFrames].sort((a, b) => a - b), at = (q: number) => sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * q))] : null;
@@ -679,20 +688,27 @@ export class GameScene {
   render(time: number, covered = false) {
     // The first frame starts deferred scenery loading. Once Home covers the canvas,
     // the DOM artwork and menus can run without redrawing the hidden track or its shadows.
-    if (covered && this.renderedOnce) { this.lastFrame = 0; return; }
+    if (covered && this.renderedOnce) { this.lastFrame = 0; this.raceSample?.covered(); return; }
     const reduced = this.reducedMotion.matches, frameMs = this.lastFrame ? (time - this.lastFrame) * 1000 : 0; this.lastFrame = time;
     // The Hop cue pulses in size (steady with reduced motion).
     if (this.hopCue.isEnabled()) this.hopCue.scaling.setAll(reduced ? 1 : 1 + 0.12 * Math.sin(time * Math.PI * 2 * 1.2));
     // The start box border and arrows breathe gently while visible, so a first-time player finds them.
     if (this.approach.isVisible && this.approach.material) { const z = startZoneAppearance; this.approach.material.alpha = reduced ? z.guideAlpha : z.pulseLow + (z.guideAlpha - z.pulseLow) * (0.5 + 0.5 * Math.cos(time * Math.PI * 2 * z.pulseHz)); }
     if (frameMs > 0 && frameMs <= 250) { this.recentFrames.push(frameMs); if (this.recentFrames.length > 600) this.recentFrames.shift(); }
-    if (this.raceSample && frameMs > 0) { if (frameMs > 250) this.raceSample.longGaps++; else if (this.raceSample.frames.length < 36000) this.raceSample.frames.push(frameMs); }
-    if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs)) this.stepDownPending = true;
+    if (this.raceSample && frameMs > 0) {
+      const canvas = this.engine.getRenderingCanvas();
+      this.raceSample.viewport(`${canvas?.clientWidth ?? 0}x${canvas?.clientHeight ?? 0}`);
+      const kind: IntervalKind = this.interrupted ? 'hidden' : this.rebuilt || this.scene.getWaitingItemsCount() > 0 ? 'loading'
+        : this.layoutMode === 'racing' ? 'racing' : this.layoutMode === 'countdown' ? 'countdown' : 'other';
+      this.raceSample.interval(frameMs, kind);
+    }
+    this.interrupted = false; this.rebuilt = false;
+    if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs) && canLowerAutomatic(this.graphicsLevel)) this.stepDownPending = true;
     // Rebuilding shadows and passes can stall a frame; never do it mid-race (it would trigger the slow-frame pause).
     if (this.stepDownPending && !['racing', 'countdown'].includes(this.layoutMode)) {
       this.stepDownPending = false;
-      const next = lowerAutomaticLevel();
-      if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.onGraphicsChange?.(next); }
+      const next = lowerAutomaticLevel(this.layoutMode);
+      if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.rebuilt = true; this.onGraphicsChange?.(next); }
     }
     SurfaceDetailPlugin.time = reduced ? 0 : time;
     if(this.cameraTween){
@@ -710,5 +726,5 @@ export class GameScene {
     this.renderedOnce = true;
     this.drawCalls = this.instrumentation?.drawCallsCounter.current ?? 0;
   }
-  dispose(disposeEngine = true) { this.ready = false; this.canvasResizeObserver.disconnect(); this.post.dispose(); this.instrumentation?.dispose(); this.scene.dispose(); if (disposeEngine) this.engine.dispose(); }
+  dispose(disposeEngine = true) { this.ready = false; this.canvasResizeObserver.disconnect(); document.removeEventListener('visibilitychange', this.markInterrupted); window.removeEventListener('pageshow', this.markInterrupted); this.post.dispose(); this.instrumentation?.dispose(); this.scene.dispose(); if (disposeEngine) this.engine.dispose(); }
 }

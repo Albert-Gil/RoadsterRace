@@ -127,7 +127,10 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     // Copy link hands out the current address, not the one the buttons were first built with.
     await host.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await host.getByRole('dialog').getByRole('button', { name: 'Copy link' }).click();
-    const copied = await host.evaluate(async () => { try { return await navigator.clipboard.readText(); } catch { return document.querySelector('.paddock-status')?.textContent ?? ''; } });
+    // The copy is asynchronous: poll until the clipboard (or, if it is refused, the status line) holds the new link.
+    const copiedLink = () => host.evaluate(async () => { const status = document.querySelector('.paddock-status')?.textContent ?? ''; if (status.startsWith('http')) return status; try { return await navigator.clipboard.readText(); } catch { return ''; } });
+    await expect.poll(copiedLink, { timeout: 10000 }).toContain('duelCircuit=golden-gate');
+    const copied = await copiedLink();
     expect(new URL(copied).searchParams.get('duelCircuit')).toBe('golden-gate');
     expect(new URL(copied).searchParams.get('duel')).toBe(before.searchParams.get('duel'));
     // A second race on the new circuit completes.
@@ -145,7 +148,9 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await host.getByRole('button', { name: 'Settings', exact: true }).click();
     const online = host.locator('#settings .race-graphics[data-race="online"]');
     await expect(online).toContainText('Last online race · Golden Gate, 2 cars');
-    await expect(online).toContainText(/frames \d+\/\d+ ms \(typical\/slow\) over \d+/);
+    // Either valid sample state: foreground race frames were drawn, or none were (stated plainly).
+    await expect(online).toContainText(/Race frames \d+\/\d+ ms \(typical\/slow, every foreground frame\) over \d+|No race frames were drawn in the foreground\./);
+    await expect(online).toContainText('Quality:');
   } finally { await leave(host, guest); }
 });
 

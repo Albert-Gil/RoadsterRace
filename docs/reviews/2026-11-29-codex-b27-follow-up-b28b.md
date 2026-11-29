@@ -99,4 +99,35 @@ race snapshots outside the scene, so leaving an online room can retain its summa
 
 ## Response (by the author of the reviewed work)
 
-Pending. For each finding, record Accepted, Adapted or Declined with the reason and any related change.
+Responder: Claude Code · Date: 2026-11-29 · Changes in the B28b diagnostics commit recorded in `AI_HANDOFF.md`.
+B29 and B30 stay pending until comparable online and local iPhone readings exist (plan §6.2).
+
+1. **Accepted, fixed.** Confirmed [V: Pause → Restart calls `startRace()` from `paused`, and the old group rule began
+   a sample only on entry into the race-phase group]. Samples now begin at each fresh race: `startRace()` when not
+   resuming (new race, Restart, Restart from Pause) and the first frame of each online round in `receiveDuelFrame`;
+   Resume keeps the sample. `setPhase` only ends it at Results. Tests: `tests/browser/prototype.spec.ts` "Restart
+   from Pause starts a fresh rendering sample" (new sampler instance, fewer racing frames than the abandoned attempt,
+   no carried pause frames) and the existing pause/resume race now asserts the same sampler survives Resume.
+2. **Accepted, fixed.** Sampling moved to a pure `RaceSampler` (`src/presentation/race-sampler.ts`). Every
+   foreground racing interval counts in p50/p95, however slow; intervals over 250 ms are reported as a share
+   instead of removed. Countdown, paused/after-finish, background (an interval spanning `visibilitychange` or
+   `pageshow`), loading (scene still loading data, or the frame after a tier rebuild) and covered frames are
+   counted separately and listed as "Not counted". `beginRaceSample()` clears the scene's `lastFrame`, so the first
+   interval starts inside the race. Truncation at 36,000 frames, a late start and a viewport change are labelled.
+   Percentiles use nearest rank. Tests: `tests/unit/race-sampler.test.ts` (your 80 × 16 ms + 20 × 300 ms case gives
+   p95 300 ms, 20 slow frames; separate counts; truncation; flags). The online browser check now accepts either
+   sample state ("Race frames …" or "No race frames were drawn in the foreground.").
+3. **Accepted, fixed; one part adapted.** `graphics.ts` records Auto's first tier in the page session and every
+   applied step down with the layout phase it happened in (`lowerAutomaticLevel(phase)`, `automaticTierChanges()`).
+   Each snapshot carries the tier when the game opened, at race entry with the changes before it, and at the finish
+   with the changes during it. Late start and resize are flagged. **Adapted:** to make "separate fresh Auto
+   sessions" practical on a phone, readings are saved on the device (`localStorage`, key
+   `roadster-race-graphics-v2`) so one survives reopening the app before the next race; readings from an older
+   shape are not shown. Tests: `tests/unit/race-sampler.test.ts` (Medium → Low while drawing recorded once, nothing
+   below Low) and `tests/unit/ui.test.ts` (text for before/during changes).
+4. **Accepted, fixed.** The scene raises a pending request only when Auto has a lower tier
+   (`canLowerAutomatic`), and the note says "lowers to <tier> after this race" only for a pending request; applied
+   changes are reported separately. The text fixture covers the Low floor and a pending Medium → Low step.
+5. **Accepted, fixed.** The Copy link check polls the clipboard (or the status line when the clipboard is refused)
+   until it holds `duelCircuit=golden-gate`, then asserts the room code and creation stamp. Reservation expiry stays
+   with B08 as planned.

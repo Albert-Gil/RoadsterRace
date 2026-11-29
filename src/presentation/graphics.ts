@@ -82,10 +82,24 @@ export function readDeviceSignals(renderer: string): DeviceSignals {
  * calls as Medium on the fastest path for software WebGL; tests pick other tiers explicitly.
  */
 let automaticLevel: GraphicsLevel | null = null;
+let automaticStart: GraphicsLevel | null = null;
+/** Every tier change Auto applied in this page session, with the layout phase it happened in (B28b diagnostics). */
+const automaticChanges: { from: GraphicsLevel; to: GraphicsLevel; phase: string }[] = [];
 export function automaticGraphicsLevel(renderer: string) {
-  return automaticLevel ??= typeof navigator !== 'undefined' && navigator.webdriver ? 'low' : detectGraphicsLevel(readDeviceSignals(renderer));
+  automaticLevel ??= typeof navigator !== 'undefined' && navigator.webdriver ? 'low' : detectGraphicsLevel(readDeviceSignals(renderer));
+  automaticStart ??= automaticLevel;
+  return automaticLevel;
 }
-export function lowerAutomaticLevel() { if (automaticLevel) automaticLevel = lowerLevel(automaticLevel); return automaticLevel; }
+/** Auto's first tier in this page session (null until a scene has asked for it). */
+export const automaticStartLevel = () => automaticStart;
+export const automaticTierChanges = () => automaticChanges.slice();
+/** Lowers Auto's tier one step and records the change; `phase` is where it was applied. */
+export function lowerAutomaticLevel(phase = 'unknown') {
+  if (automaticLevel) { const from = automaticLevel; automaticLevel = lowerLevel(automaticLevel); if (automaticLevel !== from) automaticChanges.push({ from, to: automaticLevel, phase }); }
+  return automaticLevel;
+}
+/** Whether Auto has a lower tier left to step down to. */
+export const canLowerAutomatic = (level: GraphicsLevel) => lowerLevel(level) !== level;
 export const resolveGraphics = (choice: GraphicsChoice, renderer: string): GraphicsLevel => choice === 'auto' ? automaticGraphicsLevel(renderer) : choice;
 
 /** Render scale for a tier: density capped by the tier's pixel ratio and its megapixel budget. */

@@ -404,7 +404,11 @@ Plan:
    iPhone, circuit and orientation, with Auto and with fixed Medium. This separates low resolution from judder caused
    by frame pacing or network delivery. No visual change. **B28b shipped 2026-11-29** [V: `GameScene.beginRaceSample`/
    `endRaceSample`, `raceGraphicsNote`; `tests/unit/ui.test.ts`, `tests/browser/prototype.spec.ts` (local race across a
-   pause), `tests/duels/paddock.spec.ts` (online line survives Home)]. Owner reading pending (OI-3).
+   pause), `tests/duels/paddock.spec.ts` (online line survives Home)]. **Revised 2026-11-29** after the Codex review
+   (`docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md`): a fresh sample per race (Restart from Pause included),
+   every foreground racing frame in p95, background/loading/covered/paused counted separately, Auto's tier history
+   with phases, no pending step below Low, readings saved on the device. Owner reading pending (OI-3); the exact
+   procedure is in `AI_HANDOFF.md`. **B29 and B30 stay pending** until comparable online and local readings exist.
 2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner

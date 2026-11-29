@@ -229,8 +229,13 @@ function showHero() {
 heroImage.addEventListener('load', () => heroPicture.classList.add('loaded'));
 heroImage.addEventListener('error', () => heroPicture.classList.remove('loaded'));
 /** Settings sheet (a modal dialog): sound, touch test, graphics and renderer. Rendered at start so it is always current. */
-/** The last online and local race's rendering (B28b): kept here, outside the scene, so leaving a room keeps it. */
-const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = {};
+/**
+ * The last online and local race's rendering (B28b): kept outside the scene, so leaving a room keeps it, and saved on
+ * this device, so a reading survives reopening the app (comparisons use a fresh Auto session per race).
+ */
+const RACE_GRAPHICS_KEY = 'roadster-race-graphics-v2';
+const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = (() => { try { const saved = JSON.parse(localStorage.getItem(RACE_GRAPHICS_KEY) ?? '{}'); return saved && typeof saved === 'object' ? saved : {}; } catch { return {}; } })();
+function saveRaceGraphics() { try { localStorage.setItem(RACE_GRAPHICS_KEY, JSON.stringify(raceGraphics)); } catch { /* Readings stay in memory only. */ } }
 const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
 function refreshSettings(focus?: string) {
   const active = document.activeElement instanceof HTMLElement && settingsDialog.contains(document.activeElement) ? document.activeElement : null;
@@ -421,10 +426,10 @@ function setPhase(next: Phase) {
   if (next !== phase) pressTracker.nextScreen();
   world?.showHopCue(hopCuePoint(next));
   if (next === 'results' && phase !== 'results') ballot = [];
-  // Race-scoped rendering sample: from the countdown (or a race joined in progress) to Results.
+  // Race-scoped rendering sample (B28b): begun by each fresh race (startRace, a new online round), kept across Pause
+  // and Resume, ended here at Results.
   const inRace = (p: Phase) => p === 'countdown' || p === 'racing' || p === 'paused' || p === 'coaching';
-  if (inRace(next) && !inRace(phase)) world?.beginRaceSample();
-  if (next === 'results' && inRace(phase)) { const sample = world?.endRaceSample(); if (sample) raceGraphics[duel ? 'online' : 'local'] = { ...sample, online: !!duel, circuitName: activeTrack.name, cars: playerCount, choice: graphicsChoice, renderer: activeRenderer }; }
+  if (next === 'results' && inRace(phase)) { const sample = world?.endRaceSample(); if (sample) { raceGraphics[duel ? 'online' : 'local'] = { ...sample, online: !!duel, circuitName: activeTrack.name, cars: playerCount, choice: graphicsChoice, renderer: activeRenderer, at: new Date().toISOString() }; saveRaceGraphics(); } }
   if (next === 'drawing') strokeCompiler.prepare(activeTrack);
   else if (phase === 'drawing') strokeCompiler.close();
   // Coaching is a frozen race: it keeps the racing layout and is marked separately for the coach styles.
@@ -549,6 +554,8 @@ function startRace(resume = false) {
     challengeTracker = activeChallenge && activeChallenge !== 'frontier-champion' ? new ChallengeLapTracker(activeChallenge, { trackId: activeTrack.id, mode: sessionOptions.mode, laps: lapCount, human: true, source: practiceTurns.size ? 'practice' : 'live' }, confirmedRoutes[0]) : null;
   }
   if (!resume) { resultAwards=[];sessionLapRecord=false; recorder=sessionOptions.mode==='time-trial'&&!cupRun&&!cupReplay?new LapRecorder(lapRecordKey(activeTrack)):null;activeGhost=cupRun||cupReplay?null:personalLap;world.setGhost(null); race = new LocalRace(confirmedRoutes, activeTrack, lapCount, activeTour ? roundIndex % playerCount : 0); recorder?.sample(race.racers[0].state); previousPoses = []; rechargeAnnounced = Array(playerCount).fill(true); world.vehicles.forEach(vehicle => vehicle.clearEffects()); }
+  // A fresh race (including Restart from Pause) starts a new rendering sample; Resume keeps the current one.
+  if (!resume) world.beginRaceSample();
   clearRaceInput(); resuming = resume; countdownRemaining = 3; countdownBeat = 3;
   countdownElement.dataset.lights = '0';
   world.showVehicles(null, playerCount); showRaceLines();
@@ -995,7 +1002,8 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
     loadDuelVenue(view);world.setDrawingFocus(null,false);world.showContinueHandle(null);world.showError();world.setPlanningPlayer(null);
     world.showVehicles(null,playerCount);world.drawLine(null);world.vehicles.forEach(v=>v.clearEffects());
   }
-  if(first){playback.reset();ownDisplay=undefined;}
+  // A new round starts a new rendering sample; a round first seen after its countdown was joined late.
+  if(first){playback.reset();ownDisplay=undefined;world.beginRaceSample(!frame.countdown);}
   playback.push(frame,performance.now());
   remote=frame;
   const next=frame.countdown?'countdown':view.phase==='results'?'results':'racing';

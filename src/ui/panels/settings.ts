@@ -1,13 +1,13 @@
 // Pure panel markup. Callers pass already-resolved display data; nothing here touches the DOM or game state.
 import { escapeHtml } from '../../presentation/race-settings';
-import { graphicsChoices, type GraphicsChoice, type RendererChoice } from '../../presentation/graphics';
+import { graphicsChoices, lowerLevel as graphicsLevelBelow, type GraphicsChoice, type RendererChoice } from '../../presentation/graphics';
 import { graphicsTiers, type GraphicsLevel } from '../../presentation/themes';
 import { chevronIcon, closeIcon, deviceIcon, soundIcon, switchMark } from './common';
-import type { RaceFrameSample } from '../../presentation/scene';
+import { MAX_RACING_SAMPLES, SLOW_FRAME_MS, type RaceFrameSample, type TierChange } from '../../presentation/race-sampler';
 
 export interface RenderStats { scale: number; frameP50Ms: number | null; frameP95Ms: number | null; stepDowns: number }
 /** The last race's rendering on this device (B28b), kept across leaving a room or changing circuit. */
-export interface RaceGraphics extends RaceFrameSample { online: boolean; circuitName: string; cars: number; choice: GraphicsChoice; renderer: RendererChoice }
+export interface RaceGraphics extends RaceFrameSample { online: boolean; circuitName: string; cars: number; choice: GraphicsChoice; renderer: RendererChoice; /** When it was recorded (ISO time). */ at?: string }
 export interface GraphicsView { choice: GraphicsChoice; level: GraphicsLevel; renderer: RendererChoice; activeRenderer: RendererChoice; stats?: RenderStats; races?: { online?: RaceGraphics; local?: RaceGraphics } }
 export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string }
 
@@ -24,18 +24,31 @@ export function renderStatsNote(stats?: RenderStats) {
   const frames = stats.frameP50Ms !== null && stats.frameP95Ms !== null ? ` · frames ${Math.round(stats.frameP50Ms)}/${Math.round(stats.frameP95Ms)} ms (typical/slow)` : '';
   return `<p class="setting-note render-stats">Rendering at ${stats.scale.toFixed(2)}× screen pixels${frames}${stats.stepDowns ? ` · lowered ${stats.stepDowns}× this session` : ''}.</p>`;
 }
+const tierName = (level: GraphicsLevel) => graphicsTiers[level].label;
+const changesText = (changes: readonly TierChange[]) => [...new Set(changes.map(c => c.phase))].map(p => `while ${p}`).join(', ');
 /**
- * One line per kind of race for comparing online and local play on a device: tier, renderer, render versus CSS size
- * and density, frame times, long pauses and whether Auto lowered (or will lower) quality.
+ * One note per kind of race for comparing online and local play on a device (B28b): what was drawn and at what size,
+ * foreground race frame times (every frame, however slow), what was left out of them, and Auto's tier history.
  */
 export function raceGraphicsNote(race?: RaceGraphics) {
-  if (!race) return '';
-  const tier = race.choice === 'auto' ? `Auto ${graphicsTiers[race.level].label}${race.levelAtStart !== race.level ? ` (started ${graphicsTiers[race.levelAtStart].label})` : ''}` : `${graphicsTiers[race.level].label} (fixed)`;
-  const frames = race.frameP50Ms !== null && race.frameP95Ms !== null ? ` · frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow) over ${race.frames}` : ' · no frame samples';
-  const pauses = race.longGaps ? ` · ${race.longGaps} pause${race.longGaps === 1 ? '' : 's'} over 250 ms` : '';
-  const lowered = race.stepDowns ? ` · lowered ${race.stepDowns}×` : race.stepDownPending ? ' · Auto lowers quality after this race' : '';
-  const size = `${race.renderWidth}×${race.renderHeight} px for ${race.cssWidth}×${race.cssHeight} CSS px at ${race.devicePixelRatio.toFixed(2).replace(/\.?0+$/, '')}× density (scale ${race.scale.toFixed(2)})`;
-  return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}">Last ${race.online ? 'online' : 'local'} race · ${escapeHtml(race.circuitName)}, ${race.cars} car${race.cars === 1 ? '' : 's'} · ${tier} · ${race.renderer === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${size}${frames}${pauses}${lowered}.</p>`;
+  // Saved readings from an older build (another shape) are not shown.
+  if (!race || !Array.isArray(race.changesDuring) || !Array.isArray(race.changesBefore) || !(race.level in graphicsTiers)) return '';
+  const what = `${escapeHtml(race.circuitName)}, ${race.cars} car${race.cars === 1 ? '' : 's'} · ${race.renderer === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${race.renderWidth}×${race.renderHeight} px for ${race.cssWidth}×${race.cssHeight} CSS px at ${race.devicePixelRatio.toFixed(2).replace(/\.?0+$/, '')}× density (scale ${race.scale.toFixed(2)})`;
+  const frames = race.frameP50Ms === null || race.frameP95Ms === null ? 'No race frames were drawn in the foreground.'
+    : `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, every foreground frame) over ${race.frames}${race.truncated ? ` (first ${MAX_RACING_SAMPLES} kept)` : ''}${race.slowFrames ? `, ${Math.round(race.slowFrames / race.frames * 100)}% over ${SLOW_FRAME_MS} ms` : ''}.`;
+  const left = [race.hiddenIntervals && `${race.hiddenIntervals} across the app being in the background`, race.loadingIntervals && `${race.loadingIntervals} while loading`,
+    race.coveredFrames && `${race.coveredFrames} covered by a panel`, race.otherFrames && `${race.otherFrames} paused or after the finish`].filter(Boolean);
+  const flags = [race.lateStart && 'joined after the start', race.resized && 'the window size changed during the race'].filter(Boolean);
+  const notCounted = left.length || flags.length ? ` Not counted: ${[...left, ...flags].join('; ')}.` : '';
+  let tier: string;
+  if (race.choice === 'auto') {
+    const start = race.sessionStartLevel ?? race.levelAtStart;
+    tier = `Auto ${tierName(start)} when the game opened`;
+    tier += race.levelAtStart !== start ? `, ${tierName(race.levelAtStart)} at the start (lowered ${changesText(race.changesBefore) || 'earlier'})` : ', unchanged at the start';
+    tier += race.changesDuring.length ? `, ${tierName(race.level)} at the finish (lowered ${changesText(race.changesDuring)})` : '';
+    tier += race.stepDownPending ? `; lowers to ${tierName(graphicsLevelBelow(race.level))} after this race` : '';
+  } else tier = `${tierName(race.level)} (fixed)`;
+  return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}"><strong>Last ${race.online ? 'online' : 'local'} race</strong> · ${what}. ${frames}${notCounted} Quality: ${tier}.</p>`;
 }
 export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId }: SettingsView) {
   return `<div class="settings-body">

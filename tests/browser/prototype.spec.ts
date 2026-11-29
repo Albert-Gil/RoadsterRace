@@ -72,11 +72,14 @@ test('two-lap race, held thrust, pause/resume, results and retry', async ({ page
   await page.keyboard.down('Space');
   await page.waitForFunction(() => { const s = (window as any).__roadster.getState().race; return s.thrustCount > 0 && s.time > s.thrustReadyAt + 0.1; });
   expect((await state(page)).race.thrustCount).toBe(1);
+  // The race's rendering sample (B28b) survives Pause and Resume.
+  await page.evaluate(() => { (window as any).__sample = (window as any).__roadster.getWorld().raceSample; });
   await page.keyboard.up('Space'); await page.keyboard.press('Escape');
   const paused = (await state(page)).race.time; await page.waitForTimeout(300);
   expect((await state(page)).race.time).toBe(paused);
   await page.getByRole('button', { name: 'Resume' }).click();
   await waitForPhase(page, 'racing');
+  expect(await page.evaluate(() => (window as any).__roadster.getWorld().raceSample === (window as any).__sample)).toBe(true);
   await page.keyboard.press('Space');
   await page.waitForFunction(() => (window as any).__roadster.getState().race.thrustCount === 2);
   await waitForPhase(page, 'results', 120000);
@@ -85,13 +88,31 @@ test('two-lap race, held thrust, pause/resume, results and retry', async ({ page
   await expect(page.locator('.finish-time')).toHaveText(formatTime(Math.min(...result.race.lapTimes)));
   await expect(page.locator('.result-detail span')).toHaveText(result.race.lapTimes.map((lap: number, i: number) => `Lap ${i + 1} ${formatTime(lap)}`));
   await page.screenshot({ path: 'artifacts/race-results.png' });
-  // The race's rendering snapshot for Settings (plan B28b) covers the whole race, across the pause.
+  // The race's rendering snapshot for Settings (plan B28b) covers the whole race, across the pause. Every foreground
+  // racing frame counts, including the slow software-WebGL frames here.
   const local = result.raceGraphics.local;
-  expect(local).toMatchObject({ online: false, circuitName: 'Newport Island', cars: 1 });
-  // Software WebGL here can take over 250 ms per frame; those count as long gaps instead of frame times.
-  expect(local.frames + local.longGaps).toBeGreaterThan(30); expect(local.renderWidth).toBeGreaterThan(0); expect(result.raceGraphics.online).toBeUndefined();
+  expect(local).toMatchObject({ online: false, circuitName: 'Newport Island', cars: 1, lateStart: false, truncated: false });
+  expect(local.frames).toBeGreaterThan(10); expect(local.frameP95Ms).toBeGreaterThanOrEqual(local.frameP50Ms);
+  expect(local.renderWidth).toBeGreaterThan(0); expect(result.raceGraphics.online).toBeUndefined();
   await page.getByRole('button', { name: 'Restart' }).click();
   const retry = await state(page); expect(retry.phase).toBe('countdown'); expect(retry.race.time).toBe(0); expect(retry.race.thrustCount).toBe(0); expect(retry.route).toEqual(result.route);
+});
+
+test('Restart from Pause starts a fresh rendering sample', async ({ page }) => {
+  await ready(page); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
+  await page.evaluate(() => (window as any).__roadster.usePracticeLine());
+  await page.getByRole('button', { name: 'Race this line' }).click();
+  await waitForPhase(page, 'racing');
+  const racingFrames = () => page.evaluate(() => ((window as any).__roadster.getWorld().raceSample?.racing?.length ?? -1) as number);
+  await expect.poll(racingFrames, { timeout: 60000 }).toBeGreaterThan(8);
+  const first = await racingFrames();
+  await page.evaluate(() => { (window as any).__sample = (window as any).__roadster.getWorld().raceSample; });
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Restart race' }).click();
+  // The restarted attempt has its own sample, which holds none of the abandoned attempt's frames.
+  expect(await page.evaluate(() => (window as any).__roadster.getWorld().raceSample !== (window as any).__sample)).toBe(true);
+  expect(await racingFrames()).toBeLessThan(first);
+  expect(await page.evaluate(() => (window as any).__roadster.getWorld().raceSample.counts.other)).toBe(0);
 });
 
 test('landscape touch drawing works at a phone viewport and high pixel density', async ({ browser }) => {
