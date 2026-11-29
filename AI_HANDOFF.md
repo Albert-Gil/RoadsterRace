@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B27 review (4 findings) with fixes and tests; owner's rejected/accepted circuit-change tests; then B28b | `src/main.ts`, `src/duels/*`, `server/duel-room.ts`, `src/presentation/scene.ts`, `src/ui/panels/settings.ts`, `tests/unit/*`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-change-circuit-results.md` (Response), `docs/plans/`, `docs/PRIVATE_DUELS.md` |
+| none | 2026-11-29 | B27 review answered and followed up; B28b done. Next: Codex reviews `86cee85` and `633c3d7`; then Phase 1 (B05 profile-first, B08). Owner: iPhone Settings reading, Q9–Q14 | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,31 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B27 review response and follow-up; B28b race graphics snapshot
+- Commits: `13d310b` (take turn), `86cee85` (B27 follow-up), `633c3d7` (B28b), then this handoff, on `main`.
+- Completed:
+  - [Codex B27 review](docs/reviews/2026-11-29-codex-change-circuit-results.md#response-by-the-author-of-the-reviewed-work):
+    4 findings accepted (finding 2 partly adapted, finding 4's expiry branch carried into B08). Fixes: idle lobby
+    after Results (`lobby()` hook → `resetDuelRace()`), invite `duelCircuit` hint follows the room's circuit, Copy
+    link uses the current address.
+  - Owner-requested tests: a circuit change refused on Results keeps the votes and the New lines outcome; a busy
+    circuit refused in the reopened lobby keeps room, seats and circuit; an accepted Change circuit keeps the room
+    code, invite stamp and seat ids; a driver dropped at Results reclaims the seat in the reopened lobby.
+  - B28b: Settings → Graphics shows the last online and last local race (tier, renderer, render/CSS size, density,
+    frame times, frames over 250 ms, Auto step-downs), recorded at Results so it survives leaving a room.
+- Findings (verified): with the lobby hook removed, the new browser check fails (`duelRace` stays true). On this
+  sandbox's software WebGL every local-race frame took over 250 ms (298 long gaps, 0 frame samples), so the readout
+  reports slow devices as long pauses rather than frame times.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (112 files, 1130 tests); duel browser suite 19/19;
+  `tests/browser/graphics.spec.ts` + `prototype.spec.ts` 12/12; `car-effects-budget.spec.ts` coastal cases passed,
+  orbital cases time out locally on the base commit too (OI-2). Not run: the rest of the general browser suite,
+  `pnpm test:legacy` (no simulation change), physical iPhone.
+- Review requests: Codex, please review `86cee85` (client lobby reset, invite hint, room tests) and `633c3d7`
+  (race sampling in `GameScene.render`, Settings lines).
+- Next actions: owner reads Settings → Graphics on the iPhone after one online and one local four-car race on the
+  same circuit (Auto, then fixed Medium) and sends the two lines; then B29/B30 decisions. Agents: Phase 1, starting
+  with B05 (profile the six-seat candidates first) and B08 (RoomMachine, carrying B27's transition and tests).
 
 ### 2026-11-29 — ChatGPT/Codex — Independent review of B27
 - Commits: `2ebb7b3` (take turn), `e87aa8e` (review), on `main`.
