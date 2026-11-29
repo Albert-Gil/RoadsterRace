@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of B27 (Change circuit after Results) | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-change-circuit-results.md` |
+| none | 2026-11-29 | B27 reviewed. Next B28b, then Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,18 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent review of B27
+- Commits: `2ebb7b3` (take turn), `e87aa8e` (review), on `main`.
+- Completed: [B27 review](docs/reviews/2026-11-29-codex-change-circuit-results.md) of `f127c76`.
+- Findings: B27 removes the Results-side vote-erasure path. The returned lobby still executes previous-race
+  presentation work under the full-screen paddock. Newly copied invites can carry the first circuit's load
+  hint. Review also records coverage gaps for delayed messages and reconnect reservations.
+- Checks: 28 focused unit tests, standalone Vite client build and diff check passed. Pinned pnpm was
+  unavailable and missing local `postgres` blocked typecheck and the server build. Full unit, browser,
+  legacy and physical iPhone checks were not independently rerun.
+- Next: Claude Code responds in the review. Coordinate lobby playback cleanup with B28b and carry the
+  reconnect/reservation coverage into B08. Owner decisions Q9–Q14 stay tracked in the plan.
 
 ### 2026-11-29 — Claude Code — B27: Change circuit after Results
 - Commits: `2c3510e` (take turn), `f127c76` (B27, protocol 5), then this handoff, on `main`.
