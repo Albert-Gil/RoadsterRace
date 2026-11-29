@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B27 reviewed. Next B28b, then Phase 1. Owner decisions Q9–Q14 (plan §16) | — |
+| Claude Code | 2026-11-29 | Response to the B27 review (4 findings) with fixes and tests; owner's rejected/accepted circuit-change tests; then B28b | `src/main.ts`, `src/duels/*`, `server/duel-room.ts`, `src/presentation/scene.ts`, `src/ui/panels/settings.ts`, `tests/unit/*`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-change-circuit-results.md` (Response), `docs/plans/`, `docs/PRIVATE_DUELS.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
