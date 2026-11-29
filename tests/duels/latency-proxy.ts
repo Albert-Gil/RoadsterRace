@@ -7,14 +7,25 @@ import { createServer, connect, type Server, type Socket } from 'node:net';
  */
 export async function latencyProxy(targetPort: number, rttMs: number, jitterMs = 0): Promise<{ port: number; close: () => Promise<void> }> {
   const sockets = new Set<Socket>();
+  // One ordered queue per direction drained by a single timer. (Scheduling every chunk with its own setTimeout could
+  // reorder bytes: timers expire against the event loop's cached clock, so a later chunk could get a 1 ms shorter
+  // timer and overtake the one before it — e.g. the first WebSocket frame overtaking the 101 handshake.)
   const pipe = (from: Socket, to: Socket) => {
-    let ready = 0;
-    from.on('data', chunk => {
+    const queue: { at: number; chunk: Buffer }[] = [];
+    let timer: ReturnType<typeof setTimeout> | undefined, closing = false;
+    const drain = () => {
+      timer = undefined;
+      const now = Date.now();
+      while (queue.length && queue[0].at <= now) { const { chunk } = queue.shift()!; if (!to.destroyed) to.write(chunk); }
+      if (queue.length) timer = setTimeout(drain, queue[0].at - now);
+      else if (closing) to.destroy();
+    };
+    from.on('data', (chunk: Buffer) => {
       const delay = Math.max(0, rttMs / 2 + (Math.random() * 2 - 1) * jitterMs);
-      ready = Math.max(ready, Date.now() + delay);
-      setTimeout(() => { if (!to.destroyed) to.write(chunk); }, ready - Date.now());
+      queue.push({ at: Math.max(queue.at(-1)?.at ?? 0, Date.now() + delay), chunk });
+      if (!timer) timer = setTimeout(drain, Math.max(0, queue[0].at - Date.now()));
     });
-    from.on('close', () => setTimeout(() => to.destroy(), Math.max(0, ready - Date.now())));
+    from.on('close', () => { closing = true; if (!timer && !queue.length) to.destroy(); });
     from.on('error', () => to.destroy());
   };
   const server: Server = createServer(client => {

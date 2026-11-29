@@ -23,27 +23,18 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Duel' }).click();
     await pickLaps(host, 1);
-    // Connecting through the delaying proxy occasionally fails with the generic "Could not connect" (OI-6 in
-    // docs/OPEN_ISSUES.md). A player would press Try again; do the same once, and record what the first attempt said.
-    const attempt = async (page: typeof host, action: () => Promise<void>, done: () => Promise<void>, what: string) => {
-      await action();
-      try { await done(); } catch (error) {
-        const said = (await page.locator('.paddock-status, .duel-updating').allInnerTexts().catch(() => ['(no dialog)'])).join(' | ').replace(/\s+/g, ' ').slice(0, 300);
-        test.info().annotations.push({ type: 'retried', description: `${what}: ${said}` });
-        console.log(`Retrying ${what} once; the dialog said: ${said}`);
-        const again = page.getByRole('button', { name: 'Try again' });
-        if (!(await again.isVisible().catch(() => false))) throw new Error(`${what} failed. Dialog: ${said}`, { cause: error });
-        await again.click();
-        await done();
-      }
-    };
+    // If a room is not reached, report what the dialog said (connection failures: docs/OPEN_ISSUES.md OI-6).
+    const said = async (page: typeof host) => (await page.locator('.paddock-status, .duel-updating').allInnerTexts().catch(() => ['(no dialog)'])).join(' | ').replace(/\s+/g, ' ').slice(0, 300);
     // The entry form disables Create while it checks the server.
     const create = host.getByRole('button', { name: 'Create room' });
     await expect(create).toBeEnabled({ timeout: 30000 });
-    await attempt(host, () => create.click(), () => expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 }), 'create');
+    await create.click();
+    await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 })
+      .catch(async error => { throw new Error(`No room opened. Dialog: ${await said(host)}`, { cause: error }); });
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' });
-    const joined = host.getByRole('dialog').locator('p').filter({ hasText: 'Joined' });
-    await attempt(guest, () => guest.getByRole('button', { name: 'Join room', exact: true }).click(), () => expect(joined).toHaveCount(2, { timeout: 45000 }), 'join');
+    await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await expect(host.getByRole('dialog').locator('p').filter({ hasText: 'Joined' })).toHaveCount(2, { timeout: 45000 })
+      .catch(async error => { throw new Error(`The guest did not join. Guest dialog: ${await said(guest)}`, { cause: error }); });
     await host.getByRole('button', { name: 'Start drawing' }).click();
     await Promise.all([draw(host, false), draw(guest, true)]);
     await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 30000)));
