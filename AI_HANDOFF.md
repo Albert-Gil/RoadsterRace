@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Record the owner's drawing countdown and partial-line rules | `AI_HANDOFF.md`, `docs/plans/pending/private-multiplayer-2.md`, `docs/plans/pending/paddock-circuits-cup.md` |
+| none | 2026-11-29 | B27 follow-up and B28b reviewed. Next Phase 1 (B05 profile-first, B08). Owner Q9–Q14 | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,13 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Drawing countdown and partial drawings
+- Commits: `5b6eab1` (take turn), `ee39484` (private rooms), `7f2f61c` (Weekend Cup), on `main`.
+- Completed: Updated [B15/Q6](docs/plans/pending/private-multiplayer-2.md#phase-3--lifecycle-and-synchronization) to 45 s and the [Weekend Cup plan](docs/plans/pending/paddock-circuits-cup.md#weekend-cup-drawing-time-limit) to 30 s by default, configurable by event.
+- Decisions: Show the remaining time on every drawing screen. At expiry, keep each usable player-drawn portion and complete the remainder using the circuit's standard reference line.
+- Open for Cup design: Clock start and counted-attempt policy if the drawing is empty or unusable at expiry.
+- Checks: Cross-checked the two planning documents. Game suites were skipped for these planning edits.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent B27 follow-up and B28b review
 - Commits: `0dce26b` (take turn), `1648cc9` (review), on `main`.
