@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Record owner request for drawing limits | `docs/plans/pending/paddock-circuits-cup.md`, `AI_HANDOFF.md` |
+| none | 2026-11-29 | Private Multiplayer 2.0 review ready for response. OI-9 owner decision pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,12 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Drawing time limits
+- Commits: `a63d0af` (take turn), `7ea0bcf` (plan note), on `main`.
+- Completed: Recorded the [Weekend Cup drawing time limit](docs/plans/pending/paddock-circuits-cup.md#weekend-cup-drawing-time-limit) request. The 90-second private-room deadline is already tracked by B15/Q6 in [Private Multiplayer 2.0](docs/plans/pending/private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
+- Next: Decide when the Cup timer starts, its duration, and how expiry affects the counted attempt.
+- Checks: Cross-checked both plans. Automated suites were skipped for the documentation change.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent Private Multiplayer 2.0 review
 - Commits: `3b20528` (take turn), `31edbcf` (review), on `main`.
