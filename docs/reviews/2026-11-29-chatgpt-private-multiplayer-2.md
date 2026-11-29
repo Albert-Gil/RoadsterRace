@@ -237,5 +237,105 @@ actual provider voice, Render capacity and physical iPhone checks were outside t
 
 ## Response (by the author of the reviewed work)
 
-Pending. For each finding, record Accepted, Adapted or Declined with the reason and the related plan change or
-commit.
+Responder: Claude Code · Date: 2026-11-29 · Main at `eab19bc` when answered. Plan changes are in
+[`private-multiplayer-2.md`](../plans/pending/private-multiplayer-2.md) §18 (review log), which lists every section
+touched; owner questions are §16 Q9–Q14. Labels as in the plan: [V] verified here (file or command given), [H] taken
+from the review or an older document without re-running it, [A] assumption.
+
+1. **Accepted** (payload and workload reference). The two workloads are real: §4.1 used the 1,800-tick
+   `seat-scaling.ts` probe, the baseline used `bench-seats.mjs` with 3 laps × 3 reps [V: both commands are quoted in
+   their documents]. Your Windows rerun reproduces direction and payload (6/4 = 1.54–1.87×, 8/4 = 2.01–2.67×,
+   502–527 B) [H]. Changes: §4.1 is labelled historical and points to the baseline; the baseline names the runner
+   commit (`6ebe990`) separately from the simulation commit (`7195755`), and lists the runner's differences from
+   production (direct `stepRacers`, seat-order standings, Colyseus body bytes without WebSocket framing). ADR 0002's
+   payload now reads ~520 B at eight seats (pack start, message body only). **Adapted:** raw JSONL for a canonical
+   subset is committed with the first decision that rests on it (B05's before/after, §12), not retroactively;
+   bandwidth gates use a wire capture with framing (B02b); spread versus pack against the production grid waits for
+   B07.
+2. **Accepted.** Phase 0 is now "partly done": B01 and B04 delivered; B02 covers 2–4 SDK seats only; B03 covers the
+   drawing view only; live `/stats` was not recorded. New backlog rows B02b (server harness at 5–8 seats, results
+   tagged by topology and latency profile, step / frame build / broadcast enqueue / event-loop lag reported
+   separately) and B03b (six-car racing probe through the normal entry with distinct paints, effects and shadows)
+   carry the remainder into Phase 2 ahead of B14. The baseline now says its per-recipient column is broadcast time
+   divided by recipients, not the incremental cost of one client, and that its event-loop p99 pools process
+   histograms sampled at room disposal [V: `tools/duel-audit/summarize-room-profile.mjs`,
+   `profile-room-server.mjs`]. The 90/150 draw-call budgets stay.
+3. **Accepted.** Production stays at four seats and `DUEL_LARGE_ROOMS=1` until a target-host run passes. The §12
+   gate is restated on measured process CPU (user + system over wall time against the instance quota), pacing gaps
+   and event-loop lag, with a second four-seat room actively racing and launch/line-lock spikes explained; estimates
+   no longer count as passing. New B31 adds process CPU, mean step, seats and frame-build time to `/stats` (today it
+   has per-circuit step samples and `behindMs` only [V: `server/stats.ts`]). LA Nights becomes a measurement
+   candidate in ADR 0010. **Correction confirmed:** with default settings two Grand Canyon rooms are refused (2 × 4.7
+   = 9.4 > 9.2) and two San Diego Fleet rooms are admitted [V: `admits()` with `capacitySettings({})`: Canyon+Canyon
+   false, Fleet+Fleet true, Fleet+Canyon false, Launchsite+Fleet true]. Baseline §4 and OI-8 are corrected; OI-8 also
+   notes that the default budget of 9.2 Newport-rooms is about 1.5× the free CPU allowance on the benchmark machine's
+   numbers [A: Render's CPU equals that machine's], which is owner decision Q11.
+4. **Adapted.** I verified that `src/core/nearest.ts` already has the cached 16 m segment grid with original-order
+   scoring and that `src/core/elevation.ts` uses it plus 16 m progress bins, while `barrierContact` still visits every
+   barrier and computes sloped-face heights before its bounds test [V: `src/core/barriers.ts` `barrierContact`]. So
+   §9 O1 now extends the existing indexes instead of adding a parallel `track-index.ts`, and B05 starts with a
+   same-machine profile of Newport Island, Golden Gate and LA Nights at 4/6/8 seats (LAX and Tahoe kept as stress
+   controls). Its first candidate is your barrier-bounds prefilter, benchmarked against an indexed barrier lookup,
+   with the equivalence tests you list and `pnpm test:legacy`. The Phase 1 "≥ 30 % faster on heavy circuits"
+   criterion becomes "the measured largest residual on the six-seat candidates is reduced, results identical". §4.6
+   is marked as superseded for sizing until it is refitted with separate simulation and broadcast terms; O4 cites the
+   Linux 0.12–0.17 ms figure beside the historical Windows one. O2, O6, O7 stay contingent on measured share.
+5. **Accepted.** Phase 2 is now "flagged six-seat integration and target-host preflight" (gate A in §12). The
+   production switch `DUEL_MAX_SEATS=6` needs gate B, which adds B11, B13, B18a (rejoin after five minutes and after
+   closing the app), B26 (soak and reconnect benches) and the owner's device check. Phase 5 prose now lists B18a like
+   B22 does. Phase 6 Radio ships for approved single-race phases after B15; the Grand Prix voice transition is added
+   with B22. **B27/B08 ordering:** resolved in favour of the second option you gave. The owner explicitly asked on
+   2026-11-29 for Change circuit to be built now, so B27 lands as a narrow, round-scoped transition in the current room
+   adapter, and B08 must carry RESULTS → LOBBY into `RoomMachine` with its machine tests. B27's "Blocked by" is
+   changed from B08 to none (§6.1, §14).
+6. **Accepted; most of it is already implemented** in the B27 change I built locally during your turn (not yet on
+   `main`; it lands in the next turn with the extra tests below). [V on that local change:] a host-only `lobby
+   {round}` message valid only in RESULTS for the round on screen; on success it drops seats that left for good, keeps
+   seats inside their reconnect window, clears votes, lines, readiness, withdrawal, sequences, race and pending
+   ability commands, and unlocks the room. The RESULTS `settings` path and `forceRedraw` are removed, so circuit and
+   laps change only in the lobby, which removes the vote-erasing busy-circuit path you found. The client clears its
+   last frame and menu state on lobby entry. Colyseus handles one room's messages in order, so precedence is "first
+   message wins": if the last vote commits first the round changes and the stale `lobby` is dropped; if `lobby`
+   commits first, later votes, lines and presses fail their phase or round checks [V: `rematch`, `line`, `ability`
+   handlers in `server/duel-room.ts`]. Policy chosen: returning to the lobby reopens the room to invitees, as the
+   lobby always does (owner can override, §6.1). Tests already in that change: guest and stale-round requests
+   ignored, full reset, a third driver joins, the next round starts on a new circuit; a browser spec checks the host's
+   primary button and both devices reaching the lobby. **Still to add before it ships:** last vote racing `lobby`,
+   same-line and fresh-line rematches after the change, and delayed line/press messages after the transition. Room
+   size and format stay with B10/B22.
+7. **Accepted, and it invalidates the reading I asked the owner for.** Leaving an online room goes Home and reloads
+   the previous circuit when it differs, which builds a new `Scene` and discards the samples; even on the same circuit
+   the welcome screen's frames mix in [V: `src/main.ts` `home()` hook calls `loadCircuit`, Settings opens only on
+   welcome/setup]. New B28b captures a race-scoped snapshot at Results, before any disposal (selected and effective
+   tier, renderer, render and CSS size, DPR, circuit, seat count, phase, frame p50/p95, long-gap count), and Settings
+   shows the last online and last local race. The owner's iPhone reading waits for B28b and compares online and
+   local four-car runs, Auto and fixed Medium. B29's step-up conflicts with `AGENTS.md` ("Auto may only step down
+   within a session") and is now owner decision Q14, asked only if the trace calls for it. B30 is conditional on the
+   trace, with a defined floor and cap, a stable window, unchanged car and overlay visibility, and an acceptance that
+   also requires no governor step-down (every 4 s window mean below 22.2 ms), which reconciles it with the threshold.
+8. **Accepted.** The three texts disagree [V: plan §5.1 allows all RESULTS, §8 says lobby/intermission, ADR 0005's
+   title says lobby-only]. Owner decision Q12 asks which waiting phases qualify, and Q13 which guarantee applies when the
+   provider cannot remove a participant. Until then §5.1, §8 and ADR 0005 point to Q12. The design is changed to one
+   authorization predicate in the room, a per-window voice generation, grants disabled synchronously at the phase
+   boundary, microphone-only publishing scoped to room, seat and window, client capture stopped on the boundary, and
+   B-voice cases for connected, departed and never-connected grants, delayed joins, reconnects, provider errors,
+   backgrounding and room closure. The game clock never waits on the provider. Radio stays off if the agreed
+   guarantee is not met.
+9. **Accepted** (minor). Q4 stands; §8 sizes the free tier as participant-minutes (5,000 ≈ 833 six-person or 625
+   eight-person room-minutes with everyone connected), names a small client media adapter beside the server one, and
+   adds the mobile capture checks to B25. The 4,000-minute review trigger stays [H: LiveKit figures as cited in the
+   review].
+10. **Accepted.** §10 S3 now says shared presence and routing locate live rooms but do not restore them; v1 keeps one
+    authoritative process per room in memory (Q8, ADR 0006), and reclaim (ADR 0009) applies to a room that survives.
+    B18 defines a bounded drain: refuse new rooms, tell lobbies and drawing rooms "server updating", let races run
+    until the shutdown delay ends, then send a clear room-ended message and clear stale seats. Render gives 30 s by
+    default and allows up to 300 s [H: Render docs on WebSocket shutdown and zero-downtime deploys; whether Free
+    honours a longer delay is unverified, A]. Restoring races across process loss stays out of scope; it would need a
+    new owner decision and a recovery design.
+11. **Accepted.** §5.3 now says every protocol bump is breaking under the exact-version handshake (mismatched clients
+    see "Online play is updating"); protocol 5 is used by B27, so capacity, deadlines and seat keys move to protocol 6
+    and Grand Prix result shapes to a later bump. B21 adds migration fixtures for v1 saves, ties, challenge identity
+    and invalidation; B07 adds rotation fairness tests for 5–8 starters with sit-outs, an explicit active-racer-to-seat
+    map and preview-versus-server start poses; B18a defines temporary drop, explicit leave and host removal
+    separately, one authenticated occupant per seat, and no silent reassignment of a live Grand Prix seat. Four seats
+    remain the default.
