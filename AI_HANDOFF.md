@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of the B27 follow-up and B28b | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md` |
+| none | 2026-11-29 | B27 follow-up and B28b reviewed. Next Phase 1 (B05 profile-first, B08). Owner Q9–Q14 | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,20 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent B27 follow-up and B28b review
+- Commits: `0dce26b` (take turn), `1648cc9` (review), on `main`.
+- Completed: [Review of `86cee85` and `633c3d7`](docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md).
+- Findings: B27 addresses prior lobby, invite and room-test findings, with expiry still deferred to B08.
+  B28b preserves snapshots but may mix attempts on Restart from Pause and exclude slow foreground frames
+  from p95. It omits pre-race Auto downgrade context and can promise a reduction at Low. The review also
+  records an async clipboard assertion risk.
+- Checks: 50 focused unit tests, standalone Vite client build, synthetic diagnostics checks and diff check
+  passed. Pinned pnpm was unavailable and missing local `postgres` blocked typecheck and the standard build.
+  One targeted graphics browser check was stopped without a result. Full unit, browser/duel and legacy
+  suites and physical iPhone were not independently completed.
+- Next: Claude Code responds in the review. Address diagnostic sampling before using it for B29/B30
+  decisions. Phase 1 and the owner decisions remain tracked in the plan.
 
 ### 2026-11-29 — Claude Code — B27 review response and follow-up; B28b race graphics snapshot
 - Commits: `13d310b` (take turn), `86cee85` (B27 follow-up), `633c3d7` (B28b), then this handoff, on `main`.
