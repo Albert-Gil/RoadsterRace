@@ -26,19 +26,50 @@ export function renderStatsNote(stats?: RenderStats) {
 }
 const tierName = (level: GraphicsLevel) => graphicsTiers[level].label;
 const changesText = (changes: readonly TierChange[]) => [...new Set(changes.map(c => c.phase))].map(p => `while ${p}`).join(', ');
+const isTier = (v: unknown): v is GraphicsLevel => typeof v === 'string' && Object.prototype.hasOwnProperty.call(graphicsTiers, v);
+const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+const isMs = (v: unknown) => v === null || isCount(v);
+const isChanges = (v: unknown): v is TierChange[] => Array.isArray(v) && v.every(c => !!c && typeof c === 'object' && isTier((c as TierChange).from) && isTier((c as TierChange).to) && typeof (c as TierChange).phase === 'string');
 /**
- * One note per kind of race for comparing online and local play on a device (B28b): what was drawn and at what size,
- * foreground race frame times (every frame, however slow), what was left out of them, and Auto's tier history.
+ * A saved race reading, checked field by field before use (review finding 4): anything incomplete, from an older build
+ * or edited by hand returns undefined, so Settings and startup never read a missing field.
  */
-export function raceGraphicsNote(race?: RaceGraphics) {
-  // Saved readings from an older build (another shape) are not shown.
-  if (!race || !Array.isArray(race.changesDuring) || !Array.isArray(race.changesBefore) || !(race.level in graphicsTiers)) return '';
+export function readRaceGraphics(value: unknown, online: boolean): RaceGraphics | undefined {
+  if (!value || typeof value !== 'object') return undefined;
+  const r = value as Record<string, unknown>;
+  const counts = ['frames', 'totalFrames', 'slowFrames', 'countdownFrames', 'otherFrames', 'hiddenIntervals', 'loadingIntervals', 'coveredFrames', 'coveredMs', 'cars', 'scale', 'renderWidth', 'renderHeight', 'cssWidth', 'cssHeight', 'devicePixelRatio'];
+  const flags = ['truncated', 'lateStart', 'lateVisible', 'resized', 'stepDownPending'];
+  if (r.online !== online || !counts.every(k => isCount(r[k])) || !flags.every(k => typeof r[k] === 'boolean') || !isMs(r.frameP50Ms) || !isMs(r.frameP95Ms)) return undefined;
+  if ((r.frameP50Ms === null) !== (r.frameP95Ms === null) || (r.frames as number) > (r.totalFrames as number) || (r.slowFrames as number) > (r.totalFrames as number)) return undefined;
+  if (!isTier(r.levelAtStart) || !isTier(r.level) || !(r.sessionStartLevel === null || isTier(r.sessionStartLevel)) || !isChanges(r.changesBefore) || !isChanges(r.changesDuring)) return undefined;
+  if (typeof r.circuitName !== 'string' || !(r.choice === 'auto' || isTier(r.choice)) || !(r.renderer === 'webgl2' || r.renderer === 'webgpu')) return undefined;
+  if (r.at !== undefined && (typeof r.at !== 'string' || Number.isNaN(Date.parse(r.at)))) return undefined;
+  return r as unknown as RaceGraphics;
+}
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** "29 Nov 14:05" in the device's local time. */
+export function captureTime(iso: string) {
+  const d = new Date(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+const seconds = (ms: number) => ms >= 10000 ? `${Math.round(ms / 1000)} s` : `${(ms / 1000).toFixed(1)} s`;
+/**
+ * One note per kind of race for comparing online and local play on a device (B28b): when it was recorded, what was
+ * drawn and at what size, foreground race frame times (every frame, however slow), what was left out of them, and
+ * Auto's tier history.
+ */
+export function raceGraphicsNote(value?: RaceGraphics) {
+  const race = value && readRaceGraphics(value, value.online);
+  if (!race) return '';
+  const when = race.at ? ` (recorded ${captureTime(race.at)})` : '';
   const what = `${escapeHtml(race.circuitName)}, ${race.cars} car${race.cars === 1 ? '' : 's'} · ${race.renderer === 'webgpu' ? 'WebGPU' : 'WebGL 2'} · ${race.renderWidth}×${race.renderHeight} px for ${race.cssWidth}×${race.cssHeight} CSS px at ${race.devicePixelRatio.toFixed(2).replace(/\.?0+$/, '')}× density (scale ${race.scale.toFixed(2)})`;
+  const share = race.slowFrames ? `, ${Math.round(race.slowFrames / race.totalFrames * 100)}% of all ${race.totalFrames} over ${SLOW_FRAME_MS} ms` : '';
   const frames = race.frameP50Ms === null || race.frameP95Ms === null ? 'No race frames were drawn in the foreground.'
-    : `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, every foreground frame) over ${race.frames}${race.truncated ? ` (first ${MAX_RACING_SAMPLES} kept)` : ''}${race.slowFrames ? `, ${Math.round(race.slowFrames / race.frames * 100)}% over ${SLOW_FRAME_MS} ms` : ''}.`;
+    : race.truncated ? `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, first ${MAX_RACING_SAMPLES} foreground frames of ${race.totalFrames})${share}.`
+    : `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, every foreground frame) over ${race.frames}${race.slowFrames ? `, ${Math.round(race.slowFrames / race.totalFrames * 100)}% over ${SLOW_FRAME_MS} ms` : ''}.`;
   const left = [race.hiddenIntervals && `${race.hiddenIntervals} across the app being in the background`, race.loadingIntervals && `${race.loadingIntervals} while loading`,
-    race.coveredFrames && `${race.coveredFrames} covered by a panel`, race.otherFrames && `${race.otherFrames} paused or after the finish`].filter(Boolean);
-  const flags = [race.lateStart && 'joined after the start', race.resized && 'the window size changed during the race'].filter(Boolean);
+    race.coveredFrames && `${seconds(race.coveredMs)} behind a full-screen panel`, race.otherFrames && `${race.otherFrames} paused, coaching or after the finish`].filter(Boolean);
+  const flags = [race.lateStart && 'joined after the start', race.lateVisible && !race.lateStart && 'first frame shown after the start', race.resized && 'the window size changed during the race'].filter(Boolean);
   const notCounted = left.length || flags.length ? ` Not counted: ${[...left, ...flags].join('; ')}.` : '';
   let tier: string;
   if (race.choice === 'auto') {
@@ -46,9 +77,9 @@ export function raceGraphicsNote(race?: RaceGraphics) {
     tier = `Auto ${tierName(start)} when the game opened`;
     tier += race.levelAtStart !== start ? `, ${tierName(race.levelAtStart)} at the start (lowered ${changesText(race.changesBefore) || 'earlier'})` : ', unchanged at the start';
     tier += race.changesDuring.length ? `, ${tierName(race.level)} at the finish (lowered ${changesText(race.changesDuring)})` : '';
-    tier += race.stepDownPending ? `; lowers to ${tierName(graphicsLevelBelow(race.level))} after this race` : '';
+    tier += race.stepDownPending ? `; a step down to ${tierName(graphicsLevelBelow(race.level))} was requested and not yet applied at the finish` : '';
   } else tier = `${tierName(race.level)} (fixed)`;
-  return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}"><strong>Last ${race.online ? 'online' : 'local'} race</strong> · ${what}. ${frames}${notCounted} Quality: ${tier}.</p>`;
+  return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}"><strong>Last ${race.online ? 'online' : 'local'} race</strong>${when} · ${what}. ${frames}${notCounted} Quality: ${tier}.</p>`;
 }
 export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId }: SettingsView) {
   return `<div class="settings-body">

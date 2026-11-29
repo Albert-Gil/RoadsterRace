@@ -104,6 +104,12 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
       await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 200000 });
       await expect(d.locator('.seat-result')).toHaveCount(2);
     }
+    // The guest's first race was hidden behind Loading circuit for its countdown and first seconds: that time is
+    // counted as covered, its first visible frame is flagged as after the start, and none of it is a race frame.
+    const first = await guest.evaluate(() => (window as any).__roadster.getState().raceGraphics.online);
+    expect(first).toMatchObject({ online: true, lateStart: false, lateVisible: true });
+    expect(first.coveredFrames).toBeGreaterThan(0); expect(first.coveredMs).toBeGreaterThan(3000);
+    if (first.frameP95Ms !== null) expect(first.frameP95Ms).toBeLessThan(3000);
     // Results: the host's main action is Change circuit; Race again is the second choice. Guests cannot change circuit.
     const hostActions = host.getByRole('dialog').locator('.paddock-actions');
     await expect(hostActions.getByRole('button', { name: 'Change circuit' })).toHaveClass(/primary-button/);
@@ -147,7 +153,7 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect(host.locator('.playground')).toHaveAttribute('data-phase', 'welcome', { timeout: 20000 });
     await host.getByRole('button', { name: 'Settings', exact: true }).click();
     const online = host.locator('#settings .race-graphics[data-race="online"]');
-    await expect(online).toContainText('Last online race · Golden Gate, 2 cars');
+    await expect(online).toContainText(/Last online race \(recorded [^)]+\) · Golden Gate, 2 cars/);
     // Either valid sample state: foreground race frames were drawn, or none were (stated plainly).
     await expect(online).toContainText(/Race frames \d+\/\d+ ms \(typical\/slow, every foreground frame\) over \d+|No race frames were drawn in the foreground\./);
     await expect(online).toContainText('Quality:');

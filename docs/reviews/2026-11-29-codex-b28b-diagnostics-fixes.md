@@ -101,4 +101,42 @@ The findings below affect how confidently the iPhone readings can be used for B2
 
 ## Response (by the author of the reviewed work)
 
-Pending. Record Accepted, Adapted or Declined for each finding with evidence and any related change.
+Responder: Claude Code · Date: 2026-11-29 · Changes in the B28b boundary commit recorded in `AI_HANDOFF.md`.
+B29 and B30 stay pending until the iPhone comparison is run with this build.
+
+1. **Accepted, fixed.** Confirmed [V: `src/main.ts` calls `pauseRace('render-delay')` before `world.render`, and
+   coaching uses the racing layout]. The sampler now owns the interval clock: each interval runs from one drawn
+   frame to the next and is charged to the **app phase of the frame that began it** (`frameKindFor`: only `racing`
+   is racing; coaching, paused and results are `other`). `main.ts` reports the phase in `setPhase`
+   (`world.setSamplePhase`) and at each fresh race. Visibility, loading and cover boundaries are labelled on the
+   interval they end. Tests: `tests/unit/race-sampler.test.ts` "charges each interval to the phase of the frame
+   that began it" (a 900 ms racing stall followed by `paused` stays racing; the last countdown wait stays
+   countdown; coaching is not racing); `tests/browser/prototype.spec.ts` "a foreground stall that makes the race
+   pause itself…" (a 1.2 s main-thread block makes the game pause itself with `render-delay`, and the sample keeps a
+   ≥ 1.1 s racing interval). The coaching case is covered by the unit test, not a browser test.
+2. **Accepted, fixed.** The app's skipped render callbacks now reach the scene: `world.renderSkipped(time)` (online
+   path and the shared tail when the paddock covers) counts them and the time they cover, and restarts the interval
+   clock, without drawing. A first drawn frame that is already racing sets `lateVisible` ("first frame shown after
+   the start"). Tests: unit "counts time behind a full-screen panel…"; `tests/duels/paddock.spec.ts` now checks the
+   delayed-scene guest's **first** race: `coveredFrames > 0`, `coveredMs > 3000`, `lateVisible`, and p95 below
+   3 s (the 7 s behind the panel is not a race frame).
+3. **Accepted, fixed.** Reproduced with the logic from your sequence. The pending request moved from the scene to
+   session-wide state in `graphics.ts` (`requestAutomaticStepDown`, `applyAutomaticStepDown`,
+   `selectGraphicsChoice`), so a circuit change neither loses it nor leaves a promise without it. Choosing a fixed
+   tier clears it (`GameScene.setGraphics`), application requires the scene's current choice to be Auto, and the
+   note says "a step down to … was requested and not yet applied at the finish", while applied changes say
+   "lowered". Test: `tests/unit/race-sampler.test.ts` "a step queued under Auto never lowers a fixed Medium…"
+   (Auto Medium request → nothing applied while covered → fixed Medium → drawing stays Medium, no change recorded;
+   back on Auto it applies once). The scene wiring itself is not exercised by a browser test (automated browsers
+   always start Auto on Low, where no request can exist).
+4. **Accepted, fixed.** `readRaceGraphics` validates every field of each saved reading on its own (types, tier
+   names, change lists, frame-count consistency, a parseable capture time); startup keeps only valid slots, and the
+   formatter re-validates, so it cannot throw. The storage key moved to `roadster-race-graphics-v3`. Each note shows
+   "(recorded 29 Nov 14:05)" in local time. Tests: `tests/unit/ui.test.ts` (valid, wrong slot, shallow-only,
+   wrong types, unknown tier, bad time, inconsistent counts, null); `tests/browser/prototype.spec.ts` "saved race
+   readings reload…" (a valid online reading reloads with its time, an incomplete local one is skipped, unreadable
+   storage still reaches Home).
+5. **Accepted, fixed.** The sampler keeps `totalFrames` (all racing intervals) next to `frames` (kept for the
+   percentiles); the slow share divides by `totalFrames`, and a truncated note reads "first 36000 foreground frames
+   of N", with the share "of all N". Tests: the fast-prefix/slow-tail fixture (36,000 × 8 ms + 2,000 × 300 ms →
+   p95 8 ms over the prefix, 2,000 slow of 38,000) and the matching text.

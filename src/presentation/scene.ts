@@ -44,8 +44,8 @@ import type { CompiledRoute, DrawSample, DrawingTrim, Point, TrackDefinition } f
 import type { PresentationTheme } from './themes';
 import { sceneTuning, sceneryTheme, sceneryLighting, nightAppearance, graphicsTiers, venueSkies, venueSunDirections, colorGrade, raceSurfaceArt, type GraphicsLevel } from './themes';
 import { ColorCurves } from '@babylonjs/core/Materials/colorCurves';
-import { automaticStartLevel, automaticTierChanges, canLowerAutomatic, FrameGovernor, lowerAutomaticLevel, renderPixelRatio, resolveGraphics, type GraphicsChoice } from './graphics';
-import { RaceSampler, type IntervalKind, type RaceFrameSample } from './race-sampler';
+import { applyAutomaticStepDown, automaticStartLevel, automaticStepDownPending, automaticTierChanges, FrameGovernor, renderPixelRatio, requestAutomaticStepDown, resolveGraphics, selectGraphicsChoice, type GraphicsChoice } from './graphics';
+import { frameKindFor, RaceSampler, type FrameKind, type RaceFrameSample } from './race-sampler';
 import { applySurfaceFinishes, SurfaceDetailPlugin } from './surface-detail';
 import { PostEffects } from './post-processing';
 import { visualAssets } from './assets';
@@ -130,9 +130,10 @@ export class GameScene {
   /** Set after a tier rebuild; the next interval includes the rebuild. */
   private rebuilt = false;
   private readonly markInterrupted = () => { this.interrupted = true; };
+  /** The app phase's sampling class (set by the app; coaching and pauses are not racing). */
+  private sampleKind: FrameKind = 'other';
   private lastFrame = 0;
   private renderedOnce = false;
-  private stepDownPending = false;
   /** The tier currently rendered; `graphicsChoice` is the player's setting (auto or fixed). */
   graphicsLevel: GraphicsLevel = 'medium';
   private graphicsChoice: GraphicsChoice = 'auto';
@@ -373,6 +374,8 @@ export class GameScene {
   }
   /** Player setting: 'auto' (detected, steps down when slow) or a fixed tier. Never touches the simulation. */
   setGraphics(choice: GraphicsChoice) {
+    // A fixed tier cancels any step Auto had queued, so it cannot lower the fixed tier later.
+    selectGraphicsChoice(choice); if (choice !== 'auto') this.governor.reset();
     this.graphicsChoice = choice;
     this.setGraphicsLevel(resolveGraphics(choice, rendererName(this.engine)));
   }
@@ -544,23 +547,26 @@ export class GameScene {
     this.setPlanningPlayer(this.activePlayer);
   }
   /** Render scale (device pixels per CSS pixel), recent frame times and Auto step-downs: what Settings shows. */
-  /** Starts sampling frame intervals for one race (countdown or a race joined in progress). */
   /**
-   * Starts sampling a fresh race (a new local race, Restart, or a new online round). `lateStart` marks a race joined
-   * in progress. The first interval is measured from the next drawn frame, never from before the race.
+   * Starts sampling a fresh race (a new local race, Restart, or a new online round) drawn in app `phase`. `lateStart`
+   * marks a race joined in progress. The first interval starts at the next drawn frame, never before the race.
    */
-  beginRaceSample(lateStart = false) {
-    this.lastFrame = 0;
+  beginRaceSample(lateStart = false, phase?: string) {
+    if (phase !== undefined) this.sampleKind = frameKindFor(phase);
     const canvas = this.engine.getRenderingCanvas();
     this.raceSample = new RaceSampler(this.graphicsLevel, automaticTierChanges(), lateStart, `${canvas?.clientWidth ?? 0}x${canvas?.clientHeight ?? 0}`);
   }
+  /** The app phase now being drawn (racing, countdown, coaching, paused…): intervals are charged to the phase that began them. */
+  setSamplePhase(phase: string) { this.sampleKind = frameKindFor(phase); }
+  /** A render callback the app skipped because a full-screen panel covers the scene: counted, nothing drawn. */
+  renderSkipped(time: number) { this.lastFrame = 0; this.raceSample?.covered(time * 1000); }
   /** Ends the race's sample: frame times, long gaps, tier and render size, read before the scene can be replaced. */
   endRaceSample(): RaceFrameSample | undefined {
     const r = this.raceSample; this.raceSample = undefined;
     if (!r) return undefined;
     const canvas = this.engine.getRenderingCanvas(), changes = automaticTierChanges();
     return r.summary({ sessionStartLevel: automaticStartLevel(), level: this.graphicsLevel, changesDuring: changes.slice(r.changesBefore.length),
-      stepDownPending: this.stepDownPending && this.graphicsChoice === 'auto' && canLowerAutomatic(this.graphicsLevel), scale: 1 / this.engine.getHardwareScalingLevel(),
+      stepDownPending: this.graphicsChoice === 'auto' && automaticStepDownPending(), scale: 1 / this.engine.getHardwareScalingLevel(),
       renderWidth: this.engine.getRenderWidth(), renderHeight: this.engine.getRenderHeight(), cssWidth: canvas?.clientWidth ?? 0, cssHeight: canvas?.clientHeight ?? 0,
       devicePixelRatio: typeof devicePixelRatio === 'number' ? devicePixelRatio : 1 });
   }
@@ -688,26 +694,23 @@ export class GameScene {
   render(time: number, covered = false) {
     // The first frame starts deferred scenery loading. Once Home covers the canvas,
     // the DOM artwork and menus can run without redrawing the hidden track or its shadows.
-    if (covered && this.renderedOnce) { this.lastFrame = 0; this.raceSample?.covered(); return; }
+    if (covered && this.renderedOnce) { this.renderSkipped(time); return; }
     const reduced = this.reducedMotion.matches, frameMs = this.lastFrame ? (time - this.lastFrame) * 1000 : 0; this.lastFrame = time;
     // The Hop cue pulses in size (steady with reduced motion).
     if (this.hopCue.isEnabled()) this.hopCue.scaling.setAll(reduced ? 1 : 1 + 0.12 * Math.sin(time * Math.PI * 2 * 1.2));
     // The start box border and arrows breathe gently while visible, so a first-time player finds them.
     if (this.approach.isVisible && this.approach.material) { const z = startZoneAppearance; this.approach.material.alpha = reduced ? z.guideAlpha : z.pulseLow + (z.guideAlpha - z.pulseLow) * (0.5 + 0.5 * Math.cos(time * Math.PI * 2 * z.pulseHz)); }
     if (frameMs > 0 && frameMs <= 250) { this.recentFrames.push(frameMs); if (this.recentFrames.length > 600) this.recentFrames.shift(); }
-    if (this.raceSample && frameMs > 0) {
+    if (this.raceSample) {
       const canvas = this.engine.getRenderingCanvas();
       this.raceSample.viewport(`${canvas?.clientWidth ?? 0}x${canvas?.clientHeight ?? 0}`);
-      const kind: IntervalKind = this.interrupted ? 'hidden' : this.rebuilt || this.scene.getWaitingItemsCount() > 0 ? 'loading'
-        : this.layoutMode === 'racing' ? 'racing' : this.layoutMode === 'countdown' ? 'countdown' : 'other';
-      this.raceSample.interval(frameMs, kind);
+      this.raceSample.frame(time * 1000, this.sampleKind, { hidden: this.interrupted, loading: this.rebuilt || this.scene.getWaitingItemsCount() > 0 });
     }
     this.interrupted = false; this.rebuilt = false;
-    if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs) && canLowerAutomatic(this.graphicsLevel)) this.stepDownPending = true;
+    if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs)) requestAutomaticStepDown();
     // Rebuilding shadows and passes can stall a frame; never do it mid-race (it would trigger the slow-frame pause).
-    if (this.stepDownPending && !['racing', 'countdown'].includes(this.layoutMode)) {
-      this.stepDownPending = false;
-      const next = lowerAutomaticLevel(this.layoutMode);
+    if (!['racing', 'countdown'].includes(this.layoutMode)) {
+      const next = applyAutomaticStepDown(this.graphicsChoice, this.layoutMode);
       if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.rebuilt = true; this.onGraphicsChange?.(next); }
     }
     SurfaceDetailPlugin.time = reduced ? 0 : time;

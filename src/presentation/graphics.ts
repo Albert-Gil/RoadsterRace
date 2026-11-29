@@ -100,6 +100,23 @@ export function lowerAutomaticLevel(phase = 'unknown') {
 }
 /** Whether Auto has a lower tier left to step down to. */
 export const canLowerAutomatic = (level: GraphicsLevel) => lowerLevel(level) !== level;
+/**
+ * A step down the governor asked for, waiting for a safe moment (never mid-race). Session-wide like Auto's tier, so
+ * replacing the scene (a circuit change) neither loses it nor makes a promise without it, and cleared by choosing a
+ * fixed tier, so it can never lower a fixed Medium (review `docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md`).
+ */
+let stepDownRequested = false;
+export function requestAutomaticStepDown() { if (automaticLevel && canLowerAutomatic(automaticLevel)) stepDownRequested = true; }
+export const automaticStepDownPending = () => stepDownRequested;
+/** Call whenever the player's graphics choice is applied: a fixed tier drops any pending Auto step. */
+export function selectGraphicsChoice(choice: GraphicsChoice) { if (choice !== 'auto') stepDownRequested = false; }
+/** Applies a pending step for an Auto scene in `phase`; returns the new tier, or null when nothing changed. */
+export function applyAutomaticStepDown(choice: GraphicsChoice, phase: string): GraphicsLevel | null {
+  if (choice !== 'auto' || !stepDownRequested) return null;
+  stepDownRequested = false;
+  const from = automaticLevel, to = lowerAutomaticLevel(phase);
+  return to && to !== from ? to : null;
+}
 export const resolveGraphics = (choice: GraphicsChoice, renderer: string): GraphicsLevel => choice === 'auto' ? automaticGraphicsLevel(renderer) : choice;
 
 /** Render scale for a tier: density capped by the tier's pixel ratio and its megapixel budget. */

@@ -28,16 +28,22 @@ preference (`localStorage` key `roadster-race.graphics.v1`), separate from race 
 the **last online race** and the **last local race** on this device (`src/presentation/race-sampler.ts`,
 `raceGraphicsNote` in `src/ui/panels/settings.ts`):
 - circuit and cars, renderer, render size versus CSS size, density and scale at the finish;
+- when it was recorded (local time);
 - **race frames**: typical/slow (p50/p95, nearest rank) over every foreground racing frame, however slow, and the
-  share over 250 ms; at most 36,000 kept (labelled if reached);
+  share over 250 ms. Each interval belongs to the app phase of the frame that began it, so a stall that makes the
+  game pause itself still counts, while countdown, coaching and pause frames never do. At most 36,000 are kept for
+  the percentiles (then labelled "first 36000 … of N"; the slow share always uses all N);
 - **not counted**, listed when present: intervals spanning the app being in the background, loading (data still
-  loading, or the frame after a tier rebuild), frames covered by a panel, paused/after-finish frames; plus "joined
-  after the start" and "the window size changed during the race";
+  loading, or the frame after a tier rebuild), time behind a full-screen panel (e.g. Loading circuit; nothing is
+  drawn and the interval clock restarts after it), paused/coaching/after-finish frames; plus "joined after the
+  start", "first frame shown after the start" and "the window size changed during the race";
 - **quality**: Auto's tier when the game opened, at the start (and the phases of any step down before it), at the
-  finish (and during), and "lowers to … after this race" only when a lower tier exists. Fixed choices say so.
+  finish (and during), and a step down "requested and not yet applied" when one is pending. Fixed choices say so;
+  choosing a fixed tier cancels any step Auto had queued.
 
 A sample starts with each fresh race (including Restart from Pause, and each online round), survives Pause and
-Resume, and is saved at Results on the device, so it survives leaving a room and reopening the app.
+Resume, and is saved at Results on the device (each saved reading is validated before it is shown), so it survives
+leaving a room and reopening the app.
 
 A fixed choice never changes by itself.
 

@@ -60,7 +60,7 @@ import { abilityControlsMarkup } from './ui/controls';
 import { gridLabelPositions, RACE_CHIP_SECONDS, type GridLabelAnchor } from './ui/grid-labels';
 import { welcomePanel } from './ui/panels/welcome';
 import { tourDiscardPanel, tourExitPanel, tourIntroPanel, tourReplacePanel, tournamentResultsMarkup } from './ui/panels/tournament';
-import { settingsPanel, type RaceGraphics } from './ui/panels/settings';
+import { readRaceGraphics, settingsPanel, type RaceGraphics } from './ui/panels/settings';
 import { handoffPanel, planningPanel } from './ui/panels/planning';
 import { errorPanel, pausedPanel, readyPanel } from './ui/panels/race';
 import { raceResultsPanel, timeTrialResultsPanel } from './ui/panels/results';
@@ -233,8 +233,12 @@ heroImage.addEventListener('error', () => heroPicture.classList.remove('loaded')
  * The last online and local race's rendering (B28b): kept outside the scene, so leaving a room keeps it, and saved on
  * this device, so a reading survives reopening the app (comparisons use a fresh Auto session per race).
  */
-const RACE_GRAPHICS_KEY = 'roadster-race-graphics-v2';
-const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = (() => { try { const saved = JSON.parse(localStorage.getItem(RACE_GRAPHICS_KEY) ?? '{}'); return saved && typeof saved === 'object' ? saved : {}; } catch { return {}; } })();
+const RACE_GRAPHICS_KEY = 'roadster-race-graphics-v3';
+// Each saved reading is validated on its own; an invalid one leaves its slot empty (never an error screen).
+const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = (() => {
+  try { const saved = JSON.parse(localStorage.getItem(RACE_GRAPHICS_KEY) ?? '{}') as Record<string, unknown> | null; return { online: readRaceGraphics(saved?.online, true), local: readRaceGraphics(saved?.local, false) }; }
+  catch { return {}; }
+})();
 function saveRaceGraphics() { try { localStorage.setItem(RACE_GRAPHICS_KEY, JSON.stringify(raceGraphics)); } catch { /* Readings stay in memory only. */ } }
 const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
 function refreshSettings(focus?: string) {
@@ -435,6 +439,7 @@ function setPhase(next: Phase) {
   // Coaching is a frozen race: it keeps the racing layout and is marked separately for the coach styles.
   if (arrivesHome(heroIndex === null ? null : phase, next)) showHero();
   if (next !== 'drawing') world?.showContinueHandle(null);
+  world?.setSamplePhase(next);
   phase = next; playground.dataset.phase = phase === 'coaching' ? 'racing' : phase; playground.dataset.coaching = String(phase === 'coaching'); playground.dataset.players = String(humans()); playground.dataset.mode=sessionOptions.mode; playground.dataset.tournament = String(!!activeTour);
   staleBuild.phaseChanged();
   const layout = phaseLayout(phase);
@@ -555,7 +560,7 @@ function startRace(resume = false) {
   }
   if (!resume) { resultAwards=[];sessionLapRecord=false; recorder=sessionOptions.mode==='time-trial'&&!cupRun&&!cupReplay?new LapRecorder(lapRecordKey(activeTrack)):null;activeGhost=cupRun||cupReplay?null:personalLap;world.setGhost(null); race = new LocalRace(confirmedRoutes, activeTrack, lapCount, activeTour ? roundIndex % playerCount : 0); recorder?.sample(race.racers[0].state); previousPoses = []; rechargeAnnounced = Array(playerCount).fill(true); world.vehicles.forEach(vehicle => vehicle.clearEffects()); }
   // A fresh race (including Restart from Pause) starts a new rendering sample; Resume keeps the current one.
-  if (!resume) world.beginRaceSample();
+  if (!resume) world.beginRaceSample(false, 'countdown');
   clearRaceInput(); resuming = resume; countdownRemaining = 3; countdownBeat = 3;
   countdownElement.dataset.lights = '0';
   world.showVehicles(null, playerCount); showRaceLines();
@@ -1003,7 +1008,7 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
     world.showVehicles(null,playerCount);world.drawLine(null);world.vehicles.forEach(v=>v.clearEffects());
   }
   // A new round starts a new rendering sample; a round first seen after its countdown was joined late.
-  if(first){playback.reset();ownDisplay=undefined;world.beginRaceSample(!frame.countdown);}
+  if(first){playback.reset();ownDisplay=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');}
   playback.push(frame,performance.now());
   remote=frame;
   const next=frame.countdown?'countdown':view.phase==='results'?'results':'racing';
@@ -1058,8 +1063,9 @@ try {
         shown={...sample.to,cars:sample.to.cars.map((car,i)=>i===own?{...ownCar,position:{x:pose.x,z:pose.z},elevation:pose.y,heading:pose.heading}:car)};previousPoses[own]={...pose};
       }
       updateVehicles(sample?.alpha??1);
-      // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out.
-      if(!duel.covering)world.render(now/1000,false);return;
+      // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race
+      // sample still counts the hidden time, B28b).
+      if(!duel.covering)world.render(now/1000,false);else world.renderSkipped(now/1000);return;
     }
     if (phase === 'racing' && elapsed > 0.5 && !testClock) pauseRace('render-delay');
     // A resumed tutorial race returns to its unanswered prompt before any further step.
@@ -1110,7 +1116,7 @@ try {
       }
     } else if (phase === 'ready' || phase === 'countdown' || phase === 'paused' || phase === 'coaching') updateVehicles(1);
     if (now > noticeUntil && notice.textContent) notice.textContent = '';
-    if (!duel?.covering) world.render(now / 1000, phase === 'welcome' || phase === 'tour-resume');
+    if (!duel?.covering) world.render(now / 1000, phase === 'welcome' || phase === 'tour-resume'); else world.renderSkipped(now / 1000);
   });
   if (import.meta.env.DEV) installDevApi(() => ({ phase, pauseReason, sessionOptions, humans, playerCount, personalLap, preferences, activeTour, roundIndex, race, activeCircuit, theme, lapCount, turn, confirmedRoutes, readyPlayers, world, route, drawingTrim, best, stroke: drawing.samples, activeTrack, raceTouches: input.touches, ownership, audio, usePractice, driverName, driverPaint, tutorial, activeChallenge, duelRace: !!remote, raceGraphics }));
 } catch (error) { if(reclaimed)void reclaimed.leave().catch(()=>{}); console.error(error); canvas.hidden = true; setPhase('error'); renderPanel(error instanceof Error ? error.message : undefined); }

@@ -115,6 +115,41 @@ test('Restart from Pause starts a fresh rendering sample', async ({ page }) => {
   expect(await page.evaluate(() => (window as any).__roadster.getWorld().raceSample.counts.other)).toBe(0);
 });
 
+test('a foreground stall that makes the race pause itself still counts as a slow racing frame', async ({ page }) => {
+  await ready(page); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
+  await page.evaluate(() => (window as any).__roadster.usePracticeLine());
+  await page.getByRole('button', { name: 'Race this line' }).click();
+  await waitForPhase(page, 'racing');
+  const sample = () => page.evaluate(() => { const s = (window as any).__roadster.getWorld().raceSample; return { total: s.total as number, slow: s.slow as number, max: Math.max(0, ...s.racing) as number }; });
+  await expect.poll(async () => (await sample()).total, { timeout: 60000 }).toBeGreaterThan(3);
+  // Block the page for 1.2 s: the next frame is late, the game pauses itself (render-delay), and that interval
+  // belongs to the racing frame that began it.
+  await page.evaluate(() => { const until = performance.now() + 1200; while (performance.now() < until) { /* stall */ } });
+  await expect.poll(async () => (await state(page)).pauseReason, { timeout: 20000 }).toBe('render-delay');
+  expect((await state(page)).phase).toBe('paused');
+  const after = await sample();
+  expect(after.max).toBeGreaterThanOrEqual(1100); expect(after.slow).toBeGreaterThanOrEqual(1);
+});
+
+test('saved race readings reload with their capture time; an incomplete one is skipped without breaking the game', async ({ page }) => {
+  await ready(page);
+  const valid = { online: true, frames: 2400, totalFrames: 2400, truncated: false, frameP50Ms: 17, frameP95Ms: 30, slowFrames: 0, countdownFrames: 180, otherFrames: 0, hiddenIntervals: 0,
+    loadingIntervals: 0, coveredFrames: 0, coveredMs: 0, lateStart: false, lateVisible: false, resized: false, sessionStartLevel: 'medium', levelAtStart: 'medium', level: 'medium',
+    changesBefore: [], changesDuring: [], stepDownPending: false, scale: 1.5, renderWidth: 1266, renderHeight: 585, cssWidth: 844, cssHeight: 390, devicePixelRatio: 3,
+    circuitName: 'Newport Island', cars: 2, choice: 'auto', renderer: 'webgl2', at: '2026-11-29T14:05:00.000Z' };
+  // The local slot passes a shallow check (arrays and a tier) but lacks the rest.
+  await page.evaluate(v => localStorage.setItem('roadster-race-graphics-v3', JSON.stringify({ online: v, local: { online: false, changesBefore: [], changesDuring: [], level: 'low' } })), valid);
+  await ready(page);
+  expect((await state(page)).phase).toBe('welcome');
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
+  await expect(page.locator('#settings .race-graphics[data-race="online"]')).toContainText(/Last online race \(recorded \d{1,2} \w{3} \d{2}:\d{2}\) · Newport Island, 2 cars/);
+  await expect(page.locator('#settings .race-graphics[data-race="local"]')).toHaveCount(0);
+  // Unreadable storage is ignored too.
+  await page.evaluate(() => localStorage.setItem('roadster-race-graphics-v3', '{not json'));
+  await ready(page);
+  expect((await state(page)).phase).toBe('welcome');
+});
+
 test('landscape touch drawing works at a phone viewport and high pixel density', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await context.newPage(); await ready(page);

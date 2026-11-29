@@ -407,7 +407,10 @@ Plan:
    pause), `tests/duels/paddock.spec.ts` (online line survives Home)]. **Revised 2026-11-29** after the Codex review
    (`docs/reviews/2026-11-29-codex-b27-follow-up-b28b.md`): a fresh sample per race (Restart from Pause included),
    every foreground racing frame in p95, background/loading/covered/paused counted separately, Auto's tier history
-   with phases, no pending step below Low, readings saved on the device. Owner reading pending (OI-3); the exact
+   with phases, no pending step below Low, readings saved on the device. **Revised again 2026-11-29**
+   (`docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md`): intervals charged to the phase that began them,
+   covered time counted with a late-visible flag, a queued Auto step can no longer lower a fixed tier, saved readings
+   validated and timestamped, truncated shares over one population. Owner reading pending (OI-3); the exact
    procedure is in `AI_HANDOFF.md`. **B29 and B30 stay pending** until comparable online and local readings exist.
 2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
