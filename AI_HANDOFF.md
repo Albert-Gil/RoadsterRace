@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | Private Multiplayer 2.0 review ready for response. OI-9 owner decision pending | — |
+| ChatGPT/Codex | 2026-11-29 | Record owner request for drawing limits | `docs/plans/pending/paddock-circuits-cup.md`, `AI_HANDOFF.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
