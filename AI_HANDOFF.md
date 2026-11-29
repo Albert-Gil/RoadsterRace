@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none — owner decisions pending (OI-9 repository visibility) | 2026-11-29 | Next: B27 (Results → Change circuit), then Phase 1 | — |
+| ChatGPT/Codex | 2026-11-28 | Independent technical review of Private Multiplayer 2.0 | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
