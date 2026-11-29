@@ -220,12 +220,14 @@ for (const portrait of [false, true]) test(`LAX ${portrait ? 'portrait' : 'lands
     }
     const raw = () => page.evaluate(() => (window as any).__roadster.getRawStroke() as {x:number;z:number;time:number}[]);
     const full = await raw();
-    // Watch for camera motion from the moment of the click, then wait for the sector view to settle.
-    await page.evaluate(() => { const w = window as any; w.__sawCameraMove = false; const watch = () => { if (w.__roadster.getWorld().cameraMoving) w.__sawCameraMove = true; if (!w.__stopWatch) requestAnimationFrame(watch); }; w.__stopWatch = false; requestAnimationFrame(watch); });
+    // Count camera glides from the moment of the click, then wait for the sector view to settle.
+    // (Counted, not sampled per frame: on a slow runner one late frame can start and finish the 420 ms glide.)
+    const glides = () => page.evaluate(() => (window as any).__roadster.getWorld().cameraGlides as number);
+    const glidesBefore = await glides();
     await page.getByRole('button', {name:'Restart this sector'}).click();
     await expect(page.locator('.planning-note')).toContainText('Sector 4 of 4');
     const anchor = await settledAnchor(page);
-    expect(await page.evaluate(() => { const w = window as any; w.__stopWatch = true; return w.__sawCameraMove; })).toBe(true);
+    expect(await glides()).toBeGreaterThan(glidesBefore);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x:anchor.x, y:anchor.y, id:1}]});
     // Touching the glowing end continues the line: the handle hides and the view holds still.

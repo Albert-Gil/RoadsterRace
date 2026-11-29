@@ -76,6 +76,8 @@ export class GameScene {
   /** A finger that catches the moving continuation handle owns the camera until release. */
   holdDrawingView() { this.cameraTween = undefined; }
   get cameraMoving(){return !!this.cameraTween;}
+  /** Sector-view glides started so far (diagnostics and tests: a slow frame can start and finish one unseen). */
+  cameraGlides=0;
   readonly engine: AbstractEngine;
   readonly scene: Scene;
   readonly camera: FreeCamera;
@@ -493,7 +495,7 @@ export class GameScene {
     const center=new Vector3(best.x,0,best.z);
     const target=f.right.scale(-f.cx*f.tangent*f.aspect*d).add(f.up.scale(-f.cy*f.tangent*d)).add(center),position=f.away.scale(d).add(target);
     if(animate&&!this.reducedMotion.matches && Vector3.DistanceSquared(position, this.camera.position) > .01){
-      this.cameraTween={fromPos:this.camera.position.clone(),fromTarget:this.camera.getTarget().clone(),toPos:position,toTarget:target,distance:d,start:performance.now(),duration:sectorDrawingAppearance.glideMs};
+      this.cameraTween={fromPos:this.camera.position.clone(),fromTarget:this.camera.getTarget().clone(),toPos:position,toTarget:target,distance:d,start:performance.now(),duration:sectorDrawingAppearance.glideMs};this.cameraGlides++;
     }else{this.cameraTween=undefined;this.applyCameraFit(position,target,d);}
     return true;
   }
