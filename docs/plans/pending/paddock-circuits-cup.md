@@ -164,10 +164,12 @@ Verified when: a group can create a cup, race three circuits before a deadline, 
 
 #### Weekend Cup drawing time limit
 
-- **Status:** Owner-requested improvement, pending design.
-- Add a maximum time and show the countdown while a driver draws their racing line for each Weekend Cup circuit.
-- Decide when the clock starts, its duration, and what happens at zero, including whether an unlocked line consumes the counted attempt.
-- Related work: [Private Multiplayer 2.0, Phase 3](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization) already tracks the private-room drawing deadline (B15/Q6).
+- **Status:** Owner requirements recorded 2026-11-29. Implementation pending.
+- Set the maximum drawing time as a Weekend Cup event setting, with **30 seconds by default**. Vary it by event to change the game dynamics. Apply the selected limit to each circuit's drawing phase.
+- Show each player the remaining seconds throughout drawing, including in sector view on phones.
+- If time expires on a usable partial drawing, the car follows the player's path and the circuit's standard reference line fills the undrawn remainder. Validate and compile the complete route for the counted run.
+- Still open: when the clock starts and how an empty or unusable drawing at expiry affects the counted attempt.
+- [Private rooms use the same completion rule with a 45 s limit](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
 
 ### Phase 9: Verification and rollout
 #### Step 9.1: Full verification (Size: S)
