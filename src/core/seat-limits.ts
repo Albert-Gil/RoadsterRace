@@ -13,8 +13,9 @@ export const ONLINE_MAX_SEATS = 4;
 /** Cars per start-grid row (the 16 m gates fit four); five to eight use two rows (owner decision Q1, B07). */
 export const GRID_ROW_SIZE = 4;
 /** The most seats this server may offer: `DUEL_MAX_SEATS` (default 4; 6 after gate B, 8 only after the Phase 9 gate; harness runs use 8). */
-export const ONLINE_FLAG_MAX_SEATS = ARCH_MAX_SEATS;
-export function serverMaxSeats(flag: string | undefined): number {
+export const ONLINE_FLAG_MAX_SEATS = 6;
+/** Seven and eight seats need the Phase 9 gate: only `DUEL_ALLOW_EIGHT_SEATS=1` (harness servers) lifts the cap (B02b review 5). */
+export function serverMaxSeats(flag: string | undefined, allowEight = process.env.DUEL_ALLOW_EIGHT_SEATS === '1'): number {
   const n = Number(flag);
-  return Number.isInteger(n) ? Math.min(ONLINE_FLAG_MAX_SEATS, Math.max(ONLINE_MAX_SEATS, n)) : ONLINE_MAX_SEATS;
+  return Number.isInteger(n) ? Math.min(allowEight ? ARCH_MAX_SEATS : ONLINE_FLAG_MAX_SEATS, Math.max(ONLINE_MAX_SEATS, n)) : ONLINE_MAX_SEATS;
 }

@@ -5,7 +5,8 @@ import { appendFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 const { findCircuit } = await import("../../src/content/circuits.ts");
 const { createPracticeSamples } = await import("../../src/core/route.ts");
-const origin = "http://127.0.0.1:" + (process.env.DUEL_AUDIT_PORT || 2693);
+// DUEL_AUDIT_ORIGIN points the workload at a deployed service (B14 runbook); otherwise a local room service.
+const origin = process.env.DUEL_AUDIT_ORIGIN || "http://127.0.0.1:" + (process.env.DUEL_AUDIT_PORT || 2693);
 const health = await (await fetch(origin + "/health")).json();
 const matrix = [
   ["coastal-launch", [2]],
@@ -50,7 +51,7 @@ async function prepare(circuit, n, topology) {
       frames: [],
       commands: [],
       events: [],
-      wire: { messages: 0, payload: 0, framed: 0, since: performance.now() }
+      wire: { messages: 0, payload: 0, framed: 0, since: performance.now(), race: null }
     };
     traces.push(trace);
     room.connection.transport.ws.addEventListener("message", (e) => { const b = e.data.byteLength ?? e.data.length ?? 0; trace.wire.messages++; trace.wire.payload += b; trace.wire.framed += framed(b); });
@@ -69,6 +70,7 @@ async function prepare(circuit, n, topology) {
     });
     room.onMessage("frame", (f) => {
       if (f.countdown || !f.tick) return;
+      if (!trace.wire.race) trace.wire.race = { framed: trace.wire.framed, at: performance.now() }; // racing window starts at the first race frame
       trace.frames.push([f.tick, performance.now()]);
       if (f.events.length) trace.events.push([f.tick, f.events.map((e) => e.type)]);
       if (f.tick >= nextPress) {
@@ -112,10 +114,13 @@ async function prepare(circuit, n, topology) {
         const gaps = traces.flatMap(t => t.frames.slice(1).map((f, i) => f[1] - t.frames[i][1]));
         appendFileSync(summaryLog, JSON.stringify({ circuit, seats: n, topology, latency, ticks,
           receiveGapMs: { p50: q(gaps, 0.5), p99: q(gaps, 0.99), max: q(gaps, 1) },
-          clientKbps: +(traces.reduce((sum, t, i) => sum + t.wire.framed * 8 / 1000 / seconds[i], 0) / traces.length).toFixed(1),
+          // Estimated downstream WebSocket bytes (payload + frame header; no TCP/IP, compression or fragmentation), racing window only.
+          raceKbpsEstimate: +(traces.reduce((sum, t) => sum + (t.wire.framed - t.wire.race.framed) * 8 / (performance.now() - t.wire.race.at), 0) / traces.length).toFixed(1),
           framingShare: +(traces.reduce((s, t) => s + t.wire.framed - t.wire.payload, 0) / Math.max(1, traces.reduce((s, t) => s + t.wire.framed, 0)) * 100).toFixed(1),
           abilityRttMs: { p50: q(traces.flatMap(t => t.commands.map(c => c.rtt).filter(Number.isFinite)), 0.5), p95: q(traces.flatMap(t => t.commands.map(c => c.rtt).filter(Number.isFinite)), 0.95) },
-          serverCpuMsPerSecond: mark ? +((stats.process.cpuTotalMs - mark.cpuTotalMs) / ((stats.process.monotonicMs - mark.monotonicMs) / 1000)).toFixed(1) : null,
+          // Means scoped to this run from cumulative /stats totals (concurrent rooms on one circuit share them).
+          runMeansMs: mark ? Object.fromEntries(['steps', 'frames', 'enqueue'].map(k => { const a = stats.totals?.[circuit + ':' + k], b = mark.totals?.[circuit + ':' + k] ?? { n: 0, sumMs: 0 }; return [k, a && a.n > b.n ? +((a.sumMs - b.sumMs) / (a.n - b.n)).toFixed(3) : null]; })) : null,
+          serverCpuMsPerSecond: mark ? +((stats.process.cpuTotalMs - mark.process.cpuTotalMs) / ((stats.process.monotonicMs - mark.process.monotonicMs) / 1000)).toFixed(1) : null,
           server: { steps: stats.stepsLastMinute?.[circuit], frames: stats.framesLastMinute?.[circuit], enqueue: stats.enqueueLastMinute?.[circuit], process: stats.process, roomSeats: stats.roomSeats } }) + "\n");
         appendFileSync(log, JSON.stringify({
           room: clients[0].roomId,
@@ -134,7 +139,7 @@ for (let run = 0; run < Number(process.env.DUEL_AUDIT_REPS || 1); run++) {
   for (const [circuit, counts] of matrix.slice(run % matrix.length).concat(matrix.slice(0, run % matrix.length))) {
     const rooms = [];
     for (const n of counts) rooms.push(await prepare(circuit, n, counts.length > 1 ? "concurrent" : "solo"));
-    const mark = (await (await fetch(origin + "/stats")).json()).process; rooms.forEach((r) => { r.mark(mark); r.start(); });
+    const mark = await (await fetch(origin + "/stats")).json(); rooms.forEach((r) => { r.mark(mark); r.start(); });
     await Promise.all(rooms.map((r) => r.finish()));
     await sleep(150);
     console.log(run + 1, circuit, counts.join("+"), ticks);

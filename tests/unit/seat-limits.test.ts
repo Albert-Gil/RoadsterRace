@@ -12,7 +12,8 @@ describe('seat limits (B06)', () => {
   it('limits are ordered and the online screen uses the offered limit', () => {
     expect([MIN_SEATS, LOCAL_MAX_SEATS, ONLINE_MAX_SEATS, ARCH_MAX_SEATS]).toEqual([2, 4, 4, 8]);
     expect(MAX_SEATS).toBe(ONLINE_MAX_SEATS);
-    expect([undefined, '', 'x', '3', '5', '6', '8', '5.5'].map(serverMaxSeats)).toEqual([4, 4, 4, 4, 5, 6, 8, 4]); // DUEL_MAX_SEATS
+    expect([undefined, '', 'x', '3', '5', '6', '8', '5.5'].map(f => serverMaxSeats(f, false))).toEqual([4, 4, 4, 4, 5, 6, 6, 4]); // DUEL_MAX_SEATS
+    expect(serverMaxSeats('8', true)).toBe(8); // DUEL_ALLOW_EIGHT_SEATS=1 (harness only)
     expect(offeredMaxSeats({ maxSeats: 6, maxSeatsByCircuit: { 'coastal-launch': 6, lax: 4, bad: 9, worse: '6' } })).toEqual({ 'coastal-launch': 6, lax: 4 }); // /health (B11/B12)
     expect([offeredMaxSeats(null), offeredMaxSeats({ maxSeats: 6 })]).toEqual([{}, {}]);
   });

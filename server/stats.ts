@@ -21,6 +21,9 @@ export class ServerStats {
   private seats = new Map<string, number[]>();
   private frames = new Map<string, number[]>();
   private enqueues = new Map<string, number[]>();
+  /** Cumulative count and sum per circuit and kind, never reset: a harness diffs them to scope means to its own run. */
+  private totals = new Map<string, { n: number; sumMs: number }>();
+  private total(key: string, ms: number) { const t = this.totals.get(key) ?? { n: 0, sumMs: 0 }; t.n++; t.sumMs += ms; this.totals.set(key, t); }
   private cpuMinutes: { at: number; msPerS: number; lagP99Ms: number }[] = [];
   // Monotonic wall clock; one CPU/time pair per roll is both the closing reading and the next baseline (B31 review 1).
   private cpuMark = { at: performance.now(), usage: process.cpuUsage() };
@@ -33,6 +36,7 @@ export class ServerStats {
   constructor(readonly startedAt = Date.now(), private log: (line: string) => void = line => console.log(line)) {}
 
   recordStep(circuit: string, ms: number) {
+    this.total(circuit + ':steps', ms);
     let list = this.current.get(circuit);
     if (!list) this.current.set(circuit, list = []);
     list.push(ms);
@@ -45,9 +49,9 @@ export class ServerStats {
     const list = this.seats.get(circuit) ?? [], at = list.indexOf(seats); if (at >= 0) list.splice(at, 1); if (list.length) this.seats.set(circuit, list); else this.seats.delete(circuit);
   }
   /** Time to build one broadcast frame (state copy, standings, packing). */
-  recordFrame(circuit: string, ms: number) { let list = this.frames.get(circuit); if (!list) this.frames.set(circuit, list = []); list.push(ms); }
+  recordFrame(circuit: string, ms: number) { this.total(circuit + ':frames', ms); let list = this.frames.get(circuit); if (!list) this.frames.set(circuit, list = []); list.push(ms); }
   /** Time to serialise and enqueue one frame to every client (Colyseus `broadcast`). */
-  recordEnqueue(circuit: string, ms: number) { let list = this.enqueues.get(circuit); if (!list) this.enqueues.set(circuit, list = []); list.push(ms); }
+  recordEnqueue(circuit: string, ms: number) { this.total(circuit + ':enqueue', ms); let list = this.enqueues.get(circuit); if (!list) this.enqueues.set(circuit, list = []); list.push(ms); }
   /** Process CPU (user + system) per wall second since the last mark, and event-loop lag p99, in ms. */
   private sampleProcess(at = performance.now(), usage = process.cpuUsage()) {
     const used = (usage.user - this.cpuMark.usage.user + usage.system - this.cpuMark.usage.system) / 1000, wall = Math.max(1, at - this.cpuMark.at);
@@ -93,6 +97,7 @@ export class ServerStats {
     return { ok: true, uptimeSeconds: Math.round((now - this.startedAt) / 1000), readyMs: this.readyMs ?? null,
       rooms: Object.fromEntries(this.rooms), roomSeats: Object.fromEntries(this.seats), stepsLastMinute: lastMinute, stepsLastHour: lastHour,
       framesLastMinute: Object.fromEntries([...this.frames].filter(([, v]) => v.length).map(([c, v]) => [c, summarise(v)])),
+      totals: Object.fromEntries([...this.totals].map(([k, t]) => [k, { n: t.n, sumMs: +t.sumMs.toFixed(3) }])),
       enqueueLastMinute: Object.fromEntries([...this.enqueues].filter(([, v]) => v.length).map(([c, v]) => [c, summarise(v)])),
       // stepsLastHour p95Ms/maxMs are the highest minute values, not a pooled percentile.
       // Quota on Render Free: 0.1 CPU = 100 ms per second; gate B allows at most 60 % of it.

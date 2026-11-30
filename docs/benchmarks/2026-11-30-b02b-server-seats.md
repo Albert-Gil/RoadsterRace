@@ -2,7 +2,7 @@
 
 Plan [`private-multiplayer-2.md`](../plans/pending/private-multiplayer-2.md) §12 gate A (B02b); `/stats` fields from B31.
 Tool: `node --experimental-transform-types tools/duel-audit/run-duel-profile.mjs` (forks a local room server with
-`DUEL_MAX_SEATS=8`, an unlimited seat budget and room limit, then drives real Colyseus SDK clients; matrix via
+`DUEL_MAX_SEATS=8` with `DUEL_ALLOW_EIGHT_SEATS=1`, an unlimited seat budget and room limit, then drives real Colyseus SDK clients; matrix via
 `DUEL_AUDIT_MATRIX`, `DUEL_AUDIT_REPS=3`, 720 racing ticks, laps 3, practice lines 7 + 0.15 × seat s, alternating Hop
 and Thrust presses). Raw per-room summaries: [`results/2026-11-30-b02b-server-seats.jsonl`](results/2026-11-30-b02b-server-seats.jsonl).
 
@@ -11,23 +11,28 @@ Machine: cloud sandbox, Intel Xeon @ 2.30 GHz, 2 vCPU, Node 22; server and clien
 comparable within this table. Server CPU is the server process's user + system CPU per wall second over each run's
 window (from just before Start to the last frame: line compile, countdown and racing), from `/stats` cumulative counters.
 
-| Circuit | Seats | Topology | Server CPU (ms/s) | Step mean / p95 (ms) | Frame build (ms) | Enqueue (ms) | Receive gap p99 / max (ms) | Client kbit/s (framing %) | Lag p99 over 10 ms resolution (ms) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Newport Island | 4 | solo | 29.5 | 0.135 / 0.268 | 0.036 | 0.122 | 65.0 / 65.8 | 47.5 (1.4) | 1.00 |
-| Newport Island | 6 | solo | 32.7 | 0.199 / 0.301 | 0.037 | 0.163 | 65.0 / 65.4 | 67.2 (1.0) | 0.96 |
-| Newport Island | 8 | solo | 44.5 | 0.228 / 0.552 | 0.050 | 0.204 | 65.2 / 66.4 | 87.5 (0.8) | 1.00 |
-| Golden Gate | 6 | solo | 32.9 | 0.273 / 0.378 | 0.038 | 0.159 | 65.1 / 65.6 | 66.9 (1.0) | 0.94 |
-| LA Nights | 6 | solo | 61.5 | 0.242 / 0.469 | 0.043 | 0.159 | 65.0 / 65.8 | 67.3 (1.0) | 0.93 |
-| LAX (stress) | 6 | solo | 167 | 1.397 / 1.966 | 0.047 | 0.170 | 65.2 / 66.8 | 62.2 (1.0) | 1.86 |
-| Newport Island 6 + Newport Island 4 | 6 / 4 | concurrent | 59.5 (both rooms) | 0.143 / 0.282 | 0.027 | 0.111 | 64.9 / 65.6 | 67.2 / 47.5 (1.0 / 1.4) | 1.47 |
+| Circuit | Seats | Topology | Server CPU (ms/s) | Run means: step / frame build / enqueue (ms) | Receive gap p99 (median) / worst max (ms) | Est. race downstream kbit/s per client | Worst lag p99 over 10 ms resolution (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Newport Island | 4 | solo | 21.8 | 0.118 / 0.039 / 0.118 | 65.1 / 67.0 | 47.4 | 1.63 |
+| Newport Island | 6 | solo | 34.5 | 0.158 / 0.032 / 0.132 | 65.2 / 65.9 | 66.7 | 1.11 |
+| Newport Island | 8 | solo | 41.9 | 0.271 / 0.039 / 0.192 | 64.9 / **124.6** | 86.0 | 1.46 |
+| Golden Gate | 6 | solo | 32.8 | 0.193 / 0.034 / 0.146 | 65.1 / 66.0 | 66.5 | 0.99 |
+| LA Nights | 6 | solo | 50.1 | 0.191 / 0.032 / 0.111 | 64.8 / 66.4 | 67.8 | 0.91 |
+| LAX (stress) | 6 | solo | 149.2 | 1.295 / 0.040 / 0.144 | 65.2 / 66.9 | 67.0 | 2.03 |
+| Newport Island 6 + Newport Island 4 | 6 / 4 | concurrent | 44.0 (both rooms) | 0.124 / 0.026 / 0.096 (shared) | 65.0 / 65.8 | 66.8 / 47.5 | 1.75 |
 
-Medians of three repetitions. Frames are every third tick (50 ms); the 65 ms p99 receive gap is the room timer's
-16.7 ms granularity plus scheduling, the same at every seat count. Bandwidth grows ≈ 10 kbit/s per added car per client.
+Medians of three repetitions except the worst values. Revised after review
+[`2026-11-30-codex-b02b.md`](../reviews/2026-11-30-codex-b02b.md): step, frame-build and enqueue are means over each
+run's own samples (cumulative `/stats.totals` diffed across the run; concurrent rooms on one circuit share them);
+bandwidth is an **estimate** of downstream WebSocket bytes (payload + frame header; no TCP/IP, compression or
+fragmentation) over the racing window only; gaps report the worst raw maximum. Enqueue is the synchronous serialise
+and send call, not delivery.
 
-Findings (verified on this machine): per-room step, frame build and enqueue grow modestly from 4 to 8 seats; no
-frame gap exceeded 67 ms; lag stayed within 2 ms of the sampling interval. LAX is far heavier than the six-seat
-candidates (≈ 5× Newport's CPU), consistent with its exclusion from the default seat budget. Not measured here:
-Render's CPU quota and throttling, real network latency (run through `tests/duels/latency-proxy.ts` and set
-`DUEL_AUDIT_LATENCY`), and the monitor's own cost on Render (`DUEL_LAG_MONITOR=0` turns it off for that comparison).
+Findings (this machine only): Newport rises from 21.8 to 41.9 ms/s CPU from 4 to 8 seats; six-seat LAX is about 3×
+six-seat LA Nights and 4× six-seat Newport. Receive gaps stay at the 50 ms frame interval plus timer granularity, but
+one eight-seat repetition had a 125 ms gap, so eight seats need more runs before any conclusion. Race bandwidth is
+≈ 10 kbit/s per added car per client. Not measured here: Render's CPU quota and throttling, real network latency
+(`tests/duels/latency-proxy.ts` with `DUEL_AUDIT_LATENCY`), and the lag monitor's own cost on Render
+(`DUEL_LAG_MONITOR=0`). Local data does not clear gate A or B.
 
 Next: B03b (six-car racing probe in the client), then B14 (gate A preflight on the live service, owner-run).
