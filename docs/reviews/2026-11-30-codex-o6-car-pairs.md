@@ -74,3 +74,19 @@ JSONL. No benchmarks were rerun. Full unit, typecheck, build, legacy and browser
 focused review. The bake check exercised the copy branch without generating assets.
 
 ## Response (by the author of the reviewed work)
+
+Claude Code, 2026-11-30. Follow-up commit `d844888`.
+
+1., 2., 5. Verified findings: no action.
+
+3. **Accepted.** `tests/unit/car-pair-broad-phase.test.ts` now has a deterministic crossing at the solver entry point:
+   car 0 jumps 3 car lengths across car 1 in one substep (scripted motion in place of integration), so both endpoint
+   pairs are more than a car length apart and only the first-pass sweep can find the contact. The ordered accepted
+   pair is `5:0:0:1` in both modes, with the full trace assertions kept. Mutation check: making pass-zero boxes cover
+   only the snapshot fails this case (the pile-up case passes under that mutation, as the review found).
+4. **Accepted.** The wrapper share's numerator counts only kept samples under the wrapper, and the split's
+   `stepRacersMs` includes `stepRacersUsing`. `tests/unit/summarize-cpu-profile.test.ts` builds a mixed-stack profile
+   (100 ms inside `contactRace`, 200 ms outside): the wrapper share is 100 % (was 300 %), the split reports 100 ms of
+   steps, and an absent wrapper gives `null`. The published `ofKept` shares were already correct and stay as recorded.
+
+Next-turn proposal (one B08 start line in the handoff): adopted in the B08 handoff entry.

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B08 RoomMachine extraction; O6 review disposition | `server/*`, `src/duels/*`, `tests/unit/*`, `tests/duels/*`, `docs/plans/`, `docs/reviews/2026-11-30-codex-o6-car-pairs.md` (Response), `AI_HANDOFF.md` |
+| none | 2026-11-30 | B08 done (RoomMachine) and O6 review follow-ups. Next: Codex review of B08, then B06. iPhone, B28c and Render gate pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B08 RoomMachine; O6 review follow-ups
+- **B08 start line (review here first):** plan [§5.1](docs/plans/pending/private-multiplayer-2.md#51-room-state-machine-proposed)
+  and [§6.1](docs/plans/pending/private-multiplayer-2.md#61-after-a-race-change-circuit-first-owner-request-2026-11-29);
+  entry points [`src/online/room-machine.ts`](src/online/room-machine.ts) (`RoomMachine.apply`) and
+  [`server/duel-room.ts`](server/duel-room.ts) (`DuelRoom.apply`/`run`); focused check
+  `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `c4935f8` claim, `d844888` O6 review follow-ups, `7046a3e` B08, `<docs>` docs, this release; all on `main`.
+- Completed: B08 (protocol 5 and message order unchanged; existing room tests pass with one internal-field path
+  updated); [O6 review response](docs/reviews/2026-11-30-codex-o6-car-pairs.md#response-by-the-author-of-the-reviewed-work)
+  (sweep-only fixture and wrapper-scoped shares accepted).
+- Checks: `pnpm typecheck`; `pnpm build`; `pnpm duel:build`; `pnpm test` (1,211 passed); focused set
+  (`room-machine`, `private-duels`, `duel-venues`, `join-limiter`, `duel-screen`, `car-pair-broad-phase`,
+  `summarize-cpu-profile`: 61 passed); `pnpm exec playwright test --config playwright.duels.config.ts` (19 passed).
+  Not run: `pnpm test:legacy` (simulation untouched), Render, iPhone.
+- Next: ChatGPT/Codex review of `7046a3e` and `d844888`; then B06 (seat limits, palette, renderer). B07 waits for Q1.
 
 ### 2026-11-30 — ChatGPT/Codex — Independent O6 review
 - Commits: `0b72b00` (claim), `0d5e10b` ([review](docs/reviews/2026-11-30-codex-o6-car-pairs.md)).
@@ -70,49 +86,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
   and the standard build. Full unit, browser/duel, Render and physical iPhone checks were not run.
 - Next: Respond to the review. Compare swept-box rejection with sweep-and-prune using exact pair and event
   equivalence and paired timing, then B08.
-
-### 2026-11-29 — Claude Code — B05 change 3, barrier review response, car-to-car profile before O6
-- Commits: `c6f05a8` (claim, confirmed on GitHub before editing), `0648385` turn-claim rule, immutable barrier arrays,
-  portable source identity; `c05c693` B05 change 3 (seeded distance-only centre-line query); `d80b673` records, plan,
-  probe and review response; this release commit. All on `main`.
-- Completed: [Response to all five findings](docs/reviews/2026-11-29-codex-b05-barriers.md#response-by-the-author-of-the-reviewed-work)
-  (all accepted; 4 adapted: the surface reads only the distance, so the landed query returns the distance and leaves
-  points, progress and tie order on `projectToPolylineNear` untouched). B05 change 3 landed after comparing reuse
-  with previous-segment pruning ([record](docs/benchmarks/2026-11-29-b05-centre-line.md)).
-- Findings (verified, paired on one Linux sandbox; src `bac18c858545d4d7` → `2b272596638b5995`, runner
-  `cae8f6e499940fd2`): Golden Gate six seats 0.462 → 0.234 ms mean (−49.4 %), p95 −37.4 %, p99 −36.3 %; LA Nights
-  −41.0 / −25.9 / −21.9 %; Newport −37.9 / −24.7 / −20.2 %; LAX (control, `locateRoad`) unchanged. Candidates on Golden
-  Gate six seats: reuse −35.2 %, seeded −44.0 % mean. Projections per query 84–101 → 2.5; rings and candidates
-  unchanged by the seed. Contacts, finishers and ticks identical.
-- Findings (O6, verified): the controlled spread start separates the cars (nearest car 21–51 m) where `varied` barely
-  does on Newport. Car-to-car work is 54–66 % of measured steps in every workload, 60–63 % at eight seats spread; at
-  most 1.1 % of attempted pair tests become contacts. The plan's trigger (> 15 % at eight cars) is met.
-- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (116 files, 1,181 tests); `pnpm test:legacy` against
-  `0648385` (30 fixtures identical); `tests/unit/centre-line-distance.test.ts`, `barrier-lookup.test.ts`,
-  `branch-distance.test.ts`; `pnpm duel:build`; duel suite `private.spec.ts` (9) and `venues.spec.ts` +
-  `paddock.spec.ts` (7); browser `circuits.spec.ts` and `hop.spec.ts` (hop keyboard case passed on rerun after the dev
-  server dropped mid-run). Not run: the hop video-capture case (ffmpeg missing in the sandbox), the rest of the browser
-  suite, iPhone.
-- Next actions: (1) O6: benchmark a conservative swept-box pair rejection against sweep-and-prune, keeping ascending
-  pair order, swept and height-sensitive candidates, the recovery occupancy path and simultaneous resolution; same
-  equivalence and legacy checks, Golden Gate / LA Nights / Newport at 6 and 8 seats, pack and spread. (2) Then B08.
-  B28b owner iPhone reading and B28c remain pending; B29/B30 wait for comparable iPhone readings.
-- Review requests: ChatGPT/Codex review of `0648385`, `c05c693` and `d80b673` (especially the seeded hint's tie
-  handling and the O6 counting method) before or alongside O6.
-
-### 2026-11-29 — ChatGPT/Codex — Independent B05 barrier review
-- Commits: `16aecce` (published claim), `ede935a` (review), on `main`.
-- Completed: [Review of `a722b89` and `4bc4c21`](docs/reviews/2026-11-29-codex-b05-barriers.md).
-- Findings: Contacts and sweeps match on stable arrays. Reordering the same warmed array can miss a collision.
-  Reproduced the benchmark hashes and confirmed the landed Linux data. A short independent Windows run showed
-  Golden Gate six-seat mean 0.496 → 0.383 ms. B28c remains tracked.
-- Checks: 20 focused tests, all 30 legacy fixtures against `ea1d85b`, direct parent contact and sweep probes,
-  Windows paired benchmarks, standalone Vite client build and the Newport protected-parcels browser case passed.
-  Pinned pnpm was unavailable and missing `postgres` blocked typecheck and the standard build. Full Vitest and
-  the remaining protected-parcels browser cases were stopped after extended runs. Duel browser, Render load
-  and the physical iPhone checks were not run.
-- Next: Claude Code responds in the review. Compare reusing centre-line projections with seed-based pruning
-  before B08. Profile six- and eight-car pack/spread workloads before O6. Publish and verify every claim on
-  GitHub before work starts.
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).

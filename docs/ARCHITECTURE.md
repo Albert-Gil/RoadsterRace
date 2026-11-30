@@ -22,12 +22,13 @@ iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `src/main.ts` | App state machine for local play; glue for online and cup sessions | `main.ts` | — |
 | `src/duels` | Online room client: protocol (versioned, Babylon/Colyseus-free), paddock UI, playback, own-car display | `protocol.ts`, `client.ts`, `paddock.ts`, `screen.ts`, `playback.ts` | Hold authoritative state |
 | `src/cup` | Weekend Cup client and shared protocol/points | `client.ts`, `protocol.ts` | — |
-| `server` | Authoritative rooms (compile lines, run `LocalRace`, broadcast 20 Hz frames), capacity, join limits, `/health`, `/stats`, cup API | `duel-room.ts`, `capacity.ts`, `stats.ts`, `join-limiter.ts`, `cup/*` | Trust client physics |
+| `src/online` | Room rules as a pure state machine (phases, seats, host, lines, votes, reservations; plan B08) | `room-machine.ts` | Touch sockets, timers or the simulation |
+| `server` | Authoritative rooms: `DuelRoom` adapts messages to `RoomMachine` commands, runs `LocalRace`, broadcasts 20 Hz frames; capacity, join limits, `/health`, `/stats`, cup API | `duel-room.ts`, `capacity.ts`, `stats.ts`, `join-limiter.ts`, `cup/*` | Trust client physics |
 | `tests` | Unit (Vitest), browser (Playwright), duel suite (real room server) | `tests/unit`, `tests/browser`, `tests/duels` | — |
 | `tools` | Builds, bakes, benchmarks, release checks, deploy hook caller | `duel-audit/*`, `deploy-duel-server.mjs`, `public-smoke.mjs` | — |
 
-Online protocol: `DUEL_PROTOCOL` 4 (`src/duels/protocol.ts`); room phases lobby → drawing → countdown → racing →
-results; full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect.
+Online protocol: `DUEL_PROTOCOL` 5 (`src/duels/protocol.ts`); room phases lobby → drawing → countdown → racing →
+results (→ lobby on the host's Change circuit; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect.
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 
 Release: `.github/workflows/pages.yml` runs unit, browser, duel and per-circuit checks, deploys Pages, redeploys the

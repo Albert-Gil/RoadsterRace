@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (car-pair box rejection — `docs/benchmarks/2026-11-30-o6-car-pairs.md`); next B08. Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B08 done** (`src/online/room-machine.ts`); next B06. Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -359,7 +359,7 @@ the secondary choice:
 - Backlog B27 (Phase 4, can ship before the rest of Phase 4: it needs only the machine command and the Results screen).
 - **Ordering (review finding 5, resolved 2026-11-29):** B27 does not wait for B08. The owner asked on 2026-11-29 for
   Change circuit to be built now, so it lands as a narrow transition in the current room adapter (`server/duel-room.ts`
-  `lobby` handler, protocol 5); B08 must carry RESULTS → LOBBY into `RoomMachine` with machine tests.
+  `lobby` handler, protocol 5); B08 must carry RESULTS → LOBBY into `RoomMachine` with machine tests (done 2026-11-30, `tests/unit/room-machine.test.ts`).
 - **Semantics (review finding 6):** host only; valid only in RESULTS for the round on screen (`{round}`); first message
   wins (a last vote that commits first changes the round, so the stale `lobby` is dropped; after `lobby`, late votes,
   lines and presses fail their phase or round checks). On success: seats that left for good drop out, seats inside
@@ -382,7 +382,7 @@ the secondary choice:
   `duelCircuit` hint follows the room's circuit and Share/Copy use the current address; tests for a refused circuit
   change on Results (votes and New lines kept), a refused busy circuit in the reopened lobby, same room code and
   seat ids after Change circuit, and a driver who dropped at Results reclaiming the seat in the reopened lobby.
-  **B08 must carry:** the reservation-expiry branch in the reopened lobby (needs deadlines as machine inputs).
+  **B08 must carry:** the reservation-expiry branch in the reopened lobby — done 2026-11-30: the reconnect deadline is `RECONNECT_SECONDS` in the machine and its expiry arrives as a `leave` command (machine test, plus a socket-level test with a shortened window).
 
 ### 6.2 Online render resolution (owner report 2026-11-29: "resolution is pretty low when playing online")
 
@@ -771,7 +771,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B05 | Static track queries (1.1, §9 O1) — profile done; changes 1 (branch search, `…-b05-branch.md`), 2 (barrier bounds first, `…-b05-barriers.md`) and **3 (seeded distance-only centre-line query; Golden Gate six seats −49.4 % mean / −37.4 % p95 / −36.3 % p99, LA Nights −41.0 %, Newport −37.9 %; `docs/benchmarks/2026-11-29-b05-centre-line.md`)** done 2026-11-29; O6 car-pair box rejection done 2026-11-30 (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); next: B08 | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
 | B06 | Seat limits / palette / renderer fix (1.2) | S | — | 8 cars render; local UI unchanged |
 | B07 | Multi-row grid (1.3) | M | B06, Q1 | grids 2–8 all circuits; rotation fairness 5–8 with sit-outs; seat map; preview = server poses |
-| B08 | RoomMachine extraction (1.4) | M | — | protocol unchanged, suite green; includes B27's RESULTS → LOBBY and its tests, plus reservation expiry in the reopened lobby |
+| B08 | RoomMachine extraction (1.4) — **done 2026-11-30** (`7046a3e`): pure `src/online/room-machine.ts` (phases, seats, host, lines, sequences, votes, reservations, grace period, host commands incl. RESULTS → LOBBY); `server/duel-room.ts` is the adapter (messages ⇄ commands, effects, race loop, capacity); protocol 5 unchanged | M | — | protocol unchanged, suite green; `tests/unit/room-machine.test.ts` (incl. reservation expiry in the reopened lobby) and `private-duels.test.ts` |
 | B09 | Car mesh merge (1.5) | M | B03 | ≤ 9 calls per car |
 | B10 | Capacity, protocol 6 (2.1) | S | B06, B08 | flag-gated 2–6 |
 | B11 | Capacity weight × seats (2.2) | XS | B10 | unit test |
@@ -892,7 +892,7 @@ OI-8 corrected.
 | Phase | Status |
 | --- | --- |
 | 0 Baseline | Partly done 2026-11-29: B01 `bench-seats.mjs`, B02 for 2–4 seats, B03 drawing view, B04 baseline record, B28 Settings readout. Remainder: B02b, B03b, B31, live `/stats` |
-| 1 Foundations | B05 changes 1–3 done 2026-11-29; O6 (car-pair box rejection) done 2026-11-30; B08 next |
+| 1 Foundations | B05 changes 1–3 done 2026-11-29; O6 and B08 (RoomMachine) done 2026-11-30; B06 next (B07 waits for Q1) |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
 | 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |
