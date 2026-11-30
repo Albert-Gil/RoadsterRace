@@ -6,6 +6,7 @@ import { PBRMaterial } from '@babylonjs/core/Materials/PBR/pbrMaterial';
 import { TransformNode } from '@babylonjs/core/Meshes/transformNode';
 import type { Scene } from '@babylonjs/core/scene';
 import type { AbstractMesh } from '@babylonjs/core/Meshes/abstractMesh';
+import '@babylonjs/core/Meshes/instancedMesh';
 import { ColdGas } from './cold-gas';
 import { ThrustVapor } from './thrust-vapor';
 import { thrustEffects, sceneTuning, vehicleMaterials, paintFinishes, defaultPaintId } from './themes';
@@ -51,7 +52,7 @@ export class VehicleView {
   private paint: PBRMaterial;
   private glass: PBRMaterial;
   private tail: PBRMaterial;
-  private wheels: { pivot: TransformNode; mesh: Mesh; front: boolean; radius: number;restY:number }[] = [];
+  private wheels: { pivot: TransformNode; mesh: AbstractMesh; front: boolean; radius: number;restY:number }[] = [];
   private brakes: Mesh;
   private brakePositions: Float32Array;
   private brakeNormals: Float32Array;
@@ -97,9 +98,17 @@ export class VehicleView {
     let triangles = 0;
     let meshCache = sharedMeshes.get(scene); if (!meshCache) { meshCache = new Map(); sharedMeshes.set(scene, meshCache); }
     type TintedPart = { part: RoadsterPart; color?: number[]; shadeBody?: boolean; wheelRole?: string; axleUVs?: number[] };
-    const meshFor = (name: string, parts: TintedPart[], parent: TransformNode, side = 1) => {
-      const key = `${detail}:${name}:${side}`, source = meshCache!.get(key);
-      if (source) { const clone = source.clone(name, parent, true)!; triangles += clone.getTotalIndices() / 3; return clone; }
+    // B09: each part's geometry is built once per scene as a hidden template. Parts with a shared material become
+    // instances, which Babylon draws for every car in one call; per-car materials (paint, tail) and the deforming brake
+    // buffer are clones with their own draw.
+    const meshFor = (name: string, parts: TintedPart[], parent: TransformNode, material: PBRMaterial, side = 1, unique = false) => {
+      const key = `${detail}:${name}:${side}`, template = (meshCache!.get(key) as Mesh | undefined) ?? buildTemplate(key, parts, side);
+      const perCar = unique || material.name === 'roadster-paint' || material.name === 'roadster-tail';
+      const mesh = perCar ? template.clone(name, parent, true)! : template.createInstance(name);
+      if (perCar) { (mesh as Mesh).material = material; mesh.isVisible = true; } else { template.material = material; mesh.parent = parent; }
+      mesh.isPickable = false; triangles += mesh.getTotalIndices() / 3; return mesh;
+    };
+    const buildTemplate = (key: string, parts: TintedPart[], side: number) => {
       const data = new VertexData(), p: number[] = [], n: number[] = [], colors: number[] = [], indices: number[] = [], uvs: number[] = [];
       for (const { part, color = [1, 1, 1], shadeBody, wheelRole, axleUVs } of parts) for (let i = 0; i < part.p.length; i += 3) {
         p.push(part.p[i + 2] * side * SCALE, part.p[i + 1] * SCALE, part.p[i] * SCALE);
@@ -116,7 +125,7 @@ export class VehicleView {
       // RoadsterLAB is right-handed; swapping X/Z already reverses winding for Babylon's left-handed scene.
       for (let i = 0; i < p.length / 3; i += 3) indices.push(i, i + (side === 1 ? 1 : 2), i + (side === 1 ? 2 : 1));
       data.positions = p; data.normals = n; data.indices = indices; data.colors = colors; data.uvs = uvs;
-      const mesh = new Mesh(name, scene); data.applyToMesh(mesh); mesh.parent = parent; mesh.isPickable = false; triangles += indices.length / 3; meshCache!.set(key, mesh); return mesh;
+      const mesh = new Mesh(`template:${key}`, scene); data.applyToMesh(mesh); mesh.isPickable = false; mesh.isVisible = false; mesh.receiveShadows = true; meshCache!.set(key, mesh); return mesh;
     };
     const groups = new Map<PBRMaterial, TintedPart[]>();
     for (const [name, part] of Object.entries(g.body)) {
@@ -125,7 +134,7 @@ export class VehicleView {
         name === 'blade' ? vehicleMaterials.bladeTint : name === 'well' || name === 'black' ? vehicleMaterials.recessTint : undefined;
       const parts = groups.get(mat) ?? []; parts.push({part, color, shadeBody:name==='paint'}); groups.set(mat, parts);
     }
-    for (const [mat, parts] of groups) meshFor(mat.name, parts, this.chassis).material = mat;
+    for (const [mat, parts] of groups) meshFor(mat.name, parts, this.chassis, mat);
     const wheelMat = pbr('roadster-wheel', '#ffffff', 1, 1);
     if(!wheelMat.metallicTexture){
       wheelMat.metallicTexture=wheelFinish(scene);
@@ -138,7 +147,7 @@ export class VehicleView {
     g.mounts.forEach((mount, i) => { for (const side of [-1, 1]) {
       const pivot = new TransformNode('wheel-steering-pivot', scene); pivot.parent = this.root; pivot.position.set(mount.z * side * SCALE, mount.y * SCALE, mount.x * SCALE);
       const parts = Object.entries(g!.wheels[i].spin).map(([name, part]) => ({ part, color: g!.wheelMaterials[name].c, wheelRole:name }));
-      const mesh = meshFor(`machined-wheel-${i}`, parts, pivot, side); mesh.material = wheelMat;
+      const mesh = meshFor(`machined-wheel-${i}`, parts, pivot, wheelMat, side);
       const from = brakeOffset;
       for (const [name, part] of Object.entries(g!.wheels[i].fixed)) {
         const p: number[] = [], n: number[] = [], axleUVs:number[]=[];
@@ -156,7 +165,7 @@ export class VehicleView {
     } });
     // Four fixed assemblies, one draw. Each range follows its wheel's steering/suspension,
     // never wheel spin. Independent buffers prevent one car steering another's brakes.
-    this.brakes = meshFor('fixed-brakes', brakeParts, this.root); this.brakes.material = wheelMat;
+    this.brakes = meshFor('fixed-brakes', brakeParts, this.root, wheelMat, 1, true) as Mesh;
     this.brakes.makeGeometryUnique(); this.brakes.metadata = { fixedWheelAssemblies: 4 };
     this.brakeRest = new Float32Array(brakeParts.flatMap(({part}) => Array.from({length:part.p.length/3},(_,i)=>[part.p[i*3+2]*SCALE,part.p[i*3+1]*SCALE,part.p[i*3]*SCALE]).flat()));
     this.brakeRestNormals = new Float32Array(brakeParts.flatMap(({part}) => Array.from({length:part.n.length/3},(_,i)=>[part.n[i*3+2],part.n[i*3+1],part.n[i*3]]).flat()));

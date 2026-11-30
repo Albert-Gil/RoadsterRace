@@ -584,7 +584,8 @@ export class GameScene {
     if (this.scene.isDisposed) return;
     for (const mesh of vehicle.root.getChildMeshes()) if (mesh.material && !mesh.material.needAlphaBlending()) {
       if(mesh.metadata?.shadowOnly){this.castShadow(mesh,true);continue;}
-      if(this.vehicleFill&&!this.vehicleFill.includedOnlyMeshes.includes(mesh))this.vehicleFill.includedOnlyMeshes.push(mesh);
+      // Instanced car parts (B09) are lit through their template, so the fill light must include it too.
+      for(const lit of [mesh,(mesh as InstancedMesh).sourceMesh].filter(Boolean))if(this.vehicleFill&&!this.vehicleFill.includedOnlyMeshes.includes(lit))this.vehicleFill.includedOnlyMeshes.push(lit);
       mesh.receiveShadows = true;
       // The closed hull includes cabin/tyres; retain the detailed raised wing separately.
       if (mesh.name === 'roadster-metal') this.castShadow(mesh, true);

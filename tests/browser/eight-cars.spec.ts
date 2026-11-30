@@ -24,3 +24,16 @@ test('eight cars render with distinct identity colours, labels and CSS identity 
   expect(result.player8).not.toBe('');
   expect(result.identity).not.toBe('');
 });
+
+test('B09: each added car costs at most nine draw calls in the drawing view', async ({ page }) => {
+  await page.goto('/?circuit=coastal-launch&graphics=low');
+  await page.waitForFunction(() => (window as any).__roadster?.getGraphics().renderReady, undefined, { timeout: 120_000 });
+  await page.getByRole('button', { name: 'Time Trial', exact: true }).click();
+  await page.getByRole('button', { name: 'Draw racing line' }).click();
+  const calls = await page.evaluate(async () => {
+    const w = (window as any).__roadster.getWorld(), out: number[] = [];
+    for (const n of [1, 8]) { w.setPlayers(n); w.setDriverPaints(Array(8).fill('#c0c4c8')); w.showVehicles(null, n); await new Promise(r => setTimeout(r, 2500)); out.push(w.drawCalls); }
+    return out;
+  });
+  expect((calls[1] - calls[0]) / 7).toBeLessThanOrEqual(9);
+});
