@@ -34,6 +34,10 @@ describe('race rendering sample (B28b)', () => {
     // A panel in the middle of a race: the gap across it is covered time, not a frame.
     const m = sampler(); draw(m, [[0, 'racing'], [16, 'racing']]); m.covered(30); m.covered(2030); draw(m, [[2046, 'racing'], [2062, 'racing']]);
     expect(m.summary(end)).toMatchObject({ totalFrames: 2, frameP95Ms: 16, coveredMs: 2030 });
+    // B28c: backgrounded during the covered stretch: panel time stops at the last skipped callback, one hidden interval.
+    const b = sampler(); draw(b, [[0, 'racing'], [16, 'racing']]); b.covered(30); b.covered(500);
+    b.frame(60_500, 'racing', { hidden: true }); b.frame(60_516, 'racing');
+    expect(b.summary(end)).toMatchObject({ totalFrames: 2, frameP95Ms: 16, coveredMs: 484, hiddenIntervals: 1 }); // 16 → 500 ms of panel time
     // The review's case: skipped callbacks at 100 and 116 ms, then a frame at 1,116 ms: 1,016 ms covered, no frame.
     const c = sampler(); c.covered(100); c.covered(116); draw(c, [[1116, 'racing']]);
     expect(c.summary(end)).toMatchObject({ coveredMs: 1016, totalFrames: 0 });

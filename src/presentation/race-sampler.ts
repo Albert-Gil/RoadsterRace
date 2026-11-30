@@ -15,9 +15,9 @@ import type { GraphicsLevel } from './themes';
  *   (the state is kept from the interval's start, review `2026-11-29-codex-b28b-boundaries-b05-profile.md` finding 4).
  * - covered callbacks (a full-screen panel hides the race, nothing is drawn) are counted with the time from the last
  *   callback before the first skip (drawn or skipped) to the next drawn frame: an estimate bounded by adjacent render
- *   callbacks, not panel events. The interval clock restarts at that frame. Known limit (B28c follow-up): if the app is
- *   also backgrounded during the covered stretch, the whole gap is reported as panel time and no background interval
- *   is counted; it never enters the race percentiles.
+ *   callbacks, not panel events. The interval clock restarts at that frame. If the app was also backgrounded during the covered
+ *   stretch (B28c), panel time stops at the last skipped callback and one `hidden` interval is counted; neither ever
+ *   enters the race percentiles.
  */
 export type IntervalKind = 'racing' | 'countdown' | 'other' | 'hidden' | 'loading';
 export type FrameKind = 'racing' | 'countdown' | 'other';
@@ -82,7 +82,13 @@ export class RaceSampler {
    */
   frame(now: number, kind: FrameKind, { loading = false, hidden = false } = {}) {
     if (!this.drawn) { this.drawn = true; if (kind === 'racing') this.lateVisible = true; }
-    if (this.afterCover) { if (this.lastCallback !== undefined && now > this.lastCallback) this.coveredMs += now - this.lastCallback; this.afterCover = false; }
+    if (this.afterCover) {
+      // B28c: a background stretch inside the covered gap counts as one hidden interval; panel time then stops at the
+      // last skipped callback (render callbacks pause in the background), so the background gap is not panel time.
+      if (hidden) this.counts.hidden++;
+      else if (this.lastCallback !== undefined && now > this.lastCallback) this.coveredMs += now - this.lastCallback;
+      this.afterCover = false;
+    }
     else if (this.lastTime !== undefined) this.record(now - this.lastTime, hidden ? 'hidden' : this.openLoading ? 'loading' : this.lastKind);
     this.lastTime = now; this.lastKind = kind; this.lastCallback = now; this.openLoading = loading;
   }
