@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Record the owner's private-room UI feedback | `AI_HANDOFF.md`, `docs/plans/pending/private-multiplayer-2.md` |
+| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,12 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Private Room UI feedback
+- Commits: `5bbc8f2` (take turn), `b52732e` (plan), on `main`.
+- Completed: Recorded [B32](docs/plans/pending/private-multiplayer-2.md#63-driver-car-previews-and-room-code-visibility) for painted car previews in occupied lobby seats and a room-code field and Join action visible without scrolling.
+- Next: Prototype the top placement and verify on a physical iPhone.
+- Checks: Compared the feedback with the current paddock and recorded iPhone acceptance criteria. Game suites were skipped for this documentation change.
 
 ### 2026-11-29 — ChatGPT/Codex — Dynamic race camera proposal
 - Commits: `dd75900` (take turn), `43047a0` (draft plan and progress index), on `main`.
