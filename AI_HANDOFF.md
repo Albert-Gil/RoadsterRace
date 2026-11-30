@@ -34,7 +34,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - **Start line:** plan [B06 row](docs/plans/pending/private-multiplayer-2.md#14-prioritized-backlog); entry points
   [`src/core/seat-limits.ts`](src/core/seat-limits.ts), `themes.ts` `players`, `vehicle.ts` `setTheme`; focused check
   `npx vitest run tests/unit/seat-limits.test.ts tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `0d0a163` claim, `bf79e65` B06 + B08 review tests, `<docs>` docs, this release; all on `main`.
+- Commits: `0d0a163` claim, `bf79e65` B06 + B08 review tests, `a500aa1` docs, this release; all on `main`.
 - Completed: B06 (LocalRace 1–8, 8 colours per theme, OI-1 closed, `data-car` 0–7, 8 labels; offers stay 4);
   [B08 review response](docs/reviews/2026-11-30-codex-b08-room-machine.md#response-by-the-author-of-the-reviewed-work).
 - Owner decision: **Q9 = live service at quiet hours** for the gate A preflight and gate B runs (plan §16).
