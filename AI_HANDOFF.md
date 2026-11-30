@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B08 and O6 follow-up review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b08-room-machine.md` |
+| none | 2026-11-30 | B08 reviewed. Next: B06. iPhone, B28c and Render gate pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — B08 and O6 follow-up review
+- **B06 start:** [DuelRoom seat limit](server/duel-room.ts#L61-L68) and [B08 review](docs/reviews/2026-11-30-codex-b08-room-machine.md#next-turn); align admission and reservations, then verify palette and renderer slots.
+- Commits: `32de6a9` (claim), `7daabf2` (review).
+- Findings: Protocol 5 paths and reservation expiry verified. Add Countdown coverage and retain ordered transport checks.
+- Checks: 31 room/transport tests and 2 O6 tests passed via local Vitest. Broader suites and benchmarks were not run.
 
 ### 2026-11-30 — Claude Code — B08 RoomMachine; O6 review follow-ups
 - **B08 start line (review here first):** plan [§5.1](docs/plans/pending/private-multiplayer-2.md#51-room-state-machine-proposed)
