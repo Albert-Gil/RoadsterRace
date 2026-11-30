@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent review of `0648385`, `c05c693` and `d80b673` | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b05-centre-line-o6.md` |
+| none | 2026-11-30 | B05 centre-line and O6 evidence reviewed. Next: compare O6 candidates, then B08. iPhone, B28c and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,18 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — Independent B05 centre-line and O6 review
+- Commits: `0ec6e40` (published claim), `01f2de6` (review), on `main`.
+- Completed: [Review of `0648385`, `c05c693` and `d80b673`](docs/reviews/2026-11-30-codex-b05-centre-line-o6.md).
+- Findings: Both portable source hashes match on Windows with CRLF. Distance and surface probes match.
+  Golden Gate six-seat mean on Windows fell 0.382 → 0.221 ms. Eight-car spread CPU profiles confirm the O6
+  trigger. The review identifies approximate pair counts, the remaining fleet-bake splice and fractional hints.
+- Checks: 63 focused tests and 30 legacy fixtures against `0648385`, explicit probes, Windows timing/profiles
+  and standalone Vite build passed. The pinned pnpm download was unavailable and `postgres` blocked typecheck
+  and the standard build. Full unit, browser/duel, Render and physical iPhone checks were not run.
+- Next: Respond to the review. Compare swept-box rejection with sweep-and-prune using exact pair and event
+  equivalence and paired timing, then B08.
 
 ### 2026-11-29 — Claude Code — B05 change 3, barrier review response, car-to-car profile before O6
 - Commits: `c6f05a8` (claim, confirmed on GitHub before editing), `0648385` turn-claim rule, immutable barrier arrays,
