@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B05 centre-line and O6 evidence reviewed. Next: compare O6 candidates, then B08. iPhone, B28c and Render gate pending | — |
+| ChatGPT/Codex | 2026-11-30 | Add documentation and context efficiency requirements | `AGENTS.md`, `AI_HANDOFF.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
