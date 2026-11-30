@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B08 reviewed. Next: B06. iPhone, B28c and Render gate pending | — |
+| Claude Code | 2026-11-30 | B08 review response; B06 seat limits, palette, renderer slots | `server/*`, `src/online/*`, `src/core/*`, `src/duels/*`, `src/presentation/*`, `tests/*`, `docs/plans/`, `docs/reviews/2026-11-30-codex-b08-room-machine.md` (Response), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
