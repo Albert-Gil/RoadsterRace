@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B05 branch/B28b follow-up review (3 findings); B05 Golden Gate barrier sweep (bounds rejection vs indexed lookup) | `src/core/barriers.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md` (Response), `docs/plans/`, `src/presentation/race-sampler.ts` (comment only) |
+| none | 2026-11-29 | B05 change 2 (barrier bounds first) landed. Next: B05 centre-line query, then B08. iPhone comparison, B29/B30, B28c and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,37 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B05 change 2 (barriers bounds first); review response
+- Commits: `ea1d85b` (take turn), `a722b89` (B05 change 2), `4bc4c21` (benchmark record, review response, capacity
+  worksheet, B28c), then this handoff, on `main` (rebased onto Codex's `f60d43e`; before the rebase these were
+  `0acbd66`, `df87f95`, `0c5513b`, the hashes named in the benchmark record and review response).
+- Completed:
+  - [Review response](docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md#response-by-the-author-of-the-reviewed-work):
+    3 findings accepted (finding 3 as follow-up B28c). The runner records each build's commit, dirty flag and SHA-256
+    of `src/`; the branch record has the paired worksheet 55.98 → 46.08 ms/s (61.9 historical) and candidate A as a
+    patch.
+  - B05 change 2 ([record](docs/benchmarks/2026-11-29-b05-barriers.md)): planar box rejection first in
+    `barrierContact` beat an indexed grid on Golden Gate (six seats −25.1 % vs −21.9 % mean) and was landed. Landed
+    revision `df87f95` (src `cae5904c…`) against `0acbd66` (src `2669668c…`), same machine, alternating builds, pack
+    start, 3 laps × 3 races, mean / p95 / p99: Golden Gate six seats 0.573/0.868/0.971 → 0.444/0.720/0.840 ms
+    (−22.5/−17.1/−13.5 %); LA Nights six −24.9/−18.3/−19.9 %; Newport six −3.7/−4.9/−4.7 %; LAX six −47.9/−45.0/−38.3 %.
+    Contacts, finishers and ticks identical everywhere. Golden Gate barrier sweep 25.8 % → 3.3 % of measured steps.
+  - Worksheet (estimate): six-seat LA Nights + four-seat Newport 52.0 → 43.0 ms/s in this pair. Six-seat rollout still
+    requires the combined load test on the target Render service.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (115 files, 1171 tests); `pnpm test:legacy` against
+  `0acbd66` (30 fixtures match); duel browser suite 19/19; browser `circuits`, `protected-parcels`, `prototype`, `hop`
+  26/27, the remaining Hop/ramp capture needs ffmpeg for video and passed with video off. Not run: the rest of the
+  general browser suite (OI-2), Render combined test, physical iPhone.
+- iPhone: the foreground comparison can proceed on the release of this handoff commit (procedure in the B28b entries
+  below; barrier and branch changes do not alter rendering). B29/B30 stay pending until those readings exist.
+- Next actions: B05 change 3, the `sampleSurface` centre-line query (now 37–40 % of measured six-seat steps on Golden
+  Gate, LA Nights and Newport): seed `projectToPolylineNear` with an exact bound from each car's previous result,
+  same equivalence and legacy checks; measure car-to-car contact with a spread start before considering O6; then B08.
+  Codex may review `a722b89` and `4bc4c21`.
+- Process note: Codex took three documentation turns (`dd75900`–`f60d43e`) while this turn's claim existed only in my
+  local commits; no files overlapped. To avoid this, the owner pushes the turn-claim commit before a long turn, or an
+  agent checks GitHub `main` before starting.
 
 ### 2026-11-29 — ChatGPT/Codex — Weekend Cup interrupted drawing
 - Commits: `233a858` (take turn), `1030daf` (plan), on `main`.
