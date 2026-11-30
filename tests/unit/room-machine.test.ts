@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAWING_GRACE_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
+import { DRAWING_GRACE_SECONDS, DRAWING_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
 import type { CompiledRoute } from '../../src/core/types';
 import type { DuelPhase } from '../../src/duels/protocol';
 
@@ -250,13 +250,14 @@ describe('RoomMachine (B08)', () => {
     expect(types(out.apply({ type: 'tick' }, 300))).toEqual(['beginCountdown', 'publish']);
   });
 
-  it('B15 drawing deadline: lines kept, a cut-off stroke completed, no drawing sits out with its car withdrawn', () => {
+  it('B15 30 s drawing deadline: lines kept, a cut-off stroke completed, no drawing sits out with its car withdrawn', () => {
     const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
-    expect(m.view(5_000).deadline).toEqual({ phase: 'drawing', remainingMs: 40_000 });
+    expect(DRAWING_SECONDS).toBe(30); // owner decision 2026-11-30 (was 45)
+    expect(m.view(5_000).deadline).toEqual({ phase: 'drawing', remainingMs: 25_000 });
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 1_000);
-    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 45_500).effects).toEqual([]); // inside the grace
-    expect(m.apply({ type: 'tick' }, 46_499).effects).toEqual([]);
-    expect(m.apply({ type: 'tick' }, 46_500).effects).toEqual([{ type: 'startRace' }, { type: 'withdrawCar', id: 'x' }]);
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 30_500).effects).toEqual([]); // inside the grace
+    expect(m.apply({ type: 'tick' }, 31_499).effects).toEqual([]);
+    expect(m.apply({ type: 'tick' }, 31_500).effects).toEqual([{ type: 'startRace' }, { type: 'withdrawCar', id: 'x' }]);
     expect(m.phase).toBe('staging');
     expect(m.seats.map(s => [s.id, (s.route as unknown as { id: string }).id, !!s.sittingOut, s.withdrawn])).toEqual([['h', 'r', false, false], ['g', 'done', false, false], ['x', 'reference', true, true]]);
     expect(m.view().drivers.map(d => d.sittingOut)).toEqual([false, false, true]);
@@ -269,9 +270,9 @@ describe('RoomMachine (B08)', () => {
 
   it('B15: a late or unusable stroke sits out, and fewer than two racers return to the lobby', () => {
     const m = lobby(['h', 'g']); m.apply({ type: 'start', by: 'h' }, 0);
-    m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 46_600); // after the grace: ignored
+    m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 31_600); // after the grace: ignored
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'nope', partial: true }, 10_000);  // not usable
-    expect(m.apply({ type: 'tick' }, 46_600).effects).toEqual([{ type: 'unlock' }, { type: 'publish' }]);
+    expect(m.apply({ type: 'tick' }, 31_600).effects).toEqual([{ type: 'unlock' }, { type: 'publish' }]);
     expect([m.phase, m.seats.map(s => s.ready || !!s.sittingOut || !!s.route)]).toEqual(['lobby', [false, false]]);
     expect(types(m.apply({ type: 'start', by: 'h' }, 50_000))).toEqual(['lock', 'clearAbilities', 'publish']); // the room carries on
   });

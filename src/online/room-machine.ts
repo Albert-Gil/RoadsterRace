@@ -20,8 +20,8 @@ export const DRAWING_GRACE_SECONDS = 90;
 export const LINE_UPLOAD_INTERVAL_MS = 800;
 /** Seconds staging waits for every connected device to load the circuit before the countdown starts anyway (B16). */
 export const STAGING_SECONDS = 10;
-/** Seconds each drawing phase lasts (owner decision Q6; B15), and the grace after it for a cut-off stroke to arrive. */
-export const DRAWING_SECONDS = 45;
+/** Seconds each drawing phase lasts (owner decision Q6, changed from 45 to 30 on 2026-11-30; B15), and the grace after it for a cut-off stroke to arrive. */
+export const DRAWING_SECONDS = 30;
 export const PARTIAL_GRACE_MS = 1500;
 
 export interface Venue { id: string; version: number }
