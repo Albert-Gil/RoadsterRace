@@ -38,13 +38,22 @@ async function build(root) {
 const builds = { candidate: await build(".") };
 if (args.base) builds.baseline = await build(args.base);
 
-function race(b, circuit, n, start) {
-  const track = b.findCircuit(circuit).track;
-  const routes = Array.from({ length: n }, (_, seat) => {
+// Named wrappers (prepareRoutes, packTick, warmUp) let a CPU profile separate measured steps (`stepRacers`) from route
+// compilation, frame packing and the warm-up race (`summarize-cpu-profile.mjs --without warmUp,prepareRoutes,packTick`).
+function prepareRoutes(b, track, circuit, n, start) {
+  return Array.from({ length: n }, (_, seat) => {
     const compiled = b.compileRoute(b.createPracticeSamples(track, start === "pack" ? undefined : 7 + seat * 0.15), track);
     if (!compiled.ok) throw Error(`${circuit}: ${compiled.message}`);
     return compiled.route;
   });
+}
+function packTick(b, racers, log, tick) {
+  return getMessageBytes.raw(Protocol.ROOM_DATA, "frame", b.packFrame({ round: 1, tick, countdown: 0, cars: racers.map(r => r.state), events: log.events.splice(0),
+    order: racers.map((r, player) => ({ player, rank: player + 1, progress: r.state.distance, finished: r.state.finished, finishTime: r.state.finishTime })) })).byteLength;
+}
+function race(b, circuit, n, start) {
+  const track = b.findCircuit(circuit).track;
+  const routes = prepareRoutes(b, track, circuit, n, start);
   const racers = routes.map(route => new b.RaceSimulation(route, track, laps));
   racers.forEach((racer, i) => {
     const pose = b.gridPose(track, 0, ((i % 4) - 1.5) * (track.carWidth + 0.45), Math.floor(i / 4));
@@ -56,9 +65,7 @@ function race(b, circuit, n, start) {
     const t0 = performance.now(); b.stepRacers(racers, track, tick * b.RULES.dt, log); steps.push(performance.now() - t0);
     if (tick % 3 === 0) {
       const p0 = performance.now();
-      const wire = b.packFrame({ round: 1, tick, countdown: 0, cars: racers.map(r => r.state), events: log.events.splice(0),
-        order: racers.map((r, player) => ({ player, rank: player + 1, progress: r.state.distance, finished: r.state.finished, finishTime: r.state.finishTime })) });
-      bytes += getMessageBytes.raw(Protocol.ROOM_DATA, "frame", wire).byteLength; pack += performance.now() - p0; frames++;
+      bytes += packTick(b, racers, log, tick); pack += performance.now() - p0; frames++;
     }
   }
   return { steps, contacts: log.count, bytes, frames, pack, finished: racers.filter(r => r.state.finished).length };
@@ -69,7 +76,8 @@ const header = { type: "machine", cpu: cpus()[0]?.model, cores: cpus().length, m
   builds: Object.fromEntries(Object.entries(builds).map(([name, b]) => [name, b.commit])), laps, reps, date: new Date().toISOString() };
 console.log(JSON.stringify(header)); if (out) writeFileSync(out, JSON.stringify(header) + "\n");
 for (const circuit of circuits) {
-  for (const b of Object.values(builds)) race(b, circuit, 2, "varied"); // warm-up: JIT and per-track caches
+  const warmUp = b => race(b, circuit, 2, "varied"); // JIT and per-track caches
+  for (const b of Object.values(builds)) warmUp(b);
   for (const start of starts) for (const n of seats) {
     const pooled = Object.fromEntries(Object.keys(builds).map(name => [name, { steps: [], contacts: 0, bytes: 0, frames: 0, pack: 0, finished: 0 }]));
     for (let rep = 0; rep < reps; rep++) {

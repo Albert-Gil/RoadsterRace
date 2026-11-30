@@ -126,10 +126,43 @@ export function assessSupports(points: Point[], track: TrackDefinition): { jumps
 
 const branchLengthCache = new WeakMap<Point[], number[]>();
 const branchLengths = (branch: Point[]) => { let ds = branchLengthCache.get(branch); if (!ds) { ds = cumulative(branch); branchLengthCache.set(branch, ds); } return ds; };
+/** Planar bounds of a branch polyline, cached per branch. */
+const branchBoundsCache = new WeakMap<Point[], { minX: number; maxX: number; minZ: number; maxZ: number }>();
+function branchBounds(branch: Point[]) {
+  let b = branchBoundsCache.get(branch);
+  if (!b) { b = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity }; for (const q of branch) { b.minX = Math.min(b.minX, q.x); b.maxX = Math.max(b.maxX, q.x); b.minZ = Math.min(b.minZ, q.z); b.maxZ = Math.max(b.maxZ, q.z); } branchBoundsCache.set(branch, b); }
+  return b;
+}
+/** Distance from p to a branch's bounding box: never more than the distance to any point of the branch. */
+function boundsDistance(p: Point, branch: Point[]) {
+  const b = branchBounds(branch), dx = Math.max(b.minX - p.x, 0, p.x - b.maxX), dz = Math.max(b.minZ - p.z, 0, p.z - b.maxZ);
+  return Math.hypot(dx, dz);
+}
+/**
+ * Margin for rounding: a branch is skipped only when its box is farther than the limit by more than this, so the
+ * computed projection distance (which may round a hair below the box distance) could not have been below the limit.
+ */
+const BOUNDS_MARGIN = 1e-6;
+const branchesOf = (track: TrackDefinition) => [...(track.decks?[]:track.jumps ?? []), ...(track.hopShortcuts ?? [])];
+/**
+ * The distance to the nearest jump or Hop branch when it is below `limit`, else undefined (plan B05, review
+ * `docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md` finding 2). For `sampleSurface`, which only uses a
+ * branch closer than the road: seeded with the road distance, branches whose bounding box is already farther are not
+ * projected. Exactly the minimum `branchProjection` would give whenever that minimum is below `limit`.
+ */
+export function branchDistanceBelow(p: Point, track: TrackDefinition, limit: number) {
+  let best = limit, found = false;
+  for (const j of branchesOf(track)) {
+    if (boundsDistance(p, j.branch) > best + BOUNDS_MARGIN) continue;
+    const d = projectToPolyline(p, j.branch, branchLengths(j.branch)).distance;
+    if (d < best) { best = d; found = true; }
+  }
+  return found ? best : undefined;
+}
 /** Both branches share the same entry/exit distance for checkpoints and standings. */
 export function branchProjection(p: Point, track: TrackDefinition) {
   let best: (ReturnType<typeof projectToPolyline> & { manualHop: boolean }) | undefined;
-  for (const j of [...(track.decks?[]:track.jumps ?? []), ...(track.hopShortcuts ?? [])]) {
+  for (const j of branchesOf(track)) {
     const ds = branchLengths(j.branch), projection = projectToPolyline(p, j.branch, ds);
     const along = projection.progress / ds.at(-1)!;
     const candidate = { ...projection, progress: lerp(j.entryProgress, j.exitProgress, along), manualHop: !('rampLength' in j) };

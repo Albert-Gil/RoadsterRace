@@ -7,7 +7,7 @@ import { DEFAULT_LAPS, validateLapCount } from './race-options';
 import { RULES } from './rules';
 import { createContactLog, stepRacers } from './stepping';
 import type { Ability, CompiledRoute, Point, RaceEvent, RaceState, RuleOutcome, TrackDefinition } from './types';
-import { branchProjection, flightGravity, FLIGHT_RULES, groundHeight, jumpCoordinates, rampAt, supported, takeoffCrossing,terrainTakeoffCrossing, vehicleSupported } from './support';
+import { branchDistanceBelow, flightGravity, FLIGHT_RULES, groundHeight, jumpCoordinates, rampAt, supported, takeoffCrossing,terrainTakeoffCrossing, vehicleSupported } from './support';
 import { locateRoad, roadPoint } from './elevation';
 import { permittedHopBarriers } from './hop-shortcuts';
 import { trackSurface } from './surfaces';
@@ -32,7 +32,8 @@ export function sampleSurface(position: Point, track: TrackDefinition) {
   // Whole working decks have uniform grip; skip an irrelevant centreline-distance query.
   if(track.decks&&deckAt(position,track)?.racingSurface||track.pavedAreas?.some(area=>insidePolygon(position,area)))return{sandAmount:0,grip:profile.grip,response:RULES.asphaltResponse,drag:profile.drag,surface:profile.road};
   const road = track.sections ? locateRoad(position,track) : projectToPolylineNear(position, track.centerline, track.distances);
-  const branch = track.sections ? undefined : branchProjection(position, track); if (branch && branch.distance < road.distance) road.distance = branch.distance;
+  // Only a branch closer than the road matters here, so the road distance bounds the branch search (B05).
+  const branch = track.sections ? undefined : branchDistanceBelow(position, track, road.distance); if (branch !== undefined) road.distance = branch;
   const edge = (track.roadWidth - track.carWidth) / 2;
   const sandAmount = clamp((road.distance - edge) / RULES.surfaceTransition, 0, 1);
   return { sandAmount, grip: lerp(profile.grip, profile.looseGrip, sandAmount), response: lerp(RULES.asphaltResponse, RULES.sandResponse, sandAmount), drag: profile.drag, surface: sandAmount > .25 ? profile.loose : profile.road };
