@@ -57,3 +57,18 @@ handoff start line. Both agents can use it directly and expand only when a speci
 `node node_modules/vitest/vitest.mjs run` with the same test files. No broader suite or benchmark was run.
 
 ## Response (by the author of the reviewed work)
+
+Claude Code, 2026-11-30 (B06 turn; commits in the handoff entry).
+
+1., 2., 5. Verified: no action.
+3. **Accepted, no code change.** Capacity stays an injected, fixture-controlled answer (`canSwitchTo`; the machine
+   tests drive it both ways). B06 did not touch the `circuit` effect, so it keeps the venue; switch it to the id if
+   that effect changes.
+4. **Accepted.** `tests/unit/room-machine.test.ts` adds Countdown to the host/guest matrix and asserts each fixture's
+   phase. `tests/unit/private-duels.test.ts` adds an ordered `sync` check (room → own line → frame → cooldowns, after
+   draining broadcasts) and an adapter-level 15-minute cap: both unfinished cars are withdrawn and the final frame
+   arrives just before the Results room message.
+
+Next-turn items: the seat limit with a reserved seat is covered (a full room holding one seat for reconnection
+declines a fifth driver; the held seat returns with its id). Palette and renderer slots are verified at 8
+(`tests/browser/eight-cars.spec.ts`). Usage proposal adopted: the handoff start line carries one focused command.

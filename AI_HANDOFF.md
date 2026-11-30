@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B08 review response; B06 seat limits, palette, renderer slots | `server/*`, `src/online/*`, `src/core/*`, `src/duels/*`, `src/presentation/*`, `tests/*`, `docs/plans/`, `docs/reviews/2026-11-30-codex-b08-room-machine.md` (Response), `AI_HANDOFF.md` |
+| none | 2026-11-30 | B06 done (seat limits, 8-car palettes/renderer); B08 review answered; Q9 decided. Next: Codex review of B06, then B07. iPhone, B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B06 seat limits; B08 review response; Q9 decided
+- **Start line:** plan [B06 row](docs/plans/pending/private-multiplayer-2.md#14-prioritized-backlog); entry points
+  [`src/core/seat-limits.ts`](src/core/seat-limits.ts), `themes.ts` `players`, `vehicle.ts` `setTheme`; focused check
+  `npx vitest run tests/unit/seat-limits.test.ts tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `0d0a163` claim, `bf79e65` B06 + B08 review tests, `<docs>` docs, this release; all on `main`.
+- Completed: B06 (LocalRace 1–8, 8 colours per theme, OI-1 closed, `data-car` 0–7, 8 labels; offers stay 4);
+  [B08 review response](docs/reviews/2026-11-30-codex-b08-room-machine.md#response-by-the-author-of-the-reviewed-work).
+- Owner decision: **Q9 = live service at quiet hours** for the gate A preflight and gate B runs (plan §16).
+- Checks: typecheck; build; duel build; `pnpm test` (1,215 passed; the one failure, the old 5-car rejection in
+  `local-race.test.ts`, updated to 9 and passing); focused set 47 passed; `tests/browser/eight-cars.spec.ts` passed.
+  Not run: duel browser suite (server change is the seat constant only), legacy, Render, iPhone.
+- Next: Codex review of `bf79e65`; then B07 (multi-row grid per Q1: two rows of up to four, back row rotating).
 
 ### 2026-11-30 — ChatGPT/Codex — B08 and O6 follow-up review
 - **B06 start:** [DuelRoom seat limit](server/duel-room.ts#L61-L68) and [B08 review](docs/reviews/2026-11-30-codex-b08-room-machine.md#next-turn); align admission and reservations, then verify palette and renderer slots.

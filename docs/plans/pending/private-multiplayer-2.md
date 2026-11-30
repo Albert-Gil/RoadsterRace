@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B08 done** (`src/online/room-machine.ts`); next B06. Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B08 and B06 done** (`src/online/room-machine.ts`, `src/core/seat-limits.ts`); next B07 (Q1 answered). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -620,7 +620,7 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
 - B03b and B09: six-car racing probe through the normal entry (distinct paints, effects and shadows) ≤ 150 draw calls on
   Low/Medium; the 90/150 budgets are unchanged.
 - B31 deployed (process CPU, mean step, seats, frame-build time in `/stats`), then one preflight run on a Render Free
-  instance (where: owner decision Q9).
+  instance (Q9, decided 2026-11-30: the live service at quiet hours).
 
 *Gate B — production switch `DUEL_MAX_SEATS=6` (Phase 8):*
 - Target host, measured: one six-seat room on each circuit to be allowed six seats, **plus a second four-seat Newport
@@ -769,7 +769,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B03b | Six-car racing probe through the normal entry (paints, effects, shadows) | S | B06 | ≤ 150 calls after B09 |
 | B04 | Baseline record (0.4) | XS | B01–B03 | committed doc |
 | B05 | Static track queries (1.1, §9 O1) — profile done; changes 1 (branch search, `…-b05-branch.md`), 2 (barrier bounds first, `…-b05-barriers.md`) and **3 (seeded distance-only centre-line query; Golden Gate six seats −49.4 % mean / −37.4 % p95 / −36.3 % p99, LA Nights −41.0 %, Newport −37.9 %; `docs/benchmarks/2026-11-29-b05-centre-line.md`)** done 2026-11-29; O6 car-pair box rejection done 2026-11-30 (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); next: B08 | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
-| B06 | Seat limits / palette / renderer fix (1.2) | S | — | 8 cars render; local UI unchanged |
+| B06 | Seat limits / palette / renderer fix (1.2) — **done 2026-11-30**: `src/core/seat-limits.ts` (MIN 2, local 4, online offer 4, architecture 8); `LocalRace` 1–8; both themes 8 colours; vehicle paint never undefined (OI-1 closed); CSS identity `data-car` 0–7; 8 vehicle labels; local UI and online offer unchanged | S | — | `tests/unit/seat-limits.test.ts`, `tests/browser/eight-cars.spec.ts` |
 | B07 | Multi-row grid (1.3) | M | B06, Q1 | grids 2–8 all circuits; rotation fairness 5–8 with sit-outs; seat map; preview = server poses |
 | B08 | RoomMachine extraction (1.4) — **done 2026-11-30** (`7046a3e`): pure `src/online/room-machine.ts` (phases, seats, host, lines, sequences, votes, reservations, grace period, host commands incl. RESULTS → LOBBY); `server/duel-room.ts` is the adapter (messages ⇄ commands, effects, race loop, capacity); protocol 5 unchanged | M | — | protocol unchanged, suite green; `tests/unit/room-machine.test.ts` (incl. reservation expiry in the reopened lobby) and `private-duels.test.ts` |
 | B09 | Car mesh merge (1.5) | M | B03 | ≤ 9 calls per car |
@@ -844,7 +844,7 @@ in `docs/reviews/` before starting.
 
 | # | Question | Options (recommended first) | Needed by |
 | --- | --- | --- | --- |
-| Q9 | Where to run the six-seat preflight and gate B load runs | (a) a temporary second Render Free service for tests, deleted afterwards; (b) the live service at quiet hours (live rooms can be refused or slowed) | B14 (Phase 2) |
+| Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
 | Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | (a) set `DUEL_CAPACITY=6` in Render now (two heavy rooms no longer run together); (b) keep 9.2 and watch `/stats` `behindMs` | Any time; a Render setting, no deploy |
 | Q12 | Which waiting phases allow Roadster Radio | (a) lobby and Results of single races, plus Grand Prix standings/intermission once GP exists; (b) lobby and single-race Results only; (c) lobby only | B24 (Phase 6) |
@@ -892,7 +892,7 @@ OI-8 corrected.
 | Phase | Status |
 | --- | --- |
 | 0 Baseline | Partly done 2026-11-29: B01 `bench-seats.mjs`, B02 for 2–4 seats, B03 drawing view, B04 baseline record, B28 Settings readout. Remainder: B02b, B03b, B31, live `/stats` |
-| 1 Foundations | B05 changes 1–3 done 2026-11-29; O6 and B08 (RoomMachine) done 2026-11-30; B06 next (B07 waits for Q1) |
+| 1 Foundations | B05 changes 1–3 done 2026-11-29; O6, B08 (RoomMachine) and B06 (seat limits) done 2026-11-30; B07 next |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
 | 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |
