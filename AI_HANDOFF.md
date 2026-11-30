@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| ChatGPT/Codex | 2026-11-30 | Independent review of `0648385`, `c05c693` and `d80b673` | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b05-centre-line-o6.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
