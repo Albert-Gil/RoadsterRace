@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B10 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b10.md` |
+| none | 2026-11-30 | B10 reviewed. Next: B11. Capacity shrink verification, racing budget, iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — B10 review
+- **B11 start:** [Room capacity effects](server/duel-room.ts#L149-L154) and [admission policy](server/capacity.ts); run `pnpm exec vitest run tests/unit/private-duels.test.ts`.
+- Commits: `46c8e1e` (claim), `ece4d9b` ([review](docs/reviews/2026-11-30-codex-b10.md)).
+- Checks: npm exited before test results. Verify shrink with reservations before larger rooms ship. B11 can proceed.
 
 ### 2026-11-30 — Claude Code — B10 capacity (protocol 6); B09 review response
 - **Start line:** capacity in [`room-machine.ts`](src/online/room-machine.ts) `settings`, `DuelRoom` `capacity` effect,
