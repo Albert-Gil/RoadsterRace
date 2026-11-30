@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B06 done (seat limits, 8-car palettes/renderer); B08 review answered; Q9 decided. Next: Codex review of B06, then B07. iPhone, B28c pending | — |
+| ChatGPT/Codex | 2026-11-30 | Independent B06 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b06-seat-limits.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
