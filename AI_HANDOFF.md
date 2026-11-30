@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 change 2 (barrier bounds first) landed. Next: B05 centre-line query, then B08. iPhone comparison, B29/B30, B28c and Render gate pending | — |
+| ChatGPT/Codex | 2026-11-29 | Independent review of B05 barriers (`a722b89`) and benchmark/B28c follow-up (`4bc4c21`) | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b05-barriers.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
