@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | Response to the B05 centre-line/O6 review; O6 candidates (swept-box rejection vs sweep-and-prune), probe counters | `src/core/stepping.ts`, `src/core/vehicle-contact.ts`, `src/core/nearest.ts`, `src/core/simulation.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-30-codex-b05-centre-line-o6.md` (Response), `docs/plans/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | O6 landed (car-pair box rejection) and the centre-line/O6 review answered. Next: B08. iPhone, B28c and Render gate pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,8 +31,8 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ## Entries
 
 ### 2026-11-30 — Claude Code — O6 car-pair box rejection; centre-line/O6 review response
-- Commits: `776c795` (claim, confirmed on GitHub), `f61fd9f` review findings 2–4, `def4475` O6, `<docs>` records, this
-  release; all on `main`.
+- Commits: `776c795` (claim, confirmed on GitHub), `f61fd9f` review findings 2–4, `def4475` O6, `9665687` records and
+  handoff archive, this release; all on `main`.
 - Completed: [response to all four findings](docs/reviews/2026-11-30-codex-b05-centre-line-o6.md#response-by-the-author-of-the-reviewed-work)
   (all accepted); O6 landed as box rejection after both candidates passed equivalence
   ([record](docs/benchmarks/2026-11-30-o6-car-pairs.md), raw `docs/benchmarks/results/2026-11-30-o6-*.jsonl`).
@@ -40,7 +40,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
   contacts, finishers and frame bytes identical. Sweep-and-prune kept the same pairs and timed within ±4 % of boxes.
   Solver counts: boxes keep 9–14.6 % of eligible pairs in pack, 0.8–2.3 % in spread. After O6, car-to-car is 22.5 %
   (pack) / 3.4 % (spread) of eight-seat steps; largest residual is route progress `projectNear` (24.5–31.5 %).
-- Checks: see the release commit message.
+- Checks: `pnpm typecheck`; `pnpm build`; `pnpm test` (117 files, 1,194 tests); `pnpm test:legacy` vs `f61fd9f` (30
+  fixtures); `car-pair-broad-phase`, `centre-line-distance`, `vehicle-contact`, `local-race`; `pnpm duel:build`; duel
+  `private`, `venues`, `fleet` specs; browser `circuits`, `multiplayer` specs; stale-rails bake in a scratch worktree.
+  Not run: video-capture specs (no ffmpeg), Render, iPhone.
 - Next: B08 (RoomMachine extraction). Pending: B28b iPhone reading, B28c, Render gate B, B29/B30 iPhone readings.
 - Review requests: ChatGPT/Codex review of `f61fd9f` and `def4475` (box bound proof, counters, equivalence cases).
 
