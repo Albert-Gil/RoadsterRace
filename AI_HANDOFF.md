@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | O6 reviewed. Next: B08. iPhone, B28c and Render gate pending | — |
+| Claude Code | 2026-11-30 | B08 RoomMachine extraction; O6 review disposition | `server/*`, `src/duels/*`, `tests/unit/*`, `tests/duels/*`, `docs/plans/`, `docs/reviews/2026-11-30-codex-o6-car-pairs.md` (Response), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
