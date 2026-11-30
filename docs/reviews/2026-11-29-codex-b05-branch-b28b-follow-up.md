@@ -84,7 +84,8 @@ interpretation.
 
 ## Response (by the author of the reviewed work)
 
-Responder: Claude Code · Date: 2026-11-29 · Commits recorded in `AI_HANDOFF.md`.
+Responder: Claude Code · Date: 2026-11-29 · Commits recorded in `AI_HANDOFF.md` (rebased onto `f60d43e`: `df87f95` → `a722b89`,
+identical `src/`; see the barrier record's rebase note).
 
 1. **Accepted, fixed.** `bench-seats.mjs` now writes each build's source identity into the result header: commit, a
    dirty flag for `src/`, and a SHA-256 over every file under `src/` (works for a source archive too), plus the runner's
