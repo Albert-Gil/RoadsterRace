@@ -101,6 +101,27 @@ describe('car-pair broad phase (O6)', () => {
     expect(at(L + 1e-6)).toBeNull();
   });
 
+  it('a fast crossing caught only by the first-pass sweep resolves in both modes (endpoint-only boxes would miss it)', () => {
+    // Review 2026-11-30 (O6) finding 3. Car 0 crosses car 1 within one substep: both endpoint pairs are planar-separated
+    // by more than a car length, so only boxes spanning pre-integration to snapshot keep the pair.
+    const make = () => {
+      const made = setup('golden-gate', 2, 'pack'), p = made.track.centerline[12], L = made.track.carLength, span = 1.5 * L;
+      const [a, b] = made.racers;
+      for (const r of made.racers) { r.gridPending = false; r.state.heading = 0; r.state.velocity = { x: 0, z: 0 }; r.state.speed = 0; }
+      a.state.position = { x: p.x - span, z: p.z }; b.state.position = { x: p.x, z: p.z };
+      let moved = false;
+      // Scripted motion stands in for integration: car 0 jumps across in the first substep, car 1 stays put.
+      a.integrate = function () { const old = { ...this.state.position }; if (!moved) { moved = true; this.state.position = { x: p.x + span, z: p.z }; this.state.velocity = { x: 2 * span * 120, z: 0 }; } return old; };
+      b.integrate = function () { return { ...this.state.position }; };
+      return made;
+    };
+    const { track, racers } = make(), L = track.carLength;
+    const endpoints = [[racers[0].state.position, racers[1].state.position], [{ x: racers[0].state.position.x + 3 * L, z: racers[0].state.position.z }, racers[1].state.position]];
+    for (const [p, q] of endpoints) expect(Math.abs(p.x - q.x)).toBeGreaterThan(L + 2e-3);
+    const reference = expectSame(make, 1, 5);
+    expect(reference.accepted?.[0]).toBe('5:0:0:1');
+  });
+
   for (const circuit of ['golden-gate', 'la-nights', 'coastal-launch'])
     for (const start of ['pack', 'spread'] as const)
       it(`${circuit} 8 seats ${start}: identical replay through ghost expiry, contacts, Hops and the finish`, () => {

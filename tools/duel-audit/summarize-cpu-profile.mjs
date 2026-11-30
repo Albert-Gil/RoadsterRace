@@ -13,7 +13,8 @@ import { readFileSync } from "node:fs";
  * measured `stepRacers` work. `--inclusive` reports each named function's inclusive time (itself and everything it
  * calls) against three stated denominators: all samples, the race wrapper (`--wrapper`, default `race`; `ofRace` is
  * null when no sample has that wrapper on its stack, e.g. `probe-car-contacts.mjs`, whose wrapper is `contactRace`), and
- * the kept (filtered) samples. The `split` block always reports the wrapper's parts. Shares are of sampled CPU time; they
+ * the kept (filtered) samples; the wrapper share counts only kept samples under the wrapper. The `split` block always
+ * reports the wrapper's parts (`stepRacersMs` includes `stepRacersUsing`). Shares are of sampled CPU time; they
  * say nothing about how many calls (e.g. pair tests) produced it.
  *
  * Shares are of all sampled time, so idle, start-up and GC appear as their own rows ("(idle)", "(program)",
@@ -37,15 +38,16 @@ profile.samples.forEach((id, i) => self.set(id, (self.get(id) ?? 0) + (deltas[i]
 const fnTime = new Map(), fileTime = new Map();
 let total = 0, idle = 0, all = 0, raceUs = 0;
 const parts = Object.fromEntries(["warmUp", "prepareRoutes", "packTick", "stepRacers"].map(n => [n, 0]));
-const incl = Object.fromEntries(inclusive.map(n => [n, 0]));
+const incl = Object.fromEntries(inclusive.map(n => [n, 0])), inclWrapped = Object.fromEntries(inclusive.map(n => [n, 0]));
 for (const [id, us] of self) {
   all += us;
   const inRace = stackHas(id, wrapper);
-  if (inRace) { raceUs += us; for (const n of Object.keys(parts)) if (stackHas(id, n)) { parts[n] += us; break; } }
+  // `stepRacers` also covers `stepRacersUsing` (O6), which probe-car-contacts.mjs calls directly.
+  if (inRace) { raceUs += us; for (const n of Object.keys(parts)) if (stackHas(id, n) || (n === "stepRacers" && stackHas(id, "stepRacersUsing"))) { parts[n] += us; break; } }
   if (within && !inside(id)) continue;
   if (without.some(n => stackHas(id, n))) continue;
   // "a|b" counts a sample once when either function is on the stack (nested calls are not double counted).
-  for (const n of inclusive) if (n.split("|").some(name => stackHas(id, name))) incl[n] += us;
+  for (const n of inclusive) if (n.split("|").some(name => stackHas(id, name))) { incl[n] += us; if (inRace) inclWrapped[n] += us; }
   const { callFrame: f } = byId.get(id);
   total += us;
   if (f.functionName === "(idle)" || f.functionName === "(program)") idle += us;
@@ -57,7 +59,7 @@ for (const [id, us] of self) {
 const rows = map => [...map].sort((a, b) => b[1] - a[1]).slice(0, top).map(([name, us]) => ({ name, ms: Math.round(us / 1000), share: +(us / total * 100).toFixed(1), simulationShare: +(us / Math.max(1, total - idle) * 100).toFixed(1) }));
 const pct = (a, b) => +(a / Math.max(1, b) * 100).toFixed(1);
 const split = { wrapper, allMs: Math.round(all / 1000), raceMs: Math.round(raceUs / 1000), ...Object.fromEntries(Object.entries(parts).map(([n, us]) => [`${n}Ms`, Math.round(us / 1000)])) };
-const inclusiveRows = inclusive.map(n => ({ name: n, ms: Math.round(incl[n] / 1000), ofAll: pct(incl[n], all), ofRace: raceUs > 0 ? pct(incl[n], raceUs) : null, ofKept: pct(incl[n], total) }));
+const inclusiveRows = inclusive.map(n => ({ name: n, ms: Math.round(incl[n] / 1000), ofAll: pct(incl[n], all), ofRace: raceUs > 0 ? pct(inclWrapped[n], raceUs) : null, ofKept: pct(incl[n], total) }));
 const result = { file, within: within ?? null, without, split, inclusive: inclusiveRows, totalMs: Math.round(total / 1000), idleMs: Math.round(idle / 1000), functions: rows(fnTime), files: rows(fileTime) };
 if (json) console.log(JSON.stringify(result));
 else {
