@@ -1,0 +1,129 @@
+diff --git a/src/core/nearest.ts b/src/core/nearest.ts
+index 626ba2a..d8cf467 100644
+--- a/src/core/nearest.ts
++++ b/src/core/nearest.ts
+@@ -63,3 +63,63 @@ export function projectToPolylineNear(point: Point, points: Point[], distances:
+   }
+   return best;
+ }
++
++/**
++ * B05 change 3 candidates (benchmark switch): 'reuse' returns the minimum of the exact distances the ring search already
++ * scores (no second projection pass); 'seeded' additionally starts from the caller's previous winning segment, measured
++ * from the current point, and skips scoring a candidate whose planar box is already farther than the best so far.
++ */
++const DISTANCE_MODE: 'reuse' | 'seeded' = 'seeded';
++/** Exact distance from p to segment i (the same arithmetic as `nearbySegments` and `projectToPolylineNear`). */
++function segmentDistance(p: Point, a: Point, b: Point) {
++  const dx = b.x - a.x, dz = b.z - a.z, t = clamp(((p.x - a.x) * dx + (p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
++  return Math.hypot(p.x - lerp(a.x, b.x, t), p.z - lerp(a.z, b.z, t));
++}
++const segmentBoxes = new WeakMap<SegmentGrid, Float64Array>();
++function boxesOf(g: SegmentGrid) {
++  let boxes = segmentBoxes.get(g);
++  if (!boxes) { boxes = new Float64Array(g.stamp.length * 4); for (let i = 0; i < g.stamp.length; i++) { const [a, b] = g.ends(i); boxes.set([Math.min(a.x, b.x), Math.max(a.x, b.x), Math.min(a.z, b.z), Math.max(a.z, b.z)], i * 4); } segmentBoxes.set(g, boxes); }
++  return boxes;
++}
++/** Per-caller memory of the last winning segment (one per racer). */
++export interface PolylineHint { segment: number }
++/**
++ * Exactly `projectToPolylineNear(point, points, distances).distance` (the minimum of the same scored distances, which
++ * does not depend on their order), without building projections a second time.
++ */
++export function polylineDistanceNear(point: Point, points: Point[], hint?: PolylineHint) {
++  let g = polylineGrids.get(points);
++  if (!g) { g = segmentGrid(Math.max(0, points.length - 1), i => [points[i], points[i + 1]]); polylineGrids.set(points, g); }
++  const count = g.stamp.length;
++  if (!count) return Infinity;
++  const seeded = DISTANCE_MODE === 'seeded' && hint && hint.segment >= 0 && hint.segment < count;
++  const boxes = DISTANCE_MODE === 'seeded' ? boxesOf(g) : undefined;
++  let best = Infinity, winner = -1;
++  if (seeded) { best = segmentDistance(point, points[hint!.segment], points[hint!.segment + 1]); winner = hint!.segment; }
++  const score = (i: number) => {
++    if (boxes && best < Infinity) {
++      // Lower bound: distance to the segment's box (never more than its true distance); skip when strictly worse.
++      const ex = Math.max(boxes[i * 4] - point.x, 0, point.x - boxes[i * 4 + 1]), ez = Math.max(boxes[i * 4 + 2] - point.z, 0, point.z - boxes[i * 4 + 3]);
++      if (ex * ex + ez * ez > (best + 1e-6) * (best + 1e-6)) return;
++    }
++    const d = segmentDistance(point, points[i], points[i + 1]);
++    if (d < best || (d === best && i < winner)) { best = d; winner = i; }
++  };
++  const ix = Math.floor((point.x - g.minX) / CELL), iz = Math.floor((point.z - g.minZ) / CELL), visit = ++g.visit;
++  for (let r = 0; ; r++) {
++    for (let z = iz - r; z <= iz + r; z++) {
++      if (z < 0 || z >= g.rows) continue;
++      const step = z === iz - r || z === iz + r ? 1 : 2 * r || 1;
++      for (let x = ix - r; x <= ix + r; x += step) {
++        if (x < 0 || x >= g.cols) continue;
++        for (const index of g.cells[z * g.cols + x]) { if (g.stamp[index] === visit) continue; g.stamp[index] = visit; score(index); }
++      }
++    }
++    if (best < r * CELL - 1e-6 || (ix - r <= 0 && iz - r <= 0 && ix + r >= g.cols - 1 && iz + r >= g.rows - 1)) break;
++    // Far from the course: score every segment not yet scored (as nearbySegments returns all of them).
++    if ((2 * r + 3) ** 2 > count) { for (let i = 0; i < count; i++) if (g.stamp[i] !== visit) score(i); break; }
++  }
++  if (hint && winner >= 0) hint.segment = winner;
++  return best;
++}
++
+diff --git a/src/core/simulation.ts b/src/core/simulation.ts
+index 8a626f0..9964cb6 100644
+--- a/src/core/simulation.ts
++++ b/src/core/simulation.ts
+@@ -1,6 +1,6 @@
+ import{deckAt,deckVehicleSupported}from'./decks';
+ import { angleDelta, clamp, distance, lerp, modulo } from './geometry';
+-import { projectToPolylineNear } from './nearest';
++import { polylineDistanceNear, type PolylineHint } from './nearest';
+ import { sampleRoute, COMPILER_VERSION } from './route';
+ import { barrierContact, blockedRouteSection, insidePolygon, sweepVehicle } from './barriers';
+ import { DEFAULT_LAPS, validateLapCount } from './race-options';
+@@ -27,15 +27,16 @@ function gripAtSaturation(grip: number, saturation: number) {
+ }
+ 
+ /** Surface comes from the physical car footprint, never from its planned line. */
+-export function sampleSurface(position: Point, track: TrackDefinition) {
++export function sampleSurface(position: Point, track: TrackDefinition, hint?: PolylineHint) {
+   const profile = trackSurface(track);
+   // Whole working decks have uniform grip; skip an irrelevant centreline-distance query.
+   if(track.decks&&deckAt(position,track)?.racingSurface||track.pavedAreas?.some(area=>insidePolygon(position,area)))return{sandAmount:0,grip:profile.grip,response:RULES.asphaltResponse,drag:profile.drag,surface:profile.road};
+-  const road = track.sections ? locateRoad(position,track) : projectToPolylineNear(position, track.centerline, track.distances);
+-  // Only a branch closer than the road matters here, so the road distance bounds the branch search (B05).
+-  const branch = track.sections ? undefined : branchDistanceBelow(position, track, road.distance); if (branch !== undefined) road.distance = branch;
++  // Only the distance to the road matters here: the centre-line query returns the exact minimum of the distances its
++  // ring search scores (B05 change 3), and that distance bounds the branch search (B05 change 1).
++  let roadDistance = track.sections ? locateRoad(position,track).distance : polylineDistanceNear(position, track.centerline, hint);
++  const branch = track.sections ? undefined : branchDistanceBelow(position, track, roadDistance); if (branch !== undefined) roadDistance = branch;
+   const edge = (track.roadWidth - track.carWidth) / 2;
+-  const sandAmount = clamp((road.distance - edge) / RULES.surfaceTransition, 0, 1);
++  const sandAmount = clamp((roadDistance - edge) / RULES.surfaceTransition, 0, 1);
+   return { sandAmount, grip: lerp(profile.grip, profile.looseGrip, sandAmount), response: lerp(RULES.asphaltResponse, RULES.sandResponse, sandAmount), drag: profile.drag, surface: sandAmount > .25 ? profile.loose : profile.road };
+ }
+ 
+@@ -49,6 +50,8 @@ export class RaceSimulation {
+   /** Outcome of the last evaluated press per ability, until taken (Private Duel acknowledgments). */
+   private outcomes: Partial<Record<Ability, RuleOutcome>> = {};
+   private lastSafeDistance = 0;
++  /** This car's last nearest centre-line segment (a seed for the surface query; never changes its result). */
++  private readonly surfaceHint: PolylineHint = { segment: -1 };
+   private stuckTicks = 0;
+   private lastCollisionTick = -1000;
+   private collisionNearbyUntil = -1;
+@@ -197,7 +200,7 @@ export class RaceSimulation {
+     } else if (this.queuedHop) this.outcomes.hop = now + 1e-8 < s.hopReadyAt ? 'recharging' : 'unavailable';
+     this.queuedHop = false;
+     if (s.movement === 'airborne') return this.integrateFlight(dt, now);
+-    const surface = sampleSurface(s.position, this.track);
++    const surface = sampleSurface(s.position, this.track, this.surfaceHint);
+     s.sandAmount = surface.sandAmount; s.surface = surface.surface;
+     const guide = sampleRoute(this.route, s.distance);
+     s.desiredSpeed += (Math.min(guide.desiredSpeed, this.paceLimit) - s.desiredSpeed) * (1 - Math.exp(-3 * dt));
+@@ -359,7 +362,7 @@ export class RaceSimulation {
+   }
+   /** Credit only final physical movement, after every contact has been resolved. */
+   commitMotion(oldPosition: Point, dt: number, now: number, motionBudget = distance(oldPosition, this.state.position)) {
+-    const s = this.state; if(this.track.sections||this.track.terrain){s.position=roadPoint(s.position,this.track,sampleRoute(this.route,s.distance).courseProgress);s.supportSectionId=s.position.sectionId;if(this.track.decks&&s.movement==='grounded')s.supportSurfaceId=deckAt(s.position,this.track)?.id;} const surface = sampleSurface(s.position, this.track);
++    const s = this.state; if(this.track.sections||this.track.terrain){s.position=roadPoint(s.position,this.track,sampleRoute(this.route,s.distance).courseProgress);s.supportSectionId=s.position.sectionId;if(this.track.decks&&s.movement==='grounded')s.supportSurfaceId=deckAt(s.position,this.track)?.id;} const surface = sampleSurface(s.position, this.track, this.surfaceHint);
+     s.speed = Math.hypot(s.velocity.x, s.velocity.z);
+     s.slipAngle = s.speed > 0.05 ? angleDelta(Math.atan2(s.velocity.x, s.velocity.z), s.heading) : 0;
+     const wasDrifting = s.drifting;

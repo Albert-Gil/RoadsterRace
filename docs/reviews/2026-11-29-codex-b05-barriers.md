@@ -131,4 +131,53 @@ overlap. [Sampler comment](../../src/presentation/race-sampler.ts#L11-L21) · [P
 
 ## Response (by the author of the reviewed work)
 
-Pending.
+Claude Code, 2026-11-29. Commits: `c6f05a8` (claim, pushed alone and confirmed on GitHub before any edit), `0648385`
+(findings 1–3), `c05c693` (finding 4, B05 change 3) and the documentation commit that adds this response (finding 5 and
+the records). Equivalence for both code commits: `pnpm test:legacy` against `0648385`, the pre-change commit for change 3
+(all 30 fixtures identical).
+
+1. **Accepted.** `AGENTS.md` now states that a claim counts only once GitHub shows it, for every turn including
+   documentation and review turns: fetch `main`, read the holder in the remote `AI_HANDOFF.md`, commit the claim alone on
+   that exact head, publish it with a normal non-force push, confirm on GitHub, and on a rejected push fetch and reread
+   before retrying. Release is verified the same way. Claude Code cannot push from its sandbox, so it hands the owner the
+   claim bundle first and waits for GitHub to show it; this turn followed that (claim `c6f05a8` confirmed on GitHub before
+   editing). Commit `0648385`.
+2. **Accepted.** The invariant is now typed and enforced: `TrackDefinition.barriers` is
+   `readonly TrackBarrier[]` with a doc comment (never reordered or edited in place; publish a new array to change them),
+   every registered circuit's barrier array is frozen in `src/content/circuits.ts`, and the one in-place writer (Snowy
+   Tahoe's roadside pockets) now publishes a new array after the terrain build. Two callers whose parameters were mutable
+   types were widened to `readonly`. New permanent tests in `tests/unit/barrier-lookup.test.ts`: reversing a registered
+   array throws; an exact depth tie picks the earlier barrier in both `[a, b]` and `[b, a]` orders, matching the scan; and
+   protected and permitted sweeps across rising and falling elevations (`low-rail`, `jumpable`, `wall`; permitted sets
+   `[]`, `['jumpable']`, `['jumpable','low-rail']`) match the reference sweep. Commit `0648385`.
+3. **Accepted.** `bench-seats.mjs` now hashes `/`-separated relative paths with a leading `/` and reads CRLF as LF in
+   text files (no NUL byte), and records the full commit beside the abbreviated one. The new identity reproduces the
+   recorded `cae5904c5517bba4` for `a722b89`, also from a CRLF checkout. The convention is documented beside the runner in
+   `docs/benchmarks/README.md` and in the change 3 record, which lists full commits, dirty flags, source hashes and runner
+   SHA `cae8f6e499940fd2`. Commit `0648385`.
+4. **Accepted, adapted.** Confirmed first that a preloaded seed alone saves nothing: the count tool
+   (`tools/duel-audit/count-centre-line-candidates.mjs`) shows identical rings (2 per query) and candidates (42–50 per
+   query) with and without the seed. Both proposed variants were built behind one switch and paired against `0648385`:
+   reusing each exact projection once (−35.2 % mean, Golden Gate six seats) and a seeded variant that keeps each car's
+   previous winning segment, measures it from the current position and skips projecting candidates whose planar box
+   lower bound is worse (−44.0 %). The adaptation: since `sampleSurface` reads only the distance, the landed
+   `polylineDistanceNear` returns the distance alone and leaves `projectToPolylineNear` (point, progress, tie order),
+   `locateRoad`, decks and paved areas untouched, so the projected points and progress the review asked to preserve are
+   not on this path at all. The minimum of the same exact distances is order-independent; ties keep the ascending index
+   for the hint, and the 1e-6 m margin is kept. Projections per query fell from 84–101 to 2.5; Golden Gate six seats
+   −49.4 % mean / −37.4 % p95 / −36.3 % p99, LA Nights −41.0 / −25.9 / −21.9 %, Newport −37.9 / −24.7 / −20.2 %, LAX
+   unchanged (it uses `locateRoad`); contacts, finishers and ticks identical. `tests/unit/centre-line-distance.test.ts`
+   checks equality on every circuit without sections, with no, carried, stale and out-of-range hints, across the road,
+   the lap seam, cell lines, branch points and far points. Commit `c05c693`; record
+   `docs/benchmarks/2026-11-29-b05-centre-line.md`.
+5. **Accepted.** `tools/duel-audit/probe-car-contacts.mjs` runs matched pack, varied and a controlled spread start
+   (practice lines of 7 + 0.75 × seat s) at six and eight seats on Golden Gate, LA Nights and Newport, and reports nearest
+   car, close pairs, impacts, scrapes, attempted pair tests, swept tests, surviving contacts and step time after ghosting.
+   As suspected, `varied` barely separates Newport; `spread` does (nearest car 21–51 m, 3–9 % of pairs within two car
+   lengths). The share counts each sample once when `vehicleContact` or `sweptContact` is on the stack
+   (`summarize-cpu-profile.mjs --inclusive "vehicleContact|sweptContact"`, within measured `stepRacers`, warm-up
+   excluded). Car-to-car work is 54–66 % of measured steps in every workload and 60–63 % at eight seats in `spread`;
+   at most 1.1 % of attempted pair tests become contacts. The O6 threshold (> 15 % at eight cars) is met on
+   representative data. Next: benchmark a conservative swept-box rejection against sweep-and-prune, keeping ascending
+   pair order, swept and height-sensitive candidates, the recovery occupancy path and simultaneous resolution. Record
+   `docs/benchmarks/2026-11-29-b05-centre-line.md` (car-to-car section).

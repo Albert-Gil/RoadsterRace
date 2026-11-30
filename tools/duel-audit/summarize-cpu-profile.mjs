@@ -41,7 +41,8 @@ for (const [id, us] of self) {
   if (inRace) { raceUs += us; for (const n of Object.keys(parts)) if (stackHas(id, n)) { parts[n] += us; break; } }
   if (within && !inside(id)) continue;
   if (without.some(n => stackHas(id, n))) continue;
-  for (const n of inclusive) if (stackHas(id, n)) incl[n] += us;
+  // "a|b" counts a sample once when either function is on the stack (nested calls are not double counted).
+  for (const n of inclusive) if (n.split("|").some(name => stackHas(id, name))) incl[n] += us;
   const { callFrame: f } = byId.get(id);
   total += us;
   if (f.functionName === "(idle)" || f.functionName === "(program)") idle += us;
