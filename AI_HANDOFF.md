@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B03b, B16 (protocol 7), B28c done; B14 runbook ready (owner-run). Next: Codex review, then B15 (drawing deadline). iPhone pending | — |
+| Codex | 2026-11-30 | Reviewing B16, B03b, B28c and the B14 runbook | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b16.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
