@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B07 and live-paint review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b07-grid.md` |
+| none | 2026-11-30 | B07 and live-paint follow-up reviewed. Next: B09. iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — B07 and B06 follow-up review
+- **B09 start:** [Vehicle presentation](src/presentation/vehicle.ts); verify mesh merging, paint/effect ownership and ≤ 9 calls per car. Run `pnpm exec playwright test tests/browser/car-effects-budget.spec.ts --reporter=line`.
+- Commits: `902af96` (claim), `07904bd` ([review](docs/reviews/2026-11-30-codex-b07-grid.md)).
+- Checks: 21 grid/local-race tests passed via local Vitest. Review flags online 1–4-car tie rotation and a stale planning color index. B09 can proceed.
 
 ### 2026-11-30 — Claude Code — B07 two-row grid; B06 review response
 - **Start line:** [`startingGrid`/`rowLayout`](src/core/local-race.ts) and `DuelRoom.startRace` rotation; run
