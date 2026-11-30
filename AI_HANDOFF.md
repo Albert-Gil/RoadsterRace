@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
+| Claude Code | 2026-11-29 | Response to the B05 branch/B28b follow-up review (3 findings); B05 Golden Gate barrier sweep (bounds rejection vs indexed lookup) | `src/core/barriers.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md` (Response), `docs/plans/`, `src/presentation/race-sampler.ts` (comment only) |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
