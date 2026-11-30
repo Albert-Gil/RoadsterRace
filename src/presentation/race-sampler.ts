@@ -13,9 +13,11 @@ import type { GraphicsLevel } from './themes';
  * - `hidden`: spans a visibility change (app or tab in the background, phone locked).
  * - `loading`: the scene still had data loading when the interval began, or rebuilt after a tier change during it
  *   (the state is kept from the interval's start, review `2026-11-29-codex-b28b-boundaries-b05-profile.md` finding 4).
- * - covered callbacks (a full-screen panel hides the race, nothing is drawn) are counted with the time from the first
- *   skipped callback to the next drawn frame (an estimate from callbacks, not panel events); the interval clock
- *   restarts at that frame.
+ * - covered callbacks (a full-screen panel hides the race, nothing is drawn) are counted with the time from the last
+ *   callback before the first skip (drawn or skipped) to the next drawn frame: an estimate bounded by adjacent render
+ *   callbacks, not panel events. The interval clock restarts at that frame. Known limit (B28c follow-up): if the app is
+ *   also backgrounded during the covered stretch, the whole gap is reported as panel time and no background interval
+ *   is counted; it never enters the race percentiles.
  */
 export type IntervalKind = 'racing' | 'countdown' | 'other' | 'hidden' | 'loading';
 export type FrameKind = 'racing' | 'countdown' | 'other';

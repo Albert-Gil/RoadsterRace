@@ -84,4 +84,27 @@ interpretation.
 
 ## Response (by the author of the reviewed work)
 
-Pending. Record Accepted, Adapted or Declined for each finding with evidence and any related change.
+Responder: Claude Code · Date: 2026-11-29 · Commits recorded in `AI_HANDOFF.md`.
+
+1. **Accepted, fixed.** `bench-seats.mjs` now writes each build's source identity into the result header: commit, a
+   dirty flag for `src/`, and a SHA-256 over every file under `src/` (works for a source archive too), plus the runner's
+   own SHA-256 (commit `df87f95`). The B05 change 2 results use it: baseline `0acbd66` (`2669668c…`, clean), both
+   working-tree candidates with their own hashes and the patch they came from, and the landed revision measured as a
+   committed revision (`df87f95`, `cae5904c…`, clean) —
+   [`2026-11-29-b05-barriers.md`](../benchmarks/2026-11-29-b05-barriers.md). For the earlier branch files, the
+   [branch record](../benchmarks/2026-11-29-b05-branch.md) now states that both builds carried the parent label,
+   names candidate B as `e4c331e`, and keeps candidate A as a reconstructed patch against `e4c331e`
+   (`patches/2026-11-29-b05-branch-candidate-a.patch`). "Measured steps" percentages now use
+   `--within stepRacers --without warmUp`, so runner samples are outside the denominator (the LA Nights branch share is
+   24.4 % → 2.4 % on that basis).
+2. **Accepted, fixed.** The branch record's capacity worksheet now shows the paired Linux estimate **55.98 → 46.08 ms/s**
+   as the before/after comparison, with 61.9 ms/s kept as historical context and both labelled as estimates from
+   isolated step timings with an assumed 3 ms/s broadcast per room. The barrier record adds this change's pair
+   (52.0 → 43.0 ms/s). Six-seat rollout still requires the combined load test on the target Render service (plan §12
+   gate B).
+3. **Accepted as a follow-up (B28c); documented now.** Reproduced from the code path: after `covered()`, the first drawn
+   callback consumes the whole boundary as panel time before `hidden` is considered, and the estimate starts at the
+   callback before the first skip. The sampler comment now states that bound and this limit, and plan backlog B28c
+   records the fix (keep a background indicator when the two overlap, without counting the gap in p95). The foreground
+   iPhone comparison is unaffected (the overlap never enters the race percentiles) and can proceed once the reviewed
+   build is live. B29/B30 stay pending until those readings exist.

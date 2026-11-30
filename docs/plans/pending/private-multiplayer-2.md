@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 change 1 done (branch search, `docs/benchmarks/2026-11-29-b05-branch.md`); next B05 barriers/centre-line, then B08. Owner
+B05 changes 1–2 done (branch search; barrier bounds first — `docs/benchmarks/2026-11-29-b05-barriers.md`); next the B05 centre-line query, then B08. Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -537,7 +537,7 @@ Many rooms: provider rooms are created on demand per room code and closed on rev
 
 | ID | Bottleneck (evidence) | Change | Expected | Complexity | Trade-off | Validation |
 | --- | --- | --- | --- | --- | --- | --- |
-| O1 | D1, §4.2; review finding 4; profile `docs/benchmarks/2026-11-29-b05-profile.md` | Measured order (2026-11-29): (1) LA Nights branch search (≈ 24 % of measured six-seat steps) — **done**: bounded by the road distance in `sampleSurface` (`branchDistanceBelow`), −26 % mean at six seats, results identical; (2) Golden Gate barrier sweep (25 % of measured steps; it has no sloped faces, so compare early bounds rejection with a spatial index); (3) the `sampleSurface` centre-line query (30–35 % on all three candidates). Extend the **existing** indexes (`src/core/nearest.ts` 16 m segment grid, `src/core/elevation.ts` grid and progress bins [V]) rather than a parallel module. First profile Newport Island, Golden Gate and LA Nights at 4/6/8 seats (LAX/Tahoe as stress controls) and start at the largest measured residual. First candidate: reject barriers by planar bounds before the sloped-face height work in `barrierContact` (`src/core/barriers.ts`), benchmarked against an indexed barrier lookup; candidates in original index order | To measure | S–M | Memory per track (KB); must keep exact results | `pnpm test:legacy`; equality tests for candidate order, seams, equal scores, swept vehicle extents, vertical overlaps, authored jump/branch behaviour; same-machine before/after with raw JSONL |
+| O1 | D1, §4.2; review finding 4; profile `docs/benchmarks/2026-11-29-b05-profile.md` | Measured order (2026-11-29): (1) LA Nights branch search (≈ 24 % of measured six-seat steps) — **done**: bounded by the road distance in `sampleSurface` (`branchDistanceBelow`), −26 % mean at six seats, results identical; (2) Golden Gate barrier sweep — **done**: planar box rejection first beat an indexed grid on Golden Gate (−25 % vs −22 % mean at six seats) and was landed (25.8 % → 3.3 % of measured steps); (3) the `sampleSurface` centre-line query (now 37–40 % of measured steps on all three candidates) — next; car-to-car contact is ≈ 30 % in the contact-heavy pack start, to be measured with a spread start before O6. Extend the **existing** indexes (`src/core/nearest.ts` 16 m segment grid, `src/core/elevation.ts` grid and progress bins [V]) rather than a parallel module. First profile Newport Island, Golden Gate and LA Nights at 4/6/8 seats (LAX/Tahoe as stress controls) and start at the largest measured residual. First candidate: reject barriers by planar bounds before the sloped-face height work in `barrierContact` (`src/core/barriers.ts`), benchmarked against an indexed barrier lookup; candidates in original index order | To measure | S–M | Memory per track (KB); must keep exact results | `pnpm test:legacy`; equality tests for candidate order, seams, equal scores, swept vehicle extents, vertical overlaps, authored jump/branch behaviour; same-machine before/after with raw JSONL |
 | O2 | Allocation in `locateRoad.consider` (objects per candidate), GC 4 % | Reuse scratch objects inside the function | −5–10 % | S | Readability | Same as O1 |
 | O3 | Frames 57 B/car | **Keep** full-state quantized frames; revisit only if egress per room > 150 KB/s or mobile data complaints | — | — | Delta coding adds state/resync complexity | P0 bandwidth numbers |
 | O4 | Fan-out 0.45–0.77 ms per 4-seat frame on Windows [H]; 0.12–0.17 ms on Linux (baseline §2) [V] | Measure per-recipient cost at 2–8 seats first. Colyseus already encodes a broadcast once and enqueues the same bytes per client (`broadcastMessageType`, `node_modules/@colyseus/core/build/Room.mjs`) [V], so the remaining cost is one socket write per recipient. Only if fan-out > 30 % of room CPU at 8 seats: lower the frame rate for *finished* seats or batch events | ≤ −20 % fan-out [A] | S | Spectator smoothness | P0 server harness |
@@ -768,7 +768,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B03 | Client draw-call probe (0.3) — done for the drawing view | S | — | per-car draw calls racing + drawing |
 | B03b | Six-car racing probe through the normal entry (paints, effects, shadows) | S | B06 | ≤ 150 calls after B09 |
 | B04 | Baseline record (0.4) | XS | B01–B03 | committed doc |
-| B05 | Static track queries (1.1, §9 O1) — profile done; **change 1 done 2026-11-29**: branch search bounded by the road distance in `sampleSurface` (LA Nights six seats −26 % mean, −20 % p95; `docs/benchmarks/2026-11-29-b05-branch.md`); next: Golden Gate barrier sweep, centre-line query | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
+| B05 | Static track queries (1.1, §9 O1) — profile done; **change 1** (branch search bounded by the road distance, LA Nights six seats −26 % mean; `docs/benchmarks/2026-11-29-b05-branch.md`) and **change 2** (barriers rejected on their planar box first, Golden Gate six seats −22.5 % mean / −17.1 % p95 / −13.5 % p99, LAX −48 %; `docs/benchmarks/2026-11-29-b05-barriers.md`) done 2026-11-29; next: the `sampleSurface` centre-line query | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
 | B06 | Seat limits / palette / renderer fix (1.2) | S | — | 8 cars render; local UI unchanged |
 | B07 | Multi-row grid (1.3) | M | B06, Q1 | grids 2–8 all circuits; rotation fairness 5–8 with sit-outs; seat map; preview = server poses |
 | B08 | RoomMachine extraction (1.4) | M | — | protocol unchanged, suite green; includes B27's RESULTS → LOBBY and its tests, plus reservation expiry in the reopened lobby |
@@ -794,6 +794,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
 | B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
+| B28c | Follow-up: when the app is backgrounded during a covered stretch, keep a background indicator instead of reporting the whole gap as panel time (still never in p95); bound the estimate by actual panel transitions if needed | XS | — | sampler unit test for the overlap (review `2026-11-29-codex-b05-branch-b28b-follow-up.md` finding 3) |
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time | XS | — | fields visible; unit test |
@@ -891,7 +892,7 @@ OI-8 corrected.
 | Phase | Status |
 | --- | --- |
 | 0 Baseline | Partly done 2026-11-29: B01 `bench-seats.mjs`, B02 for 2–4 seats, B03 drawing view, B04 baseline record, B28 Settings readout. Remainder: B02b, B03b, B31, live `/stats` |
-| 1 Foundations | B05 change 1 done 2026-11-29 (branch search, `docs/benchmarks/2026-11-29-b05-branch.md`); barriers and centre-line query next; B08 after |
+| 1 Foundations | B05 changes 1 (branch search) and 2 (barrier bounds first) done 2026-11-29; centre-line query next; B08 after |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
 | 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |
