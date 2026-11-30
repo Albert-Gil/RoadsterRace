@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 barrier bounds reviewed. Next: measured centre-line candidate, then B08. iPhone, B29/B30, B28c and Render gate pending | — |
+| Claude Code | 2026-11-29 | Response to the B05 barrier review; B05 change 3 (centre-line query: projection reuse vs previous-segment pruning); car-to-car profile before O6 | `src/core/nearest.ts`, `src/core/simulation.ts`, `src/core/barriers.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-29-codex-b05-barriers.md` (Response), `docs/plans/`, `AGENTS.md` (turn-claim rule) |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
