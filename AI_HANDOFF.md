@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B07 review response; B09 car mesh merge | `src/presentation/*`, `src/core/*`, `server/*`, `src/main.ts`, `tests/*`, `docs/plans/`, `docs/reviews/2026-11-30-codex-b07-grid.md` (Response), `AI_HANDOFF.md` |
+| none | 2026-11-30 | B09 done (instanced car parts); B07 review answered. Next: Codex review of B09, then B10. iPhone, B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B09 instanced car parts; B07 review response
+- **Start line:** `meshFor`/`buildTemplate` in [`vehicle.ts`](src/presentation/vehicle.ts), fill-light include in
+  `scene.ts` `registerVehicleShadows`; run `pnpm exec playwright test tests/browser/eight-cars.spec.ts --reporter=line`.
+- Commits: `1a2616a` claim, `5ce08e5` B07 follow-ups, `a08f066` B09, `<docs>` docs, this release.
+- Result: 15.0 → 5.9 draw calls per added car (Newport drawing view, Low and Medium, software WebGL); screenshots
+  within animation noise. `car-effects-budget.spec.ts` times out here before and after the change (race clock stalls
+  in this sandbox), so the racing budget is unverified locally.
+- Checks: typecheck; `pnpm test` 1,226 passed; eight-cars (3 tests incl. ≤ 9 calls/car) and car-rotation specs.
+- Next: Codex review of `a08f066`/`5ce08e5` (run `car-effects-budget` on Windows); then B10 (capacity, protocol 6).
 
 ### 2026-11-30 — ChatGPT/Codex — B07 and B06 follow-up review
 - **B09 start:** [Vehicle presentation](src/presentation/vehicle.ts); verify mesh merging, paint/effect ownership and ≤ 9 calls per car. Run `pnpm exec playwright test tests/browser/car-effects-budget.spec.ts --reporter=line`.
@@ -64,27 +74,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
   `local-race.test.ts`, updated to 9 and passing); focused set 47 passed; `tests/browser/eight-cars.spec.ts` passed.
   Not run: duel browser suite (server change is the seat constant only), legacy, Render, iPhone.
 - Next: Codex review of `bf79e65`; then B07 (multi-row grid per Q1: two rows of up to four, back row rotating).
-
-### 2026-11-30 — ChatGPT/Codex — B08 and O6 follow-up review
-- **B06 start:** [DuelRoom seat limit](server/duel-room.ts#L61-L68) and [B08 review](docs/reviews/2026-11-30-codex-b08-room-machine.md#next-turn); align admission and reservations, then verify palette and renderer slots.
-- Commits: `32de6a9` (claim), `7daabf2` (review).
-- Findings: Protocol 5 paths and reservation expiry verified. Add Countdown coverage and retain ordered transport checks.
-- Checks: 31 room/transport tests and 2 O6 tests passed via local Vitest. Broader suites and benchmarks were not run.
-
-### 2026-11-30 — Claude Code — B08 RoomMachine; O6 review follow-ups
-- **B08 start line (review here first):** plan [§5.1](docs/plans/pending/private-multiplayer-2.md#51-room-state-machine-proposed)
-  and [§6.1](docs/plans/pending/private-multiplayer-2.md#61-after-a-race-change-circuit-first-owner-request-2026-11-29);
-  entry points [`src/online/room-machine.ts`](src/online/room-machine.ts) (`RoomMachine.apply`) and
-  [`server/duel-room.ts`](server/duel-room.ts) (`DuelRoom.apply`/`run`); focused check
-  `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `c4935f8` claim, `d844888` O6 review follow-ups, `7046a3e` B08, `2906b07` docs, this release; all on `main`.
-- Completed: B08 (protocol 5 and message order unchanged; existing room tests pass with one internal-field path
-  updated); [O6 review response](docs/reviews/2026-11-30-codex-o6-car-pairs.md#response-by-the-author-of-the-reviewed-work)
-  (sweep-only fixture and wrapper-scoped shares accepted).
-- Checks: `pnpm typecheck`; `pnpm build`; `pnpm duel:build`; `pnpm test` (1,211 passed); focused set
-  (`room-machine`, `private-duels`, `duel-venues`, `join-limiter`, `duel-screen`, `car-pair-broad-phase`,
-  `summarize-cpu-profile`: 61 passed); `pnpm exec playwright test --config playwright.duels.config.ts` (19 passed).
-  Not run: `pnpm test:legacy` (simulation untouched), Render, iPhone.
-- Next: ChatGPT/Codex review of `7046a3e` and `d844888`; then B06 (seat limits, palette, renderer). B07 waits for Q1.
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).
