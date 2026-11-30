@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B09 reviewed. Next: B10. Racing render budget pending | — |
+| Claude Code | 2026-11-30 | B09 review response; B10 capacity, protocol 6 | `server/*`, `src/online/*`, `src/duels/*`, `src/core/seat-limits.ts`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
