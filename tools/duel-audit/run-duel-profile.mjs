@@ -6,6 +6,10 @@ const env = {
   // The harness's own server must not refuse rooms for capacity (production limits are server/capacity.ts).
   DUEL_MAX_ROOMS: "8",
   DUEL_CAPACITY: "100",
+  // B02b: rooms of 5–8 seats on any circuit (production keeps DUEL_MAX_SEATS 4 and the seat budget).
+  DUEL_MAX_SEATS: "8",
+  DUEL_SEAT_BUDGET: "100",
+  DUEL_LARGE_ROOMS: "8",
   DUEL_EXTRA_VENUES: "san-diego-fleet,orbital-launchyard,canyon-south-rim,la-nights,snowy-tahoe,capitan-yosemite,lax",
   ...process.env,
   PORT: port,

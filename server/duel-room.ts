@@ -185,8 +185,10 @@ export class DuelRoom extends Room {
     this.race=new LocalRace(this.seats.map(s=>s.route!),this.track,this.machine.laps,this.machine.round-1);
     this.sentCooldowns.clear();
     this.countdown=180; this.accumulator=0; this.events=[];
-    this.publish(); this.broadcast('frame',this.frame());
+    this.publish(); this.sendFrame();
   }
+  /** Builds and broadcasts one frame; build and enqueue (serialise + per-client send) are timed separately (B02b). */
+  private sendFrame() { const frame=this.frame(), began=performance.now(); this.broadcast('frame',frame); stats.recordEnqueue(this.track.id,performance.now()-began); }
   private frame() {
     const began=performance.now(), race=this.race!;
     const order=race.standings().sort((a,b)=>Number(this.seats[a.player].withdrawn)-Number(this.seats[b.player].withdrawn));
@@ -210,9 +212,9 @@ export class DuelRoom extends Room {
       } else {
         const began=performance.now(); this.race.step(); stats.recordStep(this.track.id,performance.now()-began); this.events.push(...this.race.drainEvents()); this.settleAbilities();
         if(this.race.time>15*60) this.seats.forEach((s,i)=>{if(!this.race!.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
-        if(this.race.finished) {const outcome=this.machine.apply({type:'raceFinished'},Date.now());this.broadcast('frame',this.frame());this.events=[];this.run(outcome);return;}
+        if(this.race.finished) {const outcome=this.machine.apply({type:'raceFinished'},Date.now());this.sendFrame();this.events=[];this.run(outcome);return;}
       }
-      if((this.countdown||this.race.tick)%3===0) { this.broadcast('frame',this.frame()); this.events=[]; this.sendCooldowns(); }
+      if((this.countdown||this.race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
     }
   }
   /** Replies to commands the last step evaluated (in press order); each seat hears only its own. */

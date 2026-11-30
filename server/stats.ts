@@ -20,11 +20,16 @@ export class ServerStats {
   /** B31 (plan §12 gate A/B): seats of each open room by circuit, frame-build times, process CPU and event-loop lag. */
   private seats = new Map<string, number[]>();
   private frames = new Map<string, number[]>();
+  private enqueues = new Map<string, number[]>();
   private cpuMinutes: { at: number; msPerS: number; lagP99Ms: number }[] = [];
-  private cpuMark = { at: Date.now(), usage: process.cpuUsage() };
+  // Monotonic wall clock; one CPU/time pair per roll is both the closing reading and the next baseline (B31 review 1).
+  private cpuMark = { at: performance.now(), usage: process.cpuUsage() };
+  /** Lag sampling resolution (ms); `DUEL_LAG_MONITOR=0` turns the monitor off to measure its own cost (B31 review 2). */
+  readonly lagResolutionMs = 10;
   private lag = monitorEventLoopDelay({ resolution: 10 });
+  private lagOn = false;
   readyMs?: number;
-  startLagMonitor() { this.lag.enable(); }
+  startLagMonitor() { if (process.env.DUEL_LAG_MONITOR !== '0') { this.lag.enable(); this.lagOn = true; } }
   constructor(readonly startedAt = Date.now(), private log: (line: string) => void = line => console.log(line)) {}
 
   recordStep(circuit: string, ms: number) {
@@ -41,10 +46,14 @@ export class ServerStats {
   }
   /** Time to build one broadcast frame (state copy, standings, packing). */
   recordFrame(circuit: string, ms: number) { let list = this.frames.get(circuit); if (!list) this.frames.set(circuit, list = []); list.push(ms); }
+  /** Time to serialise and enqueue one frame to every client (Colyseus `broadcast`). */
+  recordEnqueue(circuit: string, ms: number) { let list = this.enqueues.get(circuit); if (!list) this.enqueues.set(circuit, list = []); list.push(ms); }
   /** Process CPU (user + system) per wall second since the last mark, and event-loop lag p99, in ms. */
-  private sampleProcess(now: number) {
-    const usage = process.cpuUsage(this.cpuMark.usage), wall = Math.max(1, now - this.cpuMark.at);
-    return { msPerS: +(((usage.user + usage.system) / 1000) / (wall / 1000)).toFixed(2), lagP99Ms: +(this.lag.percentile(99) / 1e6).toFixed(2) };
+  private sampleProcess(at = performance.now(), usage = process.cpuUsage()) {
+    const used = (usage.user - this.cpuMark.usage.user + usage.system - this.cpuMark.usage.system) / 1000, wall = Math.max(1, at - this.cpuMark.at);
+    // The histogram records each sampling interval, so its floor is the resolution; gate B's lag is the excess over it.
+    const p99 = this.lagOn && this.lag.count ? this.lag.percentile(99) / 1e6 : null;
+    return { msPerS: +(used / (wall / 1000)).toFixed(2), windowS: +(wall / 1000).toFixed(1), lagP99Ms: p99 === null ? null : +p99.toFixed(2), lagExcessP99Ms: p99 === null ? null : +Math.max(0, p99 - this.lagResolutionMs).toFixed(2), lagSamples: this.lagOn ? this.lag.count : 0 };
   }
   get openRooms() { let n = 0; for (const v of this.rooms.values()) n += v; return n; }
 
@@ -56,11 +65,14 @@ export class ServerStats {
       this.minutes.push({ at: now, circuit, summary, behindMs });
       this.log(JSON.stringify({ type: 'duel-steps', circuit, rooms: this.rooms.get(circuit) ?? 0, ...summary, behindMs }));
     }
-    const cpu = this.sampleProcess(now); this.cpuMinutes.push({ at: now, ...cpu });
-    this.log(JSON.stringify({ type: 'duel-process', ...cpu }));
-    this.cpuMark = { at: now, usage: process.cpuUsage() }; this.lag.reset();
+    const at = performance.now(), usage = process.cpuUsage(), cpu = this.sampleProcess(at, usage);
+    // A timestamped window per minute (B31 review 3): process CPU and lag, and per circuit rooms, seats, steps, behind, frames.
+    const circuits = Object.fromEntries([...new Set([...this.rooms.keys(), ...this.frames.keys()])].map(c => [c, { rooms: this.rooms.get(c) ?? 0, seats: this.seats.get(c) ?? [], frames: this.frames.get(c)?.length ? summarise(this.frames.get(c)!) : null, enqueue: this.enqueues.get(c)?.length ? summarise(this.enqueues.get(c)!) : null }]));
+    this.cpuMinutes.push({ at: now, msPerS: cpu.msPerS, lagP99Ms: cpu.lagP99Ms ?? 0 });
+    this.log(JSON.stringify({ type: 'duel-process', at: now, ...cpu, lagResolutionMs: this.lagResolutionMs, circuits }));
+    this.cpuMark = { at, usage }; this.lag.reset();
     while (this.cpuMinutes.length && this.cpuMinutes[0].at < now - 3_600_000) this.cpuMinutes.shift();
-    this.current.clear(); this.behind.clear(); this.frames.clear();
+    this.current.clear(); this.behind.clear(); this.frames.clear(); this.enqueues.clear();
     while (this.minutes.length && this.minutes[0].at < now - 3_600_000) this.minutes.shift();
   }
 
@@ -81,8 +93,12 @@ export class ServerStats {
     return { ok: true, uptimeSeconds: Math.round((now - this.startedAt) / 1000), readyMs: this.readyMs ?? null,
       rooms: Object.fromEntries(this.rooms), roomSeats: Object.fromEntries(this.seats), stepsLastMinute: lastMinute, stepsLastHour: lastHour,
       framesLastMinute: Object.fromEntries([...this.frames].filter(([, v]) => v.length).map(([c, v]) => [c, summarise(v)])),
+      enqueueLastMinute: Object.fromEntries([...this.enqueues].filter(([, v]) => v.length).map(([c, v]) => [c, summarise(v)])),
+      // stepsLastHour p95Ms/maxMs are the highest minute values, not a pooled percentile.
       // Quota on Render Free: 0.1 CPU = 100 ms per second; gate B allows at most 60 % of it.
-      process: { cpuMsPerSecondNow: this.sampleProcess(now).msPerS, lagP99MsNow: this.sampleProcess(now).lagP99Ms,
+      process: { ...((p) => ({ cpuMsPerSecondNow: p.msPerS, windowS: p.windowS, lagP99MsNow: p.lagP99Ms, lagExcessP99MsNow: p.lagExcessP99Ms, lagSamples: p.lagSamples }))(this.sampleProcess()), lagResolutionMs: this.lagResolutionMs,
+        // Cumulative counters so a harness can diff CPU over exactly its own workload (B02b).
+        cpuTotalMs: +((process.cpuUsage().user + process.cpuUsage().system) / 1000).toFixed(1), monotonicMs: +performance.now().toFixed(1),
         cpuMsPerSecondLastHour: this.cpuMinutes.length ? Math.max(...this.cpuMinutes.map(m => m.msPerS)) : null,
         lagP99MsLastHour: this.cpuMinutes.length ? Math.max(...this.cpuMinutes.map(m => m.lagP99Ms)) : null, minutes: this.cpuMinutes.length },
       tickBudgetMs: +(1000 / 60).toFixed(3) };

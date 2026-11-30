@@ -24,16 +24,23 @@ if (process.env.DUEL_AUDIT_MATRIX) matrix.splice(0, matrix.length, ...process.en
 }));
 const ticks = Number(process.env.DUEL_AUDIT_TICKS || 720);
 const log = process.env.DUEL_CLIENT_LOG || "duel-clients.jsonl";
-async function prepare(circuit, n) {
+// B02b: one compact summary line per room (DUEL_SUMMARY_LOG), tagged by topology (solo | concurrent) and latency
+// profile (DUEL_AUDIT_LATENCY, a label for the network path used, default "local"), with wire bytes including
+// WebSocket framing (server-to-client frames: 2-byte header, +2 for >= 126 bytes, +8 for >= 65536; unmasked).
+const summaryLog = process.env.DUEL_SUMMARY_LOG || "duel-summary.jsonl", latency = process.env.DUEL_AUDIT_LATENCY || "local";
+const framed = bytes => bytes + 2 + (bytes >= 65536 ? 8 : bytes >= 126 ? 2 : 0);
+const q = (values, p) => { const s = [...values].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(2) : null; };
+async function prepare(circuit, n, topology) {
   const options = {
     protocol: health.protocol,
     physics: health.physics,
     compiler: health.compiler,
     circuit,
     versions: health.tracks,
-    laps: 3
+    laps: 3,
+    capacity: n
   };
-  const clients = [], traces = [], deadline = Date.now() + 12e4;
+  const clients = [], traces = [], deadline = Date.now() + 12e4; let mark;
   for (let seat = 0; seat < n; seat++) {
     const client = new Client(origin);
     const room = seat === 0 ? await client.create("private_duel", options) : await client.joinById(clients[0].roomId, options);
@@ -42,9 +49,11 @@ async function prepare(circuit, n) {
       seat,
       frames: [],
       commands: [],
-      events: []
+      events: [],
+      wire: { messages: 0, payload: 0, framed: 0, since: performance.now() }
     };
     traces.push(trace);
+    room.connection.transport.ws.addEventListener("message", (e) => { const b = e.data.byteLength ?? e.data.length ?? 0; trace.wire.messages++; trace.wire.payload += b; trace.wire.framed += framed(b); });
     const samples = createPracticeSamples(findCircuit(circuit).track, 7 + seat * .15).map((p) => [
       p.x,
       p.z,
@@ -92,18 +101,28 @@ async function prepare(circuit, n) {
   }
   return {
     start: () => clients[0].send("start"),
+    mark: (m) => { mark = m; },
     async finish() {
       try {
         while (traces.some((t) => (t.frames.at(-1)?.[0] || 0) < ticks)) {
           if (Date.now() > deadline) throw Error("Race timed out");
           await sleep(50);
         }
+        const stats = await (await fetch(origin + "/stats")).json(), seconds = traces.map(t => (performance.now() - t.wire.since) / 1000);
+        const gaps = traces.flatMap(t => t.frames.slice(1).map((f, i) => f[1] - t.frames[i][1]));
+        appendFileSync(summaryLog, JSON.stringify({ circuit, seats: n, topology, latency, ticks,
+          receiveGapMs: { p50: q(gaps, 0.5), p99: q(gaps, 0.99), max: q(gaps, 1) },
+          clientKbps: +(traces.reduce((sum, t, i) => sum + t.wire.framed * 8 / 1000 / seconds[i], 0) / traces.length).toFixed(1),
+          framingShare: +(traces.reduce((s, t) => s + t.wire.framed - t.wire.payload, 0) / Math.max(1, traces.reduce((s, t) => s + t.wire.framed, 0)) * 100).toFixed(1),
+          abilityRttMs: { p50: q(traces.flatMap(t => t.commands.map(c => c.rtt).filter(Number.isFinite)), 0.5), p95: q(traces.flatMap(t => t.commands.map(c => c.rtt).filter(Number.isFinite)), 0.95) },
+          serverCpuMsPerSecond: mark ? +((stats.process.cpuTotalMs - mark.cpuTotalMs) / ((stats.process.monotonicMs - mark.monotonicMs) / 1000)).toFixed(1) : null,
+          server: { steps: stats.stepsLastMinute?.[circuit], frames: stats.framesLastMinute?.[circuit], enqueue: stats.enqueueLastMinute?.[circuit], process: stats.process, roomSeats: stats.roomSeats } }) + "\n");
         appendFileSync(log, JSON.stringify({
           room: clients[0].roomId,
           circuit,
           n,
           traces,
-          stats: await (await fetch(origin + "/stats")).json()
+          stats
         }) + "\n");
       } finally {
         await Promise.all(clients.map((c) => c.leave()));
@@ -114,8 +133,8 @@ async function prepare(circuit, n) {
 for (let run = 0; run < Number(process.env.DUEL_AUDIT_REPS || 1); run++) {
   for (const [circuit, counts] of matrix.slice(run % matrix.length).concat(matrix.slice(0, run % matrix.length))) {
     const rooms = [];
-    for (const n of counts) rooms.push(await prepare(circuit, n));
-    rooms.forEach((r) => r.start());
+    for (const n of counts) rooms.push(await prepare(circuit, n, counts.length > 1 ? "concurrent" : "solo"));
+    const mark = (await (await fetch(origin + "/stats")).json()).process; rooms.forEach((r) => { r.mark(mark); r.start(); });
     await Promise.all(rooms.map((r) => r.finish()));
     await sleep(150);
     console.log(run + 1, circuit, counts.join("+"), ticks);
