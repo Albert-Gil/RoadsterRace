@@ -27,7 +27,7 @@ iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `tests` | Unit (Vitest), browser (Playwright), duel suite (real room server) | `tests/unit`, `tests/browser`, `tests/duels` | — |
 | `tools` | Builds, bakes, benchmarks, release checks, deploy hook caller | `duel-audit/*`, `deploy-duel-server.mjs`, `public-smoke.mjs` | — |
 
-Online protocol: `DUEL_PROTOCOL` 5 (`src/duels/protocol.ts`); room phases lobby → drawing → countdown → racing →
+Online protocol: `DUEL_PROTOCOL` 6 (`src/duels/protocol.ts`; room `capacity`, server flag `DUEL_MAX_SEATS`); room phases lobby → drawing → countdown → racing →
 results (→ lobby on the host's Change circuit; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect.
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 

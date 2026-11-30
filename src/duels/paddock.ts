@@ -282,7 +282,7 @@ export class Paddock {
     this.code.hidden = screen.kind !== 'room' || !extras.code; if (extras.code) setText(this.code, extras.code);
     if (extras.code) this.code.setAttribute('aria-label', `Room code ${extras.code}`);
     const here = screen.cards.filter(card => card.status !== 'reconnecting');
-    const progress = screen.kind === 'room' ? { count: screen.cards.length, total: MAX_SEATS, label: 'seats filled' }
+    const progress = screen.kind === 'room' ? { count: screen.cards.length, total: screen.capacity ?? MAX_SEATS, label: 'seats filled' }
       : screen.kind === 'waiting' ? { count: screen.cards.filter(c => c.status === 'ready').length, total: screen.cards.length, label: 'lines locked' }
       : screen.kind === 'results' && screen.enoughForRematch ? { count: here.length - screen.waitingFor.length, total: here.length, label: 'rematch votes' }
       : undefined;
@@ -305,7 +305,7 @@ export class Paddock {
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
       setText(this.roomSummary.firstElementChild!, (screen.circuitName ?? '').toUpperCase());
-      setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
+      setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${screen.capacity ?? MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
     }
     this.renderActions(screen, extras);
     this.announce(screen);
@@ -345,7 +345,7 @@ export class Paddock {
     while (open.length < screen.openSeats) { const li = el('li', '', 'seat-card seat-open'); li.append(el('span', '', 'seat-number'), el('span', 'Open seat', 'seat-name')); this.seats.append(li); open = [...open, li]; }
     open.forEach((li, i) => setText(li.querySelector('.seat-number')!, String(screen.cards.length + i + 1)));
     for (const li of open) this.seats.append(li);
-    this.seats.dataset.count = String(Math.min(MAX_SEATS, screen.cards.length + screen.openSeats));
+    this.seats.dataset.count = String(Math.min(screen.capacity ?? MAX_SEATS, screen.cards.length + screen.openSeats));
   }
   private createCard() {
     const li = el('li', '', 'seat-card');

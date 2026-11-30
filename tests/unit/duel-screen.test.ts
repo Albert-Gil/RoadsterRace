@@ -3,7 +3,7 @@ import { duelScreen, settingsLine, type DuelScreenInput } from '../../src/duels/
 import type { DriverSeat, RoomView } from '../../src/duels/protocol';
 
 const seat = (id: string, extra: Partial<DriverSeat> = {}): DriverSeat => ({ id, name: id.toUpperCase(), paint: 'glacier', connected: true, ready: false, withdrawn: false, vote: null, ...extra });
-const room = (extra: Partial<RoomView> = {}): RoomView => ({ phase: 'lobby', circuit: 'coastal-launch', laps: 2, round: 0, host: 'a', drivers: [seat('a'), seat('b')], physics: 22, compiler: 21, trackVersion: 8, created: 1, ...extra });
+const room = (extra: Partial<RoomView> = {}): RoomView => ({ capacity: 4, phase: 'lobby', circuit: 'coastal-launch', laps: 2, round: 0, host: 'a', drivers: [seat('a'), seat('b')], physics: 22, compiler: 21, trackVersion: 8, created: 1, ...extra });
 const input = (extra: Partial<DuelScreenInput> = {}): DuelScreenInput => ({ view: room(), sessionId: 'a', connection: 'connected', sceneReady: true, sendingLine: false, menu: false, ...extra });
 
 describe('Private Duels screen model', () => {

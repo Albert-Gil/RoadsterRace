@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCH_MAX_SEATS, LOCAL_MAX_SEATS, MIN_SEATS, ONLINE_MAX_SEATS } from '../../src/core/seat-limits';
+import { ARCH_MAX_SEATS, LOCAL_MAX_SEATS, MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../../src/core/seat-limits';
 import { LocalRace } from '../../src/core/local-race';
 import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { findCircuit } from '../../src/content/circuits';
@@ -11,6 +11,7 @@ describe('seat limits (B06)', () => {
   it('limits are ordered and the online screen uses the offered limit', () => {
     expect([MIN_SEATS, LOCAL_MAX_SEATS, ONLINE_MAX_SEATS, ARCH_MAX_SEATS]).toEqual([2, 4, 4, 8]);
     expect(MAX_SEATS).toBe(ONLINE_MAX_SEATS);
+    expect([undefined, '', 'x', '3', '5', '6', '8', '5.5'].map(serverMaxSeats)).toEqual([4, 4, 4, 4, 5, 6, 6, 4]); // DUEL_MAX_SEATS
   });
   it('every theme has eight distinct player colours', () => {
     for (const theme of Object.values(themes)) {

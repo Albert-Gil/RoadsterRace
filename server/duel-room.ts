@@ -16,7 +16,7 @@ import { snowyTahoeTrack } from '../src/core/tracks/snowy-tahoe';
 import { yosemiteTrack } from '../src/core/tracks/yosemite';
 import { laxTrack } from '../src/core/tracks/lax';
 import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src/core/types';
-import { ONLINE_MAX_SEATS } from '../src/core/seat-limits';
+import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
 import { admits, capacitySettings } from './capacity';
@@ -35,7 +35,7 @@ export { DRAWING_GRACE_SECONDS, RECONNECT_SECONDS } from '../src/online/room-mac
 /** How stale a press's observed tick may be (1 s): a slow phone's press still counts, applied on arrival. */
 const ABILITY_WINDOW_TICKS = 60;
 const creations: number[] = [];
-type Options = { protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number };
+type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number };
 
 function readStroke(input: unknown, track: TrackDefinition) {
   if (!Array.isArray(input) || input.length < 4 || input.length > 16384) return;
@@ -85,7 +85,9 @@ export class DuelRoom extends Room {
 
   async onCreate(options: Options) {
     const track = duelTracks().get(options.circuit)!;
-    if (!track || !Number.isInteger(options.laps) || options.laps < 1 || options.laps > 6) throw new ServerError(400,'settings-invalid' satisfies DuelReason);
+    const capacity = options.capacity ?? ONLINE_MAX_SEATS;
+    if (!track || !Number.isInteger(options.laps) || options.laps < 1 || options.laps > 6 || !Number.isInteger(capacity) || capacity < MIN_SEATS || capacity > serverMaxSeats(process.env.DUEL_MAX_SEATS)) throw new ServerError(400,'settings-invalid' satisfies DuelReason);
+    this.maxClients = capacity;
     this.compatible(options, track);
     while (creations.length && creations[0] < Date.now()-60_000) creations.shift();
     if (!admits(openRooms, track.id, capacitySettings()) || creations.length >= 30) throw new ServerError(429,'server-full' satisfies DuelReason);
@@ -95,9 +97,10 @@ export class DuelRoom extends Room {
     while (matchMaker.getLocalRoomById(code)) code = newRoomCode(n => randomBytes(n));
     this.roomId = code;
     await this.setPrivate(true);
-    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION }, {
+    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity }, {
       venue: id => duelTracks().get(id as DuelVenue),
       canSwitchTo: id => !this.counted || admits(openRooms,id,capacitySettings(),this.counted),
+      maxSeats: () => serverMaxSeats(process.env.DUEL_MAX_SEATS),
       compile: (input, venue) => {
         const samples=readStroke(input,venue); if(!samples) return {ok:false,reason:'line-unreadable'};
         const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
@@ -106,7 +109,7 @@ export class DuelRoom extends Room {
     this.onMessage('sync', c => this.sync(c));
     this.onMessage('start', c => this.apply({type:'start',by:c.sessionId}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples}));
-    this.onMessage('settings',(c,data:{circuit?:string;laps?:number}) => this.apply({type:'settings',by:c.sessionId,circuit:data?.circuit,laps:data?.laps}));
+    this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number}) => this.apply({type:'settings',by:c.sessionId,circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity}));
     this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:c.sessionId,id:data?.id}));
     this.onMessage('ability',(c,command: AbilityCommand) => {
       const ability=command?.ability==='hop'||command?.ability==='thrust'?command.ability:null;
@@ -146,6 +149,8 @@ export class DuelRoom extends Room {
       case 'clearAbilities': this.awaiting=[]; break;
       case 'kick': this.clients.find(x=>x.sessionId===effect.id)?.leave(4002); break;
       case 'circuit': if(this.counted&&effect.venue.id!==this.counted){this.uncount();this.count(effect.venue.id);} break;
+      // Settings change only in the lobby, which is open to joins: reopen it if it was full.
+      case 'capacity': this.maxClients=effect.capacity; if(this.clients.length<effect.capacity) void this.unlock(); break;
       case 'withdrawCar': { const car=this.race?.racers[this.seats.findIndex(s=>s.id===effect.id)]; if(car){car.clearCommands();car.state.finished=true;} break; }
     }
   }

@@ -1,3 +1,4 @@
+import { serverMaxSeats } from '../src/core/seat-limits';
 import { readFileSync } from 'node:fs';
 import { Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
@@ -32,6 +33,7 @@ const health = JSON.stringify({
   protocol: DUEL_PROTOCOL, physics: RULES.version, compiler: COMPILER_VERSION,
   tracks: Object.fromEntries([...enabled.values()].map(track => [track.id, track.version])),
   venues,
+  maxSeats: serverMaxSeats(process.env.DUEL_MAX_SEATS),
   cup: cups ? CUP_PROTOCOL : null,
 });
 

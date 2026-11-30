@@ -6,7 +6,7 @@ import type { Standing } from '../core/local-race';
  * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
  * Frames are unchanged since 2.
  */
-export const DUEL_PROTOCOL = 5;
+export const DUEL_PROTOCOL = 6;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',
@@ -38,6 +38,8 @@ export interface DriverSeat {
   vote: Rematch | null;
 }
 export interface RoomView {
+  /** Seats this room offers (2 to the server's `/health.maxSeats`; protocol 6, B10). */
+  capacity: number;
   phase: DuelPhase;
   circuit: DuelVenue;
   laps: number;

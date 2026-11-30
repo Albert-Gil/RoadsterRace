@@ -12,3 +12,9 @@ export const LOCAL_MAX_SEATS = 4;
 export const ONLINE_MAX_SEATS = 4;
 /** Cars per start-grid row (the 16 m gates fit four); five to eight use two rows (owner decision Q1, B07). */
 export const GRID_ROW_SIZE = 4;
+/** The most seats this server may offer: `DUEL_MAX_SEATS` (default 4, at most 6 until the eight-seat gate; B10). */
+export const ONLINE_FLAG_MAX_SEATS = 6;
+export function serverMaxSeats(flag: string | undefined): number {
+  const n = Number(flag);
+  return Number.isInteger(n) ? Math.min(ONLINE_FLAG_MAX_SEATS, Math.max(ONLINE_MAX_SEATS, n)) : ONLINE_MAX_SEATS;
+}

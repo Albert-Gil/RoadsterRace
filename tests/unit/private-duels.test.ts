@@ -435,6 +435,24 @@ describe('private duel transport and authority',()=>{
       const results=log.indexOf('room:results');expect(results).toBeGreaterThan(0);expect(log[results-1]).toBe('frame');
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
+  it('DUEL_MAX_SEATS gates six-seat rooms; the host raises capacity in the lobby and a full room reopens (B10)',async()=>{
+    const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
+    const before=process.env.DUEL_MAX_SEATS, drivers:Driver[]=[];
+    try{
+      delete process.env.DUEL_MAX_SEATS;
+      await expect(client.create('private_duel',{...opts,capacity:6})).rejects.toThrow('settings-invalid');
+      process.env.DUEL_MAX_SEATS='6';
+      const host=new Driver(await client.create('private_duel',opts));drivers.push(host);
+      for(let i=0;i<3;i++)drivers.push(new Driver(await client.joinById(host.room.roomId,opts)));
+      await until(()=>host.view?.drivers.length===4);expect(host.view!.capacity).toBe(4);
+      await expect(client.joinById(host.room.roomId,opts)).rejects.toThrow();
+      host.room.send('settings',{circuit:track.id,laps:1,capacity:3});await until(()=>host.error?.reason==='settings-invalid');
+      host.room.send('settings',{circuit:track.id,laps:1,capacity:6});await until(()=>host.view?.capacity===6);
+      for(let i=0;i<2;i++)drivers.push(new Driver(await client.joinById(host.room.roomId,opts)));
+      await until(()=>host.view?.drivers.length===6);
+      await expect(client.joinById(host.room.roomId,opts)).rejects.toThrow();
+    }finally{if(before===undefined)delete process.env.DUEL_MAX_SEATS;else process.env.DUEL_MAX_SEATS=before;await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  });
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');

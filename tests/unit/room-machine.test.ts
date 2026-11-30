@@ -8,10 +8,11 @@ import type { DuelPhase } from '../../src/duels/protocol';
  * Socket-level behaviour stays covered by tests/unit/private-duels.test.ts and tests/duels/*.spec.ts.
  */
 const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
-function machine(options: { switchable?: boolean } = {}) {
-  const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9 }, {
+function machine(options: { switchable?: boolean; maxSeats?: number } = {}) {
+  const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4 }, {
     venue: id => venues[id as string],
     canSwitchTo: () => options.switchable ?? true,
+    maxSeats: () => options.maxSeats ?? 6,
     compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
       : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
   });
@@ -20,7 +21,7 @@ function machine(options: { switchable?: boolean } = {}) {
 const versions = { a: 1, b: 2 };
 const types = (o: { effects: { type: string }[] }) => o.effects.map(e => e.type);
 /** A room with seats h (host), g and optionally more, in the lobby. */
-function lobby(ids = ['h', 'g'], options?: { switchable?: boolean }) {
+function lobby(ids = ['h', 'g'], options?: { switchable?: boolean; maxSeats?: number }) {
   const m = machine(options);
   for (const id of ids) m.apply({ type: 'join', id, name: id, paint: 'glacier', versions }, 0);
   return m;
@@ -89,6 +90,18 @@ describe('RoomMachine (B08)', () => {
     expect(busy.view()).toMatchObject({ circuit: 'a', laps: 5 });
     expect(m.apply({ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, 0).effects).toEqual([{ type: 'circuit', venue: venues.b }, { type: 'publish' }]);
     expect(m.view()).toMatchObject({ circuit: 'b', laps: 3, trackVersion: 2 });
+  });
+
+  it('capacity (protocol 6, B10): host sets 2 to the server limit in the lobby, never below the seated drivers', () => {
+    const m = lobby(['h', 'g', 'x'], { maxSeats: 6 } as never);
+    expect(m.view().capacity).toBe(4);
+    for (const capacity of [1, 2, 7, 4.5, '5'])
+      expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity }, 0).effects, String(capacity)).toEqual([{ type: 'fail', to: 'h', reason: 'settings-invalid' }]);
+    expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity: 6 }, 0).effects).toEqual([{ type: 'capacity', capacity: 6 }, { type: 'publish' }]);
+    expect(m.view().capacity).toBe(6);
+    expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 3 }, 0).effects).toEqual([{ type: 'publish' }]); // omitted: unchanged
+    expect(m.apply({ type: 'settings', by: 'g', circuit: 'a', laps: 2, capacity: 3 }, 0).effects).toEqual([]);
+    expect(lobby(['h', 'g'], { maxSeats: 4 } as never).apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity: 5 }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'settings-invalid' }]);
   });
 
   it('lines: rate limit, unreadable and invalid strokes, then the last line starts the countdown', () => {

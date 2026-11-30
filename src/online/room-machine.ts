@@ -1,3 +1,4 @@
+import { MIN_SEATS } from '../core/seat-limits';
 import type { CompiledRoute, DrawSample } from '../core/types';
 import { resolveBallot } from '../core/rematch-vote';
 import type { DuelReason } from '../duels/errors';
@@ -30,13 +31,14 @@ export interface MachineSeat extends DriverSeat {
 export interface RoomContext<V extends Venue> {
   /** An offered circuit, or undefined. */ venue(id: unknown): V | undefined;
   /** Whether this room may move from its current circuit to `id` (capacity). */ canSwitchTo(id: string): boolean;
+  /** The most seats this server offers (`DUEL_MAX_SEATS`). */ maxSeats(): number;
   /** Reads and compiles a submitted stroke on `venue`. */
   compile(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
 }
 export type RoomCommand =
   | { type: 'join'; id: string; name: unknown; paint: unknown; versions?: Record<string, number> }
   | { type: 'start'; by: string }
-  | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown }
+  | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown }
   | { type: 'remove'; by: string; id?: unknown }
   | { type: 'line'; by: string; round?: unknown; samples?: unknown }
   | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
@@ -63,6 +65,8 @@ export type RoomEffect<V extends Venue = Venue> =
   | { type: 'kick'; id: string }
   /** The room's circuit changed (recount capacity). */
   | { type: 'circuit'; venue: V }
+  /** The room's seat count changed (Colyseus `maxClients`). */
+  | { type: 'capacity'; capacity: number }
   /** End this seat's car now (clear its commands, mark it finished). */
   | { type: 'withdrawCar'; id: string };
 export interface RoomOutcome<V extends Venue = Venue> {
@@ -72,7 +76,7 @@ export interface RoomOutcome<V extends Venue = Venue> {
   press?: 'ignore' | 'duplicate' | 'unavailable' | 'racing';
   /** `drop`: whether to hold the seat for a reconnect. */ reconnect?: boolean;
 }
-export interface RoomInit<V extends Venue> { created: number; venue: V; laps: number; physics: number; compiler: number }
+export interface RoomInit<V extends Venue> { created: number; venue: V; laps: number; physics: number; compiler: number; capacity: number }
 
 export class RoomMachine<V extends Venue = Venue> {
   phase: DuelPhase = 'lobby';
@@ -80,6 +84,7 @@ export class RoomMachine<V extends Venue = Venue> {
   host = '';
   laps: number;
   venue: V;
+  capacity: number;
   seats: MachineSeat[] = [];
   /** Seats inside their reconnect window. */ readonly reserved = new Set<string>();
   /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
@@ -89,12 +94,12 @@ export class RoomMachine<V extends Venue = Venue> {
   private readonly compiler: number;
 
   constructor(init: RoomInit<V>, private readonly context: RoomContext<V>) {
-    this.created = init.created; this.venue = init.venue; this.laps = init.laps; this.physics = init.physics; this.compiler = init.compiler;
+    this.created = init.created; this.venue = init.venue; this.laps = init.laps; this.capacity = init.capacity; this.physics = init.physics; this.compiler = init.compiler;
   }
 
   /** The `room` message. */
   view(): RoomView {
-    return { created: this.created, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
+    return { created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
       drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote }) => ({ id, name, paint, ready, connected, withdrawn, vote })),
       physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
   }
@@ -122,13 +127,17 @@ export class RoomMachine<V extends Venue = Venue> {
         if (command.by !== this.host || this.phase !== 'lobby') return none();
         const venue = this.context.venue(command.circuit), laps = command.laps;
         if (!venue || !Number.isInteger(laps) || (laps as number) < 1 || (laps as number) > 6) return fail(command.by, 'settings-invalid');
+        // Capacity (protocol 6) is optional; it must fit the server's limit and every seated driver.
+        const capacity = command.capacity === undefined ? this.capacity : command.capacity;
+        if (!Number.isInteger(capacity) || (capacity as number) < MIN_SEATS || (capacity as number) > this.context.maxSeats() || (capacity as number) < this.seats.length) return fail(command.by, 'settings-invalid');
         if (this.seats.some(s => s.versions[venue.id] !== venue.version)) return fail(command.by, 'circuit-version');
         const effects: RoomEffect<V>[] = [];
         if (venue.id !== this.venue.id) {
           if (!this.context.canSwitchTo(venue.id)) return fail(command.by, 'circuit-busy');
           effects.push({ type: 'circuit', venue });
         }
-        this.venue = venue; this.laps = laps as number;
+        if (capacity !== this.capacity) effects.push({ type: 'capacity', capacity: capacity as number });
+        this.venue = venue; this.laps = laps as number; this.capacity = capacity as number;
         return { effects: [...effects, { type: 'publish' }] };
       }
       // After the grace period the host can remove a driver who is still drawing; everyone else then races.

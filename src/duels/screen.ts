@@ -38,6 +38,7 @@ export interface DuelScreen {
   laps?: number;
   cards: SeatCard[];
   openSeats: number;
+  /** Seats the room offers. */ capacity?: number;
   isHost: boolean;
   /** Host settings (circuit and laps) are offered on this screen. */
   settings: boolean;
@@ -96,7 +97,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   if (view.phase === 'results') cards.sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.number - b.number);
   const base: DuelScreen = {
     ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps,
-    openSeats: view.phase === 'lobby' ? Math.max(0, MAX_SEATS - view.drivers.length) : 0, ownVote: own?.vote ?? null,
+    openSeats: view.phase === 'lobby' ? Math.max(0, (view.capacity ?? MAX_SEATS) - view.drivers.length) : 0, capacity: view.capacity ?? MAX_SEATS, ownVote: own?.vote ?? null,
   };
   if (connection === 'reconnecting') return { ...base, kind: 'reconnecting', title: 'Reconnecting…' };
   switch (view.phase) {
