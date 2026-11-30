@@ -176,7 +176,8 @@ export class DuelRoom extends Room {
     if(this.race) { c.send('frame',this.frame()); const st=seat&&this.race.racers[this.seats.indexOf(seat)]?.state; if(st) c.send('cooldowns',{round:this.machine.round,hopReadyAt:st.hopReadyAt,thrustReadyAt:st.thrustReadyAt}); }
   }
   private startRace() {
-    this.race=new LocalRace(this.seats.map(s=>s.route!),this.track,this.machine.laps);
+    // The grid rotates every round (Q1: the back row and tie order change each race); round 1 keeps rotation 0.
+    this.race=new LocalRace(this.seats.map(s=>s.route!),this.track,this.machine.laps,this.machine.round-1);
     this.sentCooldowns.clear();
     this.countdown=180; this.accumulator=0; this.events=[];
     this.publish(); this.broadcast('frame',this.frame());

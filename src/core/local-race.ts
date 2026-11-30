@@ -1,5 +1,5 @@
 import { clamp, lerp, modulo, projectToPolyline } from './geometry';
-import { ARCH_MAX_SEATS } from './seat-limits';
+import { ARCH_MAX_SEATS, GRID_ROW_SIZE } from './seat-limits';
 import { barrierContact } from './barriers';
 import { projectCourse } from './route-cleanup';
 import { vehicleContact, CONTACT_RULES } from './vehicle-contact';
@@ -25,33 +25,41 @@ export function gridPose(track: TrackDefinition, slot: number, across?: number, 
   return { x: a.x - Math.sin(heading) * back + Math.cos(heading) * side, z: a.z - Math.cos(heading) * back - Math.sin(heading) * side, heading };
 }
 /**
- * Multi-car races start side by side in one row, every car the same distance behind the line, so
- * no grid slot starts behind another. Cars keep the lateral order of their drawn gate anchors (ties
- * follow the tournament rotation) and stay as close to them as a car-width gap allows. If the row is
- * not clear and supported everywhere, the whole row moves back together; only a gate too cramped
- * for any row falls back to the staggered placement.
+ * Multi-car races start side by side, every car in a row the same distance behind the line. Up to `GRID_ROW_SIZE`
+ * cars share one row; five to eight start in two rows of up to four (owner decision Q1), the back row's members
+ * rotating with `rotation` (each race or Grand Prix round) so every driver takes it equally often while player
+ * indices stay put. Within a row cars keep the lateral order of their drawn gate anchors (ties follow the rotation)
+ * and stay as close to them as a car-width gap allows. If the rows are not clear and supported everywhere, they move
+ * back together; only a gate too cramped for any row falls back to the staggered placement.
  */
 export function startingGrid(track: TrackDefinition, routes: CompiledRoute[], rotation = 0) {
-  const gate = startGate(track), right = { x: gate.forward.z, z: -gate.forward.x };
-  const limit = (gate.width - track.carWidth) / 2 - 0.2, gap = track.carWidth + 0.45;
-  const order = routes.map((route, player) => {
-    const anchor = route.points[0];
-    return { player, slot: modulo(player + rotation, routes.length), preferred: clamp((anchor.x - gate.center.x) * right.x + (anchor.z - gate.center.z) * right.z, -limit, limit) };
-  }).sort((a, b) => a.preferred - b.preferred || a.slot - b.slot);
-  // Closest positions to the anchors with at least `gap` between neighbours, inside the gate.
-  const across = order.map(o => o.preferred);
-  for (let i = 1; i < across.length; i++) across[i] = Math.max(across[i], across[i - 1] + gap);
-  across[across.length - 1] = Math.min(across[across.length - 1], limit);
-  for (let i = across.length - 2; i >= 0; i--) across[i] = Math.min(across[i], across[i + 1] - gap);
-  if (across[0] >= -limit - 1e-9) for (let row = 0; row < 4; row++) {
-    const poses = across.map(value => gridPose(track, 0, value, row));
-    if (poses.every(p => clearStart(track, p))) {
-      const result = new Array<ReturnType<typeof gridPose>>(routes.length);
-      order.forEach((o, i) => { result[o.player] = poses[i]; });
+  const n = routes.length, players = routes.map((_, player) => player);
+  const rows = n <= GRID_ROW_SIZE ? [players]
+    : [players.filter(p => modulo(p + rotation, n) < GRID_ROW_SIZE), players.filter(p => modulo(p + rotation, n) >= GRID_ROW_SIZE)];
+  const layouts = rows.map(members => rowLayout(track, routes, members, rotation));
+  if (layouts.every(Boolean)) for (let base = 0; base < 4; base++) {
+    const placed = layouts.map((layout, k) => layout!.across.map(value => gridPose(track, 0, value, base + k)));
+    if (placed.every(row => row.every(p => clearStart(track, p)))) {
+      const result = new Array<ReturnType<typeof gridPose>>(n);
+      layouts.forEach((layout, k) => layout!.order.forEach((o, i) => { result[o.player] = placed[k][i]; }));
       return result;
     }
   }
   return staggeredGrid(track, routes, rotation);
+}
+/** One row's lateral positions: anchor order (ties by rotated slot), at least a car width plus a gap apart, inside the gate. */
+function rowLayout(track: TrackDefinition, routes: CompiledRoute[], members: number[], rotation: number) {
+  const gate = startGate(track), right = { x: gate.forward.z, z: -gate.forward.x };
+  const limit = (gate.width - track.carWidth) / 2 - 0.2, gap = track.carWidth + 0.45;
+  const order = members.map(player => {
+    const anchor = routes[player].points[0];
+    return { player, slot: modulo(player + rotation, routes.length), preferred: clamp((anchor.x - gate.center.x) * right.x + (anchor.z - gate.center.z) * right.z, -limit, limit) };
+  }).sort((a, b) => a.preferred - b.preferred || a.slot - b.slot);
+  const across = order.map(o => o.preferred);
+  for (let i = 1; i < across.length; i++) across[i] = Math.max(across[i], across[i - 1] + gap);
+  across[across.length - 1] = Math.min(across[across.length - 1], limit);
+  for (let i = across.length - 2; i >= 0; i--) across[i] = Math.min(across[i], across[i + 1] - gap);
+  return across[0] >= -limit - 1e-9 ? { order, across } : null;
 }
 function clearStart(track: TrackDefinition, p: ReturnType<typeof gridPose>) {
   return !barrierContact(p, p.heading, track, 0.15) && vehicleSupported(p, p.heading, track);

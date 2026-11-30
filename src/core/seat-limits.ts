@@ -10,3 +10,5 @@ export const ARCH_MAX_SEATS = 8;
 export const LOCAL_MAX_SEATS = 4;
 /** Seats a private room offers today (B10 raises it to 6 behind a flag). */
 export const ONLINE_MAX_SEATS = 4;
+/** Cars per start-grid row (the 16 m gates fit four); five to eight use two rows (owner decision Q1, B07). */
+export const GRID_ROW_SIZE = 4;

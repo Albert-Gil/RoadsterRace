@@ -277,6 +277,7 @@ describe('private duel transport and authority',()=>{
       // The next round's presses are not mistaken for duplicates of the late one.
       host.room.send('start');await draw(3);
       await until(()=>room['view'].round===3&&room['view'].phase==='countdown');
+      expect(room['race']!.gridRotation).toBe(2); // the grid rotates each round (B07)
       for(let i=0;i<400&&room['view'].phase!=='racing';i++)room['advance'](1000/60);
       for(let i=0;i<120;i++)room['advance'](1000/60);
       const tick=room['race']!.tick;
