@@ -982,6 +982,7 @@ async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id
       ownLine(samples){if(duel?.view && activeCircuit.id!==duel.view.circuit)loadDuelVenue(duel.view);const result=compileRoute(samples,activeTrack);if(result.ok){route=result.route;if(remote)world.drawLine(null);else world.drawLine(route,result.drawing);}},
       frame:receiveDuelFrame,
       circuitArt(id){const c=circuits.find(v=>v.id===id);return c?.artwork?assetUrl(c.artwork)+'?v='+circuitArtRevision:undefined;},
+      currentStroke(){return drawing.samples;},
       sceneReady(){
         const view=duel?.view,built=!!world&&!!view&&activeCircuit.id===view.circuit;
         if(!duelSceneDelayMs||!view||(view.phase!=='countdown'&&view.phase!=='racing'))return built;

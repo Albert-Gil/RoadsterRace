@@ -3,7 +3,8 @@ import { Room, ServerError, matchMaker, type Client } from '@colyseus/core';
 import { newRoomCode } from '../src/duels/codes';
 import { duelError, type DuelReason } from '../src/duels/errors';
 import { LocalRace } from '../src/core/local-race';
-import { compileRoute, COMPILER_VERSION } from '../src/core/route';
+import { compileRoute, COMPILER_VERSION, createPracticeSamples } from '../src/core/route';
+import { completeWithReference } from '../src/core/partial-line';
 import { RULES } from '../src/core/simulation';
 import { coastalTrack } from '../src/core/track';
 import { goldenGateTrack } from '../src/core/tracks/golden-gate';
@@ -37,6 +38,13 @@ const ABILITY_WINDOW_TICKS = 60;
 const creations: number[] = [];
 type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number };
 
+/** The reference route per circuit (sit-out seats drive it, withdrawn at the start; B15). */
+const references = new Map<string, CompiledRoute>();
+function referenceRoute(track: TrackDefinition) {
+  let route = references.get(track.id + ':' + track.version);
+  if (!route) { const r = compileRoute(createPracticeSamples(track), track); if (!r.ok) throw Error(track.id + ': ' + r.message); route = r.route; references.set(track.id + ':' + track.version, route); }
+  return route;
+}
 function readStroke(input: unknown, track: TrackDefinition) {
   if (!Array.isArray(input) || input.length < 4 || input.length > 16384) return;
   const samples: DrawSample[] = [];
@@ -101,6 +109,11 @@ export class DuelRoom extends Room {
       venue: id => duelTracks().get(id as DuelVenue),
       canSwitchTo: (id, seats) => !this.counted || admits(openRooms,{circuit:id,seats},capacitySettings(),this.counted),
       maxSeats: id => maxSeatsFor(String(id),capacitySettings(),serverMaxSeats(process.env.DUEL_MAX_SEATS)),
+      complete: (input, venue) => {
+        const partial=readStroke(input,venue), done=partial&&completeWithReference(partial,venue), result=done&&compileRoute(done,venue);
+        return result&&result.ok?{ok:true,route:result.route,samples:done!}:{ok:false};
+      },
+      reference: venue => referenceRoute(venue),
       compile: (input, venue) => {
         const samples=readStroke(input,venue); if(!samples) return {ok:false,reason:'line-unreadable'};
         const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
@@ -108,7 +121,7 @@ export class DuelRoom extends Room {
     });
     this.onMessage('sync', c => this.sync(c));
     this.onMessage('start', c => this.apply({type:'start',by:c.sessionId}));
-    this.onMessage('line', (c,data:{round?:number;samples?:unknown}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples}));
+    this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples,partial:data?.partial}));
     this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number}) => this.apply({type:'settings',by:c.sessionId,circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity}));
     this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:c.sessionId,id:data?.id}));
     this.onMessage('ability',(c,command: AbilityCommand) => {
@@ -186,6 +199,8 @@ export class DuelRoom extends Room {
   private startRace() {
     // The grid rotates every round (Q1: the back row and tie order change each race); round 1 keeps rotation 0.
     this.race=new LocalRace(this.seats.map(s=>s.route!),this.track,this.machine.laps,this.machine.round-1);
+    // Seats sitting out (B15) are withdrawn before the first frame, so no client ever draws their car.
+    this.seats.forEach((seat,i)=>{if(seat.sittingOut){const car=this.race!.racers[i];car.clearCommands();car.state.finished=true;}});
     this.sentCooldowns.clear();
     this.countdown=180; this.accumulator=0; this.events=[];
     this.publish(); this.sendFrame();
@@ -203,7 +218,7 @@ export class DuelRoom extends Room {
   }
   private advance(dt:number) {
     const phase=this.machine.phase;
-    if(phase==='staging') { this.apply({type:'tick'}); return; }
+    if(phase==='staging'||phase==='drawing') { this.apply({type:'tick'}); return; }
     if(!this.race || (phase!=='countdown' && phase!=='racing')) {
       if(Date.now()-this.idleSince>15*60_000) void this.disconnect(); return;
     }

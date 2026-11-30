@@ -780,3 +780,8 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .paddock[data-screen="entry"][data-connecting="true"] .paddock-status { border-inline-start: 3px solid var(--accent); padding-inline-start: .7rem; }
 .paddock :is(.paddock-settings, .paddock-group) label { display: grid; gap: .35rem; min-width: 0; font: 600 .85rem/1.3 var(--font-body); }
 .paddock .paddock-status:empty { display: none; }
+
+/* B15: drawing deadline counter, shown on every drawing screen (also in sector view). */
+.duel-deadline { position: fixed; z-index: 40; top: max(12px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); padding: 4px 12px; border-radius: 8px; background: var(--glass); color: var(--text); font: italic 700 20px/1.2 var(--font-display); pointer-events: none; }
+.duel-deadline[data-urgent="true"] { color: #ffd15a; }
+.duel-deadline[hidden] { display: none; }

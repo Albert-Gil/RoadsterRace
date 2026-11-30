@@ -14,6 +14,8 @@ function machine(options: { switchable?: boolean; maxSeats?: number } = {}) {
     venue: id => venues[id as string],
     canSwitchTo: (id, seats) => { switches.push(`${id}:${seats}`); return options.switchable ?? true; },
     maxSeats: () => options.maxSeats ?? 6,
+    complete: samples => samples === 'part' ? { ok: true, route: { id: 'done' } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] } : { ok: false },
+    reference: () => ({ id: 'reference' }) as unknown as CompiledRoute,
     compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
       : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
   });
@@ -246,6 +248,32 @@ describe('RoomMachine (B08)', () => {
     // A withdrawal that leaves only loaded seats is caught by the next tick.
     const out = staged(); out.apply({ type: 'loaded', by: 'h', round: 1 }, 200); out.apply({ type: 'loaded', by: 'g', round: 1 }, 200); out.seats[2].withdrawn = true;
     expect(types(out.apply({ type: 'tick' }, 300))).toEqual(['beginCountdown', 'publish']);
+  });
+
+  it('B15 drawing deadline: lines kept, a cut-off stroke completed, no drawing sits out with its car withdrawn', () => {
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
+    expect(m.view(5_000).deadline).toEqual({ phase: 'drawing', remainingMs: 40_000 });
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 1_000);
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 45_500).effects).toEqual([]); // inside the grace
+    expect(m.apply({ type: 'tick' }, 46_499).effects).toEqual([]);
+    expect(m.apply({ type: 'tick' }, 46_500).effects).toEqual([{ type: 'startRace' }, { type: 'withdrawCar', id: 'x' }]);
+    expect(m.phase).toBe('staging');
+    expect(m.seats.map(s => [s.id, (s.route as unknown as { id: string }).id, !!s.sittingOut, s.withdrawn])).toEqual([['h', 'r', false, false], ['g', 'done', false, false], ['x', 'reference', true, true]]);
+    expect(m.view().drivers.map(d => d.sittingOut)).toEqual([false, false, true]);
+    // Same lines again: the seat with no line of its own sits out again; new lines: everyone draws.
+    ['h', 'g', 'x'].forEach(id => m.apply({ type: 'loaded', by: id, round: 1 }, 47_000)); m.apply({ type: 'countdownEnded' }, 50_000); m.apply({ type: 'raceFinished' }, 60_000);
+    m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 61_000); m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 61_000);
+    expect(types(m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 61_000))).toEqual(['resetRace', 'startRace', 'withdrawCar']);
+    expect(m.seats.map(s => s.withdrawn)).toEqual([false, false, true]);
+  });
+
+  it('B15: a late or unusable stroke sits out, and fewer than two racers return to the lobby', () => {
+    const m = lobby(['h', 'g']); m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 46_600); // after the grace: ignored
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'nope', partial: true }, 10_000);  // not usable
+    expect(m.apply({ type: 'tick' }, 46_600).effects).toEqual([{ type: 'unlock' }, { type: 'publish' }]);
+    expect([m.phase, m.seats.map(s => s.ready || !!s.sittingOut || !!s.route)]).toEqual(['lobby', [false, false]]);
+    expect(types(m.apply({ type: 'start', by: 'h' }, 50_000))).toEqual(['lock', 'clearAbilities', 'publish']); // the room carries on
   });
 
   it('countdown, racing, results and the 15-minute withdrawal', () => {

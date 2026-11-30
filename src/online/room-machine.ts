@@ -20,6 +20,9 @@ export const DRAWING_GRACE_SECONDS = 90;
 export const LINE_UPLOAD_INTERVAL_MS = 800;
 /** Seconds staging waits for every connected device to load the circuit before the countdown starts anyway (B16). */
 export const STAGING_SECONDS = 10;
+/** Seconds each drawing phase lasts (owner decision Q6; B15), and the grace after it for a cut-off stroke to arrive. */
+export const DRAWING_SECONDS = 45;
+export const PARTIAL_GRACE_MS = 1500;
 
 export interface Venue { id: string; version: number }
 export interface MachineSeat extends DriverSeat {
@@ -29,12 +32,17 @@ export interface MachineSeat extends DriverSeat {
   /** Highest ability sequence seen this round. */ lastSequence: number;
   /** Clock of the last accepted line upload (ms). */ lastUpload: number;
   /** Staging: this seat's device has loaded the circuit. */ loaded?: boolean;
+  /** The last cut-off stroke sent before the drawing deadline (raw, completed at resolution). */ partial?: unknown;
 }
 /** Server-side services the rules consult; pure functions of their inputs and the server's configuration. */
 export interface RoomContext<V extends Venue> {
   /** An offered circuit, or undefined. */ venue(id: unknown): V | undefined;
   /** Whether this room may become a `capacity`-seat room on circuit `id` (server load; B11). */ canSwitchTo(id: string, capacity: number): boolean;
   /** The most seats a room on circuit `id` may offer (`DUEL_MAX_SEATS` and the seat budget). */ maxSeats(id: string): number;
+  /** Completes a cut-off stroke with the reference line and compiles it; not ok when it is not usable (B15). */
+  complete(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false };
+  /** The circuit's reference route, driven by a seat that sits out (its car is withdrawn at the start). */
+  reference(venue: V): CompiledRoute;
   /** Reads and compiles a submitted stroke on `venue`. */
   compile(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
 }
@@ -43,7 +51,7 @@ export type RoomCommand =
   | { type: 'start'; by: string }
   | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown }
   | { type: 'remove'; by: string; id?: unknown }
-  | { type: 'line'; by: string; round?: unknown; samples?: unknown }
+  | { type: 'line'; by: string; round?: unknown; samples?: unknown; partial?: unknown }
   | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
   | { type: 'lobby'; by: string; round?: unknown }
   | { type: 'rematch'; by: string; round?: unknown; vote?: unknown }
@@ -99,6 +107,8 @@ export class RoomMachine<V extends Venue = Venue> {
   /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
   drawingSince = 0;
   stagingSince = 0;
+  /** Drawing phase length in seconds (tests shorten it). */
+  drawingSeconds = DRAWING_SECONDS;
   /** Staging length in seconds (tests shorten it). */
   stagingSeconds = STAGING_SECONDS;
   readonly created: number;
@@ -111,8 +121,9 @@ export class RoomMachine<V extends Venue = Venue> {
 
   /** The `room` message. */
   view(now = Date.now()): RoomView {
-    return { deadline: this.phase === 'staging' ? { phase: 'staging', remainingMs: Math.max(0, Math.round(this.stagingSince + this.stagingSeconds * 1000 - now)) } : null, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
-      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded }) => ({ id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded })),
+    const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : undefined;
+    return { deadline: ends === undefined ? null : { phase: this.phase, remainingMs: Math.max(0, Math.round(ends - now)) }, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
+      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut }) => ({ id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
       physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
@@ -132,7 +143,7 @@ export class RoomMachine<V extends Venue = Venue> {
         if (command.by !== this.host || this.phase !== 'lobby' || this.seats.length < 2 || this.seats.some(s => !s.connected)) return none();
         // A new round starts its ability sequences from zero (clients reset theirs on the round change), so a late
         // press accepted while in the lobby cannot turn the next round's first presses into duplicates.
-        this.seats.forEach(s => { s.lastSequence = 0; });
+        this.seats.forEach(s => { s.lastSequence = 0; s.sittingOut = false; s.partial = undefined; });
         this.phase = 'drawing'; this.round++; this.drawingSince = now;
         return { effects: [{ type: 'lock' }, { type: 'clearAbilities' }, { type: 'publish' }] };
       }
@@ -164,6 +175,8 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'line': {
         const seat = this.seat(command.by);
         if (!seat || this.phase !== 'drawing' || command.round !== this.round || seat.ready) return none();
+        // A stroke cut off by the deadline is only kept for completion when the drawing phase resolves (B15).
+        if (command.partial === true) { if (now <= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS) seat.partial = command.samples; return none(); }
         if (now - seat.lastUpload < LINE_UPLOAD_INTERVAL_MS) return fail(command.by, 'line-too-soon');
         seat.lastUpload = now;
         const result = this.context.compile(command.samples, this.venue);
@@ -185,7 +198,7 @@ export class RoomMachine<V extends Venue = Venue> {
         if (command.by !== this.host || this.phase !== 'results' || command.round !== this.round) return none();
         // Drivers who left for good drop out; seats still inside their reconnect window are kept.
         this.seats = this.seats.filter(s => s.connected || this.reserved.has(s.id));
-        for (const s of this.seats) { s.ready = false; s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.route = undefined; s.samples = undefined; }
+        for (const s of this.seats) { s.ready = false; s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.route = undefined; s.samples = undefined; s.sittingOut = false; }
         this.phase = 'lobby';
         return { effects: [{ type: 'resetRace' }, { type: 'unlock' }, { type: 'publish' }] };
       }
@@ -220,14 +233,36 @@ export class RoomMachine<V extends Venue = Venue> {
         return this.stagingDone() ? this.toCountdown() : publish();
       }
       // Staging also rechecks eligibility on every tick, so a last pending seat that drops never holds the countdown (B16 review 1).
-      case 'tick': return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
+      case 'tick': if (this.phase === 'drawing') return now >= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS ? this.resolveDrawing(now) : none();
+        return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
       case 'countdownEnded': this.phase = 'racing'; return publish();
       case 'raceFinished': this.phase = 'results'; return publish();
     }
   }
 
   /** Every line is in: the race is built and waits until each connected device has loaded the circuit (B16). */
-  private toStaging(now: number): RoomOutcome<V> { this.phase = 'staging'; this.stagingSince = now; this.seats.forEach(s => { s.loaded = false; }); return { effects: [{ type: 'startRace' }] }; }
+  private toStaging(now: number): RoomOutcome<V> {
+    this.phase = 'staging'; this.stagingSince = now; this.seats.forEach(s => { s.loaded = false; if (s.sittingOut) s.withdrawn = true; });
+    return { effects: [{ type: 'startRace' }, ...this.seats.filter(s => s.sittingOut).map(s => ({ type: 'withdrawCar' as const, id: s.id }))] };
+  }
+  /**
+   * The drawing deadline (B15): confirmed lines stay; a usable cut-off stroke is completed with the reference line; a
+   * seat with neither sits out this race on the reference route, its car withdrawn at the start, so seat and car indices
+   * stay aligned. Fewer than two racers send the room back to the lobby.
+   */
+  private resolveDrawing(now: number): RoomOutcome<V> {
+    for (const seat of this.seats.filter(s => !s.ready)) {
+      const done = seat.partial === undefined ? { ok: false as const } : this.context.complete(seat.partial, this.venue);
+      if (done.ok) { seat.route = done.route; seat.samples = done.samples; } else { seat.sittingOut = true; seat.route = this.context.reference(this.venue); seat.samples = undefined; }
+      seat.ready = true; seat.partial = undefined;
+    }
+    if (this.seats.filter(s => !s.sittingOut).length < 2) {
+      for (const s of this.seats) { s.ready = false; s.route = undefined; s.samples = undefined; s.sittingOut = false; }
+      this.phase = 'lobby';
+      return { effects: [{ type: 'unlock' }, { type: 'publish' }] };
+    }
+    return this.toStaging(now);
+  }
   private stagingDone() { return this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }
   private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'beginCountdown' }, { type: 'publish' }] }; }
 
@@ -260,7 +295,7 @@ export class RoomMachine<V extends Venue = Venue> {
     const remaining = this.seats.filter(s => s.connected), outcome = resolveBallot(remaining.map(s => s.vote));
     if (remaining.length >= 2 && !this.reserved.size && outcome !== 'pending') {
       const redraw = outcome === 'redraw'; this.seats = remaining; this.round++;
-      for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; } }
+      for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; s.sittingOut = false; } }
       if (!redraw) { const next = this.toStaging(now); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
       this.phase = 'drawing'; this.drawingSince = now;
       return { effects: [{ type: 'resetRace' }, { type: 'publish' }] };

@@ -6,7 +6,7 @@ import type { Standing } from '../core/local-race';
  * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
  * Frames are unchanged since 2.
  */
-export const DUEL_PROTOCOL = 7;
+export const DUEL_PROTOCOL = 8;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',
@@ -44,6 +44,8 @@ export interface DriverSeat {
   vote: Rematch | null;
   /** Staging (protocol 7, B16): this seat's device has loaded the circuit. */
   loaded?: boolean;
+  /** No usable drawing at the deadline: this seat sits out the race and keeps its seat (protocol 8, B15). */
+  sittingOut?: boolean;
 }
 export interface RoomView {
   /** The running phase deadline, computed at send time (protocol 7; B16 staging, B15 drawing). */

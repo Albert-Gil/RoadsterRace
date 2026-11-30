@@ -196,7 +196,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
       host.room.send('remove',{id:guest.room.sessionId});await delay(60);expect(host.view!.drivers).toHaveLength(2);
-      (room as unknown as {machine:{drawingSince:number}}).machine.drawingSince=Date.now()-100_000;
+      (room as unknown as {machine:{drawingSince:number;drawingSeconds:number}}).machine.drawingSeconds=1000;(room as unknown as {machine:{drawingSince:number}}).machine.drawingSince=Date.now()-100_000; // grace path, not the B15 deadline
       host.room.send('remove',{id:guest.room.sessionId});await until(()=>host.view?.drivers.length===1);
       expect(host.view!.phase).toBe('lobby');
     }finally{await Promise.allSettled([host.room.leave(),guest.room.leave()]);}
@@ -474,6 +474,28 @@ describe('private duel transport and authority',()=>{
       await Promise.allSettled(drivers.map(d=>d.room.leave()));
     }
   });
+  it('B15: at the drawing deadline a cut-off stroke is completed, a seat with no drawing sits out, and the race starts',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),drivers=[host];
+    try{
+      for(const name of ['B','C'])drivers.push(new Driver(await client.joinById(host.room.roomId,{...opts,name})));
+      const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom,[,cut,silent]=drivers;
+      await until(()=>host.view?.drivers.length===3);
+      (room as unknown as {machine:{drawingSeconds:number}}).machine.drawingSeconds=2;
+      host.room.send('start');await until(()=>host.view?.phase==='drawing');
+      expect(host.view!.deadline?.phase).toBe('drawing');
+      const line=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      host.room.send('line',{round:1,samples:line});
+      cut.room.send('line',{round:1,partial:true,samples:line.slice(0,Math.ceil(line.length*0.4))});
+      await until(()=>host.view?.phase==='countdown'||host.view?.phase==='racing');
+      const seats=host.view!.drivers;
+      expect(seats.map(d=>[d.sittingOut,d.withdrawn])).toEqual([[false,false],[false,false],[true,true]]);
+      expect(seats.find(d=>d.id===silent.room.sessionId)?.sittingOut).toBe(true);
+      expect(room['seats'][1].samples!.length).toBeGreaterThan(Math.ceil(line.length*0.4)); // completed with the reference line
+      expect(host.frame!.cars[2].finished).toBe(true); // the sitting-out car is withdrawn, so seat and car indices stay aligned
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');
