@@ -29,7 +29,21 @@ export const MEASURED_WEIGHTS: Readonly<Record<string, number>> = {
 const UNKNOWN_WEIGHT = Math.max(...Object.values(MEASURED_WEIGHTS));
 export const DEFAULT_CAPACITY = 2 * MEASURED_WEIGHTS['san-diego-fleet'];
 
-export interface CapacitySettings { maxRooms: number; capacity: number; weights: Readonly<Record<string, number>> }
+/**
+ * B11 (plan §12, item 2.2): a room above four seats costs its circuit weight × seats / 4 (four or fewer cost as four,
+ * so existing rooms are unchanged), is allowed only where that cost fits DUEL_SEAT_BUDGET (default 2.6: six seats on
+ * Newport Island 1.5 and Golden Gate 2.55, not LA Nights 3.75, which is a measurement candidate), and at most
+ * DUEL_LARGE_ROOMS (default 1) such rooms are open at once. DUEL_MAX_SEATS (src/core/seat-limits.ts) caps them all.
+ */
+export interface CapacitySettings { maxRooms: number; capacity: number; weights: Readonly<Record<string, number>>; seatBudget: number; largeRooms: number }
+export type OpenRoom = string | { circuit: string; seats: number };
+const entry = (room: OpenRoom) => typeof room === 'string' ? { circuit: room, seats: 4 } : room;
+export function roomWeight(room: OpenRoom, settings: CapacitySettings) { const { circuit, seats } = entry(room); return circuitWeight(circuit, settings) * Math.max(4, seats) / 4; }
+/** Most seats a room on `circuit` may offer under the budget and `serverMax` (never below four). */
+export function maxSeatsFor(circuit: string, settings: CapacitySettings, serverMax: number) {
+  let seats = 4; while (seats < serverMax && roomWeight({ circuit, seats: seats + 1 }, settings) <= settings.seatBudget + 1e-9) seats++;
+  return seats;
+}
 
 function positive(value: string | undefined, fallback: number) {
   const n = Number(value);
@@ -43,7 +57,9 @@ export function capacitySettings(env: Record<string, string | undefined> = proce
     const [id, value] = pair.split('=').map(s => s?.trim());
     if (id && value) weights[id] = positive(value, weights[id] ?? UNKNOWN_WEIGHT);
   }
-  return { maxRooms: Math.max(1, Math.floor(positive(env.DUEL_MAX_ROOMS, 2))), capacity: positive(env.DUEL_CAPACITY, DEFAULT_CAPACITY), weights };
+  const large = Number(env.DUEL_LARGE_ROOMS);
+  return { maxRooms: Math.max(1, Math.floor(positive(env.DUEL_MAX_ROOMS, 2))), capacity: positive(env.DUEL_CAPACITY, DEFAULT_CAPACITY), weights,
+    seatBudget: positive(env.DUEL_SEAT_BUDGET, 2.6), largeRooms: env.DUEL_LARGE_ROOMS?.trim() && Number.isInteger(large) && large >= 0 ? large : 1 };
 }
 
 export function circuitWeight(circuit: string, settings: CapacitySettings) {
@@ -54,11 +70,13 @@ export function circuitWeight(circuit: string, settings: CapacitySettings) {
  * Whether one more room on `circuit` fits beside the open rooms (circuit ids, one entry per room).
  * `replacing` is the room's own current circuit when an open room switches circuit.
  */
-export function admits(open: readonly string[], circuit: string, settings: CapacitySettings, replacing?: string) {
+export function admits(open: readonly OpenRoom[], next: OpenRoom, settings: CapacitySettings, replacing?: OpenRoom) {
   const others = [...open];
   if (replacing !== undefined) { const at = others.indexOf(replacing); if (at >= 0) others.splice(at, 1); }
+  const room = entry(next);
+  if (room.seats > 4 && (roomWeight(room, settings) > settings.seatBudget + 1e-9 || others.filter(r => entry(r).seats > 4).length >= settings.largeRooms)) return false;
   if (!others.length) return true;
   if (others.length + 1 > settings.maxRooms) return false;
-  const used = others.reduce((sum, id) => sum + circuitWeight(id, settings), 0);
-  return used + circuitWeight(circuit, settings) <= settings.capacity + 1e-9;
+  const used = others.reduce((sum, r) => sum + roomWeight(r, settings), 0);
+  return used + roomWeight(room, settings) <= settings.capacity + 1e-9;
 }

@@ -19,7 +19,7 @@ import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
-import { admits, capacitySettings } from './capacity';
+import { admits, capacitySettings, maxSeatsFor } from './capacity';
 import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
 const allDuelTracks = [coastalTrack, goldenGateTrack, santaMonicaTrack, sanDiegoFleetTrack, orbitalTrack, canyonSouthRimTrack, laNightsTrack, snowyTahoeTrack, yosemiteTrack, laxTrack];
@@ -30,7 +30,7 @@ export function duelTracks(): Map<string, TrackDefinition> {
 }
 const tickMs = 1000 / 60;
 /** Circuit of each counted room on this process. Limits: server/capacity.ts (Render Free has 0.1 CPU; tune from /stats). */
-const openRooms: string[] = [];
+const openRooms: { circuit: string; seats: number }[] = [];
 export { DRAWING_GRACE_SECONDS, RECONNECT_SECONDS } from '../src/online/room-machine';
 /** How stale a press's observed tick may be (1 s): a slow phone's press still counts, applied on arrival. */
 const ABILITY_WINDOW_TICKS = 60;
@@ -68,7 +68,7 @@ export class DuelRoom extends Room {
   /** Seconds a dropped seat is held (tests shorten it). */
   reconnectSeconds = RECONNECT_SECONDS;
   /** The circuit this room was counted under (its stats entry), or empty when it was refused. */
-  private counted = '';
+  private counted?: { circuit: string; seats: number };
   private machine!: RoomMachine<TrackDefinition>;
   private race?: LocalRace;
   /** Accepted ability commands waiting for the step that evaluates them. */
@@ -86,12 +86,12 @@ export class DuelRoom extends Room {
   async onCreate(options: Options) {
     const track = duelTracks().get(options.circuit)!;
     const capacity = options.capacity ?? ONLINE_MAX_SEATS;
-    if (!track || !Number.isInteger(options.laps) || options.laps < 1 || options.laps > 6 || !Number.isInteger(capacity) || capacity < MIN_SEATS || capacity > serverMaxSeats(process.env.DUEL_MAX_SEATS)) throw new ServerError(400,'settings-invalid' satisfies DuelReason);
+    if (!track || !Number.isInteger(options.laps) || options.laps < 1 || options.laps > 6 || !Number.isInteger(capacity) || capacity < MIN_SEATS || capacity > maxSeatsFor(track.id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))) throw new ServerError(400,'settings-invalid' satisfies DuelReason);
     this.maxClients = capacity;
     this.compatible(options, track);
     while (creations.length && creations[0] < Date.now()-60_000) creations.shift();
-    if (!admits(openRooms, track.id, capacitySettings()) || creations.length >= 30) throw new ServerError(429,'server-full' satisfies DuelReason);
-    this.count(track.id); creations.push(Date.now());
+    if (!admits(openRooms, { circuit: track.id, seats: capacity }, capacitySettings()) || creations.length >= 30) throw new ServerError(429,'server-full' satisfies DuelReason);
+    this.count(track.id, capacity); creations.push(Date.now());
     // Six unambiguous characters players can type; retry on the (rare) clash with a live room.
     let code = newRoomCode(n => randomBytes(n));
     while (matchMaker.getLocalRoomById(code)) code = newRoomCode(n => randomBytes(n));
@@ -99,8 +99,8 @@ export class DuelRoom extends Room {
     await this.setPrivate(true);
     this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity }, {
       venue: id => duelTracks().get(id as DuelVenue),
-      canSwitchTo: id => !this.counted || admits(openRooms,id,capacitySettings(),this.counted),
-      maxSeats: () => serverMaxSeats(process.env.DUEL_MAX_SEATS),
+      canSwitchTo: (id, seats) => !this.counted || admits(openRooms,{circuit:id,seats},capacitySettings(),this.counted),
+      maxSeats: id => maxSeatsFor(String(id),capacitySettings(),serverMaxSeats(process.env.DUEL_MAX_SEATS)),
       compile: (input, venue) => {
         const samples=readStroke(input,venue); if(!samples) return {ok:false,reason:'line-unreadable'};
         const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
@@ -148,9 +148,9 @@ export class DuelRoom extends Room {
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
       case 'kick': this.clients.find(x=>x.sessionId===effect.id)?.leave(4002); break;
-      case 'circuit': if(this.counted&&effect.venue.id!==this.counted){this.uncount();this.count(effect.venue.id);} break;
-      // Settings change only in the lobby, which is open to joins: reopen it if it was full.
-      case 'capacity': this.maxClients=effect.capacity; if(this.clients.length<effect.capacity) void this.unlock(); break;
+      case 'circuit': this.recount(); break;
+      // Settings change only in the lobby: held seats count, so a cut to the seated number locks it and a rise reopens it.
+      case 'capacity': this.maxClients=effect.capacity; this.recount(); void (this.seats.length<effect.capacity?this.unlock():this.lock()); break;
       case 'withdrawCar': { const car=this.race?.racers[this.seats.findIndex(s=>s.id===effect.id)]; if(car){car.clearCommands();car.state.finished=true;} break; }
     }
   }
@@ -245,7 +245,9 @@ export class DuelRoom extends Room {
     const car=this.race?.racers[this.seats.findIndex(s=>s.id===c.sessionId)];
     this.apply({type:'leave',id:c.sessionId,carRunning:!!car&&!car.state.finished});
   }
-  private count(circuit:string) { openRooms.push(circuit); this.counted=circuit; stats.roomOpened(circuit); }
-  private uncount() { const at=openRooms.indexOf(this.counted); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted); this.counted=''; }
+  private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit); }
+  private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit); this.counted=undefined; }
+  /** Re-registers this room's circuit and seats after an accepted change (B11). */
+  private recount() { if(this.counted&&(this.counted.circuit!==this.machine.venue.id||this.counted.seats!==this.machine.capacity)){this.uncount();this.count(this.machine.venue.id,this.machine.capacity);} }
   onDispose() { if(this.counted) this.uncount(); }
 }

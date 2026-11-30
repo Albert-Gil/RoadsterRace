@@ -453,6 +453,27 @@ describe('private duel transport and authority',()=>{
       await expect(client.joinById(host.room.roomId,opts)).rejects.toThrow();
     }finally{if(before===undefined)delete process.env.DUEL_MAX_SEATS;else process.env.DUEL_MAX_SEATS=before;await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   });
+  it('B11: the seat budget refuses six on LA Nights; shrinking to the seated count with a held seat locks the room, and the held seat returns',async()=>{
+    const track=findCircuit('coastal-launch').track, la=findCircuit('la-nights').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version,[la.id]:la.version}};
+    const before=[process.env.DUEL_MAX_SEATS,process.env.DUEL_EXTRA_VENUES], drivers:Driver[]=[];
+    try{
+      process.env.DUEL_MAX_SEATS='6';process.env.DUEL_EXTRA_VENUES='la-nights';
+      await expect(client.create('private_duel',{...opts,circuit:la.id,capacity:6})).rejects.toThrow('settings-invalid');
+      const host=new Driver(await client.create('private_duel',{...opts,capacity:6}));drivers.push(host);
+      for(let i=0;i<3;i++)drivers.push(new Driver(await client.joinById(host.room.roomId,opts)));
+      await until(()=>host.view?.drivers.length===4);
+      const held=drivers[3],token=held.room.reconnectionToken,id=held.room.sessionId;
+      held.room.reconnection.enabled=false;held.room.connection.close(4001);
+      await until(()=>host.view!.drivers.some(d=>d.id===id&&!d.connected));
+      host.room.send('settings',{circuit:track.id,laps:1,capacity:4});await until(()=>host.view?.capacity===4);
+      await expect(client.joinById(host.room.roomId,opts)).rejects.toThrow();
+      drivers[3]=new Driver(await client.reconnect(token));
+      await until(()=>host.view!.drivers.every(d=>d.connected));expect(drivers[3].room.sessionId).toBe(id);
+    }finally{
+      [['DUEL_MAX_SEATS',before[0]],['DUEL_EXTRA_VENUES',before[1]]].forEach(([k,v])=>{if(v===undefined)delete process.env[k!];else process.env[k!]=v;});
+      await Promise.allSettled(drivers.map(d=>d.room.leave()));
+    }
+  });
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');

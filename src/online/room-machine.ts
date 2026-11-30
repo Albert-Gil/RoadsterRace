@@ -30,8 +30,8 @@ export interface MachineSeat extends DriverSeat {
 /** Server-side services the rules consult; pure functions of their inputs and the server's configuration. */
 export interface RoomContext<V extends Venue> {
   /** An offered circuit, or undefined. */ venue(id: unknown): V | undefined;
-  /** Whether this room may move from its current circuit to `id` (capacity). */ canSwitchTo(id: string): boolean;
-  /** The most seats this server offers (`DUEL_MAX_SEATS`). */ maxSeats(): number;
+  /** Whether this room may become a `capacity`-seat room on circuit `id` (server load; B11). */ canSwitchTo(id: string, capacity: number): boolean;
+  /** The most seats a room on circuit `id` may offer (`DUEL_MAX_SEATS` and the seat budget). */ maxSeats(id: string): number;
   /** Reads and compiles a submitted stroke on `venue`. */
   compile(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
 }
@@ -109,6 +109,8 @@ export class RoomMachine<V extends Venue = Venue> {
     switch (command.type) {
       case 'join': {
         if (this.phase !== 'lobby') return { effects: [], refused: 'room-started' };
+        // Seats held for reconnection count; a transport join racing a capacity cut is refused here (B10 review).
+        if (this.seats.length >= this.capacity) return { effects: [], refused: 'room-full' };
         this.seats.push({ versions: { ...(command.versions ?? {}) }, id: command.id, name: String(command.name ?? 'Driver').trim().slice(0, 24) || 'Driver',
           paint: String(command.paint ?? 'glacier').slice(0, 24), ready: false, connected: true, withdrawn: false, vote: null, lastSequence: 0, lastUpload: -Infinity });
         if (!this.host) this.host = command.id;
@@ -129,13 +131,12 @@ export class RoomMachine<V extends Venue = Venue> {
         if (!venue || !Number.isInteger(laps) || (laps as number) < 1 || (laps as number) > 6) return fail(command.by, 'settings-invalid');
         // Capacity (protocol 6) is optional; it must fit the server's limit and every seated driver.
         const capacity = command.capacity === undefined ? this.capacity : command.capacity;
-        if (!Number.isInteger(capacity) || (capacity as number) < MIN_SEATS || (capacity as number) > this.context.maxSeats() || (capacity as number) < this.seats.length) return fail(command.by, 'settings-invalid');
+        if (!Number.isInteger(capacity) || (capacity as number) < MIN_SEATS || (capacity as number) > this.context.maxSeats(venue.id) || (capacity as number) < this.seats.length) return fail(command.by, 'settings-invalid');
         if (this.seats.some(s => s.versions[venue.id] !== venue.version)) return fail(command.by, 'circuit-version');
         const effects: RoomEffect<V>[] = [];
-        if (venue.id !== this.venue.id) {
-          if (!this.context.canSwitchTo(venue.id)) return fail(command.by, 'circuit-busy');
-          effects.push({ type: 'circuit', venue });
-        }
+        // Circuit and seats are checked together, also for a seats-only change (B10 review).
+        if ((venue.id !== this.venue.id || capacity !== this.capacity) && !this.context.canSwitchTo(venue.id, capacity as number)) return fail(command.by, 'circuit-busy');
+        if (venue.id !== this.venue.id) effects.push({ type: 'circuit', venue });
         if (capacity !== this.capacity) effects.push({ type: 'capacity', capacity: capacity as number });
         this.venue = venue; this.laps = laps as number; this.capacity = capacity as number;
         return { effects: [...effects, { type: 'publish' }] };

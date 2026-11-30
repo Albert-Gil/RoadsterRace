@@ -7,11 +7,12 @@ import type { DuelPhase } from '../../src/duels/protocol';
  * B08 (plan docs/plans/pending/private-multiplayer-2.md §5.1, §6.1): the room's rules without sockets or timers.
  * Socket-level behaviour stays covered by tests/unit/private-duels.test.ts and tests/duels/*.spec.ts.
  */
+const switches: string[] = [];
 const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
 function machine(options: { switchable?: boolean; maxSeats?: number } = {}) {
   const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4 }, {
     venue: id => venues[id as string],
-    canSwitchTo: () => options.switchable ?? true,
+    canSwitchTo: (id, seats) => { switches.push(`${id}:${seats}`); return options.switchable ?? true; },
     maxSeats: () => options.maxSeats ?? 6,
     compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
       : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
@@ -102,6 +103,14 @@ describe('RoomMachine (B08)', () => {
     expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 3 }, 0).effects).toEqual([{ type: 'publish' }]); // omitted: unchanged
     expect(m.apply({ type: 'settings', by: 'g', circuit: 'a', laps: 2, capacity: 3 }, 0).effects).toEqual([]);
     expect(lobby(['h', 'g'], { maxSeats: 4 } as never).apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity: 5 }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'settings-invalid' }]);
+    // B11: a seats-only change is checked against server load; a refused one changes nothing.
+    switches.length = 0; const busy = lobby(['h', 'g'], { switchable: false });
+    expect(busy.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity: 5 }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'circuit-busy' }]);
+    expect([switches, busy.capacity]).toEqual([['a:5'], 4]);
+    // A join beyond capacity (seats held for reconnection count) is refused.
+    const full = lobby(['h', 'g'], { maxSeats: 6 }); full.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 2, capacity: 2 }, 0);
+    full.apply({ type: 'drop', id: 'g' }, 0);
+    expect(full.apply({ type: 'join', id: 'z', name: 'Z', paint: 'p', versions }, 0).refused).toBe('room-full');
   });
 
   it('lines: rate limit, unreadable and invalid strokes, then the last line starts the countdown', () => {

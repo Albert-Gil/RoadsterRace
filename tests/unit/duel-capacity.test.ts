@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { admits, capacitySettings, circuitWeight, DEFAULT_CAPACITY, MEASURED_WEIGHTS } from '../../server/capacity';
+import { DEFAULT_CAPACITY, MEASURED_WEIGHTS, admits, capacitySettings, circuitWeight, maxSeatsFor, roomWeight } from '../../server/capacity';
 import { defaultDuelVenues } from '../../src/duels/protocol';
 
 /** Circuits rooms offered before the weighted limit: the defaults and San Diego Fleet. */
@@ -39,5 +39,26 @@ describe('weighted room capacity', () => {
     const budget = capacitySettings({ DUEL_CAPACITY: '2' });
     expect(admits(['coastal-launch', 'coastal-launch'], 'golden-gate', budget, 'coastal-launch')).toBe(false);
     expect(admits(['coastal-launch'], 'golden-gate', budget, 'coastal-launch')).toBe(true);
+  });
+});
+
+describe('seat-weighted capacity (B11)', () => {
+  const s = capacitySettings({});
+  it('defaults: six seats on Newport and Golden Gate, four on LA Nights; four-seat rooms cost as before', () => {
+    expect([s.seatBudget, s.largeRooms]).toEqual([2.6, 1]);
+    expect(['coastal-launch', 'golden-gate', 'la-nights', 'lax'].map(c => maxSeatsFor(c, s, 6))).toEqual([6, 6, 4, 4]);
+    expect(['coastal-launch', 'golden-gate'].map(c => maxSeatsFor(c, s, 4))).toEqual([4, 4]); // flag unset
+    expect(roomWeight({ circuit: 'golden-gate', seats: 2 }, s)).toBe(roomWeight('golden-gate', s));
+    expect(roomWeight({ circuit: 'golden-gate', seats: 6 }, s)).toBeCloseTo(2.55);
+  });
+  it('one large room at a time, within the budget, and the room total still applies', () => {
+    const six = { circuit: 'coastal-launch', seats: 6 };
+    expect(admits([], { circuit: 'la-nights', seats: 6 }, s)).toBe(false);
+    expect(admits([], six, s)).toBe(true);
+    expect(admits([six], { circuit: 'golden-gate', seats: 5 }, s)).toBe(false);
+    expect(admits([six], { circuit: 'golden-gate', seats: 4 }, s)).toBe(true);
+    expect(admits([six], { circuit: 'coastal-launch', seats: 6 }, s, six)).toBe(true); // the large room itself, resized
+    expect(admits([six], six, capacitySettings({ DUEL_LARGE_ROOMS: '2' }))).toBe(true);
+    expect(admits([], six, capacitySettings({ DUEL_LARGE_ROOMS: '0' }))).toBe(false);
   });
 });
