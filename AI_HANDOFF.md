@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B09 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b09.md` |
+| none | 2026-11-30 | B09 reviewed. Next: B10. Racing render budget pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — B09 review
+- **B10 start:** [DuelRoom](server/duel-room.ts) and [protocol](src/duels/protocol.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `708184a` (claim), `02571da` ([review](docs/reviews/2026-11-30-codex-b09.md)).
+- Checks: Both Playwright commands blocked by missing pnpm. B10 can proceed. Racing render budget remains open.
 
 ### 2026-11-30 — Claude Code — B09 instanced car parts; B07 review response
 - **Start line:** `meshFor`/`buildTemplate` in [`vehicle.ts`](src/presentation/vehicle.ts), fill-light include in
