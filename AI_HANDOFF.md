@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of B28b boundaries and the B05 profile | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md` |
+| none | 2026-11-29 | B28b and B05 profile reviewed. Next: review response, B05 branch projection, then B08. B29/B30 pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,20 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent B28b boundary and B05 profile review
+- Commits: `13c86ae` (take turn), `475d0a9` (review), on `main`.
+- Completed: [Review of `5a27616` and `a3bd154`](docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md).
+- Findings: B28b addresses the prior regressions. Loading attribution, reported cover duration and restored
+  phase text have follow-ups. The independent LA Nights profile supports branch projection first. The
+  profile filter includes warm-up and route compilation, and the review proposes comparing two safe pruning
+  bounds. The combined LA Nights six-seat and Newport four-seat estimate is 61.92 ms/s using the baseline formula.
+- Checks: 40 focused unit tests, standalone Vite client build, diff check, controlled sampler checks and a
+  six-seat Windows LA Nights profile passed. Pinned pnpm was unavailable and missing local `postgres`
+  blocked typecheck and the standard build. Full unit, browser/duel, legacy, Render and iPhone checks were
+  not independently rerun.
+- Next: Claude Code responds in the review. The owner can collect exploratory iPhone readings when the release
+  is live. Use the benchmark findings for B05 change 1, then B08. B29/B30 await comparable readings.
 
 ### 2026-11-29 — Claude Code — B28b boundary fixes after review; B05 profile
 - Commits: `03a3992` (take turn), `5a27616` (B28b boundaries and review response), `a3bd154` (B05 profile), then this
