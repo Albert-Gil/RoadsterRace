@@ -17,7 +17,7 @@ import { pathToFileURL } from "node:url";
  * recovery occupancy tests, eligible pairs per pass, broad-phase rejects, swept tests, narrow tests and accepted pair
  * contacts; counting adds work, so time with a separate run without --count. --mode all-pairs|boxes picks the
  * broad phase (default: the build's BROAD_PHASE).
- * Profile it with --cpu-prof and `summarize-cpu-profile.mjs --within stepRacers --inclusive "vehicleContact|sweptContact"`
+ * Profile it with --cpu-prof and `summarize-cpu-profile.mjs --within stepRacersUsing --without warmUp --wrapper contactRace --inclusive "vehicleContact|sweptContact"`
  * for the car-to-car share without double counting the nested calls.
  */
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, i, all) => (value.startsWith("--") ? [...pairs, [value.slice(2), all[i + 1]]] : pairs), []));

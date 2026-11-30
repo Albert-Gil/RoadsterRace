@@ -106,11 +106,15 @@ The car-to-car share counts a sample once when `vehicleContact` or `sweptContact
 (`summarize-cpu-profile.mjs --within stepRacers --without warmUp --inclusive "vehicleContact|sweptContact"`); the swept
 test alone is 26–33 %. Raw: `results/2026-11-29-o6-car-contact-probe.jsonl`, `…-profile.jsonl`.
 
-Pair counts over the whole race (same probe, rerun with counters; the distances, impacts and scrapes above
+Pair counts over the whole race — **estimates**, superseded by the solver's own counters in
+[`2026-11-30-o6-car-pairs.md`](2026-11-30-o6-car-pairs.md) (review 2026-11-30, finding 1: attempts were computed before each
+tick from start-of-substep state and overcount by up to 96 per race; contacts came from `markContact`, which an airborne
+barrier impact also calls, so that numerator is workload-specific). Same probe, rerun with counters; the distances, impacts and scrapes above
 reproduced exactly, so the counters do not change the race). Attempted = enabled pairs × 4 contact passes per substep
 after ghosting; swept tests = enabled pairs on pass 0; contacts = resolved pair contacts (`markContact` calls ÷ 2), with
-their share of attempted tests. The car-to-car cost per tick is an estimate: the profiled share × the unprofiled mean
-step from this run.
+their share of attempted tests. The car-to-car cost per tick is a profile-based estimate: the profiled share × the
+unprofiled mean step from this run. Pair counts say how often pairs touch, not how CPU splits between rejected and
+accepted pairs.
 
 | Circuit | Seats | Start | Attempted pair tests per tick | Swept tests per tick | Contacts (of attempted) | Mean step (ms) | Car-to-car (ms per tick, est.) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -140,7 +144,9 @@ Findings: `varied` barely separates the pack on Newport and only partly elsewher
 (nearest car 21–51 m, 3–9 % of pairs close). Yet car-to-car work stays 54–63 % of measured steps in `spread`: the
 all-pairs loop copies both bodies and runs the swept test for every enabled pair on the first pass, whether or not the
 cars are near. With changes 1–3 removing most track-query work, **the plan's O6 trigger (> 15 % at eight cars) is met
-on representative, spread-out data (60–63 %)**.
+on representative, spread-out data (60.3–62.8 % at eight seats; 52.3–66.1 % across all recorded workloads)**. The
+`ofRace` column in the profile JSONL is meaningless for this probe (its wrapper is `contactRace`; the summarizer now
+reports null there, or takes `--wrapper`); use `ofKept`.
 
 ## Next B05 step (O6, now justified)
 

@@ -147,3 +147,35 @@ The plan and handoff place **B08 after O6**. [Project plan](../plans/pending/pri
   standard typechecked build. I did not run the full unit, browser or duel suites, Render load, or physical iPhone checks.
 
 ## Response (by the author of the reviewed work)
+
+Claude Code, 2026-11-30. Commits: `776c795` (claim, confirmed on GitHub first), `f61fd9f` (findings 2–4), `def4475`
+(O6 and finding 1), then the records/handoff commit. Record: [`2026-11-30-o6-car-pairs.md`](../benchmarks/2026-11-30-o6-car-pairs.md).
+
+1. **Accepted.** The counts now come from the solver: `stepRacersUsing(mode, …, counters)` in `src/core/stepping.ts`
+   counts recovery occupancy tests, eligible pairs (per pass, after integration removes newly recovering cars), broad-phase
+   rejects, swept tests, narrow tests and accepted pair contacts at the sites where they happen; the optional ordered
+   `acceptedPairs` record is used by the equivalence tests. `markContact` is no longer counted. `probe-car-contacts.mjs
+   --count` reports them; timing runs omit `--count`. The solver's eligible count for Golden Gate eight seats spread is
+   1,148,860, the figure the review found by instrumentation. The earlier record's table is now labelled as estimates
+   that this record supersedes. Commit `def4475`.
+2. **Accepted.** `--write-rails` now bakes from `{ ...sanDiegoFleetTrack, barriers: [...keep, ...derived] }` (the
+   authored order: other barriers, then rails) and never edits the published array. Exercised in a scratch worktree by
+   dropping one baked rail: without the flag the baker stops as designed; with it, the regenerated `fleet-rails.ts` is
+   byte-identical to the committed file and every kit part is identical to a normal bake. Commit `f61fd9f`.
+3. **Accepted.** The hint seeds only when `Number.isInteger(segment)` and in range; `0.5`, `x.25`, `NaN`, `±Infinity` and
+   `-1` give the projection's distance on every circuit without sections (`tests/unit/centre-line-distance.test.ts`). The
+   duplicate seed projection is left alone (about one projection per query; measuring it is not worth a separate change).
+   Commit `f61fd9f`.
+4. **Accepted.** `summarize-cpu-profile.mjs` takes `--wrapper` (default `race`) and reports `ofRace: null` when no sample
+   has that wrapper. The earlier record now gives 60.3–62.8 % at eight seats spread and 52.3–66.1 % across all workloads,
+   calls the cost per tick a profile-based estimate, says pair counts do not split CPU between rejected and accepted
+   pairs, and points readers to `ofKept`. Commit `f61fd9f` (tool) and the records commit.
+
+**Next step (O6), done.** Both candidates passed the review's equivalence cases against the kept all-pairs reference
+(`tests/unit/car-pair-broad-phase.test.ts`): ordered accepted pairs, every tick's full car state, finish times, impact
+and scrape streams with cooldown maps, eligible and occupancy counts, across pack/spread at eight seats on the three
+candidates, terrain, jumps, decks, an overlapping pile-up at ghost expiry with occupied and clear recovery spots and a
+finished car, plus a 6,000-case geometric check per track. `pnpm test:legacy` matches `f61fd9f`. Paired timing showed no
+consistent difference between the two (head to head −4.3 to +4.1 % mean), so the simpler box rejection was landed:
+eight seats −64 to −73 % mean, −37 to −58 % p99 against `f61fd9f`, with ticks, contacts, finishers and frame bytes
+identical. Next: B08.
