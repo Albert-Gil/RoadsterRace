@@ -594,7 +594,8 @@ export class GameScene {
   showVehicles(player: number | null, count: number) { this.vehicles.forEach((vehicle, i) => vehicle.setEnabled(i < count && (player === null || i === player))); }
   setPlanningPlayer(player: number | null) {
     this.activePlayer = player;
-    const color = Color3.FromHexString((this.driverColors ?? this.theme.players)[player ?? 0]);
+    // A stale index past a shortened paint list falls back to the theme identity (review 2026-11-30 B07, finding 3).
+    const index = player ?? 0, color = Color3.FromHexString(this.driverColors?.[index] ?? this.theme.players[index % this.theme.players.length]);
     this.materials.get('start-glow')!.diffuseColor = color;
     this.materials.get('start-glow')!.emissiveColor = color.scale(0.5);
   }

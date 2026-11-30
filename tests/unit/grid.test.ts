@@ -38,5 +38,9 @@ describe('starting grid for 2–8 cars (B07)', () => {
       if (n > GRID_ROW_SIZE) expect(new Set(backCount)).toEqual(new Set([n - GRID_ROW_SIZE]));
     }
     expect(new LocalRace(Array.from({ length: 8 }, (_, p) => route(p)), track, 1, 3).racers).toHaveLength(8);
+    // Intentional (Q1, review 2026-11-30 B07 finding 2): online rotation changes each round, so tied anchors swap sides
+    // on a two-car rematch; distinct anchors keep their sides.
+    const tie = startingGrid(track, [compiled.route, compiled.route], 0), swapped = startingGrid(track, [compiled.route, compiled.route], 1);
+    expect([swapped[0], swapped[1]]).toEqual([tie[1], tie[0]]);
   });
 });

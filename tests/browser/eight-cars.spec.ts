@@ -10,6 +10,7 @@ test('eight cars render with distinct identity colours, labels and CSS identity 
     world.setPlayers(8); world.showVehicles(null, 8); // no driver paints: identity colours only (OI-1 crashed here)
     world.setDriverPaints(['#c0c4c8', '#c0c4c8', '#c0c4c8', '#c0c4c8']); // four local paints for eight seats (live path)
     world.setPlayers(5); world.setPlayers(8); // seat count falls, then rises again
+    world.setPlanningPlayer(7); world.setDriverPaints(['#c0c4c8', '#c0c4c8']); // stale active index past a shortened paint list
     const colours = world.vehicles.slice(0, 8).map((v: any) => v.paint.albedoColor.toHexString());
     const probe = document.createElement('span'); probe.dataset.car = '7'; document.body.append(probe);
     const identity = getComputedStyle(probe).getPropertyValue('--identity').trim(); probe.remove();
