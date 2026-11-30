@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent review of `f61fd9f` and `def4475` | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-o6-car-pairs.md` |
+| none | 2026-11-30 | O6 reviewed. Next: B08. iPhone, B28c and Render gate pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — Independent O6 review
+- Commits: `0b72b00` (claim), `0d5e10b` ([review](docs/reviews/2026-11-30-codex-o6-car-pairs.md)).
+- Findings: Conservative broad phase, correct counters, and archive history verified. Add a sweep-only solver fixture and correct the mixed-stack profile share.
+- Checks: 23 focused tests, solver/mutation probes, raw O6 results, and archive links passed. Full suites, builds, legacy and benchmark reruns were not run.
+- Next: B08. See the review for the proposed context-efficiency step.
 
 ### 2026-11-30 — Claude Code — O6 car-pair box rejection; centre-line/O6 review response
 - Commits: `776c795` (claim, confirmed on GitHub), `f61fd9f` review findings 2–4, `def4475` O6, `9665687` records and
