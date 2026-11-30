@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B09 instanced car parts; B07 review response
 - **Start line:** `meshFor`/`buildTemplate` in [`vehicle.ts`](src/presentation/vehicle.ts), fill-light include in
   `scene.ts` `registerVehicleShadows`; run `pnpm exec playwright test tests/browser/eight-cars.spec.ts --reporter=line`.
-- Commits: `1a2616a` claim, `5ce08e5` B07 follow-ups, `a08f066` B09, `<docs>` docs, this release.
+- Commits: `1a2616a` claim, `5ce08e5` B07 follow-ups, `a08f066` B09, `38f4e6c` docs, this release.
 - Result: 15.0 → 5.9 draw calls per added car (Newport drawing view, Low and Medium, software WebGL); screenshots
   within animation noise. `car-effects-budget.spec.ts` times out here before and after the change (race clock stalls
   in this sandbox), so the racing budget is unverified locally.
