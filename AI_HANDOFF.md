@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B31 review response; B02b server harness 5–8 seats | `server/stats.ts`, `tools/duel-audit/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B02b done (server harness 4–8 seats, local record); B31 review answered. Next: Codex review, then B03b; B14 gate A after (owner-run on Render). iPhone, B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B02b server harness 4–8 seats; B31 review response
+- **Start line:** [record](docs/benchmarks/2026-11-30-b02b-server-seats.md), `tools/duel-audit/profile-duel-rooms.mjs`, `server/stats.ts`;
+  run `DUEL_AUDIT_MATRIX=coastal-launch:6 node --experimental-transform-types tools/duel-audit/run-duel-profile.mjs`.
+- Commits: `f30ea1c` claim, `f19517f` B02b + B31 follow-ups, `<docs>` docs, release.
+- Local (not Render): Newport 4/6/8 seats 29.5/32.7/44.5 ms CPU per s, LAX 6 = 167; gaps ≤ 67 ms; ≈ 10 kbit/s per car.
+- Checks: typecheck; `pnpm test` 1,232 passed; harness 3 reps. Next: Codex review, then B03b.
 
 ### 2026-11-30 — Codex — B31 review
 - **B02b start:** extend the server harness to 5–8 seats and retain workload-aligned `/stats` windows. Run `npx vitest run tests/unit/duel-stats.test.ts`.
@@ -56,18 +63,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Production unchanged until `DUEL_MAX_SEATS` is set (default 4). B14 (gate A preflight on the live service, Q9) needs B02b, B03b, B31.
 - Checks: typecheck; `pnpm test` 1,231 (one compatibility expectation updated); duel `six-seats` (1), `private` + `paddock` (13).
 - Next: Codex review of `bd02f79`/`d188f8a`; then B31 (process CPU in `/stats`), B02b, B03b.
-
-### 2026-11-30 — ChatGPT/Codex — B10 review
-- **B11 start:** [Room capacity effects](server/duel-room.ts#L149-L154) and [admission policy](server/capacity.ts); run `pnpm exec vitest run tests/unit/private-duels.test.ts`.
-- Commits: `46c8e1e` (claim), `ece4d9b` ([review](docs/reviews/2026-11-30-codex-b10.md)).
-- Checks: npm exited before test results. Verify shrink with reservations before larger rooms ship. B11 can proceed.
-
-### 2026-11-30 — Claude Code — B10 capacity (protocol 6); B09 review response
-- **Start line:** capacity in [`room-machine.ts`](src/online/room-machine.ts) `settings`, `DuelRoom` `capacity` effect,
-  `serverMaxSeats`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `4b83b79` claim, `b872c27` B10, `0913b04` docs, this release. Protocol 5 → 6 (old clients see the update notice).
-- Production unchanged until `DUEL_MAX_SEATS` is set (default 4; gate B). B09 racing budget stays open under B03b.
-- Checks: typecheck; `pnpm test` 1,228 passed; duel `private` + `paddock` specs 13 passed. Not run: Render, iPhone.
-- Next: Codex review of `b872c27`; then B11 (capacity weight × seats).
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).

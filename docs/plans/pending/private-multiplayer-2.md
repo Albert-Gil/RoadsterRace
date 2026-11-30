@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); next B02b, B03b, then B14 (gate A). Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b done (`docs/benchmarks/2026-11-30-b02b-server-seats.md`); next B03b, then B14 (gate A). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -764,7 +764,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | --- | --- | --- | --- | --- |
 | B01 | Bench runner with seats 2–8 (0.1) | S | — | JSON for 3 circuits × 7 seat counts |
 | B02 | Server harness 2–8 seats (0.2) — done for 2–4 seats | M | B01 | fan-out, lag, gaps recorded |
-| B02b | Server harness 5–8 seats, tagged by topology and latency; step, frame build, enqueue, event-loop lag separate; wire capture with framing | S | B06, B10 | gate A numbers |
+| B02b | Server harness 5–8 seats — **done 2026-11-30**: `run-duel-profile.mjs` (capacity, topology and latency tags, wire bytes with framing, workload-aligned CPU, step/frame/enqueue/lag from `/stats`); local record `docs/benchmarks/2026-11-30-b02b-server-seats.md` | S | B06, B10 | gate A numbers (Render run in B14) |
 | B03 | Client draw-call probe (0.3) — done for the drawing view | S | — | per-car draw calls racing + drawing |
 | B03b | Six-car racing probe through the normal entry (paints, effects, shadows) | S | B06 | ≤ 150 calls after B09 |
 | B04 | Baseline record (0.4) | XS | B01–B03 | committed doc |
