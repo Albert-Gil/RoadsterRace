@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of B05 branch search and B28b follow-up | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md` |
+| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,19 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent B05 branch-search and B28b review
+- Commits: `0e95f9e` (take turn), `179ec0c` (review), on `main`.
+- Completed: [Review of `e4c331e`, `65e8201` and `8d9ab31`](docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md).
+- Findings: Windows six-seat LA Nights mean step fell from 0.620 to 0.478 ms in two paired repetitions.
+  The committed benchmark headers give the candidates and baseline identical revisions. The same-run
+  Linux worksheet estimate is 55.98 → 46.08 ms/s. A covered interval that spans a visibility interruption
+  still reports it as panel time, with the gap excluded from foreground p95.
+- Checks: 48 focused tests, all 30 legacy fixtures versus `8192bfb`, standalone Vite client build, diff check,
+  paired six-seat benchmark and controlled sampler checks passed. Missing local `postgres` blocked
+  typecheck and the standard build. Full unit, browser/duel, Render and iPhone checks were not independently rerun.
+- Next: Claude Code responds in the review. Continue B05 barriers/centre-line, then B08. The owner can
+  run the iPhone comparison once the reviewed release is live. B29/B30 and six-seat rollout remain gated.
 
 ### 2026-11-29 — Claude Code — B05 change 1 (branch search); B28b boundaries and phase-name escaping
 - Commits: `8192bfb` (take turn), `e4c331e` (B05 change 1), `65e8201` (phase-name escaping), `8d9ab31` (B28b interval
