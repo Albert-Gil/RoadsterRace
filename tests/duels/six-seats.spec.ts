@@ -15,7 +15,9 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
   const pages = await Promise.all(contexts.map(c => c.newPage())), [host, ...guests] = pages, errors: string[] = [];
   pages.forEach(p => p.on('pageerror', e => errors.push(e.message)));
   try {
-    await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
+    // B03b: the host renders at SIX_SEAT_TIER (default medium; run once with low) and is measured while racing.
+    const tier = process.env.SIX_SEAT_TIER || 'medium';
+    await host.goto('/?graphics=' + tier); await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Duel' }).click();
     await host.getByLabel('Driver name', { exact: true }).fill('Host');
     await pickLaps(host, 1);
@@ -35,6 +37,18 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     await host.getByRole('button', { name: 'Start drawing' }).click();
     await Promise.all(pages.map(p => draw(p)));
     await Promise.all(pages.map(p => waitForPhase(p, 'racing', 60000)));
+    // B03b (plan §12 gate A): six cars racing through the normal entry, with distinct paints, effects and shadows,
+    // stay within the 150-call racing budget at Low and Medium. Frames must actually render during the sample.
+    {
+      const probe = await host.evaluate(async () => {
+        const g = (window as any).__roadster, w = g.getWorld(), first = w.engine.frameId; let most = 0, cars = 0;
+        for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 300)); most = Math.max(most, w.drawCalls); cars = Math.max(cars, w.vehicles.filter((v: any) => v.root.isEnabled()).length); }
+        return { frames: w.engine.frameId - first, most, cars,
+          paints: new Set(w.vehicles.slice(0, 6).map((v: any) => v.paint.albedoColor.toHexString())).size, shadows: w.scene.lights.some((l: any) => l.getShadowGenerator?.())};
+      });
+      console.log('B03b', tier, JSON.stringify(probe));
+      expect(probe.frames).toBeGreaterThan(5); expect(probe.cars).toBe(6); expect(probe.most).toBeLessThanOrEqual(150);
+    }
     const results = await Promise.all(pages.map(async p => {
       const d = p.getByRole('dialog'); await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
       return d.locator('.seat-result').allTextContents();
