@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B28b and B05 profile reviewed. Next: review response, B05 branch projection, then B08. B29/B30 pending | — |
+| Claude Code | 2026-11-29 | Response to the B28b boundaries/B05 profile review (5 findings); B05 change 1 (branch projection); phase-label escaping | `src/core/support.ts`, `src/core/simulation.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `src/ui/panels/settings.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md` (Response), `docs/benchmarks/`, `docs/plans/`, `docs/GRAPHICS.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
