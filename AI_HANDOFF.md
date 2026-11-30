@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B02b done (server harness 4–8 seats, local record); B31 review answered. Next: Codex review, then B03b; B14 gate A after (owner-run on Render). iPhone, B28c pending | — |
+| Codex | 2026-11-30 | Reviewing B02b and the B31 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b02b.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
