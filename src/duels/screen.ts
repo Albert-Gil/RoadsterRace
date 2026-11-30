@@ -7,9 +7,9 @@ import { duelVenues, type DriverSeat, type RoomView } from './protocol';
  * The network client feeds it the room view and its own connection state; the paddock renders the result.
  */
 export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'waiting' | 'loading' | 'race' | 'menu' | 'reconnecting' | 'results';
-export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'reconnecting' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
+export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'loading' | 'reconnecting' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
 export const SEAT_STATUS_TEXT: Record<SeatStatus, string> = {
-  joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', reconnecting: 'Reconnecting', racing: 'Racing',
+  joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', loading: 'Loading', reconnecting: 'Reconnecting', racing: 'Racing',
   finished: 'Finished', out: 'DNF', deciding: 'Choosing', 'race-again': 'Race again', 'new-lines': 'New lines',
 };
 /** Seats a private room offers (src/core/seat-limits.ts). */
@@ -76,6 +76,7 @@ function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine:
   switch (view.phase) {
     case 'lobby': return 'joined';
     case 'drawing': return seat.ready ? 'ready' : you && sendingLine ? 'sending' : 'drawing';
+    case 'staging': return seat.loaded ? 'ready' : 'loading';
     case 'countdown': return 'ready';
     case 'racing': return seat.withdrawn ? 'out' : standing?.finished ? 'finished' : 'racing';
     case 'results': return seat.vote === 'same' ? 'race-again' : seat.vote === 'redraw' ? 'new-lines' : 'deciding';
@@ -108,6 +109,8 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
     case 'drawing':
       // Your own drawing uses the full screen; once your line is in (or on its way), the paddock returns.
       return own && !own.ready && !input.sendingLine ? { ...base, kind: 'race', title: 'Draw your line' } : { ...base, kind: 'waiting', title: 'Waiting for lines' };
+    // B16: every line is in; the countdown waits for each device to load the circuit (at most 10 s).
+    case 'staging': return input.sceneReady ? { ...base, kind: 'waiting', title: 'Waiting for everyone to load' } : { ...base, kind: 'loading', title: 'Loading circuit' };
     case 'countdown': case 'racing':
       if (!input.sceneReady) return { ...base, kind: 'loading', title: 'Loading circuit' };
       return input.menu ? { ...base, kind: 'menu', title: 'Race menu' } : { ...base, kind: 'race', title: duelVenues[view.circuit] ?? 'Race' };

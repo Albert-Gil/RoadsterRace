@@ -18,6 +18,8 @@ export const RECONNECT_SECONDS = 30;
 export const DRAWING_GRACE_SECONDS = 90;
 /** Minimum milliseconds between one seat's line uploads. */
 export const LINE_UPLOAD_INTERVAL_MS = 800;
+/** Seconds staging waits for every connected device to load the circuit before the countdown starts anyway (B16). */
+export const STAGING_SECONDS = 10;
 
 export interface Venue { id: string; version: number }
 export interface MachineSeat extends DriverSeat {
@@ -26,6 +28,7 @@ export interface MachineSeat extends DriverSeat {
   samples?: DrawSample[];
   /** Highest ability sequence seen this round. */ lastSequence: number;
   /** Clock of the last accepted line upload (ms). */ lastUpload: number;
+  /** Staging: this seat's device has loaded the circuit. */ loaded?: boolean;
 }
 /** Server-side services the rules consult; pure functions of their inputs and the server's configuration. */
 export interface RoomContext<V extends Venue> {
@@ -50,6 +53,10 @@ export type RoomCommand =
   | { type: 'leave'; id: string; carRunning: boolean }
   /** The adapter ended this seat's unfinished car (15-minute race cap). */
   | { type: 'withdraw'; id: string }
+  /** A device reports the circuit loaded for `round` (staging). */
+  | { type: 'loaded'; by: string; round?: unknown }
+  /** Clock input for deadlines (staging); the adapter sends it while a deadline runs. */
+  | { type: 'tick' }
   | { type: 'countdownEnded' }
   | { type: 'raceFinished' };
 export type RoomEffect<V extends Venue = Venue> =
@@ -57,8 +64,10 @@ export type RoomEffect<V extends Venue = Venue> =
   | { type: 'fail'; to: string; reason: DuelReason; detail?: string }
   | { type: 'lock' }
   | { type: 'unlock' }
-  /** Build the race from the seats' routes (phase is already `countdown`), publish, send the first frame. */
+  /** Build the race from the seats' routes (phase is `staging`), publish, send the first frame; the clock waits. */
   | { type: 'startRace' }
+  /** Staging ended: start the 3 s countdown. */
+  | { type: 'beginCountdown' }
   /** Drop the race, pending ability commands and events. */
   | { type: 'resetRace' }
   | { type: 'clearAbilities' }
@@ -89,6 +98,9 @@ export class RoomMachine<V extends Venue = Venue> {
   /** Seats inside their reconnect window. */ readonly reserved = new Set<string>();
   /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
   drawingSince = 0;
+  stagingSince = 0;
+  /** Staging length in seconds (tests shorten it). */
+  stagingSeconds = STAGING_SECONDS;
   readonly created: number;
   private readonly physics: number;
   private readonly compiler: number;
@@ -98,9 +110,9 @@ export class RoomMachine<V extends Venue = Venue> {
   }
 
   /** The `room` message. */
-  view(): RoomView {
-    return { created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
-      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote }) => ({ id, name, paint, ready, connected, withdrawn, vote })),
+  view(now = Date.now()): RoomView {
+    return { deadline: this.phase === 'staging' ? { phase: 'staging', remainingMs: Math.max(0, Math.round(this.stagingSince + this.stagingSeconds * 1000 - now)) } : null, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
+      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded }) => ({ id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded })),
       physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
@@ -157,7 +169,7 @@ export class RoomMachine<V extends Venue = Venue> {
         const result = this.context.compile(command.samples, this.venue);
         if (!result.ok) return fail(command.by, result.reason, result.detail);
         seat.route = result.route; seat.samples = result.samples; seat.ready = true;
-        return this.seats.every(s => s.ready) ? this.toCountdown() : publish();
+        return this.seats.every(s => s.ready) ? this.toStaging(now) : publish();
       }
       case 'press': {
         // A command from an earlier round is dropped: that client already cleared it on the round change.
@@ -200,12 +212,22 @@ export class RoomMachine<V extends Venue = Venue> {
         seat.withdrawn = true;
         return { effects: [{ type: 'withdrawCar', id: seat.id }] };
       }
+      case 'loaded': {
+        const seat = this.seat(command.by);
+        if (!seat || this.phase !== 'staging' || command.round !== this.round || seat.loaded) return none();
+        seat.loaded = true;
+        return this.stagingDone() ? this.toCountdown() : publish();
+      }
+      case 'tick': return this.phase === 'staging' && now - this.stagingSince >= this.stagingSeconds * 1000 ? this.toCountdown() : none();
       case 'countdownEnded': this.phase = 'racing'; return publish();
       case 'raceFinished': this.phase = 'results'; return publish();
     }
   }
 
-  private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'startRace' }] }; }
+  /** Every line is in: the race is built and waits until each connected device has loaded the circuit (B16). */
+  private toStaging(now: number): RoomOutcome<V> { this.phase = 'staging'; this.stagingSince = now; this.seats.forEach(s => { s.loaded = false; }); return { effects: [{ type: 'startRace' }] }; }
+  private stagingDone() { return this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }
+  private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'beginCountdown' }, { type: 'publish' }] }; }
 
   private leave(id: string, carRunning: boolean, now: number): RoomOutcome<V> {
     this.reserved.delete(id);
@@ -221,7 +243,8 @@ export class RoomMachine<V extends Venue = Venue> {
       }
     } else if (carRunning) { seat.withdrawn = true; effects.push({ type: 'withdrawCar', id }); }
     if (this.host === seat.id) this.host = (this.seats.find(s => s.connected) ?? this.seats[0])?.id ?? '';
-    if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
+    if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toStaging(now); return { effects: [...effects, ...next.effects] }; }
+    if (this.phase === 'staging' && this.stagingDone()) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'results') { const next = this.checkVotes(now); return { effects: [...effects, ...next.effects] }; }
     return { effects: [...effects, { type: 'publish' }] };
   }
@@ -236,7 +259,7 @@ export class RoomMachine<V extends Venue = Venue> {
     if (remaining.length >= 2 && !this.reserved.size && outcome !== 'pending') {
       const redraw = outcome === 'redraw'; this.seats = remaining; this.round++;
       for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; } }
-      if (!redraw) { const next = this.toCountdown(); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
+      if (!redraw) { const next = this.toStaging(now); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
       this.phase = 'drawing'; this.drawingSince = now;
       return { effects: [{ type: 'resetRace' }, { type: 'publish' }] };
     }

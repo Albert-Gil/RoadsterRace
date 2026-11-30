@@ -66,6 +66,7 @@ async function prepare(circuit, n, topology) {
         round: view.round,
         samples
       });
+      if (view.phase === "staging" && phase !== "staging") room.send("loaded", { round: view.round }); // protocol 7 (B16)
       phase = view.phase;
     });
     room.onMessage("frame", (f) => {

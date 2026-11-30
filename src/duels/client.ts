@@ -222,7 +222,7 @@ export class DuelClient {
     if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;this.queued=undefined;this.pending=[];}
     if(view.phase==='lobby'&&previousPhase&&previousPhase!=='lobby')this.hooks.lobby();
     if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
-    this.view=view;
+    this.view=view;this.reportLoaded();
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
       this.roundDrawn=view.round;this.drawingShownAt=performance.now();this.hooks.draw(view);
@@ -247,7 +247,10 @@ export class DuelClient {
     this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */
-  sceneChanged(){if(this.view&&(this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
+  sceneChanged(){this.reportLoaded();if(this.view&&(this.view.phase==='staging'||this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
+  /** B16: tells the room once per round that this device can draw the circuit, so the countdown can start. */
+  private loadedRound=-1;
+  private reportLoaded(){const v=this.view;if(v?.phase==='staging'&&this.loadedRound!==v.round&&this.hooks.sceneReady?.()!==false){this.loadedRound=v.round;this.room?.send('loaded',{round:v.round});}}
   lock(samples:DrawSample[]){
     if(!samples.length||!this.room||!this.view)return;
     const start=samples[0].time;this.waiting=true;

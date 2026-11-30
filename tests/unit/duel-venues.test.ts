@@ -25,7 +25,7 @@ async function until(predicate: () => unknown, ms = 8000) {
 class Driver {
   view?: RoomView; frame?: RaceFrame; frames: RaceFrame[] = [];
   constructor(readonly room: Room) {
-    room.onMessage('room', (v: RoomView) => this.view = v);
+    room.onMessage('room', (v: RoomView) => { this.view = v; if (v.phase === 'staging' && !v.drivers.find(d => d.id === room.sessionId)?.loaded) room.send('loaded', { round: v.round }); });
     room.onMessage('frame', (f: WireFrame) => { this.frame = unpackFrame(f); this.frames.push(this.frame); });
     for (const type of ['ownLine', 'error', 'cooldowns', 'ability-result']) room.onMessage(type, () => {});
     room.send('sync');

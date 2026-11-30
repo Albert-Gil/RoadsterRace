@@ -6,7 +6,7 @@ import type { Standing } from '../core/local-race';
  * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
  * Frames are unchanged since 2.
  */
-export const DUEL_PROTOCOL = 6;
+export const DUEL_PROTOCOL = 7;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',
@@ -32,7 +32,7 @@ export function offeredMaxSeats(health: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(listed).filter(([, n]) => Number.isInteger(n) && (n as number) >= 2 && (n as number) <= 8)) as Record<string, number>;
 }
 export type DuelVenue = keyof typeof duelVenues;
-export type DuelPhase = 'lobby' | 'drawing' | 'countdown' | 'racing' | 'results';
+export type DuelPhase = 'lobby' | 'drawing' | 'staging' | 'countdown' | 'racing' | 'results';
 export type Rematch = 'same' | 'redraw';
 export interface DriverSeat {
   id: string;
@@ -42,8 +42,12 @@ export interface DriverSeat {
   ready: boolean;
   withdrawn: boolean;
   vote: Rematch | null;
+  /** Staging (protocol 7, B16): this seat's device has loaded the circuit. */
+  loaded?: boolean;
 }
 export interface RoomView {
+  /** The running phase deadline, computed at send time (protocol 7; B16 staging, B15 drawing). */
+  deadline?: { phase: DuelPhase; remainingMs: number } | null;
   /** Seats this room offers (2 to the server's `/health.maxSeats`; protocol 6, B10). */
   capacity: number;
   phase: DuelPhase;

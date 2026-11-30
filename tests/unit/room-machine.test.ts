@@ -31,6 +31,7 @@ function lobby(ids = ['h', 'g'], options?: { switchable?: boolean; maxSeats?: nu
 function racing(ids = ['h', 'g']) {
   const m = lobby(ids); m.apply({ type: 'start', by: 'h' }, 1000);
   ids.forEach((id, i) => m.apply({ type: 'line', by: id, round: 1, samples: 'r' + i }, 2000));
+  ids.forEach(id => m.apply({ type: 'loaded', by: id, round: 1 }, 2500));
   m.apply({ type: 'countdownEnded' }, 5000);
   return m;
 }
@@ -56,7 +57,7 @@ describe('RoomMachine (B08)', () => {
     const guestCommands: RoomCommand[] = [
       { type: 'start', by: 'g' }, { type: 'settings', by: 'g', circuit: 'b', laps: 3 }, { type: 'remove', by: 'g', id: 'h' }, { type: 'lobby', by: 'g', round: 1 }];
     const phases: [DuelPhase, () => RoomMachine<Venue>][] = [['lobby', () => lobby()], ['drawing', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); return m; }],
-      ['countdown', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0); return m; }],
+      ['countdown', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0); m.apply({ type: 'loaded', by: 'h', round: 1 }, 0); m.apply({ type: 'loaded', by: 'g', round: 1 }, 0); return m; }],
       ['racing', () => racing()], ['results', () => results()]];
     for (const [phase, build] of phases) for (const command of guestCommands) {
       const m = build(), before = JSON.stringify(m.view());
@@ -123,7 +124,7 @@ describe('RoomMachine (B08)', () => {
     expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'again' }, 20_000).effects).toEqual([]); // already locked
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 12_000);
     expect(types(m.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 12_000))).toEqual(['startRace']);
-    expect(m.phase).toBe('countdown');
+    expect(m.phase).toBe('staging');
   });
 
   it('presses: stale round ignored, sequences only increase, and only racing seats press', () => {
@@ -160,7 +161,7 @@ describe('RoomMachine (B08)', () => {
     const three = lobby(['h', 'g', 'x']); three.apply({ type: 'start', by: 'h' }, 0);
     three.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0); three.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 0);
     expect(types(three.apply({ type: 'leave', id: 'h', carRunning: false }, 0))).toEqual(['startRace']);
-    expect([three.phase, three.host]).toEqual(['countdown', 'g']);
+    expect([three.phase, three.host]).toEqual(['staging', 'g']);
   });
 
   it('leaving a race withdraws a running car and hands the host role to a connected seat', () => {
@@ -176,7 +177,7 @@ describe('RoomMachine (B08)', () => {
     expect(same.apply({ type: 'rematch', by: 'g', round: 0, vote: 'same' }, 0).effects).toEqual([]);
     expect(same.apply({ type: 'rematch', by: 'g', round: 1, vote: 'maybe' }, 0).effects).toEqual([]);
     expect(types(same.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 0))).toEqual(['resetRace', 'startRace']);
-    expect([same.phase, same.round, same.seats.every(s => s.ready && s.route && s.vote === null)]).toEqual(['countdown', 2, true]);
+    expect([same.phase, same.round, same.seats.every(s => s.ready && s.route && s.vote === null)]).toEqual(['staging', 2, true]);
     const redraw = results(['h', 'g', 'x']); redraw.apply({ type: 'drop', id: 'x' }, 0);
     redraw.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 0);
     expect(types(redraw.apply({ type: 'rematch', by: 'g', round: 1, vote: 'redraw' }, 50))).toEqual(['publish']); // x's reservation holds it
@@ -230,9 +231,29 @@ describe('RoomMachine (B08)', () => {
     expect(m.apply({ type: 'leave', id: 'h', carRunning: false }, 4).effects).toEqual([]); // unknown seat
   });
 
+  it('B16 staging: the deadline starts the countdown; disconnected or departing seats never block it', () => {
+    const staged = () => { const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0); for (const id of ['h', 'g', 'x']) m.apply({ type: 'line', by: id, round: 1, samples: 'r' }, 100); return m; };
+    const late = staged(); late.apply({ type: 'loaded', by: 'h', round: 1 }, 200);
+    expect(late.apply({ type: 'tick' }, 100 + 10_000 - 1).effects).toEqual([]);
+    expect(types(late.apply({ type: 'tick' }, 100 + 10_000))).toEqual(['beginCountdown', 'publish']);
+    const dropped = staged(); dropped.apply({ type: 'drop', id: 'x' }, 200); dropped.apply({ type: 'loaded', by: 'h', round: 1 }, 200);
+    expect(types(dropped.apply({ type: 'loaded', by: 'g', round: 1 }, 200))).toEqual(['beginCountdown', 'publish']);
+    const leaving = staged(); leaving.apply({ type: 'loaded', by: 'h', round: 1 }, 200); leaving.apply({ type: 'loaded', by: 'g', round: 1 }, 200);
+    expect(types(leaving.apply({ type: 'leave', id: 'x', carRunning: true }, 300))).toEqual(['withdrawCar', 'beginCountdown', 'publish']);
+  });
+
   it('countdown, racing, results and the 15-minute withdrawal', () => {
     const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0);
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0);
+    expect(m.phase).toBe('staging');
+    // B16: staging waits for every connected device, or the deadline; stale or repeated reports change nothing.
+    expect(m.view(1000).deadline).toEqual({ phase: 'staging', remainingMs: 9000 });
+    expect(m.apply({ type: 'loaded', by: 'h', round: 0 }, 0).effects).toEqual([]);
+    expect(types(m.apply({ type: 'loaded', by: 'h', round: 1 }, 0))).toEqual(['publish']);
+    expect(m.view().drivers.map(d => d.loaded)).toEqual([true, false]);
+    expect(m.apply({ type: 'loaded', by: 'h', round: 1 }, 0).effects).toEqual([]);
+    expect(m.apply({ type: 'tick' }, 9_999).effects).toEqual([]);
+    expect(types(m.apply({ type: 'loaded', by: 'g', round: 1 }, 0))).toEqual(['beginCountdown', 'publish']);
     expect(m.phase).toBe('countdown');
     expect(types(m.apply({ type: 'countdownEnded' }, 0))).toEqual(['publish']); expect(m.phase).toBe('racing');
     expect(m.apply({ type: 'withdraw', id: 'g' }, 0).effects).toEqual([{ type: 'withdrawCar', id: 'g' }]);

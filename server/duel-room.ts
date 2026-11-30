@@ -125,6 +125,7 @@ export class DuelRoom extends Room {
       if (!(ability==='hop'?this.race.pressHop(i):this.race.pressThrust(i))) return reply('unavailable');
       this.awaiting.push({seat,round:command.round,sequence:command.sequence,ability});
     });
+    this.onMessage('loaded',(c,data:{round?:number}) => this.apply({type:'loaded',by:c.sessionId,round:data?.round}));
     this.onMessage('lobby',(c,data:{round?:number}) => this.apply({type:'lobby',by:c.sessionId,round:data?.round}));
     this.onMessage('rematch',(c,data:{round?:number;vote?:string}) => this.apply({type:'rematch',by:c.sessionId,round:data?.round,vote:data?.vote}));
     // Colyseus can also tick its room clock to service reconnect timers. Measure
@@ -145,6 +146,8 @@ export class DuelRoom extends Room {
       case 'lock': void this.lock(); break;
       case 'unlock': void this.unlock(); break;
       case 'startRace': this.startRace(); break;
+      // The race clock was frozen during staging; start the countdown without catching up the wait.
+      case 'beginCountdown': this.accumulator=0; break;
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
       case 'kick': this.clients.find(x=>x.sessionId===effect.id)?.leave(4002); break;
@@ -170,7 +173,7 @@ export class DuelRoom extends Room {
   }
   private publish() {
     this.idleSince=Date.now();
-    this.broadcast('room',this.machine.view());
+    this.broadcast('room',this.machine.view(Date.now()));
   }
   /** A typed error for one seat (src/duels/errors.ts); the client decides where it is shown. */
   private fail(c: Client, reason: DuelReason, detail?: string) { c.send('error', duelError(reason, detail)); }
@@ -200,6 +203,7 @@ export class DuelRoom extends Room {
   }
   private advance(dt:number) {
     const phase=this.machine.phase;
+    if(phase==='staging') { this.apply({type:'tick'}); return; }
     if(!this.race || (phase!=='countdown' && phase!=='racing')) {
       if(Date.now()-this.idleSince>15*60_000) void this.disconnect(); return;
     }

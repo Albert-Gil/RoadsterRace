@@ -27,7 +27,7 @@ class Driver {
   frames:RaceFrame[]=[];
   results:{round:number;sequence:number;ability:string;outcome:string}[]=[];
   constructor(readonly room:Room) {
-    room.onMessage('room',(v:RoomView)=>this.view=v);
+    room.onMessage('room',(v:RoomView)=>{this.view=v;if(v.phase==='staging'&&!v.drivers.find(d=>d.id===room.sessionId)?.loaded)room.send('loaded',{round:v.round});});
     room.onMessage('frame',(f:WireFrame)=>{this.frame=unpackFrame(f);this.frames.push(this.frame);});
     room.onMessage('ownLine',data=>this.line=data);
     room.onMessage('error',e=>this.error=e);
