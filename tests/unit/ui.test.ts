@@ -143,6 +143,12 @@ describe('navigation and sizing', () => {
     expect(readRaceGraphics({ ...race, online: true, at: 'yesterday' }, true)).toBeUndefined();
     expect(readRaceGraphics({ ...race, online: true, frames: 10, totalFrames: 5 }, true)).toBeUndefined();
     expect(readRaceGraphics(null, true)).toBeUndefined();
+    // A stored phase name with markup is rejected (and phase names are escaped regardless).
+    const marked = { ...race, online: true, changesBefore: [{ from: 'medium' as const, to: 'low' as const, phase: '<img src=x onerror=alert(1)>' }] };
+    expect(readRaceGraphics(marked, true)).toBeUndefined();
+    expect(raceGraphicsNote(marked)).toBe('');
+    expect(readRaceGraphics({ ...race, online: true, changesDuring: [{ from: 'medium', to: 'low', phase: 'Drawing & co' }] }, true)).toBeUndefined();
+    expect(raceGraphicsNote({ ...race, online: true, changesBefore: [{ from: 'medium', to: 'low', phase: 'tour-intro' }] })).toContain('(lowered while tour-intro)');
     expect(raceGraphicsNote({ online: true, changesBefore: [], changesDuring: [], level: 'low' } as never)).toBe('');
     expect(captureTime(at)).toBe('29 Nov 14:05');
     const both = settingsPanel({ soundOn: true, graphics: { choice: 'auto', level: 'low', renderer: 'webgl2', activeRenderer: 'webgl2', races: { online: { ...race, online: true }, local: { ...race, online: false } } }, buildId: 'x' });

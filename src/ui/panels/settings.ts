@@ -25,11 +25,14 @@ export function renderStatsNote(stats?: RenderStats) {
   return `<p class="setting-note render-stats">Rendering at ${stats.scale.toFixed(2)}× screen pixels${frames}${stats.stepDowns ? ` · lowered ${stats.stepDowns}× this session` : ''}.</p>`;
 }
 const tierName = (level: GraphicsLevel) => graphicsTiers[level].label;
-const changesText = (changes: readonly TierChange[]) => [...new Set(changes.map(c => c.phase))].map(p => `while ${p}`).join(', ');
+// Phase names are escaped as well as validated (review finding 5): a stored reading never adds markup to Settings.
+const changesText = (changes: readonly TierChange[]) => [...new Set(changes.map(c => c.phase))].map(p => `while ${escapeHtml(p)}`).join(', ');
+/** Layout phase names as the scene records them (`welcome`, `drawing`, `racing`, `tour-intro`…). */
+const PHASE_NAME = /^[a-z][a-z-]{0,23}$/;
 const isTier = (v: unknown): v is GraphicsLevel => typeof v === 'string' && Object.prototype.hasOwnProperty.call(graphicsTiers, v);
 const isCount = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0;
 const isMs = (v: unknown) => v === null || isCount(v);
-const isChanges = (v: unknown): v is TierChange[] => Array.isArray(v) && v.every(c => !!c && typeof c === 'object' && isTier((c as TierChange).from) && isTier((c as TierChange).to) && typeof (c as TierChange).phase === 'string');
+const isChanges = (v: unknown): v is TierChange[] => Array.isArray(v) && v.every(c => !!c && typeof c === 'object' && isTier((c as TierChange).from) && isTier((c as TierChange).to) && typeof (c as TierChange).phase === 'string' && PHASE_NAME.test((c as TierChange).phase));
 /**
  * A saved race reading, checked field by field before use (review finding 4): anything incomplete, from an older build
  * or edited by hand returns undefined, so Settings and startup never read a missing field.
