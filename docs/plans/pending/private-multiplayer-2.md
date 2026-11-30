@@ -2,7 +2,8 @@
 
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
-changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). Next: Phase 1. Owner
+changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
+B05 profile recorded (`docs/benchmarks/2026-11-29-b05-profile.md`); next the branch-projection change, then B08. Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -521,7 +522,7 @@ Many rooms: provider rooms are created on demand per room code and closed on rev
 
 | ID | Bottleneck (evidence) | Change | Expected | Complexity | Trade-off | Validation |
 | --- | --- | --- | --- | --- | --- | --- |
-| O1 | D1, §4.2; review finding 4 | Extend the **existing** indexes (`src/core/nearest.ts` 16 m segment grid, `src/core/elevation.ts` grid and progress bins [V]) rather than a parallel module. First profile Newport Island, Golden Gate and LA Nights at 4/6/8 seats (LAX/Tahoe as stress controls) and start at the largest measured residual. First candidate: reject barriers by planar bounds before the sloped-face height work in `barrierContact` (`src/core/barriers.ts`), benchmarked against an indexed barrier lookup; candidates in original index order | To measure | S–M | Memory per track (KB); must keep exact results | `pnpm test:legacy`; equality tests for candidate order, seams, equal scores, swept vehicle extents, vertical overlaps, authored jump/branch behaviour; same-machine before/after with raw JSONL |
+| O1 | D1, §4.2; review finding 4; profile `docs/benchmarks/2026-11-29-b05-profile.md` | Measured order (2026-11-29): (1) LA Nights `branchProjection` full scans (≈ 29 % of its six-seat step) — bounding-box skip, then the `nearest.ts` grid per branch; (2) barrier bounds rejection (Golden Gate 23 %); (3) the `sampleSurface` centre-line query (Newport 25 %). Extend the **existing** indexes (`src/core/nearest.ts` 16 m segment grid, `src/core/elevation.ts` grid and progress bins [V]) rather than a parallel module. First profile Newport Island, Golden Gate and LA Nights at 4/6/8 seats (LAX/Tahoe as stress controls) and start at the largest measured residual. First candidate: reject barriers by planar bounds before the sloped-face height work in `barrierContact` (`src/core/barriers.ts`), benchmarked against an indexed barrier lookup; candidates in original index order | To measure | S–M | Memory per track (KB); must keep exact results | `pnpm test:legacy`; equality tests for candidate order, seams, equal scores, swept vehicle extents, vertical overlaps, authored jump/branch behaviour; same-machine before/after with raw JSONL |
 | O2 | Allocation in `locateRoad.consider` (objects per candidate), GC 4 % | Reuse scratch objects inside the function | −5–10 % | S | Readability | Same as O1 |
 | O3 | Frames 57 B/car | **Keep** full-state quantized frames; revisit only if egress per room > 150 KB/s or mobile data complaints | — | — | Delta coding adds state/resync complexity | P0 bandwidth numbers |
 | O4 | Fan-out 0.45–0.77 ms per 4-seat frame on Windows [H]; 0.12–0.17 ms on Linux (baseline §2) [V] | Measure per-recipient cost at 2–8 seats first. Colyseus already encodes a broadcast once and enqueues the same bytes per client (`broadcastMessageType`, `node_modules/@colyseus/core/build/Room.mjs`) [V], so the remaining cost is one socket write per recipient. Only if fan-out > 30 % of room CPU at 8 seats: lower the frame rate for *finished* seats or batch events | ≤ −20 % fan-out [A] | S | Spectator smoothness | P0 server harness |
@@ -752,7 +753,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B03 | Client draw-call probe (0.3) — done for the drawing view | S | — | per-car draw calls racing + drawing |
 | B03b | Six-car racing probe through the normal entry (paints, effects, shadows) | S | B06 | ≤ 150 calls after B09 |
 | B04 | Baseline record (0.4) | XS | B01–B03 | committed doc |
-| B05 | Static track queries (1.1, §9 O1) | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
+| B05 | Static track queries (1.1, §9 O1) — profile done 2026-11-29 (`docs/benchmarks/2026-11-29-b05-profile.md`, raw before-JSONL committed); first change: branch projection | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
 | B06 | Seat limits / palette / renderer fix (1.2) | S | — | 8 cars render; local UI unchanged |
 | B07 | Multi-row grid (1.3) | M | B06, Q1 | grids 2–8 all circuits; rotation fairness 5–8 with sit-outs; seat map; preview = server poses |
 | B08 | RoomMachine extraction (1.4) | M | — | protocol unchanged, suite green; includes B27's RESULTS → LOBBY and its tests, plus reservation expiry in the reopened lobby |
@@ -874,7 +875,7 @@ OI-8 corrected.
 | Phase | Status |
 | --- | --- |
 | 0 Baseline | Partly done 2026-11-29: B01 `bench-seats.mjs`, B02 for 2–4 seats, B03 drawing view, B04 baseline record, B28 Settings readout. Remainder: B02b, B03b, B31, live `/stats` |
-| 1 Foundations | Not started |
+| 1 Foundations | B05 started 2026-11-29: profile of the six-seat candidates recorded; no code change yet |
 | 2 Six seats | Not started |
 | 3 Lifecycle | Not started |
 | 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |

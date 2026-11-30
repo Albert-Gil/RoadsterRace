@@ -10,8 +10,9 @@ benchmark on the same machine before and after, and puts both numbers in the com
 | Step time, contacts and frame bytes for 2–8 seats (optionally against a baseline checkout) | `node --experimental-transform-types tools/duel-audit/bench-seats.mjs --seats 2-8 [--base ../RoadsterRace-base]` | Maintained runner (plan B01); first results in `2026-11-29-baseline.md` |
 | Real server + SDK clients, any matrix | `DUEL_AUDIT_MATRIX="coastal-launch:4,lax:4" node tools/duel-audit/run-duel-profile.mjs`, then `node tools/duel-audit/summarize-room-profile.mjs duel-server.jsonl duel-clients.jsonl` | Step, fan-out per recipient, receive gaps, RTT, event-loop lag |
 | CPU profile of a race | `node --cpu-prof --import tsx docs/plans/pending/private-multiplayer-2-evidence/profile-race.ts <circuit>` | Open the `.cpuprofile` in Chrome DevTools |
+| CPU profile of the room step, 2–8 seats, summarized | `node --cpu-prof --cpu-prof-dir=<dir> --experimental-transform-types tools/duel-audit/bench-seats.mjs --circuits <id> --seats 6 --reps 1`, then `node tools/duel-audit/summarize-cpu-profile.mjs <dir>/*.cpuprofile --within race` | Self time by function and file, race only (B05; first results `2026-11-29-b05-profile.md`) |
 | Draw calls per car in the browser | `node tools/duel-audit/probe-car-draw-calls.mjs` with `pnpm dev` running | Relative numbers only on software WebGL |
-| On a real device | Settings → Graphics note: render scale, typical/slow frame times, Auto step-downs this session | Read after playing (plan B28) |
+| On a real device | Settings → Graphics: last online and last local race notes (frame times, what was not counted, Auto tier history) | Read after playing (plan B28b; procedure in `AI_HANDOFF.md`) |
 | Live server | `https://roadster-race-duels.onrender.com/stats` | Step median/p95/max per circuit per minute, `behindMs`, rooms, cold start |
 | Presentation frame time | `tools/benchmark-presentation.mjs` | Owner PC benchmark (pending, `OPEN_ISSUES.md` OI-3) |
 
