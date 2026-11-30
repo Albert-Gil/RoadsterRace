@@ -16,6 +16,10 @@ describe('seat limits (B06)', () => {
     for (const theme of Object.values(themes)) {
       expect(theme.players).toHaveLength(ARCH_MAX_SEATS);
       expect(new Set(theme.players.map(c => c.toLowerCase())).size).toBe(ARCH_MAX_SEATS);
+      // New identities stay clear of the pace line's colours (review 2026-11-30 B06, finding 3).
+      const rgb = (hex: string) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+      for (const colour of theme.players.slice(4)) for (const pace of [theme.pace.slow, theme.pace.medium, theme.pace.fast])
+        expect(Math.hypot(...rgb(colour).map((v, i) => v - rgb(pace)[i])), `${theme.id} ${colour} vs ${pace}`).toBeGreaterThan(60);
     }
   });
   it(`LocalRace takes 1 to ${ARCH_MAX_SEATS} cars and refuses more`, () => {

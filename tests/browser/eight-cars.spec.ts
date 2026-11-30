@@ -8,6 +8,8 @@ test('eight cars render with distinct identity colours, labels and CSS identity 
   const result = await page.evaluate(() => {
     const world = (window as any).__roadster.getWorld();
     world.setPlayers(8); world.showVehicles(null, 8); // no driver paints: identity colours only (OI-1 crashed here)
+    world.setDriverPaints(['#c0c4c8', '#c0c4c8', '#c0c4c8', '#c0c4c8']); // four local paints for eight seats (live path)
+    world.setPlayers(5); world.setPlayers(8); // seat count falls, then rises again
     const colours = world.vehicles.slice(0, 8).map((v: any) => v.paint.albedoColor.toHexString());
     const probe = document.createElement('span'); probe.dataset.car = '7'; document.body.append(probe);
     const identity = getComputedStyle(probe).getPropertyValue('--identity').trim(); probe.remove();
@@ -16,7 +18,7 @@ test('eight cars render with distinct identity colours, labels and CSS identity 
   });
   expect(errors).toEqual([]);
   expect(result.enabled).toBe(8);
-  expect(new Set(result.colours).size).toBe(8);
+  expect(new Set(result.colours.slice(4)).size).toBe(4); // unpainted seats keep distinct identity colours
   expect(result.labels).toBe(8);
   expect(result.player8).not.toBe('');
   expect(result.identity).not.toBe('');

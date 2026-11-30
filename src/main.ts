@@ -201,11 +201,12 @@ const input = new InputRouter(controls, {
 const driverName=(i:number):string=>duel?.view?.drivers[i]?.name ?? localDriverName(i);
 const localDriverName=(i:number)=>activeTour?.drivers[i]?activeTour.drivers[i].name:sessionOptions.mode==='solo-race'&&i>0?CPU_DRIVERS[i-1].name:cleanDriverName(preferences.drivers[i].name,i);
 const driverPaint=(i:number):string=>duel?.view?.drivers[i]?.paint ?? localDriverPaint(i);
-const localDriverPaint=(i:number)=>activeTour?.drivers[i]?activeTour.drivers[i].paint:sessionOptions.mode==='solo-race'&&i>0?CPU_DRIVERS[i-1].paint:preferences.drivers[i].paint;
+const localDriverPaint=(i:number)=>activeTour?.drivers[i]?activeTour.drivers[i].paint:sessionOptions.mode==='solo-race'&&i>0?CPU_DRIVERS[i-1].paint:preferences.drivers[i]?.paint ?? '';
 const cpuTag=(i:number)=>sessionOptions.mode==='solo-race'&&i>0?' <small class="cpu-tag">CPU</small>':phase==='results'?badgeMarkup(activeTour?.drivers[i]?.badge??preferences.drivers[i]?.badge):'';
 const playerName = (i: number) => escapeHtml(driverName(i));
 function applyDriverPresentation() {
-  const colors = preferences.drivers.map((_,i) => finishFor(driverPaint(i)).color);
+  // Online rooms can seat more drivers than the four local profiles (review 2026-11-30 B06, finding 1).
+  const colors = Array.from({ length: Math.max(preferences.drivers.length, duel?.view?.drivers.length ?? 0) }, (_,i) => finishFor(driverPaint(i)).color);
   applyPlayerColors(colors); world?.setDriverPaints(colors);
   labels.forEach((label,i)=>{label.removeAttribute('title');label.textContent=String(i+1);});
 }

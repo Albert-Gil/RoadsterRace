@@ -210,7 +210,8 @@ export class VehicleView {
     this.paint.bumpTexture = steel ? steelBrushing(this.scene) : null;
     if (this.paint.bumpTexture) this.paint.bumpTexture.level = vehicleMaterials.steel.brushing;
   }
-  setPaint(color: string) { this.selectedPaint = color; this.applyPaint(color); }
+  /** A driver's paint; none (a seat beyond the paints given) keeps the identity colour on the next theme or identity change. */
+  setPaint(color?: string) { this.selectedPaint = color ?? null; if (color) this.applyPaint(color); }
   setTheme(theme: PresentationTheme) { this.applyPaint(this.selectedPaint ?? (this.identity === null ? theme.scene.paint : (theme.players[this.identity % theme.players.length] ?? theme.scene.paint))); this.glass.albedoColor = Color3.FromHexString(vehicleMaterials.glass.color).toLinearSpace(); this.dustMaterial.emissiveColor = Color3.FromHexString(theme.scene.terrain); }
   update(position: { x: number; z: number; heading: number; y?: number; pitch?: number;roll?:number;alignToSurface?:boolean; airborne?: boolean; shadowY?: number; hopAge?: number; supportY?: number; surfaceAt?: (x: number, z: number) => number | undefined;tyreSurfaceAt?:(x:number,z:number)=>number|undefined;renderedSurface?:RenderedSurface }, speed = 0, thrust = false, time = 0, sandAmount = 0, drifting = false, steeringRate = 0, acceleration = 0) {
     const reduced = this.reducedMotion.matches, dt = Math.max(0, Math.min(0.1, time - this.previousTime)); this.previousTime = time;
