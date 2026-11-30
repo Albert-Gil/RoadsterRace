@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Record the dynamic race camera idea | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/race-camera-zoom.md` |
+| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,12 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Dynamic race camera proposal
+- Commits: `dd75900` (take turn), `43047a0` (draft plan and progress index), on `main`.
+- Completed: Recorded the [owner's camera idea](docs/plans/pending/race-camera-zoom.md) as future work. A shared device frames the pack automatically. With one player per device, the camera follows that driver's car and the player can adjust zoom.
+- Next: If the owner approves the proposal, scope the racing-phase exception to the fixed-camera rule and verify gesture ownership on a physical iPhone.
+- Checks: Compared the draft with the existing camera and zoom rules. Game suites were skipped for this documentation change.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent B05 branch-search and B28b review
 - Commits: `0e95f9e` (take turn), `179ec0c` (review), on `main`.
