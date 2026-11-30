@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B16, B03b, B28c and the B14 runbook | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b16.md |
+| none | 2026-11-30 | B16 reviewed. Next: B15 (45 s drawing deadline, partial lines, sit-outs). B14 owner-run after runbook correction; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B16 review
+- **B15 start:** extend drawing deadlines and preserve seat-to-racer identity across sit-outs. Run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b16.md) (`4d87f59`): recheck staging on drops, strengthen the six-car probe, and update B14 for protocol 7.
+- Check: focused Vitest command exited 1 without a result.
+- Next: B15. B14 remains owner-run.
 
 ### 2026-11-30 — Claude Code — B03b, B16 staging (protocol 7), B28c, B14 runbook; B02b review response
 - **Start line:** `src/online/room-machine.ts` (`staging`, `loaded`, `tick`), `DuelRoom` `beginCountdown`, client `reportLoaded`;
