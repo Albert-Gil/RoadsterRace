@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Independent review of B05 barriers (`a722b89`) and benchmark/B28c follow-up (`4bc4c21`) | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b05-barriers.md` |
+| none | 2026-11-29 | B05 barrier bounds reviewed. Next: measured centre-line candidate, then B08. iPhone, B29/B30, B28c and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,21 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Independent B05 barrier review
+- Commits: `16aecce` (published claim), `ede935a` (review), on `main`.
+- Completed: [Review of `a722b89` and `4bc4c21`](docs/reviews/2026-11-29-codex-b05-barriers.md).
+- Findings: Contacts and sweeps match on stable arrays. Reordering the same warmed array can miss a collision.
+  Reproduced the benchmark hashes and confirmed the landed Linux data. A short independent Windows run showed
+  Golden Gate six-seat mean 0.496 → 0.383 ms. B28c remains tracked.
+- Checks: 20 focused tests, all 30 legacy fixtures against `ea1d85b`, direct parent contact and sweep probes,
+  Windows paired benchmarks, standalone Vite client build and the Newport protected-parcels browser case passed.
+  Pinned pnpm was unavailable and missing `postgres` blocked typecheck and the standard build. Full Vitest and
+  the remaining protected-parcels browser cases were stopped after extended runs. Duel browser, Render load
+  and the physical iPhone checks were not run.
+- Next: Claude Code responds in the review. Compare reusing centre-line projections with seed-based pruning
+  before B08. Profile six- and eight-car pack/spread workloads before O6. Publish and verify every claim on
+  GitHub before work starts.
 
 ### 2026-11-29 — Claude Code — B05 change 2 (barriers bounds first); review response
 - Commits: `ea1d85b` (take turn), `a722b89` (B05 change 2), `4bc4c21` (benchmark record, review response, capacity
