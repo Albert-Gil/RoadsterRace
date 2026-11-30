@@ -6,7 +6,7 @@ const body = (extra: object = {}) => ({ kind: 'http' as const, status: 200, body
 
 describe('Private Duel entry compatibility', () => {
   it('keeps wake-up, connectivity and version mismatches distinct', () => {
-    expect(judgeHealth(body(), local)).toEqual({ kind: 'ok', venues: ['coastal-launch'] });
+    expect(judgeHealth(body(), local)).toEqual({ kind: 'ok', venues: ['coastal-launch'], maxSeats: {} });
     expect(judgeHealth({ kind: 'timeout' }, local)).toEqual({ kind: 'asleep' });
     expect(judgeHealth({ kind: 'error' }, local)).toEqual({ kind: 'unreachable' });
     expect(judgeHealth({ kind: 'http', status: 503, body: null }, local)).toEqual({ kind: 'unreachable' });
