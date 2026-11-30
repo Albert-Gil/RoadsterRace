@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B02b review response; B03b; B14 runbook; B28c; B15; B16 | `server/*`, `src/*`, `tools/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B03b, B16 (protocol 7), B28c done; B14 runbook ready (owner-run). Next: Codex review, then B15 (drawing deadline). iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B03b, B16 staging (protocol 7), B28c, B14 runbook; B02b review response
+- **Start line:** `src/online/room-machine.ts` (`staging`, `loaded`, `tick`), `DuelRoom` `beginCountdown`, client `reportLoaded`;
+  run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `22e10ef` claim, `7926741` B02b follow-ups + [B14 runbook](docs/plans/pending/private-multiplayer-2-evidence/b14-gate-a-runbook.md),
+  `f23ddab` B03b (86 draw calls, six cars racing), `e4b43c4` B28c, `987e6a7` B16, `<docs>` docs, release.
+- Checks: typecheck; builds; `pnpm test` 1,233; full duel suite 20 passed; six-seat spec at Medium and Low.
+- Next: Codex review; then B15 (45 s drawing deadline, partial-drawing completion, sit-outs). B14 is owner-run.
 
 ### 2026-11-30 — Codex — B02b review
 - **B03b start:** capture six-car browser racing metrics in a six-seat room. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/six-seats.spec.ts --reporter=line` as the smoke check.
@@ -55,19 +63,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Commits: `2a60707` claim, `9258195` review follow-ups, `8ddd5b5` B31, `452798a` docs, release.
 - Checks: typecheck; `pnpm test` 1,232 passed; duel `six-seats` + `paddock` 5 passed. Not run: Render, iPhone.
 - Next: Codex review of `9258195`/`8ddd5b5`; then B02b (server harness 5–8 seats), B03b (six-car racing probe).
-
-### 2026-11-30 — Codex — B11–B13 review
-- **B31 start:** trace process CPU sampling and room resize accounting under `/stats`. Run `pnpm exec vitest run tests/unit/duel-capacity.test.ts`.
-- [Review](docs/reviews/2026-11-30-codex-b11-b13.md) (26d08f1). Check the circuit switch with held seats and `/health.maxSeats` consumers.
-- Checks: Vitest unavailable after npm exit 1. Playwright unavailable because pnpm was missing.
-- Next: B31, then B02b and B03b. B14 awaits all three.
-
-### 2026-11-30 — Claude Code — B11–B13 six-seat rooms behind the flag; B10 review response
-- **Start line:** `server/capacity.ts` (`roomWeight`, `maxSeatsFor`, `admits`), paddock Room size, `tests/duels/six-seats.spec.ts`;
-  run `npx vitest run tests/unit/duel-capacity.test.ts tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `0c9e6f1` claim, `bd02f79` B11 + B10 follow-up, `d188f8a` B12/B13, `96d61fd` test fix, `2d4e1c1` docs, release.
-- Production unchanged until `DUEL_MAX_SEATS` is set (default 4). B14 (gate A preflight on the live service, Q9) needs B02b, B03b, B31.
-- Checks: typecheck; `pnpm test` 1,231 (one compatibility expectation updated); duel `six-seats` (1), `private` + `paddock` (13).
-- Next: Codex review of `bd02f79`/`d188f8a`; then B31 (process CPU in `/stats`), B02b, B03b.
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).

@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b done (`docs/benchmarks/2026-11-30-b02b-server-seats.md`); next B03b, then B14 (gate A). Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B16 staging done (protocol 7); next B15 (drawing deadline). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -766,7 +766,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B02 | Server harness 2–8 seats (0.2) — done for 2–4 seats | M | B01 | fan-out, lag, gaps recorded |
 | B02b | Server harness 5–8 seats — **done 2026-11-30**: `run-duel-profile.mjs` (capacity, topology and latency tags, wire bytes with framing, workload-aligned CPU, step/frame/enqueue/lag from `/stats`); local record `docs/benchmarks/2026-11-30-b02b-server-seats.md` | S | B06, B10 | gate A numbers (Render run in B14) |
 | B03 | Client draw-call probe (0.3) — done for the drawing view | S | — | per-car draw calls racing + drawing |
-| B03b | Six-car racing probe through the normal entry (paints, effects, shadows) | S | B06 | ≤ 150 calls after B09 |
+| B03b | Six-car racing probe through the normal entry — **done 2026-11-30** (`f23ddab`): `six-seats.spec.ts` samples the host racing with six cars (frames rendered, shadows on): 86 draw calls at Medium and Low (software WebGL) | S | B06 | ≤ 150 calls after B09 |
 | B04 | Baseline record (0.4) | XS | B01–B03 | committed doc |
 | B05 | Static track queries (1.1, §9 O1) — profile done; changes 1 (branch search, `…-b05-branch.md`), 2 (barrier bounds first, `…-b05-barriers.md`) and **3 (seeded distance-only centre-line query; Golden Gate six seats −49.4 % mean / −37.4 % p95 / −36.3 % p99, LA Nights −41.0 %, Newport −37.9 %; `docs/benchmarks/2026-11-29-b05-centre-line.md`)** done 2026-11-29; O6 car-pair box rejection done 2026-11-30 (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); next: B08 | S–M | B01 | legacy identical; measured reduction on six-seat candidates; raw JSONL |
 | B06 | Seat limits / palette / renderer fix (1.2) — **done 2026-11-30**: `src/core/seat-limits.ts` (MIN 2, local 4, online offer 4, architecture 8); `LocalRace` 1–8; both themes 8 colours; vehicle paint never undefined (OI-1 closed); CSS identity `data-car` 0–7; 8 vehicle labels; local UI and online offer unchanged | S | — | `tests/unit/seat-limits.test.ts`, `tests/browser/eight-cars.spec.ts` |
@@ -777,9 +777,9 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B11 | Capacity weight × seats (2.2) — **done 2026-11-30** (`bd02f79`): room cost = weight × max(4, seats)/4; > 4 seats only within `DUEL_SEAT_BUDGET` (2.6: six on Newport, Golden Gate) and ≤ `DUEL_LARGE_ROOMS` (1); `/health.maxSeats` per circuit | XS | B10 | `duel-capacity`, `private-duels` |
 | B12 | Paddock 2–8 (2.3) — **done 2026-11-30** (`d188f8a`): host Room size row (2 to the circuit's limit), shown only when the server offers > 4 seats | S | B10 | `tests/duels/six-seats.spec.ts` drives it |
 | B13 | Six-seat duel spec (2.4) — **done 2026-11-30** (`d188f8a`): `tests/duels/six-seats.spec.ts` (duel test server `DUEL_MAX_SEATS=6`), six devices to identical Results | S | B07, B10 | green locally; CI pending |
-| B14 | Six-seat preflight (2.5, gate A) | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
+| B14 | Six-seat preflight (2.5, gate A) — owner-run; runbook `private-multiplayer-2-evidence/b14-gate-a-runbook.md` | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
 | B15 | Server deadlines, visible 45 s drawing countdown and partial-drawing completion (3.1) | TBD | B08 | Confirmed, partial and missing drawings at expiry, plus mobile countdown |
-| B16 | Staging + loaded (3.2) | S | B08 | tests |
+| B16 | Staging + loaded (3.2) — **done 2026-11-30** (`987e6a7`): `staging` phase, `loaded {round}`, 10 s deadline, `RoomView.deadline`; protocol 7 | S | B08 | `room-machine`, `private-duels`, duel suite |
 | B17 | Host migration on drop (3.3) | XS | B08 | test |
 | B18 | Graceful drain (3.4) | S | — | restart test; bounded by shutdown delay; room-ended message |
 | B18a | Seat keys, Away seats, Rejoin (3.5) | M | B08 | rejoin after 5 min and after app close |
@@ -794,7 +794,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
 | B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
-| B28c | Follow-up: when the app is backgrounded during a covered stretch, keep a background indicator instead of reporting the whole gap as panel time (still never in p95); bound the estimate by actual panel transitions if needed | XS | — | sampler unit test for the overlap (review `2026-11-29-codex-b05-branch-b28b-follow-up.md` finding 3) |
+| B28c | Background during covered time — **done 2026-11-30** (`e4b43c4`): panel time stops at the last skipped callback and one hidden interval is counted | XS | — | `race-sampler.test.ts` |
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
