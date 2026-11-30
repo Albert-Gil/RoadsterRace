@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B05 centre-line and O6 evidence reviewed. Next: compare O6 candidates, then B08. iPhone, B28c and Render gate pending | — |
+| Claude Code | 2026-11-30 | Response to the B05 centre-line/O6 review; O6 candidates (swept-box rejection vs sweep-and-prune), probe counters | `src/core/stepping.ts`, `src/core/vehicle-contact.ts`, `src/core/nearest.ts`, `src/core/simulation.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-30-codex-b05-centre-line-o6.md` (Response), `docs/plans/`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
