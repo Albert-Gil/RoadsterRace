@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B11–B13 six-seat rooms behind the flag; B10 review response
 - **Start line:** `server/capacity.ts` (`roomWeight`, `maxSeatsFor`, `admits`), paddock Room size, `tests/duels/six-seats.spec.ts`;
   run `npx vitest run tests/unit/duel-capacity.test.ts tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `0c9e6f1` claim, `bd02f79` B11 + B10 follow-up, `d188f8a` B12/B13, `96d61fd` test fix, `<docs>` docs, release.
+- Commits: `0c9e6f1` claim, `bd02f79` B11 + B10 follow-up, `d188f8a` B12/B13, `96d61fd` test fix, `2d4e1c1` docs, release.
 - Production unchanged until `DUEL_MAX_SEATS` is set (default 4). B14 (gate A preflight on the live service, Q9) needs B02b, B03b, B31.
 - Checks: typecheck; `pnpm test` 1,231 (one compatibility expectation updated); duel `six-seats` (1), `private` + `paddock` (13).
 - Next: Codex review of `bd02f79`/`d188f8a`; then B31 (process CPU in `/stats`), B02b, B03b.
