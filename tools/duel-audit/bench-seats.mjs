@@ -13,8 +13,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
  *   node --experimental-transform-types tools/duel-audit/bench-seats.mjs [options]
  *     --circuits coastal-launch,golden-gate,snowy-tahoe,lax   circuits to measure
  *     --seats 2-8                                              seat range (or a list: 2,4,6)
- *     --start pack|varied|both                                 pack: every car on the same practice line (contact-heavy);
- *                                                              varied: lines of 7 + 0.15 × seat s as in the audit
+ *     --start pack|varied|spread|both|<list>                   pack: every car on the same practice line (contact-heavy);
+ *                                                              varied: lines of 7 + 0.15 × seat s as in the audit;
+ *                                                              spread: lines of 7 + 0.75 × seat s (the pack separates
+ *                                                              after ghosting; probe-car-contacts.mjs); both = pack,varied
  *     --laps 3 --reps 3                                        laps per race, measured repetitions
  *     --base ../RoadsterRace-base                              optional baseline checkout: both builds alternate in one process
  *     --out results.jsonl                                      JSON lines (first line: machine and commits)
@@ -26,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, i, all) => (value.startsWith("--") ? [...pairs, [value.slice(2), all[i + 1]]] : pairs), []));
 const circuits = (args.circuits ?? "coastal-launch,golden-gate,snowy-tahoe,lax").split(",");
 const seats = (args.seats ?? "2-8").includes("-") ? (([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i))(args.seats?.split("-").map(Number) ?? [2, 8]) : args.seats.split(",").map(Number);
-const starts = args.start === "both" || !args.start ? ["pack", "varied"] : [args.start];
+const starts = args.start === "both" || !args.start ? ["pack", "varied"] : args.start.split(",");
 const laps = Number(args.laps ?? 3), reps = Number(args.reps ?? 3), out = args.out;
 
 /**
@@ -68,7 +70,7 @@ if (args.base) builds.baseline = await build(args.base);
 // compilation, frame packing and the warm-up race (`summarize-cpu-profile.mjs --without warmUp,prepareRoutes,packTick`).
 function prepareRoutes(b, track, circuit, n, start) {
   return Array.from({ length: n }, (_, seat) => {
-    const compiled = b.compileRoute(b.createPracticeSamples(track, start === "pack" ? undefined : 7 + seat * 0.15), track);
+    const compiled = b.compileRoute(b.createPracticeSamples(track, start === "pack" ? undefined : 7 + seat * (start === "spread" ? 0.75 : 0.15)), track);
     if (!compiled.ok) throw Error(`${circuit}: ${compiled.message}`);
     return compiled.route;
   });

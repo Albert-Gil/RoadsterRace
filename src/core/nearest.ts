@@ -90,7 +90,7 @@ export function polylineDistanceNear(point: Point, points: Point[], hint?: Polyl
   if (!g) { g = segmentGrid(Math.max(0, points.length - 1), i => [points[i], points[i + 1]]); polylineGrids.set(points, g); }
   const count = g.stamp.length;
   if (!count) return Infinity;
-  const seeded = !!hint && hint.segment >= 0 && hint.segment < count, boxes = boxesOf(g);
+  const seeded = !!hint && Number.isInteger(hint.segment) && hint.segment >= 0 && hint.segment < count, boxes = boxesOf(g);
   let best = Infinity, winner = -1;
   if (seeded) { best = segmentDistance(point, points[hint!.segment], points[hint!.segment + 1]); winner = hint!.segment; }
   const score = (i: number) => {

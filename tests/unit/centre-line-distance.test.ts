@@ -40,6 +40,8 @@ describe('centre-line distance for the surface (B05 change 3)', () => {
         if (n % 37 === 0) expect(expected).toBe(projectToPolyline(p, track.centerline, track.distances).distance);
         // A stale or out-of-range hint changes nothing.
         expect(polylineDistanceNear(p, track.centerline, { segment: track.centerline.length + 5 })).toBe(expected);
+        // Only an integer in range seeds the search (review 2026-11-30, finding 3).
+        for (const segment of [0.5, n % 3 + 0.25, NaN, Infinity, -Infinity, -1]) expect(polylineDistanceNear(p, track.centerline, { segment })).toBe(expected);
         expect(polylineDistanceNear(p, track.centerline, { segment: (n * 13) % (track.centerline.length - 1) })).toBe(expected);
       }
     });
