@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B08, B06, B07 and B09 done** (room machine, seat limits, two-row grid, instanced car parts); next B10. Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B08, B06, B07, B09 and B10 done** (… capacity in protocol 6 behind `DUEL_MAX_SEATS`, default 4); next B11. Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -773,7 +773,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B07 | Multi-row grid (1.3) — **done 2026-11-30** (`93e929b`): `startingGrid` two rows of up to four for 5–8 (Q1), back-row membership by rotation; online rotation = round − 1; 1–4 unchanged | M | B06, Q1 | `tests/unit/grid.test.ts`: all circuits, 2–8 cars, every rotation; legacy identical |
 | B08 | RoomMachine extraction (1.4) — **done 2026-11-30** (`7046a3e`): pure `src/online/room-machine.ts` (phases, seats, host, lines, sequences, votes, reservations, grace period, host commands incl. RESULTS → LOBBY); `server/duel-room.ts` is the adapter (messages ⇄ commands, effects, race loop, capacity); protocol 5 unchanged | M | — | protocol unchanged, suite green; `tests/unit/room-machine.test.ts` (incl. reservation expiry in the reopened lobby) and `private-duels.test.ts` |
 | B09 | Car mesh merge (1.5) — **done 2026-11-30** (`a08f066`): shared-material parts instanced (one call for all cars), paint/tail/brakes per car; 15 → 5.9 draw calls per added car (Low and Medium), triangles unchanged | M | B03 | `tests/browser/eight-cars.spec.ts` (≤ 9 per added car) |
-| B10 | Capacity, protocol 6 (2.1) | S | B06, B08 | flag-gated 2–6 |
+| B10 | Capacity, protocol 6 (2.1) — **done 2026-11-30** (`b872c27`): `RoomView.capacity`, `settings.capacity` (lobby, ≥ seats), `maxClients` follows, `/health.maxSeats`; `DUEL_MAX_SEATS` default 4 (clamped 4–6) | S | B06, B08 | `room-machine`, `private-duels` (flag off refuses 6; on: 6 seats, 7th refused) |
 | B11 | Capacity weight × seats (2.2) | XS | B10 | unit test |
 | B12 | Paddock 2–8 (2.3) | S | B10 | screenshots |
 | B13 | Six-seat duel spec (2.4) | S | B07, B10 | green in CI |

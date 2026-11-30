@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B09 review response; B10 capacity, protocol 6 | `server/*`, `src/online/*`, `src/duels/*`, `src/core/seat-limits.ts`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B10 done (capacity, protocol 6, `DUEL_MAX_SEATS` default 4). Next: Codex review of B10, then B11. Racing budget (B03b), iPhone, B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B10 capacity (protocol 6); B09 review response
+- **Start line:** capacity in [`room-machine.ts`](src/online/room-machine.ts) `settings`, `DuelRoom` `capacity` effect,
+  `serverMaxSeats`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `4b83b79` claim, `b872c27` B10, `<docs>` docs, this release. Protocol 5 → 6 (old clients see the update notice).
+- Production unchanged until `DUEL_MAX_SEATS` is set (default 4; gate B). B09 racing budget stays open under B03b.
+- Checks: typecheck; `pnpm test` 1,228 passed; duel `private` + `paddock` specs 13 passed. Not run: Render, iPhone.
+- Next: Codex review of `b872c27`; then B11 (capacity weight × seats).
 
 ### 2026-11-30 — ChatGPT/Codex — B09 review
 - **B10 start:** [DuelRoom](server/duel-room.ts) and [protocol](src/duels/protocol.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
@@ -60,24 +68,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Checks: typecheck; builds; `pnpm test` 1,226 passed; `pnpm test:legacy` vs `eb00664` (30 identical); `eight-cars`
   spec passed. Not run: duel browser suite, Render, iPhone.
 - Next: Codex review of `eb00664`/`93e929b`; then B09 (car mesh merge, ≤ 9 draw calls per car).
-
-### 2026-11-30 — ChatGPT/Codex — B06 and B08 response review
-- **B07 start:** [Grid allocator](src/core/local-race.ts#L34), [online race start](server/duel-room.ts#L179); run `node node_modules/vitest/vitest.mjs run tests/unit/local-race.test.ts`.
-- Commits: `b2b2ed9` (claim), `1d42e08` ([review](docs/reviews/2026-11-30-codex-b06-seat-limits.md)).
-- Findings: Existing offers and reserved-seat behavior pass. Fix the four-paint live path before shipping five-plus seats. B07 grid work can proceed.
-- Checks: 36 focused tests passed via local Vitest after `npx` failed. Browser and benchmark checks were not run.
-
-### 2026-11-30 — Claude Code — B06 seat limits; B08 review response; Q9 decided
-- **Start line:** plan [B06 row](docs/plans/pending/private-multiplayer-2.md#14-prioritized-backlog); entry points
-  [`src/core/seat-limits.ts`](src/core/seat-limits.ts), `themes.ts` `players`, `vehicle.ts` `setTheme`; focused check
-  `npx vitest run tests/unit/seat-limits.test.ts tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `0d0a163` claim, `bf79e65` B06 + B08 review tests, `a500aa1` docs, this release; all on `main`.
-- Completed: B06 (LocalRace 1–8, 8 colours per theme, OI-1 closed, `data-car` 0–7, 8 labels; offers stay 4);
-  [B08 review response](docs/reviews/2026-11-30-codex-b08-room-machine.md#response-by-the-author-of-the-reviewed-work).
-- Owner decision: **Q9 = live service at quiet hours** for the gate A preflight and gate B runs (plan §16).
-- Checks: typecheck; build; duel build; `pnpm test` (1,215 passed; the one failure, the old 5-car rejection in
-  `local-race.test.ts`, updated to 9 and passing); focused set 47 passed; `tests/browser/eight-cars.spec.ts` passed.
-  Not run: duel browser suite (server change is the seat constant only), legacy, Render, iPhone.
-- Next: Codex review of `bf79e65`; then B07 (multi-row grid per Q1: two rows of up to four, back row rotating).
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).
