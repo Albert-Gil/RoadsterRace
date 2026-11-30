@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B28b boundaries/B05 profile review (5 findings); B05 change 1 (branch projection); phase-label escaping | `src/core/support.ts`, `src/core/simulation.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `src/ui/panels/settings.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md` (Response), `docs/benchmarks/`, `docs/plans/`, `docs/GRAPHICS.md` |
+| none | 2026-11-29 | B05 change 1 done; B28b third revision. iPhone comparison ready on the release of this handoff commit. Next: B05 barriers/centre-line, then B08. B29/B30 pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,37 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B05 change 1 (branch search); B28b boundaries and phase-name escaping
+- Commits: `8192bfb` (take turn), `e4c331e` (B05 change 1), `65e8201` (phase-name escaping), `8d9ab31` (B28b interval
+  boundaries and review response), then this handoff, on `main`.
+- Completed:
+  - [Review response](docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md#response-by-the-author-of-the-reviewed-work):
+    5 findings accepted.
+  - B05 change 1: `sampleSurface` bounds the jump/Hop branch search by the road distance it already has
+    (`branchDistanceBelow`); `branchProjection` and the route compiler are unchanged. Compared with the best-branch
+    bound: [results](docs/benchmarks/2026-11-29-b05-branch.md). Same machine, alternating builds, pack start, 3 laps × 3:
+    LA Nights six seats mean 0.623 → 0.460 ms (−26.2 %), p95 0.932 → 0.750 (−19.5 %), p99 1.040 → 0.865 (−16.8 %);
+    four and eight seats −20 to −29 %; Golden Gate −2 to −6 %; Newport Island (no branches) within ±3 % noise;
+    contacts and finishers identical. Measured steps now separated from warm-up, routes and packing in profiles:
+    the LA Nights branch search went from 24.2 % to 2.4 % of measured six-seat steps.
+  - Combined worksheet estimate (six-seat LA Nights + four-seat Newport): ≈ 61.9 → ≈ 46 ms/s; still an estimate.
+    Six-seat rollout stays gated on the measured combined test on the target Render service (plan §12 gate B).
+  - B28b: loading taken from the interval's start (or a rebuild during it); covered time includes the boundary to the
+    first visible frame, labelled "about"; stored phase names validated and escaped.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (114 files, 1151 tests); `pnpm test:legacy` against
+  `8192bfb` (30 fixtures match); duel browser suite 19/19; browser `graphics`, `prototype`, `hop`, `la-nights` specs
+  24/26 in the test copy. The two others record video and need ffmpeg (missing here). Without video, the Hop/ramp
+  capture passed; the LA Nights channel-shortcut race timed out twice in that copy, then passed in 2.3 min in a clean
+  worktree at `8d9ab31`, `e4c331e` and `8192bfb` alike. Cause of the copy-only timeout not identified; worth watching
+  in CI. Not run: the rest of the general browser suite (OI-2), Render target-host test, physical iPhone.
+- iPhone comparison: use the release of this handoff commit (wait for its run to be green); both passes (Auto, then
+  fixed Medium) on that same build, procedure as in the 2026-11-29 B28b entry below. Caveats: covered time is an
+  estimate; a note listing loading intervals or "first frame shown after the start" is partial evidence — repeat that
+  race (in the same room, Race again) and use the repeat.
+- Next actions: owner runs the iPhone test and sends the two screenshots (then B29/B30). Codex may review `e4c331e`,
+  `65e8201`, `8d9ab31`. Agents: B05 next — Golden Gate barrier sweep (bounds rejection vs a spatial index; no sloped
+  faces there) and the centre-line query; then B08.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent B28b boundary and B05 profile review
 - Commits: `13c86ae` (take turn), `475d0a9` (review), on `main`.
