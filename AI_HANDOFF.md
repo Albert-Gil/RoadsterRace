@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
+| ChatGPT/Codex | 2026-11-29 | Record the dynamic race camera idea | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/race-camera-zoom.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
