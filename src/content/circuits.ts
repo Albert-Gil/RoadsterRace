@@ -48,6 +48,9 @@ const circuitDefinitions: CircuitDefinition[] = [
   {id:sanDiegoFleetTrack.id,number:'09',scenery:'naval',track:sanDiegoFleetTrack,difficulty:'EXPERT / 4',tagline:'Across the fleet.',description:'Stationary flight decks and ship-to-ship crossings in a Pacific harbor.',features:[`${Math.round(sanDiegoFleetTrack.length)} m`]},
   {id:laxTrack.id,number:'10',scenery:'airport',track:laxTrack,difficulty:'EXPERT / 4',tagline:'Clear for takeoff.',description:'Seven terminals, an elevated horseshoe and twin runway straights.',features:[`${Math.round(laxTrack.length)} m`]},
 ];
+// Published barrier arrays are immutable (barrier caches key on the array and its order): freezing makes an in-place
+// edit throw instead of silently desynchronizing a cache (review docs/reviews/2026-11-29-codex-b05-barriers.md, finding 2).
+for (const circuit of circuitDefinitions) Object.freeze(circuit.track.barriers);
 export const circuits: readonly CircuitDefinition[] = circuitDefinitions.map(circuit => ({ ...circuit, artwork: `assets/circuits/${circuit.id}.webp` }));
 export const defaultCircuit = circuits[0];
 /**

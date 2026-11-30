@@ -7,6 +7,13 @@ These rules apply to every agent; the product rules below them still apply in fu
 - **Source of truth:** GitHub `Albert-Gil/RoadsterRace`, branch `main` only (owner decision). Agents **take turns**: before
   editing, read [`AI_HANDOFF.md`](AI_HANDOFF.md); if another agent holds the turn, do not edit. Take the turn by updating
   its header, and end every turn with a handoff entry. No concurrent edits, no long-lived branches.
+- **A claim counts only once GitHub shows it** (review `docs/reviews/2026-11-29-codex-b05-barriers.md`, finding 1). Every
+  turn, documentation and review turns included: fetch `main`, read the holder in the remote `AI_HANDOFF.md`, commit the
+  claim alone on that exact head, publish it with a normal (non-force) push, and confirm on GitHub that you are the
+  holder before editing or reviewing anything. If the push is rejected, fetch and reread the holder before retrying.
+  An agent that cannot publish its own claim (Claude Code hands commits to the owner as bundles) gives the owner the
+  claim bundle first and waits until GitHub shows it. Release the same way: push the release commit and confirm the
+  holder reads `none`.
 - **Where things live:** plans and status in [`docs/plans/`](docs/plans/PROGRESS.md) (one plan per file, `pending/` →
   `archive/`); current architecture in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); decisions in
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues

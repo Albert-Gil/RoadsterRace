@@ -41,8 +41,10 @@ function segmentPair(a: Point, b: Point, c: Point, d: Point) {
 }
 
 /**
- * Planar bounds of every barrier in an array, packed [minX, maxX, minZ, maxZ] per barrier, cached per array (track
- * definitions are immutable during a race; local filtered arrays built by route checks get their own entry).
+ * Planar bounds of every barrier in an array, packed [minX, maxX, minZ, maxZ] per barrier, cached per array identity.
+ * Invariant: a published barrier array is never reordered or edited in place (`TrackDefinition.barriers` is readonly
+ * and the registered circuits' arrays are frozen); to change barriers, publish a new array. Local filtered arrays built
+ * by route checks are new arrays and get their own entry.
  */
 const boxCache = new WeakMap<readonly TrackBarrier[], Float64Array>();
 function barrierBoxes(barriers: readonly TrackBarrier[]) {

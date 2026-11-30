@@ -15,7 +15,7 @@ import {urbanPromenade} from '../../src/presentation/urban-promenade';
 import {onCityLand} from '../../src/content/golden-city';
 
 const contains=(p:{x:number;z:number},b:{footprint:{x:number;z:number}[]})=>insideBarrier(p,{...b,id:'',height:0})||edgeDistance(p,b.footprint)<.001;
-function bounded(g:Geometry,polygons:{footprint:{x:number;z:number}[]}[]){
+function bounded(g:Geometry,polygons:readonly {footprint:{x:number;z:number}[]}[]){
  expect([...g.positions,...g.toVertexData().normals!].every(Number.isFinite)).toBe(true);
  for(let i=0;i<g.positions.length;i+=3){const p={x:g.positions[i],z:g.positions[i+2]};expect(polygons.some(b=>contains(p,b)),JSON.stringify(p)).toBe(true);}
 }

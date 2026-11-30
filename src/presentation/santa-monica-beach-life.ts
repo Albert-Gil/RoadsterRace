@@ -127,7 +127,7 @@ export function santaBeachLife(track: TrackDefinition, layout: SantaLayout) {
   const clearOfJump = (p: Point, margin: number) => { const q = jumpCoordinates(p, jump); return !(q.along > -12 - margin && q.along < jump.corridorLength + 12 + margin && Math.abs(q.across) < jump.width / 2 + 6 + margin); };
   const visible = (p: Point) => SANTA.views.some(v => p.x >= v.minX && p.x <= v.maxX && p.z >= v.minZ && p.z <= v.maxZ);
   // Bounding boxes let distance checks skip the far majority of decks and footprints.
-  const bounded = <T extends { footprint: Point[] }>(list: T[]) => list.map(item => { const xs = item.footprint.map(p => p.x), zs = item.footprint.map(p => p.z); return { item, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }; });
+  const bounded = <T extends { footprint: Point[] }>(list: readonly T[]) => list.map(item => { const xs = item.footprint.map(p => p.x), zs = item.footprint.map(p => p.z); return { item, minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) }; });
   const near = <T>(list: { item: T; minX: number; maxX: number; minZ: number; maxZ: number }[], p: Point, d: number) => list.filter(b => p.x > b.minX - d && p.x < b.maxX + d && p.z > b.minZ - d && p.z < b.maxZ + d).map(b => b.item);
   const decks = bounded(track.supports!.filter(s => s.id !== 'beach-land')), solids = bounded(track.barriers);
   const clearOfDecks = (p: Point, d: number) => near(decks, p, d).every(s => !insidePolygon(p, s.footprint) && edgeDistance(p, s.footprint) > d);

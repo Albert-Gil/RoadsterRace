@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { cpus, platform, release, totalmem } from "node:os";
-import { resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 /**
@@ -31,18 +31,29 @@ const laps = Number(args.laps ?? 3), reps = Number(args.reps ?? 3), out = args.o
 
 /**
  * Exact source identity of a build (review docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md finding 1): a
- * SHA-256 over every file under src/ (path and bytes, sorted), the checkout's commit and whether src/ has uncommitted
+ * SHA-256 over every file under src/, sorted, the checkout's commit (short and full) and whether src/ has uncommitted
  * changes, so a working-tree candidate is distinguishable from its parent commit.
+ * Conventions (review docs/reviews/2026-11-29-codex-b05-barriers.md finding 3), so the same tree hashes the same on any
+ * OS: each file contributes its path relative to the checkout with "/" separators and a leading "/" (e.g.
+ * "/src/core/barriers.ts"), then its bytes, with CRLF read as LF for text files (no NUL byte), since a Windows
+ * checkout may convert line endings. Linux checkouts of this repository (LF) hash identically to earlier records.
  */
 function sourceIdentity(root) {
   const files = [];
   const walk = dir => { for (const name of readdirSync(dir)) { const path = resolve(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push(path); } };
   walk(resolve(root, "src"));
   const hash = createHash("sha256"), base = resolve(root);
-  for (const path of files.sort()) { hash.update(path.slice(base.length)); hash.update(readFileSync(path)); }
-  let commit = "unknown", dirty = null;
-  try { commit = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); dirty = execSync("git status --porcelain -- src", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim().length > 0; } catch { /* not a checkout (e.g. a source archive) */ }
-  return { commit, dirty, sourceSha256: hash.digest("hex").slice(0, 16) };
+  const keyed = files.map(path => ["/" + relative(base, path).split(sep).join("/"), path]).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  for (const [key, path] of keyed) {
+    const bytes = readFileSync(path);
+    hash.update(key); hash.update(bytes.includes(0) ? bytes : Buffer.from(bytes.toString("latin1").replace(/\r\n/g, "\n"), "latin1"));
+  }
+  let commit = "unknown", commitFull = "unknown", dirty = null;
+  try {
+    const git = args => execSync(`git ${args}`, { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
+    commitFull = git("rev-parse HEAD"); commit = commitFull.slice(0, 7); dirty = git("status --porcelain -- src").length > 0;
+  } catch { /* not a checkout (e.g. a source archive) */ }
+  return { commit, commitFull, dirty, sourceSha256: hash.digest("hex").slice(0, 16) };
 }
 const runnerSha256 = createHash("sha256").update(readFileSync(fileURLToPath(import.meta.url))).digest("hex").slice(0, 16);
 async function build(root) {

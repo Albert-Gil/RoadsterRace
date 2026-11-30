@@ -52,6 +52,38 @@ function referenceSweep(from: Point, to: Point, oldHeading: number, heading: num
   return { position, velocity: v, impact, point, collided };
 }
 
+describe('barrier arrays and ties (review 2026-11-29-codex-b05-barriers.md, finding 2)', () => {
+  const base = circuits[0].track;
+  const square = (id: string, x: number, size = 4, height = 1) => ({ id, height, footprint: [{ x, z: -size }, { x: x + size * 2, z: -size }, { x: x + size * 2, z: size }, { x, z: size }] });
+  it('registered circuits publish frozen barrier arrays, so an in-place reorder cannot desynchronize the cache', () => {
+    for (const { track } of circuits) {
+      expect(Object.isFrozen(track.barriers)).toBe(true);
+      expect(() => (track.barriers as unknown as unknown[]).reverse()).toThrow();
+    }
+  });
+  it('an exact tie keeps the earlier barrier in each independently ordered array, as the original checks do', () => {
+    // Two identical boxes at the same place: equal depth from any probe.
+    const a = square('tie-a', -2), b = square('tie-b', -2);
+    for (const barriers of [[a, b], [b, a]]) {
+      const track = { ...base, barriers };
+      for (const p of [{ x: 0, z: 0 }, { x: -3.2, z: 0.4 }, { x: 6.5, z: -3.9 }]) for (const heading of [0, 1, -2.4]) {
+        const bounds = barrierContactUsing('bounds', p, heading, track), scan = barrierContactUsing('scan', p, heading, track);
+        same(bounds, scan); expect(bounds?.barrier).toBe(barriers[0]);
+      }
+    }
+  });
+  it('protected and permitted sweeps across changing heights match the original checks', () => {
+    // A low rail that a jumping car may clear, a permitted (jumpable) block and a tall wall, crossed while rising and falling.
+    const barriers = [square('low-rail', 2, 3, 0.6), square('jumpable', 10, 3, 1.2), square('wall', 18, 3, 6)];
+    const track = { ...base, barriers };
+    for (const permitted of [[], ['jumpable'], ['jumpable', 'low-rail']]) for (const [h0, h1] of [[0, 0], [0, 2], [2.2, 0.1], [0.7, 0.7]]) for (const protect of [false, true]) {
+      const from = { x: -4, z: 0.3 }, to = { x: 26, z: -0.4 }, velocity = { x: 30, z: 0 };
+      expect(sweepVehicle(from, to, Math.PI / 2, Math.PI / 2 + 0.05, velocity, track, h0, h1, protect, permitted))
+        .toEqual(referenceSweep(from, to, Math.PI / 2, Math.PI / 2 + 0.05, velocity, track, h0, h1, protect, permitted));
+    }
+  });
+});
+
 describe('barrier lookup with planar rejection first (B05)', () => {
   for (const { track } of circuits) {
     it(`${track.id}: contacts are identical to the original order of checks`, () => {

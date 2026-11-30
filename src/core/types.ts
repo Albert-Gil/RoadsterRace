@@ -41,7 +41,8 @@ export interface TrackDefinition {
   roadWidth: number;
   carWidth: number;
   carLength: number;
-  barriers: TrackBarrier[];
+  /** Published barriers: never reordered or edited in place after the track is built (caches key on the array; publish a new array to change them). */
+  barriers: readonly TrackBarrier[];
   length: number;
   distances: number[];
   start: Point;

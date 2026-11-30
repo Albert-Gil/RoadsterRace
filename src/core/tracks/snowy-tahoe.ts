@@ -45,10 +45,11 @@ export const snowyTahoeTrack: TrackDefinition = {
   ],
 };
 snowyTahoeTrack.terrain=buildTahoeTerrain(snowyTahoeTrack);
-for(const p of tahoeRoadsidePockets){
+// Roadside pockets need the built terrain; the barrier list is then published as a new array (never edited in place).
+snowyTahoeTrack.barriers=[...snowyTahoeTrack.barriers,...tahoeRoadsidePockets.map(p=>{
  const footprint=obstacleRectangle(p.x-p.width/2,p.z,p.width,p.depth),heights=footprint.map(q=>terrainElevation(q,snowyTahoeTrack)),baseHeight=Math.min(...heights);
- snowyTahoeTrack.barriers.push({id:p.id,kind:'service-barrier',baseHeight,height:Math.max(...heights)-baseHeight+3.6,footprint});
-}
+ return {id:p.id,kind:'service-barrier' as const,baseHeight,height:Math.max(...heights)-baseHeight+3.6,footprint};
+})];
 snowyTahoeTrack.centerline=annotateRoad(centerline,snowyTahoeTrack);
 snowyTahoeTrack.start=snowyTahoeTrack.centerline[0];
 snowyTahoeTrack.hopShortcuts![0].branch=annotateRoad(branch.map(p=>({...p,courseProgress:progress(p)})),snowyTahoeTrack);
