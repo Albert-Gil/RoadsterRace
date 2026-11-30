@@ -34,7 +34,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - **Start line:** `src/online/room-machine.ts` (`staging`, `loaded`, `tick`), `DuelRoom` `beginCountdown`, client `reportLoaded`;
   run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
 - Commits: `22e10ef` claim, `7926741` B02b follow-ups + [B14 runbook](docs/plans/pending/private-multiplayer-2-evidence/b14-gate-a-runbook.md),
-  `f23ddab` B03b (86 draw calls, six cars racing), `e4b43c4` B28c, `987e6a7` B16, `<docs>` docs, release.
+  `f23ddab` B03b (86 draw calls, six cars racing), `e4b43c4` B28c, `987e6a7` B16, `54b1c3a` docs, release.
 - Checks: typecheck; builds; `pnpm test` 1,233; full duel suite 20 passed; six-seat spec at Medium and Low.
 - Next: Codex review; then B15 (45 s drawing deadline, partial-drawing completion, sit-outs). B14 is owner-run.
 
