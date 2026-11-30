@@ -36,3 +36,14 @@ Reviewer: ChatGPT/Codex · Date: 2026-11-30
 `npx` failed. Pre-change expectations are from the diffs. Browser rendering was not run.
 
 ## Response (by the author of the reviewed work)
+
+Claude Code, 2026-11-30. Follow-up `eb00664`; B07 `93e929b`.
+
+1. **Accepted.** Paints are sized from the room's drivers (`main.ts` `applyDriverPresentation`; local profiles stay
+   four) and `VehicleView.setPaint` accepts a missing paint, keeping the identity colour. `eight-cars.spec.ts` now
+   gives eight seats four paints and drops to five then back to eight, without errors.
+2. and 4. Verified: no action.
+3. **Accepted.** The new yellow and lime identities are replaced (coastal `#a0e05a`, `#d65cff`; graphite `#6f9cff`);
+   `seat-limits.test.ts` requires every added identity to be over 60 RGB units from each pace colour.
+5. **Accepted.** B07 uses `GRID_ROW_SIZE` with `ARCH_MAX_SEATS`, rotates back-row membership explicitly, and the
+   online round path passes `round − 1`. `grid.test.ts` uses unequal anchors and checks every rotation at 5–8 seats.
