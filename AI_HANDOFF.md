@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B16 reviewed. Next: B15 (45 s drawing deadline, partial lines, sit-outs). B14 owner-run after runbook correction; iPhone pending | — |
+| Claude Code | 2026-11-30 | B16 review response; B15 drawing deadline, partial completion, sit-outs | `server/*`, `src/online/*`, `src/duels/*`, `src/core/*`, `src/main.ts`, `tools/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
