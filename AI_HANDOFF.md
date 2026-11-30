@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B07 two-row grid; B06 review response
 - **Start line:** [`startingGrid`/`rowLayout`](src/core/local-race.ts) and `DuelRoom.startRace` rotation; run
   `npx vitest run tests/unit/grid.test.ts tests/unit/local-race.test.ts`.
-- Commits: `2f91d71` claim, `eb00664` B06 follow-ups (live paints, pace-clear colours), `93e929b` B07, `<docs>` docs,
+- Commits: `2f91d71` claim, `eb00664` B06 follow-ups (live paints, pace-clear colours), `93e929b` B07, `7f77587` docs,
   this release.
 - Completed: B07 (5–8 cars in two rows of up to four, back row by rotation; online rotation = round − 1; 1–4 unchanged);
   [B06 review response](docs/reviews/2026-11-30-codex-b06-seat-limits.md#response-by-the-author-of-the-reviewed-work).
