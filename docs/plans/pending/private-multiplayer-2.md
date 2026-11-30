@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); next B02b, B03b, B31, then B14 (gate A). Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); next B02b, B03b, then B14 (gate A). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -619,7 +619,7 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
   capture including WebSocket framing.
 - B03b and B09: six-car racing probe through the normal entry (distinct paints, effects and shadows) ≤ 150 draw calls on
   Low/Medium; the 90/150 budgets are unchanged.
-- B31 deployed (process CPU, mean step, seats, frame-build time in `/stats`), then one preflight run on a Render Free
+- B31 deployed (process CPU, mean step, seats, frame-build time in `/stats` — code done 2026-11-30, `8ddd5b5`; live once released), then one preflight run on a Render Free
   instance (Q9, decided 2026-11-30: the live service at quiet hours).
 
 *Gate B — production switch `DUEL_MAX_SEATS=6` (Phase 8):*
@@ -797,7 +797,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B28c | Follow-up: when the app is backgrounded during a covered stretch, keep a background indicator instead of reporting the whole gap as panel time (still never in p95); bound the estimate by actual panel transitions if needed | XS | — | sampler unit test for the overlap (review `2026-11-29-codex-b05-branch-b28b-follow-up.md` finding 3) |
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
-| B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time | XS | — | fields visible; unit test |
+| B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
 | B32 | Private Room driver car previews and visible room-code entry (§6.3) | TBD | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
