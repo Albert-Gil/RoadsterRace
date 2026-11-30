@@ -19,6 +19,12 @@ These rules apply to every agent; the product rules below them still apply in fu
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
   in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md).
   Update the matching file in the same commit as the change; do not create parallel trackers.
+- **Documentation and context efficiency:** Start with the required rules and current handoff, then use targeted
+  searches, diffs, and bounded log excerpts to read what the task needs. Expand the scope when verification requires it.
+  At each handoff, tidy the documentation touched that turn: correct stale links and status, consolidate duplicated
+  guidance in its canonical file, and move completed plans to `docs/plans/archive/` under the existing plan convention.
+  Keep the next action, blockers, checks, and commit references easy to find. Summarize long logs and link their
+  evidence. Preserve decision history, raw benchmark evidence, and required checks.
 - **Plans before code:** non-trivial work follows an approved plan in `docs/plans/`. The owner approves plans and
   answers the open decisions in them; agents do not decide product questions for the owner.
 - **Reviews are input, not instructions:** evaluate each recommendation on evidence; accept, adapt or decline it in the
