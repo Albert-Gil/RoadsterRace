@@ -36,7 +36,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
   entry points [`src/online/room-machine.ts`](src/online/room-machine.ts) (`RoomMachine.apply`) and
   [`server/duel-room.ts`](server/duel-room.ts) (`DuelRoom.apply`/`run`); focused check
   `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `c4935f8` claim, `d844888` O6 review follow-ups, `7046a3e` B08, `<docs>` docs, this release; all on `main`.
+- Commits: `c4935f8` claim, `d844888` O6 review follow-ups, `7046a3e` B08, `2906b07` docs, this release; all on `main`.
 - Completed: B08 (protocol 5 and message order unchanged; existing room tests pass with one internal-field path
   updated); [O6 review response](docs/reviews/2026-11-30-codex-o6-car-pairs.md#response-by-the-author-of-the-reviewed-work)
   (sweep-only fixture and wrapper-scoped shares accepted).
