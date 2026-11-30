@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B05 barrier review; B05 change 3 (centre-line query: projection reuse vs previous-segment pruning); car-to-car profile before O6 | `src/core/nearest.ts`, `src/core/simulation.ts`, `src/core/barriers.ts`, `tools/duel-audit/*`, `tests/unit/*`, `docs/benchmarks/`, `docs/reviews/2026-11-29-codex-b05-barriers.md` (Response), `docs/plans/`, `AGENTS.md` (turn-claim rule) |
+| none | — | — | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,35 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B05 change 3, barrier review response, car-to-car profile before O6
+- Commits: `c6f05a8` (claim, confirmed on GitHub before editing), `0648385` turn-claim rule, immutable barrier arrays,
+  portable source identity; `c05c693` B05 change 3 (seeded distance-only centre-line query); `d80b673` records, plan,
+  probe and review response; this release commit. All on `main`.
+- Completed: [Response to all five findings](docs/reviews/2026-11-29-codex-b05-barriers.md#response-by-the-author-of-the-reviewed-work)
+  (all accepted; 4 adapted: the surface reads only the distance, so the landed query returns the distance and leaves
+  points, progress and tie order on `projectToPolylineNear` untouched). B05 change 3 landed after comparing reuse
+  with previous-segment pruning ([record](docs/benchmarks/2026-11-29-b05-centre-line.md)).
+- Findings (verified, paired on one Linux sandbox; src `bac18c858545d4d7` → `2b272596638b5995`, runner
+  `cae8f6e499940fd2`): Golden Gate six seats 0.462 → 0.234 ms mean (−49.4 %), p95 −37.4 %, p99 −36.3 %; LA Nights
+  −41.0 / −25.9 / −21.9 %; Newport −37.9 / −24.7 / −20.2 %; LAX (control, `locateRoad`) unchanged. Candidates on Golden
+  Gate six seats: reuse −35.2 %, seeded −44.0 % mean. Projections per query 84–101 → 2.5; rings and candidates
+  unchanged by the seed. Contacts, finishers and ticks identical.
+- Findings (O6, verified): the controlled spread start separates the cars (nearest car 21–51 m) where `varied` barely
+  does on Newport. Car-to-car work is 54–66 % of measured steps in every workload, 60–63 % at eight seats spread; at
+  most 1.1 % of attempted pair tests become contacts. The plan's trigger (> 15 % at eight cars) is met.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (116 files, 1,181 tests); `pnpm test:legacy` against
+  `0648385` (30 fixtures identical); `tests/unit/centre-line-distance.test.ts`, `barrier-lookup.test.ts`,
+  `branch-distance.test.ts`; `pnpm duel:build`; duel suite `private.spec.ts` (9) and `venues.spec.ts` +
+  `paddock.spec.ts` (7); browser `circuits.spec.ts` and `hop.spec.ts` (hop keyboard case passed on rerun after the dev
+  server dropped mid-run). Not run: the hop video-capture case (ffmpeg missing in the sandbox), the rest of the browser
+  suite, iPhone.
+- Next actions: (1) O6: benchmark a conservative swept-box pair rejection against sweep-and-prune, keeping ascending
+  pair order, swept and height-sensitive candidates, the recovery occupancy path and simultaneous resolution; same
+  equivalence and legacy checks, Golden Gate / LA Nights / Newport at 6 and 8 seats, pack and spread. (2) Then B08.
+  B28b owner iPhone reading and B28c remain pending; B29/B30 wait for comparable iPhone readings.
+- Review requests: ChatGPT/Codex review of `0648385`, `c05c693` and `d80b673` (especially the seeded hint's tie
+  handling and the O6 counting method) before or alongside O6.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent B05 barrier review
 - Commits: `16aecce` (published claim), `ede935a` (review), on `main`.
