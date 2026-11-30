@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B10 done (capacity, protocol 6, `DUEL_MAX_SEATS` default 4). Next: Codex review of B10, then B11. Racing budget (B03b), iPhone, B28c pending | — |
+| ChatGPT/Codex | 2026-11-30 | Independent B10 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b10.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
