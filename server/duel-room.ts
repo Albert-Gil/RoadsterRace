@@ -16,6 +16,7 @@ import { snowyTahoeTrack } from '../src/core/tracks/snowy-tahoe';
 import { yosemiteTrack } from '../src/core/tracks/yosemite';
 import { laxTrack } from '../src/core/tracks/lax';
 import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src/core/types';
+import { ONLINE_MAX_SEATS } from '../src/core/seat-limits';
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
 import { admits, capacitySettings } from './capacity';
@@ -61,7 +62,7 @@ function readStroke(input: unknown, track: TrackDefinition) {
  * reconnection. Game rules live in `src/online/room-machine.ts`.
  */
 export class DuelRoom extends Room {
-  maxClients = 4;
+  maxClients = ONLINE_MAX_SEATS;
   maxMessagesPerSecond = 30;
   patchRate = null;
   /** Seconds a dropped seat is held (tests shorten it). */

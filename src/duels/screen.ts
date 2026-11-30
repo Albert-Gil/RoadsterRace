@@ -1,3 +1,4 @@
+import { ONLINE_MAX_SEATS } from '../core/seat-limits';
 import type { Standing } from '../core/local-race';
 import { duelVenues, type DriverSeat, type RoomView } from './protocol';
 
@@ -11,7 +12,8 @@ export const SEAT_STATUS_TEXT: Record<SeatStatus, string> = {
   joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', reconnecting: 'Reconnecting', racing: 'Racing',
   finished: 'Finished', out: 'DNF', deciding: 'Choosing', 'race-again': 'Race again', 'new-lines': 'New lines',
 };
-export const MAX_SEATS = 4;
+/** Seats a private room offers (src/core/seat-limits.ts). */
+export const MAX_SEATS = ONLINE_MAX_SEATS;
 
 export interface SeatCard {
   /** The room's stable seat id (session id): cards are updated in place by it. */

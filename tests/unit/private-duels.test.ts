@@ -397,6 +397,43 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>[host,third].every(d=>d.view?.phase==='drawing'&&d.view.round===2));
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
+  it('a full room with a seat held for reconnection still declines a fifth driver, and the held seat comes back (B06)',async()=>{
+    const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
+    const host=new Driver(await client.create('private_duel',opts)), drivers=[host];
+    try{
+      for(let i=0;i<3;i++)drivers.push(new Driver(await client.joinById(host.room.roomId,opts)));
+      const dropped=drivers[3], token=dropped.room.reconnectionToken, id=dropped.room.sessionId;
+      dropped.room.reconnection.enabled=false;dropped.room.connection.close(4001);
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&!s.connected));
+      await expect(client.joinById(host.room.roomId,opts)).rejects.toThrow();
+      expect(host.view!.drivers).toHaveLength(4);
+      drivers[3]=new Driver(await client.reconnect(token));
+      await until(()=>host.view!.drivers.every(s=>s.connected));
+      expect(drivers[3].room.sessionId).toBe(id);
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  });
+  it('sync replies room, own line, frame, cooldowns in order; the 15-minute cap withdraws unfinished cars and sends the final frame before Results (B08 review)',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom,log:string[]=[];
+    for(const type of ['room','ownLine','frame','cooldowns'])host.room.onMessage(type,(m:{phase?:string})=>log.push(type==='room'?'room:'+m.phase:type));
+    try{
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      for(let i=0;i<400&&room['view'].phase!=='racing';i++)room['advance'](1000/60);
+      await delay(200);log.length=0;host.room.send('sync');await until(()=>log.includes('cooldowns'));
+      expect(log).toEqual(['room:racing','ownLine','frame','cooldowns']);
+      // Jump the race clock past 15 minutes: both cars are unfinished, so both are withdrawn and the race ends.
+      room['race']!.tick=15*60*60+1;log.length=0;room['advance'](1000/60);
+      await until(()=>host.view?.phase==='results');
+      expect(room['seats'].every((s:{withdrawn:boolean})=>s.withdrawn)).toBe(true);
+      const results=log.indexOf('room:results');expect(results).toBeGreaterThan(0);expect(log[results-1]).toBe('frame');
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');

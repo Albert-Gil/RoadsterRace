@@ -54,6 +54,7 @@ describe('RoomMachine (B08)', () => {
     const guestCommands: RoomCommand[] = [
       { type: 'start', by: 'g' }, { type: 'settings', by: 'g', circuit: 'b', laps: 3 }, { type: 'remove', by: 'g', id: 'h' }, { type: 'lobby', by: 'g', round: 1 }];
     const phases: [DuelPhase, () => RoomMachine<Venue>][] = [['lobby', () => lobby()], ['drawing', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); return m; }],
+      ['countdown', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0); return m; }],
       ['racing', () => racing()], ['results', () => results()]];
     for (const [phase, build] of phases) for (const command of guestCommands) {
       const m = build(), before = JSON.stringify(m.view());
@@ -61,9 +62,9 @@ describe('RoomMachine (B08)', () => {
       expect(JSON.stringify(m.view())).toBe(before);
     }
     // The host's commands outside their phase are ignored too.
-    const outside: [RoomCommand, DuelPhase[]][] = [[{ type: 'start', by: 'h' }, ['drawing', 'racing', 'results']], [{ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, ['drawing', 'racing', 'results']],
-      [{ type: 'remove', by: 'h', id: 'g' }, ['lobby', 'racing', 'results']], [{ type: 'lobby', by: 'h', round: 1 }, ['lobby', 'drawing', 'racing']]];
-    for (const [command, where] of outside) for (const [phase, build] of phases) if (where.includes(phase)) expect(build().apply(command, 1e9).effects, `${command.type} in ${phase}`).toEqual([]);
+    const outside: [RoomCommand, DuelPhase[]][] = [[{ type: 'start', by: 'h' }, ['drawing', 'countdown', 'racing', 'results']], [{ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, ['drawing', 'countdown', 'racing', 'results']],
+      [{ type: 'remove', by: 'h', id: 'g' }, ['lobby', 'countdown', 'racing', 'results']], [{ type: 'lobby', by: 'h', round: 1 }, ['lobby', 'drawing', 'countdown', 'racing']]];
+    for (const [command, where] of outside) for (const [phase, build] of phases) if (where.includes(phase)) { const m = build(); expect(m.phase).toBe(phase); expect(m.apply(command, 1e9).effects, `${command.type} in ${phase}`).toEqual([]); }
   });
 
   it('start needs two connected seats, then opens round 1 drawing, locks the room and resets sequences', () => {

@@ -74,7 +74,7 @@ describe('shared local race', () => {
   });
   test('invalid player counts and mismatched circuits are rejected', () => {
     expect(() => new LocalRace([], coastalTrack)).toThrow();
-    expect(() => new LocalRace(Array(5).fill(route()), coastalTrack)).toThrow();
+    expect(() => new LocalRace(Array(9).fill(route()), coastalTrack)).toThrow();
     expect(() => new LocalRace([{ ...route(), trackId: 'different' }], coastalTrack)).toThrow();
   });
   test('physical races still share victories at displayed hundredths', () => {

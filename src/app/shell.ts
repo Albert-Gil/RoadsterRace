@@ -1,3 +1,4 @@
+import { ARCH_MAX_SEATS } from '../core/seat-limits';
 import { assetUrl } from '../presentation/urls';
 import { homeIcon, settingsIcon } from '../ui/panels/common';
 
@@ -8,7 +9,7 @@ export const appShellMarkup = () => `
     <div id="course-space" aria-hidden="true"></div>
     <picture class="home-hero" aria-hidden="true"><source media="(orientation: portrait)"><img alt="" decoding="async"></picture>
     <div class="scene-vignette" aria-hidden="true"></div>
-    <div id="vehicle-labels" aria-hidden="true">${[0, 1, 2, 3].map(i => `<span class="vehicle-label" data-car="${i}" hidden>${i + 1}</span>`).join('')}</div>
+    <div id="vehicle-labels" aria-hidden="true">${Array.from({ length: ARCH_MAX_SEATS }, (_, i) => i).map(i => `<span class="vehicle-label" data-car="${i}" hidden>${i + 1}</span>`).join('')}</div>
     <header class="topbar">
       <a class="brand" href="${assetUrl('')}" aria-label="Roadster Race home"><img class="brand-mark" alt="" width="46" height="36"><span class="brand-name"></span></a>
       <div class="topbar-center"><span id="mode-label">SOLO RACE</span><span class="topbar-title">Race setup</span></div>

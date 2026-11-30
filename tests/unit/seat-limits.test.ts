@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { ARCH_MAX_SEATS, LOCAL_MAX_SEATS, MIN_SEATS, ONLINE_MAX_SEATS } from '../../src/core/seat-limits';
+import { LocalRace } from '../../src/core/local-race';
+import { compileRoute, createPracticeSamples } from '../../src/core/route';
+import { findCircuit } from '../../src/content/circuits';
+import { themes } from '../../src/presentation/themes';
+import { MAX_SEATS } from '../../src/duels/screen';
+
+/** B06 (plan §13 item 1.2): one place for seat limits; the simulation and palettes reach eight cars, offers stay at four. */
+describe('seat limits (B06)', () => {
+  it('limits are ordered and the online screen uses the offered limit', () => {
+    expect([MIN_SEATS, LOCAL_MAX_SEATS, ONLINE_MAX_SEATS, ARCH_MAX_SEATS]).toEqual([2, 4, 4, 8]);
+    expect(MAX_SEATS).toBe(ONLINE_MAX_SEATS);
+  });
+  it('every theme has eight distinct player colours', () => {
+    for (const theme of Object.values(themes)) {
+      expect(theme.players).toHaveLength(ARCH_MAX_SEATS);
+      expect(new Set(theme.players.map(c => c.toLowerCase())).size).toBe(ARCH_MAX_SEATS);
+    }
+  });
+  it(`LocalRace takes 1 to ${ARCH_MAX_SEATS} cars and refuses more`, () => {
+    const track = findCircuit('coastal-launch').track, compiled = compileRoute(createPracticeSamples(track), track);
+    if (!compiled.ok) throw Error(compiled.message);
+    const routes = (n: number) => Array.from({ length: n }, () => compiled.route);
+    expect(new LocalRace(routes(ARCH_MAX_SEATS), track, 1).racers).toHaveLength(ARCH_MAX_SEATS);
+    expect(() => new LocalRace(routes(ARCH_MAX_SEATS + 1), track, 1)).toThrow(`one to ${ARCH_MAX_SEATS} players`);
+  });
+});

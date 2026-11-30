@@ -1,4 +1,5 @@
 import { clamp, lerp, modulo, projectToPolyline } from './geometry';
+import { ARCH_MAX_SEATS } from './seat-limits';
 import { barrierContact } from './barriers';
 import { projectCourse } from './route-cleanup';
 import { vehicleContact, CONTACT_RULES } from './vehicle-contact';
@@ -90,7 +91,7 @@ export class LocalRace {
 
   constructor(readonly routes: CompiledRoute[], readonly track: TrackDefinition, readonly lapCount: number = DEFAULT_LAPS, readonly gridRotation = 0) {
     validateLapCount(lapCount);
-    if (routes.length < 1 || routes.length > 4) throw new Error('A local race needs one to four players.');
+    if (routes.length < 1 || routes.length > ARCH_MAX_SEATS) throw new Error(`A local race needs one to ${ARCH_MAX_SEATS} players.`);
     if (routes.some(route => route.trackId !== track.id)) throw new Error('All players must race on the same circuit.');
     this.racers = routes.map(route => new RaceSimulation(route, track, lapCount));
     const grid = routes.length > 1 ? startingGrid(track, routes, gridRotation) : [];

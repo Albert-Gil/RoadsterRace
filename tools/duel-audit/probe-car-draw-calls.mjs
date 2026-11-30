@@ -7,8 +7,8 @@ import { chromium } from "@playwright/test";
  *   node tools/duel-audit/probe-car-draw-calls.mjs [--url http://127.0.0.1:5173/] [--circuits coastal-launch,lax] [--graphics low]
  *
  * Uses CHROME_PATH when set. Cars are added through the scene (`setPlayers`), so counts above four work before the
- * game allows those rooms; eight paints are set first because a fifth car without a paint crashes today
- * (docs/OPEN_ISSUES.md OI-1). Software WebGL gives relative numbers only; compare before/after on one machine.
+ * game allows those rooms; eight paints are set so every car looks alike (a fifth car without a paint crashed before B06,
+ * former OI-1). Software WebGL gives relative numbers only; compare before/after on one machine.
  * The racing budget (150 draw calls for four cars with effects) is checked by tests/browser/car-effects-budget.spec.ts.
  */
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, value, i, all) => (value.startsWith("--") ? [...pairs, [value.slice(2), all[i + 1]]] : pairs), []));
@@ -26,7 +26,7 @@ try {
     const rows = await page.evaluate(async () => {
       const world = window.__roadster.getWorld(), out = [];
       for (const n of [1, 2, 4, 6, 8]) {
-        for (let attempt = 0; attempt < 2; attempt++) { try { world.setPlayers(n); } catch { /* OI-1 */ } world.setDriverPaints(Array(8).fill("#c0c4c8")); }
+        world.setPlayers(n); world.setDriverPaints(Array(8).fill("#c0c4c8"));
         world.showVehicles(null, n);
         await new Promise(resolve => setTimeout(resolve, 2500));
         const car = world.vehicles[0].root.getChildMeshes();
