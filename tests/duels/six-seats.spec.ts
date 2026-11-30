@@ -1,0 +1,45 @@
+import { expect, test } from '@playwright/test';
+import { waitForPhase } from '../browser/ui';
+import { draw } from './draw';
+import { pickLaps } from './pick';
+
+// B13 (plan §13 item 2.4): with DUEL_MAX_SEATS=6 (playwright.duels.config.ts) the host sets a six-seat room in the
+// paddock (B12), six devices join, draw, race on the two-row grid (B07) and all reach the same Results.
+test('Newport with six devices in a six-seat room', async ({ browser }) => {
+  const soft = process.env.WEBGL_BACKEND !== 'd3d11';
+  test.setTimeout(soft ? 600_000 : 300_000);
+  const contexts = await Promise.all(Array.from({ length: 6 }, () => browser.newContext({ viewport: soft ? { width: 640, height: 440 } : { width: 800, height: 600 }, deviceScaleFactor: soft ? 0.5 : 1 })));
+  if (soft) await Promise.all(contexts.map(c => c.addInitScript(() => {
+    const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = 10; window.clearInterval(timer); } }, 100);
+  })));
+  const pages = await Promise.all(contexts.map(c => c.newPage())), [host, ...guests] = pages, errors: string[] = [];
+  pages.forEach(p => p.on('pageerror', e => errors.push(e.message)));
+  try {
+    await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
+    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByLabel('Driver name', { exact: true }).fill('Host');
+    await pickLaps(host, 1);
+    await host.getByRole('button', { name: 'Create room' }).click();
+    const room = host.getByRole('dialog');
+    await expect(room.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
+    await room.getByRole('group', { name: 'Room size' }).getByRole('button', { name: '6 seats' }).click();
+    await expect(room).toContainText('of 6 drivers', { timeout: 15000 });
+    const invite = host.url();
+    for (const [i, guest] of guests.entries()) {
+      await guest.goto(invite, { waitUntil: 'domcontentloaded' });
+      await guest.getByLabel('Driver name', { exact: true }).fill('Guest ' + (i + 1));
+      await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+      await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
+    }
+    await expect(room).toContainText('6 of 6 drivers', { timeout: 30000 });
+    await host.getByRole('button', { name: 'Start drawing' }).click();
+    await Promise.all(pages.map(p => draw(p)));
+    await Promise.all(pages.map(p => waitForPhase(p, 'racing', 60000)));
+    const results = await Promise.all(pages.map(async p => {
+      const d = p.getByRole('dialog'); await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
+      return (await d.locator('.seat-result').allTextContents()).slice(0, 6);
+    }));
+    for (const r of results) { expect(r).toHaveLength(6); expect(r).toEqual(results[0]); }
+    expect(errors).toEqual([]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});

@@ -5,6 +5,7 @@ import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { findCircuit } from '../../src/content/circuits';
 import { themes } from '../../src/presentation/themes';
 import { MAX_SEATS } from '../../src/duels/screen';
+import { offeredMaxSeats } from '../../src/duels/protocol';
 
 /** B06 (plan §13 item 1.2): one place for seat limits; the simulation and palettes reach eight cars, offers stay at four. */
 describe('seat limits (B06)', () => {
@@ -12,6 +13,8 @@ describe('seat limits (B06)', () => {
     expect([MIN_SEATS, LOCAL_MAX_SEATS, ONLINE_MAX_SEATS, ARCH_MAX_SEATS]).toEqual([2, 4, 4, 8]);
     expect(MAX_SEATS).toBe(ONLINE_MAX_SEATS);
     expect([undefined, '', 'x', '3', '5', '6', '8', '5.5'].map(serverMaxSeats)).toEqual([4, 4, 4, 4, 5, 6, 6, 4]); // DUEL_MAX_SEATS
+    expect(offeredMaxSeats({ maxSeats: { 'coastal-launch': 6, lax: 4, bad: 9, worse: '6' } })).toEqual({ 'coastal-launch': 6, lax: 4 }); // /health (B11/B12)
+    expect([offeredMaxSeats(null), offeredMaxSeats({ maxSeats: 6 })]).toEqual([{}, {}]);
   });
   it('every theme has eight distinct player colours', () => {
     for (const theme of Object.values(themes)) {

@@ -1,5 +1,5 @@
 import { compareVersions, type ServerVersions } from './codes';
-import { offeredVenues } from './protocol';
+import { offeredVenues, offeredMaxSeats } from './protocol';
 
 /** What one /health request said, before interpretation. */
 export type HealthReply = { kind: 'timeout' } | { kind: 'error' } | { kind: 'http'; status: number; body: unknown };
@@ -9,7 +9,7 @@ export type HealthReply = { kind: 'timeout' } | { kind: 'error' } | { kind: 'htt
  * connectivity (`unreachable`) are reported separately and never block the buttons.
  */
 export type HealthVerdict =
-  | { kind: 'ok'; venues: string[] }
+  | { kind: 'ok'; venues: string[]; maxSeats?: Record<string, number> }
   | { kind: 'updating'; ahead: 'server' | 'client' }
   | { kind: 'asleep' }
   | { kind: 'unreachable' };
@@ -23,7 +23,7 @@ export function judgeHealth(reply: HealthReply, local: ServerVersions): HealthVe
     compiler: typeof body.compiler === 'number' ? body.compiler : local.compiler, tracks: body.tracks ?? {} }, local);
   if (fit === 'client-outdated') return { kind: 'updating', ahead: 'server' };
   if (fit === 'server-outdated') return { kind: 'updating', ahead: 'client' };
-  return { kind: 'ok', venues: offeredVenues(body) };
+  return { kind: 'ok', venues: offeredVenues(body), maxSeats: offeredMaxSeats(body) };
 }
 
 export const RECHECK_WINDOW_MS = 15_000, RECHECK_INTERVAL_MS = 3_000;

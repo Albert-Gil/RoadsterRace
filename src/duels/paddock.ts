@@ -13,7 +13,7 @@ import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsM
 export interface PaddockActions {
   start(): void;
   vote(choice: 'same' | 'redraw'): void;
-  settings(circuit: string, laps: number): void;
+  settings(circuit: string, laps: number, capacity?: number): void;
   /** Host on Results: everyone back to the room to pick another circuit. */
   lobby(): void;
   remove(id: string): void;
@@ -27,6 +27,8 @@ export interface RoomExtras {
   link?: string;
   /** Circuits this server offers (host settings). */
   venues: readonly { id: string; name: string }[];
+  /** Seats each circuit may offer (/health.maxSeats; absent = four). */
+  maxSeats?: Readonly<Record<string, number>>;
   /** Drivers the host may remove after the drawing grace period. */
   removable: readonly { id: string; name: string }[];
   /** A guided-first-race card to show on this screen, and what dismissing it does. */
@@ -81,7 +83,14 @@ export class Paddock {
   private settingsBox = el('div', '', 'paddock-settings');
   private venueBox = el('div', '', 'paddock-venues');
   private lapsBox = fromMarkup(lapButtonsMarkup(DEFAULT_DUEL_LAPS, 6, 'Race distance'));
-  private chosen = { circuit: '', laps: DEFAULT_DUEL_LAPS };
+  private chosen = { circuit: '', laps: DEFAULT_DUEL_LAPS, capacity: 4 };
+  /** Room size buttons (B12), shown only where the server offers more than four seats. */
+  private capacityBox = el('div', '', 'segmented lap-options');
+  private capacitySection = el('section', '', 'setup-section');
+  private capacityKey = '';
+  private maxSeats: Readonly<Record<string, number>> = {};
+  /** Room size for a circuit: the current one, capped by that circuit's limit, never below two. */
+  private sizeFor(circuit: string) { return Math.max(2, Math.min(this.chosen.capacity, this.maxSeats[circuit] ?? 4)); }
   /** The room (lobby) in the Race Setup frame: seats in the main column, settings at the side, summary in the footer. */
   private roomColumns = el('div', '', 'setup-columns');
   private roomMain = el('div', '', 'setup-main');
@@ -109,17 +118,24 @@ export class Paddock {
     this.venueBox.addEventListener('click', e => {
       const card = (e.target as Element).closest<HTMLElement>('[data-pick]'); if (!card || card.dataset.pick === this.chosen.circuit) return;
       this.chosen.circuit = card.dataset.pick!; pressOne(this.venueBox, 'data-pick', this.chosen.circuit); this.showArt(this.chosen.circuit);
-      this.handlers.settings(this.chosen.circuit, this.chosen.laps);
+      this.handlers.settings(this.chosen.circuit, this.chosen.laps, this.sizeFor(this.chosen.circuit));
     });
     this.lapsBox.addEventListener('click', e => {
       const b = (e.target as Element).closest<HTMLElement>('[data-laps]'); if (!b || Number(b.dataset.laps) === this.chosen.laps) return;
       this.chosen.laps = Number(b.dataset.laps); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps));
-      this.handlers.settings(this.chosen.circuit, this.chosen.laps);
+      this.handlers.settings(this.chosen.circuit, this.chosen.laps, this.chosen.capacity);
     });
+    this.capacityBox.setAttribute('role', 'group'); this.capacityBox.setAttribute('aria-label', 'Room size');
+    this.capacityBox.addEventListener('click', e => {
+      const b = (e.target as Element).closest<HTMLElement>('[data-seats]'); if (!b || Number(b.dataset.seats) === this.chosen.capacity) return;
+      this.chosen.capacity = Number(b.dataset.seats); pressOne(this.capacityBox, 'data-seats', b.dataset.seats!);
+      this.handlers.settings(this.chosen.circuit, this.chosen.laps, this.chosen.capacity);
+    });
+    this.capacitySection.append(fromMarkup(setupLabel(3, 'ROOM SIZE', 'Seats in this room')), this.capacityBox);
     const circuitSection = el('section', '', 'setup-section'), lapsSection = el('section', '', 'setup-section');
     circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
     lapsSection.append(fromMarkup(setupLabel(2, 'RACE DISTANCE', 'One drawn line, repeated each lap')), this.lapsBox);
-    this.settingsBox.append(circuitSection, lapsSection);
+    this.settingsBox.append(circuitSection, lapsSection, this.capacitySection);
     this.settingsNumbers = [...this.settingsBox.querySelectorAll<HTMLElement>('.setup-number')];
     this.seatsSection.append(fromMarkup(setupLabel(1, 'DRIVERS', 'Two to four devices')));
     this.roomColumns.append(this.roomMain, this.roomSide);
@@ -396,10 +412,17 @@ export class Paddock {
     if (screen.circuit && !venues.some(v => v.id === screen.circuit)) venues.push({ id: screen.circuit, name: screen.circuitName ?? screen.circuit });
     if (screen.circuit) this.chosen.circuit = screen.circuit;
     if (screen.laps) this.chosen.laps = screen.laps;
+    if (screen.capacity) this.chosen.capacity = screen.capacity;
+    this.maxSeats = extras.maxSeats ?? {};
+    // Room size appears only when the server offers more than four seats somewhere (DUEL_MAX_SEATS; B12).
+    const most = Math.max(4, this.chosen.capacity, this.maxSeats[this.chosen.circuit] ?? 4), offered = Object.values(this.maxSeats).some(n => n > 4) || this.chosen.capacity > 4;
+    this.capacitySection.hidden = !offered;
+    const capacityKey = `${most}|${screen.cards.length}`;
+    if (capacityKey !== this.capacityKey) { this.capacityKey = capacityKey; this.capacityBox.replaceChildren(...Array.from({ length: most - 1 }, (_, i) => i + 2).map(n => fromMarkup(`<button type="button" data-seats="${n}" aria-label="${n} seats" aria-pressed="false"${n < screen.cards.length ? ' disabled' : ''}>${n}</button>`))); }
     // The cards are rebuilt only when the offered circuits change, so a focused card keeps focus across updates.
     const key = venues.map(v => v.id).join(',');
     if (key !== this.venueKey) { this.venueKey = key; this.venueBox.replaceChildren(fromMarkup(circuitPickerMarkup(venues.map(v => v.id), [this.chosen.circuit]))); }
-    pressOne(this.venueBox, 'data-pick', this.chosen.circuit); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps));
+    pressOne(this.venueBox, 'data-pick', this.chosen.circuit); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps)); pressOne(this.capacityBox, 'data-seats', String(this.chosen.capacity));
   }
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };

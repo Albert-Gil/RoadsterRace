@@ -25,6 +25,12 @@ export function offeredVenues(health: unknown): string[] {
   const known = listed.filter((id): id is string => typeof id === 'string' && Object.prototype.hasOwnProperty.call(duelVenues, id));
   return known.length ? known : [...defaultDuelVenues];
 }
+/** Seats each circuit may offer, from /health.maxSeats (B11; protocol 6). Missing or invalid entries mean four. */
+export function offeredMaxSeats(health: unknown): Record<string, number> {
+  const listed = (health as { maxSeats?: unknown } | null)?.maxSeats;
+  if (!listed || typeof listed !== 'object') return {};
+  return Object.fromEntries(Object.entries(listed).filter(([, n]) => Number.isInteger(n) && (n as number) >= 2 && (n as number) <= 8)) as Record<string, number>;
+}
 export type DuelVenue = keyof typeof duelVenues;
 export type DuelPhase = 'lobby' | 'drawing' | 'countdown' | 'racing' | 'results';
 export type Rematch = 'same' | 'redraw';

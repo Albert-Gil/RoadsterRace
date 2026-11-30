@@ -55,6 +55,8 @@ export class DuelClient {
   private roundDrawn=0;
   /** Circuits the room server offers; Fleet appears only once /health lists it. */
   private venues=offeredVenues(null);
+  /** Seats per circuit from /health (B11/B12). */
+  private maxSeats:Record<string,number>={};
   private paddock:Paddock;
   private coach=new CoachCards();
   private get status(){return this.paddock.status;}
@@ -75,7 +77,7 @@ export class DuelClient {
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
       vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
-      settings:(circuit,laps)=>this.room?.send('settings',{circuit,laps}),
+      settings:(circuit,laps,capacity)=>this.room?.send('settings',{circuit,laps,capacity}),
       lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
       remove:id=>this.room?.send('remove',{id}),
       resume:()=>this.resume(),
@@ -95,7 +97,7 @@ export class DuelClient {
     // Ask the server which circuits it offers; this also starts waking a sleeping free instance.
     if(duelEndpoint)void this.probe(20_000).then(verdict=>{
       if(this.closed)return;
-      if(verdict.kind==='ok'){this.venues=verdict.venues;fillVenues();}
+      if(verdict.kind==='ok'){this.venues=verdict.venues;this.maxSeats=verdict.maxSeats??{};fillVenues();}
       else if(verdict.kind==='updating')void this.enterUpdating(verdict);
     });
     form.code.value=invite?.ok?invite.code:'';
@@ -138,7 +140,7 @@ export class DuelClient {
     if(this.closed||run!==this.updatingRun)return;
     if(verdict.kind!=='updating'){
       entry.buttons.forEach(b=>b.disabled=false);entry.notice.hidden=true;
-      if(verdict.kind==='ok'){this.venues=verdict.venues;entry.fillVenues();}
+      if(verdict.kind==='ok'){this.venues=verdict.venues;this.maxSeats=verdict.maxSeats??{};entry.fillVenues();}
       return;
     }
     const newer=await newerBuildDeployed().catch(()=>false);
@@ -159,7 +161,7 @@ export class DuelClient {
         if(verdict.kind==='asleep')throw new DuelFailure(duelError('server-asleep'));
         if(verdict.kind==='unreachable')throw new DuelFailure(duelError('server-unreachable'));
         if(verdict.kind==='updating'){this.status.textContent='';void this.enterUpdating(verdict);return;}
-        this.venues=verdict.venues;
+        this.venues=verdict.venues;this.maxSeats=verdict.maxSeats??{};
         if(this.closed)return;
         const client=new Client(duelEndpoint);
         // Joining from an invite link names the room it was made for (its creation stamp); a typed code does not.
@@ -242,7 +244,7 @@ export class DuelClient {
       }
     }
     const tip=this.coach.next(screen.kind,screen.isHost);
-    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
+    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */
   sceneChanged(){if(this.view&&(this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
