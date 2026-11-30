@@ -1,0 +1,219 @@
+import { describe, expect, it } from 'vitest';
+import { DRAWING_GRACE_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
+import type { CompiledRoute } from '../../src/core/types';
+import type { DuelPhase } from '../../src/duels/protocol';
+
+/**
+ * B08 (plan docs/plans/pending/private-multiplayer-2.md §5.1, §6.1): the room's rules without sockets or timers.
+ * Socket-level behaviour stays covered by tests/unit/private-duels.test.ts and tests/duels/*.spec.ts.
+ */
+const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
+function machine(options: { switchable?: boolean } = {}) {
+  const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9 }, {
+    venue: id => venues[id as string],
+    canSwitchTo: () => options.switchable ?? true,
+    compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
+      : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
+  });
+  return m;
+}
+const versions = { a: 1, b: 2 };
+const types = (o: { effects: { type: string }[] }) => o.effects.map(e => e.type);
+/** A room with seats h (host), g and optionally more, in the lobby. */
+function lobby(ids = ['h', 'g'], options?: { switchable?: boolean }) {
+  const m = machine(options);
+  for (const id of ids) m.apply({ type: 'join', id, name: id, paint: 'glacier', versions }, 0);
+  return m;
+}
+/** Through drawing to the countdown (every line locked). */
+function racing(ids = ['h', 'g']) {
+  const m = lobby(ids); m.apply({ type: 'start', by: 'h' }, 1000);
+  ids.forEach((id, i) => m.apply({ type: 'line', by: id, round: 1, samples: 'r' + i }, 2000));
+  m.apply({ type: 'countdownEnded' }, 5000);
+  return m;
+}
+function results(ids = ['h', 'g']) { const m = racing(ids); m.apply({ type: 'raceFinished' }, 9000); return m; }
+
+describe('RoomMachine (B08)', () => {
+  it('joins: first seat hosts, names and paints are trimmed, and only the lobby admits seats', () => {
+    const m = machine();
+    expect(types(m.apply({ type: 'join', id: 'h', name: '  ' + 'x'.repeat(30), paint: 7, versions }, 0))).toEqual(['publish']);
+    m.apply({ type: 'join', id: 'g', name: '   ', paint: undefined }, 0);
+    expect(m.host).toBe('h');
+    expect(m.view().drivers.map(d => [d.name, d.paint])).toEqual([['x'.repeat(24), '7'], ['Driver', 'glacier']]);
+    expect(m.view()).toMatchObject({ created: 100, phase: 'lobby', circuit: 'a', laps: 2, round: 0, physics: 7, compiler: 9, trackVersion: 1 });
+    for (const build of [() => racing(), () => results()]) {
+      const r = build(), outcome = r.apply({ type: 'join', id: 'late', name: 'L', paint: 'p', versions }, 0);
+      expect(outcome.refused).toBe('room-started'); expect(r.seats).toHaveLength(2);
+    }
+    const drawing = lobby(); drawing.apply({ type: 'start', by: 'h' }, 0);
+    expect(drawing.apply({ type: 'join', id: 'late', name: 'L', paint: 'p' }, 0).refused).toBe('room-started');
+  });
+
+  it('host-only commands do nothing for a guest, and nothing outside their phase', () => {
+    const guestCommands: RoomCommand[] = [
+      { type: 'start', by: 'g' }, { type: 'settings', by: 'g', circuit: 'b', laps: 3 }, { type: 'remove', by: 'g', id: 'h' }, { type: 'lobby', by: 'g', round: 1 }];
+    const phases: [DuelPhase, () => RoomMachine<Venue>][] = [['lobby', () => lobby()], ['drawing', () => { const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0); return m; }],
+      ['racing', () => racing()], ['results', () => results()]];
+    for (const [phase, build] of phases) for (const command of guestCommands) {
+      const m = build(), before = JSON.stringify(m.view());
+      expect(m.apply(command, 1e9).effects, `${command.type} by guest in ${phase}`).toEqual([]);
+      expect(JSON.stringify(m.view())).toBe(before);
+    }
+    // The host's commands outside their phase are ignored too.
+    const outside: [RoomCommand, DuelPhase[]][] = [[{ type: 'start', by: 'h' }, ['drawing', 'racing', 'results']], [{ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, ['drawing', 'racing', 'results']],
+      [{ type: 'remove', by: 'h', id: 'g' }, ['lobby', 'racing', 'results']], [{ type: 'lobby', by: 'h', round: 1 }, ['lobby', 'drawing', 'racing']]];
+    for (const [command, where] of outside) for (const [phase, build] of phases) if (where.includes(phase)) expect(build().apply(command, 1e9).effects, `${command.type} in ${phase}`).toEqual([]);
+  });
+
+  it('start needs two connected seats, then opens round 1 drawing, locks the room and resets sequences', () => {
+    const alone = lobby(['h']); expect(alone.apply({ type: 'start', by: 'h' }, 0).effects).toEqual([]);
+    const m = lobby(); m.apply({ type: 'drop', id: 'g' }, 0);
+    expect(m.apply({ type: 'start', by: 'h' }, 0).effects).toEqual([]);
+    m.apply({ type: 'reconnect', id: 'g' }, 0); m.seats[1].lastSequence = 9;
+    expect(types(m.apply({ type: 'start', by: 'h' }, 1234))).toEqual(['lock', 'clearAbilities', 'publish']);
+    expect([m.phase, m.round, m.drawingSince, m.seats[1].lastSequence]).toEqual(['drawing', 1, 1234, 0]);
+  });
+
+  it('settings validate circuit, laps, every seat\'s version and capacity before changing anything', () => {
+    const m = lobby();
+    for (const [circuit, laps] of [['zz', 2], ['b', 0], ['b', 7], ['b', 2.5], ['b', undefined]] as const)
+      expect(m.apply({ type: 'settings', by: 'h', circuit, laps }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'settings-invalid' }]);
+    m.seats[1].versions = { a: 1, b: 1 };
+    expect(m.apply({ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'circuit-version' }]);
+    m.seats[1].versions = versions;
+    const busy = lobby(undefined, { switchable: false });
+    expect(busy.apply({ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, 0).effects).toEqual([{ type: 'fail', to: 'h', reason: 'circuit-busy' }]);
+    expect(types(busy.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 5 }, 0))).toEqual(['publish']); // same circuit: no capacity check
+    expect(busy.view()).toMatchObject({ circuit: 'a', laps: 5 });
+    expect(m.apply({ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, 0).effects).toEqual([{ type: 'circuit', venue: venues.b }, { type: 'publish' }]);
+    expect(m.view()).toMatchObject({ circuit: 'b', laps: 3, trackVersion: 2 });
+  });
+
+  it('lines: rate limit, unreadable and invalid strokes, then the last line starts the countdown', () => {
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
+    expect(m.apply({ type: 'line', by: 'g', round: 0, samples: 'r' }, 0).effects).toEqual([]); // stale round
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'unreadable' }, 10_000).effects).toEqual([{ type: 'fail', to: 'g', reason: 'line-unreadable' }]);
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 10_000 + LINE_UPLOAD_INTERVAL_MS - 1).effects).toEqual([{ type: 'fail', to: 'g', reason: 'line-too-soon' }]);
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'invalid' }, 11_000).effects).toEqual([{ type: 'fail', to: 'g', reason: 'line-invalid', detail: 'crosses' }]);
+    expect(types(m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 12_000))).toEqual(['publish']);
+    expect(m.apply({ type: 'line', by: 'g', round: 1, samples: 'again' }, 20_000).effects).toEqual([]); // already locked
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 12_000);
+    expect(types(m.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 12_000))).toEqual(['startRace']);
+    expect(m.phase).toBe('countdown');
+  });
+
+  it('presses: stale round ignored, sequences only increase, and only racing seats press', () => {
+    const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0);
+    expect(m.apply({ type: 'press', by: 'h', round: 0, sequence: 1 }, 0).press).toBe('ignore');
+    expect(m.apply({ type: 'press', by: 'h', round: 1, sequence: 1.5 }, 0).press).toBe('ignore');
+    expect(m.apply({ type: 'press', by: 'nobody', round: 1, sequence: 1 }, 0).press).toBe('ignore');
+    expect(m.apply({ type: 'press', by: 'h', round: 1, sequence: 1 }, 0).press).toBe('unavailable'); // drawing: counted, refused
+    expect(m.apply({ type: 'press', by: 'h', round: 1, sequence: 1 }, 0).press).toBe('duplicate');
+    const r = racing();
+    expect(r.apply({ type: 'press', by: 'g', round: 1, sequence: 1 }, 0).press).toBe('racing');
+    expect(r.apply({ type: 'press', by: 'g', round: 1, sequence: 1 }, 0).press).toBe('duplicate');
+    r.apply({ type: 'withdraw', id: 'g' }, 0);
+    expect(r.apply({ type: 'press', by: 'g', round: 1, sequence: 2 }, 0).press).toBe('unavailable');
+  });
+
+  it('remove: only after the grace period, only an unready drawer, never yourself; their drop gets no reservation', () => {
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
+    const graceMs = (DRAWING_GRACE_SECONDS - 5) * 1000;
+    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, graceMs - 1).effects).toEqual([]);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'h' }, graceMs).effects).toEqual([]);
+    m.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 1);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'x' }, graceMs).effects).toEqual([]);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, graceMs).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    expect(m.apply({ type: 'drop', id: 'g' }, graceMs)).toEqual({ effects: [], reconnect: false });
+    expect(types(m.apply({ type: 'leave', id: 'g', carRunning: false }, graceMs))).toEqual(['publish']);
+    expect(m.seats.map(s => s.id)).toEqual(['h', 'x']);
+  });
+
+  it('leaving while drawing returns to the lobby below two seats; otherwise the rest may start racing', () => {
+    const two = lobby(); two.apply({ type: 'start', by: 'h' }, 0); two.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0);
+    expect(types(two.apply({ type: 'leave', id: 'g', carRunning: false }, 0))).toEqual(['unlock', 'publish']);
+    expect([two.phase, two.seats[0].ready, two.seats[0].route]).toEqual(['lobby', false, undefined]);
+    const three = lobby(['h', 'g', 'x']); three.apply({ type: 'start', by: 'h' }, 0);
+    three.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0); three.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 0);
+    expect(types(three.apply({ type: 'leave', id: 'h', carRunning: false }, 0))).toEqual(['startRace']);
+    expect([three.phase, three.host]).toEqual(['countdown', 'g']);
+  });
+
+  it('leaving a race withdraws a running car and hands the host role to a connected seat', () => {
+    const m = racing(['h', 'g', 'x']); m.apply({ type: 'drop', id: 'g' }, 0);
+    expect(m.apply({ type: 'leave', id: 'h', carRunning: true }, 0).effects).toEqual([{ type: 'withdrawCar', id: 'h' }, { type: 'publish' }]);
+    expect([m.host, m.seats.length, m.seats[0].withdrawn]).toEqual(['x', 3, true]);
+    const finished = racing(); expect(types(finished.apply({ type: 'leave', id: 'g', carRunning: false }, 0))).toEqual(['publish']);
+    expect(finished.seats[1].withdrawn).toBe(false);
+  });
+
+  it('votes: everyone connected decides, a reservation holds the vote open, and either rematch kind follows', () => {
+    const same = results(); same.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 0);
+    expect(same.apply({ type: 'rematch', by: 'g', round: 0, vote: 'same' }, 0).effects).toEqual([]);
+    expect(same.apply({ type: 'rematch', by: 'g', round: 1, vote: 'maybe' }, 0).effects).toEqual([]);
+    expect(types(same.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 0))).toEqual(['resetRace', 'startRace']);
+    expect([same.phase, same.round, same.seats.every(s => s.ready && s.route && s.vote === null)]).toEqual(['countdown', 2, true]);
+    const redraw = results(['h', 'g', 'x']); redraw.apply({ type: 'drop', id: 'x' }, 0);
+    redraw.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 0);
+    expect(types(redraw.apply({ type: 'rematch', by: 'g', round: 1, vote: 'redraw' }, 50))).toEqual(['publish']); // x's reservation holds it
+    expect(redraw.phase).toBe('results');
+    expect(types(redraw.apply({ type: 'leave', id: 'x', carRunning: false }, 60))).toEqual(['resetRace', 'publish']);
+    expect([redraw.phase, redraw.round, redraw.drawingSince, redraw.seats.map(s => s.id), redraw.seats.some(s => s.ready || s.route)]).toEqual(['drawing', 2, 60, ['h', 'g'], false]);
+  });
+
+  it('Change circuit from Results: host and round only, keeps reserved seats, clears lines, votes and sequences', () => {
+    const m = results(['h', 'g', 'x']);
+    m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'redraw' }, 0); m.seats[1].lastSequence = 4;
+    m.apply({ type: 'drop', id: 'x' }, 0);
+    expect(m.apply({ type: 'lobby', by: 'h', round: 0 }, 0).effects).toEqual([]);
+    expect(types(m.apply({ type: 'lobby', by: 'h', round: 1 }, 0))).toEqual(['resetRace', 'unlock', 'publish']);
+    expect(m.phase).toBe('lobby'); expect(m.round).toBe(1);
+    expect(m.view().drivers.map(d => [d.id, d.connected, d.ready, d.vote, d.withdrawn])).toEqual([['h', true, false, null, false], ['g', true, false, null, false], ['x', false, false, null, false]]);
+    expect(m.seats.every(s => !s.route && !s.samples && s.lastSequence === 0)).toBe(true);
+    // A late vote, line or press after the change is ignored.
+    expect(m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 0).effects).toEqual([]);
+    expect(m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0).effects).toEqual([]);
+    expect(m.apply({ type: 'press', by: 'h', round: 1, sequence: 1 }, 0).press).toBe('unavailable');
+    // A seat that left for good during Results is not carried into the lobby.
+    const gone = results(['h', 'g', 'x']); gone.apply({ type: 'leave', id: 'x', carRunning: false }, 0);
+    gone.apply({ type: 'lobby', by: 'h', round: 1 }, 0); expect(gone.seats.map(s => s.id)).toEqual(['h', 'g']);
+  });
+
+  it('a reservation that expires in the reopened lobby frees the seat, hands over the host role and unblocks Start', () => {
+    const m = results(['h', 'g', 'x']);
+    m.apply({ type: 'drop', id: 'h' }, 0); // the host drops on Results
+    m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 0); m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 0);
+    expect(m.phase).toBe('results'); // still reserved: the vote waits
+    m.apply({ type: 'reconnect', id: 'h' }, 0); m.apply({ type: 'lobby', by: 'h', round: 1 }, 0);
+    expect(m.phase).toBe('lobby');
+    // In the reopened lobby the host drops again and does not come back in time.
+    m.apply({ type: 'drop', id: 'h' }, 10);
+    expect(m.apply({ type: 'start', by: 'h' }, 10).effects).toEqual([]);
+    expect(m.reserved.has('h')).toBe(true);
+    expect(types(m.apply({ type: 'leave', id: 'h', carRunning: false }, 30_010))).toEqual(['publish']);
+    expect([m.phase, m.host, m.seats.map(s => s.id), m.reserved.size]).toEqual(['lobby', 'g', ['g', 'x'], 0]);
+    // The lobby still takes new drivers and the new host can start round 2.
+    expect(m.apply({ type: 'join', id: 'y', name: 'Y', paint: 'p', versions }, 30_020).refused).toBeUndefined();
+    expect(types(m.apply({ type: 'start', by: 'g' }, 30_030))).toEqual(['lock', 'clearAbilities', 'publish']);
+    expect([m.phase, m.round, m.seats.map(s => s.id)]).toEqual(['drawing', 2, ['g', 'x', 'y']]);
+  });
+
+  it('a reconnect inside the window keeps the same seat, and the last seat leaving clears the host', () => {
+    const m = lobby(); m.apply({ type: 'drop', id: 'g' }, 0); m.apply({ type: 'reconnect', id: 'g' }, 1);
+    expect([m.seats.map(s => [s.id, s.connected]), m.reserved.size]).toEqual([[['h', true], ['g', true]], 0]);
+    m.apply({ type: 'leave', id: 'g', carRunning: false }, 2); m.apply({ type: 'leave', id: 'h', carRunning: false }, 3);
+    expect([m.seats.length, m.host]).toEqual([0, '']);
+    expect(m.apply({ type: 'leave', id: 'h', carRunning: false }, 4).effects).toEqual([]); // unknown seat
+  });
+
+  it('countdown, racing, results and the 15-minute withdrawal', () => {
+    const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0);
+    expect(m.phase).toBe('countdown');
+    expect(types(m.apply({ type: 'countdownEnded' }, 0))).toEqual(['publish']); expect(m.phase).toBe('racing');
+    expect(m.apply({ type: 'withdraw', id: 'g' }, 0).effects).toEqual([{ type: 'withdrawCar', id: 'g' }]);
+    expect(m.view().drivers[1].withdrawn).toBe(true);
+    expect(types(m.apply({ type: 'raceFinished' }, 0))).toEqual(['publish']); expect(m.phase).toBe('results');
+  });
+});

@@ -196,7 +196,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
       host.room.send('remove',{id:guest.room.sessionId});await delay(60);expect(host.view!.drivers).toHaveLength(2);
-      (room as unknown as {drawingSince:number}).drawingSince=Date.now()-100_000;
+      (room as unknown as {machine:{drawingSince:number}}).machine.drawingSince=Date.now()-100_000;
       host.room.send('remove',{id:guest.room.sessionId});await until(()=>host.view?.drivers.length===1);
       expect(host.view!.phase).toBe('lobby');
     }finally{await Promise.allSettled([host.room.leave(),guest.room.leave()]);}
@@ -369,6 +369,32 @@ describe('private duel transport and authority',()=>{
       expect(guest.room.sessionId).toBe(id);expect(guest.room.roomId).toBe(code);
       expect(host.view!.drivers.map(d=>d.id)).toEqual([host.room.sessionId,id,third.room.sessionId]);
       host.room.send('start');await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
+  it('a reservation that expires in the reopened lobby frees the seat; the room keeps its code and others can start (B08)',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+    try{
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();room.reconnectSeconds=1.5;
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>drivers.every(d=>d.view?.phase==='results'));
+      const id=guest.room.sessionId,code=host.room.roomId;
+      guest.room.reconnection.enabled=false;guest.room.connection.close(4001);
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&!s.connected));
+      host.room.send('lobby',{round:1});await until(()=>host.view?.phase==='lobby');
+      expect(host.view!.drivers.map(d=>[d.id,d.connected])).toEqual([[host.room.sessionId,true],[id,false]]);
+      // The window runs out in the lobby: the seat goes, the host stays, and the room is still joinable under its code.
+      await until(()=>host.view!.drivers.length===1);
+      expect(host.view!.phase).toBe('lobby');expect(host.view!.host).toBe(host.room.sessionId);
+      const third=new Driver(await client.joinById(code,{...opts,name:'C'}));drivers.push(third);
+      await until(()=>host.view?.drivers.length===2);
+      host.room.send('start');await until(()=>[host,third].every(d=>d.view?.phase==='drawing'&&d.view.round===2));
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{

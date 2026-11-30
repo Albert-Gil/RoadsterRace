@@ -1,0 +1,239 @@
+import type { CompiledRoute, DrawSample } from '../core/types';
+import { resolveBallot } from '../core/rematch-vote';
+import type { DuelReason } from '../duels/errors';
+import type { DriverSeat, DuelPhase, DuelVenue, Rematch, RoomView } from '../duels/protocol';
+
+/**
+ * The private room's rules as a pure state machine (plan `docs/plans/pending/private-multiplayer-2.md` §5.1, backlog
+ * B08). It owns phases, seats, host, lines and readiness, votes, reconnect reservations and the drawing grace period.
+ * It never touches sockets, timers or the simulation: the adapter (`server/duel-room.ts`) turns messages and
+ * Colyseus callbacks into commands, passes the clock in, and carries out the returned effects in order. Wire messages
+ * and their order are unchanged (protocol 5).
+ */
+
+/** Seconds a dropped driver keeps their seat (Colyseus `allowReconnection`); expiry arrives as a `leave`. */
+export const RECONNECT_SECONDS = 30;
+/** Seconds a driver may keep drawing before the host can remove them (the client shows the button 5 s earlier). */
+export const DRAWING_GRACE_SECONDS = 90;
+/** Minimum milliseconds between one seat's line uploads. */
+export const LINE_UPLOAD_INTERVAL_MS = 800;
+
+export interface Venue { id: string; version: number }
+export interface MachineSeat extends DriverSeat {
+  versions: Record<string, number>;
+  route?: CompiledRoute;
+  samples?: DrawSample[];
+  /** Highest ability sequence seen this round. */ lastSequence: number;
+  /** Clock of the last accepted line upload (ms). */ lastUpload: number;
+}
+/** Server-side services the rules consult; pure functions of their inputs and the server's configuration. */
+export interface RoomContext<V extends Venue> {
+  /** An offered circuit, or undefined. */ venue(id: unknown): V | undefined;
+  /** Whether this room may move from its current circuit to `id` (capacity). */ canSwitchTo(id: string): boolean;
+  /** Reads and compiles a submitted stroke on `venue`. */
+  compile(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
+}
+export type RoomCommand =
+  | { type: 'join'; id: string; name: unknown; paint: unknown; versions?: Record<string, number> }
+  | { type: 'start'; by: string }
+  | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown }
+  | { type: 'remove'; by: string; id?: unknown }
+  | { type: 'line'; by: string; round?: unknown; samples?: unknown }
+  | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
+  | { type: 'lobby'; by: string; round?: unknown }
+  | { type: 'rematch'; by: string; round?: unknown; vote?: unknown }
+  | { type: 'drop'; id: string }
+  | { type: 'reconnect'; id: string }
+  /** The seat leaves for good (Home, removal, or an expired reservation); `carRunning`: its car is racing and unfinished. */
+  | { type: 'leave'; id: string; carRunning: boolean }
+  /** The adapter ended this seat's unfinished car (15-minute race cap). */
+  | { type: 'withdraw'; id: string }
+  | { type: 'countdownEnded' }
+  | { type: 'raceFinished' };
+export type RoomEffect<V extends Venue = Venue> =
+  | { type: 'publish' }
+  | { type: 'fail'; to: string; reason: DuelReason; detail?: string }
+  | { type: 'lock' }
+  | { type: 'unlock' }
+  /** Build the race from the seats' routes (phase is already `countdown`), publish, send the first frame. */
+  | { type: 'startRace' }
+  /** Drop the race, pending ability commands and events. */
+  | { type: 'resetRace' }
+  | { type: 'clearAbilities' }
+  | { type: 'kick'; id: string }
+  /** The room's circuit changed (recount capacity). */
+  | { type: 'circuit'; venue: V }
+  /** End this seat's car now (clear its commands, mark it finished). */
+  | { type: 'withdrawCar'; id: string };
+export interface RoomOutcome<V extends Venue = Venue> {
+  effects: RoomEffect<V>[];
+  /** `join`: why the seat was refused. */ refused?: DuelReason;
+  /** `press`: what the adapter does next. `ignore` = drop silently; `racing` = check the race and apply. */
+  press?: 'ignore' | 'duplicate' | 'unavailable' | 'racing';
+  /** `drop`: whether to hold the seat for a reconnect. */ reconnect?: boolean;
+}
+export interface RoomInit<V extends Venue> { created: number; venue: V; laps: number; physics: number; compiler: number }
+
+export class RoomMachine<V extends Venue = Venue> {
+  phase: DuelPhase = 'lobby';
+  round = 0;
+  host = '';
+  laps: number;
+  venue: V;
+  seats: MachineSeat[] = [];
+  /** Seats inside their reconnect window. */ readonly reserved = new Set<string>();
+  /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
+  drawingSince = 0;
+  readonly created: number;
+  private readonly physics: number;
+  private readonly compiler: number;
+
+  constructor(init: RoomInit<V>, private readonly context: RoomContext<V>) {
+    this.created = init.created; this.venue = init.venue; this.laps = init.laps; this.physics = init.physics; this.compiler = init.compiler;
+  }
+
+  /** The `room` message. */
+  view(): RoomView {
+    return { created: this.created, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
+      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote }) => ({ id, name, paint, ready, connected, withdrawn, vote })),
+      physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
+  }
+  seat(id: string) { return this.seats.find(s => s.id === id); }
+
+  apply(command: RoomCommand, now: number): RoomOutcome<V> {
+    switch (command.type) {
+      case 'join': {
+        if (this.phase !== 'lobby') return { effects: [], refused: 'room-started' };
+        this.seats.push({ versions: { ...(command.versions ?? {}) }, id: command.id, name: String(command.name ?? 'Driver').trim().slice(0, 24) || 'Driver',
+          paint: String(command.paint ?? 'glacier').slice(0, 24), ready: false, connected: true, withdrawn: false, vote: null, lastSequence: 0, lastUpload: -Infinity });
+        if (!this.host) this.host = command.id;
+        return publish();
+      }
+      case 'start': {
+        if (command.by !== this.host || this.phase !== 'lobby' || this.seats.length < 2 || this.seats.some(s => !s.connected)) return none();
+        // A new round starts its ability sequences from zero (clients reset theirs on the round change), so a late
+        // press accepted while in the lobby cannot turn the next round's first presses into duplicates.
+        this.seats.forEach(s => { s.lastSequence = 0; });
+        this.phase = 'drawing'; this.round++; this.drawingSince = now;
+        return { effects: [{ type: 'lock' }, { type: 'clearAbilities' }, { type: 'publish' }] };
+      }
+      // The host changes circuit and laps in the lobby; from Results the host's `lobby` message comes back here first.
+      case 'settings': {
+        if (command.by !== this.host || this.phase !== 'lobby') return none();
+        const venue = this.context.venue(command.circuit), laps = command.laps;
+        if (!venue || !Number.isInteger(laps) || (laps as number) < 1 || (laps as number) > 6) return fail(command.by, 'settings-invalid');
+        if (this.seats.some(s => s.versions[venue.id] !== venue.version)) return fail(command.by, 'circuit-version');
+        const effects: RoomEffect<V>[] = [];
+        if (venue.id !== this.venue.id) {
+          if (!this.context.canSwitchTo(venue.id)) return fail(command.by, 'circuit-busy');
+          effects.push({ type: 'circuit', venue });
+        }
+        this.venue = venue; this.laps = laps as number;
+        return { effects: [...effects, { type: 'publish' }] };
+      }
+      // After the grace period the host can remove a driver who is still drawing; everyone else then races.
+      case 'remove': {
+        const target = this.seats.find(s => s.id === command.id);
+        if (command.by !== this.host || this.phase !== 'drawing' || !target || target.ready || target.id === command.by) return none();
+        if (now - this.drawingSince < (DRAWING_GRACE_SECONDS - 5) * 1000) return none();
+        this.removed.add(target.id);
+        return { effects: [{ type: 'kick', id: target.id }] };
+      }
+      case 'line': {
+        const seat = this.seat(command.by);
+        if (!seat || this.phase !== 'drawing' || command.round !== this.round || seat.ready) return none();
+        if (now - seat.lastUpload < LINE_UPLOAD_INTERVAL_MS) return fail(command.by, 'line-too-soon');
+        seat.lastUpload = now;
+        const result = this.context.compile(command.samples, this.venue);
+        if (!result.ok) return fail(command.by, result.reason, result.detail);
+        seat.route = result.route; seat.samples = result.samples; seat.ready = true;
+        return this.seats.every(s => s.ready) ? this.toCountdown() : publish();
+      }
+      case 'press': {
+        // A command from an earlier round is dropped: that client already cleared it on the round change.
+        const seat = this.seat(command.by), sequence = command.sequence as number;
+        if (command.round !== this.round || !seat || !Number.isSafeInteger(sequence)) return { effects: [], press: 'ignore' };
+        if (sequence <= seat.lastSequence) return { effects: [], press: 'duplicate' };
+        seat.lastSequence = sequence;
+        return { effects: [], press: this.phase !== 'racing' || seat.withdrawn ? 'unavailable' : 'racing' };
+      }
+      // After a race the host can take everyone back to the lobby to choose another circuit (owner request 2026-11-29,
+      // plan §6.1): seats, names and paints stay, lines and votes are cleared, and the room accepts joins again.
+      case 'lobby': {
+        if (command.by !== this.host || this.phase !== 'results' || command.round !== this.round) return none();
+        // Drivers who left for good drop out; seats still inside their reconnect window are kept.
+        this.seats = this.seats.filter(s => s.connected || this.reserved.has(s.id));
+        for (const s of this.seats) { s.ready = false; s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.route = undefined; s.samples = undefined; }
+        this.phase = 'lobby';
+        return { effects: [{ type: 'resetRace' }, { type: 'unlock' }, { type: 'publish' }] };
+      }
+      case 'rematch': {
+        const seat = this.seat(command.by);
+        if (!seat || this.phase !== 'results' || command.round !== this.round || (command.vote !== 'same' && command.vote !== 'redraw')) return none();
+        seat.vote = command.vote as Rematch;
+        return this.checkVotes(now);
+      }
+      case 'drop': {
+        // A driver the host removed gets no reconnect window.
+        if (this.removed.delete(command.id)) return { effects: [], reconnect: false };
+        const seat = this.seat(command.id);
+        this.reserved.add(command.id); if (seat) seat.connected = false;
+        return { effects: [{ type: 'publish' }], reconnect: true };
+      }
+      case 'reconnect': {
+        this.reserved.delete(command.id); const seat = this.seat(command.id); if (seat) seat.connected = true;
+        return publish();
+      }
+      case 'leave': return this.leave(command.id, command.carRunning, now);
+      case 'withdraw': {
+        const seat = this.seat(command.id); if (!seat) return none();
+        seat.withdrawn = true;
+        return { effects: [{ type: 'withdrawCar', id: seat.id }] };
+      }
+      case 'countdownEnded': this.phase = 'racing'; return publish();
+      case 'raceFinished': this.phase = 'results'; return publish();
+    }
+  }
+
+  private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'startRace' }] }; }
+
+  private leave(id: string, carRunning: boolean, now: number): RoomOutcome<V> {
+    this.reserved.delete(id);
+    const seat = this.seat(id); if (!seat) return none();
+    seat.connected = false;
+    const effects: RoomEffect<V>[] = [];
+    // A race exists from the countdown until Results end; before it, a leaving seat simply goes.
+    if (this.phase === 'lobby' || this.phase === 'drawing') {
+      this.seats = this.seats.filter(other => other !== seat);
+      if (this.phase === 'drawing' && this.seats.length < 2) {
+        this.phase = 'lobby'; this.seats.forEach(s => { s.ready = false; s.route = undefined; s.samples = undefined; });
+        effects.push({ type: 'unlock' });
+      }
+    } else if (carRunning) { seat.withdrawn = true; effects.push({ type: 'withdrawCar', id }); }
+    if (this.host === seat.id) this.host = (this.seats.find(s => s.connected) ?? this.seats[0])?.id ?? '';
+    if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
+    if (this.phase === 'results') { const next = this.checkVotes(now); return { effects: [...effects, ...next.effects] }; }
+    return { effects: [...effects, { type: 'publish' }] };
+  }
+
+  /**
+   * Resolves the results vote with the same rule as local play (src/core/rematch-vote.ts): once every connected driver
+   * has voted, any redraw means fresh lines, otherwise the same lines. Seats still inside their reconnect window keep
+   * the vote open; seats that leave (Home or an expired reconnect) drop out of it. Another race needs two drivers.
+   */
+  private checkVotes(now: number): RoomOutcome<V> {
+    const remaining = this.seats.filter(s => s.connected), outcome = resolveBallot(remaining.map(s => s.vote));
+    if (remaining.length >= 2 && !this.reserved.size && outcome !== 'pending') {
+      const redraw = outcome === 'redraw'; this.seats = remaining; this.round++;
+      for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; } }
+      if (!redraw) { const next = this.toCountdown(); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
+      this.phase = 'drawing'; this.drawingSince = now;
+      return { effects: [{ type: 'resetRace' }, { type: 'publish' }] };
+    }
+    return publish();
+  }
+}
+
+const none = <V extends Venue>(): RoomOutcome<V> => ({ effects: [] });
+const publish = <V extends Venue>(): RoomOutcome<V> => ({ effects: [{ type: 'publish' }] });
+const fail = <V extends Venue>(to: string, reason: DuelReason, detail?: string): RoomOutcome<V> => ({ effects: [{ type: 'fail', to, reason, ...(detail === undefined ? {} : { detail }) }] });

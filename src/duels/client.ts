@@ -31,7 +31,7 @@ interface Hooks {
   /** Where your own car is drawn right now (diagnostics: display error against the server at press time). */
   ownShown?():{x:number;z:number;buffered?:{x:number;z:number};display?:Record<string,unknown>}|undefined;
 }
-/** Matches the server's DRAWING_GRACE_SECONDS (server/duel-room.ts). */
+/** Matches the server's DRAWING_GRACE_SECONDS (src/online/room-machine.ts). */
 const DRAWING_GRACE=90;
 export class DuelClient {
   private room?: Room;
