@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B31 and the B11–B13 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b31.md |
+| none | 2026-11-30 | B31 reviewed. Next: B02b, then B03b before B14 gate A. iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B31 review
+- **B02b start:** extend the server harness to 5–8 seats and retain workload-aligned `/stats` windows. Run `npx vitest run tests/unit/duel-stats.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b31.md) (`880b727`): align CPU windows and retain workload metadata before applying the gates.
+- Check: focused Vitest command exited 1 without a test result.
+- Next: B02b, then B03b. Both can proceed.
 
 ### 2026-11-30 — Claude Code — B31 /stats process numbers; B11–B13 review response
 - **Start line:** `server/stats.ts` (`process`, `roomSeats`, `framesLastMinute`, `meanMs`), `DuelRoom.frame` timing;
