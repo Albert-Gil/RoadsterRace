@@ -91,6 +91,7 @@ export class Paddock {
   private maxSeats: Readonly<Record<string, number>> = {};
   /** Room size for a circuit: the current one, capped by that circuit's limit, never below two. */
   private sizeFor(circuit: string) { return Math.max(2, Math.min(this.chosen.capacity, this.maxSeats[circuit] ?? 4)); }
+  private seated = 0;
   /** The room (lobby) in the Race Setup frame: seats in the main column, settings at the side, summary in the footer. */
   private roomColumns = el('div', '', 'setup-columns');
   private roomMain = el('div', '', 'setup-main');
@@ -420,8 +421,14 @@ export class Paddock {
     const capacityKey = `${most}|${screen.cards.length}`;
     if (capacityKey !== this.capacityKey) { this.capacityKey = capacityKey; this.capacityBox.replaceChildren(...Array.from({ length: most - 1 }, (_, i) => i + 2).map(n => fromMarkup(`<button type="button" data-seats="${n}" aria-label="${n} seats" aria-pressed="false"${n < screen.cards.length ? ' disabled' : ''}>${n}</button>`))); }
     // The cards are rebuilt only when the offered circuits change, so a focused card keeps focus across updates.
-    const key = venues.map(v => v.id).join(',');
-    if (key !== this.venueKey) { this.venueKey = key; this.venueBox.replaceChildren(fromMarkup(circuitPickerMarkup(venues.map(v => v.id), [this.chosen.circuit]))); }
+    this.seated = screen.cards.length;
+    // A circuit that cannot seat everyone already here is disabled, with the reason (review 2026-11-30 B11–B13, finding 1).
+    const tooSmall = venues.filter(v => (this.maxSeats[v.id] ?? 4) < this.seated).map(v => v.id);
+    const key = venues.map(v => v.id).join(',') + '|' + tooSmall.join(',');
+    if (key !== this.venueKey) {
+      this.venueKey = key; this.venueBox.replaceChildren(fromMarkup(circuitPickerMarkup(venues.map(v => v.id), [this.chosen.circuit])));
+      for (const id of tooSmall) { const b = this.venueBox.querySelector<HTMLButtonElement>(`[data-pick="${id}"]`); if (b) { b.disabled = true; b.title = `Seats at most ${this.maxSeats[id] ?? 4} drivers`; } }
+    }
     pressOne(this.venueBox, 'data-pick', this.chosen.circuit); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps)); pressOne(this.capacityBox, 'data-seats', String(this.chosen.capacity));
   }
   private renderActions(screen: DuelScreen, extras: RoomExtras) {

@@ -35,7 +35,9 @@ const health = JSON.stringify({
   tracks: Object.fromEntries([...enabled.values()].map(track => [track.id, track.version])),
   venues,
   // Per circuit (B11): DUEL_MAX_SEATS capped by the seat budget.
-  maxSeats: Object.fromEntries(venues.map(id => [id, maxSeatsFor(id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))])),
+  // B10's scalar (the server ceiling) stays for monitors; the per-circuit map is new (review 2026-11-30 B11–B13, finding 2).
+  maxSeats: serverMaxSeats(process.env.DUEL_MAX_SEATS),
+  maxSeatsByCircuit: Object.fromEntries(venues.map(id => [id, maxSeatsFor(id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))])),
   cup: cups ? CUP_PROTOCOL : null,
 });
 

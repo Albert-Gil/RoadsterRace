@@ -37,9 +37,11 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     await Promise.all(pages.map(p => waitForPhase(p, 'racing', 60000)));
     const results = await Promise.all(pages.map(async p => {
       const d = p.getByRole('dialog'); await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
-      return (await d.locator('.seat-result').allTextContents()).slice(0, 6);
+      return d.locator('.seat-result').allTextContents();
     }));
-    for (const r of results) { expect(r).toHaveLength(6); expect(r).toEqual(results[0]); }
+    // Exactly six rows, the same six drivers everywhere (review 2026-11-30 B11–B13, finding 3).
+    const names = ['Host', 'Guest 1', 'Guest 2', 'Guest 3', 'Guest 4', 'Guest 5'];
+    for (const r of results) { expect(r).toHaveLength(6); expect(r).toEqual(results[0]); expect(names.every(n => r.some(row => row.includes(n)))).toBe(true); }
     expect(errors).toEqual([]);
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
