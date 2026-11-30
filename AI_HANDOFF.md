@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B06 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b06-seat-limits.md` |
+| none | 2026-11-30 | B06 reviewed. Next: B07. Live paints need a fix before five-plus rooms ship. iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — B06 and B08 response review
+- **B07 start:** [Grid allocator](src/core/local-race.ts#L34), [online race start](server/duel-room.ts#L179); run `node node_modules/vitest/vitest.mjs run tests/unit/local-race.test.ts`.
+- Commits: `b2b2ed9` (claim), `1d42e08` ([review](docs/reviews/2026-11-30-codex-b06-seat-limits.md)).
+- Findings: Existing offers and reserved-seat behavior pass. Fix the four-paint live path before shipping five-plus seats. B07 grid work can proceed.
+- Checks: 36 focused tests passed via local Vitest after `npx` failed. Browser and benchmark checks were not run.
 
 ### 2026-11-30 — Claude Code — B06 seat limits; B08 review response; Q9 decided
 - **Start line:** plan [B06 row](docs/plans/pending/private-multiplayer-2.md#14-prioritized-backlog); entry points
