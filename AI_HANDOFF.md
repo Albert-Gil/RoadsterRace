@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B31 /stats process numbers; B11–B13 review response
 - **Start line:** `server/stats.ts` (`process`, `roomSeats`, `framesLastMinute`, `meanMs`), `DuelRoom.frame` timing;
   run `npx vitest run tests/unit/duel-stats.test.ts tests/unit/seat-limits.test.ts`.
-- Commits: `2a60707` claim, `9258195` review follow-ups, `8ddd5b5` B31, `<docs>` docs, release.
+- Commits: `2a60707` claim, `9258195` review follow-ups, `8ddd5b5` B31, `452798a` docs, release.
 - Checks: typecheck; `pnpm test` 1,232 passed; duel `six-seats` + `paddock` 5 passed. Not run: Render, iPhone.
 - Next: Codex review of `9258195`/`8ddd5b5`; then B02b (server harness 5–8 seats), B03b (six-car racing probe).
 
