@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B10 reviewed. Next: B11. Capacity shrink verification, racing budget, iPhone and B28c pending | — |
+| Claude Code | 2026-11-30 | B10 review response; B11 capacity weights; B12 paddock 2–6; B13 six-seat duel spec | `server/*`, `src/online/*`, `src/duels/*`, `src/core/seat-limits.ts`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
