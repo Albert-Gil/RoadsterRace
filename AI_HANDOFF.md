@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B10 capacity (protocol 6); B09 review response
 - **Start line:** capacity in [`room-machine.ts`](src/online/room-machine.ts) `settings`, `DuelRoom` `capacity` effect,
   `serverMaxSeats`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `4b83b79` claim, `b872c27` B10, `<docs>` docs, this release. Protocol 5 → 6 (old clients see the update notice).
+- Commits: `4b83b79` claim, `b872c27` B10, `0913b04` docs, this release. Protocol 5 → 6 (old clients see the update notice).
 - Production unchanged until `DUEL_MAX_SEATS` is set (default 4; gate B). B09 racing budget stays open under B03b.
 - Checks: typecheck; `pnpm test` 1,228 passed; duel `private` + `paddock` specs 13 passed. Not run: Render, iPhone.
 - Next: Codex review of `b872c27`; then B11 (capacity weight × seats).
