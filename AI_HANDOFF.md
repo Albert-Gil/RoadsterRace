@@ -7,10 +7,10 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Add documentation and context efficiency requirements | `AGENTS.md`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B05 centre-line and O6 evidence reviewed. Next: compare O6 candidates, then B08. iPhone, B28c and Render gate pending | — |
 
-Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
-the holder to `none`.
+Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
+and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
 ## Entry template
 
@@ -29,6 +29,12 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-30 — ChatGPT/Codex — Documentation and context efficiency
+- Commits: `9fd9190` (published claim), `93f5b70` (working agreement), on `main`.
+- Completed: Added routine documentation maintenance and scoped context reads to the working agreement.
+  The handoff now links to the canonical claim and release instructions.
+- Checks: Verified document links and commit scope. Runtime checks were not run for this documentation turn.
 
 ### 2026-11-30 — ChatGPT/Codex — Independent B05 centre-line and O6 review
 - Commits: `0ec6e40` (published claim), `01f2de6` (review), on `main`.
