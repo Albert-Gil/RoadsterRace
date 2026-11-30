@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B02b and the B31 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b02b.md |
+| none | 2026-11-30 | B02b reviewed. Next: B03b, then owner-run B14 gate A on Render. iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B02b review
+- **B03b start:** capture six-car browser racing metrics in a six-seat room. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/six-seats.spec.ts --reporter=line` as the smoke check.
+- [Review](docs/reviews/2026-11-30-codex-b02b.md) (`3777e31`): use run-scoped server metrics for component comparisons and keep the production seat flag gated.
+- Check: focused Vitest command exited 1 without a result.
+- Next: B03b, then B14 gate A on Render, owner-run.
 
 ### 2026-11-30 — Claude Code — B02b server harness 4–8 seats; B31 review response
 - **Start line:** [record](docs/benchmarks/2026-11-30-b02b-server-seats.md), `tools/duel-audit/profile-duel-rooms.mjs`, `server/stats.ts`;
