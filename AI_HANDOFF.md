@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
+| ChatGPT/Codex | 2026-11-29 | Record the owner's private-room UI feedback | `AI_HANDOFF.md`, `docs/plans/pending/private-multiplayer-2.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
