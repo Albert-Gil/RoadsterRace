@@ -11,6 +11,7 @@ export interface ContactLog {
   count: number;
 }
 export const createContactLog = (): ContactLog => ({ events: [], lastImpact: new Map(), lastScrape: new Map(), count: 0 });
+const boxes = (n: number) => ({ x: new Float64Array(n), z: new Float64Array(n) });
 
 /**
  * The only fixed-step implementation: advances one 60 Hz tick as two shared substeps.
@@ -19,6 +20,33 @@ export const createContactLog = (): ContactLog => ({ events: [], lastImpact: new
  * progress credited. `time` is the race clock at the start of the tick.
  */
 export function stepRacers(racers: readonly RaceSimulation[], track: TrackDefinition, time: number, log: ContactLog) {
+  stepRacersUsing(BROAD_PHASE, racers, track, time, log);
+}
+
+/**
+ * Car-pair candidate selection (plan §9 O6). `all-pairs` tests every enabled pair (the reference, kept for equivalence
+ * tests); `boxes` first rejects a pair whose planar boxes are apart, in the same ascending `(i, j)` order. Sweep-and-prune
+ * built the same candidates and measured no faster at eight cars (docs/benchmarks/2026-11-30-o6-car-pairs.md). Each box covers a car's centre over everything the pass tests — on the first pass from before
+ * integration to the pass snapshot (the swept test interpolates centres linearly between them), on later passes the
+ * snapshot — grown by half a car length plus a margin. Two capsules touch only when their centres are at most one car
+ * length apart (each axis point lies within (length − width) / 2 of the centre, and contact needs axes within one width),
+ * whatever the headings or heights, so a rejected pair is one whose swept and narrow tests would both return null. The
+ * results, event order and cooldowns are therefore identical; only rejected work is skipped.
+ */
+export type BroadPhase = 'all-pairs' | 'boxes';
+export const BROAD_PHASE: BroadPhase = 'boxes';
+/** Opt-in counts from the solver itself (probes and tests; leave undefined when timing). */
+export interface ContactCounters {
+  /** Recovery occupancy narrow tests. */ occupancyTests: number;
+  /** Pairs with both cars enabled, per pass. */ eligiblePairs: number;
+  /** Eligible pairs skipped by the broad phase. */ broadRejects: number;
+  /** Swept tests (first pass). */ sweptTests: number;
+  /** Narrow tests at the pass snapshot. */ narrowTests: number;
+  /** Pair contacts resolved. */ accepted: number;
+  /** Optional ordered record `time:pass:i:j` of resolved pairs. */ acceptedPairs?: string[];
+}
+const BOX_MARGIN = 1e-3;
+export function stepRacersUsing(mode: BroadPhase, racers: readonly RaceSimulation[], track: TrackDefinition, time: number, log: ContactLog, counters?: ContactCounters) {
   const active = racers.map(r => !r.state.finished), dt = RULES.dt / 2;
   for (let sub = 0; sub < 2; sub++) {
     const now = time + sub * dt;
@@ -27,7 +55,7 @@ export function stepRacers(racers: readonly RaceSimulation[], track: TrackDefini
     // A recovering car remains absent until its last safe position is unoccupied.
     racers.forEach((r, i) => {
       if (contactsEnabled && r.state.recoveringUntil >= 0 && now >= r.state.recoveringUntil && (r.state.recoveryWaiting || now < r.state.recoveringUntil + dt * 1.1)) {
-        r.state.recoveryWaiting = racers.some((other, j) => j !== i && enabled[j] && vehicleContact(r.state, other.state, track));
+        r.state.recoveryWaiting = racers.some((other, j) => j !== i && enabled[j] && (counters && counters.occupancyTests++, vehicleContact(r.state, other.state, track)) !== null);
         if (r.state.recoveryWaiting) { r.state.recoveringUntil = now + dt; enabled[i] = false; }
       }
     });
@@ -41,13 +69,15 @@ export function stepRacers(racers: readonly RaceSimulation[], track: TrackDefini
       // Jacobi corrections: all pair impulses read the same snapshot, then apply together.
       const bodies: ContactBody[] = racers.map(r => ({ position: { ...r.state.position }, velocity: { ...r.state.velocity }, heading: r.state.heading, elevation: r.state.elevation, movement:r.state.movement }));
       const deltas = bodies.map(() => ({ position: { x: 0, z: 0 }, velocity: { x: 0, z: 0 } }));
-      for (let i = 0; i < bodies.length; i++) for (let j = i + 1; j < bodies.length; j++) {
-        if (!enabled[i] || !enabled[j]) continue;
+      const n = bodies.length;
+      const visit = (i: number, j: number) => {
         const a = { ...bodies[i], position: { ...bodies[i].position }, velocity: { ...bodies[i].velocity } }, b = { ...bodies[j], position: { ...bodies[j].position }, velocity: { ...bodies[j].velocity } };
+        if (counters) { if (pass === 0) counters.sweptTests++; counters.narrowTests++; }
         const sweep = pass === 0 ? sweptContact(before[i], a, before[j], b, track) : null;
         let contact = vehicleContact(a, b, track);
         if (!contact && sweep && sweep.t > 0) { a.position = sweep.a; b.position = sweep.b; contact = sweep; }
-        if (!contact) continue;
+        if (!contact) return;
+        if (counters) { counters.accepted++; counters.acceptedPairs?.push(`${now}:${pass}:${i}:${j}`); }
         racers[i].markLapIncident('carContacts');racers[j].markLapIncident('carContacts');
         const impact = contactImpulse(a, b, contact.normal), depth = Math.min(contact.depth + 0.002, track.carWidth) / 2;
         a.position.x -= contact.normal.x * depth; a.position.z -= contact.normal.z * depth;
@@ -63,6 +93,21 @@ export function stepRacers(racers: readonly RaceSimulation[], track: TrackDefini
           log.events.push({ type: 'car-impact', player: i, otherPlayer: j, time: now, point: contact.point, intensity: impact });
         } else if (Math.hypot(a.velocity.x - b.velocity.x, a.velocity.z - b.velocity.z) > 2 && now - (log.lastScrape.get(key) ?? -Infinity) >= 0.25) {
           log.lastScrape.set(key, now); log.events.push({ type: 'scrape', player: i, otherPlayer: j, time: now, intensity: 0.25 });
+        }
+      };
+      if (mode === 'all-pairs') {
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (enabled[i] && enabled[j]) { if (counters) counters.eligiblePairs++; visit(i, j); }
+      } else {
+        const reach = track.carLength / 2 + BOX_MARGIN, lo = boxes(n), hi = boxes(n);
+        for (let i = 0; i < n; i++) {
+          const p = bodies[i].position, q = pass === 0 ? before[i].position : p;
+          lo.x[i] = Math.min(p.x, q.x) - reach; hi.x[i] = Math.max(p.x, q.x) + reach;
+          lo.z[i] = Math.min(p.z, q.z) - reach; hi.z[i] = Math.max(p.z, q.z) + reach;
+        }
+        const overlap = (i: number, j: number) => lo.x[i] <= hi.x[j] && lo.x[j] <= hi.x[i] && lo.z[i] <= hi.z[j] && lo.z[j] <= hi.z[i];
+        for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (enabled[i] && enabled[j]) {
+          if (counters) counters.eligiblePairs++;
+          if (overlap(i, j)) visit(i, j); else if (counters) counters.broadRejects++;
         }
       }
       racers.forEach((r, i) => {
