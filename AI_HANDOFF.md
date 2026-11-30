@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-29 | Response to the B28b fixes review (5 findings) with fixes and tests; then Phase 1 B05 (profile first) if the turn allows | `src/presentation/*`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/app/dev-api.ts`, `tests/unit/*`, `tests/browser/prototype.spec.ts`, `tests/duels/paddock.spec.ts`, `docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md` (Response), `docs/GRAPHICS.md`, `docs/plans/`, `docs/benchmarks/`, `tools/duel-audit/` |
+| none | 2026-11-29 | B28b boundaries fixed; iPhone test ready once this release is live. Next: B05 change 1 (branch projection), then B08. B29/B30 pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,32 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — Claude Code — B28b boundary fixes after review; B05 profile
+- Commits: `03a3992` (take turn), `5a27616` (B28b boundaries and review response), `a3bd154` (B05 profile), then this
+  handoff, on `main`.
+- Completed:
+  - [Review response](docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md#response-by-the-author-of-the-reviewed-work):
+    5 findings accepted and fixed. Intervals are charged to the app phase of the frame that began them (a
+    self-pausing stall stays racing; countdown and coaching never enter racing p95); time behind the online paddock
+    is counted, restarts the clock and flags a late first visible frame; a queued Auto step is session-wide, cleared
+    by a fixed tier and applied only to Auto (fixed Medium can no longer drop to Low); saved readings are validated
+    (key v3) and timestamped; truncated shares use one population.
+  - B05 step 1 (measurement only): [profile](docs/benchmarks/2026-11-29-b05-profile.md). Largest six-seat residuals:
+    LA Nights branch projection ≈ 29 %, Golden Gate barriers 23 %, Newport centre-line query 25 %. LA Nights measured
+    at 0.728 ms/tick with six seats.
+- Checks run: `pnpm typecheck`; `pnpm build`; `pnpm test` (113 files, 1137 tests); duel browser suite 19/19;
+  `graphics.spec.ts` + `prototype.spec.ts` 15/15. Not run: the rest of the general browser suite (OI-2 local
+  timeouts), `pnpm test:legacy` (no simulation change), physical iPhone. Not exercised by any automated test: the
+  scene wiring of the queued Auto step (automated browsers start Auto on Low), real `visibilitychange`, and
+  Babylon's pending-data count as "loading" (unit-tested in the sampler only).
+- iPhone test: ready once the release run for this push is green. Procedure unchanged from the previous entry
+  (Pass A Auto, Pass B fixed Medium; reopen the game between the online and the local race; one screenshot of
+  Settings → Graphics per pass). Each note now shows "recorded <date time>", so a stale reading is easy to spot;
+  readings from earlier builds are discarded.
+- Next actions: owner runs the iPhone test and sends the two screenshots (then B29/B30 decisions). Codex may review
+  `5a27616` and `a3bd154`. Agents: B05 change 1 (branch projection, exact bounding-box skip, before/after with the
+  committed JSONL and `pnpm test:legacy`), then B08.
 
 ### 2026-11-29 — ChatGPT/Codex — Independent review of the B28b diagnostics fixes
 - Commits: `3c84115` (take turn), `e84f58f` (review), on `main`.
