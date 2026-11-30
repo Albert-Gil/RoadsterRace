@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | O6 landed (car-pair box rejection) and the centre-line/O6 review answered. Next: B08. iPhone, B28c and Render gate pending | — |
+| ChatGPT/Codex | 2026-11-30 | Independent review of `f61fd9f` and `def4475` | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-o6-car-pairs.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
