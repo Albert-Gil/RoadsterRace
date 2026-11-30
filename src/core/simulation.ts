@@ -1,6 +1,6 @@
 import{deckAt,deckVehicleSupported}from'./decks';
 import { angleDelta, clamp, distance, lerp, modulo } from './geometry';
-import { projectToPolylineNear } from './nearest';
+import { polylineDistanceNear, type PolylineHint } from './nearest';
 import { sampleRoute, COMPILER_VERSION } from './route';
 import { barrierContact, blockedRouteSection, insidePolygon, sweepVehicle } from './barriers';
 import { DEFAULT_LAPS, validateLapCount } from './race-options';
@@ -27,15 +27,16 @@ function gripAtSaturation(grip: number, saturation: number) {
 }
 
 /** Surface comes from the physical car footprint, never from its planned line. */
-export function sampleSurface(position: Point, track: TrackDefinition) {
+export function sampleSurface(position: Point, track: TrackDefinition, hint?: PolylineHint) {
   const profile = trackSurface(track);
   // Whole working decks have uniform grip; skip an irrelevant centreline-distance query.
   if(track.decks&&deckAt(position,track)?.racingSurface||track.pavedAreas?.some(area=>insidePolygon(position,area)))return{sandAmount:0,grip:profile.grip,response:RULES.asphaltResponse,drag:profile.drag,surface:profile.road};
-  const road = track.sections ? locateRoad(position,track) : projectToPolylineNear(position, track.centerline, track.distances);
-  // Only a branch closer than the road matters here, so the road distance bounds the branch search (B05).
-  const branch = track.sections ? undefined : branchDistanceBelow(position, track, road.distance); if (branch !== undefined) road.distance = branch;
+  // Only the distance to the road matters here: the centre-line query returns the exact minimum of the distances its
+  // ring search scores (B05 change 3), and that distance bounds the branch search (B05 change 1).
+  let roadDistance = track.sections ? locateRoad(position,track).distance : polylineDistanceNear(position, track.centerline, hint);
+  const branch = track.sections ? undefined : branchDistanceBelow(position, track, roadDistance); if (branch !== undefined) roadDistance = branch;
   const edge = (track.roadWidth - track.carWidth) / 2;
-  const sandAmount = clamp((road.distance - edge) / RULES.surfaceTransition, 0, 1);
+  const sandAmount = clamp((roadDistance - edge) / RULES.surfaceTransition, 0, 1);
   return { sandAmount, grip: lerp(profile.grip, profile.looseGrip, sandAmount), response: lerp(RULES.asphaltResponse, RULES.sandResponse, sandAmount), drag: profile.drag, surface: sandAmount > .25 ? profile.loose : profile.road };
 }
 
@@ -49,6 +50,8 @@ export class RaceSimulation {
   /** Outcome of the last evaluated press per ability, until taken (Private Duel acknowledgments). */
   private outcomes: Partial<Record<Ability, RuleOutcome>> = {};
   private lastSafeDistance = 0;
+  /** This car's last nearest centre-line segment (a seed for the surface query; never changes its result). */
+  private readonly surfaceHint: PolylineHint = { segment: -1 };
   private stuckTicks = 0;
   private lastCollisionTick = -1000;
   private collisionNearbyUntil = -1;
@@ -197,7 +200,7 @@ export class RaceSimulation {
     } else if (this.queuedHop) this.outcomes.hop = now + 1e-8 < s.hopReadyAt ? 'recharging' : 'unavailable';
     this.queuedHop = false;
     if (s.movement === 'airborne') return this.integrateFlight(dt, now);
-    const surface = sampleSurface(s.position, this.track);
+    const surface = sampleSurface(s.position, this.track, this.surfaceHint);
     s.sandAmount = surface.sandAmount; s.surface = surface.surface;
     const guide = sampleRoute(this.route, s.distance);
     s.desiredSpeed += (Math.min(guide.desiredSpeed, this.paceLimit) - s.desiredSpeed) * (1 - Math.exp(-3 * dt));
@@ -359,7 +362,7 @@ export class RaceSimulation {
   }
   /** Credit only final physical movement, after every contact has been resolved. */
   commitMotion(oldPosition: Point, dt: number, now: number, motionBudget = distance(oldPosition, this.state.position)) {
-    const s = this.state; if(this.track.sections||this.track.terrain){s.position=roadPoint(s.position,this.track,sampleRoute(this.route,s.distance).courseProgress);s.supportSectionId=s.position.sectionId;if(this.track.decks&&s.movement==='grounded')s.supportSurfaceId=deckAt(s.position,this.track)?.id;} const surface = sampleSurface(s.position, this.track);
+    const s = this.state; if(this.track.sections||this.track.terrain){s.position=roadPoint(s.position,this.track,sampleRoute(this.route,s.distance).courseProgress);s.supportSectionId=s.position.sectionId;if(this.track.decks&&s.movement==='grounded')s.supportSurfaceId=deckAt(s.position,this.track)?.id;} const surface = sampleSurface(s.position, this.track, this.surfaceHint);
     s.speed = Math.hypot(s.velocity.x, s.velocity.z);
     s.slipAngle = s.speed > 0.05 ? angleDelta(Math.atan2(s.velocity.x, s.velocity.z), s.heading) : 0;
     const wasDrifting = s.drifting;
