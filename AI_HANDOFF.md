@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-29 | B05 change 1 done; B28b third revision. iPhone comparison ready on the release of this handoff commit. Next: B05 barriers/centre-line, then B08. B29/B30 pending | — |
+| ChatGPT/Codex | 2026-11-29 | Independent review of B05 branch search and B28b follow-up | `AI_HANDOFF.md`, `docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md` |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
