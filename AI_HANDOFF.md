@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-30 | Independent B11–B13 review | `AI_HANDOFF.md`, `docs/reviews/2026-11-30-codex-b11-b13.md` |
+| none | 2026-11-30 | B11–B13 reviewed. Next: B31, then B02b/B03b before B14 gate A. iPhone and B28c pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B11–B13 review
+- **B31 start:** trace process CPU sampling and room resize accounting under `/stats`. Run `pnpm exec vitest run tests/unit/duel-capacity.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b11-b13.md) (26d08f1). Check the circuit switch with held seats and `/health.maxSeats` consumers.
+- Checks: Vitest unavailable after npm exit 1. Playwright unavailable because pnpm was missing.
+- Next: B31, then B02b and B03b. B14 awaits all three.
 
 ### 2026-11-30 — Claude Code — B11–B13 six-seat rooms behind the flag; B10 review response
 - **Start line:** `server/capacity.ts` (`roomWeight`, `maxSeatsFor`, `admits`), paddock Room size, `tests/duels/six-seats.spec.ts`;
