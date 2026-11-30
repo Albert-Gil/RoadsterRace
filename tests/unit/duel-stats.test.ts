@@ -13,13 +13,28 @@ describe('room server stats', () => {
     expect(live.stepsLastMinute['coastal-launch']).toMatchObject({ samples: 100, medianMs: 0.51, p95Ms: 0.96, maxMs: 1, behindMs: 0 });
     expect(live.stepsLastMinute.lax).toMatchObject({ samples: 1, medianMs: 2.5, behindMs: 120 });
     stats.rollMinute(60_000);
-    expect(lines.map(l => JSON.parse(l))).toEqual([
-      { type: 'duel-steps', circuit: 'coastal-launch', rooms: 1, samples: 100, medianMs: 0.51, p95Ms: 0.96, maxMs: 1, behindMs: 0 },
-      { type: 'duel-steps', circuit: 'lax', rooms: 2, samples: 1, medianMs: 2.5, p95Ms: 2.5, maxMs: 2.5, behindMs: 120 },
+    const parsed = lines.map(l => JSON.parse(l));
+    expect(parsed.filter(l => l.type === 'duel-process')).toHaveLength(1);
+    expect(parsed.filter(l => l.type === 'duel-steps')).toEqual([
+      { type: 'duel-steps', circuit: 'coastal-launch', rooms: 1, samples: 100, meanMs: 0.505, medianMs: 0.51, p95Ms: 0.96, maxMs: 1, behindMs: 0 },
+      { type: 'duel-steps', circuit: 'lax', rooms: 2, samples: 1, meanMs: 2.5, medianMs: 2.5, p95Ms: 2.5, maxMs: 2.5, behindMs: 120 },
     ]);
     const after = stats.snapshot(61_000);
     expect(after.stepsLastMinute).toEqual({});
     expect(after.stepsLastHour.lax).toMatchObject({ samples: 1, minutes: 1, behindMs: 120 });
+  });
+
+  it('B31: seats per open room, frame-build times, process CPU and event-loop lag', () => {
+    const stats = new ServerStats(0, () => {});
+    stats.roomOpened('golden-gate', 6); stats.roomOpened('golden-gate', 4); stats.roomClosed('golden-gate', 6); stats.roomOpened('golden-gate', 5);
+    stats.recordFrame('golden-gate', 0.2); stats.recordFrame('golden-gate', 0.4);
+    const live = stats.snapshot(10_000);
+    expect(live.roomSeats).toEqual({ 'golden-gate': [4, 5] }); expect(live.rooms).toEqual({ 'golden-gate': 2 });
+    expect(live.framesLastMinute['golden-gate']).toMatchObject({ samples: 2, meanMs: 0.3, maxMs: 0.4 });
+    expect(live.process.cpuMsPerSecondNow).toBeGreaterThanOrEqual(0); expect(live.process.cpuMsPerSecondLastHour).toBeNull();
+    stats.rollMinute(60_000);
+    const after = stats.snapshot(61_000);
+    expect(after.process.minutes).toBe(1); expect(after.process.cpuMsPerSecondLastHour).toBeGreaterThanOrEqual(0); expect(after.framesLastMinute).toEqual({});
   });
 
   it('keeps one hour of minutes and weights the hourly median by samples', () => {

@@ -188,11 +188,13 @@ export class DuelRoom extends Room {
     this.publish(); this.broadcast('frame',this.frame());
   }
   private frame() {
-    const race=this.race!;
+    const began=performance.now(), race=this.race!;
     const order=race.standings().sort((a,b)=>Number(this.seats[a.player].withdrawn)-Number(this.seats[b.player].withdrawn));
     let rank=0, last:number|null=null;
     order.forEach((s,i)=>{if(this.seats[s.player].withdrawn) {s.rank=0; s.finished=false; s.finishTime=null;} else if(s.finished){const t=Math.round(s.finishTime!*100); if(t!==last)rank=i+1; s.rank=rank; last=t;} else s.rank=i+1;});
-    return packFrame({round:this.machine.round,tick:race.tick,countdown:this.countdown,cars:race.racers.map(r=>r.state),order,events:this.events});
+    const frame=packFrame({round:this.machine.round,tick:race.tick,countdown:this.countdown,cars:race.racers.map(r=>r.state),order,events:this.events});
+    stats.recordFrame(this.track.id,performance.now()-began);
+    return frame;
   }
   private advance(dt:number) {
     const phase=this.machine.phase;
@@ -245,8 +247,8 @@ export class DuelRoom extends Room {
     const car=this.race?.racers[this.seats.findIndex(s=>s.id===c.sessionId)];
     this.apply({type:'leave',id:c.sessionId,carRunning:!!car&&!car.state.finished});
   }
-  private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit); }
-  private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit); this.counted=undefined; }
+  private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit,seats); }
+  private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; }
   /** Re-registers this room's circuit and seats after an accepted change (B11). */
   private recount() { if(this.counted&&(this.counted.circuit!==this.machine.venue.id||this.counted.seats!==this.machine.capacity)){this.uncount();this.count(this.machine.venue.id,this.machine.capacity);} }
   onDispose() { if(this.counted) this.uncount(); }
