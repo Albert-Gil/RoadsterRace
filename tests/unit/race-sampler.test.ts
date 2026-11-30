@@ -30,14 +30,25 @@ describe('race rendering sample (B28b)', () => {
     s.covered(0); s.covered(1000); s.covered(7000);
     draw(s, [[7016, 'racing'], [7032, 'racing'], [7048, 'racing']]);
     const r = s.summary(end);
-    expect(r).toMatchObject({ coveredFrames: 3, coveredMs: 7000, lateVisible: true, lateStart: false, totalFrames: 2, frameP95Ms: 16 });
-    // A panel in the middle of a race: the gap across it is not a frame.
+    expect(r).toMatchObject({ coveredFrames: 3, coveredMs: 7016, lateVisible: true, lateStart: false, totalFrames: 2, frameP95Ms: 16 });
+    // A panel in the middle of a race: the gap across it is covered time, not a frame.
     const m = sampler(); draw(m, [[0, 'racing'], [16, 'racing']]); m.covered(30); m.covered(2030); draw(m, [[2046, 'racing'], [2062, 'racing']]);
-    expect(m.summary(end)).toMatchObject({ totalFrames: 2, frameP95Ms: 16, coveredMs: 2014 });
+    expect(m.summary(end)).toMatchObject({ totalFrames: 2, frameP95Ms: 16, coveredMs: 2030 });
+    // The review's case: skipped callbacks at 100 and 116 ms, then a frame at 1,116 ms: 1,016 ms covered, no frame.
+    const c = sampler(); c.covered(100); c.covered(116); draw(c, [[1116, 'racing']]);
+    expect(c.summary(end)).toMatchObject({ coveredMs: 1016, totalFrames: 0 });
+  });
+  it('loading follows the state when an interval began, or a rebuild during it', () => {
+    // Data loading at 16 ms marks 16→40 as loading; loading that starts at 56 ms leaves 40→56 a racing frame.
+    const s = sampler();
+    s.frame(0, 'racing'); s.frame(16, 'racing', { loading: true }); s.frame(40, 'racing'); s.frame(56, 'racing', { loading: true }); s.frame(72, 'racing');
+    // A rebuild during 72→900 marks it loading.
+    s.markLoading(); s.frame(900, 'racing'); s.frame(916, 'racing');
+    expect(s.summary(end)).toMatchObject({ loadingIntervals: 3, totalFrames: 3, frameP95Ms: 16, slowFrames: 0 });
   });
   it('counts background and loading intervals separately, outside the percentiles', () => {
     const s = new RaceSampler('low', [{ from: 'medium', to: 'low', phase: 'drawing' }], true, '390x180');
-    s.frame(0, 'racing'); s.frame(20, 'racing'); s.frame(5020, 'racing', { hidden: true }); s.frame(5920, 'racing', { loading: true });
+    s.frame(0, 'racing'); s.frame(20, 'racing'); s.frame(5020, 'racing', { hidden: true, loading: true }); s.frame(5920, 'racing');
     s.record(0, 'racing'); s.record(-3, 'racing');
     s.viewport('844x390');
     expect(s.summary(end)).toMatchObject({ totalFrames: 1, frameP95Ms: 20, hiddenIntervals: 1, loadingIntervals: 1, lateStart: true, resized: true,

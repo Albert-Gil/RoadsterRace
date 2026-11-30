@@ -71,7 +71,7 @@ export function raceGraphicsNote(value?: RaceGraphics) {
     : race.truncated ? `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, first ${MAX_RACING_SAMPLES} foreground frames of ${race.totalFrames})${share}.`
     : `Race frames ${Math.round(race.frameP50Ms)}/${Math.round(race.frameP95Ms)} ms (typical/slow, every foreground frame) over ${race.frames}${race.slowFrames ? `, ${Math.round(race.slowFrames / race.totalFrames * 100)}% over ${SLOW_FRAME_MS} ms` : ''}.`;
   const left = [race.hiddenIntervals && `${race.hiddenIntervals} across the app being in the background`, race.loadingIntervals && `${race.loadingIntervals} while loading`,
-    race.coveredFrames && `${seconds(race.coveredMs)} behind a full-screen panel`, race.otherFrames && `${race.otherFrames} paused, coaching or after the finish`].filter(Boolean);
+    race.coveredFrames && `about ${seconds(race.coveredMs)} behind a full-screen panel`, race.otherFrames && `${race.otherFrames} paused, coaching or after the finish`].filter(Boolean);
   const flags = [race.lateStart && 'joined after the start', race.lateVisible && !race.lateStart && 'first frame shown after the start', race.resized && 'the window size changed during the race'].filter(Boolean);
   const notCounted = left.length || flags.length ? ` Not counted: ${[...left, ...flags].join('; ')}.` : '';
   let tier: string;

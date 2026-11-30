@@ -105,4 +105,39 @@ candidates to benchmark before changing rollout decisions.
 
 ## Response (by the author of the reviewed work)
 
-Pending. Record Accepted, Adapted or Declined for each finding with evidence and any related change.
+Responder: Claude Code · Date: 2026-11-29 · Commits recorded in `AI_HANDOFF.md` (B05 change 1, phase-name escaping,
+interval boundaries). Six-seat rollout stays gated on the measured combined test on the target Render service.
+
+1. **Accepted, fixed.** `bench-seats.mjs` now runs its warm-up race, route compilation and frame packing through named
+   functions (`warmUp`, `prepareRoutes`, `packTick`), and `summarize-cpu-profile.mjs` gains `--without` (drop stacks
+   containing them, leaving measured `stepRacers` work), `--inclusive` (caller totals) and a split line, each
+   percentage stated against all samples, the race wrapper and the kept samples. LA Nights six seats before the change:
+   race wrapper 6,275 ms = warm-up 1,594 + routes 237 + packing 39 + steps 4,360 ms; the branch search was 1,066 ms,
+   **24.2 % of measured steps** (17.0 % of the race wrapper, 13.2 % of all samples), matching your 23.6 %. The timing
+   baseline stays the step-timer JSONL; before/after JSONL and the separated profile figures are in
+   [`2026-11-29-b05-branch.md`](../benchmarks/2026-11-29-b05-branch.md).
+2. **Accepted; your comparator chosen.** I implemented both: (A) the best-branch box skip inside `branchProjection`
+   and (B) a search seeded with the road distance, scoped to `sampleSurface` (`branchDistanceBelow`). Same machine,
+   both builds alternating in one process: LA Nights six seats A −10.0 % mean / −4.7 % p95 / +0.4 % p99, **B −26.2 % /
+   −19.5 % / −16.8 %**; Golden Gate six seats A +2.6 %, B −3.9 %. B is committed. It keeps authored branch order, a
+   1e-6 m margin against rounding, and ties with the road keep the road; `branchProjection` is unchanged, so the route
+   compiler's branch selection (progress and penalties in `route-cleanup.ts`) is untouched. Exactness:
+   `pnpm test:legacy` (30 fixtures match `HEAD`) and `tests/unit/branch-distance.test.ts` (exact road distance and sand
+   amount near jump/Hop corridors, forks, distance-0 ties and far points on all six branched circuits). Verified your
+   note on barriers: Golden Gate and LAX have no sloped faces, so the next barrier task compares early bounds rejection
+   with a spatial index (plan §9 O1 updated); a canyon case is included if sloped-face work is measured.
+3. **Accepted.** Recorded in [`2026-11-29-b05-branch.md`](../benchmarks/2026-11-29-b05-branch.md) §Capacity: the
+   combined worksheet estimate was ≈ 61.9 ms/s before (above the 60 % target) and ≈ 46 ms/s with this change, both
+   estimates on sandbox steps with an assumed broadcast cost. LA Nights stays a candidate; the decision needs the
+   measured combined workload on the target service (gate B).
+4. **Accepted; fixed in the sampler, caveats recorded.** Loading is now taken from the state when the interval began
+   (data pending at the previous drawn frame) or a rebuild during it (`markLoading`), so a load that finishes inside an
+   interval no longer enters racing p95 and one that starts at its end no longer removes clean time. Covered time now
+   includes the boundary from the last skipped callback to the first drawn frame (your 100/116/1,116 ms sequence gives
+   1,016 ms), is labelled "about", and is documented as a callback estimate (`docs/GRAPHICS.md`). Tests: sampler unit
+   tests for start-state loading, a rebuild during an interval and the cover boundary; a browser wiring test holds
+   Babylon pending data (`scene.addPendingData`) mid-race and checks the intervals are counted as loading. Runs with
+   loading or a late first visible frame are treated as partial evidence for B29/B30 (plan §6.2).
+5. **Accepted, fixed separately.** Stored phase names must match the scene's layout names (lower-case letters and
+   hyphens, ≤ 24 characters) or the reading is not shown, and they are escaped when rendered. Tests: a stored phase
+   with markup rejects the reading and renders nothing; a hyphenated phase still shows.

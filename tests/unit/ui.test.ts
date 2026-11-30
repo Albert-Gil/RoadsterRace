@@ -116,7 +116,7 @@ describe('navigation and sizing', () => {
     const online = raceGraphicsNote({ ...race, online: true });
     expect(online).toContain('Last online race</strong> (recorded 29 Nov 14:05) · Golden &lt;Gate&gt;, 2 cars · WebGL 2 · 390×180 px for 390×180 CSS px at 3× density (scale 1.00).');
     expect(online).toContain('Race frames 17/48 ms (typical/slow, every foreground frame) over 2400, 5% over 250 ms.');
-    expect(online).toContain('Not counted: 1 across the app being in the background; 2 while loading; 7.0 s behind a full-screen panel; first frame shown after the start.');
+    expect(online).toContain('Not counted: 1 across the app being in the background; 2 while loading; about 7.0 s behind a full-screen panel; first frame shown after the start.');
     expect(online).toContain('Quality: Auto Medium when the game opened, Low at the start (lowered while drawing).');
     // Low is the floor: nothing pending there.
     expect(online).not.toContain('step down to');

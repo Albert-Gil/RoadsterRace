@@ -127,8 +127,6 @@ export class GameScene {
   private raceSample?: RaceSampler;
   /** Set by a visibility change (app or tab backgrounded, phone locked); the next interval spans it. */
   private interrupted = false;
-  /** Set after a tier rebuild; the next interval includes the rebuild. */
-  private rebuilt = false;
   private readonly markInterrupted = () => { this.interrupted = true; };
   /** The app phase's sampling class (set by the app; coaching and pauses are not racing). */
   private sampleKind: FrameKind = 'other';
@@ -704,14 +702,14 @@ export class GameScene {
     if (this.raceSample) {
       const canvas = this.engine.getRenderingCanvas();
       this.raceSample.viewport(`${canvas?.clientWidth ?? 0}x${canvas?.clientHeight ?? 0}`);
-      this.raceSample.frame(time * 1000, this.sampleKind, { hidden: this.interrupted, loading: this.rebuilt || this.scene.getWaitingItemsCount() > 0 });
+      this.raceSample.frame(time * 1000, this.sampleKind, { hidden: this.interrupted, loading: this.scene.getWaitingItemsCount() > 0 });
     }
-    this.interrupted = false; this.rebuilt = false;
+    this.interrupted = false;
     if (this.graphicsChoice === 'auto' && this.governor.sample(frameMs)) requestAutomaticStepDown();
     // Rebuilding shadows and passes can stall a frame; never do it mid-race (it would trigger the slow-frame pause).
     if (!['racing', 'countdown'].includes(this.layoutMode)) {
       const next = applyAutomaticStepDown(this.graphicsChoice, this.layoutMode);
-      if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.rebuilt = true; this.onGraphicsChange?.(next); }
+      if (next && next !== this.graphicsLevel) { this.stepDowns++; this.setGraphicsLevel(next); this.raceSample?.markLoading(); this.onGraphicsChange?.(next); }
     }
     SurfaceDetailPlugin.time = reduced ? 0 : time;
     if(this.cameraTween){

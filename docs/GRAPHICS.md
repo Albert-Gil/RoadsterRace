@@ -33,17 +33,21 @@ the **last online race** and the **last local race** on this device (`src/presen
   share over 250 ms. Each interval belongs to the app phase of the frame that began it, so a stall that makes the
   game pause itself still counts, while countdown, coaching and pause frames never do. At most 36,000 are kept for
   the percentiles (then labelled "first 36000 … of N"; the slow share always uses all N);
-- **not counted**, listed when present: intervals spanning the app being in the background, loading (data still
-  loading, or the frame after a tier rebuild), time behind a full-screen panel (e.g. Loading circuit; nothing is
-  drawn and the interval clock restarts after it), paused/coaching/after-finish frames; plus "joined after the
-  start", "first frame shown after the start" and "the window size changed during the race";
+- **not counted**, listed when present: intervals spanning the app being in the background, loading (data was still
+  loading when the interval began, or the scene rebuilt for a tier change during it), time behind a full-screen panel
+  (e.g. Loading circuit; nothing is drawn, the interval clock restarts after it, and the time is an estimate from
+  skipped render callbacks, shown as "about …"), paused/coaching/after-finish frames; plus "joined after the start",
+  "first frame shown after the start" and "the window size changed during the race";
 - **quality**: Auto's tier when the game opened, at the start (and the phases of any step down before it), at the
   finish (and during), and a step down "requested and not yet applied" when one is pending. Fixed choices say so;
   choosing a fixed tier cancels any step Auto had queued.
 
 A sample starts with each fresh race (including Restart from Pause, and each online round), survives Pause and
-Resume, and is saved at Results on the device (each saved reading is validated before it is shown), so it survives
-leaving a room and reopening the app.
+Resume, and is saved at Results on the device (each saved reading is validated before it is shown, phase names
+included), so it survives leaving a room and reopening the app.
+
+Reading it: a note that lists loading intervals or "first frame shown after the start" is partial evidence about
+steady-state rendering; repeat that race before using it to judge Auto's behaviour or render scale.
 
 A fixed choice never changes by itself.
 

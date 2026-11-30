@@ -131,6 +131,22 @@ test('a foreground stall that makes the race pause itself still counts as a slow
   expect(after.max).toBeGreaterThanOrEqual(1100); expect(after.slow).toBeGreaterThanOrEqual(1);
 });
 
+test('frames that begin while scene data is loading are counted as loading, not race frames', async ({ page }) => {
+  await ready(page); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
+  await page.evaluate(() => (window as any).__roadster.usePracticeLine());
+  await page.getByRole('button', { name: 'Race this line' }).click();
+  await waitForPhase(page, 'racing');
+  const counts = () => page.evaluate(() => { const s = (window as any).__roadster.getWorld().raceSample; return { loading: s.counts.loading as number, total: s.total as number }; });
+  await expect.poll(async () => (await counts()).total, { timeout: 60000 }).toBeGreaterThan(3);
+  const before = await counts();
+  // Babylon's own pending-data hook, as an asset load would use it, held for a few frames.
+  await page.evaluate(() => { const w = window as any; w.__pending = {}; w.__roadster.getWorld().scene.addPendingData(w.__pending); });
+  await expect.poll(async () => (await counts()).loading, { timeout: 20000 }).toBeGreaterThan(before.loading);
+  await page.evaluate(() => { const w = window as any; w.__roadster.getWorld().scene.removePendingData(w.__pending); });
+  const during = await counts();
+  await expect.poll(async () => (await counts()).total, { timeout: 20000 }).toBeGreaterThan(during.total);
+});
+
 test('saved race readings reload with their capture time; an incomplete one is skipped without breaking the game', async ({ page }) => {
   await ready(page);
   const valid = { online: true, frames: 2400, totalFrames: 2400, truncated: false, frameP50Ms: 17, frameP95Ms: 30, slowFrames: 0, countdownFrames: 180, otherFrames: 0, hiddenIntervals: 0,

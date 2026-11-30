@@ -411,8 +411,14 @@ Plan:
    with phases, no pending step below Low, readings saved on the device. **Revised again 2026-11-29**
    (`docs/reviews/2026-11-29-codex-b28b-diagnostics-fixes.md`): intervals charged to the phase that began them,
    covered time counted with a late-visible flag, a queued Auto step can no longer lower a fixed tier, saved readings
-   validated and timestamped, truncated shares over one population. Owner reading pending (OI-3); the exact
-   procedure is in `AI_HANDOFF.md`. **B29 and B30 stay pending** until comparable online and local readings exist.
+   validated and timestamped, truncated shares over one population. **Third revision 2026-11-29**
+   (`docs/reviews/2026-11-29-codex-b28b-boundaries-b05-profile.md`): loading taken from the interval's start (or a
+   rebuild during it), covered time includes the boundary to the first visible frame (a callback estimate, labelled
+   "about"), stored phase names validated and escaped. **Build for the first iPhone comparison:** the release of the
+   commit that ends that turn (recorded in `AI_HANDOFF.md`); both passes on the same build. Caveats: covered time is an
+   estimate; a note with loading intervals or "first frame shown after the start" is partial evidence and the race is
+   repeated. Owner reading pending (OI-3). **B29 and B30 stay pending** until comparable online and local readings
+   exist.
 2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner

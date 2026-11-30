@@ -11,9 +11,11 @@ import type { GraphicsLevel } from './themes';
  * - `racing`: drawn while the race runs. Every one counts, however slow (no 250 ms filter).
  * - `countdown` and `other` (paused, coaching, results): counted, never in the percentiles.
  * - `hidden`: spans a visibility change (app or tab in the background, phone locked).
- * - `loading`: the scene was still loading data, or rebuilding after a tier change.
- * - covered callbacks (a full-screen panel hides the race, nothing is drawn) are counted with the time they cover;
- *   the interval clock restarts at the first frame drawn after them.
+ * - `loading`: the scene still had data loading when the interval began, or rebuilt after a tier change during it
+ *   (the state is kept from the interval's start, review `2026-11-29-codex-b28b-boundaries-b05-profile.md` finding 4).
+ * - covered callbacks (a full-screen panel hides the race, nothing is drawn) are counted with the time from the first
+ *   skipped callback to the next drawn frame (an estimate from callbacks, not panel events); the interval clock
+ *   restarts at that frame.
  */
 export type IntervalKind = 'racing' | 'countdown' | 'other' | 'hidden' | 'loading';
 export type FrameKind = 'racing' | 'countdown' | 'other';
@@ -68,18 +70,27 @@ export class RaceSampler {
   private lastTime?: number;
   private lastKind: FrameKind = 'other';
   private lastCallback?: number;
+  /** The open interval began with data loading, or a rebuild happened during it. */
+  private openLoading = false;
+  private afterCover = false;
   constructor(readonly levelAtStart: GraphicsLevel, readonly changesBefore: readonly TierChange[], readonly lateStart: boolean, private cssSize: string) {}
-  /** A frame drawn at `now` (ms) in a phase of `kind`. `loading`/`hidden` describe the interval this frame closes. */
+  /**
+   * A frame drawn at `now` (ms) in a phase of `kind`. `hidden`: the interval this frame closes spans a visibility
+   * change. `loading`: data is loading as this frame is drawn, which marks the interval it opens.
+   */
   frame(now: number, kind: FrameKind, { loading = false, hidden = false } = {}) {
     if (!this.drawn) { this.drawn = true; if (kind === 'racing') this.lateVisible = true; }
-    if (this.lastTime !== undefined) this.record(now - this.lastTime, hidden ? 'hidden' : loading ? 'loading' : this.lastKind);
-    this.lastTime = now; this.lastKind = kind; this.lastCallback = now;
+    if (this.afterCover) { if (this.lastCallback !== undefined && now > this.lastCallback) this.coveredMs += now - this.lastCallback; this.afterCover = false; }
+    else if (this.lastTime !== undefined) this.record(now - this.lastTime, hidden ? 'hidden' : this.openLoading ? 'loading' : this.lastKind);
+    this.lastTime = now; this.lastKind = kind; this.lastCallback = now; this.openLoading = loading;
   }
+  /** The scene rebuilt (tier change) during the open interval. */
+  markLoading() { this.openLoading = true; }
   /** A render callback skipped because a full-screen panel covers the race. The interval clock restarts. */
   covered(now: number) {
     this.counts.covered++;
     if (this.lastCallback !== undefined && now > this.lastCallback) this.coveredMs += now - this.lastCallback;
-    this.lastCallback = now; this.lastTime = undefined;
+    this.lastCallback = now; this.lastTime = undefined; this.afterCover = true;
   }
   viewport(cssSize: string) { if (cssSize !== this.cssSize) this.resized = true; }
   /** Records one interval directly (also used by tests). */
