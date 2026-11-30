@@ -162,6 +162,15 @@ Verified when: a group can create a cup, race three circuits before a deadline, 
 - Verification command: `npx playwright test tests/browser/weekend-cup.spec.ts` + public smoke extended with a cup create/read.
 - Blocked by: 6.2, Phase 4 (reuses paddock cards)
 
+
+#### Weekend Cup interrupted drawing recovery
+
+Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption while drawing on Golden Gate, the player returned to the cup and could not re-enter that circuit. The screen showed **Counted run in progress** without a recovery action. The screenshot confirms the blocked screen. The point at which the server accepted the line and how long the state persists still need verification.
+
+- Reproduce the interruption mid-drawing and around the submission that locks the line, including a lost response and reopening the cup. Use the server's state to distinguish a draft from a committed counted run.
+- If the server has not locked a line, let the player resume a recoverable draft or clear it and redraw. The failed draft must not consume the attempt. If the server has already accepted the line, keep the single counted attempt and show a clear recovery or result state.
+- Verify that reconnecting or retrying cannot create a second counted result, and that the other circuits' results stay intact. Cover iPhone Safari and coordinate recovery with the planned drawing timer and auto-completion rules.
+
 #### Weekend Cup drawing time limit
 
 - **Status:** Owner requirements recorded 2026-11-29. Implementation pending.
