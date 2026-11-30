@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest';
+import { circuits } from '../../src/content/circuits';
+import { barrierContactUsing, sweepVehicle } from '../../src/core/barriers';
+import { angleDelta, distance } from '../../src/core/geometry';
+import type { Point, TrackDefinition } from '../../src/core/types';
+
+/**
+ * B05 change 2 (plan §9 O1): `barrierContact` rejects barriers on their planar box before any other test. It must
+ * return exactly what the original order of checks returned (`'scan'`): the same barrier, depth, normal and point,
+ * for every barrier order, elevation, flight protection and permitted crossing; and the swept capsule built on it must
+ * resolve collisions identically.
+ */
+function rng(seed: number) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32); }
+type Contact = ReturnType<typeof barrierContactUsing>;
+const same = (a: Contact, b: Contact) => {
+  expect(a === null).toBe(b === null);
+  if (a && b) { expect(a.barrier).toBe(b.barrier); expect(a.depth).toBe(b.depth); expect(a.normal).toEqual(b.normal); expect(a.point).toEqual(b.point); }
+};
+/** Points on and around the course and next to every barrier (inside, on the edge, just outside). */
+function probes(track: TrackDefinition, count: number) {
+  const random = rng(track.id.length * 104729 + track.barriers.length), out: { p: Point; heading: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    const c = track.centerline[Math.floor(random() * track.centerline.length)];
+    out.push({ p: { x: c.x + (random() - 0.5) * (track.roadWidth + 30), z: c.z + (random() - 0.5) * (track.roadWidth + 30) }, heading: random() * Math.PI * 2 - Math.PI });
+  }
+  for (const barrier of track.barriers) {
+    const v = barrier.footprint, cx = v.reduce((s, q) => s + q.x, 0) / v.length, cz = v.reduce((s, q) => s + q.z, 0) / v.length;
+    for (const q of [v[0], v[Math.floor(v.length / 2)]]) for (const t of [0.5, 1, 1.05, 1.4]) out.push({ p: { x: cx + (q.x - cx) * t, z: cz + (q.z - cz) * t }, heading: random() * Math.PI * 2 - Math.PI });
+  }
+  return out;
+}
+/** The swept capsule as it was, on the original order of checks (reference for `sweepVehicle`). */
+function referenceSweep(from: Point, to: Point, oldHeading: number, heading: number, velocity: Point, track: TrackDefinition, fromHeight = 0, toHeight = fromHeight, protectFlight = false, permitted: readonly string[] = []) {
+  const dot = (a: Point, b: Point) => a.x * b.x + a.z * b.z;
+  const angle = angleDelta(oldHeading, heading), travel = distance(from, to) + Math.abs(angle) * track.carLength / 2;
+  const steps = Math.max(1, Math.ceil(travel / 0.18));
+  let position = { ...from }, motion = { x: (to.x - from.x) / steps, z: (to.z - from.z) / steps }, v = { ...velocity };
+  let impact = 0, point: Point | undefined, collided = false;
+  for (let i = 1; i <= steps; i++) {
+    position = { ...position, x: position.x + motion.x, z: position.z + motion.z };
+    for (let pass = 0; pass < 4; pass++) {
+      const contact = barrierContactUsing('scan', position, oldHeading + angle * i / steps, track, 0, fromHeight + (toHeight - fromHeight) * i / steps, protectFlight, permitted);
+      if (!contact) break;
+      collided = true; const n = contact.normal, incoming = Math.min(0, dot(v, n));
+      impact = Math.max(impact, -incoming); point = contact.point;
+      position.x += n.x * (contact.depth + 0.002); position.z += n.z * (contact.depth + 0.002);
+      const friction = 1 - Math.min(0.2, -incoming * 0.007);
+      v = { x: (v.x - n.x * incoming) * friction, z: (v.z - n.z * incoming) * friction };
+      const blocked = Math.min(0, dot(motion, n)); motion = { x: (motion.x - n.x * blocked) * friction, z: (motion.z - n.z * blocked) * friction };
+    }
+  }
+  return { position, velocity: v, impact, point, collided };
+}
+
+describe('barrier lookup with planar rejection first (B05)', () => {
+  for (const { track } of circuits) {
+    it(`${track.id}: contacts are identical to the original order of checks`, () => {
+      const permittedSets = [[], track.barriers.filter((_, k) => k % 3 === 0).map(b => b.id)];
+      let hits = 0;
+      for (const { p, heading } of probes(track, 700)) for (const clearance of [0, 0.12]) for (const elevation of [0, 0.4, 2.5]) for (const protectFlight of [false, true]) for (const permitted of permittedSets) {
+        const reference = barrierContactUsing('scan', p, heading, track, clearance, elevation, protectFlight, permitted);
+        same(barrierContactUsing('bounds', p, heading, track, clearance, elevation, protectFlight, permitted), reference);
+        if (reference) hits++;
+      }
+      expect(hits).toBeGreaterThan(0);
+    });
+    it(`${track.id}: the swept capsule resolves collisions identically`, () => {
+      const random = rng(track.length | 0);
+      for (const { p, heading } of probes(track, 150)) {
+        const speed = 5 + random() * 40, turn = (random() - 0.5) * 0.6, dt = 1 / 120;
+        const to = { x: p.x + Math.sin(heading) * speed * dt * 4, z: p.z + Math.cos(heading) * speed * dt * 4 };
+        const velocity = { x: Math.sin(heading) * speed, z: Math.cos(heading) * speed };
+        for (const [h0, h1, protect] of [[0, 0, false], [0, 1.5, true]] as const)
+          expect(sweepVehicle(p, to, heading, heading + turn, velocity, track, h0, h1, protect)).toEqual(referenceSweep(p, to, heading, heading + turn, velocity, track, h0, h1, protect));
+      }
+    });
+  }
+});

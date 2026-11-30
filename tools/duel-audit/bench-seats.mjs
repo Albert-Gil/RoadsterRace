@@ -1,10 +1,11 @@
 import "./register-source.mjs";
 import { getMessageBytes, Protocol } from "@colyseus/core";
 import { execSync } from "node:child_process";
-import { appendFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { cpus, platform, release, totalmem } from "node:os";
 import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 /**
  * Room simulation cost for 2–8 seats (plan docs/plans/pending/private-multiplayer-2.md, backlog B01).
@@ -28,12 +29,26 @@ const seats = (args.seats ?? "2-8").includes("-") ? (([a, b]) => Array.from({ le
 const starts = args.start === "both" || !args.start ? ["pack", "varied"] : [args.start];
 const laps = Number(args.laps ?? 3), reps = Number(args.reps ?? 3), out = args.out;
 
+/**
+ * Exact source identity of a build (review docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md finding 1): a
+ * SHA-256 over every file under src/ (path and bytes, sorted), the checkout's commit and whether src/ has uncommitted
+ * changes, so a working-tree candidate is distinguishable from its parent commit.
+ */
+function sourceIdentity(root) {
+  const files = [];
+  const walk = dir => { for (const name of readdirSync(dir)) { const path = resolve(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push(path); } };
+  walk(resolve(root, "src"));
+  const hash = createHash("sha256"), base = resolve(root);
+  for (const path of files.sort()) { hash.update(path.slice(base.length)); hash.update(readFileSync(path)); }
+  let commit = "unknown", dirty = null;
+  try { commit = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); dirty = execSync("git status --porcelain -- src", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim().length > 0; } catch { /* not a checkout (e.g. a source archive) */ }
+  return { commit, dirty, sourceSha256: hash.digest("hex").slice(0, 16) };
+}
+const runnerSha256 = createHash("sha256").update(readFileSync(fileURLToPath(import.meta.url))).digest("hex").slice(0, 16);
 async function build(root) {
   const get = path => import(pathToFileURL(resolve(root, path)));
   const [content, route, simulation, stepping, localRace, protocol] = await Promise.all(["src/content/circuits.ts", "src/core/route.ts", "src/core/simulation.ts", "src/core/stepping.ts", "src/core/local-race.ts", "src/duels/protocol.ts"].map(get));
-  let commit = "unknown";
-  try { commit = execSync("git rev-parse --short HEAD", { cwd: root }).toString().trim(); } catch { /* not a checkout */ }
-  return { root, commit, ...content, ...route, ...simulation, ...stepping, ...localRace, ...protocol };
+  return { root, identity: sourceIdentity(root), ...content, ...route, ...simulation, ...stepping, ...localRace, ...protocol };
 }
 const builds = { candidate: await build(".") };
 if (args.base) builds.baseline = await build(args.base);
@@ -73,7 +88,7 @@ function race(b, circuit, n, start) {
 const q = (sorted, p) => +sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))].toFixed(3);
 
 const header = { type: "machine", cpu: cpus()[0]?.model, cores: cpus().length, memoryGiB: +(totalmem() / 2 ** 30).toFixed(1), os: `${platform()} ${release()}`, node: process.version,
-  builds: Object.fromEntries(Object.entries(builds).map(([name, b]) => [name, b.commit])), laps, reps, date: new Date().toISOString() };
+  builds: Object.fromEntries(Object.entries(builds).map(([name, b]) => [name, b.identity])), runnerSha256, laps, reps, date: new Date().toISOString() };
 console.log(JSON.stringify(header)); if (out) writeFileSync(out, JSON.stringify(header) + "\n");
 for (const circuit of circuits) {
   const warmUp = b => race(b, circuit, 2, "varied"); // JIT and per-track caches

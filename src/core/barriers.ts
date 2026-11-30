@@ -40,13 +40,38 @@ function segmentPair(a: Point, b: Point, c: Point, d: Point) {
   return pairs.map(([p, q]) => ({ p, q, gap: distance(p, q) })).sort((x, y) => x.gap - y.gap)[0];
 }
 
+/**
+ * Planar bounds of every barrier in an array, packed [minX, maxX, minZ, maxZ] per barrier, cached per array (track
+ * definitions are immutable during a race; local filtered arrays built by route checks get their own entry).
+ */
+const boxCache = new WeakMap<readonly TrackBarrier[], Float64Array>();
+function barrierBoxes(barriers: readonly TrackBarrier[]) {
+  let boxes = boxCache.get(barriers);
+  if (!boxes) { boxes = new Float64Array(barriers.length * 4); barriers.forEach((barrier, k) => { const b = bounds(barrier); boxes!.set([b.minX, b.maxX, b.minZ, b.maxZ], k * 4); }); boxCache.set(barriers, boxes); }
+  return boxes;
+}
 /** Full longitudinal capsule, independent of artwork. Positive depth means overlap. */
 export function barrierContact(position: Point, heading: number, track: TrackDefinition, clearance = 0, elevation = 0, protectFlight = false, permitted: readonly string[] = []) {
+  return barrierContactUsing('bounds', position, heading, track, clearance, elevation, protectFlight, permitted);
+}
+/**
+ * `'bounds'` (used by the game since B05, plan §9 O1): each barrier is rejected on its cached planar box before any
+ * other test; no other test depends on that one, so the result is exactly the original's. `'scan'` keeps the original
+ * order of checks as the reference for equivalence tests (`tests/unit/barrier-lookup.test.ts`). Barriers are visited in
+ * their authored order either way; ties keep the earlier barrier.
+ */
+export function barrierContactUsing(lookup: 'scan' | 'bounds', position: Point, heading: number, track: TrackDefinition, clearance = 0, elevation = 0, protectFlight = false, permitted: readonly string[] = []) {
   const radius = track.carWidth / 2 + clearance, half = (track.carLength - track.carWidth) / 2;
   const axis = { x: Math.sin(heading) * half, z: Math.cos(heading) * half };
   const a = sub(position, axis), b = { x: position.x + axis.x, z: position.z + axis.z };
+  // The capsule's planar box (same arithmetic as the per-barrier test below, so rejecting on it first is exact).
+  const hiX = Math.max(a.x, b.x) + radius, loX = Math.min(a.x, b.x) - radius, hiZ = Math.max(a.z, b.z) + radius, loZ = Math.min(a.z, b.z) - radius;
   let result: { depth: number; normal: Point; point: Point; barrier: TrackBarrier } | null = null;
-  for (const barrier of track.barriers) {
+  const barriers = track.barriers, boxes = lookup === 'bounds' ? barrierBoxes(barriers) : undefined;
+  for (let k = 0; k < barriers.length; k++) {
+    // Planar rejection first: no other test below depends on it, and it is the cheapest (B05).
+    if (boxes && (hiX < boxes[k * 4] || loX > boxes[k * 4 + 1] || hiZ < boxes[k * 4 + 2] || loZ > boxes[k * 4 + 3])) continue;
+    const barrier = barriers[k];
     // A hull top is walkable support, not a horizontal wall on a graded deck transfer.
     // Airborne queries retain its true vertical bounds for landing-edge impacts.
     if(barrier.deckSurfaceId&&!protectFlight&&track.decks)continue;
@@ -68,7 +93,7 @@ export function barrierContact(position: Point, heading: number, track: TrackDef
       && (!track.sections || barrier.kind==='infield' || barrier.kind==='cliff-face' || barrier.sectionId===position.sectionId);
     if (!protectedColumn && (elevation >= top + (jumpable ? 0.15 : 0) - 1e-6 || elevation + VEHICLE_DIMENSIONS.height <= (barrier.baseHeight ?? 0))) continue;
     const box = bounds(barrier);
-    if (Math.max(a.x, b.x) + radius < box.minX || Math.min(a.x, b.x) - radius > box.maxX || Math.max(a.z, b.z) + radius < box.minZ || Math.min(a.z, b.z) - radius > box.maxZ) continue;
+    if (!boxes && (hiX < box.minX || loX > box.maxX || hiZ < box.minZ || loZ > box.maxZ)) continue;
     const inside = insideBarrier(position, barrier), v = barrier.footprint;
     let nearest: ReturnType<typeof segmentPair> | null = null, outward: Point = { x: 0, z: 1 };
     const area = box.area;
