@@ -433,6 +433,15 @@ Plan:
    governor), with render scale at or above the value Auto reaches today; no change to simulation or draw calls.
 4. Consider a higher phone Medium cap (2× instead of 1.5×) only with 3's frame-time evidence.
 
+
+### 6.3 Driver car previews and room-code visibility
+
+Owner feedback from the iPhone Private Room screen, 2026-11-29. UI improvement, implementation pending (B32).
+
+- **Lobby driver cards.** Replace the flat car silhouette in each occupied seat with a recognizable image or render of the in-game car in that driver's selected paint. Keep the driver number, name, host/self indicator and status legible, including when two drivers choose the same paint. Start by evaluating lightweight thumbnails rendered once from the existing model, with a consistent view across paints.
+- **Join a private room.** Make the editable **Room code** field and **Join** action visible on the first phone screen without scrolling past circuit or setup options. Prototype a labelled section near the top first. A fixed bottom area is also an option if it stays usable with the iPhone keyboard and safe areas. The lobby's displayed invite code serves the host's sharing flow.
+- **Verify on iPhone.** A new guest can find, enter or paste the code and join without searching below the fold. In the lobby, confirm that the car image matches each player's selected paint.
+
 Transitions: one shared CSS fade/slide (opacity + transform, 180 ms, existing `--motion-ms`, none with reduced motion);
 no animation library. The scene stops rendering under full-screen panels (existing `covering` rule). Preload: the next
 circuit's artwork and track module are fetched during intermission (`loadCircuit` already lazy); never twice
@@ -788,6 +797,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time | XS | — | fields visible; unit test |
+| B32 | Private Room driver car previews and visible room-code entry (§6.3) | TBD | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
 hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets
