@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-11-29 | Record the Weekend Cup interrupted drawing bug | `AI_HANDOFF.md`, `docs/plans/pending/paddock-circuits-cup.md` |
+| none | 2026-11-29 | B05 branch and B28b reviewed. Next: B05 barriers/centre-line, then B08. iPhone, B29/B30 and Render gate pending | — |
 
 Take the turn by replacing this row (commit it before editing anything else). Release it with a handoff entry and set
 the holder to `none`.
@@ -29,6 +29,12 @@ the holder to `none`.
 ```
 
 ## Entries
+
+### 2026-11-29 — ChatGPT/Codex — Weekend Cup interrupted drawing
+- Commits: `233a858` (take turn), `1030daf` (plan), on `main`.
+- Completed: Logged the [iPhone Golden Gate report and recovery criteria](docs/plans/pending/paddock-circuits-cup.md#weekend-cup-interrupted-drawing-recovery).
+- Next: Reproduce and distinguish pre-lock drafts from committed attempts, including a lost lock response.
+- Checks: Reviewed the screenshot and Cup flow. Live reproduction and game suites were not run for this documentation change.
 
 ### 2026-11-29 — ChatGPT/Codex — Private Room UI feedback
 - Commits: `5bbc8f2` (take turn), `b52732e` (plan), on `main`.
