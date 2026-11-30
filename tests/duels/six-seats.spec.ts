@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps } from './pick';
+import { pickLaps, pickPaint } from './pick';
 
 // B13 (plan §13 item 2.4): with DUEL_MAX_SEATS=6 (playwright.duels.config.ts) the host sets a six-seat room in the
 // paddock (B12), six devices join, draw, race on the two-row grid (B07) and all reach the same Results.
@@ -20,7 +20,7 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     await host.goto('/?graphics=' + tier); await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Duel' }).click();
     await host.getByLabel('Driver name', { exact: true }).fill('Host');
-    await pickLaps(host, 1);
+    await pickPaint(host, 'glacier'); await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
     const room = host.getByRole('dialog');
     await expect(room.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
@@ -30,6 +30,7 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     for (const [i, guest] of guests.entries()) {
       await guest.goto(invite, { waitUntil: 'domcontentloaded' });
       await guest.getByLabel('Driver name', { exact: true }).fill('Guest ' + (i + 1));
+      await pickPaint(guest, ['crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'][i]); // six distinct paints
       await guest.getByRole('button', { name: 'Join room', exact: true }).click();
       await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
     }
@@ -41,13 +42,19 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     // stay within the 150-call racing budget at Low and Medium. Frames must actually render during the sample.
     {
       const probe = await host.evaluate(async () => {
-        const g = (window as any).__roadster, w = g.getWorld(), first = w.engine.frameId; let most = 0, cars = 0;
-        for (let i = 0; i < 12; i++) { await new Promise(r => setTimeout(r, 300)); most = Math.max(most, w.drawCalls); cars = Math.max(cars, w.vehicles.filter((v: any) => v.root.isEnabled()).length); }
-        return { frames: w.engine.frameId - first, most, cars,
-          paints: new Set(w.vehicles.slice(0, 6).map((v: any) => v.paint.albedoColor.toHexString())).size, shadows: w.scene.lights.some((l: any) => l.getShadowGenerator?.())};
+        // Each poll reads one frame's state together: racing, six visible cars, an active shadow map, and its draw calls.
+        const g = (window as any).__roadster, w = g.getWorld(), first = w.engine.frameId, kept: number[] = []; let polls = 0;
+        for (let i = 0; i < 16; i++) {
+          await new Promise(r => setTimeout(r, 300)); polls++;
+          const visible = w.vehicles.filter((v: any) => v.root.isEnabled()).length;
+          const shadows = w.scene.lights.some((l: any) => (l.getShadowGenerator?.()?.getShadowMap?.()?.renderList?.length ?? 0) > 0);
+          if (document.querySelector<HTMLElement>('.playground')?.dataset.phase === 'racing' && visible === 6 && shadows) kept.push(w.drawCalls);
+        }
+        return { frames: w.engine.frameId - first, polls, kept: kept.length, most: Math.max(0, ...kept),
+          paints: new Set(w.vehicles.slice(0, 6).map((v: any) => v.paint.albedoColor.toHexString())).size };
       });
       console.log('B03b', tier, JSON.stringify(probe));
-      expect(probe.frames).toBeGreaterThan(5); expect(probe.cars).toBe(6); expect(probe.most).toBeLessThanOrEqual(150);
+      expect(probe.frames).toBeGreaterThan(5); expect(probe.kept).toBeGreaterThanOrEqual(3); expect(probe.paints).toBe(6); expect(probe.most).toBeLessThanOrEqual(150);
     }
     const results = await Promise.all(pages.map(async p => {
       const d = p.getByRole('dialog'); await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });

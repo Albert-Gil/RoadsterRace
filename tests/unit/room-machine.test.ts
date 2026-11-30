@@ -240,6 +240,12 @@ describe('RoomMachine (B08)', () => {
     expect(types(dropped.apply({ type: 'loaded', by: 'g', round: 1 }, 200))).toEqual(['beginCountdown', 'publish']);
     const leaving = staged(); leaving.apply({ type: 'loaded', by: 'h', round: 1 }, 200); leaving.apply({ type: 'loaded', by: 'g', round: 1 }, 200);
     expect(types(leaving.apply({ type: 'leave', id: 'x', carRunning: true }, 300))).toEqual(['withdrawCar', 'beginCountdown', 'publish']);
+    // B16 review 1: the last pending seat drops after everyone else loaded: the countdown starts at once.
+    const lastDrop = staged(); lastDrop.apply({ type: 'loaded', by: 'h', round: 1 }, 200); lastDrop.apply({ type: 'loaded', by: 'g', round: 1 }, 200);
+    expect(types(lastDrop.apply({ type: 'drop', id: 'x' }, 300))).toEqual(['beginCountdown', 'publish']);
+    // A withdrawal that leaves only loaded seats is caught by the next tick.
+    const out = staged(); out.apply({ type: 'loaded', by: 'h', round: 1 }, 200); out.apply({ type: 'loaded', by: 'g', round: 1 }, 200); out.seats[2].withdrawn = true;
+    expect(types(out.apply({ type: 'tick' }, 300))).toEqual(['beginCountdown', 'publish']);
   });
 
   it('countdown, racing, results and the 15-minute withdrawal', () => {

@@ -9,7 +9,7 @@ import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnecti
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
 import { newerBuildDeployed } from '../app/stale-build';
 import { DEFAULT_DUEL_LAPS, Paddock, type EntryForm } from './paddock';
-import { duelScreen } from './screen';
+import { duelScreen, loadedToReport } from './screen';
 import { CoachCards } from './coach';
 import { cleanDriverName } from '../presentation/race-settings';
 
@@ -250,7 +250,7 @@ export class DuelClient {
   sceneChanged(){this.reportLoaded();if(this.view&&(this.view.phase==='staging'||this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
   /** B16: tells the room once per round that this device can draw the circuit, so the countdown can start. */
   private loadedRound=-1;
-  private reportLoaded(){const v=this.view;if(v?.phase==='staging'&&this.loadedRound!==v.round&&this.hooks.sceneReady?.()!==false){this.loadedRound=v.round;this.room?.send('loaded',{round:v.round});}}
+  private reportLoaded(){const round=loadedToReport(this.view,this.loadedRound,this.hooks.sceneReady?.()===true);if(round!==undefined){this.loadedRound=round;this.room?.send('loaded',{round});}}
   lock(samples:DrawSample[]){
     if(!samples.length||!this.room||!this.view)return;
     const start=samples[0].time;this.waiting=true;

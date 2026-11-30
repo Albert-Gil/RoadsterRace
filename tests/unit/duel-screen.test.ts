@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { duelScreen, settingsLine, type DuelScreenInput } from '../../src/duels/screen';
+import { duelScreen, settingsLine, type DuelScreenInput, loadedToReport } from '../../src/duels/screen';
 import type { DriverSeat, RoomView } from '../../src/duels/protocol';
 
 const seat = (id: string, extra: Partial<DriverSeat> = {}): DriverSeat => ({ id, name: id.toUpperCase(), paint: 'glacier', connected: true, ready: false, withdrawn: false, vote: null, ...extra });
@@ -62,5 +62,13 @@ describe('Private Duels screen model', () => {
     expect(duelScreen(input({ view, order, sessionId: 'b' })).canChangeCircuit).toBe(false);
     // The host can take a lone driver back to the room to invite others.
     expect(alone.canChangeCircuit).toBe(true);
+  });
+  it('B16: reports loaded once per round, only in staging and only once the scene is ready', () => {
+    const staging = room({ phase: 'staging', round: 2 });
+    expect(loadedToReport(staging, -1, false)).toBeUndefined(); // not ready yet
+    expect(loadedToReport(staging, -1, true)).toBe(2);          // false -> true
+    expect(loadedToReport(staging, 2, true)).toBeUndefined();   // repeat callback
+    expect(loadedToReport(room({ phase: 'staging', round: 3 }), 2, true)).toBe(3); // fresh round
+    expect(loadedToReport(room({ phase: 'countdown', round: 3 }), 2, true)).toBeUndefined();
   });
 });

@@ -200,6 +200,7 @@ export class RoomMachine<V extends Venue = Venue> {
         if (this.removed.delete(command.id)) return { effects: [], reconnect: false };
         const seat = this.seat(command.id);
         this.reserved.add(command.id); if (seat) seat.connected = false;
+        if (this.phase === 'staging' && this.stagingDone()) return { effects: [...this.toCountdown().effects], reconnect: true };
         return { effects: [{ type: 'publish' }], reconnect: true };
       }
       case 'reconnect': {
@@ -218,7 +219,8 @@ export class RoomMachine<V extends Venue = Venue> {
         seat.loaded = true;
         return this.stagingDone() ? this.toCountdown() : publish();
       }
-      case 'tick': return this.phase === 'staging' && now - this.stagingSince >= this.stagingSeconds * 1000 ? this.toCountdown() : none();
+      // Staging also rechecks eligibility on every tick, so a last pending seat that drops never holds the countdown (B16 review 1).
+      case 'tick': return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
       case 'countdownEnded': this.phase = 'racing'; return publish();
       case 'raceFinished': this.phase = 'results'; return publish();
     }

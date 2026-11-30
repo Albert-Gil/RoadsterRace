@@ -128,3 +128,8 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
 export function settingsLine(screen: DuelScreen) {
   return screen.circuitName && screen.laps ? `${screen.circuitName} · ${plural(screen.laps, 'lap')}` : '';
 }
+
+/** B16: the round to report `loaded` for, or undefined: only in staging, once per round, and only when the scene is ready. */
+export function loadedToReport(view: RoomView | undefined, reportedRound: number, sceneReady: boolean): number | undefined {
+  return view?.phase === 'staging' && view.round !== reportedRound && sceneReady ? view.round : undefined;
+}
