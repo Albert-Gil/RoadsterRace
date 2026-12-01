@@ -28,7 +28,7 @@ iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `tools` | Builds, bakes, benchmarks, release checks, deploy hook caller | `duel-audit/*`, `deploy-duel-server.mjs`, `public-smoke.mjs` | — |
 
 Online protocol: `DUEL_PROTOCOL` 8 (`src/duels/protocol.ts`; room `capacity`, `staging` phase with `loaded` acks, 30 s drawing deadline with partial completion, server flag `DUEL_MAX_SEATS`); room phases lobby → drawing → countdown → racing →
-results (→ lobby on the host's Change circuit; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect.
+results (→ lobby on the host's Change circuit; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect, then an Away seat its device rejoins with a per-seat key (B18a; `server/duel-room.ts` `heldBy`, `src/duels/seat.ts`).
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 
 Release: `.github/workflows/pages.yml` runs unit, browser, duel and per-circuit checks, deploys Pages, redeploys the

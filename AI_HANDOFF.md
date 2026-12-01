@@ -30,6 +30,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 
 ## Entries
 
+### 2026-11-30 — Claude Code — B18a seat keys, Away seats, Rejoin (protocol 9); B19 screens review response
+- **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `away`, [`duel-room.ts`](server/duel-room.ts) `heldBy`/`sid`, [`seat.ts`](src/duels/seat.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `94ea63d` claim, `14f57ec`/`a258caa` review fixes + [response](docs/reviews/2026-11-30-codex-b19-screens.md), `028ad07` B18a, docs, release.
+- B18a: key per attach, sent only to its device; expired window → Away (counts, blocks Start; host frees in lobby); explicit Home or removal leaves; key rejoin any phase, any lock state (machine refuses joins). Not done: Home-screen Rejoin card; 5 min rejoin run.
+- Checks: typecheck; builds; `pnpm test` 1,270; `rejoin.spec` and `screens.spec` pass; duel suite 21/24: fleet + venues snowy-tahoe/lax time out at preview (baseline signature); in both venue failures the guest ended on Home, so a Home press landed mid-draw — cause unverified, maybe the intro paddock; worth its own investigation.
+
 ### 2026-11-30 — Codex — B19 screens review
 - **B18a start:** wire stable seat identity and handle update-close during the intro. Run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
 - [Review](docs/reviews/2026-11-30-codex-b19-screens.md) (`f21768d`): cancel stale timers on remote close and fix grid label eligibility.
@@ -53,16 +59,3 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Commits: `e58756a` claim, `1711fde` review follow-ups (migration clock, drain cap; real SIGTERM verified), `07c9cf5` B20, `93074d6` B21, `e20615a` docs, release.
 - Not done this turn: B19 4.2–4.4 (needs phone screenshots) and B18a (protocol + client Rejoin) — each its own turn.
 - Checks: typecheck; builds; `pnpm test` 1,260. Duel browser suite not rerun (no client/room behaviour change beyond the tested host clock).
-
-### 2026-11-30 — Codex — B17–B19 review
-- **B19 4.2 start:** build the intro and waiting/staging screens from the room phase. Run `npx vitest run tests/unit/duel-screen.test.ts`.
-- [Review](docs/reviews/2026-11-30-codex-b17-b19.md) (`d72d66a`): cover the hostless reconnect order and verify shutdown from authoritative phase.
-- Check: focused Vitest command exited 1 without a result.
-- Next: B19 4.2, followed by 4.3 podium and 4.4 transitions.
-
-### 2026-11-30 — Claude Code — B17 host migration, B18 graceful drain, B19 4.1 rename; B15 review response
-- **Start line:** `migrateHost`/`phaseTick` in [`room-machine.ts`](src/online/room-machine.ts), `DuelRoom.onBeforeShutdown`;
-  run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `73b86a0` claim, `aca773a` B15 follow-ups, `69e5bf6` B17, `a7d89ed` B18, `63a5f4e` B19 4.1, `10386c3` docs, release.
-- Checks: typecheck; builds; `pnpm test` 1,254; full duel suite 20 passed. Not run: Render, iPhone.
-- Next: Codex review; then B19 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions (screenshots).
