@@ -26,6 +26,20 @@ describe('series core v2 (B21)', () => {
     tie = finalizeSeriesRound(tie, 0, rounds[0], [{ seat: 'x', rank: 1, finishTime: 40.001 }, { seat: 'y', rank: 1, finishTime: 40.004 }]);
     expect(seriesStandings(tie).map(r => r.rank)).toEqual([1, 1]);
   });
+  it('local standings rank by points only: drivers trading wins share the title despite different total times', () => {
+    let s = createSeries(rounds, ['p0', 'p1'], 1, 'local');
+    s = finalizeSeriesRound(s, 0, rounds[0], [{ seat: 'p0', rank: 1, finishTime: 50 }, { seat: 'p1', rank: 2, finishTime: 51 }]);
+    s = finalizeSeriesRound(s, 1, rounds[1], [{ seat: 'p0', rank: 2, finishTime: 50 }, { seat: 'p1', rank: 1, finishTime: 41 }]);
+    expect(seriesStandings(s).map(r => [r.seat, r.points, r.rank])).toEqual([['p0', 16, 1], ['p1', 16, 1]]);
+  });
+  it('validates laps and finish times, and stores unranked results with no time', () => {
+    expect(() => createSeries(rounds, ['a', 'b'], 0, 'online')).toThrow('laps');
+    expect(() => createSeries(rounds, ['a', 'b'], 1.5, 'online')).toThrow('laps');
+    const s = createSeries(rounds, ['a', 'b'], 1, 'online');
+    for (const bad of [0, -1, NaN, Infinity, null]) expect(() => finalizeSeriesRound(s, 0, rounds[0], [{ seat: 'a', rank: 1, finishTime: bad }, { seat: 'b', rank: null, finishTime: null }])).toThrow('Invalid finish time');
+    const done = finalizeSeriesRound(s, 0, rounds[0], [{ seat: 'a', rank: 1, finishTime: 40 }, { seat: 'b', rank: null, finishTime: 12.3 }]);
+    expect(done.results[0].finishes[1]).toEqual({ seat: 'b', rank: null, finishTime: null });
+  });
   it('rejects bad rounds and finish orders', () => {
     const s = createSeries(rounds, ['a', 'b'], 1, 'online');
     expect(() => finalizeSeriesRound(s, 1, rounds[1], [{ seat: 'a', rank: 1, finishTime: 1 }, { seat: 'b', rank: 2, finishTime: 2 }])).toThrow('cannot be scored');

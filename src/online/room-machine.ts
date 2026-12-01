@@ -112,6 +112,8 @@ export class RoomMachine<V extends Venue = Venue> {
   /** B17: when the host dropped (undefined while connected), and the host to hand the role back to on reconnect. */
   hostDroppedAt?: number;
   homeHost?: string;
+  /** The host who held the role while connected and dropped; only they may reclaim it after a migration (B21 review 3). */
+  private droppedHost?: string;
   /** Drawing phase length in seconds (tests shorten it). */
   drawingSeconds = DRAWING_SECONDS;
   /** Staging length in seconds (tests shorten it). */
@@ -220,13 +222,13 @@ export class RoomMachine<V extends Venue = Venue> {
         if (this.removed.delete(command.id)) return { effects: [], reconnect: false };
         const seat = this.seat(command.id);
         this.reserved.add(command.id); if (seat) seat.connected = false;
-        if (command.id === this.host) this.hostDroppedAt = now;
+        if (command.id === this.host) { this.hostDroppedAt = now; this.droppedHost = command.id; }
         if (this.phase === 'staging' && this.stagingDone()) return { effects: [...this.toCountdown().effects], reconnect: true };
         return { effects: [{ type: 'publish' }], reconnect: true };
       }
       case 'reconnect': {
         this.reserved.delete(command.id); const seat = this.seat(command.id); if (seat) seat.connected = true;
-        if (command.id === this.host) this.hostDroppedAt = undefined;
+        if (command.id === this.host) { this.hostDroppedAt = undefined; this.droppedHost = undefined; }
         // The original host returns to the role after a migration (deadlines keep running; nothing else changes).
         if (command.id === this.homeHost) { this.host = command.id; this.homeHost = undefined; this.hostDroppedAt = undefined; }
         return publish();
@@ -261,7 +263,8 @@ export class RoomMachine<V extends Venue = Venue> {
   private migrateHost(now: number) {
     if (this.hostDroppedAt === undefined || now - this.hostDroppedAt < HOST_MIGRATION_MS) return false;
     const next = this.seats.find(s => s.connected && s.id !== this.host); if (!next) return false;
-    this.homeHost ??= this.host; this.host = next.id; this.hostDroppedAt = undefined; return true;
+    if (this.droppedHost === this.host) this.homeHost ??= this.host;
+    this.droppedHost = undefined; this.host = next.id; this.hostDroppedAt = undefined; return true;
   }
 
   /** Every line is in: the race is built and waits until each connected device has loaded the circuit (B16). */
@@ -306,7 +309,7 @@ export class RoomMachine<V extends Venue = Venue> {
     if (this.host === seat.id) {
       const next = this.seats.find(s => s.connected) ?? this.seats[0]; this.host = next?.id ?? '';
       // A host chosen while everyone is away starts the migration clock, so whoever reconnects first gets authority (B17 review 1).
-      this.hostDroppedAt = next && !next.connected ? now : undefined;
+      this.hostDroppedAt = next && !next.connected ? now : undefined; this.droppedHost = undefined;
     }
     if (this.homeHost === seat.id) this.homeHost = undefined;
     if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toStaging(now); return { effects: [...effects, ...next.effects] }; }

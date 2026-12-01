@@ -310,6 +310,14 @@ describe('RoomMachine (B08)', () => {
     const away = lobby(['h', 'g', 'x']); away.apply({ type: 'drop', id: 'g' }, 0); away.apply({ type: 'drop', id: 'x' }, 0);
     away.apply({ type: 'leave', id: 'h', carRunning: false }, 1_000); away.apply({ type: 'reconnect', id: 'x' }, 2_000);
     expect(away.host).toBe('g'); away.apply({ type: 'tick' }, 11_000); expect(away.host).toBe('x');
+    // B21 review 3: the offline placeholder never held the role while connected, so it cannot reclaim it.
+    expect(away.homeHost).toBeUndefined(); away.apply({ type: 'reconnect', id: 'g' }, 12_000); expect(away.host).toBe('x');
+    // Other order: the placeholder reconnects first and holds the role; once it has held it connected, it may reclaim it.
+    const first = lobby(['h', 'g', 'x']); first.apply({ type: 'drop', id: 'g' }, 0); first.apply({ type: 'drop', id: 'x' }, 0);
+    first.apply({ type: 'leave', id: 'h', carRunning: false }, 1_000); first.apply({ type: 'reconnect', id: 'g' }, 2_000); first.apply({ type: 'reconnect', id: 'x' }, 3_000);
+    first.apply({ type: 'tick' }, 20_000); expect([first.host, first.homeHost]).toEqual(['g', undefined]);
+    first.apply({ type: 'drop', id: 'g' }, 21_000); first.apply({ type: 'tick' }, 31_000); expect([first.host, first.homeHost]).toEqual(['x', 'g']);
+    first.apply({ type: 'reconnect', id: 'g' }, 32_000); expect(first.host).toBe('g');
   });
 
   it('countdown, racing, results and the 15-minute withdrawal', () => {
