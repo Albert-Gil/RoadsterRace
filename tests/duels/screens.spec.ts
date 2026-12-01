@@ -64,6 +64,7 @@ test('B19: a guest who leaves during the intro returns home; the host is back in
     await expect(guest.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
     await guest.getByRole('dialog').getByRole('button', { name: 'Home' }).click();
     await expect(guest.getByRole('dialog')).toHaveCount(0, { timeout: 15000 });
+    await expect(guest.locator('.duel-deadline')).toHaveCount(0); // no room timer on the home screen
     await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 30000 });
     expect(errors).toEqual([]);
   } finally { await Promise.all(contexts.map(c => c.close())); }

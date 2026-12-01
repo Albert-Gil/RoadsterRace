@@ -354,6 +354,8 @@ export class DuelClient {
   private resume(){this.menu=false;this.paddock.close(true);this.present();}
   leave(){
     this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);
+    // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
+    this.deadlineBox?.remove();this.deadlineBox=undefined;clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;
     if(this.room)void this.room.leave().catch(()=>{});
     const url=new URL(location.href);url.searchParams.delete('duel');url.searchParams.delete('duelCircuit');url.searchParams.delete('since');history.replaceState(null,'',url);
     this.hooks.home();
