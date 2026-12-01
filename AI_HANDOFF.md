@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | Home Rejoin shipped locally and on main. Claude Code paused, Codex leads. Next: B23 Grand Prix screens. Gate B and iPhone pending | — |
+| Codex | 2026-12-01 | B23 Grand Prix schedule and screens | Grand Prix UI, focused tests, plan status, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
