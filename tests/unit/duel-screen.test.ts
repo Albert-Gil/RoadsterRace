@@ -72,6 +72,10 @@ describe('Private Races screen model', () => {
     expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, capacity: 6, drivers: six }) })).cards.map(c => c.row)).toEqual([1, 1, 1, 1, 2, 2]);
     expect(duelScreen(input({ view: room({ phase: 'staging', round: 2, capacity: 6, drivers: six }) })).cards.map(c => c.row)).toEqual([1, 1, 1, 2, 2, 1]);
     expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, drivers: six.slice(0, 4) }) })).cards.every(c => c.row === undefined)).toBe(true);
+    // B19 review 2: badges need more than four actual racers; a sit-out has none, and the grid index stays the full seat order.
+    const out = (n: number) => six.slice(0, n).map((d, i) => i === 1 ? { ...d, sittingOut: true } : d);
+    expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, capacity: 6, drivers: out(5) }) })).cards.every(c => c.row === undefined)).toBe(true);
+    expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, capacity: 6, drivers: out(6) }) })).cards.map(c => c.row)).toEqual([1, undefined, 1, 1, 2, 2]);
   });
   it('B19 4.3: the podium holds finishers placed first to third, shared places included, never a DNF', () => {
     const view = room({ phase: 'results', round: 1, capacity: 6, drivers: ['a', 'b', 'c', 'd', 'e'].map(id => seat(id, { withdrawn: id === 'e' })) });

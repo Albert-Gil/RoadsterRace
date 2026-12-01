@@ -97,10 +97,12 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   if (!view) return connection === 'connecting' ? { ...empty, kind: 'connecting', title: 'Connecting' } : empty;
   const isHost = !!sessionId && view.host === sessionId, seatIndex = view.drivers.findIndex(d => d.id === sessionId), own = view.drivers[seatIndex];
   const standings = new Map((input.order ?? []).map(s => [s.player, s]));
+  // Row badges need more than four actual racers; the grid index and count stay the full seat order (startingGrid).
+  const racers = view.drivers.filter(d => !d.sittingOut).length;
   const cards: SeatCard[] = view.drivers.map((d, i) => {
     const standing = standings.get(i);
     const card: SeatCard = { id: d.id, number: i + 1, name: d.name, paint: d.paint, you: d.id === sessionId, host: d.id === view.host, status: seatStatus(view, d, d.id === sessionId, input.sendingLine, standing) };
-    if (view.phase === 'staging' && view.drivers.length > GRID_ROW_SIZE) card.row = gridRow(i, view.drivers.length, view.round - 1);
+    if (view.phase === 'staging' && racers > GRID_ROW_SIZE && !d.sittingOut) card.row = gridRow(i, view.drivers.length, view.round - 1);
     if (view.phase === 'results') { card.rank = d.withdrawn ? 0 : standing?.rank; card.finishTime = d.withdrawn ? null : standing?.finishTime ?? null; }
     return card;
   });

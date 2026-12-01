@@ -77,6 +77,7 @@ export class DuelClient {
   get covering(){return this.paddock.covering;}
   get seatIndex(){return this.view?.drivers.findIndex(s=>s.id===this.room?.sessionId)??0;}
   constructor(private hooks:Hooks){
+    if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
     const color=new Map(hooks.finishes.map(f=>[f.id,f.color]));
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
@@ -208,7 +209,7 @@ export class DuelClient {
       room.onReconnect(()=>{this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
-      room.onLeave((code:number)=>{if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
+      room.onLeave((code:number)=>{this.gone=true;this.stopRoomTimers();if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,code?(savedSeat(code)?'reconnect':'join'):'create'),()=>void this.connect(code,circuit,laps));}
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
@@ -238,7 +239,7 @@ export class DuelClient {
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
-    const view=this.view;if(!view||!this.room)return;
+    const view=this.view;if(!view||!this.room||this.gone)return;
     const screen=duelScreen({view,sessionId:this.room.sessionId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
@@ -260,6 +261,9 @@ export class DuelClient {
   private loadedRound=-1;
   /** B15: the drawing deadline on this device's clock, its on-screen counter, and the round a cut-off stroke was sent for. */
   private introUntil=0;private introTimer?:number;
+  /** The room closed this session (update, removal, leave): nothing room-timed may render or upload after it (B19 review 1). */
+  private gone=false;
+  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;clearTimeout(this.graceTimer);this.graceTimer=undefined;}
   private drawingEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
   private trackDeadline(){
     const v=this.view;if((v?.phase!=='drawing'&&v?.phase!=='staging')||!v.deadline){if(this.deadlineBox)this.deadlineBox.hidden=true;this.paddock.timeLeft();return;}
@@ -269,7 +273,7 @@ export class DuelClient {
     this.deadlineTicker??=window.setInterval(()=>this.deadlineTick(),250);
   }
   private deadlineTick(){
-    const v=this.view,box=this.deadlineBox;if(!box||(v?.phase!=='drawing'&&v?.phase!=='staging')){if(box)box.hidden=true;this.paddock.timeLeft();if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
+    const v=this.view,box=this.deadlineBox;if(this.gone||!box||(v?.phase!=='drawing'&&v?.phase!=='staging')){if(box)box.hidden=true;this.paddock.timeLeft();if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
     const left=Math.max(0,this.drawingEnds-performance.now());box.textContent=`${Math.ceil(left/1000)} s`;box.dataset.urgent=String(left<10_000);this.paddock.timeLeft(Math.ceil(left/1000));
     if(v.phase!=='drawing')return;
     const own=v.drivers.find(d=>d.id===this.room?.sessionId);
@@ -355,7 +359,7 @@ export class DuelClient {
   leave(){
     this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);
     // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
-    this.deadlineBox?.remove();this.deadlineBox=undefined;clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;
+    this.stopRoomTimers();
     if(this.room)void this.room.leave().catch(()=>{});
     const url=new URL(location.href);url.searchParams.delete('duel');url.searchParams.delete('duelCircuit');url.searchParams.delete('since');history.replaceState(null,'',url);
     this.hooks.home();

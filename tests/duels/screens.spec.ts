@@ -69,3 +69,19 @@ test('B19: a guest who leaves during the intro returns home; the host is back in
     expect(errors).toEqual([]);
   } finally { await Promise.all(contexts.map(c => c.close())); }
 });
+
+test('B19 review 1: a server update during the intro keeps its notice; no intro, counter or upload acts afterwards', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { contexts, host, guest, errors } = await room(browser);
+  try {
+    await expect(host.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
+    await host.evaluate(() => (window as any).__roadsterDuel.room.send('test-update-close'));
+    for (const p of [host, guest]) await expect(p.getByRole('dialog')).toContainText('restarting for an update', { timeout: 15000 });
+    await host.waitForTimeout(2500); // past the intro's 2 s timer
+    for (const p of [host, guest]) {
+      await expect(p.getByRole('dialog')).toContainText('restarting for an update');
+      await expect(p.locator('.duel-deadline')).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
