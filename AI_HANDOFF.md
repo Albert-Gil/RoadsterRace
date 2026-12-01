@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B18a and the B19 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b18a.md |
+| none | 2026-11-30 | B18a reviewed. Next: duel preview flake and Away-round eligibility before B22. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B18a review
+- **Start:** trace the first drawing hit and any Home activation. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/venues.spec.ts --reporter=line`.
+- [Review](docs/reviews/2026-11-30-codex-b18a.md) (`9d4a333`): prevent Away seats from racing in later rounds and preserve usable Rejoin keys.
+- Check: focused Vitest command blocked because pnpm was unavailable. Five-minute Rejoin and Home-screen card open.
+- Next: duel preview flake first because Home activation prevents reliable multi-device GP verification.
 
 ### 2026-11-30 — Claude Code — B18a seat keys, Away seats, Rejoin (protocol 9); B19 screens review response
 - **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `away`, [`duel-room.ts`](server/duel-room.ts) `heldBy`/`sid`, [`seat.ts`](src/duels/seat.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
