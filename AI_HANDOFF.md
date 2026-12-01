@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | B18a follow-up reviewed. Next: retain all-Away rooms before B22. B14 owner-run; iPhone pending | — |
+| Codex | 2026-12-01 | Recording the completed B18a verification | AI_HANDOFF.md, docs/reviews/2026-12-01-codex-b18a-followup.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
