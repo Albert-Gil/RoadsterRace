@@ -1,5 +1,5 @@
-import { randomBytes } from 'node:crypto';
-import { Room, ServerError, matchMaker, type Client } from '@colyseus/core';
+import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { CloseCode, Room, ServerError, matchMaker, type Client } from '@colyseus/core';
 import { newRoomCode } from '../src/duels/codes';
 import { duelError, type DuelReason } from '../src/duels/errors';
 import { LocalRace } from '../src/core/local-race';
@@ -43,7 +43,7 @@ const creations: number[] = [];
  */
 export const drain = { on: false };
 export const DRAIN_RACE_MS = 25_000;
-type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number };
+type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number; seatId?: string; seatKey?: string };
 
 /** The reference route per circuit (sit-out seats drive it, withdrawn at the start; B15). */
 const references = new Map<string, CompiledRoute>();
@@ -136,27 +136,27 @@ export class DuelRoom extends Room {
     this.onMessage('sync', c => this.sync(c));
     // Test servers only: close the room as a server update would (close 4003), for update-during-transition specs (B19 review 1).
     if(process.env.DUEL_TEST_SERVER==='1')this.onMessage('test-update-close',()=>this.endForUpdate());
-    this.onMessage('start', c => this.apply({type:'start',by:c.sessionId}));
-    this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples,partial:data?.partial}));
-    this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number}) => this.apply({type:'settings',by:c.sessionId,circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity}));
-    this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:c.sessionId,id:data?.id}));
+    this.onMessage('start', c => this.apply({type:'start',by:this.sid(c)}));
+    this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:this.sid(c),round:data?.round,samples:data?.samples,partial:data?.partial}));
+    this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity}));
+    this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:this.sid(c),id:data?.id}));
     this.onMessage('ability',(c,command: AbilityCommand) => {
       const ability=command?.ability==='hop'||command?.ability==='thrust'?command.ability:null;
       if (!command || !ability) return;
-      const verdict=this.apply({type:'press',by:c.sessionId,round:command.round,sequence:command.sequence}).press;
+      const verdict=this.apply({type:'press',by:this.sid(c),round:command.round,sequence:command.sequence}).press;
       const reply=(outcome:AbilityOutcome)=>c.send('ability-result',{round:command.round,sequence:command.sequence,ability,outcome,tick:this.race?.tick??0} satisfies AbilityResult);
       if (verdict==='ignore') return;
       if (verdict==='duplicate' || verdict==='unavailable') return reply(verdict);
-      const i=this.seats.findIndex(s=>s.id===c.sessionId), seat=this.seats[i];
+      const i=this.seats.findIndex(s=>s.id===this.sid(c)), seat=this.seats[i];
       if (!this.race) return reply('unavailable');
       if (!Number.isInteger(command.tick) || command.tick>this.race.tick || this.race.tick-command.tick>ABILITY_WINDOW_TICKS) return reply('too-late');
       if (this.awaiting.some(a=>a.seat===seat&&a.ability===ability)) return reply('duplicate');
       if (!(ability==='hop'?this.race.pressHop(i):this.race.pressThrust(i))) return reply('unavailable');
       this.awaiting.push({seat,round:command.round,sequence:command.sequence,ability});
     });
-    this.onMessage('loaded',(c,data:{round?:number}) => this.apply({type:'loaded',by:c.sessionId,round:data?.round}));
-    this.onMessage('lobby',(c,data:{round?:number}) => this.apply({type:'lobby',by:c.sessionId,round:data?.round}));
-    this.onMessage('rematch',(c,data:{round?:number;vote?:string}) => this.apply({type:'rematch',by:c.sessionId,round:data?.round,vote:data?.vote}));
+    this.onMessage('loaded',(c,data:{round?:number}) => this.apply({type:'loaded',by:this.sid(c),round:data?.round}));
+    this.onMessage('lobby',(c,data:{round?:number}) => this.apply({type:'lobby',by:this.sid(c),round:data?.round}));
+    this.onMessage('rematch',(c,data:{round?:number;vote?:string}) => this.apply({type:'rematch',by:this.sid(c),round:data?.round,vote:data?.vote}));
     // Colyseus can also tick its room clock to service reconnect timers. Measure
     // the real interval between simulation callbacks independently.
     let previous=performance.now();
@@ -171,18 +171,19 @@ export class DuelRoom extends Room {
   private run(outcome: RoomOutcome<TrackDefinition>) {
     for (const effect of outcome.effects) switch (effect.type) {
       case 'publish': this.publish(); break;
-      case 'fail': { const c=this.clients.find(x=>x.sessionId===effect.to); if(c) this.fail(c,effect.reason,effect.detail); break; }
-      case 'lock': void this.lock(); break;
+      case 'fail': { const c=this.clientOf(effect.to); if(c) this.fail(c,effect.reason,effect.detail); break; }
+      // B18a: joins are refused by the machine (room started or full), so a held seat can rejoin a started or full room.
+      case 'lock': break;
       case 'unlock': void this.unlock(); break;
       case 'startRace': this.startRace(); break;
       // The race clock was frozen during staging; start the countdown without catching up the wait.
       case 'beginCountdown': this.accumulator=0; break;
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
-      case 'kick': this.clients.find(x=>x.sessionId===effect.id)?.leave(4002); break;
+      case 'kick': this.clientOf(effect.id)?.leave(4002); break;
       case 'circuit': this.recount(); break;
       // Settings change only in the lobby: held seats count, so a cut to the seated number locks it and a rise reopens it.
-      case 'capacity': this.maxClients=effect.capacity; this.recount(); void (this.seats.length<effect.capacity?this.unlock():this.lock()); break;
+      case 'capacity': this.maxClients=effect.capacity; this.recount(); break;
       case 'withdrawCar': { const car=this.race?.racers[this.seats.findIndex(s=>s.id===effect.id)]; if(car){car.clearCommands();car.state.finished=true;} break; }
     }
   }
@@ -193,12 +194,33 @@ export class DuelRoom extends Room {
     this.compatible(o);
     // An invite link names the room it was made for; a newer room reusing the code is not that room.
     if (o.since!==undefined && o.since!==this.machine.created) throw new ServerError(410,'invite-expired' satisfies DuelReason);
+    // B18a: a seat key reattaches its Away seat in any phase (constant-time compare; failures count in the join limiter).
+    if (o.seatKey!==undefined && !this.heldBy(o.seatId,o.seatKey)) throw new ServerError(409,'seat-freed' satisfies DuelReason);
     return true;
   }
   onJoin(c: Client,o: Options) {
-    const outcome=this.machine.apply({type:'join',id:c.sessionId,name:o.name,paint:o.paint,versions:o.versions},Date.now());
-    if(outcome.refused) throw new ServerError(409,outcome.refused);
-    this.run(outcome);
+    if (o.seatKey!==undefined) {
+      // Re-checked here: another device may have taken the seat between auth and join.
+      if (!this.heldBy(o.seatId,o.seatKey)) throw new ServerError(409,'seat-freed' satisfies DuelReason);
+      this.seatOf.set(c.sessionId,o.seatId!); this.apply({type:'reconnect',id:o.seatId!});
+    } else {
+      const outcome=this.machine.apply({type:'join',id:c.sessionId,name:o.name,paint:o.paint,versions:o.versions},Date.now());
+      if(outcome.refused) throw new ServerError(409,outcome.refused);
+      this.run(outcome);
+    }
+    // A fresh key each time the seat is (re)attached; it is sent only to this client.
+    const id=this.sid(c), key=randomBytes(18).toString('base64url'); this.keys.set(id,key);
+    c.send('seat',{id,key,created:this.machine.created});
+  }
+  /** B18a: the seat a client drives (its session id unless it rejoined an Away seat with that seat's key). */
+  private seatOf=new Map<string,string>(); private keys=new Map<string,string>();
+  private sid(c: Client) { return this.seatOf.get(c.sessionId) ?? c.sessionId; }
+  private clientOf(seatId: string) { return this.clients.find(c=>this.sid(c)===seatId); }
+  /** One authenticated occupant per seat: only an Away seat, with its current key. */
+  private heldBy(seatId: string|undefined, key: string) {
+    const seat=seatId===undefined?undefined:this.machine.seat(seatId), want=seatId===undefined?undefined:this.keys.get(seatId);
+    if (!seat?.away || !want || typeof key!=='string') return false;
+    const a=Buffer.from(key), b=Buffer.from(want); return a.length===b.length && timingSafeEqual(a,b);
   }
   private publish() {
     this.idleSince=Date.now();
@@ -208,7 +230,9 @@ export class DuelRoom extends Room {
   private fail(c: Client, reason: DuelReason, detail?: string) { c.send('error', duelError(reason, detail)); }
   private sync(c: Client) {
     c.send('room',this.machine.view());
-    const seat=this.machine.seat(c.sessionId);
+    // B18a: the seat id and key again (after a reload or a reconnect the client registers its handlers before sync).
+    const key=this.keys.get(this.sid(c)); if(key) c.send('seat',{id:this.sid(c),key,created:this.machine.created});
+    const seat=this.machine.seat(this.sid(c));
     if(seat?.samples) c.send('ownLine',{samples:seat.samples.map(p=>[p.x,p.z,p.time]),sequence:seat.lastSequence});
     if(this.race) { c.send('frame',this.frame()); const st=seat&&this.race.racers[this.seats.indexOf(seat)]?.state; if(st) c.send('cooldowns',{round:this.machine.round,hopReadyAt:st.hopReadyAt,thrustReadyAt:st.thrustReadyAt}); }
   }
@@ -261,7 +285,7 @@ export class DuelRoom extends Room {
       if(a.round!==this.machine.round)return false;
       const outcome=this.race!.racers[this.seats.indexOf(a.seat)]?.takeOutcome(a.ability);
       if(!outcome)return true;
-      this.clients.find(c=>c.sessionId===a.seat.id)?.send('ability-result',{round:a.round,sequence:a.sequence,ability:a.ability,outcome,tick:this.race!.tick} satisfies AbilityResult);
+      this.clientOf(a.seat.id)?.send('ability-result',{round:a.round,sequence:a.sequence,ability:a.ability,outcome,tick:this.race!.tick} satisfies AbilityResult);
       return false;
     });
   }
@@ -272,19 +296,24 @@ export class DuelRoom extends Room {
       const s=this.race!.racers[i]?.state;if(!s)return;
       const message={round:this.machine.round,hopReadyAt:s.hopReadyAt,thrustReadyAt:s.thrustReadyAt},key=message.round+':'+message.hopReadyAt+':'+message.thrustReadyAt;
       if(!force&&this.sentCooldowns.get(seat.id)===key)return;
-      const client=this.clients.find(c=>c.sessionId===seat.id);
+      const client=this.clientOf(seat.id);
       if(client){client.send('cooldowns',message);this.sentCooldowns.set(seat.id,key);}
     });
   }
   async onDrop(c:Client) {
     // A driver the host removed gets no reconnect window (the machine says so).
-    if(!this.apply({type:'drop',id:c.sessionId}).reconnect) return;
+    // A removed driver gets no window and leaves for good at once (Colyseus calls only onDrop for that close).
+    if(!this.apply({type:'drop',id:this.sid(c)}).reconnect) return this.onLeave(c,CloseCode.CONSENTED);
     try {await this.allowReconnection(c,this.reconnectSeconds);} catch { /* onLeave finalizes the seat */ }
   }
-  onReconnect(c:Client) { this.apply({type:'reconnect',id:c.sessionId}); }
-  onLeave(c:Client) {
-    const car=this.race?.racers[this.seats.findIndex(s=>s.id===c.sessionId)];
-    this.apply({type:'leave',id:c.sessionId,carRunning:!!car&&!car.state.finished});
+  onReconnect(c:Client) { this.apply({type:'reconnect',id:this.sid(c)}); }
+  /** An explicit Home (consented) leaves for good; an expired reconnect window leaves the seat Away (B18a). */
+  onLeave(c:Client,code?:number) {
+    const consented=code===CloseCode.CONSENTED;
+    const id=this.sid(c); this.seatOf.delete(c.sessionId);
+    const car=this.race?.racers[this.seats.findIndex(s=>s.id===id)], carRunning=!!car&&!car.state.finished;
+    this.apply(consented?{type:'leave',id,carRunning}:{type:'away',id,carRunning});
+    if(!this.machine.seat(id)) this.keys.delete(id);
   }
   private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit,seats); }
   private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; }

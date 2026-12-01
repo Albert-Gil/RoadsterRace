@@ -372,7 +372,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>drivers.every(d=>d.view?.phase==='drawing'&&d.view.round===2));
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
-  it('a reservation that expires in the reopened lobby frees the seat; the room keeps its code and others can start (B08)',async()=>{
+  it('a reservation that expires in the reopened lobby leaves an Away seat the host frees; the room keeps its code and others can start (B08, B18a)',async()=>{
     const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
     const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
     const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
@@ -390,12 +390,35 @@ describe('private duel transport and authority',()=>{
       await until(()=>host.view!.drivers.some(s=>s.id===id&&!s.connected));
       host.room.send('lobby',{round:1});await until(()=>host.view?.phase==='lobby');
       expect(host.view!.drivers.map(d=>[d.id,d.connected])).toEqual([[host.room.sessionId,true],[id,false]]);
-      // The window runs out in the lobby: the seat goes, the host stays, and the room is still joinable under its code.
-      await until(()=>host.view!.drivers.length===1);
+      // The window runs out in the lobby: the seat stays Away (B18a) until the host frees it; the room keeps its code.
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&s.away));
+      host.room.send('remove',{id});await until(()=>host.view!.drivers.length===1);
       expect(host.view!.phase).toBe('lobby');expect(host.view!.host).toBe(host.room.sessionId);
       const third=new Driver(await client.joinById(code,{...opts,name:'C'}));drivers.push(third);
       await until(()=>host.view?.drivers.length===2);
       host.room.send('start');await until(()=>[host,third].every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
+  it('B18a: an Away seat comes back mid-race with its seat key (same seat id); a wrong or reused key is refused',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const drivers=[host,guest],room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+    try{
+      await until(()=>host.view?.drivers.length===2);room.reconnectSeconds=0.5;
+      host.room.send('start');await until(()=>guest.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers)d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown!==undefined);
+      const id=guest.room.sessionId,key=(room as any).keys.get(id) as string;
+      guest.room.reconnection.enabled=false;guest.room.connection.close(4001);
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&s.away));
+      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key+'x'})).rejects.toThrow();
+      const back=new Driver(await client.joinById(host.room.roomId,{...opts,name:'Other',seatId:id,seatKey:key}));drivers.push(back);
+      await until(()=>host.view!.drivers.some(s=>s.id===id&&s.connected&&!s.away));
+      expect(host.view!.drivers.map(d=>[d.id,d.name])).toEqual([[host.room.sessionId,'A'],[id,'B']]);
+      expect((room as any).keys.get(id)).not.toBe(key); // a fresh key per attach
+      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow();
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
   it('a full room with a seat held for reconnection still declines a fifth driver, and the held seat comes back (B06)',async()=>{

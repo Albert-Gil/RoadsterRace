@@ -50,7 +50,7 @@
 .paddock .seat-tags { grid-area:tags; color:var(--muted); font:600 12px/1.2 var(--font-body); letter-spacing:.08em; text-transform:uppercase; }
 .paddock .seat-status { grid-area:status; font:600 14px/1.2 var(--font-body); }
 .paddock .seat-card[data-status="ready"] .seat-status, .paddock .seat-card[data-status="race-again"] .seat-status, .paddock .seat-card[data-status="finished"] .seat-status { color:#7bd88f; }
-.paddock .seat-card[data-status="reconnecting"] .seat-status, .paddock .seat-card[data-status="out"] .seat-status { color:#e0b84f; }
+.paddock .seat-card[data-status="reconnecting"] .seat-status, .paddock .seat-card[data-status="away"] .seat-status, .paddock .seat-card[data-status="out"] .seat-status { color:#e0b84f; }
 .paddock .seat-result { grid-area:result; margin-top:6px; font:italic 700 26px/1 var(--font-display); letter-spacing:.02em; }
 .paddock .seat-open { border-style:dashed; border-left-style:dashed; background:rgb(12 18 26 / 46%); color:var(--muted); grid-template-areas:'num name'; }
 .paddock .seat-open .seat-number { background:var(--raised); color:var(--muted); }

@@ -61,6 +61,8 @@ export type RoomCommand =
   | { type: 'reconnect'; id: string }
   /** The seat leaves for good (Home, removal, or an expired reservation); `carRunning`: its car is racing and unfinished. */
   | { type: 'leave'; id: string; carRunning: boolean }
+  /** The reconnect window ran out without an explicit leave: the seat stays as Away (B18a, plan §7.1). */
+  | { type: 'away'; id: string; carRunning: boolean }
   /** The adapter ended this seat's unfinished car (15-minute race cap). */
   | { type: 'withdraw'; id: string }
   /** A device reports the circuit loaded for `round` (staging). */
@@ -130,7 +132,7 @@ export class RoomMachine<V extends Venue = Venue> {
   view(now = Date.now()): RoomView {
     const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : undefined;
     return { deadline: ends === undefined ? null : { phase: this.phase, remainingMs: Math.max(0, Math.round(ends - now)) }, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
-      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut }) => ({ id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
+      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut, away }) => ({ ...(away ? { away: true } : {}), id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
       physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
@@ -174,6 +176,8 @@ export class RoomMachine<V extends Venue = Venue> {
       // After the grace period the host can remove a driver who is still drawing; everyone else then races.
       case 'remove': {
         const target = this.seats.find(s => s.id === command.id);
+        // B18a: the host frees an Away seat in the lobby.
+        if (command.by === this.host && this.phase === 'lobby' && target?.away) return this.leave(target.id, false, now);
         if (command.by !== this.host || this.phase !== 'drawing' || !target || target.ready || target.id === command.by) return none();
         if (now - this.drawingSince < (DRAWING_GRACE_SECONDS - 5) * 1000) return none();
         this.removed.add(target.id);
@@ -206,7 +210,7 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'lobby': {
         if (command.by !== this.host || this.phase !== 'results' || command.round !== this.round) return none();
         // Drivers who left for good drop out; seats still inside their reconnect window are kept.
-        this.seats = this.seats.filter(s => s.connected || this.reserved.has(s.id));
+        this.seats = this.seats.filter(s => s.connected || s.away || this.reserved.has(s.id));
         for (const s of this.seats) { s.ready = false; s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.route = undefined; s.samples = undefined; s.sittingOut = false; }
         this.phase = 'lobby';
         return { effects: [{ type: 'resetRace' }, { type: 'unlock' }, { type: 'publish' }] };
@@ -219,7 +223,7 @@ export class RoomMachine<V extends Venue = Venue> {
       }
       case 'drop': {
         // A driver the host removed gets no reconnect window.
-        if (this.removed.delete(command.id)) return { effects: [], reconnect: false };
+        if (this.removed.has(command.id)) return { effects: [], reconnect: false };
         const seat = this.seat(command.id);
         this.reserved.add(command.id); if (seat) seat.connected = false;
         if (command.id === this.host) { this.hostDroppedAt = now; this.droppedHost = command.id; }
@@ -227,13 +231,23 @@ export class RoomMachine<V extends Venue = Venue> {
         return { effects: [{ type: 'publish' }], reconnect: true };
       }
       case 'reconnect': {
-        this.reserved.delete(command.id); const seat = this.seat(command.id); if (seat) seat.connected = true;
+        this.reserved.delete(command.id); const seat = this.seat(command.id); if (seat) { seat.connected = true; seat.away = false; }
         if (command.id === this.host) { this.hostDroppedAt = undefined; this.droppedHost = undefined; }
         // The original host returns to the role after a migration (deadlines keep running; nothing else changes).
         if (command.id === this.homeHost) { this.host = command.id; this.homeHost = undefined; this.hostDroppedAt = undefined; }
         return publish();
       }
-      case 'leave': return this.leave(command.id, command.carRunning, now);
+      case 'leave': this.removed.delete(command.id); return this.leave(command.id, command.carRunning, now);
+      case 'away': {
+        // A removed seat, or one already gone, leaves for good; otherwise it stays (counted against capacity) until its
+        // device rejoins with its seat key or the host frees it in the lobby. Mid-race its car keeps following its line.
+        const seat = this.seat(command.id);
+        if (!seat || this.removed.delete(command.id)) return this.leave(command.id, command.carRunning, now);
+        this.reserved.delete(command.id); seat.connected = false; seat.away = true;
+        if (this.phase === 'staging' && this.stagingDone()) return this.toCountdown();
+        if (this.phase === 'results') return this.checkVotes(now);
+        return publish();
+      }
       case 'withdraw': {
         const seat = this.seat(command.id); if (!seat) return none();
         seat.withdrawn = true;
@@ -327,7 +341,7 @@ export class RoomMachine<V extends Venue = Venue> {
     const remaining = this.seats.filter(s => s.connected), outcome = resolveBallot(remaining.map(s => s.vote));
     if (remaining.length >= 2 && !this.reserved.size && outcome !== 'pending') {
       // Same lines need two seats that drew their own; otherwise everyone draws again (B15 review 2).
-      const redraw = outcome === 'redraw' || remaining.filter(s => !s.sittingOut).length < 2; this.seats = remaining; this.round++;
+      const redraw = outcome === 'redraw' || remaining.filter(s => !s.sittingOut).length < 2; this.seats = this.seats.filter(s => s.connected || s.away); this.round++;
       for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; s.sittingOut = false; } }
       if (!redraw) { const next = this.toStaging(now); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
       this.phase = 'drawing'; this.drawingSince = now;

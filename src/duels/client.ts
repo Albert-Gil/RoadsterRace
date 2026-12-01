@@ -3,7 +3,7 @@ import { DUEL_PROTOCOL, duelVenues, offeredVenues, unpackFrame, type AbilityOutc
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
-import { duelEndpoint, savedSeat, storeSeat } from './seat';
+import { duelEndpoint, heldSeat, latestHeldSeat, savedSeat, storeHeld, storeSeat } from './seat';
 import { checkRoomCode, decodeSince, encodeSince } from './codes';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure, type DuelError } from './errors';
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
@@ -75,7 +75,7 @@ export class DuelClient {
   get overlayOpen(){return this.paddock.open;}
   /** The paddock hides the whole scene: main skips rendering until it fades out. */
   get covering(){return this.paddock.covering;}
-  get seatIndex(){return this.view?.drivers.findIndex(s=>s.id===this.room?.sessionId)??0;}
+  get seatIndex(){return this.view?.drivers.findIndex(s=>s.id===this.ownId)??0;}
   constructor(private hooks:Hooks){
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
     const color=new Map(hooks.finishes.map(f=>[f.id,f.color]));
@@ -109,7 +109,10 @@ export class DuelClient {
     form.code.value=invite?.ok?invite.code:'';
     form.create.onclick=()=>{saveDriver();void this.connect('',form.circuit() as DuelVenue,form.laps());};
     form.join.onclick=()=>{const check=checkRoomCode(form.code.value);if(check.ok){saveDriver();void this.connect(check.code);}else this.status.textContent=check.reason==='old-invite'?describeDuelError(duelError('old-invite')):'Enter the room code from your invite, for example TIGER7.';};
-    this.entry={buttons:[form.create,form.join],notice:form.notice,fillVenues,form};
+    // B18a: one tap back into a room where this device still holds a seat (no code typing).
+    const held=latestHeldSeat(),rejoin=held&&form.addAction('Rejoin your race',()=>{saveDriver();void this.connect(held.code);});
+    if(rejoin){rejoin.dataset.rejoin=held.code;rejoin.setAttribute('aria-label',`Rejoin your race in room ${held.code}`);}
+    this.entry={buttons:[form.create,form.join,...(rejoin?[rejoin]:[])],notice:form.notice,fillVenues,form};
     if(invite?.ok&&!reclaimed&&savedSeat(invite.code)){
       // A saved seat whose quick reclaim failed during startup: offer it explicitly.
       this.entry.buttons.push(form.addAction('Rejoin race',()=>void this.connect(invite.code)));
@@ -173,10 +176,14 @@ export class DuelClient {
         // Joining from an invite link names the room it was made for (its creation stamp); a typed code does not.
         const link=new URL(location.href),since=code&&link.searchParams.get('duel')?.toUpperCase()===code?decodeSince(link.searchParams.get('since')):undefined;
         const options={protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
-        const token=code && savedSeat(code);
+        const token=code && savedSeat(code), held=code?heldSeat(code):undefined;
+        // B18a: a held Away seat comes back with its seat key (any phase); a refused key is forgotten.
+        const rejoin=async()=>{try{return await client.joinById(code!,{...options,seatId:held!.id,seatKey:held!.key});}catch(error){storeHeld(code!,null);throw new DuelFailure(mapConnectionFailure(error,'join'));}};
         if(token){
           try{room=await client.reconnect(token);}
-          catch{storeSeat(null);throw new DuelFailure(duelError('seat-expired'));}
+          catch{storeSeat(null);if(!held)throw new DuelFailure(duelError('seat-expired'));room=await rejoin();}
+        }else if(held){
+          room=await rejoin();
         }else if(code){
           try{room=await client.joinById(code,options);}
           catch(error){throw new DuelFailure(mapConnectionFailure(error,'join'));}
@@ -189,6 +196,7 @@ export class DuelClient {
       this.room=room;storeSeat(room.reconnectionToken);
       const address=new URL(location.href);if(address.searchParams.get('duel')!==room.roomId)address.searchParams.delete('since');address.searchParams.set('duel',room.roomId);history.replaceState(null,'',address);
       room.onMessage('room',(view:RoomView)=>this.receive(view));
+      room.onMessage('seat',(seat:{id:string;key:string;created:number})=>{this.seatId=seat.id;storeHeld(room.roomId,seat);});
       room.onMessage('frame',(wire:WireFrame)=>{
         const frame=unpackFrame(wire);
         if(this.closed||!this.view||frame.round!==this.view.round)return;
@@ -209,7 +217,7 @@ export class DuelClient {
       room.onReconnect(()=>{this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
-      room.onLeave((code:number)=>{this.gone=true;this.stopRoomTimers();if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
+      room.onLeave((code:number)=>{this.gone=true;this.stopRoomTimers();if(code===4002||code===4003)storeHeld(room.roomId,null);if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,code?(savedSeat(code)?'reconnect':'join'):'create'),()=>void this.connect(code,circuit,laps));}
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
@@ -240,13 +248,13 @@ export class DuelClient {
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
     const view=this.view;if(!view||!this.room||this.gone)return;
-    const screen=duelScreen({view,sessionId:this.room.sessionId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
+    const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
     const removable:{id:string;name:string}[]=[];
     if(screen.kind==='waiting'&&screen.isHost){
       const waited=(performance.now()-this.drawingShownAt)/1000;
-      for(const d of view.drivers.filter(d=>!d.ready&&d.id!==this.room?.sessionId)){
+      for(const d of view.drivers.filter(d=>!d.ready&&d.id!==this.ownId)){
         if(waited>=DRAWING_GRACE)removable.push({id:d.id,name:d.name});
         else if(this.graceTimer===undefined)this.graceTimer=window.setTimeout(()=>{this.graceTimer=undefined;this.present();},Math.max(500,(DRAWING_GRACE-waited)*1000+200));
       }
@@ -263,6 +271,9 @@ export class DuelClient {
   private introUntil=0;private introTimer?:number;
   /** The room closed this session (update, removal, leave): nothing room-timed may render or upload after it (B19 review 1). */
   private gone=false;
+  /** B18a: the seat this device drives (its session id, unless it rejoined an Away seat). */
+  private seatId?:string;
+  private get ownId(){return this.seatId??this.room?.sessionId;}
   private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;clearTimeout(this.graceTimer);this.graceTimer=undefined;}
   private drawingEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
   private trackDeadline(){
@@ -276,7 +287,7 @@ export class DuelClient {
     const v=this.view,box=this.deadlineBox;if(this.gone||!box||(v?.phase!=='drawing'&&v?.phase!=='staging')){if(box)box.hidden=true;this.paddock.timeLeft();if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
     const left=Math.max(0,this.drawingEnds-performance.now());box.textContent=`${Math.ceil(left/1000)} s`;box.dataset.urgent=String(left<10_000);this.paddock.timeLeft(Math.ceil(left/1000));
     if(v.phase!=='drawing')return;
-    const own=v.drivers.find(d=>d.id===this.room?.sessionId);
+    const own=v.drivers.find(d=>d.id===this.ownId);
     if(left<=0&&own&&!own.ready&&this.partialRound!==v.round){
       this.partialRound=v.round;const stroke=this.hooks.currentStroke?.()??[];
       if(stroke.length>=4)this.room?.send('line',{round:v.round,partial:true,samples:stroke.map(p=>[p.x,p.z,p.time])});
@@ -357,7 +368,7 @@ export class DuelClient {
   pause(){this.menu=true;this.present();}
   private resume(){this.menu=false;this.paddock.close(true);this.present();}
   leave(){
-    this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);
+    this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);if(this.room)storeHeld(this.room.roomId,null);
     // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
     this.stopRoomTimers();
     if(this.room)void this.room.leave().catch(()=>{});

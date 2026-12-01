@@ -26,6 +26,7 @@ const REASONS = {
   'room-not-found': { category: 'connection', text: 'No open race uses this code. Check it, or ask for a new invite.', action: 'none' },
   'invite-expired': { category: 'connection', text: 'This invite has expired. Ask your friend for a new one.', action: 'none' },
   'old-invite': { category: 'connection', text: 'This invite is from an older version of the game. Ask your friend for a new invite.', action: 'none' },
+  'seat-freed': { category: 'connection', text: 'Your seat in that race is no longer held: the room closed or the host freed it. Join again with the room code, or create a room.', action: 'none' },
   'seat-expired': { category: 'connection', text: 'Your seat in that race has expired. Join again with the room code.', action: 'none' },
   'removed': { category: 'connection', text: 'The host removed you from the race because your line took too long.', action: 'none' },
   'too-many-attempts': { category: 'connection', text: 'Too many attempts. Wait a minute, then try again.', action: 'retry' },

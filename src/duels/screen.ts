@@ -7,9 +7,9 @@ import { duelVenues, type DriverSeat, type RoomView } from './protocol';
  * The network client feeds it the room view and its own connection state; the paddock renders the result.
  */
 export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'intro' | 'waiting' | 'loading' | 'race' | 'menu' | 'reconnecting' | 'results';
-export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'loading' | 'sitting-out' | 'reconnecting' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
+export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'loading' | 'sitting-out' | 'reconnecting' | 'away' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
 export const SEAT_STATUS_TEXT: Record<SeatStatus, string> = {
-  joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', loading: 'Loading', 'sitting-out': 'Sitting out', reconnecting: 'Reconnecting', racing: 'Racing',
+  joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', loading: 'Loading', 'sitting-out': 'Sitting out', reconnecting: 'Reconnecting', away: 'Away', racing: 'Racing',
   finished: 'Finished', out: 'DNF', deciding: 'Choosing', 'race-again': 'Race again', 'new-lines': 'New lines',
 };
 /** Seats a private room offers (src/core/seat-limits.ts). */
@@ -46,7 +46,9 @@ export interface DuelScreen {
   settings: boolean;
   /** Start drawing: shown to the host in the lobby; `startBlocked` says why it is disabled. */
   canStart: boolean;
-  startBlocked?: 'needs-two' | 'reconnecting';
+  startBlocked?: 'needs-two' | 'reconnecting' | 'away';
+  /** Lobby, host only: Away seats the host may free (B18a). */
+  freeable?: { id: string; name: string }[];
   /** Results: drivers still choosing, and whether another race is possible. */
   waitingFor: string[];
   enoughForRematch: boolean;
@@ -80,6 +82,7 @@ export interface DuelScreenInput {
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine: boolean, standing?: Standing): SeatStatus {
+  if (seat.away) return 'away';
   if (!seat.connected) return 'reconnecting';
   switch (view.phase) {
     case 'lobby': return 'joined';
@@ -114,8 +117,9 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   if (connection === 'reconnecting') return { ...base, kind: 'reconnecting', title: 'Reconnecting…' };
   switch (view.phase) {
     case 'lobby': {
-      const startBlocked = view.drivers.length < 2 ? 'needs-two' as const : view.drivers.some(d => !d.connected) ? 'reconnecting' as const : undefined;
-      return { ...base, kind: 'room', title: 'Private room', settings: isHost, canStart: isHost, startBlocked };
+      const away = view.drivers.filter(d => d.away);
+      const startBlocked = view.drivers.length < 2 ? 'needs-two' as const : away.length ? 'away' as const : view.drivers.some(d => !d.connected) ? 'reconnecting' as const : undefined;
+      return { ...base, kind: 'room', title: 'Private room', settings: isHost, canStart: isHost, startBlocked, ...(isHost && away.length ? { freeable: away.map(d => ({ id: d.id, name: d.name })) } : {}) };
     }
     case 'drawing':
       // Your own drawing uses the full screen; once your line is in (or on its way), the paddock returns.

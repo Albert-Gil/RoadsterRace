@@ -17,19 +17,38 @@ export function wakeDuelServer(now = Date.now()) {
   void fetch(new URL('/health', duelEndpoint), { cache: 'no-store', credentials: 'omit' }).catch(() => {});
 }
 
+/** The 30 s reconnection token, kept on the device (B18a: survives closing the app, not only a reload). */
 export function storeSeat(token: string | null) {
   try {
-    if (token) sessionStorage.setItem(seatStorageKey, token);
-    else sessionStorage.removeItem(seatStorageKey);
-  } catch { /* Play still works without tab storage. */ }
+    if (token) localStorage.setItem(seatStorageKey, token);
+    else localStorage.removeItem(seatStorageKey);
+  } catch { /* Play still works without device storage. */ }
 }
 
 export function savedSeat(code: string) {
   try {
-    const token = sessionStorage.getItem(seatStorageKey);
+    const token = localStorage.getItem(seatStorageKey);
     return token?.startsWith(code + ':') ? token : undefined;
   } catch { return undefined; }
 }
+
+const heldKey = 'roadster-duel-held-v1', HELD_MS = 24 * 3600_000;
+/** B18a (plan §7.1): a seat this device holds in a room — its seat id and key, issued by the server only to this device. */
+export interface HeldSeat { code: string; id: string; key: string; created: number; at: number }
+function heldSeats(now = Date.now()): HeldSeat[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(heldKey) ?? '[]') as HeldSeat[];
+    return Array.isArray(list) ? list.filter(h => h && typeof h.key === 'string' && typeof h.code === 'string' && now - h.at < HELD_MS) : [];
+  } catch { return []; }
+}
+/** Stores (or, with null, forgets) the seat held in room `code`; keeps the three most recent rooms. */
+export function storeHeld(code: string, seat: Omit<HeldSeat, 'code' | 'at'> | null, now = Date.now()) {
+  const rest = heldSeats(now).filter(h => h.code !== code);
+  try { localStorage.setItem(heldKey, JSON.stringify(seat ? [{ ...seat, code, at: now }, ...rest].slice(0, 3) : rest)); } catch { /* no device storage */ }
+}
+export const heldSeat = (code: string, now = Date.now()) => heldSeats(now).find(h => h.code === code);
+/** The most recent held seat, for the Rejoin your race card. */
+export const latestHeldSeat = (now = Date.now()) => heldSeats(now)[0];
 
 /** An invited tab has 30 seconds to reclaim its seat, including cold GPU startup. */
 export async function reclaimBeforeGraphics(code: string): Promise<Room | undefined> {

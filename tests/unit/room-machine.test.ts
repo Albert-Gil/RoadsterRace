@@ -338,4 +338,30 @@ describe('RoomMachine (B08)', () => {
     expect(m.view().drivers[1].withdrawn).toBe(true);
     expect(types(m.apply({ type: 'raceFinished' }, 0))).toEqual(['publish']); expect(m.phase).toBe('results');
   });
+
+  it('B18a: an expired reconnect leaves an Away seat that counts, blocks the start, is freed by the host and rejoins', () => {
+    const m = lobby(['h', 'g', 'x'], { maxSeats: 3 }); m.capacity = 3;
+    m.apply({ type: 'drop', id: 'x' }, 0); m.apply({ type: 'away', id: 'x', carRunning: false }, 30_000);
+    expect(m.view(30_000).drivers.map(d => [d.id, d.connected, d.away ?? false])).toEqual([['h', true, false], ['g', true, false], ['x', false, true]]);
+    expect(m.apply({ type: 'join', id: 'y', name: 'y', paint: 'glacier', versions }, 31_000).refused).toBe('room-full');
+    expect(m.apply({ type: 'start', by: 'h' }, 31_000).effects).toEqual([]);
+    m.apply({ type: 'reconnect', id: 'x' }, 32_000); expect(m.seat('x')).toMatchObject({ connected: true, away: false });
+    m.apply({ type: 'drop', id: 'x' }, 33_000); m.apply({ type: 'away', id: 'x', carRunning: false }, 63_000);
+    expect(m.apply({ type: 'remove', by: 'g', id: 'x' }, 64_000).effects).toEqual([]); // only the host frees a seat
+    m.apply({ type: 'remove', by: 'h', id: 'x' }, 64_000); expect(m.seats.map(s => s.id)).toEqual(['h', 'g']);
+    expect(m.apply({ type: 'start', by: 'h' }, 65_000).effects.length).toBeGreaterThan(0);
+  });
+  it('B18a: Away seats survive the rematch and Change circuit; an explicit leave or a removed seat goes for good', () => {
+    const m = results(['h', 'g', 'x']); m.apply({ type: 'drop', id: 'x' }, 9_100); m.apply({ type: 'away', id: 'x', carRunning: false }, 40_000);
+    m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'redraw' }, 41_000); m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'redraw' }, 41_000);
+    expect([m.phase, m.seats.map(s => s.id)]).toEqual(['drawing', ['h', 'g', 'x']]);
+    const back = results(['h', 'g', 'x']); back.apply({ type: 'drop', id: 'x' }, 9_100); back.apply({ type: 'away', id: 'x', carRunning: false }, 40_000);
+    back.apply({ type: 'lobby', by: 'h', round: 1 }, 41_000); expect(back.seats.map(s => s.id)).toEqual(['h', 'g', 'x']);
+    back.apply({ type: 'leave', id: 'x', carRunning: false }, 42_000); expect(back.seats.map(s => s.id)).toEqual(['h', 'g']);
+    // A seat the host removed while drawing never becomes Away.
+    const kick = lobby(['h', 'g', 'x']); kick.apply({ type: 'start', by: 'h' }, 0); kick.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 100);
+    kick.apply({ type: 'remove', by: 'h', id: 'x' }, 90_000);
+    expect(kick.apply({ type: 'drop', id: 'x' }, 90_100).reconnect).toBe(false);
+    kick.apply({ type: 'away', id: 'x', carRunning: false }, 90_200); expect(kick.seats.map(s => s.id)).toEqual(['h', 'g']);
+  });
 });
