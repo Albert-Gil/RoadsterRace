@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Build and run the B26 reconnect benchmark | Duel audit runner, benchmark record and plan |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — B26 reconnect and LiveKit smoke result
+- **Start:** [B26 reconnect record](docs/benchmarks/2026-12-01-b26-reconnect.md). Run `node --experimental-transform-types tools/duel-audit/bench-reconnect.mjs` on a verified isolated host.
+- `eee8e6e` adds the runner. Smoke 8/8 and matrix 70/70 attempted. Automatic review stopped the matrix, Away and focused run after flagging unidentified external telemetry. See OI-9 for the Windows contract issue.
+- `f929e15` fixes the B-voice locator. Owner verified real LiveKit two-Chromium run, 1 passed (30.0 s). Recorded in `b9fb250`.
+- Next: isolated HTTPS Safari/iOS and provider cutoff for B-voice. Finish the B26 matrix and Away run, then soak and SIGTERM. Public Radio stays off.
+
 ### 2026-12-01 — Codex — B-voice LiveKit Cloud smoke
 - **Start:** [Radio runbook](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line` with the test project environment.
 - `e1a39d7` adds the opt-in two-browser smoke for remote tracks, mute-one/mute-all and lobby cutoff with real LiveKit transport.
@@ -54,9 +60,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Start:** B24 in [the plan](docs/plans/pending/private-multiplayer-2.md#8-voice-architecture--roadster-radio). Run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
 - [Pages run #245](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46699237754): verified all 25 duel specs passed, Pages served build `c6e408f`, and Render matched the server contract. The post-deploy smoke stopped at its old Private Duel selector before creating a room.
 - Claim `e918fc1`, smoke fix `c0cdcc0`. Updated selector to Private Race and checked script syntax. Hosted smoke rerun pending. Next: B24, with six seats off pending Gate B.
-
-### 2026-12-01 — Codex — B23 Grand Prix screens and Pages verification
-- **Start:** B24 in [the plan](docs/plans/pending/private-multiplayer-2.md#8-voice-architecture--roadster-radio); use `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts` to check the lobby gate.
-- Claim `a57b629`, B23 `9377694`, CI fixes `c6e408f`. Live check: Pages `4b83b79` (protocol 5), Render protocol 10 and 4 seats. [Run #244](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46635428610) skipped deploy after verification failures.
-- B23: typecheck/build, focused 69/69, legacy 30/30, Grand Prix and five browser regression cases verified before the final Results label polish. LAX batches 4/4 by direct assertions. Hosted rechecks and physical iPhone pending.
-- Next: verify the matched live release, then B24. LiveKit project ready. Lobby only, muted entry, host mute one/all, immediate official-client cutoff and server removal retries recorded in the plan.
