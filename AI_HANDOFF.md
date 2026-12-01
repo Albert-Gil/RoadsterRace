@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B15 drawing deadline (30 s, owner decision); B16 review response
 - **Start line:** `resolveDrawing` in [`room-machine.ts`](src/online/room-machine.ts), [`partial-line.ts`](src/core/partial-line.ts),
   client `trackDeadline`/`deadlineTick`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/partial-line.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `ad49e2f` claim, `668994a` B16 follow-ups, `bcafa70` B15, `ea5acca` 45 → 30 s, `c1601e7` test-server deadline + counter position, `<docs>` docs, release.
+- Commits: `ad49e2f` claim, `668994a` B16 follow-ups, `bcafa70` B15, `ea5acca` 45 → 30 s, `c1601e7` test-server deadline + counter position, `a54d9fa` docs, release.
 - Checks: `pnpm test` 1,247; duel suite 19/20 (fleet flaky under full-suite load, passed alone); six-seat spec 87 calls.
 - Test and harness servers set `DUEL_DRAWING_SECONDS=180`; production uses 30 s. Next: Codex review, then B17 (host migration).
 
