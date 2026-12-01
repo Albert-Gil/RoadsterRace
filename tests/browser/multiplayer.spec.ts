@@ -130,7 +130,7 @@ test('four simultaneous corner touches on a phone retain ownership, never auto-r
   await page.waitForFunction(() => (window as any).__roadster.getState().players.every((s: any) => s.thrustCount > 0 && s.time > s.thrustReadyAt + 0.1));
   expect((await state(page)).players.map((p: any) => p.thrustCount)).toEqual([1, 1, 1, 1]);
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
-  expect((await state(page)).raceInputs.active).toEqual([0, 0, 0, 0]);
+  await expect.poll(async () => (await state(page)).raceInputs.active).toEqual([0, 0, 0, 0]);
   await page.waitForTimeout(200); // Allow canceled-touch button paint to settle before the still.
   await page.screenshot({ path: 'artifacts/multiplayer-four-phone.png' });
   const photographed=await state(page);

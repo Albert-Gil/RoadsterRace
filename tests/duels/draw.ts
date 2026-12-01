@@ -11,7 +11,7 @@ export async function draw(page:Page,touch:boolean,shortcut?:string){
     if (!game?.getGraphics().renderReady || game.getWorld().cameraMoving) return false;
     const start=game.project(game.getTrack().centerline[0]);
     return document.elementFromPoint(start.x,start.y) instanceof HTMLCanvasElement;
-  });
+  },undefined,{timeout:30_000});
   const points=await page.evaluate((shortcut?:string)=>{
     type P={x:number;z:number};
     const g=(window as any).__roadster,t=g.getTrack();

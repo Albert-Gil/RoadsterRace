@@ -5,12 +5,15 @@ import { pickLaps, pickPaint } from './pick';
 
 // B19 4.2–4.4: track intro (skippable), waiting screen with time left, podium, the shared transition, and leaving
 // during the intro. Phone portrait (host) and landscape (guest) shots go to B19_SHOTS for review.
-const shots = process.env.B19_SHOTS || 'test-results/b19';
+const shots = process.env.B19_SHOTS ?? (process.env.CI ? undefined : 'test-results/b19');
+const capture = async (page: Page, file: string) => {
+  if (shots) await page.screenshot({ path: `${shots}/${file}`, animations: 'disabled', timeout: 15_000 });
+};
 const slow = (page: Page) => page.addInitScript(() => {
   const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = 10; window.clearInterval(timer); } }, 100);
 });
 async function room(browser: import('@playwright/test').Browser) {
-  const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true })));
+  const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: process.env.CI ? 1 : 2, hasTouch: true })));
   await Promise.all(contexts.map(slow));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
@@ -29,24 +32,23 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
   test.setTimeout(600_000);
   const { contexts, host, guest, errors } = await room(browser);
   try {
-    for (const p of [host, guest]) {
+    await Promise.all([host, guest].map(async p => {
       const d = p.getByRole('dialog');
       await expect(d.getByRole('heading', { name: 'Newport Island' })).toBeVisible({ timeout: 15000 });
       await expect(d.getByRole('button', { name: 'Skip' })).toBeVisible(); await expect(d.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
-    }
-    await host.screenshot({ path: `${shots}/intro-portrait.png` }); await guest.screenshot({ path: `${shots}/intro-landscape.png` });
+    }));
+    await Promise.all([capture(host, 'intro-portrait.png'), capture(guest, 'intro-landscape.png')]);
     await host.getByRole('button', { name: 'Skip' }).click();
     await draw(host, true);
     const wait = host.getByRole('dialog');
     await expect(wait.getByRole('heading', { name: 'Waiting for lines' })).toBeVisible({ timeout: 20000 });
     await expect(wait.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
-    await host.screenshot({ path: `${shots}/waiting-portrait.png` });
+    await capture(host, 'waiting-portrait.png');
     await draw(guest, true); // the guest's intro ends by itself after 2 s
     await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 60000)));
     for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
     await expect(host.locator('.podium .podium-step')).toHaveCount(2);
-    await host.waitForTimeout(400); // let the shared transition finish before the shots
-    await host.screenshot({ path: `${shots}/podium-portrait.png` }); await guest.screenshot({ path: `${shots}/podium-landscape.png` });
+    await Promise.all([capture(host, 'podium-portrait.png'), capture(guest, 'podium-landscape.png')]);
     // 4.4: the panel animates on a screen change; with reduced motion it never does.
     await guest.emulateMedia({ reducedMotion: 'reduce' });
     await guest.getByRole('button', { name: 'Race again' }).click();

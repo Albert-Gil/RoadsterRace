@@ -44,15 +44,21 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     // stay within the 150-call racing budget at Low and Medium. Frames must actually render during the sample.
     {
       const probe = await host.evaluate(async () => {
-        // Each poll reads one frame's state together: racing, six visible cars, an active shadow map, and its draw calls.
-        const g = (window as any).__roadster, w = g.getWorld(), first = w.engine.frameId, kept: number[] = []; let polls = 0;
-        for (let i = 0; i < 16; i++) {
+        // Keep unique rendered frames. Software WebGL can render fewer than six in the initial sampling interval.
+        const g = (window as any).__roadster, w = g.getWorld(), kept: number[] = [];
+        let lastFrame = w.engine.frameId, frames = 0, polls = 0;
+        for (let i = 0; i < 60; i++) {
           await new Promise(r => setTimeout(r, 300)); polls++;
+          if (document.querySelector<HTMLElement>('.playground')?.dataset.phase !== 'racing') break;
+          const frame = w.engine.frameId;
+          if (frame === lastFrame) continue;
+          lastFrame = frame; frames++;
           const visible = w.vehicles.filter((v: any) => v.root.isEnabled()).length;
           const shadows = w.scene.lights.some((l: any) => (l.getShadowGenerator?.()?.getShadowMap?.()?.renderList?.length ?? 0) > 0);
-          if (document.querySelector<HTMLElement>('.playground')?.dataset.phase === 'racing' && visible === 6 && shadows) kept.push(w.drawCalls);
+          if (visible === 6 && shadows) kept.push(w.drawCalls);
+          if (polls >= 16 && frames >= 6 && kept.length >= 3) break;
         }
-        return { frames: w.engine.frameId - first, polls, kept: kept.length, most: Math.max(0, ...kept),
+        return { frames, polls, kept: kept.length, most: Math.max(0, ...kept),
           paints: new Set(w.vehicles.slice(0, 6).map((v: any) => v.paint.albedoColor.toHexString())).size };
       });
       console.log('B03b', tier, JSON.stringify(probe));

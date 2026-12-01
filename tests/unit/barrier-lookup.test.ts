@@ -86,16 +86,23 @@ describe('barrier arrays and ties (review 2026-11-29-codex-b05-barriers.md, find
 
 describe('barrier lookup with planar rejection first (B05)', () => {
   for (const { track } of circuits) {
-    it(`${track.id}: contacts are identical to the original order of checks`, () => {
-      const permittedSets = [[], track.barriers.filter((_, k) => k % 3 === 0).map(b => b.id)];
-      let hits = 0;
-      for (const { p, heading } of probes(track, 700)) for (const clearance of [0, 0.12]) for (const elevation of [0, 0.4, 2.5]) for (const protectFlight of [false, true]) for (const permitted of permittedSets) {
-        const reference = barrierContactUsing('scan', p, heading, track, clearance, elevation, protectFlight, permitted);
-        same(barrierContactUsing('bounds', p, heading, track, clearance, elevation, protectFlight, permitted), reference);
-        if (reference) hits++;
-      }
-      expect(hits).toBeGreaterThan(0);
-    });
+    const contactProbes = probes(track, 700);
+    // LAX has the largest barrier set. Split its deterministic input without reducing coverage.
+    const batchSize = track.id === 'lax' ? Math.ceil(contactProbes.length / 4) : contactProbes.length;
+    for (let offset = 0; offset < contactProbes.length; offset += batchSize) {
+      const batch = contactProbes.slice(offset, offset + batchSize);
+      const label = track.id === 'lax' ? ` (batch ${offset / batchSize + 1})` : '';
+      it(`${track.id}: contacts are identical to the original order of checks${label}`, () => {
+        const permittedSets = [[], track.barriers.filter((_, k) => k % 3 === 0).map(b => b.id)];
+        let hits = 0;
+        for (const { p, heading } of batch) for (const clearance of [0, 0.12]) for (const elevation of [0, 0.4, 2.5]) for (const protectFlight of [false, true]) for (const permitted of permittedSets) {
+          const reference = barrierContactUsing('scan', p, heading, track, clearance, elevation, protectFlight, permitted);
+          same(barrierContactUsing('bounds', p, heading, track, clearance, elevation, protectFlight, permitted), reference);
+          if (reference) hits++;
+        }
+        expect(hits).toBeGreaterThan(0);
+      });
+    }
     it(`${track.id}: the swept capsule resolves collisions identically`, () => {
       const random = rng(track.length | 0);
       for (const { p, heading } of probes(track, 150)) {
