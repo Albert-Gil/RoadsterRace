@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B17–B19 reviewed. Next: B19 4.2 (track intro and waiting/staging), then 4.3–4.4. B14 owner-run; iPhone pending | — |
+| Claude Code | 2026-11-30 | B17–B19 review response; B20 points; B21 tournament v2; B19 4.2–4.4; B18a | `server/*`, `src/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
