@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B17–B19 and the B15 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b17-b19.md |
+| none | 2026-11-30 | B17–B19 reviewed. Next: B19 4.2 (track intro and waiting/staging), then 4.3–4.4. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B17–B19 review
+- **B19 4.2 start:** build the intro and waiting/staging screens from the room phase. Run `npx vitest run tests/unit/duel-screen.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b17-b19.md) (`d72d66a`): cover the hostless reconnect order and verify shutdown from authoritative phase.
+- Check: focused Vitest command exited 1 without a result.
+- Next: B19 4.2, followed by 4.3 podium and 4.4 transitions.
 
 ### 2026-11-30 — Claude Code — B17 host migration, B18 graceful drain, B19 4.1 rename; B15 review response
 - **Start line:** `migrateHost`/`phaseTick` in [`room-machine.ts`](src/online/room-machine.ts), `DuelRoom.onBeforeShutdown`;
