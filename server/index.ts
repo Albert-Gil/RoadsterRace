@@ -14,6 +14,7 @@ import { CUP_PROTOCOL } from '../src/cup/protocol';
 import { DUEL_PROTOCOL, duelVenues } from '../src/duels/protocol';
 import { RULES } from '../src/core/simulation';
 import { COMPILER_VERSION } from '../src/core/route';
+import { liveKitVoice } from './voice';
 
 /** Written by the build (server/vite.config.ts); absent when the sources run unbundled in tests. */
 function releaseContract(): string | null {
@@ -39,6 +40,7 @@ const health = JSON.stringify({
   maxSeats: serverMaxSeats(process.env.DUEL_MAX_SEATS),
   maxSeatsByCircuit: Object.fromEntries(venues.map(id => [id, maxSeatsFor(id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))])),
   cup: cups ? CUP_PROTOCOL : null,
+  voice: liveKitVoice() ? 'livekit' : 'off',
 });
 
 const server = new Server({

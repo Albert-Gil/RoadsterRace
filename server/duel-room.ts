@@ -22,6 +22,7 @@ import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, typ
 import { stats } from './stats';
 import { addressFrom, joinLimiter } from './join-limiter';
 import { admits, capacitySettings, circuitWeight, maxSeatsFor } from './capacity';
+import { liveKitVoice, RoomVoice } from './voice';
 import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
 const allDuelTracks = [coastalTrack, goldenGateTrack, santaMonicaTrack, sanDiegoFleetTrack, orbitalTrack, canyonSouthRimTrack, laNightsTrack, snowyTahoeTrack, yosemiteTrack, laxTrack];
@@ -94,6 +95,7 @@ export class DuelRoom extends Room {
   /** Admission reserves for the heaviest scheduled circuit; stats still show the actual circuit. */
   private admission?: { circuit: string; seats: number };
   private machine!: RoomMachine<TrackDefinition>;
+  private voice?: RoomVoice;
   private race?: LocalRace;
   /** Accepted ability commands waiting for the step that evaluates them. */
   private awaiting:{seat:MachineSeat;round:number;sequence:number;ability:Ability}[]=[];
@@ -108,7 +110,10 @@ export class DuelRoom extends Room {
   drainRaceMs = DRAIN_RACE_MS;
   private drainTimer?: ReturnType<typeof setTimeout>;
   private get seats() { return this.machine.seats; }
-  private get view() { return this.machine.view(); }
+  private get view() {
+    const view=this.machine.view(), radio=this.voice?.offer;
+    return radio ? { ...view, radio } : view;
+  }
   private get track() { return this.machine.venue; }
 
   async onCreate(options: Options) {
@@ -145,6 +150,25 @@ export class DuelRoom extends Room {
     // Test servers only: DUEL_DRAWING_SECONDS lengthens the drawing deadline for slow multi-browser specs (production: 30 s).
     const drawing=Number(process.env.DUEL_DRAWING_SECONDS); if(process.env.DUEL_TEST_SERVER==='1'&&Number.isInteger(drawing)&&drawing>0)this.machine.drawingSeconds=drawing; // needs the test-server opt-in (B15 review 5)
     this.onMessage('sync', c => this.sync(c));
+    const provider=liveKitVoice();
+    if(provider){
+      const voice=this.voice=new RoomVoice(this.roomId,provider,(seat,state)=>this.clientOf(seat)?.send('voice-state',state),()=>this.broadcast('room',this.view));
+      voice.phase(this.machine.phase);
+      this.onMessage('voice-join',(c,data?:{generation?:unknown})=>{
+        const seat=this.voiceSeat(c);if(!seat)return;
+        const grant=voice.join(seat,data?.generation);
+        if(grant)c.send('voice-grant',grant);
+      });
+      this.onMessage('voice-leave',(c,data?:{generation?:unknown})=>{
+        const seat=this.voiceSeat(c);if(seat&&typeof data?.generation==='string')voice.leave(seat,data.generation);
+      });
+      this.onMessage('voice-mic',(c,data?:{generation?:unknown;enabled?:unknown})=>{
+        const seat=this.voiceSeat(c);if(seat&&typeof data?.enabled==='boolean')voice.mic(seat,data.generation,data.enabled);
+      });
+      this.onMessage('voice-mute',(c,data?:{generation?:unknown;target?:unknown})=>{
+        if(this.voiceSeat(c)===this.machine.host&&typeof data?.target==='string')voice.mute(data.generation,data.target);
+      });
+    }
     // Test servers only: close the room as a server update would (close 4003), for update-during-transition specs (B19 review 1).
     if(process.env.DUEL_TEST_SERVER==='1')this.onMessage('test-update-close',()=>this.endForUpdate());
     this.onMessage('start', c => this.apply({type:'start',by:this.sid(c)}));
@@ -181,6 +205,7 @@ export class DuelRoom extends Room {
     return outcome;
   }
   private run(outcome: RoomOutcome<TrackDefinition>) {
+    this.voice?.phase(this.machine.phase);
     for (const effect of outcome.effects) switch (effect.type) {
       case 'publish': this.publish(); break;
       case 'fail': { const c=this.clientOf(effect.to); if(c) this.fail(c,effect.reason,effect.detail); break; }
@@ -238,6 +263,7 @@ export class DuelRoom extends Room {
   /** B18a: the seat a client drives (its session id unless it rejoined an Away seat with that seat's key). */
   private seatOf=new Map<string,string>(); private keys=new Map<string,string>();
   private sid(c: Client) { return this.seatOf.get(c.sessionId) ?? c.sessionId; }
+  private voiceSeat(c: Client) { const id=this.sid(c); return this.machine.seat(id)?.connected ? id : undefined; }
   private clientOf(seatId: string) { return this.clients.find(c=>this.sid(c)===seatId); }
   /** One authenticated occupant per seat: only an Away seat, with its current key ('busy': right key, seat still attached). */
   private heldBy(seatId: string|undefined, key: unknown): 'ok'|'busy'|'freed' {
@@ -249,14 +275,14 @@ export class DuelRoom extends Room {
   }
   private publish() {
     this.idleSince=Date.now();
-    this.broadcast('room',this.machine.view(Date.now()));
+    this.broadcast('room',this.view);
   }
   /** A typed error for one seat (src/duels/errors.ts); the client decides where it is shown. */
   private fail(c: Client, reason: DuelReason, detail?: string) { c.send('error', duelError(reason, detail)); }
   private sync(c: Client) {
     // B18a: the seat id and key first, so the first view already renders this device's own seat (review 4).
     const key=this.keys.get(this.sid(c)); if(key) c.send('seat',{id:this.sid(c),key,created:this.machine.created});
-    c.send('room',this.machine.view());
+    c.send('room',this.view);
     const seat=this.machine.seat(this.sid(c));
     if(seat?.samples) c.send('ownLine',{samples:seat.samples.map(p=>[p.x,p.z,p.time]),sequence:seat.lastSequence});
     if(this.race) { c.send('frame',this.frame()); const st=seat&&this.race.racers[this.seats.indexOf(seat)]?.state; if(st) c.send('cooldowns',{round:this.machine.round,hopReadyAt:st.hopReadyAt,thrustReadyAt:st.thrustReadyAt}); }
@@ -327,6 +353,7 @@ export class DuelRoom extends Room {
     });
   }
   async onDrop(c:Client) {
+    this.voice?.leave(this.sid(c));
     // A driver the host removed gets no reconnect window (the machine says so).
     // A removed driver gets no window and leaves for good at once (Colyseus calls only onDrop for that close).
     if(!this.apply({type:'drop',id:this.sid(c)}).reconnect) return this.onLeave(c,CloseCode.CONSENTED);
@@ -337,6 +364,7 @@ export class DuelRoom extends Room {
   onLeave(c:Client,code?:number) {
     const consented=code===CloseCode.CONSENTED;
     const id=this.sid(c); this.seatOf.delete(c.sessionId);
+    this.voice?.leave(id);
     const car=this.race?.racers[this.seats.findIndex(s=>s.id===id)], carRunning=!!car&&!car.state.finished;
     this.apply(consented?{type:'leave',id,carRunning}:{type:'away',id,carRunning});
     if(!this.machine.seat(id)) this.keys.delete(id);
@@ -373,7 +401,8 @@ export class DuelRoom extends Room {
   /** Tells every seat why the room is closing (no reconnect window), then closes it. */
   private endForUpdate() {
     if(this.drainTimer)clearTimeout(this.drainTimer); this.drainTimer=undefined;
+    this.voice?.phase('closed');
     this.broadcast('error',duelError('server-updating')); void this.disconnect(4003);
   }
-  onDispose() { if(this.drainTimer)clearTimeout(this.drainTimer); if(this.counted) this.uncount(); }
+  onDispose() { this.voice?.phase('closed'); if(this.drainTimer)clearTimeout(this.drainTimer); if(this.counted) this.uncount(); }
 }

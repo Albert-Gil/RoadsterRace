@@ -58,6 +58,20 @@ The transport pings every ten seconds and tolerates six unanswered pings. This l
 
 A future Unity client can use the Colyseus C# SDK to consume the same messages. `tests/fixtures/duel-reference.json` contains actual timestamped lines, command ticks, car checkpoints, contacts, flight/recovery events and finishing order. The three reference races are renderer independent. Run `pnpm exec vitest run tests/unit/duel-reference.test.ts` to check them, and regenerate deliberately with `node --experimental-transform-types tools/duel-references.mjs` when the contract or physics changes.
 
+## Roadster Radio
+
+The room server accepts Radio requests only in the lobby. A `room` view with `radio.generation` offers a fresh
+opt-in window. `voice-join` and `voice-leave` take `{generation}`. `voice-mic` takes `{generation, enabled}` for
+the sender only. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
+The seat receives its own `voice-grant` (LiveKit URL, token, identity, generation) and `voice-state` messages.
+Wait for a successful connection before requesting mic access. A new grant starts listen-only. LiveKit participant
+metadata holds the game seat ID for matching speaking indicators.
+
+`VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
+Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. Leave the flag
+off until the B25 client and live voice tests are ready. When lobby ends, grant issuance stops before revocation
+begins. If LiveKit removal fails, the room continues without fresh Radio grants until cleanup succeeds.
+
 ## Verification and capacity
 
 Run `pnpm typecheck`, `pnpm test`, `pnpm test:legacy`, `pnpm build` and `pnpm duel:build`. Run `pnpm exec playwright test --config playwright.duels.config.ts` for independent browser sessions, mouse/touch drawing and reconnect/rematch. For Pages smoke, build with `VITE_BASE_PATH=/RoadsterRace/` and run `pnpm test:pages`.

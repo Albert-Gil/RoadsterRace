@@ -67,7 +67,12 @@ export interface RoomView {
   created: number;
   /** B22 (protocol 10): the host's Grand Prix schedule in the lobby, then the running series. */
   grandPrix?: GrandPrixView;
+  /** Opt-in voice is offered only while this lobby generation accepts new grants. */
+  radio?: { generation: string };
 }
+export interface RadioGrant { generation: string; url: string; token: string; identity: string }
+export type RadioState = { generation: string; kind: 'closed' | 'unavailable' }
+  | { generation: string; kind: 'mic'; enabled: boolean };
 export interface GrandPrixView {
   /** Circuit ids, race 1 first (2–6). */ schedule: string[];
   /** Races scored so far. */ scored: number;
