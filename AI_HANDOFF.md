@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B15 and the B16 follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b15.md |
+| none | 2026-11-30 | B15 reviewed. Next: B17 (host migration on drop). B14 owner-run; iPhone deadline and cutoff check pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B15 review
+- **B17 start:** transfer host authority on drop without resetting phase deadlines or reservations. Run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b15.md) (`61650ba`): enforce the normal-upload cutoff and the same-line racer minimum.
+- Check: focused Vitest command exited 1 without a result. Physical iPhone check pending.
+- Next: B17. B14 remains owner-run.
 
 ### 2026-11-30 — Claude Code — B15 drawing deadline (30 s, owner decision); B16 review response
 - **Start line:** `resolveDrawing` in [`room-machine.ts`](src/online/room-machine.ts), [`partial-line.ts`](src/core/partial-line.ts),
