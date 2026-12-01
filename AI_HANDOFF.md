@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Reviewing the B18a follow-up and duel flake | AI_HANDOFF.md, docs/reviews/2026-12-01-codex-b18a-followup.md |
+| none | 2026-12-01 | B18a follow-up reviewed. Next: retain all-Away rooms before B22. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-12-01 — Codex — B18a follow-up review
+- **Start:** trace last-client expiry in `DuelRoom.onLeave` and add an all-Away retention test. Run `pnpm exec vitest run tests/unit/private-duels.test.ts tests/unit/room-machine.test.ts`.
+- [Review](docs/reviews/2026-12-01-codex-b18a-followup.md) (`0fd3dc4`): also protect rotated keys across tabs and filter non-owner pointer cancellation.
+- Checks: focused Vitest and typecheck blocked because pnpm was unavailable. Reported 24/24 duel pass is one run.
+- Next: all-Away room retention before B22 so a valid key can actually restore its seat.
 
 ### 2026-11-30 — Claude Code — B18a review response; duel preview flake fixed
 - **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `sitOut`, [`duel-room.ts`](server/duel-room.ts) `heldBy`, [`draw.ts`](tests/duels/draw.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
