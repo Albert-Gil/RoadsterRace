@@ -92,9 +92,16 @@ try {
 
 The smoke test checks muted entry, remote track delivery, host mute-one and mute-all, and local capture and
 playback cleanup when drawing starts. On 2026-12-01 the owner ran it against `f929e15` with LiveKit Cloud
-and reported 1 passed (30.0 s). Complete B-voice with two physical devices on a separate HTTPS test
-service. Check hosted Safari and the iOS app for audible playback, permission denial, deafen and volume,
-backgrounding, Bluetooth, and the next lobby entry. Repeat the cutoff in Single Race and Grand Prix. Record
+and reported 1 passed (30.0 s).
+
+For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
+reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with
+`VITE_DUEL_SERVER` set to that room service origin. For iPhone, run the **iOS test app (unsigned IPA)** workflow
+manually with the same origin in `duel_server` and install that artifact using the [iOS app guide](IOS_APP.md).
+The input is the public HTTPS origin only. Set the LiveKit credentials on the test room service.
+
+On two physical devices, check audible playback, permission denial, deafen and volume, backgrounding,
+Bluetooth, and the next lobby entry in hosted Safari and the iOS app. Repeat the cutoff in Single Race and Grand Prix. Record
 the eight-participant run and provider removal timing for connected, departed and unused grants. Check that a
 provider outage leaves racing playable with local audio stopped. Keep the public flag off until these pass.
 
