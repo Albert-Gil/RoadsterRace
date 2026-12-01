@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B15 review response; B17 host migration; B18 graceful drain; B19 (4.1 rename to Private Race) | `server/*`, `src/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B17 host migration, B18 graceful drain, B19 4.1 (Private Race naming) done; B15 review answered. Next: Codex review, then B19 4.2–4.4. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B17 host migration, B18 graceful drain, B19 4.1 rename; B15 review response
+- **Start line:** `migrateHost`/`phaseTick` in [`room-machine.ts`](src/online/room-machine.ts), `DuelRoom.onBeforeShutdown`;
+  run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `73b86a0` claim, `aca773a` B15 follow-ups, `69e5bf6` B17, `a7d89ed` B18, `63a5f4e` B19 4.1, `<docs>` docs, release.
+- Checks: typecheck; builds; `pnpm test` 1,254; full duel suite 20 passed. Not run: Render, iPhone.
+- Next: Codex review; then B19 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions (screenshots).
 
 ### 2026-11-30 — Codex — B15 review
 - **B17 start:** transfer host authority on drop without resetting phase deadlines or reservations. Run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
@@ -56,18 +63,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
   `f23ddab` B03b (86 draw calls, six cars racing), `e4b43c4` B28c, `987e6a7` B16, `54b1c3a` docs, release.
 - Checks: typecheck; builds; `pnpm test` 1,233; full duel suite 20 passed; six-seat spec at Medium and Low.
 - Next: Codex review; then B15 (45 s drawing deadline, partial-drawing completion, sit-outs). B14 is owner-run.
-
-### 2026-11-30 — Codex — B02b review
-- **B03b start:** capture six-car browser racing metrics in a six-seat room. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/six-seats.spec.ts --reporter=line` as the smoke check.
-- [Review](docs/reviews/2026-11-30-codex-b02b.md) (`3777e31`): use run-scoped server metrics for component comparisons and keep the production seat flag gated.
-- Check: focused Vitest command exited 1 without a result.
-- Next: B03b, then B14 gate A on Render, owner-run.
-
-### 2026-11-30 — Claude Code — B02b server harness 4–8 seats; B31 review response
-- **Start line:** [record](docs/benchmarks/2026-11-30-b02b-server-seats.md), `tools/duel-audit/profile-duel-rooms.mjs`, `server/stats.ts`;
-  run `DUEL_AUDIT_MATRIX=coastal-launch:6 node --experimental-transform-types tools/duel-audit/run-duel-profile.mjs`.
-- Commits: `f30ea1c` claim, `f19517f` B02b + B31 follow-ups, `867ad10` docs, release.
-- Local (not Render): Newport 4/6/8 seats 29.5/32.7/44.5 ms CPU per s, LAX 6 = 167; gaps ≤ 67 ms; ≈ 10 kbit/s per car.
-- Checks: typecheck; `pnpm test` 1,232 passed; harness 3 reps. Next: Codex review, then B03b.
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).

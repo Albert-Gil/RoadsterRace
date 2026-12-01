@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B16 staging and B15 drawing deadline done (protocol 8); next B17 (host migration). Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B15–B18 done (protocol 8); B19 started (4.1 rename to Private Race); next B19 4.2–4.4. Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -780,10 +780,10 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B14 | Six-seat preflight (2.5, gate A) — owner-run; runbook `private-multiplayer-2-evidence/b14-gate-a-runbook.md` | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
 | B15 | Server deadlines, 30 s drawing countdown (owner change 2026-11-30, was 45 s), partial-drawing completion (3.1) — **done 2026-11-30** (`bcafa70`): server deadline + `RoomView.deadline`, counter on every drawing screen, cut-off stroke sent as a partial and completed with the reference line (≥ 10 % of the lap), sit-outs on the reference route withdrawn before the first frame, < 2 racers → lobby; protocol 8. Open: physical-device check of the counter and cut-off capture | TBD | B08 | `partial-line`, `room-machine`, `private-duels` |
 | B16 | Staging + loaded (3.2) — **done 2026-11-30** (`987e6a7`): `staging` phase, `loaded {round}`, 10 s deadline, `RoomView.deadline`; protocol 7 | S | B08 | `room-machine`, `private-duels`, duel suite |
-| B17 | Host migration on drop (3.3) | XS | B08 | test |
-| B18 | Graceful drain (3.4) | S | — | restart test; bounded by shutdown delay; room-ended message |
+| B17 | Host migration on drop (3.3) — **done 2026-11-30** (`69e5bf6`): 10 s, role returns on reconnect, deadlines untouched | XS | B08 | `room-machine` |
+| B18 | Graceful drain (3.4) — **done 2026-11-30** (`a7d89ed`): `onBeforeShutdown` refuses new rooms (`server-updating`), ends non-racing rooms at once, lets a race finish (≤ 25 s), close 4003 with the reason | S | — | `private-duels` drain test |
 | B18a | Seat keys, Away seats, Rejoin (3.5) | M | B08 | rejoin after 5 min and after app close |
-| B19 | Private Race naming + screens (4.x) | S–M | B15, B16 | screenshots |
+| B19 | Private Race naming + screens (4.x) — 4.1 rename **done 2026-11-30** (`63a5f4e`); 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions next (screenshots) | S–M | B15, B16 | screenshots |
 | B20 | Points module (5.1) | XS | — | cup + tournament use it |
 | B21 | Tournament core v2 (5.2) | S | B20 | migration fixtures: v1 saves, ties, challenge identity, invalidation |
 | B22 | Server Series + GP lobby (5.3) | M | B08, B15, B18a, B21 | GP spec green |
