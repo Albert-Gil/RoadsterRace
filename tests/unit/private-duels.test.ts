@@ -4,7 +4,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { Client, type Room } from '@colyseus/sdk';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { DuelRoom, duelTracks } from '../../server/duel-room';
+import { DuelRoom, drain, duelTracks } from '../../server/duel-room';
 import { stats } from '../../server/stats';
 import { createPracticeSamples, compileRoute, COMPILER_VERSION } from '../../src/core/route';
 import { LocalRace } from '../../src/core/local-race';
@@ -495,6 +495,27 @@ describe('private duel transport and authority',()=>{
       expect(room['seats'][1].samples!.length).toBeGreaterThan(Math.ceil(line.length*0.4)); // completed with the reference line
       expect(host.frame!.cars[2].finished).toBe(true); // the sitting-out car is withdrawn, so seat and car indices stay aligned
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
+  it('B18 drain: new rooms are refused, a lobby ends at once, a racing room finishes its race first',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const idle=new Driver(await client.create('private_duel',opts)),host=new Driver(await client.create('private_duel',opts)),drivers=[idle,host];
+    try{
+      drivers.push(new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'})));
+      const racing=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
+      await until(()=>host.view?.drivers.length===2);racing.setTimestep();
+      host.room.send('start');await until(()=>host.view?.phase==='drawing');
+      const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
+      for(const d of drivers.slice(1))d.room.send('line',{round:1,samples});
+      await until(()=>host.frame?.countdown);
+      let idleCode=0,racingCode=0;idle.room.onLeave(c=>{idleCode=c;});host.room.onLeave(c=>{racingCode=c;});
+      (matchMaker.getLocalRoomById(idle.room.roomId) as DuelRoom).onBeforeShutdown();racing.onBeforeShutdown();
+      await until(()=>idleCode===4003);expect(idle.error?.reason).toBe('server-updating');
+      await expect(client.create('private_duel',opts)).rejects.toThrow('server-updating');
+      expect(racingCode).toBe(0); // still racing
+      for(let i=0;i<4000&&!racingCode;i++){racing['advance'](12*1000/60);if(i%50===0)await delay(1);}
+      await until(()=>racingCode===4003);expect(host.view?.phase).toBe('results');
+    }finally{drain.on=false;await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};

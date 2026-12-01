@@ -36,6 +36,13 @@ export { DRAWING_GRACE_SECONDS, RECONNECT_SECONDS } from '../src/online/room-mac
 /** How stale a press's observed tick may be (1 s): a slow phone's press still counts, applied on arrival. */
 const ABILITY_WINDOW_TICKS = 60;
 const creations: number[] = [];
+/**
+ * B18 graceful drain (plan 3.4): on SIGTERM Colyseus locks every room and calls onBeforeShutdown. New rooms are refused
+ * with 'server-updating'; a room that is not racing ends at once with that reason; a racing room finishes its race (at
+ * most DRAIN_RACE_MS, inside Render's shutdown delay) and then ends. `drain.on` is exported for tests to reset.
+ */
+export const drain = { on: false };
+export const DRAIN_RACE_MS = 25_000;
 type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number };
 
 /** The reference route per circuit (sit-out seats drive it, withdrawn at the start; B15). */
@@ -87,12 +94,15 @@ export class DuelRoom extends Room {
   private accumulator = 0;
   private idleSince = Date.now();
   private events: RaceFrame['events'] = [];
+  private endAfterRace = false;
+  private drainTimer?: ReturnType<typeof setTimeout>;
   private get seats() { return this.machine.seats; }
   private get view() { return this.machine.view(); }
   private get track() { return this.machine.venue; }
 
   async onCreate(options: Options) {
     const track = duelTracks().get(options.circuit)!;
+    if (drain.on) throw new ServerError(503,'server-updating' satisfies DuelReason);
     const capacity = options.capacity ?? ONLINE_MAX_SEATS;
     if (!track || !Number.isInteger(options.laps) || options.laps < 1 || options.laps > 6 || !Number.isInteger(capacity) || capacity < MIN_SEATS || capacity > maxSeatsFor(track.id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))) throw new ServerError(400,'settings-invalid' satisfies DuelReason);
     this.maxClients = capacity;
@@ -235,7 +245,7 @@ export class DuelRoom extends Room {
       } else {
         const began=performance.now(); this.race.step(); stats.recordStep(this.track.id,performance.now()-began); this.events.push(...this.race.drainEvents()); this.settleAbilities();
         if(this.race.time>15*60) this.seats.forEach((s,i)=>{if(!this.race!.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
-        if(this.race.finished) {const outcome=this.machine.apply({type:'raceFinished'},Date.now());this.sendFrame();this.events=[];this.run(outcome);return;}
+        if(this.race.finished) {const outcome=this.machine.apply({type:'raceFinished'},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
       }
       if((this.countdown||this.race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
     }
@@ -276,5 +286,16 @@ export class DuelRoom extends Room {
   private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; }
   /** Re-registers this room's circuit and seats after an accepted change (B11). */
   private recount() { if(this.counted&&(this.counted.circuit!==this.machine.venue.id||this.counted.seats!==this.machine.capacity)){this.uncount();this.count(this.machine.venue.id,this.machine.capacity);} }
-  onDispose() { if(this.counted) this.uncount(); }
+  onBeforeShutdown() {
+    drain.on = true;
+    const phase=this.machine.phase;
+    if(phase==='countdown'||phase==='racing'){this.endAfterRace=true;this.drainTimer=setTimeout(()=>this.endForUpdate(),DRAIN_RACE_MS);}
+    else this.endForUpdate();
+  }
+  /** Tells every seat why the room is closing (no reconnect window), then closes it. */
+  private endForUpdate() {
+    if(this.drainTimer)clearTimeout(this.drainTimer); this.drainTimer=undefined;
+    this.broadcast('error',duelError('server-updating')); void this.disconnect(4003);
+  }
+  onDispose() { if(this.drainTimer)clearTimeout(this.drainTimer); if(this.counted) this.uncount(); }
 }

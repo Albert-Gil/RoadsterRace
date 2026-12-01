@@ -205,7 +205,7 @@ export class DuelClient {
       room.onReconnect(()=>{this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
-      room.onLeave((code:number)=>{if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
+      room.onLeave((code:number)=>{if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,code?(savedSeat(code)?'reconnect':'join'):'create'),()=>void this.connect(code,circuit,laps));}
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
