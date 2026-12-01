@@ -36,6 +36,8 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     }
     await expect(room).toContainText('6 of 6 drivers', { timeout: 30000 });
     await host.getByRole('button', { name: 'Start drawing' }).click();
+    // B15: the room's drawing deadline counts down on every drawing screen.
+    await expect(host.locator('.duel-deadline')).toHaveText(/^\d+ s$/, { timeout: 15000 });
     await Promise.all(pages.map(p => draw(p)));
     await Promise.all(pages.map(p => waitForPhase(p, 'racing', 60000)));
     // B03b (plan §12 gate A): six cars racing through the normal entry, with distinct paints, effects and shadows,

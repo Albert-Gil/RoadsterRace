@@ -119,6 +119,8 @@ export class DuelRoom extends Room {
         const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
       },
     });
+    // Test servers only: DUEL_DRAWING_SECONDS lengthens the drawing deadline for slow multi-browser specs (production: 30 s).
+    const drawing=Number(process.env.DUEL_DRAWING_SECONDS); if(Number.isInteger(drawing)&&drawing>0)this.machine.drawingSeconds=drawing;
     this.onMessage('sync', c => this.sync(c));
     this.onMessage('start', c => this.apply({type:'start',by:c.sessionId}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples,partial:data?.partial}));
