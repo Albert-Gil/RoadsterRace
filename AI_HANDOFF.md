@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Home-screen Rejoin card | Home UI, Rejoin tests, plan status, AI_HANDOFF.md |
+| none | 2026-12-01 | Home Rejoin shipped locally and on main. Claude Code paused, Codex leads. Next: B23 Grand Prix screens. Gate B and iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,12 @@ Older entries are in the [November handoff archive](docs/handoff-archive/2026-11
 
 ## Entries
 
+### 2026-12-01 — Codex — Home-screen Private Race Rejoin
+- **Start:** B23 in [the plan](docs/plans/pending/private-multiplayer-2.md), `src/duels/paddock.ts`, and `RoomView.grandPrix`; run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/grand-prix.spec.ts`.
+- Claim `79332a2`, implementation `0d7885e`. Home reclaims the saved seat in one tap. A freed seat opens Create/Join with an explanation.
+- Typecheck, build, Vitest 1,282/1,282, legacy 30/30, Rejoin browser 1/1 with separately managed servers after a standard-run stall. Five-minute Rejoin and physical iPhone checks pending.
+- Next: B23 schedule and standings/intermission. Production remains at 4 seats pending Gate B. Claude reviews Codex commits on return.
+
 ### 2026-12-01 — Codex — B22 local tournaments on series v2
 - **Start:** `latestHeldSeat` in `src/duels/seat.ts` and the Home screen. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/rejoin.spec.ts` after wiring the card.
 - Owner reassigned B22 local tournaments during the Claude Code pause. Codex leads implementation and self-checks. Claude reviews the pause commits on return. Claim `13a8bfe`, B22 `6cab5db`, workflow filters `4bd9e26`.
@@ -55,9 +61,3 @@ Older entries are in the [November handoff archive](docs/handoff-archive/2026-11
 - [Review](docs/reviews/2026-12-01-codex-b18a-followup.md) (`0fd3dc4`): also protect rotated keys across tabs and filter non-owner pointer cancellation.
 - Checks: focused Vitest and typecheck blocked because pnpm was unavailable. Reported 24/24 duel pass is one run.
 - Next: all-Away room retention before B22 so a valid key can actually restore its seat.
-
-### 2026-11-30 — Claude Code — B18a review response; duel preview flake fixed
-- **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `sitOut`, [`duel-room.ts`](server/duel-room.ts) `heldBy`, [`draw.ts`](tests/duels/draw.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `9d4d124` claim, `6856705` review fixes, `1d213f1` flake, `0565817` [response](docs/reviews/2026-11-30-codex-b18a.md), release.
-- Flake: every failure was pointer-capture loss 0.3–0.7 s into a slow synthetic drag (no overlay, blur or click); drag moves now send the pressed button. Diagnostics stay in `draw.ts`.
-- Checks: typecheck; `pnpm test` 1,271; duel suite 24/24 (one run). Open: Home-screen Rejoin card, 5 min rejoin run, iPhone checks. Next: B22.
