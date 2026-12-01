@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B20–B21 and the host/drain follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b20-b21.md |
+| none | 2026-11-30 | B20–B21 reviewed. Next: B19 4.2, then 4.3–4.4 and B18a. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B20–B21 review
+- **B19 4.2 start:** build track intro and waiting/staging screens from the room phase. Run `npx vitest run tests/unit/duel-screen.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b20-b21.md) (`5f3e371`): preserve local shared titles on migration and validate results at the B22 boundary.
+- Check: focused Vitest command exited 1 without a result.
+- Next: B19 4.2, then 4.3–4.4 and B18a.
 
 ### 2026-11-30 — Claude Code — B20 points, B21 series core v2; B17–B19 review response
 - **Start line:** [`points.ts`](src/core/points.ts), [`series.ts`](src/core/series.ts); run `npx vitest run tests/unit/points.test.ts tests/unit/series.test.ts`.
