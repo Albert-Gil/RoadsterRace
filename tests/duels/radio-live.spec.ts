@@ -1,0 +1,86 @@
+import { expect, test, type Page } from '@playwright/test';
+
+test.skip(process.env.ROADSTER_LIVE_VOICE_TEST !== '1', 'Opt in and configure the LiveKit Cloud test project');
+
+async function observeMic(page: Page) {
+  await page.addInitScript(() => {
+    const devices = navigator.mediaDevices;
+    const capture = devices.getUserMedia.bind(devices);
+    const tracks: MediaStreamTrack[] = [];
+    Reflect.set(window, 'radioTestMicTracks', tracks);
+    devices.getUserMedia = async constraints => {
+      const stream = await capture(constraints);
+      tracks.push(...stream.getAudioTracks());
+      return stream;
+    };
+  });
+}
+
+const micTracks = (page: Page) => page.evaluate(() => {
+  const tracks: MediaStreamTrack[] = Reflect.get(window, 'radioTestMicTracks');
+  return tracks.map(track => track.readyState);
+});
+const receiving = (page: Page) => page.locator('audio').evaluateAll(elements => elements.some(element => {
+  const stream = (element as HTMLAudioElement).srcObject;
+  return stream instanceof MediaStream && stream.getAudioTracks().some(track => track.readyState === 'live');
+}));
+
+async function joinRadio(page: Page) {
+  await page.getByRole('button', { name: 'Join Radio', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Unmute mic', exact: true })).toBeEnabled({ timeout: 30_000 });
+  expect(await micTracks(page)).toEqual([]);
+  const enableSound = page.getByRole('button', { name: 'Enable sound', exact: true });
+  if (await enableSound.isVisible()) await enableSound.click();
+}
+
+async function talk(speaker: Page, listener: Page) {
+  await speaker.getByRole('button', { name: 'Unmute mic', exact: true }).click();
+  await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(true);
+  expect(await micTracks(speaker)).toContain('live');
+}
+
+async function muted(speaker: Page, listener: Page) {
+  await expect(speaker.getByRole('button', { name: 'Unmute mic', exact: true })).toBeEnabled();
+  expect(await micTracks(speaker)).not.toContain('live');
+  await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(false);
+}
+
+test('LiveKit Cloud sends remote audio tracks, honors host moderation and cuts off at drawing', async ({ page: host, browser, request, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Uses the Chromium synthetic microphone');
+  const health = await request.get(`http://127.0.0.1:${process.env.DUEL_ROOM_PORT || '2661'}/health`);
+  expect((await health.json()).voice, 'Set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET for the test project').toBe('livekit');
+  const guestContext = await browser.newContext({ permissions: ['microphone'], viewport: { width: 960, height: 640 } });
+  try {
+    const guest = await guestContext.newPage();
+    await Promise.all([observeMic(host), observeMic(guest)]);
+    await host.goto('/');
+    await host.getByRole('button', { name: 'Multiplayer', exact: true }).click();
+    await host.getByRole('button', { name: 'Private Race', exact: true }).click();
+    await host.getByLabel('Driver name', { exact: true }).fill('Radio Host');
+    await host.getByRole('button', { name: 'Create room', exact: true }).click();
+    await expect(host.getByRole('heading', { name: 'Roadster Radio' })).toBeVisible({ timeout: 60_000 });
+    await guest.goto(host.url());
+    await guest.getByLabel('Driver name', { exact: true }).fill('Radio Guest');
+    await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await joinRadio(host);
+    await joinRadio(guest);
+
+    await talk(guest, host);
+    await host.getByRole('button', { name: 'Mute Radio Guest', exact: true }).click();
+    await muted(guest, host);
+    await talk(guest, host);
+    await talk(host, guest);
+    await host.getByRole('button', { name: 'Mute all', exact: true }).click();
+    await Promise.all([muted(guest, host), muted(host, guest)]);
+
+    await talk(guest, host);
+    await host.getByRole('button', { name: 'Start drawing', exact: true }).click();
+    await Promise.all([host, guest].map(async page => {
+      await expect(page.getByRole('heading', { name: 'Roadster Radio' })).toHaveCount(0);
+      expect(await micTracks(page)).not.toContain('live');
+      expect(await receiving(page)).toBe(false);
+    }));
+  } finally {
+    await guestContext.close();
+  }
+});

@@ -73,11 +73,29 @@ Keep the API key and secret server-side in Render. `/health.voice` reports only 
 off in public rooms until the live B-voice checks pass. When lobby ends, grant issuance stops before revocation
 begins. If LiveKit removal fails, the room continues without fresh Radio grants until cleanup succeeds.
 
-Run B-voice on a test room server pointed at the LiveKit project. Use two devices on hosted Safari and in
-the iOS app to check listen-only entry, permission denial, deafen and volume, host mute-one and mute-all,
-backgrounding, Bluetooth, and the next lobby entry. Repeat the lobby cutoff in Single Race and Grand Prix.
-Check provider removal with connected, departed and unused grants, and check that a provider outage leaves
-racing playable with local audio stopped. Keep the public flag off until these pass.
+For the first B-voice check, run the two-browser smoke test from the repo in PowerShell 7. Playwright starts its
+own local room server and site. The test connects through loopback and uses a synthetic Chromium microphone
+with real LiveKit Cloud transport.
+Use the test project's credentials. The prompts keep the key and secret out of command history.
+
+```powershell
+$env:ROADSTER_LIVE_VOICE_TEST = '1'
+$env:LIVEKIT_URL = Read-Host 'LiveKit project WebSocket URL'
+$env:LIVEKIT_API_KEY = Read-Host 'LiveKit API key' -MaskInput
+$env:LIVEKIT_API_SECRET = Read-Host 'LiveKit API secret' -MaskInput
+try {
+    corepack.cmd pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line
+} finally {
+    Remove-Item Env:ROADSTER_LIVE_VOICE_TEST, Env:LIVEKIT_URL, Env:LIVEKIT_API_KEY, Env:LIVEKIT_API_SECRET
+}
+```
+
+The smoke test checks muted entry, remote track delivery, host mute-one and mute-all, and local capture and
+playback cleanup when drawing starts. Complete B-voice with two physical devices on a separate HTTPS test
+service. Check hosted Safari and the iOS app for audible playback, permission denial, deafen and volume,
+backgrounding, Bluetooth, and the next lobby entry. Repeat the cutoff in Single Race and Grand Prix. Record
+the eight-participant run and provider removal timing for connected, departed and unused grants. Check that a
+provider outage leaves racing playable with local audio stopped. Keep the public flag off until these pass.
 
 ## Verification and capacity
 
