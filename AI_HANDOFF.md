@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Recording the completed B18a verification | AI_HANDOFF.md, docs/reviews/2026-12-01-codex-b18a-followup.md |
+| none | 2026-12-01 | B18a checks recorded. Next: retain all-Away rooms before B22. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-12-01 — Codex — B18a verification update
+- [Review checks](docs/reviews/2026-12-01-codex-b18a-followup.md#checks-on-8b02b2f) (`1d5447d`), run against `8b02b2f` using Corepack and pinned pnpm.
+- Typecheck passed, focused Vitest 61/61. Rejoin and two screens cases passed. The isolated update-close case passed with a Playwright web-server teardown error.
+- All-Away five-minute Rejoin and physical iPhone checks remain open.
+- Next: retain all-Away rooms before B22.
 
 ### 2026-12-01 — Codex — B18a follow-up review
 - **Start:** trace last-client expiry in `DuelRoom.onLeave` and add an all-Away retention test. Run `pnpm exec vitest run tests/unit/private-duels.test.ts tests/unit/room-machine.test.ts`.
