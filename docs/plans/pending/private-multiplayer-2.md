@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B15–B18 done (protocol 8); B19 started (4.1 rename to Private Race); next B19 4.2–4.4. Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B15–B18, B20, B21 done (protocol 8); B19 4.1 done; next B19 4.2–4.4 (screens, screenshots) and B18a (seat keys, Rejoin). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -784,8 +784,8 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B18 | Graceful drain (3.4) — **done 2026-11-30** (`a7d89ed`): `onBeforeShutdown` refuses new rooms (`server-updating`), ends non-racing rooms at once, lets a race finish (≤ 25 s), close 4003 with the reason | S | — | `private-duels` drain test |
 | B18a | Seat keys, Away seats, Rejoin (3.5) | M | B08 | rejoin after 5 min and after app close |
 | B19 | Private Race naming + screens (4.x) — 4.1 rename **done 2026-11-30** (`63a5f4e`); 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions next (screenshots) | S–M | B15, B16 | screenshots |
-| B20 | Points module (5.1) | XS | — | cup + tournament use it |
-| B21 | Tournament core v2 (5.2) | S | B20 | migration fixtures: v1 saves, ties, challenge identity, invalidation |
+| B20 | Points module (5.1) — **done 2026-11-30** (`07c9cf5`): `src/core/points.ts` (local 10/6/4/0; cup and online GP 10/6/4/3/2/1, Q2); tournament and cup use it | XS | — | `points.test.ts` |
+| B21 | Tournament core v2 (5.2) — **done 2026-11-30** (`93074d6`): `src/core/series.ts` seat-keyed 2–8, DNF, v1 migration, ties, identity, invalidation; local tournaments keep v1 until B22 | S | B20 | `series.test.ts` |
 | B22 | Server Series + GP lobby (5.3) | M | B08, B15, B18a, B21 | GP spec green |
 | B23 | Standings/intermission UI (5.4) | S | B22 | screenshots |
 | B24 | Voice adapter + policy predicate + generation (6.2–6.3) | S | B15, owner LiveKit account, Q12, Q13 | grants stop at the boundary; removal < 1 s when the provider is up |
