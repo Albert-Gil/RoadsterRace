@@ -1,7 +1,7 @@
 import type { DuelClient } from './duels/client';
 import type { CupClient, CountedRun } from './cup/client';
 import type { CupPress } from './cup/protocol';
-import { reclaimBeforeGraphics, wakeDuelServer } from './duels/seat';
+import { latestHeldSeat, reclaimBeforeGraphics, wakeDuelServer } from './duels/seat';
 import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
 import { OwnCarDisplay } from './duels/own-car';
@@ -475,7 +475,7 @@ function panelMarkup(message?: string): string | null {
     case 'collection':return collectionPanel(collection.state,collection.persistent);
     case 'challenges': return challengesPanel(challenges.state, challenges.persistent);
     case 'tutorial-intro': return tutorialIntroPanel();
-    case 'welcome': return welcomePanel({ tagline: theme.branding.tagline, savedTour: savedTourSummary(), incompatibleTour: incompatibleTournament() });
+    case 'welcome': return welcomePanel({ tagline: theme.branding.tagline, savedTour: savedTourSummary(), incompatibleTour: incompatibleTournament(), rejoinCode: latestHeldSeat()?.code });
     case 'setup': return raceSetupMarkup(preferences, setupCount, tourSetup, sessionOptions, preferences.ghost !== false,collection.state);
     case 'tour-intro': return activeTour ? tourIntroPanel({ roundIndex, roundNames: activeTour.state.rounds.map(r => findCircuit(r.circuitId).track.name), trackName: activeTrack.name, tagline: activeCircuit.tagline, playerCount, lapCount, saveFailed: tourSaveFailed }) : null;
     case 'tour-exit': return tourExitPanel();
@@ -689,6 +689,7 @@ function releaseHeldAction() {
 function runAction(target: HTMLElement | undefined) {
   const action = target?.dataset.action;
   if(action==='private-duel'){void openDuel();return;}
+  if(action==='rejoin-duel'&&phase==='welcome'){void openDuel({code:target?.dataset.room,rejoinOnly:true});return;}
   if(action==='weekend-cup'){void openCup();return;}
   if(action==='cup-back'){leaveCupRace();return;}
   if (action === 'tutorial') startTutorial();
@@ -973,7 +974,7 @@ function cupResultsPanel(){
 /** Test seam (development and duel-test builds): ?duelSceneDelay=ms treats each round's scene as still loading for that long. */
 const duelSceneDelayMs=import.meta.env.DEV?Number(circuitQuery.get('duelSceneDelay'))||0:0;
 let delayedRound=-1,delayedSince=0;
-async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id){
+async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoinOnly=false}:{code?:string;reclaimed?:Room;returnCircuit?:string;rejoinOnly?:boolean}={}){
   if(duel||openingDuel)return;
   openingDuel=true;
   const previous={circuit:returnCircuit,laps:lapCount,mode:sessionOptions.mode};
@@ -1001,7 +1002,7 @@ async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id
       ownShown(){const v=world.vehicles[duel?.seatIndex??0]?.root.position;return v?{x:v.x,z:v.z,buffered:ownBuffered,display:ownDisplay&&{...ownDisplay.state}}:undefined;},
       home(){duel=undefined;resetDuelRace();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
     });
-    duel.open(code,reclaimed);
+    duel.open(code,{reclaimed,rejoinOnly});
   } catch {showNotice('Could not load Private Races. Please refresh.',5);}
   finally{openingDuel=false;}
 }
@@ -1052,7 +1053,7 @@ try {
   world = new Scene(canvas, activeTrack, theme, activeCircuit.scenery, created.engine, graphicsChoice); world.onGraphicsChange = onGraphicsChange; applyDriverPresentation(); renderControls(); refreshLap(); refreshSettings(); setPhase(phase); playground.dataset.scene = 'ready';
   releaseHeldAction();
   // An old or broken invite still opens the duel dialog, which explains what to do.
-  if(validInvite || inviteCheck)void openDuel(validInvite ?? invitation!,reclaimed,returnCircuit);
+  if(validInvite || inviteCheck)void openDuel({code:validInvite ?? invitation!,reclaimed,returnCircuit});
   else if(new URL(location.href).searchParams.get('cup'))void openCup();
   canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); pauseRace(); showNotice('The graphics were interrupted. Reload if the circuit does not recover.', 10); });
   world.engine.runRenderLoop(() => {

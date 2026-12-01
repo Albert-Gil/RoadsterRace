@@ -3,7 +3,7 @@ import { escapeHtml } from '../../presentation/race-settings';
 import { chevronIcon } from './common';
 
 export interface SavedTourSummary { completed: number; total: number; leader?: { name: string; points: number } }
-export interface WelcomeView { tagline: string; savedTour: SavedTourSummary | null; incompatibleTour: boolean }
+export interface WelcomeView { tagline: string; savedTour: SavedTourSummary | null; incompatibleTour: boolean; rejoinCode?: string }
 
 const modes = [
   { action: 'play', name: 'Solo Race', note: 'vs 3 CPU' },
@@ -13,10 +13,11 @@ const modes = [
 ] as const;
 
 /** Home: the tagline over the key art, four stacked mode bars, and a ticker for a saved tournament. */
-export function welcomePanel({ tagline, savedTour, incompatibleTour }: WelcomeView) {
+export function welcomePanel({ tagline, savedTour, incompatibleTour, rejoinCode }: WelcomeView) {
   const title = tagline.replace(/\. (.+)$/, '.<br><em>$1</em>');
+  const rejoin = rejoinCode ? `<button class="mode-bar" data-action="rejoin-duel" data-room="${escapeHtml(rejoinCode)}" aria-label="Rejoin your race">Rejoin your race<small>${escapeHtml(rejoinCode)}</small>${chevronIcon}</button>` : '';
   let html = `<span class="eyebrow">A LITTLE PLANNING. A LOT OF RACING.</span><h1>${title}</h1>
-    <nav class="mode-menu" aria-label="Game modes">${modes.map((mode, i) => `<button class="mode-bar${i === 0 ? ' primary' : ''}" data-action="${mode.action}" aria-label="${mode.name}" aria-describedby="mode-note-${mode.action}">${mode.name}<small id="mode-note-${mode.action}">${mode.note}</small>${chevronIcon}</button>`).join('')}</nav>
+    <nav class="mode-menu" aria-label="Game modes">${rejoin}${modes.map((mode, i) => `<button class="mode-bar${i === 0 ? ' primary' : ''}" data-action="${mode.action}" aria-label="${mode.name}" aria-describedby="mode-note-${mode.action}">${mode.name}<small id="mode-note-${mode.action}">${mode.note}</small>${chevronIcon}</button>`).join('')}</nav>
     <div class="home-extras"><button class="collection-link text-button" data-action="collection" aria-label="Collection">Collection ↗</button><button class="collection-link text-button" data-action="challenges" aria-label="Challenges">Challenges ↗</button></div><p class="rotate-hint"><span aria-hidden="true">↻</span> Turn your phone sideways for the best line.</p>`;
   if (savedTour) {
     const lead = savedTour.leader ? ` · ${escapeHtml(savedTour.leader.name.toUpperCase())} LEADS ON ${savedTour.leader.points} PTS` : '';
