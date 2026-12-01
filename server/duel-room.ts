@@ -220,7 +220,9 @@ export class DuelRoom extends Room {
   }
   private advance(dt:number) {
     const phase=this.machine.phase;
-    if(phase==='staging'||phase==='drawing') { this.apply({type:'tick'}); return; }
+    // Deadlines and host migration run on the machine's clock input in every phase (B15–B17).
+    this.apply({type:'tick'});
+    if(phase==='staging'||phase==='drawing'||this.machine.phase==='staging') return;
     if(!this.race || (phase!=='countdown' && phase!=='racing')) {
       if(Date.now()-this.idleSince>15*60_000) void this.disconnect(); return;
     }

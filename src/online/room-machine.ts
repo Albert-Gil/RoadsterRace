@@ -23,6 +23,8 @@ export const STAGING_SECONDS = 10;
 /** Seconds each drawing phase lasts (owner decision Q6, changed from 45 to 30 on 2026-11-30; B15), and the grace after it for a cut-off stroke to arrive. */
 export const DRAWING_SECONDS = 30;
 export const PARTIAL_GRACE_MS = 1500;
+/** A dropped host keeps the role this long; then the next connected seat takes it until the host returns (B17, plan 3.3). */
+export const HOST_MIGRATION_MS = 10_000;
 
 export interface Venue { id: string; version: number }
 export interface MachineSeat extends DriverSeat {
@@ -107,6 +109,9 @@ export class RoomMachine<V extends Venue = Venue> {
   /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
   drawingSince = 0;
   stagingSince = 0;
+  /** B17: when the host dropped (undefined while connected), and the host to hand the role back to on reconnect. */
+  hostDroppedAt?: number;
+  homeHost?: string;
   /** Drawing phase length in seconds (tests shorten it). */
   drawingSeconds = DRAWING_SECONDS;
   /** Staging length in seconds (tests shorten it). */
@@ -215,11 +220,15 @@ export class RoomMachine<V extends Venue = Venue> {
         if (this.removed.delete(command.id)) return { effects: [], reconnect: false };
         const seat = this.seat(command.id);
         this.reserved.add(command.id); if (seat) seat.connected = false;
+        if (command.id === this.host) this.hostDroppedAt = now;
         if (this.phase === 'staging' && this.stagingDone()) return { effects: [...this.toCountdown().effects], reconnect: true };
         return { effects: [{ type: 'publish' }], reconnect: true };
       }
       case 'reconnect': {
         this.reserved.delete(command.id); const seat = this.seat(command.id); if (seat) seat.connected = true;
+        if (command.id === this.host) this.hostDroppedAt = undefined;
+        // The original host returns to the role after a migration (deadlines keep running; nothing else changes).
+        if (command.id === this.homeHost) { this.host = command.id; this.homeHost = undefined; this.hostDroppedAt = undefined; }
         return publish();
       }
       case 'leave': return this.leave(command.id, command.carRunning, now);
@@ -235,11 +244,24 @@ export class RoomMachine<V extends Venue = Venue> {
         return this.stagingDone() ? this.toCountdown() : publish();
       }
       // Staging also rechecks eligibility on every tick, so a last pending seat that drops never holds the countdown (B16 review 1).
-      case 'tick': if (this.phase === 'drawing') return now >= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS ? this.resolveDrawing(now) : none();
-        return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
+      case 'tick': {
+        const migrated = this.migrateHost(now), phased = this.phaseTick(now);
+        return migrated && !phased.effects.length ? publish() : phased;
+      }
       case 'countdownEnded': this.phase = 'racing'; return publish();
       case 'raceFinished': this.phase = 'results'; return publish();
     }
+  }
+
+  private phaseTick(now: number): RoomOutcome<V> {
+    if (this.phase === 'drawing') return now >= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS ? this.resolveDrawing(now) : none();
+    return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
+  }
+  /** B17: after HOST_MIGRATION_MS the next connected seat takes the host role; true when it changed. */
+  private migrateHost(now: number) {
+    if (this.hostDroppedAt === undefined || now - this.hostDroppedAt < HOST_MIGRATION_MS) return false;
+    const next = this.seats.find(s => s.connected && s.id !== this.host); if (!next) return false;
+    this.homeHost ??= this.host; this.host = next.id; this.hostDroppedAt = undefined; return true;
   }
 
   /** Every line is in: the race is built and waits until each connected device has loaded the circuit (B16). */
@@ -281,7 +303,8 @@ export class RoomMachine<V extends Venue = Venue> {
         effects.push({ type: 'unlock' });
       }
     } else if (carRunning) { seat.withdrawn = true; effects.push({ type: 'withdrawCar', id }); }
-    if (this.host === seat.id) this.host = (this.seats.find(s => s.connected) ?? this.seats[0])?.id ?? '';
+    if (this.host === seat.id) { this.host = (this.seats.find(s => s.connected) ?? this.seats[0])?.id ?? ''; this.hostDroppedAt = undefined; }
+    if (this.homeHost === seat.id) this.homeHost = undefined;
     if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toStaging(now); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'staging' && this.stagingDone()) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'results') { const next = this.checkVotes(now); return { effects: [...effects, ...next.effects] }; }

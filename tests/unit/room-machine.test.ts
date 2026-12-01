@@ -292,6 +292,22 @@ describe('RoomMachine (B08)', () => {
     expect([m.phase, m.seats.map(s => [s.id, !!s.sittingOut, s.ready])]).toEqual(['drawing', [['h', false, false], ['x', false, false]]]);
   });
 
+  it('B17: a dropped host hands the role over after 10 s and gets it back on reconnect; deadlines keep running', () => {
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'drop', id: 'h' }, 1_000);
+    expect(m.apply({ type: 'tick' }, 10_999).effects).toEqual([]);
+    expect(types(m.apply({ type: 'tick' }, 11_000))).toEqual(['publish']);
+    expect([m.host, m.homeHost, m.drawingSince, m.view(11_000).deadline?.remainingMs]).toEqual(['g', 'h', 0, 19_000]);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'x' }, 100_000).effects).toEqual([]); // the old host has no authority meanwhile
+    m.apply({ type: 'reconnect', id: 'h' }, 12_000);
+    expect([m.host, m.homeHost, m.phase]).toEqual(['h', undefined, 'drawing']);
+    // Staging: migration never restarts the staging clock; a host who leaves for good is replaced at once.
+    const s2 = lobby(['h', 'g', 'x']); s2.apply({ type: 'start', by: 'h' }, 0); for (const id of ['h', 'g', 'x']) s2.apply({ type: 'line', by: id, round: 1, samples: 'r' }, 100);
+    s2.apply({ type: 'loaded', by: 'g', round: 1 }, 200); s2.apply({ type: 'drop', id: 'h' }, 300);
+    s2.apply({ type: 'tick' }, 5_000); expect([s2.phase, s2.host, s2.stagingSince]).toEqual(['staging', 'h', 100]);
+    s2.apply({ type: 'leave', id: 'h', carRunning: true }, 6_000); expect([s2.host, s2.homeHost]).toEqual(['g', undefined]);
+  });
+
   it('countdown, racing, results and the 15-minute withdrawal', () => {
     const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0);
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0);
