@@ -29,6 +29,13 @@ Claude Code, 2026-12-01 (`ba81ab6`).
    seat; then it stays at most `retainMs` (10 min) after the last device left. A room never joined closes after 60 s.
    Transport test: every device drops, the room outlives the reservations, a key rejoin works, then it closes. A real
    five-minute check (30 s window, default retention) passed: every seat Away after 5 min 5 s, key rejoin restored it.
-2–6. **Not done this turn** (owner scoped it to the blocker and B22); open for the next turn.
+Follow-up (`5d053c7`), owner request before the pause:
+2. **Accepted.** `forgetHeld`/`forgetSeat` drop a key or token only if it is still the one attempted (unit test).
+3. **Accepted.** One `addressFrom` rule (first X-Forwarded-For entry, else the peer) for the HTTP guard and room key
+   checks (unit test). Not tested through the deployed proxy.
+4. **Accepted.** One current-room guard on own-line, cooldown, ability-result, error, drop and reconnect callbacks.
+5. **Accepted.** A reconnect during Results rechecks the ballot (machine test).
+6. **Accepted.** Canvas `pointercancel`/`lostpointercapture` cancel only the drawing pointer's stroke; app-wide
+   interruption still calls `cancelStroke` directly. Not covered by an automated test (browser-only input path).
 
 Next: All-Away room retention before B22 — a stable seat key cannot restore a room Colyseus has already disposed.

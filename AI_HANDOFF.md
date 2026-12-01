@@ -32,9 +32,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 
 ### 2026-12-01 — Claude Code — All-Away retention; B22 server Grand Prix (protocol 10); pausing
 - **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `score`/`nextRace`/`grandPrixView`, [`duel-room.ts`](server/duel-room.ts) `retire`; run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `1664f28` claim, `ba81ab6` retention + B22, docs, release. [Response](docs/reviews/2026-12-01-codex-b18a-followup.md): finding 1 fixed; findings 2–6 open (any agent may take them).
-- Checks: typecheck; build; `pnpm test` 1,274; `grand-prix.spec` passes (2 devices, race 1 scored, Next to a new circuit, End GP); real 5-min all-device disconnect + key rejoin passed. Full duel suite not rerun.
-- B22 unfinished (stays with Claude Code): local tournaments on series v2; GP schedule picker and standings screens are B23. Next available for Codex: B18a follow-up findings 2–6, Home-screen Rejoin card, B23.
+- Commits: `1664f28` claim, `ba81ab6` retention + B22, docs, release. [Response](docs/reviews/2026-12-01-codex-b18a-followup.md): finding 1 fixed; 2–6 fixed in `5d053c7` (follow-up turn `4472035` claim).
+- Checks: typecheck; build; `pnpm test` 1,274; `grand-prix.spec` passes (2 devices, race 1 scored, Next to a new circuit, End GP); real 5-min all-device disconnect + key rejoin passed. Full duel suite not rerun; after 2–6: `rejoin.spec` + `screens.spec` 4/4, `pnpm test` 1,277.
+- B22 unfinished (stays with Claude Code): local tournaments on series v2; GP schedule picker and standings screens are B23. Next available for Codex: Home-screen Rejoin card, B23, an independent review of `ba81ab6` and `5d053c7`.
 
 ### 2026-12-01 — Codex — B18a verification update
 - [Review checks](docs/reviews/2026-12-01-codex-b18a-followup.md) (`1d5447d`), run against `8b02b2f` using Corepack and pinned pnpm.
