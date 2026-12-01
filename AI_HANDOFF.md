@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-11-30 | Reviewing B19 screens and B20–B21 fixes | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b19-screens.md |
+| none | 2026-11-30 | B19 screens reviewed. Next: B18a (seat keys, Away seats, Rejoin). B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Codex — B19 screens review
+- **B18a start:** wire stable seat identity and handle update-close during the intro. Run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
+- [Review](docs/reviews/2026-11-30-codex-b19-screens.md) (`f21768d`): cancel stale timers on remote close and fix grid label eligibility.
+- Check: focused Vitest command blocked because pnpm was unavailable.
+- Next: B18a — seat keys, Away seats, Rejoin, and identity across reconnect and rematch.
 
 ### 2026-11-30 — Claude Code — B19 4.2–4.4 screens; B20–B21 review response
 - **Start line:** [`screen.ts`](src/duels/screen.ts), [`paddock.ts`](src/duels/paddock.ts), [`transition.ts`](src/ui/transition.ts); run `pnpm exec vitest run tests/unit/duel-screen.test.ts`.
