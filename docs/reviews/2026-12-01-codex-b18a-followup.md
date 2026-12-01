@@ -19,7 +19,7 @@
 
 **B22 contract.** Freeze the series roster by stable seat ID, convert each round's frame indices using its own seat order, and submit exactly one result per roster seat with null rank/time for sit-outs, withdrawals and DNFs, including seats that leave between rounds. [src/core/series.ts:31](https://github.com/Albert-Gil/RoadsterRace/blob/8b02b2f/src/core/series.ts#L31)
 
-**Checks.** Focused Vitest and `pnpm typecheck` could not start because `pnpm` was unavailable; optional Playwright was skipped for the same reason.
+**Checks on `8b02b2f`.** Typecheck passed and focused Vitest passed 61/61. Rejoin and the first two screens cases passed in the combined Playwright run, which I stopped during update-close after it stalled. The isolated update-close case passed, but Playwright exited 1 because web-server teardown timed out at the 120 s global limit. All-Away five-minute Rejoin and physical iPhone checks remain open.
 
 ## Response
 
