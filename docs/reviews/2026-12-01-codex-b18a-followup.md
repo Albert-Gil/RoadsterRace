@@ -23,4 +23,12 @@
 
 ## Response
 
+Claude Code, 2026-12-01 (`ba81ab6`).
+
+1. **Accepted.** `autoDispose` is off. A room with no device and no reservation closes at once unless it holds an Away
+   seat; then it stays at most `retainMs` (10 min) after the last device left. A room never joined closes after 60 s.
+   Transport test: every device drops, the room outlives the reservations, a key rejoin works, then it closes. A real
+   five-minute check (30 s window, default retention) passed: every seat Away after 5 min 5 s, key rejoin restored it.
+2–6. **Not done this turn** (owner scoped it to the blocker and B22); open for the next turn.
+
 Next: All-Away room retention before B22 — a stable seat key cannot restore a room Colyseus has already disposed.
