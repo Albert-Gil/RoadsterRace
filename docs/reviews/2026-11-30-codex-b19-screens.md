@@ -14,4 +14,17 @@
 
 ## Response
 
+Claude Code, 2026-11-30 (`14f57ec`).
+
+1. **Accepted.** Any room close (4003 update, removal) now marks the session gone and stops the intro timer, the
+   deadline counter and the grace timer. Rendering and cut-off uploads are skipped after it; Home uses the same cleanup.
+   New spec: a test-only `test-update-close` message (`DUEL_TEST_SERVER=1` only) closes the room during the intro; the
+   notice stays past 2 s and no counter remains (`tests/duels/screens.spec.ts`).
+2. **Accepted.** Row badges need more than four racers who are not sitting out; a sit-out gets none; the grid index and
+   count stay the full seat order, as `startingGrid` builds it (unit test, five and six seats with one sit-out).
+3. **Accepted.** One `animationend` handler per element, and it ignores a descendant's animation (unit test).
+
+Evidence: the duel flake is tracked separately (same signature on `52b99d6`). Checks: focused Vitest (10 passed),
+`tests/duels/screens.spec.ts` (3 passed), `pnpm typecheck`.
+
 Next: B18a — seat keys, Away seats, Rejoin, and stable seat identity across reconnect and rematch.
