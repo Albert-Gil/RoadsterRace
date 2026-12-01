@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { releaseRoomServer } from '../../tools/duel-release';
+import { contractHash, contractModulePaths } from '../../server/contract';
+
+describe('room server release manifest', () => {
+  it('selects the same repository modules from Windows and Linux IDs', () => {
+    const suffixes = ['/server/index.ts', '/src/duels/protocol.ts', '/server/index.ts?loaded',
+      '/node_modules/colyseus/index.js', '-other/server/index.ts'];
+    const inputs = (root: string) => suffixes.map(path => root + path).concat('\0virtual', 'node:fs');
+    const linux = contractModulePaths('/work/game', inputs('/work/game'));
+    const windows = contractModulePaths('C:\\work\\game', inputs('C:/work/game'));
+    expect(linux).toEqual(['server/index.ts', 'src/duels/protocol.ts']);
+    expect(windows).toEqual(linux);
+    expect(contractHash(windows.map(path => ({ path, content: 'source\r\n' })))).toBe(
+      contractHash(linux.map(path => ({ path, content: 'source\n' }))),
+    );
+  });
+});
 
 const revision = 'a'.repeat(40), server = 'https://duels.example.com', hook = 'https://api.render.com/deploy/srv-1?key=k';
 function io(health: (call: number) => unknown, deploy: () => Response = () => new Response(null, { status: 200 })) {

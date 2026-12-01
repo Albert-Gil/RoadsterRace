@@ -9,6 +9,18 @@ import { createHash } from 'node:crypto';
  */
 export interface ContractSource { path: string; content: string }
 
+export function contractModulePaths(root: string, ids: Iterable<string>): string[] {
+  const prefix = root.replaceAll('\\', '/').replace(/\/+$/, '') + '/';
+  const paths = new Set<string>();
+  for (const id of ids) {
+    const path = id.split('?', 1)[0].replaceAll('\\', '/');
+    if (!path.startsWith(prefix) || path.includes('\0')) continue;
+    const relative = path.slice(prefix.length);
+    if (relative && !relative.split('/').includes('node_modules')) paths.add(relative);
+  }
+  return [...paths];
+}
+
 export function contractHash(sources: ContractSource[]): string {
   const hash = createHash('sha256');
   for (const source of [...sources].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)) {
