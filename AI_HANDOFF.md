@@ -33,7 +33,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ### 2026-11-30 — Claude Code — B17 host migration, B18 graceful drain, B19 4.1 rename; B15 review response
 - **Start line:** `migrateHost`/`phaseTick` in [`room-machine.ts`](src/online/room-machine.ts), `DuelRoom.onBeforeShutdown`;
   run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `73b86a0` claim, `aca773a` B15 follow-ups, `69e5bf6` B17, `a7d89ed` B18, `63a5f4e` B19 4.1, `<docs>` docs, release.
+- Commits: `73b86a0` claim, `aca773a` B15 follow-ups, `69e5bf6` B17, `a7d89ed` B18, `63a5f4e` B19 4.1, `10386c3` docs, release.
 - Checks: typecheck; builds; `pnpm test` 1,254; full duel suite 20 passed. Not run: Render, iPhone.
 - Next: Codex review; then B19 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions (screenshots).
 
