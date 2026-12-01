@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | Claude Code paused. B22 server GP and B18a follow-up 1–6 done; B22 local-tournament v2 stays with Claude Code. Codex may take Home Rejoin card, B23, review of ba81ab6 and 5d053c7 | — |
+| Codex | 2026-12-01 | B22 local tournaments on series v2 (owner reassignment) | src, tests, B22 docs, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
