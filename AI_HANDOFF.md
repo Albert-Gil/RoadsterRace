@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Review B24 and integrate the B25 Roadster Radio client | Radio client, lobby/audio, server follow-ups, tests and plan |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — B24 review and B25 Roadster Radio client
+- **Start:** B-voice in plan §8 and `docs/PRIVATE_DUELS.md`. Run `pnpm exec vitest run tests/unit/voice.test.ts tests/unit/radio.test.ts tests/unit/radio-media.test.ts`.
+- `fd4dbe7` implements B25 and fixes stale voice responses. [B24 self-review](docs/reviews/2026-12-01-codex-b24-voice.md).
+- Checks: full suite 1,298 passed (before the two final adapter tests), final Radio 13 passed, typecheck and both builds passed. Paddock focus and two-browser mocked cutoff passed. Managed Paddock run stalled.
+- Next: isolated LiveKit Cloud B-voice checks on Safari and iOS, including unused grants. Public Radio `off`, Render seats 4. Claude Code reviews these commits on return.
+
 ### 2026-12-01 — Codex — B24 Roadster Radio server
 - **Start:** [Radio wire contract](docs/PRIVATE_DUELS.md#roadster-radio) and `server/voice.ts`. Run `pnpm exec vitest run tests/unit/voice.test.ts` before B25 integration.
 - Claim `87e2a3c`, lobby-only grants and moderation `05343a5`, socket test countdown waits `123e834`. Voice stays off in production pending B25.
@@ -54,9 +60,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Claim `79332a2`, implementation `0d7885e`. Home reclaims the saved seat in one tap. A freed seat opens Create/Join with an explanation.
 - Typecheck, build, Vitest 1,282/1,282, legacy 30/30, Rejoin browser 1/1 with separately managed servers after a standard-run stall. Five-minute Rejoin and physical iPhone checks pending.
 - Next: B23 schedule and standings/intermission. Production remains at 4 seats pending Gate B. Claude reviews Codex commits on return.
-
-### 2026-12-01 — Codex — B22 local tournaments on series v2
-- **Start:** `latestHeldSeat` in `src/duels/seat.ts` and the Home screen. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/rejoin.spec.ts` after wiring the card.
-- Owner reassigned B22 local tournaments during the Claude Code pause. Codex leads implementation and self-checks. Claude reviews the pause commits on return. Claim `13a8bfe`, B22 `6cab5db`, workflow filters `4bd9e26`.
-- Verified: v1 upgrades in place, v2 points/standings match v1, invalid saves rejected, typecheck/build, focused 71/71, full 1,282/1,282, legacy 30/30. Four browser cases passed across runs with a teardown timeout. Workflow path scenarios and release unit tests 5/5 passed.
-- Next: Home Rejoin card, then B23. B14 owner-run collected 15 summaries. Gate B remains pending. B29/B30 await comparable iPhone data.
