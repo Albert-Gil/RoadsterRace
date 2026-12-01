@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | B24 Roadster Radio server on main, off by default. Next: B25 client and live voice checks | — |
+| Codex | 2026-12-01 | Review B24 and integrate the B25 Roadster Radio client | Radio client, lobby/audio, server follow-ups, tests and plan |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
