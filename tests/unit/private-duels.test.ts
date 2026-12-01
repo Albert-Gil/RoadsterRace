@@ -507,7 +507,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>host.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers.slice(1))d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'); // authoritative phase, not a staging frame (review finding 3)
       let idleCode=0,racingCode=0;idle.room.onLeave(c=>{idleCode=c;});host.room.onLeave(c=>{racingCode=c;});
       (matchMaker.getLocalRoomById(idle.room.roomId) as DuelRoom).onBeforeShutdown();racing.onBeforeShutdown();
       await until(()=>idleCode===4003);expect(idle.error?.reason).toBe('server-updating');
@@ -515,6 +515,12 @@ describe('private duel transport and authority',()=>{
       expect(racingCode).toBe(0); // still racing
       for(let i=0;i<4000&&!racingCode;i++){racing['advance'](12*1000/60);if(i%50===0)await delay(1);}
       await until(()=>racingCode===4003);expect(host.view?.phase).toBe('results');
+      // At the cap a race still running is closed anyway (cap shortened for the test).
+      drain.on=false;const late=new Driver(await client.create('private_duel',opts)),lateGuest=new Driver(await client.joinById(late.room.roomId,{...opts,name:'B'}));drivers.push(late,lateGuest);
+      const lateRoom=matchMaker.getLocalRoomById(late.room.roomId) as DuelRoom;await until(()=>late.view?.drivers.length===2);lateRoom.setTimestep();lateRoom.drainRaceMs=200;
+      late.room.send('start');await until(()=>late.view?.phase==='drawing');for(const d of [late,lateGuest])d.room.send('line',{round:1,samples});
+      await until(()=>late.view?.phase==='countdown');let lateCode=0;late.room.onLeave(c=>{lateCode=c;});lateRoom.onBeforeShutdown();
+      await until(()=>lateCode===4003);expect(late.view?.phase).not.toBe('results');
     }finally{drain.on=false;await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{

@@ -95,6 +95,8 @@ export class DuelRoom extends Room {
   private idleSince = Date.now();
   private events: RaceFrame['events'] = [];
   private endAfterRace = false;
+  /** How long a racing room may run on after shutdown starts (tests shorten it). */
+  drainRaceMs = DRAIN_RACE_MS;
   private drainTimer?: ReturnType<typeof setTimeout>;
   private get seats() { return this.machine.seats; }
   private get view() { return this.machine.view(); }
@@ -289,7 +291,7 @@ export class DuelRoom extends Room {
   onBeforeShutdown() {
     drain.on = true;
     const phase=this.machine.phase;
-    if(phase==='countdown'||phase==='racing'){this.endAfterRace=true;this.drainTimer=setTimeout(()=>this.endForUpdate(),DRAIN_RACE_MS);}
+    if(phase==='countdown'||phase==='racing'){this.endAfterRace=true;this.drainTimer=setTimeout(()=>this.endForUpdate(),this.drainRaceMs);}
     else this.endForUpdate();
   }
   /** Tells every seat why the room is closing (no reconnect window), then closes it. */

@@ -303,7 +303,11 @@ export class RoomMachine<V extends Venue = Venue> {
         effects.push({ type: 'unlock' });
       }
     } else if (carRunning) { seat.withdrawn = true; effects.push({ type: 'withdrawCar', id }); }
-    if (this.host === seat.id) { this.host = (this.seats.find(s => s.connected) ?? this.seats[0])?.id ?? ''; this.hostDroppedAt = undefined; }
+    if (this.host === seat.id) {
+      const next = this.seats.find(s => s.connected) ?? this.seats[0]; this.host = next?.id ?? '';
+      // A host chosen while everyone is away starts the migration clock, so whoever reconnects first gets authority (B17 review 1).
+      this.hostDroppedAt = next && !next.connected ? now : undefined;
+    }
     if (this.homeHost === seat.id) this.homeHost = undefined;
     if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toStaging(now); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'staging' && this.stagingDone()) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }

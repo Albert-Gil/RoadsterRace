@@ -306,6 +306,10 @@ describe('RoomMachine (B08)', () => {
     s2.apply({ type: 'loaded', by: 'g', round: 1 }, 200); s2.apply({ type: 'drop', id: 'h' }, 300);
     s2.apply({ type: 'tick' }, 5_000); expect([s2.phase, s2.host, s2.stagingSince]).toEqual(['staging', 'h', 100]);
     s2.apply({ type: 'leave', id: 'h', carRunning: true }, 6_000); expect([s2.host, s2.homeHost]).toEqual(['g', undefined]);
+    // B17 review 1: the host leaves while both guests are away; whoever reconnects first gets authority after 10 s.
+    const away = lobby(['h', 'g', 'x']); away.apply({ type: 'drop', id: 'g' }, 0); away.apply({ type: 'drop', id: 'x' }, 0);
+    away.apply({ type: 'leave', id: 'h', carRunning: false }, 1_000); away.apply({ type: 'reconnect', id: 'x' }, 2_000);
+    expect(away.host).toBe('g'); away.apply({ type: 'tick' }, 11_000); expect(away.host).toBe('x');
   });
 
   it('countdown, racing, results and the 15-minute withdrawal', () => {
