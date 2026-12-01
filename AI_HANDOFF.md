@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | B22 local tournaments on series v2 (owner reassignment) | src, tests, B22 docs, AI_HANDOFF.md |
+| none | 2026-12-01 | B22 complete, including local tournament v2. Claude Code paused, Codex leads. Next: Home Rejoin card, then B23. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -28,7 +28,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Next actions: …
 ```
 
+Older entries are in the [November handoff archive](docs/handoff-archive/2026-11.md).
+
 ## Entries
+
+### 2026-12-01 — Codex — B22 local tournaments on series v2
+- **Start:** `latestHeldSeat` in `src/duels/seat.ts` and the Home screen. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/rejoin.spec.ts` after wiring the card.
+- Owner reassigned B22 local tournaments during the Claude Code pause. Codex leads implementation and self-checks. Claude reviews the pause commits on return. Claim `13a8bfe`, B22 `6cab5db`, workflow filters `4bd9e26`.
+- Verified: v1 upgrades in place, v2 points/standings match v1, invalid saves rejected, typecheck/build, focused 71/71, full 1,282/1,282, legacy 30/30. Four browser cases passed across runs with a teardown timeout. Workflow path scenarios and release unit tests 5/5 passed.
+- Next: Home Rejoin card, then B23. B14 owner-run collected 15 summaries. Gate B remains pending. B29/B30 await comparable iPhone data.
 
 ### 2026-12-01 — Claude Code — All-Away retention; B22 server Grand Prix (protocol 10); pausing
 - **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `score`/`nextRace`/`grandPrixView`, [`duel-room.ts`](server/duel-room.ts) `retire`; run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
@@ -53,9 +61,3 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Commits: `9d4d124` claim, `6856705` review fixes, `1d213f1` flake, `0565817` [response](docs/reviews/2026-11-30-codex-b18a.md), release.
 - Flake: every failure was pointer-capture loss 0.3–0.7 s into a slow synthetic drag (no overlay, blur or click); drag moves now send the pressed button. Diagnostics stay in `draw.ts`.
 - Checks: typecheck; `pnpm test` 1,271; duel suite 24/24 (one run). Open: Home-screen Rejoin card, 5 min rejoin run, iPhone checks. Next: B22.
-
-### 2026-11-30 — Codex — B18a review
-- **Start:** trace the first drawing hit and any Home activation. Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/venues.spec.ts --reporter=line`.
-- [Review](docs/reviews/2026-11-30-codex-b18a.md) (`9d4a333`): prevent Away seats from racing in later rounds and preserve usable Rejoin keys.
-- Check: focused Vitest command blocked because pnpm was unavailable. Five-minute Rejoin and Home-screen card open.
-- Next: duel preview flake first because Home activation prevents reliable multi-device GP verification.
