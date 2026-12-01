@@ -63,6 +63,22 @@ describe('Private Races screen model', () => {
     // The host can take a lone driver back to the room to invite others.
     expect(alone.canChangeCircuit).toBe(true);
   });
+  it('B19 4.2: the track intro precedes your own drawing only, and staging shows start rows with more than four racers', () => {
+    const drawing = room({ phase: 'drawing', round: 2, drivers: [seat('a'), seat('b', { ready: true })] });
+    expect(duelScreen(input({ view: drawing, intro: true }))).toMatchObject({ kind: 'intro', title: 'Newport Island', round: 2, laps: 2 });
+    expect(duelScreen(input({ view: drawing })).kind).toBe('race');
+    expect(duelScreen(input({ view: drawing, sessionId: 'b', intro: true })).kind).toBe('waiting');
+    const six = ['a', 'b', 'c', 'd', 'e', 'f'].map(id => seat(id, { ready: true }));
+    expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, capacity: 6, drivers: six }) })).cards.map(c => c.row)).toEqual([1, 1, 1, 1, 2, 2]);
+    expect(duelScreen(input({ view: room({ phase: 'staging', round: 2, capacity: 6, drivers: six }) })).cards.map(c => c.row)).toEqual([1, 1, 1, 2, 2, 1]);
+    expect(duelScreen(input({ view: room({ phase: 'staging', round: 1, drivers: six.slice(0, 4) }) })).cards.every(c => c.row === undefined)).toBe(true);
+  });
+  it('B19 4.3: the podium holds finishers placed first to third, shared places included, never a DNF', () => {
+    const view = room({ phase: 'results', round: 1, capacity: 6, drivers: ['a', 'b', 'c', 'd', 'e'].map(id => seat(id, { withdrawn: id === 'e' })) });
+    const order = [{ player: 0, rank: 1, progress: 1, finished: true, finishTime: 30 }, { player: 1, rank: 1, progress: 1, finished: true, finishTime: 30 },
+      { player: 2, rank: 3, progress: 1, finished: true, finishTime: 31 }, { player: 3, rank: 4, progress: 1, finished: true, finishTime: 32 }, { player: 4, rank: 5, progress: 0.4, finished: false, finishTime: null }];
+    expect(duelScreen(input({ view, order })).podium?.map(c => [c.name, c.rank])).toEqual([['A', 1], ['B', 1], ['C', 3]]);
+  });
   it('B16: reports loaded once per round, only in staging and only once the scene is ready', () => {
     const staging = room({ phase: 'staging', round: 2 });
     expect(loadedToReport(staging, -1, false)).toBeUndefined(); // not ready yet

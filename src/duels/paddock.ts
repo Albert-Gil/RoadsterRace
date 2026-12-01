@@ -1,6 +1,7 @@
 import { pressTracker } from '../input/press-guard';
 import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCard } from './screen';
 import { COACH_CARDS, type CoachId } from './coach';
+import { enterTransition } from '../ui/transition';
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
 /**
@@ -18,6 +19,8 @@ export interface PaddockActions {
   lobby(): void;
   remove(id: string): void;
   resume(): void;
+  /** Skips the track intro (B19 4.2). */
+  skipIntro(): void;
   home(): void;
 }
 export interface RoomExtras {
@@ -103,6 +106,8 @@ export class Paddock {
   private settingsNumbers: HTMLElement[] = [];
   private actions = el('div', '', 'paddock-actions');
   readonly status = el('p', '', 'paddock-status');
+  /** Time left in the drawing or staging deadline, inside the paddock (the floating counter sits under the modal). */
+  private time = el('p', '', 'paddock-time');
   private cards = new Map<string, HTMLLIElement>();
   private screenKey = '';
   private actionKey = '';
@@ -143,7 +148,8 @@ export class Paddock {
     this.roomSummary.append(el('strong'), el('span'));
     this.title.id = 'private-duel-title';
     this.dialog.setAttribute('aria-labelledby', this.title.id);
-    this.head.append(el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress);
+    this.head.append(el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress, this.time);
+    this.time.hidden = true; this.time.setAttribute('role', 'timer');
     // The host settings are attached only while shown, so the entry form's own Circuit picker is the only one.
     this.coach.setAttribute('role', 'note'); this.coach.hidden = true;
     this.panel.append(this.head, this.coach, this.body, this.seats, this.actions, this.status);
@@ -157,6 +163,12 @@ export class Paddock {
   get open() { return this.dialog.open && this.closing === undefined; }
   /** The paddock hides the whole scene (open, full screen and not fading out): the scene may skip rendering. */
   get covering() { return this.open && this.dialog.dataset.compact !== 'true'; }
+  /** Shows `seconds` left (waiting and staging screens only), or hides it. */
+  timeLeft(seconds?: number) {
+    const show = seconds !== undefined && (this.screenKey === 'waiting' || this.screenKey === 'loading' || this.screenKey === 'intro');
+    this.time.hidden = !show; if (!show) return;
+    setText(this.time, `${seconds} s left`); this.time.dataset.urgent = String(seconds! <= 10);
+  }
   get shownTitle() { return this.title.textContent ?? ''; }
   remove() { this.cancelClose(); this.dialog.remove(); }
   /** Fades out over the interface motion time (none with reduced motion); the scene renders again at once. */
@@ -176,7 +188,7 @@ export class Paddock {
 
   /** A new interactive screen: presses that began on the previous one cannot act here. */
   private enter(key: string, title: string) {
-    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.screenKey = key; this.status.textContent = ''; this.announced = ''; }
+    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
     setText(this.title, title);
     this.cancelClose();
     if (!this.dialog.open) {
@@ -316,6 +328,8 @@ export class Paddock {
     }
     if (screen.kind === 'menu') { this.body.hidden = false; this.body.append(el('p', 'The race continues. Your car follows its line while this menu is open.')); }
     if (screen.kind === 'reconnecting') { this.body.hidden = false; this.body.append(el('p', this.raceBehind ? 'Your car is following its line. Controls return when you reconnect.' : 'Restoring your connection to the room.')); }
+    if (screen.kind === 'intro') { this.body.hidden = false; this.body.append(el('p', `Race ${screen.round ?? 1}`, 'intro-round'), el('p', 'Draw your line next. The timer is already running.')); }
+    if (screen.kind === 'results' && screen.podium?.length) { this.body.hidden = false; this.body.append(this.podium(screen.podium)); }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderCards(screen);
@@ -328,6 +342,17 @@ export class Paddock {
     this.announce(screen);
   }
 
+  /** B19 4.3: top three on steps (second, first, third from left); shared places share a step height. */
+  private podium(cards: SeatCard[]) {
+    const box = el('ol', '', 'podium'); box.setAttribute('aria-label', 'Podium');
+    for (const card of cards) {
+      const step = el('li', '', 'podium-step'); step.dataset.place = String(card.rank);
+      const car = el('span', '', 'podium-car'); car.setAttribute('aria-hidden', 'true'); car.style.setProperty('--paint', this.paintColor(card.paint));
+      step.append(el('span', String(card.rank), 'podium-place'), car, el('strong', card.name), el('span', `${card.finishTime!.toFixed(2)} s`, 'podium-time'));
+      box.append(step);
+    }
+    return box;
+  }
   private renderCoach(coach: RoomExtras['coach']) {
     const id = coach?.id ?? '';
     this.coach.hidden = !coach;
@@ -375,7 +400,7 @@ export class Paddock {
     setText(li.querySelector('.seat-number')!, String(results && card.rank ? card.rank : card.number));
     setText(li.querySelector('.seat-name')!, card.name);
     setText(li.querySelector('.seat-tags')!, [card.you ? 'You' : '', card.host ? 'Host' : ''].filter(Boolean).join(' · '));
-    setText(li.querySelector('.seat-status')!, SEAT_STATUS_TEXT[card.status]);
+    setText(li.querySelector('.seat-status')!, SEAT_STATUS_TEXT[card.status] + (card.row ? ` · Row ${card.row}` : ''));
     const result = li.querySelector<HTMLElement>('.seat-result')!;
     result.hidden = !results;
     // The card already shows the place and the name; the full sentence stays readable as one line.
@@ -454,6 +479,7 @@ export class Paddock {
       again.setAttribute('aria-pressed', String(screen.ownVote === 'same')); redraw.setAttribute('aria-pressed', String(screen.ownVote === 'redraw'));
       list.push(again, redraw);
     }
+    if (screen.kind === 'intro') list.push(button('Skip', () => this.handlers.skipIntro(), true));
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
     const home = button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home());
     if (screen.kind === 'room') {
@@ -473,6 +499,7 @@ export class Paddock {
     if (screen.kind === 'room' && screen.isHost) text = screen.startBlocked === 'needs-two' ? 'Share the invite: a race needs at least two drivers.' : screen.startBlocked === 'reconnecting' ? 'Waiting for a driver to reconnect.' : '';
     else if (screen.kind === 'room') text = 'Waiting for the host to start.';
     else if (screen.kind === 'waiting') { const drawing = screen.cards.filter(c => c.status === 'drawing').map(c => c.name); text = screen.cards.some(c => c.you && c.status === 'sending') ? 'Sending your line to the room…' : drawing.length ? `Waiting for ${drawing.join(', ')}.` : screen.cards.some(c => c.status === 'reconnecting') ? 'Waiting for a driver to reconnect.' : 'Lines locked. Countdown starts automatically.'; }
+    else if (screen.kind === 'intro') text = `${screen.circuitName}: your drawing starts in a moment.`;
     else if (screen.kind === 'results') text = !screen.enoughForRematch ? (screen.canChangeCircuit ? 'Another race needs at least two drivers. Change circuit to invite more.' : 'Another race needs at least two drivers.')
       : !screen.isHost && !screen.ownVote ? 'Vote to race again, or wait while the host picks a new circuit.'
       : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';

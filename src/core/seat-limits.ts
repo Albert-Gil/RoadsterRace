@@ -19,3 +19,7 @@ export function serverMaxSeats(flag: string | undefined, allowEight = process.en
   const n = Number(flag);
   return Number.isInteger(n) ? Math.min(allowEight ? ARCH_MAX_SEATS : ONLINE_FLAG_MAX_SEATS, Math.max(ONLINE_MAX_SEATS, n)) : ONLINE_MAX_SEATS;
 }
+/** Start row (1 or 2) of seat `player` among `n` racers; mirrors `startingGrid` (the back row rotates each round, Q1). */
+export function gridRow(player: number, n: number, rotation: number): 1 | 2 {
+  return n <= GRID_ROW_SIZE || (((player + rotation) % n) + n) % n < GRID_ROW_SIZE ? 1 : 2;
+}

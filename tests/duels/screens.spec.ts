@@ -1,0 +1,70 @@
+import { expect, test, type Page } from '@playwright/test';
+import { waitForPhase } from '../browser/ui';
+import { draw } from './draw';
+import { pickLaps, pickPaint } from './pick';
+
+// B19 4.2–4.4: track intro (skippable), waiting screen with time left, podium, the shared transition, and leaving
+// during the intro. Phone portrait (host) and landscape (guest) shots go to B19_SHOTS for review.
+const shots = process.env.B19_SHOTS || 'test-results/b19';
+const slow = (page: Page) => page.addInitScript(() => {
+  const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = 10; window.clearInterval(timer); } }, 100);
+});
+async function room(browser: import('@playwright/test').Browser) {
+  const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: 2, hasTouch: true })));
+  await Promise.all(contexts.map(slow));
+  const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
+  [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
+  await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
+  await host.getByLabel('Driver name', { exact: true }).fill('Host'); await pickPaint(host, 'glacier'); await pickLaps(host, 1);
+  await host.getByRole('button', { name: 'Create room' }).click();
+  await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
+  await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
+  await pickPaint(guest, 'crimson'); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+  await expect(host.getByRole('dialog')).toContainText('2 of', { timeout: 60000 });
+  await host.getByRole('button', { name: 'Start drawing' }).click();
+  return { contexts, host, guest, errors };
+}
+
+test('B19: intro, waiting with time left, podium; transitions honour reduced motion', async ({ browser }) => {
+  test.setTimeout(600_000);
+  const { contexts, host, guest, errors } = await room(browser);
+  try {
+    for (const p of [host, guest]) {
+      const d = p.getByRole('dialog');
+      await expect(d.getByRole('heading', { name: 'Newport Island' })).toBeVisible({ timeout: 15000 });
+      await expect(d.getByRole('button', { name: 'Skip' })).toBeVisible(); await expect(d.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
+    }
+    await host.screenshot({ path: `${shots}/intro-portrait.png` }); await guest.screenshot({ path: `${shots}/intro-landscape.png` });
+    await host.getByRole('button', { name: 'Skip' }).click();
+    await draw(host, true);
+    const wait = host.getByRole('dialog');
+    await expect(wait.getByRole('heading', { name: 'Waiting for lines' })).toBeVisible({ timeout: 20000 });
+    await expect(wait.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
+    await host.screenshot({ path: `${shots}/waiting-portrait.png` });
+    await draw(guest, true); // the guest's intro ends by itself after 2 s
+    await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 60000)));
+    for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
+    await expect(host.locator('.podium .podium-step')).toHaveCount(2);
+    await host.waitForTimeout(400); // let the shared transition finish before the shots
+    await host.screenshot({ path: `${shots}/podium-portrait.png` }); await guest.screenshot({ path: `${shots}/podium-landscape.png` });
+    // 4.4: the panel animates on a screen change; with reduced motion it never does.
+    await guest.emulateMedia({ reducedMotion: 'reduce' });
+    await guest.getByRole('button', { name: 'Race again' }).click();
+    await host.getByRole('button', { name: 'Change circuit' }).click();
+    await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
+    expect(await guest.locator('.screen-enter').count()).toBe(0);
+    expect(errors).toEqual([]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});
+
+test('B19: a guest who leaves during the intro returns home; the host is back in the room', async ({ browser }) => {
+  test.setTimeout(300_000);
+  const { contexts, host, guest, errors } = await room(browser);
+  try {
+    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
+    await guest.getByRole('dialog').getByRole('button', { name: 'Home' }).click();
+    await expect(guest.getByRole('dialog')).toHaveCount(0, { timeout: 15000 });
+    await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 30000 });
+    expect(errors).toEqual([]);
+  } finally { await Promise.all(contexts.map(c => c.close())); }
+});

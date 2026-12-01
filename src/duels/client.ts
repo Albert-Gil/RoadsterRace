@@ -35,6 +35,8 @@ interface Hooks {
 }
 /** Matches the server's DRAWING_GRACE_SECONDS (src/online/room-machine.ts). */
 const DRAWING_GRACE=90;
+/** B19 4.2: the track intro before each drawing (skippable). */
+const INTRO_MS=2000;
 export class DuelClient {
   private room?: Room;
   view?:RoomView;
@@ -83,6 +85,7 @@ export class DuelClient {
       lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
       remove:id=>this.room?.send('remove',{id}),
       resume:()=>this.resume(),
+      skipIntro:()=>{this.introUntil=0;this.present();},
       home:()=>this.leave(),
     });
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
@@ -228,13 +231,15 @@ export class DuelClient {
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
       this.roundDrawn=view.round;this.drawingShownAt=performance.now();this.hooks.draw(view);
+      // B19 4.2: a 2 s skippable track intro before the drawing (the server deadline is already running).
+      this.introUntil=this.drawingShownAt+INTRO_MS;clearTimeout(this.introTimer);this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
     }
     this.present();
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
     const view=this.view;if(!view||!this.room)return;
-    const screen=duelScreen({view,sessionId:this.room.sessionId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order});
+    const screen=duelScreen({view,sessionId:this.room.sessionId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
     const removable:{id:string;name:string}[]=[];
@@ -247,23 +252,26 @@ export class DuelClient {
     }
     const tip=this.coach.next(screen.kind,screen.isHost);
     this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
+    this.deadlineTick();
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */
   sceneChanged(){this.reportLoaded();if(this.view&&(this.view.phase==='staging'||this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
   /** B16: tells the room once per round that this device can draw the circuit, so the countdown can start. */
   private loadedRound=-1;
   /** B15: the drawing deadline on this device's clock, its on-screen counter, and the round a cut-off stroke was sent for. */
+  private introUntil=0;private introTimer?:number;
   private drawingEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
   private trackDeadline(){
-    const v=this.view;if(v?.phase!=='drawing'||!v.deadline){if(this.deadlineBox)this.deadlineBox.hidden=true;return;}
+    const v=this.view;if((v?.phase!=='drawing'&&v?.phase!=='staging')||!v.deadline){if(this.deadlineBox)this.deadlineBox.hidden=true;this.paddock.timeLeft();return;}
     this.drawingEnds=performance.now()+v.deadline.remainingMs;
     if(!this.deadlineBox){this.deadlineBox=document.createElement('div');this.deadlineBox.className='duel-deadline';this.deadlineBox.setAttribute('role','timer');document.body.append(this.deadlineBox);}
-    this.deadlineBox.hidden=false;this.deadlineTick();
+    this.deadlineBox.hidden=v.phase!=='drawing';this.deadlineTick();
     this.deadlineTicker??=window.setInterval(()=>this.deadlineTick(),250);
   }
   private deadlineTick(){
-    const v=this.view,box=this.deadlineBox;if(!box||v?.phase!=='drawing'){if(box)box.hidden=true;if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
-    const left=Math.max(0,this.drawingEnds-performance.now());box.textContent=`${Math.ceil(left/1000)} s`;box.dataset.urgent=String(left<10_000);
+    const v=this.view,box=this.deadlineBox;if(!box||(v?.phase!=='drawing'&&v?.phase!=='staging')){if(box)box.hidden=true;this.paddock.timeLeft();if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
+    const left=Math.max(0,this.drawingEnds-performance.now());box.textContent=`${Math.ceil(left/1000)} s`;box.dataset.urgent=String(left<10_000);this.paddock.timeLeft(Math.ceil(left/1000));
+    if(v.phase!=='drawing')return;
     const own=v.drivers.find(d=>d.id===this.room?.sessionId);
     if(left<=0&&own&&!own.ready&&this.partialRound!==v.round){
       this.partialRound=v.round;const stroke=this.hooks.currentStroke?.()??[];

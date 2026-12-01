@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ARCH_MAX_SEATS, LOCAL_MAX_SEATS, MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../../src/core/seat-limits';
+import { ARCH_MAX_SEATS, LOCAL_MAX_SEATS, MIN_SEATS, ONLINE_MAX_SEATS, gridRow, serverMaxSeats } from '../../src/core/seat-limits';
 import { LocalRace } from '../../src/core/local-race';
 import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { findCircuit } from '../../src/content/circuits';
@@ -33,5 +33,10 @@ describe('seat limits (B06)', () => {
     const routes = (n: number) => Array.from({ length: n }, () => compiled.route);
     expect(new LocalRace(routes(ARCH_MAX_SEATS), track, 1).racers).toHaveLength(ARCH_MAX_SEATS);
     expect(() => new LocalRace(routes(ARCH_MAX_SEATS + 1), track, 1)).toThrow(`one to ${ARCH_MAX_SEATS} players`);
+  });
+  it('gridRow: one row up to four; five to eight split 4 + rest, the back row rotating each round', () => {
+    expect([0, 1, 2, 3].map(p => gridRow(p, 4, 3))).toEqual([1, 1, 1, 1]);
+    expect([0, 1, 2, 3, 4].map(p => gridRow(p, 5, 0))).toEqual([1, 1, 1, 1, 2]);
+    expect([0, 1, 2, 3, 4, 5, 6, 7].map(p => gridRow(p, 8, 2))).toEqual([1, 1, 2, 2, 2, 2, 1, 1]);
   });
 });

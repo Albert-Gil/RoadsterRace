@@ -785,3 +785,19 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .duel-deadline { position: fixed; z-index: 40; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); padding: 4px 12px; border-radius: 8px; background: var(--glass); color: var(--text); font: italic 700 20px/1.2 var(--font-display); pointer-events: none; }
 .duel-deadline[data-urgent="true"] { color: #ffd15a; }
 .duel-deadline[hidden] { display: none; }
+/* B19 4.2–4.4: shared screen transition, track intro, time left, podium. */
+@keyframes screen-enter { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+.screen-enter { animation:screen-enter var(--motion-ms,180ms) ease both; }
+.paddock .intro-round { font-size:1.25rem; font-weight:700; margin:0 0 .25rem; }
+.paddock .paddock-time { font-variant-numeric:tabular-nums; font-weight:700; margin:0; }
+.paddock .paddock-time[data-urgent="true"] { color:var(--danger,#d9534f); }
+.podium { display:flex; align-items:flex-end; justify-content:center; gap:.5rem; list-style:none; margin:0 0 .75rem; padding:0; }
+.podium-step { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.15rem; min-width:0; flex:1 1 0; max-width:9rem; padding:.5rem .35rem; border-radius:.5rem .5rem 0 0; background:rgba(255,255,255,.08); text-align:center; }
+.podium-step strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:100%; }
+.podium-step[data-place="1"] { order:2; min-height:7.5rem; background:rgba(255,255,255,.14); border-top:3px solid var(--fill,#e5383b); }
+.podium-place { font-weight:800; font-size:1.1rem; line-height:1; opacity:.9; }
+.podium-step[data-place="2"] { order:1; min-height:6rem; }
+.podium-step[data-place="3"] { order:3; min-height:5rem; }
+.podium-car { width:2.25rem; height:1rem; border-radius:.5rem; background:var(--paint,#888); }
+.podium-time { font-variant-numeric:tabular-nums; font-size:.85rem; opacity:.85; }
+@media (prefers-reduced-motion: reduce) { .screen-enter { animation:none !important; } }

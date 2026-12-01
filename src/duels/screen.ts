@@ -1,4 +1,4 @@
-import { ONLINE_MAX_SEATS } from '../core/seat-limits';
+import { GRID_ROW_SIZE, ONLINE_MAX_SEATS, gridRow } from '../core/seat-limits';
 import type { Standing } from '../core/local-race';
 import { duelVenues, type DriverSeat, type RoomView } from './protocol';
 
@@ -6,7 +6,7 @@ import { duelVenues, type DriverSeat, type RoomView } from './protocol';
  * What the Private Races paddock shows, decided without the DOM (plan paddock-circuits-cup, step 4.1).
  * The network client feeds it the room view and its own connection state; the paddock renders the result.
  */
-export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'waiting' | 'loading' | 'race' | 'menu' | 'reconnecting' | 'results';
+export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'intro' | 'waiting' | 'loading' | 'race' | 'menu' | 'reconnecting' | 'results';
 export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'loading' | 'sitting-out' | 'reconnecting' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
 export const SEAT_STATUS_TEXT: Record<SeatStatus, string> = {
   joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', loading: 'Loading', 'sitting-out': 'Sitting out', reconnecting: 'Reconnecting', racing: 'Racing',
@@ -25,6 +25,8 @@ export interface SeatCard {
   you: boolean;
   host: boolean;
   status: SeatStatus;
+  /** Staging with more than four racers: the start row (B19 4.2). */
+  row?: 1 | 2;
   /** Results only. */
   rank?: number;
   finishTime?: number | null;
@@ -52,6 +54,10 @@ export interface DuelScreen {
   canChangeCircuit: boolean;
   /** Your own seat's vote on Results. */
   ownVote: DriverSeat['vote'];
+  /** Results: finishers placed first to third (shared places included), for the podium (B19 4.3). */
+  podium?: SeatCard[];
+  /** The room's race number. */
+  round?: number;
 }
 
 export interface DuelScreenInput {
@@ -67,6 +73,8 @@ export interface DuelScreenInput {
   menu: boolean;
   /** Final standings (Results). */
   order?: readonly Standing[];
+  /** The 2 s track intro before your drawing is still showing on this device (B19 4.2; skippable). */
+  intro?: boolean;
 }
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -92,12 +100,13 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   const cards: SeatCard[] = view.drivers.map((d, i) => {
     const standing = standings.get(i);
     const card: SeatCard = { id: d.id, number: i + 1, name: d.name, paint: d.paint, you: d.id === sessionId, host: d.id === view.host, status: seatStatus(view, d, d.id === sessionId, input.sendingLine, standing) };
+    if (view.phase === 'staging' && view.drivers.length > GRID_ROW_SIZE) card.row = gridRow(i, view.drivers.length, view.round - 1);
     if (view.phase === 'results') { card.rank = d.withdrawn ? 0 : standing?.rank; card.finishTime = d.withdrawn ? null : standing?.finishTime ?? null; }
     return card;
   });
   if (view.phase === 'results') cards.sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.number - b.number);
   const base: DuelScreen = {
-    ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps,
+    ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round,
     openSeats: view.phase === 'lobby' ? Math.max(0, (view.capacity ?? MAX_SEATS) - view.drivers.length) : 0, capacity: view.capacity ?? MAX_SEATS, ownVote: own?.vote ?? null,
   };
   if (connection === 'reconnecting') return { ...base, kind: 'reconnecting', title: 'Reconnecting…' };
@@ -108,6 +117,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
     }
     case 'drawing':
       // Your own drawing uses the full screen; once your line is in (or on its way), the paddock returns.
+      if (own && !own.ready && !input.sendingLine && input.intro) return { ...base, kind: 'intro', title: base.circuitName ?? 'Next race' };
       return own && !own.ready && !input.sendingLine ? { ...base, kind: 'race', title: 'Draw your line' } : { ...base, kind: 'waiting', title: 'Waiting for lines' };
     // B16: every line is in; the countdown waits for each device to load the circuit (at most 10 s).
     case 'staging': return input.sceneReady ? { ...base, kind: 'waiting', title: 'Waiting for everyone to load' } : { ...base, kind: 'loading', title: 'Loading circuit' };
@@ -117,7 +127,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
     case 'results': {
       const here = view.drivers.filter(d => d.connected);
       return {
-        ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost,
+        ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null),
         waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.length >= 2,
       };
     }
