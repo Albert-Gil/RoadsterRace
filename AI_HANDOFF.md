@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B18a review response and duel flake fix ready for review. Next: B22 (server Grand Prix). B14 owner-run; iPhone pending | — |
+| Codex | 2026-12-01 | Reviewing the B18a follow-up and duel flake | AI_HANDOFF.md, docs/reviews/2026-12-01-codex-b18a-followup.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
