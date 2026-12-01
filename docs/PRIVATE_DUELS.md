@@ -91,7 +91,8 @@ try {
 ```
 
 The smoke test checks muted entry, remote track delivery, host mute-one and mute-all, and local capture and
-playback cleanup when drawing starts. Complete B-voice with two physical devices on a separate HTTPS test
+playback cleanup when drawing starts. On 2026-12-01 the owner ran it against `f929e15` with LiveKit Cloud
+and reported 1 passed (30.0 s). Complete B-voice with two physical devices on a separate HTTPS test
 service. Check hosted Safari and the iOS app for audible playback, permission denial, deafen and volume,
 backgrounding, Bluetooth, and the next lobby entry. Repeat the cutoff in Single Race and Grand Prix. Record
 the eight-participant run and provider removal timing for connected, departed and unused grants. Check that a
