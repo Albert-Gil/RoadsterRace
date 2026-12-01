@@ -12,7 +12,8 @@ stays at four seats except during the run.
 2. **Enable six seats.** In Render → the room service → Environment, set `DUEL_MAX_SEATS=6` (keep `DUEL_SEAT_BUDGET`
    and `DUEL_LARGE_ROOMS` unset). Save; Render restarts the service. **Before sending load**, check `/health`: `maxSeats` 6, `maxSeatsByCircuit` `coastal-launch` and `golden-gate` 6
    (`la-nights` 4 if offered), and the protocol noted under Before. If anything differs, go straight to step 5.
-3. **Run the workload** from the PC (PowerShell, repository folder; ≈ 5 minutes):
+3. **Run the workload** from the PC (PowerShell, repository folder at the deployed commit — `git pull` first so the harness
+   speaks the same protocol as `/health`; ≈ 5 minutes):
    ```
    $env:DUEL_AUDIT_ORIGIN="https://<room-service>"; $env:DUEL_AUDIT_LATENCY="pc-to-render"
    $env:DUEL_AUDIT_MATRIX="coastal-launch:4,coastal-launch:6,golden-gate:6,coastal-launch:6+coastal-launch:4"

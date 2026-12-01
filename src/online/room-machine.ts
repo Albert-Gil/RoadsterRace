@@ -175,8 +175,10 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'line': {
         const seat = this.seat(command.by);
         if (!seat || this.phase !== 'drawing' || command.round !== this.round || seat.ready) return none();
+        // Nothing arrives after the deadline's grace, on either path, even if the resolving tick is late (B15 review 1).
+        if (now > this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS) return none();
         // A stroke cut off by the deadline is only kept for completion when the drawing phase resolves (B15).
-        if (command.partial === true) { if (now <= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS) seat.partial = command.samples; return none(); }
+        if (command.partial === true) { seat.partial = command.samples; return none(); }
         if (now - seat.lastUpload < LINE_UPLOAD_INTERVAL_MS) return fail(command.by, 'line-too-soon');
         seat.lastUpload = now;
         const result = this.context.compile(command.samples, this.venue);
@@ -294,7 +296,8 @@ export class RoomMachine<V extends Venue = Venue> {
   private checkVotes(now: number): RoomOutcome<V> {
     const remaining = this.seats.filter(s => s.connected), outcome = resolveBallot(remaining.map(s => s.vote));
     if (remaining.length >= 2 && !this.reserved.size && outcome !== 'pending') {
-      const redraw = outcome === 'redraw'; this.seats = remaining; this.round++;
+      // Same lines need two seats that drew their own; otherwise everyone draws again (B15 review 2).
+      const redraw = outcome === 'redraw' || remaining.filter(s => !s.sittingOut).length < 2; this.seats = remaining; this.round++;
       for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; s.sittingOut = false; } }
       if (!redraw) { const next = this.toStaging(now); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
       this.phase = 'drawing'; this.drawingSince = now;

@@ -277,6 +277,21 @@ describe('RoomMachine (B08)', () => {
     expect(types(m.apply({ type: 'start', by: 'h' }, 50_000))).toEqual(['lock', 'clearAbilities', 'publish']); // the room carries on
   });
 
+  it('B15 review: no line after the grace on either path; same lines need two own lines; new lines reset sit-outs', () => {
+    const late = lobby(['h', 'g']); late.apply({ type: 'start', by: 'h' }, 0);
+    expect(types(late.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 31_000))).toEqual(['publish']); // within the grace
+    expect(late.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 31_501).effects).toEqual([]);           // after it, even before a tick
+    expect(late.seats[1].ready).toBe(false);
+    // Two racers and a sit-out; one racer leaves on Results: same lines would leave one real car, so everyone draws.
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 1); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 1);
+    m.apply({ type: 'tick' }, 31_500); ['h', 'g', 'x'].forEach(id => m.apply({ type: 'loaded', by: id, round: 1 }, 31_600));
+    m.apply({ type: 'countdownEnded' }, 35_000); m.apply({ type: 'raceFinished' }, 40_000); m.apply({ type: 'leave', id: 'g', carRunning: false }, 40_100);
+    m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 41_000);
+    expect(types(m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 41_000))).toEqual(['resetRace', 'publish']);
+    expect([m.phase, m.seats.map(s => [s.id, !!s.sittingOut, s.ready])]).toEqual(['drawing', [['h', false, false], ['x', false, false]]]);
+  });
+
   it('countdown, racing, results and the 15-minute withdrawal', () => {
     const m = lobby(); m.apply({ type: 'start', by: 'h' }, 0);
     m.apply({ type: 'line', by: 'h', round: 1, samples: 'r' }, 0); m.apply({ type: 'line', by: 'g', round: 1, samples: 'r' }, 0);

@@ -120,7 +120,7 @@ export class DuelRoom extends Room {
       },
     });
     // Test servers only: DUEL_DRAWING_SECONDS lengthens the drawing deadline for slow multi-browser specs (production: 30 s).
-    const drawing=Number(process.env.DUEL_DRAWING_SECONDS); if(Number.isInteger(drawing)&&drawing>0)this.machine.drawingSeconds=drawing;
+    const drawing=Number(process.env.DUEL_DRAWING_SECONDS); if(process.env.DUEL_TEST_SERVER==='1'&&Number.isInteger(drawing)&&drawing>0)this.machine.drawingSeconds=drawing; // needs the test-server opt-in (B15 review 5)
     this.onMessage('sync', c => this.sync(c));
     this.onMessage('start', c => this.apply({type:'start',by:c.sessionId}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:c.sessionId,round:data?.round,samples:data?.samples,partial:data?.partial}));

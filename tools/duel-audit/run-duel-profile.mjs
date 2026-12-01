@@ -10,6 +10,7 @@ const env = {
   DUEL_MAX_SEATS: "8",
   DUEL_ALLOW_EIGHT_SEATS: "1",
   DUEL_DRAWING_SECONDS: "180",
+  DUEL_TEST_SERVER: "1",
   DUEL_SEAT_BUDGET: "100",
   DUEL_LARGE_ROOMS: "8",
   DUEL_EXTRA_VENUES: "san-diego-fleet,orbital-launchyard,canyon-south-rim,la-nights,snowy-tahoe,capitan-yosemite,lax",
