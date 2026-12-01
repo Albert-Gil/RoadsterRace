@@ -36,21 +36,27 @@ export async function draw(page:Page,touch:boolean,shortcut?:string){
   const first=await page.evaluate(([x,y])=>{
     const log:string[]=((window as any).__drawLog=[]);const at=()=>`${document.querySelector('.playground')?.getAttribute('data-phase')}/${(document.querySelector('dialog[open]') as HTMLElement|null)?.dataset.screen??'-'}`;
     new MutationObserver(()=>log.push(`${Math.round(performance.now())} screen ${at()}`)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','data-screen']});
+    const t=()=>Math.round(performance.now());
+    for(const type of ['pointercancel','lostpointercapture'])document.addEventListener(type,e=>log.push(`${t()} ${type} ${(e.target as Element).tagName}`),true);
+    window.addEventListener('blur',()=>log.push(`${t()} blur`));window.addEventListener('resize',()=>log.push(`${t()} resize ${innerWidth}x${innerHeight}`));
+    document.addEventListener('visibilitychange',()=>log.push(`${t()} visibility ${document.visibilityState}`));
     document.addEventListener('click',e=>{const b=(e.target as Element).closest?.('button');if(b)log.push(`${Math.round(performance.now())} click "${b.textContent?.trim()}" ${at()} title="${document.querySelector('dialog[open] h2,dialog[open] h1')?.textContent??''}"`);},true);
     const hit=document.elementFromPoint(x,y);return `${hit?.tagName}.${(hit as HTMLElement|null)?.className??''} ${at()}`;
   },[points[0].x,points[0].y]);
   if(!first.startsWith('CANVAS'))throw new Error(`draw: the first point is covered just before the press: ${first}`);
+  await page.evaluate(()=>(window as any).__drawLog.push(`${Math.round(performance.now())} press`));
   const cdp=await page.context().newCDPSession(page),epoch=Date.now()/1000;
   if(touch)await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
   for(const [i,p] of points.entries()){
     if(touch)await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:p.x,y:p.y,id:1}],timestamp:epoch+p.time});
-    else await cdp.send('Input.dispatchMouseEvent',{type:i?'mouseMoved':'mousePressed',button:i?'none':'left',buttons:1,x:p.x,y:p.y,timestamp:epoch+p.time});
+    // A drag reports its pressed button on every move, as Playwright's own mouse does; button 'none' with buttons 1 can lose capture on slow runs.
+    else await cdp.send('Input.dispatchMouseEvent',{type:i?'mouseMoved':'mousePressed',button:'left',buttons:1,x:p.x,y:p.y,timestamp:epoch+p.time});
   }
   const last=points.at(-1)!;
   if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:epoch+last.time+.01});
   else await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:last.x,y:last.y,timestamp:epoch+last.time+.01});
-  await cdp.detach();
+  await cdp.detach();await page.evaluate(()=>(window as any).__drawLog.push(`${Math.round(performance.now())} released`)).catch(()=>{});
   try{await waitForPhase(page,'preview',18000);}
-  catch(error){throw new Error(`draw: no preview; first point ${first}; log ${JSON.stringify(await page.evaluate(()=>(window as any).__drawLog).catch(()=>'page gone'))}`,{cause:error});}
+  catch(error){throw new Error(`draw: no preview; first point ${first}; log ${JSON.stringify(await page.evaluate(()=>[...(window as any).__drawLog,`now ${Math.round(performance.now())}`,`text ${document.body.innerText.replace(/\s+/g,' ').slice(0,240)}`]).catch(()=>'page gone'))}`,{cause:error});}
   await page.locator('[data-action=confirm]').click();
 }
