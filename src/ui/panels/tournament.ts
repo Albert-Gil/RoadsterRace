@@ -1,5 +1,5 @@
 // Pure panel markup. Callers pass already-resolved display data; nothing here touches the DOM or game state.
-import { championshipStandings } from '../../core/tournament';
+import { seriesStandings } from '../../core/series';
 import { findCircuit } from '../../content/circuits';
 import { escapeHtml } from '../../presentation/race-settings';
 import type { SavedTournament } from '../../presentation/tournament-storage';
@@ -20,15 +20,17 @@ export const tourDiscardPanel = () => `<span class="eyebrow">DISCARD SAVED TOURN
 
 /** Championship standings after a round (and the round's finishing times), or the final table when the tour is complete. */
 export function tournamentResultsMarkup(saved: SavedTournament, roundIndex: number, ballot?: string) {
-  const state = saved.state, complete = state.results.length === state.rounds.length, result = state.results[roundIndex], rows = championshipStandings(state), winners = rows.filter(r => r.rank === 1);
+  const state = saved.state, complete = state.results.length === state.rounds.length, result = state.results[roundIndex], rows = seriesStandings(state), winners = rows.filter(r => r.rank === 1);
   const roundName = (round: number) => findCircuit(state.rounds[round].circuitId).track.name;
   const name = (p: number) => `<span class="player-chip" style="--identity:var(--player-${p + 1});--identity-ink:var(--player-${p + 1}-ink)">${p + 1}</span> ${escapeHtml(saved.drivers[p].name)}${saved.drivers[p].controller === 'computer' ? ' <small class="cpu-tag">CPU</small>' : ''}`;
+  const player = (seat: string) => state.seats.indexOf(seat);
+  const rankOrder = (rank: number | null) => rank ?? state.seats.length + 1;
   const next = complete ? '' : roundName(state.results.length);
   return `${tags(complete ? 'TOURNAMENT COMPLETE' : 'CHAMPIONSHIP', complete ? `${state.rounds.length} ROUNDS` : `AFTER ROUND ${roundIndex + 1} OF ${state.rounds.length}`)}
-    <h2>${complete ? winners.length > 1 ? 'Shared champions.' : `${escapeHtml(saved.drivers[winners[0].player].name)} wins the tour.` : 'The title race continues.'}</h2>
+    <h2>${complete ? winners.length > 1 ? 'Shared champions.' : `${escapeHtml(saved.drivers[player(winners[0].seat)].name)} wins the tour.` : 'The title race continues.'}</h2>
     ${roundStrip(state.rounds.map((_, i) => roundName(i)), complete ? -1 : state.results.length, state.results.length)}
-    <div class="championship-results"><table class="standings championship-table"><caption class="sr-only">Championship standings</caption><thead><tr><th>Place</th><th>Driver</th><th>Round</th><th>Total</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.rank}</td><th scope="row">${name(r.player)}</th><td class="round-points">${result ? `+${result.points[r.player]}` : ''}</td><td><strong>${r.points}</strong><small>PTS</small></td></tr>`).join('')}</tbody></table>
-    ${result ? `<table class="standings round-results"><caption>Race ${roundIndex + 1} · ${escapeHtml(roundName(roundIndex))}</caption><thead><tr><th>Place</th><th>Driver</th><th>Time</th><th>Pts</th></tr></thead><tbody>${[...result.finishes].sort((a, b) => a.rank - b.rank || a.player - b.player).map(f => `<tr><td>${f.rank}</td><th scope="row">${name(f.player)}</th><td>${f.finishTime.toFixed(2)}s</td><td>+${result.points[f.player]}</td></tr>`).join('')}</tbody></table>` : ''}
-    ${complete ? `<div class="round-breakdown"><table class="standings"><caption>Points by round</caption><thead><tr><th>Race</th>${saved.drivers.map((_, p) => `<th>P${p + 1}</th>`).join('')}</tr></thead><tbody>${state.results.map(r => `<tr><th>${r.round + 1} · ${escapeHtml(roundName(r.round))}</th>${r.points.map(n => `<td>${n}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>
+    <div class="championship-results"><table class="standings championship-table"><caption class="sr-only">Championship standings</caption><thead><tr><th>Place</th><th>Driver</th><th>Round</th><th>Total</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.rank}</td><th scope="row">${name(player(r.seat))}</th><td class="round-points">${result ? `+${result.points[r.seat]}` : ''}</td><td><strong>${r.points}</strong><small>PTS</small></td></tr>`).join('')}</tbody></table>
+    ${result ? `<table class="standings round-results"><caption>Race ${roundIndex + 1} · ${escapeHtml(roundName(roundIndex))}</caption><thead><tr><th>Place</th><th>Driver</th><th>Time</th><th>Pts</th></tr></thead><tbody>${[...result.finishes].sort((a, b) => rankOrder(a.rank) - rankOrder(b.rank) || player(a.seat) - player(b.seat)).map(f => `<tr><td>${f.rank ?? '—'}</td><th scope="row">${name(player(f.seat))}</th><td>${f.finishTime === null ? '—' : `${f.finishTime.toFixed(2)}s`}</td><td>+${result.points[f.seat]}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${complete ? `<div class="round-breakdown"><table class="standings"><caption>Points by round</caption><thead><tr><th>Race</th>${saved.drivers.map((_, p) => `<th>P${p + 1}</th>`).join('')}</tr></thead><tbody>${state.results.map(r => `<tr><th>${r.round + 1} · ${escapeHtml(roundName(r.round))}</th>${state.seats.map(seat => `<td>${r.points[seat]}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : ''}</div>
     ${complete && ballot ? ballot : `<div class="panel-actions"><button class="primary-button" data-action="${complete ? 'tour-again' : 'tour-next'}">${complete ? 'Race tournament again' : `Next race · ${escapeHtml(next)}`} ${chevronIcon}</button><button class="secondary-button" data-action="home">${complete ? 'Back to menu' : 'Save and exit'}</button></div>`}`;
 }

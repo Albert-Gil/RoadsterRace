@@ -59,7 +59,7 @@ test('solo Full Tour scores all registered venues and resumes controller types a
     if(round===1){await page.reload();await page.getByRole('button',{name:'Resume tournament',exact:false}).click();const resumed=await state(page);expect(resumed.mode).toBe('solo-race');expect(resumed.difficulty).toBe('hard');expect(resumed.humanCount).toBe(1);}
     await page.getByRole('button',{name:'Draw your lines',exact:false}).click();await plan(page);await finish(page);
     const completed=await state(page);expect(completed.tournament.results.length).toBe(round+1);
-    for(const f of completed.tournament.results[round].finishes)expect(completed.tournament.results[round].points[f.player]).toBe([10,6,4,0][f.rank-1]);
+    for(const f of completed.tournament.results[round].finishes)expect(completed.tournament.results[round].points[f.seat]).toBe([10,6,4,0][f.rank-1]);
     if(round<circuits.length-1)await page.getByRole('button',{name:'Next race',exact:false}).click();
   }
   await expect(page.locator('#panel')).toContainText('TOURNAMENT COMPLETE');

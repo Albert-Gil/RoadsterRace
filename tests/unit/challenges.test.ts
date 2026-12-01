@@ -3,6 +3,7 @@ import { ChallengeLapTracker, emptyChallenges, frontierChallengeComplete, fronti
 import { ChallengeStore, CHALLENGE_KEY, parseChallenges } from '../../src/presentation/challenge-storage';
 import { CUPS } from '../../src/core/progression';
 import { createTournament, finalizeRound } from '../../src/core/tournament';
+import { fromTournamentV1 } from '../../src/core/series';
 import { circuits } from '../../src/content/circuits';
 import { parseTournament } from '../../src/presentation/tournament-storage';
 import { COMPUTER_VERSION } from '../../src/core/computer';
@@ -55,11 +56,11 @@ function cup(times = [20, 21, 22, 23]) {
 }
 test('Hard Frontier requires the actual complete schedule and a shared or outright title', () => {
   const options = { mode: 'solo-race', difficulty: 'hard' };
-  expect(frontierChallengeComplete(cup(), options, 'frontier')).toBe(true);
-  expect(frontierChallengeComplete(cup([20, 20, 22, 23]), options, 'frontier')).toBe(true);
-  expect(frontierChallengeComplete(cup([21, 20, 22, 23]), options, 'frontier')).toBe(false);
-  expect(frontierChallengeComplete(createTournament(rounds, 4, 1), options, 'frontier')).toBe(false);
-  for (const change of [{ difficulty: 'normal' }, { mode: 'multiplayer' }]) expect(frontierChallengeComplete(cup(), { ...options, ...change }, 'frontier')).toBe(false);
+  expect(frontierChallengeComplete(fromTournamentV1(cup()), options, 'frontier')).toBe(true);
+  expect(frontierChallengeComplete(fromTournamentV1(cup([20, 20, 22, 23])), options, 'frontier')).toBe(true);
+  expect(frontierChallengeComplete(fromTournamentV1(cup([21, 20, 22, 23])), options, 'frontier')).toBe(false);
+  expect(frontierChallengeComplete(fromTournamentV1(createTournament(rounds, 4, 1)), options, 'frontier')).toBe(false);
+  for (const change of [{ difficulty: 'normal' }, { mode: 'multiplayer' }]) expect(frontierChallengeComplete(fromTournamentV1(cup()), { ...options, ...change }, 'frontier')).toBe(false);
   expect(frontierChallengeConfig({ ...options, laps: 1, cupId: 'frontier', rounds: [...rounds].reverse() })).toBe(false);
   expect(frontierChallengeConfig({ ...options, laps: 6, cupId: 'frontier', rounds })).toBe(false);
 });

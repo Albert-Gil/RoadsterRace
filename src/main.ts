@@ -26,7 +26,7 @@ import { StrokeCompiler } from './app/stroke-compiler';
 import { DrawingSession } from './drawing/session';
 import { installPressGuard, pressTracker } from './input/press-guard';
 installPressGuard();
-import { createTournament, finalizeRound, championshipStandings } from './core/tournament';
+import { createSeries, finalizeSeriesRound, seriesStandings } from './core/series';
 import { incompatibleTournament, loadTournament, storeTournament, discardTournament, type SavedTournament } from './presentation/tournament-storage';
 import {tourSchedule,type TourSetup} from './presentation/tournament-ui';
 import{ProgressionStore}from'./presentation/progression-storage';
@@ -259,8 +259,9 @@ function toggleSound() {
 }
 function savedTourSummary() {
   if (!savedTour) return null;
-  const completed = savedTour.state.results.length, leaders = championshipStandings(savedTour.state).filter(row => row.rank === 1);
-  return { completed, total: savedTour.state.rounds.length, leader: completed && leaders.length === 1 ? { name: savedTour.drivers[leaders[0].player].name, points: leaders[0].points } : undefined };
+  const { state, drivers } = savedTour;
+  const completed = state.results.length, leaders = seriesStandings(state).filter(row => row.rank === 1);
+  return { completed, total: state.rounds.length, leader: completed && leaders.length === 1 ? { name: drivers[state.seats.indexOf(leaders[0].seat)].name, points: leaders[0].points } : undefined };
 }
 /** Pause sheet status: the lap (the leader's in Multiplayer) and the race clock. */
 function pauseStatus() {
@@ -354,20 +355,25 @@ function recordCupChallenge() {
 }
 function startTournament() {
   const ids = tourSchedule(tourSetup);
-  activeTour = { state: createTournament(ids.map(id => ({ circuitId: findCircuit(id).id, trackVersion: findCircuit(id).track.version })), racerCount(sessionOptions.mode,setupCount), lapCount), drivers: Array.from({length:racerCount(sessionOptions.mode,setupCount)},(_,i)=>({name:driverName(i),paint:driverPaint(i),...(preferences.drivers[i]?.badge?{badge:preferences.drivers[i].badge}:{}),controller:controllerFor(sessionOptions.mode,i)})), options:{...sessionOptions},...(tourSetup.preset?{cupId:tourSetup.preset,cupVersion:1}: {}) };
+  const seats = Array.from({ length: racerCount(sessionOptions.mode, setupCount) }, (_, i) => `p${i}`);
+  const rounds = ids.map(id => {
+    const circuit = findCircuit(id);
+    return { circuitId: circuit.id, trackVersion: circuit.track.version };
+  });
+  activeTour = { state: createSeries(rounds, seats, lapCount, 'local'), drivers: seats.map((_, i) => ({ name: driverName(i), paint: driverPaint(i), ...(preferences.drivers[i]?.badge ? { badge: preferences.drivers[i].badge } : {}), controller: controllerFor(sessionOptions.mode, i) })), options: { ...sessionOptions }, ...(tourSetup.preset ? { cupId: tourSetup.preset, cupVersion: 1 } : {}) };
   if (activeChallenge === 'frontier-champion') { activeTour.challengeId = activeChallenge; activeTour.challengeEligible = true; }
   persistTour(); beginTourRound();
 }
 function restoreTourDrivers() {
   if (!activeTour) return;
   Object.assign(sessionOptions,activeTour.options??{mode:'multiplayer',difficulty:'normal',seed:1});
-  activeTour.drivers.forEach((d,i)=>{if(sessionOptions.mode==='multiplayer'||i===0)preferences.drivers[i]={...d};});lapCount=activeTour.state.laps;setupCount=humanCount(sessionOptions.mode,activeTour.state.playerCount);saveSettings();
+  activeTour.drivers.forEach((d,i)=>{if(sessionOptions.mode==='multiplayer'||i===0)preferences.drivers[i]={...d};});lapCount=activeTour.state.laps;setupCount=humanCount(sessionOptions.mode,activeTour.state.seats.length);saveSettings();
 }
 function beginTourRound() {
   if (!activeTour) return;
   roundIndex = activeTour.state.results.length; restoreTourDrivers();
   selectCircuit(activeTour.state.rounds[roundIndex].circuitId);
-  clearRaceInput(); playerCount = activeTour.state.playerCount; confirmedRoutes = []; race = null; route = null; readyPlayers = []; turn = 0;
+  clearRaceInput(); playerCount = activeTour.state.seats.length; confirmedRoutes = []; race = null; route = null; readyPlayers = []; turn = 0;
   world.setPlayers(playerCount); applyDriverPresentation(); renderControls(); world.drawLine(null); world.showVehicles(-1, playerCount); setPhase('tour-intro');
 }
 function resumeTournament() {
@@ -376,7 +382,7 @@ function resumeTournament() {
   if (savedTour.challengeId) borrowChallenge(savedTour.challengeId);
   activeTour = structuredClone(savedTour); restoreTourDrivers();
   recordCupChallenge();
-  if (activeTour.state.results.length === activeTour.state.rounds.length) { roundIndex = activeTour.state.results.length - 1; selectCircuit(activeTour.state.rounds[roundIndex].circuitId); playerCount = activeTour.state.playerCount; renderControls(); world.showVehicles(-1, playerCount); applyDriverPresentation(); setPhase('results'); }
+  if (activeTour.state.results.length === activeTour.state.rounds.length) { roundIndex = activeTour.state.results.length - 1; selectCircuit(activeTour.state.rounds[roundIndex].circuitId); playerCount = activeTour.state.seats.length; renderControls(); world.showVehicles(-1, playerCount); applyDriverPresentation(); setPhase('results'); }
   else beginTourRound();
 }
 function brand() { document.querySelector<HTMLImageElement>('.brand-mark')!.src = assetUrl(theme.branding.logo); document.querySelector('.brand-name')!.textContent = theme.branding.title; }
@@ -405,7 +411,8 @@ function ballotView() {
 /** Same schedule, drivers, paints and laps; zero points and fresh drawings every round. */
 function replayTournament() {
   if (!activeTour) return;
-  activeTour = { ...activeTour, state: createTournament(activeTour.state.rounds, activeTour.state.playerCount, activeTour.state.laps), ...(activeTour.challengeId ? { challengeEligible: true } : {}) }; challengeAttemptComplete = false; persistTour(); beginTourRound();
+  const { rounds, seats, laps, identity } = activeTour.state;
+  activeTour = { ...activeTour, state: createSeries(rounds, seats, laps, 'local', identity), ...(activeTour.challengeId ? { challengeEligible: true } : {}) }; challengeAttemptComplete = false; persistTour(); beginTourRound();
 }
 function castVote(seat: number, vote: string | undefined) {
   const seats = ballotSeats(), allowed = activeTour ? ['same', 'home'] : ['same', 'redraw', 'home'];
@@ -723,7 +730,7 @@ function runAction(target: HTMLElement | undefined) {
     const index = Number(target!.dataset.round), to = index + (action === 'round-up' ? -1 : 1);
     if (to >= 0 && to < tourSetup.schedule.length) { [tourSetup.schedule[index], tourSetup.schedule[to]] = [tourSetup.schedule[to], tourSetup.schedule[index]]; refreshSetup(`[data-round="${to}"][data-action="${action}"]`); }
   }
-  if (action === 'tour-draw' && activeTour) newSession(activeTour.state.playerCount);
+  if (action === 'tour-draw' && activeTour) newSession(activeTour.state.seats.length);
   if (action === 'tour-next' && activeTour && activeTour.state.results.length > roundIndex) beginTourRound();
   if (action === 'tour-resume') resumeTournament();
   if (action === 'tour-again' && activeTour) replayTournament();
@@ -1113,7 +1120,18 @@ try {
       const moving = session.racers.map(racer => racer.state).filter(s => !s.finished);
       audio.mix({ active: true, speed: Math.max(0, ...moving.map(s => s.speed)), dirt:!!activeTrack.surface, snow:activeTrack.surface==='packed-snow', slip: Math.max(0, ...moving.map(s => s.drifting ? clamp(Math.abs(s.slipAngle) * 2, 0.1, 1) : 0)), sand: Math.max(0, ...moving.map(s => s.sandAmount)) });
       session.racers.forEach((racer, i) => { if (!rechargeAnnounced[i] && !racer.state.finished && racer.state.time >= racer.state.thrustReadyAt) { rechargeAnnounced[i] = true; audio.cue('ready'); } });
-      if (session.finished) { if (activeTour && activeTour.state.results.length === roundIndex) { activeTour.state = finalizeRound(activeTour.state, roundIndex, { circuitId: activeTrack.id, trackVersion: activeTrack.version }, session.standings().map(r => ({ player: r.player, rank: r.rank, finishTime: r.finishTime! }))); persistTour(); } if (cupRun && !cupRun.finished) { cupRun.finished = true; void cupRun.run.finish(cupRun.presses); } if (!cupReplay) { recordRaceProgress(session); recordCupChallenge(); } if (playerCount === 1 && sessionOptions.mode !== 'tutorial' && !cupRun && !cupReplay) { best = Math.min(best ?? Infinity, session.racers[0].state.finishTime!); bestTimes.set(bestKey(), best); } notice.textContent = ''; clearRaceInput(); setPhase('results'); }
+      if (session.finished) {
+        if (activeTour && activeTour.state.results.length === roundIndex) {
+          const state = activeTour.state;
+          const finishes = session.standings().map(r => ({ seat: state.seats[r.player], rank: r.finished ? r.rank : null, finishTime: r.finished ? r.finishTime : null }));
+          activeTour.state = finalizeSeriesRound(state, roundIndex, { circuitId: activeTrack.id, trackVersion: activeTrack.version }, finishes);
+          persistTour();
+        }
+        if (cupRun && !cupRun.finished) { cupRun.finished = true; void cupRun.run.finish(cupRun.presses); }
+        if (!cupReplay) { recordRaceProgress(session); recordCupChallenge(); }
+        if (playerCount === 1 && sessionOptions.mode !== 'tutorial' && !cupRun && !cupReplay) { best = Math.min(best ?? Infinity, session.racers[0].state.finishTime!); bestTimes.set(bestKey(), best); }
+        notice.textContent = ''; clearRaceInput(); setPhase('results');
+      }
       else if (tutorial && phase === 'racing') {
         const due = duePrompt(tutorial, session.racers[0].state, confirmedRoutes[0]);
         if (due) { tutorial.awaiting = due; clearRaceInput(); audio.cue('ready'); setPhase('coaching'); }

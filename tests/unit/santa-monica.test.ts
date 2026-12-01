@@ -6,6 +6,7 @@ import { LocalRace } from '../../src/core/local-race';
 import { vehicleContact, sweptContact } from '../../src/core/vehicle-contact';
 import { sweepVehicle } from '../../src/core/barriers';
 import { parseTournament } from '../../src/presentation/tournament-storage';
+import { fromTournamentV1 } from '../../src/core/series';
 import { createTournament, finalizeRound } from '../../src/core/tournament';
 import { circuits } from '../../src/content/circuits';
 import { defaultPreferences } from '../../src/presentation/race-settings';
@@ -110,7 +111,7 @@ test('jump commands retain identical results across 30/60/120 Hz rendering and f
 });
 test('obsolete track/rules tournaments cannot migrate after widening; current schedules still resume',()=>{
  const rounds=circuits.map(c=>({circuitId:c.id,trackVersion:c.track.version})),state=createTournament(rounds,2,6),drivers=defaultPreferences().drivers.slice(0,2);
- const saved={state,drivers};expect(parseTournament(JSON.stringify(saved))?.state).toEqual(state);
+ const saved={state,drivers};expect(parseTournament(JSON.stringify(saved))?.state).toEqual(fromTournamentV1(state));
  expect(parseTournament(JSON.stringify({...saved,state:{...state,compilerVersion:8}}))).toBeNull();
  expect(parseTournament(JSON.stringify({...saved,state:{...state,rounds:rounds.map(r=>({...r,trackVersion:r.trackVersion-1}))}}))).toBeNull();
 });

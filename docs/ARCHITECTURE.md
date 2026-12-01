@@ -15,7 +15,7 @@ iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 
 | Layer | Responsibility | Key files | Must not |
 | --- | --- | --- | --- |
-| `src/core` | Tracks, route compilation, 60 Hz fixed-step simulation, contacts, races, tournaments, CPU drivers | `simulation.ts`, `stepping.ts`, `local-race.ts`, `route.ts`, `tournament.ts`, `tracks/` | Import rendering, DOM, assets or themes |
+| `src/core` | Tracks, route compilation, 60 Hz fixed-step simulation, contacts, races, series v2 for local tournaments and online Grand Prix, CPU drivers | `simulation.ts`, `stepping.ts`, `local-race.ts`, `route.ts`, `series.ts`, `tracks/` | Import rendering, DOM, assets or themes |
 | `src/content` | Circuit registry (ids, names, artwork) | `circuits.ts` | — |
 | `src/presentation` | Babylon scene, vehicles, landscapes, themes, graphics tiers, setup screens | `scene.ts`, `vehicle.ts`, `themes.ts`, `race-setup.ts`, `setup-parts.ts` | Change results |
 | `src/ui`, `src/app`, `src/input` | Panels, controls, shell, input ownership, test clock | `ui/panels/*`, `app/*`, `input/*` | — |

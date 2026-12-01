@@ -62,10 +62,11 @@ test('a real clean Tahoe lap earns and retains Alpine Precision', async ({ brows
   await waitForPhase(page, 'results', 120000); await expect(page.locator('.challenge-result')).toContainText('Challenge complete'); await page.screenshot({ path: `${root}/alpine-complete.png` });
   await page.reload(); await page.getByRole('button', { name: 'Challenges', exact: true }).click(); await expect(page.locator('[data-challenge-card="alpine-precision"]')).toContainText('COMPLETE'); await context.close();
 });
-test('Hard Frontier plays all four ordinary rounds and evaluates only final championship standings', async ({ browser }) => {
+test('Hard Frontier plays every scheduled round and evaluates only final championship standings', async ({ browser }) => {
   test.setTimeout(360000);
   const context = await browser.newContext(), page = await context.newPage(); await open(page); await launch(page, 'frontier-champion');
-  for (const [i, id] of CUPS.find(c => c.id === 'frontier')!.rounds.entries()) {
+  const schedule = CUPS.find(c => c.id === 'frontier')!.rounds;
+  for (const [i, id] of schedule.entries()) {
     await waitForPhase(page, 'tour-intro'); await page.getByRole('button', { name: 'Draw your lines', exact: false }).click();
     await draw(page, context, createPracticeSamples(circuits.find(c => c.id === id)!.track, 7)); await page.getByRole('button', { name: 'Race this line', exact: true }).click(); await waitForPhase(page, 'racing');
     const deadline = Date.now() + 120000;
@@ -74,7 +75,7 @@ test('Hard Frontier plays all four ordinary rounds and evaluates only final cham
       await page.waitForTimeout(250);
     }
     await waitForPhase(page, 'results'); const s = await state(page); expect(s.players.every((p: any) => p.finished)).toBe(true); expect(s.tournament.results).toHaveLength(i + 1);
-    if (i < 3) { await expect(page.locator('.challenge-result')).toContainText('continues'); expect(await page.evaluate(() => localStorage.getItem('roadster-race.challenges.v1'))).toBeNull(); await page.getByRole('button', { name: 'Next race', exact: false }).click(); }
+    if (i + 1 < schedule.length) { await expect(page.locator('.challenge-result')).toContainText('continues'); expect(await page.evaluate(() => localStorage.getItem('roadster-race.challenges.v1'))).toBeNull(); await page.getByRole('button', { name: 'Next race', exact: false }).click(); }
   }
   const rows = await page.locator('.championship-table tbody tr').allTextContents(); expect(rows.length).toBe(4); const human = await page.locator('.championship-table tbody tr').filter({ has: page.locator('.player-chip', { hasText: '1' }) }).first().locator('td').first().textContent();
   await expect(page.locator('.challenge-result')).toContainText(human?.trim() === '1' ? 'Challenge complete' : 'first place required'); await page.screenshot({ path: `${root}/frontier-final.png` }); await context.close();
@@ -88,7 +89,7 @@ test('Hard Frontier guards saved tours, preserves challenge identity and restore
 });
 test('completed Hard cup resume awards a shared title once; ineligible cups never award', async ({ browser }) => {
   let s = createTournament(CUPS.find(c => c.id === 'frontier')!.rounds.map(id => ({ circuitId: id, trackVersion: circuits.find(c => c.id === id)!.track.version })), 4, 1);
-  for (let i = 0; i < 4; i++) s = finalizeRound(s, i, s.rounds[i], [0, 1, 2, 3].map(player => ({ player, rank: player < 2 ? 1 : player + 1, finishTime: player < 2 ? 30 : 30 + player })));
+  for (const [i, circuit] of s.rounds.entries()) s = finalizeRound(s, i, circuit, [0, 1, 2, 3].map(player => ({ player, rank: player < 2 ? 1 : player + 1, finishTime: player < 2 ? 30 : 30 + player })));
   for (const eligible of [true, false]) {
     const context = await browser.newContext(), page = await context.newPage();
     const saved = { state: s, options: { mode: 'solo-race', difficulty: 'hard', seed: 73149 }, computerVersion: COMPUTER_VERSION, cupId: 'frontier', cupVersion: 1, challengeId: 'frontier-champion', challengeEligible: eligible, drivers: [0, 1, 2, 3].map(i => ({ name: `P${i}`, paint: 'glacier', controller: i ? 'computer' : 'human' })) };

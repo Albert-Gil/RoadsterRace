@@ -1,5 +1,5 @@
 import { CUPS } from './progression';
-import { championshipStandings, type TournamentState } from './tournament';
+import { seriesStandings, type SeriesState } from './series';
 import type { CompiledRoute, RaceEvent } from './types';
 
 /** Curated sessions use ordinary rules. Completion never changes car performance or medals. */
@@ -58,6 +58,6 @@ export function frontierChallengeConfig(config: { mode?: string; difficulty?: st
   const cup = CUPS.find(c => c.id === 'frontier')!;
   return config.mode === 'solo-race' && config.difficulty === 'hard' && config.laps === 1 && config.cupId === cup.id && config.rounds.length === cup.rounds.length && cup.rounds.every((id, i) => config.rounds[i].circuitId === id);
 }
-export function frontierChallengeComplete(state: TournamentState, options: { mode?: string; difficulty?: string }, cupId: string | undefined) {
-  return frontierChallengeConfig({ ...options, laps: state.laps, cupId, rounds: state.rounds }) && state.results.length === state.rounds.length && championshipStandings(state).some(r => r.player === 0 && r.rank === 1);
+export function frontierChallengeComplete(state: SeriesState, options: { mode?: string; difficulty?: string }, cupId: string | undefined) {
+  return frontierChallengeConfig({ ...options, laps: state.laps, cupId, rounds: state.rounds }) && state.results.length === state.rounds.length && seriesStandings(state).some(r => r.seat === state.seats[0] && r.rank === 1);
 }
