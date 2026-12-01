@@ -1,6 +1,7 @@
 import { validateLapCount } from './race-options';
 import { RULES } from './simulation';
 import { COMPILER_VERSION } from './route';
+import { LOCAL_TOURNAMENT_POINTS, pointsFor } from './points';
 
 export interface TournamentRound { circuitId: string; trackVersion: number }
 export interface RoundFinish { player: number; rank: number; finishTime: number }
@@ -9,7 +10,8 @@ export interface TournamentState {
   version: 1; rulesVersion: number; compilerVersion: number; playerCount: number; laps: number;
   rounds: TournamentRound[]; results: RoundResult[];
 }
-export const CHAMPIONSHIP_POINTS = [10, 6, 4, 0] as const;
+/** Local championship points (src/core/points.ts). */
+export const CHAMPIONSHIP_POINTS = LOCAL_TOURNAMENT_POINTS;
 export function createTournament(rounds: TournamentRound[], playerCount: number, laps: number): TournamentState {
   validateLapCount(laps);
   if (!Number.isInteger(playerCount) || playerCount < 2 || playerCount > 4) throw new Error('Choose two to four drivers.');
@@ -26,7 +28,7 @@ export function finalizeRound(state: TournamentState, round: number, circuit: To
   let rank = 1;
   ordered.forEach((finish, i) => { if (i && Math.round(finish.finishTime * 100) !== Math.round(ordered[i - 1].finishTime * 100)) rank = i + 1; if (finish.rank !== rank) throw new Error('Invalid finishing places.'); });
   const points = Array(state.playerCount).fill(0) as number[];
-  finishes.forEach(f => points[f.player] = CHAMPIONSHIP_POINTS[f.rank - 1]);
+  finishes.forEach(f => points[f.player] = pointsFor(CHAMPIONSHIP_POINTS, f.rank));
   return { ...state, results: [...state.results, { round, finishes: finishes.map(f => ({ ...f })), points }] };
 }
 export function championshipStandings(state: TournamentState) {

@@ -7,7 +7,8 @@
  * lower total time.
  */
 export const CUP_PROTOCOL = 1;
-export const CUP_POINTS = [10, 6, 4, 3, 2, 1] as const;
+export { CUP_POINTS } from '../core/points';
+import { CUP_POINTS, pointsFor } from '../core/points';
 export const CUP_CIRCUITS = 3;
 export const CUP_DEADLINE_DAYS = [1, 3, 7] as const;
 export const CUP_MAX_LAPS = 3;
@@ -67,7 +68,7 @@ export function circuitPlaces(times: readonly { player: string; time: number | n
   const places = new Map<string, { place: number | null; points: number }>();
   finished.forEach((t, i) => {
     const place = i > 0 && sameTime(t.time, finished[i - 1].time) ? places.get(finished[i - 1].player)!.place! : i + 1;
-    places.set(t.player, { place, points: CUP_POINTS[place - 1] ?? 0 });
+    places.set(t.player, { place, points: pointsFor(CUP_POINTS, place) });
   });
   for (const t of times) if (t.time === null) places.set(t.player, { place: null, points: 0 });
   return places;
