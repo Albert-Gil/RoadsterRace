@@ -876,7 +876,9 @@ function cancelStroke() {
   if (result === 'restored') { if (phase === 'drawing') showSector(false); return; }
   if (result === 'cleared') { world.drawLine(null); if (phase === 'drawing') renderPanel('That drawing was interrupted. Start a fresh lap at the start line.'); }
 }
-canvas.addEventListener('pointercancel', cancelStroke); canvas.addEventListener('lostpointercapture', cancelStroke);
+// Only the drawing pointer's own cancel or capture loss ends its stroke; a second touch cannot (B18a follow-up 6).
+const ownPointer = (e: PointerEvent) => { if (drawing.pointer === e.pointerId) cancelStroke(); };
+canvas.addEventListener('pointercancel', ownPointer); canvas.addEventListener('lostpointercapture', ownPointer);
 function interrupt() {
   const awaitingPreview = strokeCompiler.cancel();
   audio.silence(); pauseRace('app-interruption'); clearRaceInput(); ownership.clear(); pressTracker.clear(); updateDiagnostics(); cancelStroke();

@@ -25,6 +25,11 @@ export function storeSeat(token: string | null) {
   } catch { /* Play still works without device storage. */ }
 }
 
+/** Forgets the reconnection token only if it is still `token` (another tab may have stored a newer one; review 2). */
+export function forgetSeat(token: string) {
+  try { if (localStorage.getItem(seatStorageKey) === token) localStorage.removeItem(seatStorageKey); } catch { /* no device storage */ }
+}
+
 export function savedSeat(code: string) {
   try {
     const token = localStorage.getItem(seatStorageKey);
@@ -45,6 +50,10 @@ function heldSeats(now = Date.now()): HeldSeat[] {
 export function storeHeld(code: string, seat: Omit<HeldSeat, 'code' | 'at'> | null, now = Date.now()) {
   const rest = heldSeats(now).filter(h => h.code !== code);
   try { localStorage.setItem(heldKey, JSON.stringify(seat ? [{ ...seat, code, at: now }, ...rest].slice(0, 3) : rest)); } catch { /* no device storage */ }
+}
+/** Forgets the held seat of `code` only if its key is still `key` (a winning tab's rotated key survives; review 2). */
+export function forgetHeld(code: string, key: string, now = Date.now()) {
+  if (heldSeats(now).find(h => h.code === code)?.key === key) storeHeld(code, null, now);
 }
 export const heldSeat = (code: string, now = Date.now()) => heldSeats(now).find(h => h.code === code);
 /** The most recent held seat, for the Rejoin your race card. */

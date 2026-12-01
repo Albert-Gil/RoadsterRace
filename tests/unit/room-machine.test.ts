@@ -419,4 +419,10 @@ describe('RoomMachine (B08)', () => {
     expect(m.series!.results[1].finishes.find(f => f.seat === 'x')).toEqual({ seat: 'x', rank: null, finishTime: null });
     expect(m.view(32_000).grandPrix!.standings.map(r => [r.seat, r.points])).toEqual([['h', 20], ['g', 12], ['x', 4]]);
   });
+  it('B18a follow-up 5: a complete ballot that waited on a reservation resolves when that driver reconnects', () => {
+    const m = results(['h', 'g', 'x']); m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 9_100);
+    m.apply({ type: 'drop', id: 'g' }, 9_200); m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 9_300); m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 9_300);
+    expect(m.phase).toBe('results');
+    m.apply({ type: 'reconnect', id: 'g' }, 9_400); expect([m.phase, m.round]).toEqual(['staging', 2]);
+  });
 });

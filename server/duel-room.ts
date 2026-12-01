@@ -20,7 +20,7 @@ import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
-import { joinLimiter } from './join-limiter';
+import { addressFrom, joinLimiter } from './join-limiter';
 import { admits, capacitySettings, maxSeatsFor } from './capacity';
 import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
@@ -205,7 +205,8 @@ export class DuelRoom extends Room {
     // An invite link names the room it was made for; a newer room reusing the code is not that room.
     if (o.since!==undefined && o.since!==this.machine.created) throw new ServerError(410,'invite-expired' satisfies DuelReason);
     // B18a: a seat key reattaches its Away seat in any phase (constant-time compare; failures count in the join limiter).
-    const ip=context?.ip ?? 'unknown';
+    // Same resolver as the HTTP guard (Colyseus' own ip prefers X-Real-IP, which would split the buckets; review 3).
+    const ip=addressFrom(context?.headers?.get?.('x-forwarded-for'),context?.ip);
     if (o.seatKey!==undefined) {
       if (joinLimiter.blocked(ip)) throw new ServerError(429,'too-many-attempts' satisfies DuelReason);
       const held=this.heldBy(o.seatId,o.seatKey);

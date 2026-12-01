@@ -3,7 +3,7 @@ import { DUEL_PROTOCOL, duelVenues, offeredVenues, unpackFrame, type AbilityOutc
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
-import { duelEndpoint, heldSeat, latestHeldSeat, savedSeat, storeHeld, storeSeat } from './seat';
+import { duelEndpoint, forgetHeld, forgetSeat, heldSeat, latestHeldSeat, savedSeat, storeHeld, storeSeat } from './seat';
 import { checkRoomCode, decodeSince, encodeSince } from './codes';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure, type DuelError } from './errors';
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
@@ -180,11 +180,11 @@ export class DuelClient {
         const options={protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
         const token=code && savedSeat(code), held=code?heldSeat(code):undefined;
         // B18a: a held Away seat comes back with its seat key (any phase); a refused key is forgotten.
-        const rejoin=async()=>{try{return await client.joinById(code!,{...options,seatId:held!.id,seatKey:held!.key});}catch(error){const failure=mapConnectionFailure(error,'join');if(failure.reason==='seat-freed')storeHeld(code!,null);throw new DuelFailure(failure);}};
+        const rejoin=async()=>{try{return await client.joinById(code!,{...options,seatId:held!.id,seatKey:held!.key});}catch(error){const failure=mapConnectionFailure(error,'join');if(failure.reason==='seat-freed')forgetHeld(code!,held!.key);throw new DuelFailure(failure);}};
         // Only a definitive loss (seat freed, key replaced) forgets the key; a busy seat or a network failure keeps it (review 2).
         if(token){
           try{room=await client.reconnect(token);}
-          catch{storeSeat(null);if(!held)throw new DuelFailure(duelError('seat-expired'));room=await rejoin();}
+          catch{forgetSeat(token);if(!held)throw new DuelFailure(duelError('seat-expired'));room=await rejoin();}
         }else if(held){
           room=await rejoin();
         }else if(code){
@@ -212,12 +212,14 @@ export class DuelClient {
         this.hooks.frame(frame,this.view);
         if(this.view.phase==='results')this.present();
       });
-      room.onMessage('cooldowns',(c:Cooldowns)=>{this.cooldowns=c;});
-      room.onMessage('ability-result',(r:AbilityResult)=>this.settle(r));
-      room.onMessage('ownLine',(data:{samples:DrawingPacket;sequence:number})=>{this.sequence=Math.max(this.sequence,data.sequence);this.hooks.ownLine(data.samples.map(([x,z,time])=>({x,z,time})));});
-      room.onMessage('error',(error:DuelError)=>this.roomError(error));
-      room.onDrop(()=>{this.disconnected=true;this.pending=[];this.queued=undefined;this.present();});
-      room.onReconnect(()=>{this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
+      // One current-room guard for every callback after a terminal close (B18a follow-up 4).
+      const live=()=>!this.closed&&!this.gone&&this.room===room;
+      room.onMessage('cooldowns',(c:Cooldowns)=>{if(live())this.cooldowns=c;});
+      room.onMessage('ability-result',(r:AbilityResult)=>{if(live())this.settle(r);});
+      room.onMessage('ownLine',(data:{samples:DrawingPacket;sequence:number})=>{if(!live())return;this.sequence=Math.max(this.sequence,data.sequence);this.hooks.ownLine(data.samples.map(([x,z,time])=>({x,z,time})));});
+      room.onMessage('error',(error:DuelError)=>{if(live())this.roomError(error);});
+      room.onDrop(()=>{if(!live())return;this.disconnected=true;this.pending=[];this.queued=undefined;this.present();});
+      room.onReconnect(()=>{if(!live())return;this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
       room.onLeave((code:number)=>{this.gone=true;this.stopRoomTimers();if(code===4002||code===4003)storeHeld(room.roomId,null);if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});

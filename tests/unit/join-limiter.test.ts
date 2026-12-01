@@ -7,6 +7,14 @@ import type { AddressInfo } from 'node:net';
 import { DuelRoom } from '../../server/duel-room';
 import { guardJoins, JoinLimiter } from '../../server/join-limiter';
 
+describe('one address rule (B18a follow-up 3)', () => {
+  it('uses the first X-Forwarded-For entry for HTTP and room checks alike, else the peer', async () => {
+    const { addressFrom } = await import('../../server/join-limiter');
+    expect(addressFrom('203.0.113.5, 10.0.0.1', '10.0.0.9')).toBe('203.0.113.5');
+    expect(addressFrom(['198.51.100.7'], undefined)).toBe('198.51.100.7');
+    expect(addressFrom(null, '10.0.0.9')).toBe('10.0.0.9'); expect(addressFrom(undefined, undefined)).toBe('unknown');
+  });
+});
 describe('failed-join limit', () => {
   it('counts failures per address inside a sliding window', () => {
     const limiter = new JoinLimiter(3, 1000);

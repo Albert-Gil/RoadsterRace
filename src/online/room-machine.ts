@@ -261,7 +261,8 @@ export class RoomMachine<V extends Venue = Venue> {
         if (command.id === this.host) { this.hostDroppedAt = undefined; this.droppedHost = undefined; }
         // The original host returns to the role after a migration (deadlines keep running; nothing else changes).
         if (command.id === this.homeHost) { this.host = command.id; this.homeHost = undefined; this.hostDroppedAt = undefined; }
-        return publish();
+        // A complete ballot waited only for this reservation (B18a follow-up 5).
+        return this.phase === 'results' ? this.checkVotes(now) : publish();
       }
       case 'leave': this.removed.delete(command.id); return this.leave(command.id, command.carRunning, now);
       case 'away': {

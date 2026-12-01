@@ -18,9 +18,12 @@ export class JoinLimiter {
 
 /** The client address behind Render's proxy (first X-Forwarded-For entry), else the socket's. */
 export function clientAddress(req: IncomingMessage) {
-  const forwarded = req.headers['x-forwarded-for'];
+  return addressFrom(req.headers['x-forwarded-for'], req.socket.remoteAddress);
+}
+/** The one address rule for HTTP joins and room-side key checks (first X-Forwarded-For entry, else the peer; review 3). */
+export function addressFrom(forwarded: string | string[] | null | undefined, fallback: string | undefined) {
   const first = (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim();
-  return first || req.socket.remoteAddress || 'unknown';
+  return first || fallback || 'unknown';
 }
 
 /**
