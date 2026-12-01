@@ -3,7 +3,7 @@
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
 changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
-B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B16 staging done (protocol 7); next B15 (drawing deadline). Owner
+B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B16 staging and B15 drawing deadline done (protocol 8); next B17 (host migration). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
 
@@ -333,7 +333,7 @@ button):
 | 2 | Lobby | host configures | seats grid (2 columns ≤ 4, 3 columns 5–8), code, invite, **format: Single race / Grand Prix**, circuit or GP schedule, laps; Radio controls | Start (≥ 2 seats) |
 | 3 | Format config | host | GP: preset cups (Pacific/Frontier/Fleet from `core/progression.ts`) or custom 2–6 rounds | back to lobby |
 | 4 | Track intro | all | circuit card, round n/N, laps, 2 s, skippable | auto |
-| 5 | Route planning | each | own drawing and a visible **45 s countdown** on every player's screen (server time, Q6) | Lock in or resolve the drawing at 0 |
+| 5 | Route planning | each | own drawing and a visible **30 s countdown** on every player's screen (server time, Q6) | Lock in or resolve the drawing at 0 |
 | 6 | Waiting room | each | who is drawing / locked / loading, time left | auto |
 | 7 | Starting grid (staging) | all | cars on grid, row/slot per driver, loading status | all loaded or deadline |
 | 8 | Countdown | — | lights from server ticks (existing) | GO |
@@ -701,7 +701,7 @@ which also depends on B18a and B26 (Phases 3 and 7) and the owner's device check
 ### Phase 3 — Lifecycle and synchronization
 Verified when: machine tests cover every transition; duel suite covers deadline expiry, slow loader, host drop, drain.
 
-- **3.1 Server deadlines and partial drawings** (B15) — 45 s per drawing phase (Q6), intermission deadline,
+- **3.1 Server deadlines and partial drawings** (B15) — 30 s per drawing phase (Q6; 45 s until the owner's change on 2026-11-30), intermission deadline,
   and `remainingMs` in views. Show the remaining seconds on every player's drawing screen, including in sector view.
   At zero, keep confirmed lines. For a usable partial drawing, preserve the player's path and complete only the
   undrawn remainder with the circuit's standard reference line, then validate and compile the full route on the
@@ -778,7 +778,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B12 | Paddock 2–8 (2.3) — **done 2026-11-30** (`d188f8a`): host Room size row (2 to the circuit's limit), shown only when the server offers > 4 seats | S | B10 | `tests/duels/six-seats.spec.ts` drives it |
 | B13 | Six-seat duel spec (2.4) — **done 2026-11-30** (`d188f8a`): `tests/duels/six-seats.spec.ts` (duel test server `DUEL_MAX_SEATS=6`), six devices to identical Results | S | B07, B10 | green locally; CI pending |
 | B14 | Six-seat preflight (2.5, gate A) — owner-run; runbook `private-multiplayer-2-evidence/b14-gate-a-runbook.md` | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
-| B15 | Server deadlines, visible 45 s drawing countdown and partial-drawing completion (3.1) | TBD | B08 | Confirmed, partial and missing drawings at expiry, plus mobile countdown |
+| B15 | Server deadlines, 30 s drawing countdown (owner change 2026-11-30, was 45 s), partial-drawing completion (3.1) — **done 2026-11-30** (`bcafa70`): server deadline + `RoomView.deadline`, counter on every drawing screen, cut-off stroke sent as a partial and completed with the reference line (≥ 10 % of the lap), sit-outs on the reference route withdrawn before the first frame, < 2 racers → lobby; protocol 8. Open: physical-device check of the counter and cut-off capture | TBD | B08 | `partial-line`, `room-machine`, `private-duels` |
 | B16 | Staging + loaded (3.2) — **done 2026-11-30** (`987e6a7`): `staging` phase, `loaded {round}`, 10 s deadline, `RoomView.deadline`; protocol 7 | S | B08 | `room-machine`, `private-duels`, duel suite |
 | B17 | Host migration on drop (3.3) | XS | B08 | test |
 | B18 | Graceful drain (3.4) | S | — | restart test; bounded by shutdown delay; room-ended message |
@@ -833,7 +833,7 @@ in `docs/reviews/` before starting.
 | Q3 | Hosting | Stay on Render Free; more than four seats only on light circuits, one such room at a time |
 | Q4 | Voice | LiveKit Cloud free Build plan behind an adapter (owner creates the account; secrets only in Render) |
 | Q5 | Name | Player-facing "Private Race"; internal names unchanged |
-| Q6 | Drawing limit (updated 2026-11-29) | 45 s server deadline with the remaining time visible to every player. At zero, the car follows any usable portion the player drew and the circuit's standard reference line for the rest. A driver without a usable drawing sits out the race and keeps their seat. |
+| Q6 | Drawing limit (updated 2026-11-30) | **30 s** server deadline (owner decision 2026-11-30; was 45 s) with the remaining time visible to every player. At zero, the car follows any usable portion the player drew and the circuit's standard reference line for the rest. A driver without a usable drawing sits out the race and keeps their seat. |
 | Q7 | GP joins | Join only before round 1; dropped players can always reclaim their seat, and rejoining must be easy (§7.1) |
 | Q8 | GP persistence | Memory only in v1 |
 | — | Plans location | All plans move to `docs/plans/` |

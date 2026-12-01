@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-11-30 | B16 review response; B15 drawing deadline, partial completion, sit-outs | `server/*`, `src/online/*`, `src/duels/*`, `src/core/*`, `src/main.ts`, `tools/*`, `tests/*`, `docs/`, `AI_HANDOFF.md` |
+| none | 2026-11-30 | B15 done (30 s drawing deadline per owner, partial completion, sit-outs; protocol 8); B16 review answered. Next: Codex review, then B17. B14 owner-run; iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -29,6 +29,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 ```
 
 ## Entries
+
+### 2026-11-30 — Claude Code — B15 drawing deadline (30 s, owner decision); B16 review response
+- **Start line:** `resolveDrawing` in [`room-machine.ts`](src/online/room-machine.ts), [`partial-line.ts`](src/core/partial-line.ts),
+  client `trackDeadline`/`deadlineTick`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/partial-line.test.ts tests/unit/private-duels.test.ts`.
+- Commits: `ad49e2f` claim, `668994a` B16 follow-ups, `bcafa70` B15, `ea5acca` 45 → 30 s, `c1601e7` test-server deadline + counter position, `<docs>` docs, release.
+- Checks: `pnpm test` 1,247; duel suite 19/20 (fleet flaky under full-suite load, passed alone); six-seat spec 87 calls.
+- Test and harness servers set `DUEL_DRAWING_SECONDS=180`; production uses 30 s. Next: Codex review, then B17 (host migration).
 
 ### 2026-11-30 — Codex — B16 review
 - **B15 start:** extend drawing deadlines and preserve seat-to-racer identity across sit-outs. Run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
@@ -56,18 +63,5 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Commits: `f30ea1c` claim, `f19517f` B02b + B31 follow-ups, `867ad10` docs, release.
 - Local (not Render): Newport 4/6/8 seats 29.5/32.7/44.5 ms CPU per s, LAX 6 = 167; gaps ≤ 67 ms; ≈ 10 kbit/s per car.
 - Checks: typecheck; `pnpm test` 1,232 passed; harness 3 reps. Next: Codex review, then B03b.
-
-### 2026-11-30 — Codex — B31 review
-- **B02b start:** extend the server harness to 5–8 seats and retain workload-aligned `/stats` windows. Run `npx vitest run tests/unit/duel-stats.test.ts`.
-- [Review](docs/reviews/2026-11-30-codex-b31.md) (`880b727`): align CPU windows and retain workload metadata before applying the gates.
-- Check: focused Vitest command exited 1 without a test result.
-- Next: B02b, then B03b. Both can proceed.
-
-### 2026-11-30 — Claude Code — B31 /stats process numbers; B11–B13 review response
-- **Start line:** `server/stats.ts` (`process`, `roomSeats`, `framesLastMinute`, `meanMs`), `DuelRoom.frame` timing;
-  run `npx vitest run tests/unit/duel-stats.test.ts tests/unit/seat-limits.test.ts`.
-- Commits: `2a60707` claim, `9258195` review follow-ups, `8ddd5b5` B31, `452798a` docs, release.
-- Checks: typecheck; `pnpm test` 1,232 passed; duel `six-seats` + `paddock` 5 passed. Not run: Render, iPhone.
-- Next: Codex review of `9258195`/`8ddd5b5`; then B02b (server harness 5–8 seats), B03b (six-car racing probe).
 
 Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).

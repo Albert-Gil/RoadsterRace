@@ -178,7 +178,7 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 - Show each player the remaining seconds throughout drawing, including in sector view on phones.
 - If time expires on a usable partial drawing, the car follows the player's path and the circuit's standard reference line fills the undrawn remainder. Validate and compile the complete route for the counted run.
 - Still open: when the clock starts and how an empty or unusable drawing at expiry affects the counted attempt.
-- [Private rooms use the same completion rule with a 45 s limit](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
+- [Private rooms use the same completion rule with a 30 s limit](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
 
 ### Phase 9: Verification and rollout
 #### Step 9.1: Full verification (Size: S)
