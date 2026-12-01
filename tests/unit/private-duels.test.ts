@@ -590,21 +590,28 @@ describe('private duel transport and authority',()=>{
       expect(drivers.every(d=>!d.view?.drivers.some(s=>s.ready))).toBe(true);
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   });
-  it('admits rooms by circuit weight and refuses a circuit change that does not fit',async()=>{
+  it('admits rooms by circuit weight and reserves load for the heaviest Grand Prix round',async()=>{
     const newport=findCircuit('coastal-launch').track, gate=findCircuit('golden-gate').track;
     const opts=(track:typeof newport)=>({circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[newport.id]:newport.version,[gate.id]:gate.version},name:'A',paint:'glacier'});
     const before=process.env.DUEL_CAPACITY, open:Driver[]=[];
     await until(()=>stats.openRooms===0);
     try{
       process.env.DUEL_CAPACITY='2';
-      // An idle server always takes one room, even one heavier than the budget.
-      open.push(new Driver(await client.create('private_duel',opts(gate))));
+      const host=new Driver(await client.create('private_duel',opts(newport)));open.push(host);
+      const schedule={circuit:newport.id,laps:1,grandPrix:[newport.id,gate.id]};
+      host.room.send('settings',schedule);
+      await until(()=>host.view?.grandPrix?.schedule.length===2);
+      expect(stats.snapshot().rooms).toEqual({[newport.id]:1});
       await expect(client.create('private_duel',opts(newport))).rejects.toThrow('server-full');
-      await open.pop()!.room.leave(); await until(()=>stats.openRooms===0);
-      open.push(new Driver(await client.create('private_duel',opts(newport))));
+      host.room.send('settings',{...schedule,grandPrix:null});
+      await until(()=>!host.view?.grandPrix);
       open.push(new Driver(await client.create('private_duel',opts(newport))));
       expect(stats.snapshot().rooms).toEqual({[newport.id]:2});
       await until(()=>open.every(d=>d.view?.circuit===newport.id));
+      host.room.send('settings',schedule);
+      await until(()=>host.error?.reason==='circuit-busy');
+      expect(host.view?.grandPrix).toBeUndefined();
+      host.error=undefined;
       open[0].room.send('settings',{circuit:gate.id,laps:2});
       await until(()=>open[0].error);
       expect(open[0].error).toMatchObject({category:'lobby',reason:'circuit-busy'});

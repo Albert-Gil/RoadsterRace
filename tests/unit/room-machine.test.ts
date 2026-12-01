@@ -9,11 +9,11 @@ import type { DuelPhase } from '../../src/duels/protocol';
  */
 const switches: string[] = [];
 const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
-function machine(options: { switchable?: boolean; maxSeats?: number } = {}) {
+function machine(options: { switchable?: boolean; maxSeats?: number | Record<string, number> } = {}) {
   const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4 }, {
     venue: id => venues[id as string],
     canSwitchTo: (id, seats) => { switches.push(`${id}:${seats}`); return options.switchable ?? true; },
-    maxSeats: () => options.maxSeats ?? 6,
+    maxSeats: id => (typeof options.maxSeats === 'number' ? options.maxSeats : options.maxSeats?.[id]) ?? 6,
     complete: samples => samples === 'part' ? { ok: true, route: { id: 'done' } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] } : { ok: false },
     reference: () => ({ id: 'reference' }) as unknown as CompiledRoute,
     compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
@@ -24,11 +24,19 @@ function machine(options: { switchable?: boolean; maxSeats?: number } = {}) {
 const versions = { a: 1, b: 2 };
 const types = (o: { effects: { type: string }[] }) => o.effects.map(e => e.type);
 /** A room with seats h (host), g and optionally more, in the lobby. */
-function lobby(ids = ['h', 'g'], options?: { switchable?: boolean; maxSeats?: number }) {
+function lobby(ids = ['h', 'g'], options?: Parameters<typeof machine>[0]) {
   const m = machine(options);
   for (const id of ids) m.apply({ type: 'join', id, name: id, paint: 'glacier', versions }, 0);
   return m;
 }
+it('validates retained Grand Prix rounds on capacity changes and on admission', () => {
+  const m = lobby(['h'], { maxSeats: { a: 6, b: 4 } });
+  m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['a', 'b'] }, 0);
+  expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, capacity: 6 }, 0).effects[0]).toMatchObject({ reason: 'settings-invalid' });
+  expect(m.view(0)).toMatchObject({ capacity: 4, grandPrix: { schedule: ['a', 'b'] } });
+  expect(m.apply({ type: 'join', id: 'old', name: 'Old', paint: 'glacier', versions: { a: 1, b: 1 } }, 0).refused).toBe('circuit-version');
+  expect(m.seats.map(s => s.id)).toEqual(['h']);
+});
 /** Through drawing to the countdown (every line locked). */
 function racing(ids = ['h', 'g']) {
   const m = lobby(ids); m.apply({ type: 'start', by: 'h' }, 1000);
@@ -402,7 +410,8 @@ describe('RoomMachine (B08)', () => {
     ['h', 'g'].forEach(id => m.apply({ type: 'loaded', by: id, round: 2 }, 21_200)); m.apply({ type: 'countdownEnded' }, 21_300);
     m.apply({ type: 'raceFinished', finishes: [{ seat: 'g', finishTime: 30 }, { seat: 'h', finishTime: null }] }, 22_000);
     expect(m.series!.results[1].finishes.map(f => [f.seat, f.rank])).toEqual([['h', null], ['g', 1], ['x', null]]);
-    expect(m.view(22_000).grandPrix!.standings.map(r => [r.seat, r.points])).toEqual([['g', 20], ['h', 10], ['x', 0]]);
+    expect(m.view(22_000).grandPrix!.standings.map(r => [r.seat, r.points, r.movement])).toEqual([['g', 20, 0], ['h', 10, -1], ['x', 0, 0]]);
+    expect(m.view(22_000).grandPrix?.drivers).toMatchObject({ x: { name: 'x', paint: 'glacier' } });
     expect(m.view(22_000).deadline).toBeNull(); m.apply({ type: 'tick' }, 60_000); expect(m.phase).toBe('results'); // final: stays
     m.apply({ type: 'lobby', by: 'h', round: 2 }, 61_000); expect([m.phase, m.series]).toEqual(['lobby', undefined]);
   });

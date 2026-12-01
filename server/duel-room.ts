@@ -21,7 +21,7 @@ import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-li
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
 import { addressFrom, joinLimiter } from './join-limiter';
-import { admits, capacitySettings, maxSeatsFor } from './capacity';
+import { admits, capacitySettings, circuitWeight, maxSeatsFor } from './capacity';
 import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
 const allDuelTracks = [coastalTrack, goldenGateTrack, santaMonicaTrack, sanDiegoFleetTrack, orbitalTrack, canyonSouthRimTrack, laNightsTrack, snowyTahoeTrack, yosemiteTrack, laxTrack];
@@ -91,6 +91,8 @@ export class DuelRoom extends Room {
   retainMs = 10 * 60_000; private emptySince?: number; private everJoined = false; private readonly createdAt = Date.now();
   /** The circuit this room was counted under (its stats entry), or empty when it was refused. */
   private counted?: { circuit: string; seats: number };
+  /** Admission reserves for the heaviest scheduled circuit; stats still show the actual circuit. */
+  private admission?: { circuit: string; seats: number };
   private machine!: RoomMachine<TrackDefinition>;
   private race?: LocalRace;
   /** Accepted ability commands waiting for the step that evaluates them. */
@@ -128,7 +130,7 @@ export class DuelRoom extends Room {
     await this.setPrivate(true);
     this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity }, {
       venue: id => duelTracks().get(id as DuelVenue),
-      canSwitchTo: (id, seats) => !this.counted || admits(openRooms,{circuit:id,seats},capacitySettings(),this.counted),
+      canSwitchTo: (id, seats) => !this.admission || admits(openRooms,{circuit:id,seats},capacitySettings(),this.admission),
       maxSeats: id => maxSeatsFor(String(id),capacitySettings(),serverMaxSeats(process.env.DUEL_MAX_SEATS)),
       complete: (input, venue) => {
         const partial=readStroke(input,venue), done=partial&&completeWithReference(partial,venue), result=done&&compileRoute(done,venue);
@@ -191,7 +193,7 @@ export class DuelRoom extends Room {
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
       case 'kick': this.clientOf(effect.id)?.leave(4002); break;
-      case 'circuit': this.recount(); break;
+      case 'circuit': case 'schedule': this.recount(); break;
       // Settings change only in the lobby: held seats count, so a cut to the seated number locks it and a rise reopens it.
       case 'capacity': this.maxClients=effect.capacity; this.recount(); break;
       case 'withdrawCar': { const car=this.race?.racers[this.seats.findIndex(s=>s.id===effect.id)]; if(car){car.clearCommands();car.state.finished=true;} break; }
@@ -341,10 +343,18 @@ export class DuelRoom extends Room {
     // The last device out of a room with no Away seat closes it at once, as Colyseus auto-disposal did.
     queueMicrotask(()=>this.retire(Date.now()));
   }
-  private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit,seats); }
-  private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; }
-  /** Re-registers this room's circuit and seats after an accepted change (B11). */
-  private recount() { if(this.counted&&(this.counted.circuit!==this.machine.venue.id||this.counted.seats!==this.machine.capacity)){this.uncount();this.count(this.machine.venue.id,this.machine.capacity);} }
+  private count(circuit:string,seats:number) { this.counted={circuit,seats}; this.admission={circuit,seats}; openRooms.push(this.admission); stats.roomOpened(circuit,seats); }
+  private uncount() { const at=openRooms.indexOf(this.admission!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; this.admission=undefined; }
+  /** Update actual-circuit stats and reserve load for every round already accepted in the schedule. */
+  private recount() {
+    const counted=this.counted, admission=this.admission;
+    if(!counted||!admission)return;
+    const circuit=this.machine.venue.id, seats=this.machine.capacity;
+    if(counted.circuit!==circuit||counted.seats!==seats){stats.roomClosed(counted.circuit,counted.seats);stats.roomOpened(circuit,seats);this.counted={circuit,seats};}
+    const settings=capacitySettings();
+    admission.circuit=(this.machine.schedule??[]).reduce((heaviest,venue)=>circuitWeight(venue.id,settings)>circuitWeight(heaviest,settings)?venue.id:heaviest,circuit);
+    admission.seats=seats;
+  }
   onBeforeShutdown() {
     drain.on = true;
     const phase=this.machine.phase;

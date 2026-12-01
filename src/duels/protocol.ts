@@ -72,8 +72,10 @@ export interface GrandPrixView {
   /** Circuit ids, race 1 first (2–6). */ schedule: string[];
   /** Races scored so far. */ scored: number;
   /** Roster seat ids, frozen at race 1. Empty in the lobby. */ roster: string[];
-  /** Totals by seat id, ranked (points only decide the order online after rounds finished and time; series.ts). */
-  standings: { seat: string; points: number; finished: number; rank: number }[];
+  /** Totals ranked by points, races finished and total time. Positive movement means places gained. */
+  standings: { seat: string; points: number; finished: number; rank: number; movement?: number }[];
+  /** Frozen name and paint for every series seat, including drivers who left. */
+  drivers?: Record<string, { name: string; paint: string }>;
   /** Points each seat earned in the last scored race. */ last: Record<string, number>;
 }
 // Axes in metres, heading in radians clockwise from +Z. Times in seconds except drawing timestamps (ms).

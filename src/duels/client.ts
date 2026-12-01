@@ -83,7 +83,7 @@ export class DuelClient {
       start:()=>this.room?.send('start'),
       vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
       settings:(circuit,laps,capacity)=>this.room?.send('settings',{circuit,laps,capacity}),
-      grandPrix:schedule=>{const v=this.view;if(v)this.room?.send('settings',{circuit:v.circuit,laps:v.laps,capacity:v.capacity,grandPrix:schedule});},
+      grandPrix:schedule=>{const v=this.view;if(v)this.room?.send('settings',{circuit:schedule?.[0]??v.circuit,laps:v.laps,capacity:v.capacity,grandPrix:schedule});},
       next:()=>this.room?.send('next',{round:this.view?.round}),
       lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
       remove:id=>this.room?.send('remove',{id}),
@@ -280,7 +280,7 @@ export class DuelClient {
         else if(this.graceTimer===undefined)this.graceTimer=window.setTimeout(()=>{this.graceTimer=undefined;this.present();},Math.max(500,(DRAWING_GRACE-waited)*1000+200));
       }
     }
-    const tip=this.coach.next(screen.kind,screen.isHost);
+    const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
     this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
     this.deadlineTick();
   }
@@ -295,18 +295,22 @@ export class DuelClient {
   /** B18a: the seat this device drives (its session id, unless it rejoined an Away seat). */
   private seatId?:string;
   private get ownId(){return this.seatId??this.room?.sessionId;}
-  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;clearTimeout(this.graceTimer);this.graceTimer=undefined;}
-  private drawingEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
+  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;clearTimeout(this.graceTimer);this.graceTimer=undefined;}
+  private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
   private trackDeadline(){
-    const v=this.view;if((v?.phase!=='drawing'&&v?.phase!=='staging')||!v.deadline){if(this.deadlineBox)this.deadlineBox.hidden=true;this.paddock.timeLeft();return;}
-    this.drawingEnds=performance.now()+v.deadline.remainingMs;
-    if(!this.deadlineBox){this.deadlineBox=document.createElement('div');this.deadlineBox.className='duel-deadline';this.deadlineBox.setAttribute('role','timer');document.body.append(this.deadlineBox);}
-    this.deadlineBox.hidden=v.phase!=='drawing';this.deadlineTick();
+    const v=this.view;if(!v?.deadline){this.deadlineTick();return;}
+    this.deadlineEnds=performance.now()+v.deadline.remainingMs;
+    if(v.phase==='drawing'&&!this.deadlineBox){this.deadlineBox=document.createElement('div');this.deadlineBox.className='duel-deadline';this.deadlineBox.setAttribute('role','timer');document.body.append(this.deadlineBox);}
+    this.deadlineTick();
     this.deadlineTicker??=window.setInterval(()=>this.deadlineTick(),250);
   }
   private deadlineTick(){
-    const v=this.view,box=this.deadlineBox;if(this.gone||!box||(v?.phase!=='drawing'&&v?.phase!=='staging')){if(box)box.hidden=true;this.paddock.timeLeft();if(this.deadlineTicker!==undefined){clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;}return;}
-    const left=Math.max(0,this.drawingEnds-performance.now());box.textContent=`${Math.ceil(left/1000)} s`;box.dataset.urgent=String(left<10_000);this.paddock.timeLeft(Math.ceil(left/1000));
+    const v=this.view,box=this.deadlineBox;
+    if(box)box.hidden=this.gone||v?.phase!=='drawing';
+    if(this.gone||!v?.deadline){this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;return;}
+    const left=Math.max(0,this.deadlineEnds-performance.now()), seconds=Math.ceil(left/1000);
+    if(box&&!box.hidden){box.textContent=`${seconds} s`;box.dataset.urgent=String(left<10_000);}
+    this.paddock.timeLeft(seconds);
     if(v.phase!=='drawing')return;
     const own=v.drivers.find(d=>d.id===this.ownId);
     if(left<=0&&own&&!own.ready&&this.partialRound!==v.round){
@@ -331,7 +335,10 @@ export class DuelClient {
       if(this.paddock.open)this.present();
       if(!this.paddock.open||this.paddock.shownTitle==='Waiting for lines')this.paddock.message('check-line','Check your line',undefined,[{label:'Return to drawing',action:()=>this.paddock.close(),primary:true}]);
       this.status.textContent=text;
-    }else if(error.category==='lobby'){if(this.view?.phase==='lobby'||this.view?.phase==='results')this.status.textContent=text;}
+    }else if(error.category==='lobby'){
+      if(this.view?.phase==='lobby'){this.paddock.settingsRejected();this.present();}
+      if(this.view?.phase==='lobby'||this.view?.phase==='results')this.status.textContent=text;
+    }
     else this.connectionError(error);
   }
   /** Connection errors on the entry screen, with the action that fits (Create/Join stay available for a new code). */

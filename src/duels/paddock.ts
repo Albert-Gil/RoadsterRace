@@ -3,6 +3,7 @@ import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCa
 import { COACH_CARDS, type CoachId } from './coach';
 import { enterTransition } from '../ui/transition';
 import { duelVenues } from './protocol';
+import { CUPS } from '../core/progression';
 const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
@@ -90,6 +91,13 @@ export class Paddock {
   private coach = el('aside', '', 'paddock-coach');
   private coachId = '';
   private settingsBox = el('div', '', 'paddock-settings');
+  private circuitSection = el('section', '', 'setup-section');
+  private gpSection = el('section', '', 'setup-section gp-format');
+  private gpDraft?: string[];
+  private gpPending?: string;
+  private gpKey = '';
+  private startButton?: HTMLButtonElement;
+  private startBlocked = false;
   private venueBox = el('div', '', 'paddock-venues');
   private lapsBox = fromMarkup(lapButtonsMarkup(DEFAULT_DUEL_LAPS, 6, 'Race distance'));
   private chosen = { circuit: '', laps: DEFAULT_DUEL_LAPS, capacity: 4 };
@@ -144,10 +152,10 @@ export class Paddock {
       this.handlers.settings(this.chosen.circuit, this.chosen.laps, this.chosen.capacity);
     });
     this.capacitySection.append(fromMarkup(setupLabel(3, 'ROOM SIZE', 'Seats in this room')), this.capacityBox);
-    const circuitSection = el('section', '', 'setup-section'), lapsSection = el('section', '', 'setup-section');
-    circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
+    const lapsSection = el('section', '', 'setup-section');
+    this.circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
     lapsSection.append(fromMarkup(setupLabel(2, 'RACE DISTANCE', 'One drawn line, repeated each lap')), this.lapsBox);
-    this.settingsBox.append(circuitSection, lapsSection, this.capacitySection);
+    this.settingsBox.append(this.circuitSection, lapsSection, this.capacitySection);
     this.settingsNumbers = [...this.settingsBox.querySelectorAll<HTMLElement>('.setup-number')];
     this.seatsSection.append(fromMarkup(setupLabel(1, 'DRIVERS', 'Two to four devices')));
     this.roomColumns.append(this.roomMain, this.roomSide);
@@ -169,11 +177,12 @@ export class Paddock {
   get open() { return this.dialog.open && this.closing === undefined; }
   /** The paddock hides the whole scene (open, full screen and not fading out): the scene may skip rendering. */
   get covering() { return this.open && this.dialog.dataset.compact !== 'true'; }
-  /** Shows `seconds` left (waiting and staging screens only), or hides it. */
+  /** Shows the current waiting, loading, or Grand Prix intermission deadline. */
   timeLeft(seconds?: number) {
-    const show = seconds !== undefined && (this.screenKey === 'waiting' || this.screenKey === 'loading' || this.screenKey === 'intro');
+    const intermission = this.screenKey === 'results';
+    const show = seconds !== undefined && (intermission || this.screenKey === 'waiting' || this.screenKey === 'loading' || this.screenKey === 'intro');
     this.time.hidden = !show; if (!show) return;
-    setText(this.time, `${seconds} s left`); this.time.dataset.urgent = String(seconds! <= 10);
+    setText(this.time, intermission ? `Next race in ${seconds} s` : `${seconds} s left`); this.time.dataset.urgent = String(seconds! <= 10);
   }
   get shownTitle() { return this.title.textContent ?? ''; }
   remove() { this.cancelClose(); this.dialog.remove(); }
@@ -228,7 +237,7 @@ export class Paddock {
     }
     if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
     if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
-    this.guestBox.remove();
+    this.guestBox.remove(); this.gpSection.remove(); this.gpDraft = this.gpPending = undefined; this.gpKey = '';
     this.body.replaceChildren(); this.body.hidden = true;
   }
 
@@ -312,7 +321,7 @@ export class Paddock {
   raceBehind = false;
   /** Room, waiting, results, race menu, loading and reconnecting screens. */
   room(screen: DuelScreen, extras: RoomExtras) {
-    this.enter(screen.kind, screen.title); this.layout(screen.kind); this.showArt(screen.circuit);
+    this.enter(screen.kind, screen.title); this.layout(screen.kind); this.showArt(screen.nextCircuit ?? screen.circuit);
     setText(this.line, settingsLine(screen));
     this.code.hidden = screen.kind !== 'room' || !extras.code; if (extras.code) setText(this.code, extras.code);
     if (extras.code) this.code.setAttribute('aria-label', `Room code ${extras.code}`);
@@ -334,26 +343,51 @@ export class Paddock {
     }
     if (screen.kind === 'menu') { this.body.hidden = false; this.body.append(el('p', 'The race continues. Your car follows its line while this menu is open.')); }
     if (screen.kind === 'reconnecting') { this.body.hidden = false; this.body.append(el('p', this.raceBehind ? 'Your car is following its line. Controls return when you reconnect.' : 'Restoring your connection to the room.')); }
-    if (screen.kind === 'intro') { this.body.hidden = false; this.body.append(el('p', `Race ${screen.round ?? 1}`, 'intro-round'), el('p', 'Draw your line next. The timer is already running.')); }
+    if (screen.kind === 'intro') {
+      const race = screen.grandPrix ? `${screen.grandPrix.scored + 1} of ${screen.grandPrix.schedule.length}` : screen.round ?? 1;
+      this.body.hidden = false; this.body.append(el('p', `Race ${race}`, 'intro-round'), el('p', 'Draw your line next. The timer is already running.'));
+    }
+    if (screen.nextCircuit) {
+      this.body.hidden = false;
+      const next = el('p', '', 'gp-next'); next.append(el('span', 'Next circuit'), el('strong', duelVenueName(screen.nextCircuit))); this.body.append(next);
+    }
     if (screen.kind === 'results' && screen.podium?.length) { this.body.hidden = false; this.body.append(this.podium(screen.podium)); }
     if (screen.kind === 'results' && screen.grandPrix?.scored) {
-      // B22: championship totals (points this race in brackets); the full standings screen is B23.
-      const gp = screen.grandPrix, name = (id: string) => screen.cards.find(c => c.id === id)?.name ?? 'Driver', list = el('ol', '', 'gp-standings');
-      list.setAttribute('aria-label', 'Grand Prix standings');
-      for (const r of gp.standings) list.append(el('li', `${r.rank}. ${name(r.seat)} · ${r.points} pts (+${gp.last[r.seat] ?? 0})`));
-      this.body.hidden = false; this.body.append(list);
+      this.body.hidden = false; this.body.append(this.grandPrixStandings(screen));
     }
-    if (screen.kind === 'room' && screen.grandPrix) { this.body.append(el('p', `Grand Prix: ${screen.grandPrix.schedule.map(id => duelVenueName(id)).join(' → ')}`, 'gp-schedule')); }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderCards(screen);
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
-      setText(this.roomSummary.firstElementChild!, (screen.circuitName ?? '').toUpperCase());
+      this.startBlocked = !!screen.startBlocked;
+      this.renderGrandPrix(screen, extras);
+      setText(this.roomSummary.firstElementChild!, screen.grandPrix ? `GRAND PRIX · ${screen.grandPrix.schedule.length} RACES` : (screen.circuitName ?? '').toUpperCase());
       setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${screen.capacity ?? MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
     }
     this.renderActions(screen, extras);
     this.announce(screen);
+  }
+
+  private grandPrixStandings(screen: DuelScreen) {
+    const gp = screen.grandPrix!, section = el('section', '', 'gp-results'), list = el('ol', '', 'gp-standings');
+    list.setAttribute('aria-label', 'Grand Prix standings');
+    const cards = new Map(screen.cards.map(card => [card.id, card]));
+    for (const row of gp.standings) {
+      const card = cards.get(row.seat), driver = card ?? gp.drivers?.[row.seat];
+      const item = el('li', '', 'gp-standing'), rank = el('span', String(row.rank), 'gp-rank');
+      rank.setAttribute('aria-label', `Place ${row.rank}`);
+      const name = el('strong', driver?.name ?? 'Driver', 'gp-driver');
+      name.style.setProperty('--paint', this.paintColor(driver?.paint ?? ''));
+      const movement = el('span', row.movement ? `${row.movement > 0 ? '↑' : '↓'}${Math.abs(row.movement)}` : '', 'gp-movement');
+      if (row.movement) movement.setAttribute('aria-label', `${row.movement > 0 ? 'Up' : 'Down'} ${Math.abs(row.movement)} places`);
+      const points = el('span', `+${gp.last[row.seat] ?? 0}`, 'gp-points'); points.setAttribute('aria-label', `${gp.last[row.seat] ?? 0} points this race`);
+      item.append(rank, name, movement, points, el('strong', `${row.points} pts`, 'gp-total'));
+      if (card?.you) item.classList.add('gp-you');
+      list.append(item);
+    }
+    section.append(el('h3', 'Grand Prix standings'), list);
+    return section;
   }
 
   /** B19 4.3: top three on steps (second, first, third from left); shared places share a step height. */
@@ -433,19 +467,20 @@ export class Paddock {
     const framed = screen.kind === 'room';
     // Guests in the room see the host's choice, read-only.
     if (framed && !screen.settings && screen.circuit) {
-      const key = `${screen.circuit}|${screen.laps}`;
+      const key = `${screen.circuit}|${screen.laps}|${!!screen.grandPrix}`;
       if (key !== this.guestKey) {
         this.guestKey = key;
         const circuit = fromMarkup(circuitPickerMarkup([screen.circuit], [screen.circuit], 'Room circuit')), laps = fromMarkup(lapButtonsMarkup(screen.laps ?? 1, 6, 'Room distance'));
         [...circuit.querySelectorAll('button'), ...laps.querySelectorAll('button')].forEach(b => { (b as HTMLButtonElement).disabled = true; });
         const a = el('section', '', 'setup-section'), b = el('section', '', 'setup-section');
-        a.append(fromMarkup(setupLabel(2, 'CIRCUIT', 'Chosen by the host')), circuit); b.append(fromMarkup(setupLabel(3, 'RACE DISTANCE', 'Chosen by the host')), laps);
-        this.guestBox.replaceChildren(a, b);
+        a.append(fromMarkup(setupLabel(3, 'CIRCUIT', 'Chosen by the host')), circuit); b.append(fromMarkup(setupLabel(screen.grandPrix ? 3 : 4, 'RACE DISTANCE', 'Chosen by the host')), laps);
+        this.guestBox.replaceChildren(...(screen.grandPrix ? [b] : [a, b]));
       }
       if (this.guestBox.parentElement !== this.roomSide) this.roomSide.append(this.guestBox);
     } else this.guestBox.remove();
     if (!screen.settings) { this.settingsBox.remove(); return; }
-    this.settingsNumbers.forEach((n, i) => setText(n, `${String(i + (framed ? 2 : 1)).padStart(2, '0')} /`));
+    this.circuitSection.hidden = !!screen.grandPrix;
+    this.settingsNumbers.forEach((n, i) => setText(n, `${String(i + (screen.grandPrix ? 2 : 3)).padStart(2, '0')} /`));
     if (framed) { if (this.settingsBox.parentElement !== this.roomSide) this.roomSide.append(this.settingsBox); }
     else if (this.settingsBox.parentElement !== this.panel) this.actions.before(this.settingsBox);
     const venues = [...extras.venues];
@@ -455,7 +490,8 @@ export class Paddock {
     if (screen.capacity) this.chosen.capacity = screen.capacity;
     this.maxSeats = extras.maxSeats ?? {};
     // Room size appears only when the server offers more than four seats somewhere (DUEL_MAX_SEATS; B12).
-    const most = Math.max(4, this.chosen.capacity, this.maxSeats[this.chosen.circuit] ?? 4), offered = Object.values(this.maxSeats).some(n => n > 4) || this.chosen.capacity > 4;
+    const maxForSchedule = Math.min(...(screen.grandPrix?.schedule ?? [this.chosen.circuit]).map(id => this.maxSeats[id] ?? 4));
+    const most = Math.max(4, this.chosen.capacity, maxForSchedule), offered = Object.values(this.maxSeats).some(n => n > 4) || this.chosen.capacity > 4;
     this.capacitySection.hidden = !offered;
     const capacityKey = `${most}|${screen.cards.length}`;
     if (capacityKey !== this.capacityKey) { this.capacityKey = capacityKey; this.capacityBox.replaceChildren(...Array.from({ length: most - 1 }, (_, i) => i + 2).map(n => fromMarkup(`<button type="button" data-seats="${n}" aria-label="${n} seats" aria-pressed="false"${n < screen.cards.length ? ' disabled' : ''}>${n}</button>`))); }
@@ -470,6 +506,70 @@ export class Paddock {
     }
     pressOne(this.venueBox, 'data-pick', this.chosen.circuit); pressOne(this.lapsBox, 'data-laps', String(this.chosen.laps)); pressOne(this.capacityBox, 'data-seats', String(this.chosen.capacity));
   }
+  private syncStart() {
+    if (this.startButton) this.startButton.disabled = this.startBlocked || !!this.gpDraft || !!this.gpPending;
+  }
+  settingsRejected() { this.gpPending = undefined; }
+  private renderGrandPrix(screen: DuelScreen, extras: RoomExtras) {
+    const schedule = screen.grandPrix?.schedule;
+    const venues = extras.venues.filter(v => (extras.maxSeats?.[v.id] ?? 4) >= (screen.capacity ?? 4));
+    const current = JSON.stringify(schedule ?? null);
+    if (!screen.isHost || this.gpPending === current) this.gpDraft = this.gpPending = undefined;
+    this.syncStart();
+    if (this.gpSection.parentElement !== this.roomSide) this.roomSide.prepend(this.gpSection);
+    const key = JSON.stringify([screen.isHost, screen.circuit, current, venues.map(v => v.id), !!this.gpDraft, this.gpPending]);
+    if (key === this.gpKey) return;
+    this.gpKey = key;
+    this.gpSection.replaceChildren(fromMarkup(setupLabel(2, 'RACE FORMAT', '')));
+    if (screen.isHost) {
+      const refresh = () => { this.gpKey = ''; this.renderGrandPrix(screen, extras); };
+      const choices = new Set(venues.map(v => v.id));
+      const submit = (next: string[] | null) => {
+        if (JSON.stringify(next) === current) { this.gpDraft = undefined; refresh(); return; }
+        this.gpPending = JSON.stringify(next); this.handlers.grandPrix(next); refresh();
+      };
+      const single = button('Single race', () => submit(null));
+      const gp = button('Grand Prix', () => {
+        if (this.gpDraft) return;
+        const first = venues.find(v => v.id === screen.circuit) ?? venues[0];
+        if (!schedule && !first) return;
+        this.gpDraft = schedule ? [...schedule] : [first.id, (venues.find(v => v.id !== first.id) ?? first).id];
+        refresh(); this.gpSection.querySelector('select')?.focus();
+      });
+      single.setAttribute('aria-pressed', String(!schedule && !this.gpDraft));
+      gp.setAttribute('aria-pressed', String(!!schedule || !!this.gpDraft));
+      single.disabled = !!this.gpPending;
+      gp.disabled = !!this.gpPending || (!schedule && !venues.length);
+      const controls = el('div', '', 'gp-controls'); controls.append(single, gp); this.gpSection.append(controls);
+      const draft = this.gpDraft;
+      if (draft) {
+        const pending = !!this.gpPending;
+        const presets = el('div', '', 'gp-controls'); presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Preset cups');
+        for (const cup of CUPS) {
+          const preset = button(cup.name, () => { this.gpDraft = [...cup.rounds]; refresh(); this.gpSection.querySelector('select')?.focus(); });
+          preset.disabled = pending || !cup.rounds.every(id => choices.has(id));
+          if (preset.disabled && !pending) preset.title = 'Some circuits are unavailable at this room size.';
+          presets.append(preset);
+        }
+        const rounds = el('div', '', 'gp-rounds');
+        const save = button(pending ? 'Saving schedule…' : 'Save schedule', () => submit([...draft]), true);
+        const updateSave = () => { save.disabled = pending || !draft.every(id => choices.has(id)); };
+        draft.forEach((id, i) => {
+          const label = el('label', `Race ${i + 1}`), select = el('select');
+          for (const venue of venues) { const option = el('option', venue.name); option.value = venue.id; select.append(option); }
+          if (!choices.has(id)) { const option = el('option', `${duelVenueName(id)} unavailable`); option.value = id; option.disabled = true; select.prepend(option); }
+          select.value = id; select.disabled = pending; select.onchange = () => { draft[i] = select.value; updateSave(); }; label.append(select); rounds.append(label);
+        });
+        const focusLastRace = () => { const selects = this.gpSection.querySelectorAll('select'); selects[selects.length - 1]?.focus(); };
+        const add = button('Add race', () => { draft.push(venues[0].id); refresh(); focusLastRace(); }); add.disabled = pending || draft.length >= 6 || !venues.length;
+        const remove = button('Remove last race', () => { draft.pop(); refresh(); focusLastRace(); }); remove.disabled = pending || draft.length <= 2;
+        const cancel = button('Cancel', () => { this.gpDraft = undefined; refresh(); this.gpSection.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus(); }); cancel.disabled = pending;
+        const edit = el('div', '', 'gp-controls'); updateSave(); edit.append(add, remove, cancel, save);
+        this.gpSection.append(presets, rounds, edit);
+      }
+    }
+    if (!this.gpDraft && (schedule || !screen.isHost)) this.gpSection.append(el('p', schedule ? `Grand Prix: ${schedule.map(duelVenueName).join(' → ')}` : 'Single race', 'gp-schedule'));
+  }
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const canShare = typeof share.share === 'function';
@@ -483,13 +583,7 @@ export class Paddock {
       if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
       for (const f of screen.freeable ?? []) list.push(button(`Free ${f.name}’s seat`, () => this.handlers.remove(f.id)));
-      if (screen.canStart) {
-        // B22: Grand Prix of this circuit and the next two offered (2–6 races; the schedule UI comes with B23).
-        const ids = extras.venues.map(v => v.id), at = Math.max(0, ids.indexOf(screen.circuit ?? '')), cup = [0, 1, 2].map(k => ids[(at + k) % ids.length]).filter((v, k, a) => a.indexOf(v) === k);
-        const gp = button(screen.grandPrix ? 'Single race instead' : `Grand Prix · ${cup.length} races`, () => this.handlers.grandPrix(screen.grandPrix ? null : cup));
-        gp.disabled = !screen.grandPrix && cup.length < 2; list.push(gp);
-      }
-      if (screen.canStart) { const start = button('Start drawing', () => this.handlers.start(), true); start.disabled = !!screen.startBlocked; list.push(start); }
+      if (screen.canStart) { this.startButton = button('Start drawing', () => this.handlers.start(), true); this.syncStart(); list.push(this.startButton); }
     }
     if (screen.kind === 'waiting') for (const d of extras.removable) list.push(button(`Remove ${d.name}`, () => this.handlers.remove(d.id)));
     if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
@@ -524,7 +618,7 @@ export class Paddock {
     else if (screen.kind === 'room') text = 'Waiting for the host to start.';
     else if (screen.kind === 'waiting') { const drawing = screen.cards.filter(c => c.status === 'drawing').map(c => c.name); text = screen.cards.some(c => c.you && c.status === 'sending') ? 'Sending your line to the room…' : drawing.length ? `Waiting for ${drawing.join(', ')}.` : screen.cards.some(c => c.status === 'reconnecting') ? 'Waiting for a driver to reconnect.' : 'Lines locked. Countdown starts automatically.'; }
     else if (screen.kind === 'intro') text = `${screen.circuitName}: your drawing starts in a moment.`;
-    else if (screen.kind === 'results') text = !screen.enoughForRematch ? (screen.canChangeCircuit ? 'Another race needs at least two drivers. Change circuit to invite more.' : 'Another race needs at least two drivers.')
+    else if (screen.kind === 'results' && !screen.grandPrix) text = !screen.enoughForRematch ? (screen.canChangeCircuit ? 'Another race needs at least two drivers. Change circuit to invite more.' : 'Another race needs at least two drivers.')
       : !screen.isHost && !screen.ownVote ? 'Vote to race again, or wait while the host picks a new circuit.'
       : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';
     if (text !== this.announced) { this.announced = text; this.status.textContent = text; }

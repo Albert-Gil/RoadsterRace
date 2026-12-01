@@ -62,6 +62,7 @@ export interface DuelScreen {
   round?: number;
   /** B22: the Grand Prix set in the lobby, or running. */
   grandPrix?: GrandPrixView;
+  nextCircuit?: string;
   /** B22 Results: races remain, so the host may start the next one before the deadline. */
   canNext?: boolean;
 }
@@ -94,7 +95,9 @@ function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine:
     case 'staging': return seat.sittingOut ? 'sitting-out' : seat.loaded ? 'ready' : 'loading';
     case 'countdown': return seat.sittingOut ? 'sitting-out' : 'ready';
     case 'racing': return seat.sittingOut ? 'sitting-out' : seat.withdrawn ? 'out' : standing?.finished ? 'finished' : 'racing';
-    case 'results': return seat.vote === 'same' ? 'race-again' : seat.vote === 'redraw' ? 'new-lines' : 'deciding';
+    case 'results':
+      if (view.grandPrix?.scored) return seat.sittingOut ? 'sitting-out' : seat.withdrawn || standing?.finishTime == null ? 'out' : 'finished';
+      return seat.vote === 'same' ? 'race-again' : seat.vote === 'redraw' ? 'new-lines' : 'deciding';
   }
 }
 
@@ -136,7 +139,10 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
       return input.menu ? { ...base, kind: 'menu', title: 'Race menu' } : { ...base, kind: 'race', title: duelVenues[view.circuit] ?? 'Race' };
     case 'results': {
       const here = view.drivers.filter(d => d.connected), gp = view.grandPrix && view.grandPrix.scored > 0 ? view.grandPrix : undefined;
-      if (gp) return { ...base, kind: 'results', title: gp.scored < gp.schedule.length ? `Race ${gp.scored} of ${gp.schedule.length}` : 'Grand Prix results', canChangeCircuit: isHost, canNext: isHost && gp.scored < gp.schedule.length, enoughForRematch: false, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null) };
+      if (gp) {
+        const nextCircuit = gp.schedule[gp.scored];
+        return { ...base, kind: 'results', title: nextCircuit ? `Race ${gp.scored} of ${gp.schedule.length}` : 'Grand Prix results', nextCircuit, canChangeCircuit: isHost, canNext: isHost && !!nextCircuit, enoughForRematch: false, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null) };
+      }
       return {
         ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null),
         waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.length >= 2,

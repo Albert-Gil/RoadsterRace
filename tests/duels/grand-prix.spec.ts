@@ -3,9 +3,7 @@ import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { pickLaps, pickPaint } from './pick';
 
-// B22: the host sets a Grand Prix in the lobby; race 1 is scored per seat, Results show the standings, Next race moves
-// both devices to the next circuit, and End Grand Prix returns the room to the lobby.
-test('B22: a two-device Grand Prix scores race 1, moves to race 2 on the next circuit and ends in the lobby', async ({ browser }) => {
+test('B23: two devices race a custom Grand Prix, see the intermission and final table, and return to the lobby', async ({ browser }, testInfo) => {
   test.setTimeout(420_000);
   const contexts = await Promise.all([0, 1].map(() => browser.newContext()));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
@@ -18,19 +16,47 @@ test('B22: a two-device Grand Prix scores race 1, moves to race 2 on the next ci
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
     await pickPaint(guest, 'crimson'); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await expect(room).toContainText('2 of', { timeout: 60000 });
-    await room.getByRole('button', { name: /^Grand Prix · \d races$/ }).click();
+    const baseSize = host.viewportSize()!;
+    await host.setViewportSize({ width: 390, height: 844 });
+    await room.getByRole('button', { name: 'Grand Prix', exact: true }).click();
+    await room.getByRole('button', { name: 'Pacific Cup', exact: true }).click();
+    await expect(room.getByRole('combobox', { name: 'Race 2', exact: true })).toHaveValue('santa-monica');
+    await expect(room.getByRole('combobox', { name: 'Race 3', exact: true })).toHaveValue('golden-gate');
+    await host.screenshot({ path: testInfo.outputPath('schedule-portrait.png'), animations: 'disabled' });
+    await host.setViewportSize({ width: 844, height: 390 });
+    await host.screenshot({ path: testInfo.outputPath('schedule-landscape.png'), animations: 'disabled' });
+    await room.getByRole('button', { name: 'Remove last race', exact: true }).click();
+    await expect(room.getByRole('button', { name: 'Remove last race', exact: true })).toBeDisabled();
+    await room.getByRole('combobox', { name: 'Race 2', exact: true }).selectOption('golden-gate');
+    await expect(room.getByRole('button', { name: 'Start drawing' })).toBeDisabled();
+    await room.getByRole('button', { name: 'Save schedule' }).click();
+    await host.setViewportSize(baseSize);
     await expect(guest.getByRole('dialog')).toContainText('Grand Prix:', { timeout: 15000 });
+    await expect(guest.getByRole('dialog').locator('.gp-schedule')).toHaveText('Grand Prix: Newport Island → Golden Gate');
+    await expect(guest.getByRole('button', { name: 'Grand Prix', exact: true })).toHaveCount(0);
     await room.getByRole('button', { name: 'Start drawing' }).click();
     await draw(host, false); await draw(guest, false);
-    for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: /^Race 1 of \d$/ })).toBeVisible({ timeout: 240000 });
+    for (const p of [host, guest]) {
+      await expect(p.getByRole('dialog').getByRole('heading', { name: 'Race 1 of 2' })).toBeVisible({ timeout: 240000 });
+      await expect(p.locator('.gp-next')).toHaveText(/Next circuit.*Golden Gate/);
+      await expect(p.getByRole('dialog').getByRole('timer')).toHaveText(/^Next race in \d+ s$/);
+    }
+    await expect(guest.getByRole('button', { name: 'Next race', exact: true })).toHaveCount(0);
     await expect(host.locator('.gp-standings li')).toHaveCount(2);
     await expect(host.locator('.gp-standings')).toContainText('pts');
-    const first = await host.evaluate(() => (window as any).__roadster.getTrack().id);
     await host.getByRole('button', { name: 'Next race' }).click();
     await Promise.all([host, guest].map(p => waitForPhase(p, 'drawing', 60000)));
-    expect(await guest.evaluate(() => (window as any).__roadster.getTrack().id)).not.toBe(first);
+    expect(await guest.evaluate(() => (window as any).__roadster.getTrack().id)).toBe('golden-gate');
     await draw(host, false); await draw(guest, false);
-    for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: /^Race 2 of \d$/ })).toBeVisible({ timeout: 240000 });
+    for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Grand Prix results' })).toBeVisible({ timeout: 240000 });
+    await expect(room.getByText('Race again or New lines', { exact: true })).toHaveCount(0);
+    await expect(room.locator('.seat-card[data-status="deciding"]')).toHaveCount(0);
+    await expect(host.getByRole('dialog').getByRole('timer')).toBeHidden();
+    await expect(host.getByRole('button', { name: 'Next race', exact: true })).toHaveCount(0);
+    await host.setViewportSize({ width: 390, height: 844 });
+    await host.screenshot({ path: testInfo.outputPath('standings-portrait.png'), animations: 'disabled' });
+    await host.setViewportSize({ width: 844, height: 390 });
+    await host.screenshot({ path: testInfo.outputPath('standings-landscape.png'), animations: 'disabled' });
     await host.getByRole('button', { name: 'End Grand Prix' }).click();
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(errors).toEqual([]);

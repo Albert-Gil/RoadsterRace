@@ -63,7 +63,7 @@ Phase 3 of the brief is *refinement*, not new architecture.
 3. **Lifecycle refinements** (loading/staging gate, server drawing deadline, intermission deadlines, graceful shutdown).
 4. **Private Grand Prix** on a generalized `core/tournament.ts` (seat-keyed, DNF-aware, 2–8 drivers, one points module).
 5. **Roadster Radio** as an independent, flag-gated subsystem on LiveKit Cloud's free Build plan (Q4), in waiting
-   phases only (which ones: Q12), with grants stopped at the boundary and **server-side** participant removal at
+   lobby only (Q12), with grants stopped at the boundary and **server-side** participant removal at
    gameplay phases (failure guarantee: Q13). Never P2P mesh at 8 participants.
 6. Seven and eight seats, and multi-process scaling, only when measurements cross the thresholds in §10.
 
@@ -283,8 +283,8 @@ Module boundaries:
                  any phase: idle 15 min outside a race → CLOSED; race > 15 min → remaining cars DNF
 ```
 
-Voice phases: **pending owner decision Q12** (§16). Whatever is chosen is one predicate (`voiceAllowed(phase, format)`)
-used for grants and revocation; voice is never allowed in DRAWING, STAGING, COUNTDOWN or RACING. The same diagram
+Voice phase: **lobby only**, as approved in Q12 (§16). One predicate (`voiceAllowed(phase, format)`) governs
+grants and revocation. The same diagram
 already contains B27's host transition RESULTS → LOBBY ("host: back to lobby"), which B08 must keep.
 
 ### 5.2 State ownership
@@ -340,7 +340,7 @@ button):
 | 9 | Race | — | existing HUD | finish |
 | 10 | Results / podium | all | top three podium, times, DNFs | vote or intermission |
 | 11 | Championship standings | all (GP) | points this round, totals, movement arrows | intermission deadline |
-| 12 | Intermission | all | next circuit, time left, Radio | auto or host "Next" |
+| 12 | Intermission | all | next circuit, time left | auto or host "Next" |
 | 13 | Next race / lobby | host | Race again / New lines (single) or next round (GP); Back to lobby | — |
 
 ### 6.1 After a race: change circuit first (owner request 2026-11-29)
@@ -490,7 +490,7 @@ Today a seat is kept 30 s (`allowReconnection(c, 30)`) and the reclaim token liv
 
 ## 8. Voice architecture — Roadster Radio
 
-Requirements recap: optional, 2–8 participants, waiting phases only (which ones: owner decision Q12), independent of
+Requirements recap: optional, 2–8 participants, lobby only (Q12), independent of
 the simulation, failure never affects play, mute/deafen/volume/speaking, short-lived authorization, cleanup.
 
 Free-tier sizing [H: LiveKit Build quota as cited in review finding 9]: 5,000 participant-minutes a month count every
@@ -520,13 +520,15 @@ Gameplay isolation (defence in depth; review finding 8):
    disconnect; the UI hides Radio controls.
 3. Server: then removes the generation's participants through the provider API (connected, departed and
    never-connected grants), retrying with backoff; tokens are short-lived and re-minted per window. If the provider
-   cannot be reached, normal clients are already silent (2.); what a modified client can do until removal succeeds
-   is owner decision Q13. Radio stays off if the agreed guarantee is not met.
+   cannot be reached, the official client stops capture and playback immediately (2.). An already-connected modified
+   client may remain connected until removal succeeds. Do not issue fresh grants for that room until cleanup is confirmed (Q13).
 4. Independence: voice runs in its own lazy chunk behind small client and server adapters; every voice call is
    wrapped and failures only show "Radio unavailable"; the game clock never waits on the provider.
 
-UX: explicit opt-in per session ("Join Radio" → microphone permission prompt), mute, deafen, per-participant volume,
-speaking ring on seat cards, reconnect automatically while in lobby. iOS app needs `NSMicrophoneUsageDescription` in
+UX: explicit opt-in, mute, deafen, per-participant volume, speaking ring on seat cards, and reconnect while in the lobby.
+Every lobby entry starts with the microphone muted. The host can mute every driver at once or mute a single driver.
+Only the driver can choose to turn on their microphone. Apply host mute via the server so it applies across devices.
+iOS app needs `NSMicrophoneUsageDescription` in
 `ios/App/App/Info.plist` (absent today [V]) [A: Capacitor WKWebView supports getUserMedia on iOS ≥ 14.3].
 
 Many rooms: provider rooms are created on demand per room code and closed on revoke; our server holds no media.
@@ -735,15 +737,15 @@ DNF, leavers; local tournaments unchanged (`tests/unit` tournament tests green, 
   voice transition if Radio exists) · 5.4 Standings/intermission screens (S). Blocked by: 1.4, 3.1, 3.5 (B18a), Q2,
   Q7, Q8.
 
-### Phase 6 — Roadster Radio (self-contained, any turn after B15; phases per Q12)
+### Phase 6 — Roadster Radio (self-contained, any turn after B15; lobby only per Q12)
 Verified when: B-voice passes, including connected, departed and never-connected grants, delayed joins, reconnects,
 provider errors, backgrounding and room closure; killing the provider (bad key) leaves rooms fully playable; no audio
-after the boundary on normal clients; the Q13 guarantee holds for modified clients. Ships for the approved single-race
-phases first; the Grand Prix voice transition is added with B22.
+after the boundary on normal clients; the Q13 guarantee holds for modified clients. Check muted entry on every lobby
+return and host mute-one/mute-all in both race formats.
 - 6.1 Provider account and secrets (owner, Q4) · 6.2 `server/voice.ts` grant/revoke (S) · 6.3 Voice policy predicate
   and generation (XS) · 6.4 Lazy client + controls behind a small media adapter (M; mobile CPU, denied permission,
   Bluetooth, interruptions, background/foreground on hosted Safari and Capacitor) · 6.5 iOS permission string (XS).
-  Blocked by: 3.1 (phases), Q4, Q12, Q13.
+  The owner created the LiveKit project and resolved Q12 and Q13 on 2026-12-01. Configure Render credentials for testing after the adapter is ready.
 
 ### Phase 7 — Integrated testing and optimization
 B-soak, B-reconnect, B-restart, B-client on owner devices; O2/O4 only if P0/P7 data justify. Blocked by: 2–6 as they land.
@@ -786,10 +788,10 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B19 | Private Race naming + screens (4.x) — 4.1 rename **done 2026-11-30** (`63a5f4e`); 4.2 track intro (2 s, skippable) + time left on waiting/staging + start rows, 4.3 podium, 4.4 shared transition (`src/ui/transition.ts`) **done 2026-11-30**; phone shots in `tests/duels/screens.spec.ts`; iPhone check pending | S–M | B15, B16 | screenshots |
 | B20 | Points module (5.1) — **done 2026-11-30** (`07c9cf5`): `src/core/points.ts` (local 10/6/4/0; cup and online GP 10/6/4/3/2/1, Q2); tournament and cup use it | XS | — | `points.test.ts` |
 | B21 | Tournament core v2 (5.2) — **done 2026-11-30** (`93074d6`): `src/core/series.ts` seat-keyed 2–8, DNF, v1 migration, ties, identity, invalidation | S | B20 | `series.test.ts` |
-| B22 | Server Series + GP lobby (5.3) — **done 2026-12-01**: server GP (protocol 10) freezes the roster by seat ID at race 1, scores each race once, and uses a 20 s intermission or host Next. The host's lobby ends it. The lobby toggle still picks this circuit plus the next two until B23. Local tournaments use series v2 with `p0`–`p3`, in-place v1 save migration, 10/6/4/0 points and shared titles on equal points. | M | B08, B15, B18a, B21 | `tests/duels/grand-prix.spec.ts`, `tests/unit/tournament.test.ts`, `tests/unit/series.test.ts` |
-| B23 | Standings/intermission UI (5.4) | S | B22 | screenshots |
-| B24 | Voice adapter + policy predicate + generation (6.2–6.3) | S | B15, owner LiveKit account, Q12, Q13 | grants stop at the boundary; removal < 1 s when the provider is up |
-| B25 | Voice client + controls (6.4–6.5) | M | B24 | B-voice incl. mobile capture cases |
+| B22 | Server Series + GP lobby (5.3) — **done 2026-12-01**: server GP (protocol 10) freezes the roster by seat ID at race 1, scores each race once, and uses a 20 s intermission or host Next. The host's lobby ends it. Local tournaments use series v2 with `p0`–`p3`, in-place v1 save migration, 10/6/4/0 points and shared titles on equal points. | M | B08, B15, B18a, B21 | `tests/duels/grand-prix.spec.ts`, `tests/unit/tournament.test.ts`, `tests/unit/series.test.ts` |
+| B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
+| B24 | Voice adapter, lobby policy, generations, host mute authority (6.2–6.3) | S | B15 | grants stop at the boundary; removal < 1 s when the provider is up; no new grants until outage cleanup |
+| B25 | Voice client, muted lobby entry, mute-one/mute-all controls (6.4–6.5) | M | B24 | B-voice incl. mobile capture and moderation |
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
@@ -847,8 +849,8 @@ in `docs/reviews/` before starting.
 | Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
 | Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | (a) set `DUEL_CAPACITY=6` in Render now (two heavy rooms no longer run together); (b) keep 9.2 and watch `/stats` `behindMs` | Any time; a Render setting, no deploy |
-| Q12 | Which waiting phases allow Roadster Radio | (a) lobby and Results of single races, plus Grand Prix standings/intermission once GP exists; (b) lobby and single-race Results only; (c) lobby only | B24 (Phase 6) |
-| Q13 | Guarantee when the provider cannot remove a participant at the boundary | (a) normal clients stop instantly; a modified client may keep transmitting until removal succeeds (retries) or its short grant lapses; (b) Radio only when removal is confirmed, otherwise Radio off for that room | B24 (Phase 6) |
+| Q12 | Which phases allow Roadster Radio | **Decided 2026-12-01: lobby only.** Muted on each lobby entry. Host can mute one driver or everyone. | B24/B25 (Phase 6) |
+| Q13 | Cutoff if the provider is unreachable at the boundary | **Decided 2026-12-01 (owner delegated):** official app stops capture and playback immediately; the race continues while the server retries removal. An already-connected modified client may stay connected until removal succeeds. Keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. | B24 (Phase 6) |
 | Q14 | Allow Auto graphics to step back **up** within a session (exception to the `AGENTS.md` rule) | Ask only if the B28b trace shows loading-caused drops that the two-window rule does not fix | After B28b |
 
 **Remaining approval:** the owner approves this plan before Phase 0 starts. After Phase 0 the baseline numbers are

@@ -7,6 +7,14 @@ const room = (extra: Partial<RoomView> = {}): RoomView => ({ capacity: 4, phase:
 const input = (extra: Partial<DuelScreenInput> = {}): DuelScreenInput => ({ view: room(), sessionId: 'a', connection: 'connected', sceneReady: true, sendingLine: false, menu: false, ...extra });
 
 describe('Private Races screen model', () => {
+  it('shows the upcoming Grand Prix circuit to everyone and the advance action to the host only', () => {
+    const grandPrix = { schedule: ['coastal-launch', 'golden-gate'], scored: 1, roster: ['a', 'b'], standings: [], last: {} };
+    const view = room({ phase: 'results', grandPrix });
+    expect(duelScreen(input({ view }))).toMatchObject({ title: 'Race 1 of 2', nextCircuit: 'golden-gate', canNext: true });
+    expect(duelScreen(input({ view, sessionId: 'b' }))).toMatchObject({ nextCircuit: 'golden-gate', canNext: false });
+    expect(duelScreen(input({ view })).cards.map(c => c.status)).toEqual(['out', 'out']);
+    expect(duelScreen(input({ view: { ...view, grandPrix: { ...grandPrix, scored: 2 } } }))).toMatchObject({ title: 'Grand Prix results', nextCircuit: undefined, canNext: false });
+  });
   it('starts on the entry screen and shows Connecting while a room is being reached', () => {
     expect(duelScreen(input({ view: undefined, connection: 'idle' })).kind).toBe('entry');
     expect(duelScreen(input({ view: undefined, connection: 'connecting' }))).toMatchObject({ kind: 'connecting', title: 'Connecting' });
