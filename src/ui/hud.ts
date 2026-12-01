@@ -29,7 +29,7 @@ export function renderHud({ phase, race, mode, ownSeat, playerCount, lapCount, t
     const i = ownSeat ?? Number(pad.dataset.racer), hop = pad.dataset.ability === 'hop';
     const s = race?.racers[i].state, remaining = s ? Math.max(0, ((hop ? s.hopReadyAt : s.thrustReadyAt) ?? s.time) - s.time) : 0;
     const recovering = !!s && (s.time < s.recoveringUntil || s.recoveryWaiting);
-    // Private Duels accept a press in the last countdown beat (sent at GO), so their pads stay live.
+    // Private Races accept a press in the last countdown beat (sent at GO), so their pads stay live.
     pad.disabled = phase === 'countdown' && ownSeat === undefined || (phase === 'racing' && (!!s?.finished || recovering || hop && s?.movement === 'airborne'));
     pad.style.setProperty('--charge', `${clamp(1 - remaining / (hop ? RULES.hopRecharge : RULES.thrustRecharge), 0, 1) * 360}deg`);
     if (hop) {

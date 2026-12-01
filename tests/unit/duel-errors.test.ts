@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure } from '../../src/duels/errors';
 
-describe('typed Private Duel errors', () => {
+describe('typed Private Race errors', () => {
   it('give each reason a fixed category and action', () => {
     expect(duelError('line-unreadable').category).toBe('drawing');
     expect(duelError('circuit-version').category).toBe('lobby');

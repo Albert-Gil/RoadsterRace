@@ -3,7 +3,7 @@ import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { circuitCard, pickCircuit, pickLaps } from './pick';
 
-// The Private Duels paddock (src/duels/paddock.ts): in-place updates, covered rendering, a device that is
+// The Private Races paddock (src/duels/paddock.ts): in-place updates, covered rendering, a device that is
 // still loading its circuit, and leaving while a room is being reached.
 const softwareGraphics = process.env.WEBGL_BACKEND !== 'd3d11';
 async function player(browser: Browser) {
@@ -15,7 +15,7 @@ async function player(browser: Browser) {
 }
 async function createRoom(host: Page, name = 'Harbor Racer', laps = 1) {
   await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
-  await host.getByRole('button', { name: 'Private Duel' }).click();
+  await host.getByRole('button', { name: 'Private Race' }).click();
   await host.getByLabel('Driver name', { exact: true }).fill(name);
   // New rooms default to 2 laps (as on Race Setup); other specs pick 1 to stay short.
   if (laps === 2) await expect(host.getByRole('dialog').getByRole('group', { name: 'Race distance', exact: true }).getByRole('button', { name: '2 laps' })).toHaveAttribute('aria-pressed', 'true');
@@ -166,7 +166,7 @@ test('leaving while a room is being reached closes everything and nothing reopen
     let release!: () => void;
     const held = new Promise<void>(resolve => { release = resolve; });
     await page.goto('/'); await page.getByRole('button', { name: 'Multiplayer' }).click();
-    await page.getByRole('button', { name: 'Private Duel' }).click();
+    await page.getByRole('button', { name: 'Private Race' }).click();
     await page.route('**/health', async route => { await held; await route.continue().catch(() => {}); });
     await page.getByRole('button', { name: 'Create room' }).click();
     await expect(page.getByRole('dialog').getByText(/Connecting/)).toBeVisible();
@@ -194,7 +194,7 @@ test('first online race: tips appear once per device and Settings shows them aga
     await dialog.getByRole('button', { name: 'Home', exact: true }).click();
     await expect(host.getByRole('dialog')).toHaveCount(0);
     await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
     await host.getByRole('button', { name: 'Create room' }).click();
     await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
     await expect(host.getByRole('dialog').getByRole('note')).toBeHidden();
@@ -202,10 +202,10 @@ test('first online race: tips appear once per device and Settings shows them aga
     // Settings → Online race tips: the next room shows them again.
     await host.locator('button[data-action="settings"]').first().click();
     await host.locator('button[data-action="duel-tips"]').click();
-    await expect(host.locator('#duel-tips-note')).toContainText('next Private Duel');
+    await expect(host.locator('#duel-tips-note')).toContainText('next Private Race');
     await host.locator('button[data-action="close-settings"]').click();
     await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
     await host.getByRole('button', { name: 'Create room' }).click();
     await expect(host.getByRole('dialog').getByRole('note')).toContainText('Invite your friends', { timeout: 45000 });
   } finally { await leave(host); }

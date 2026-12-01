@@ -6,7 +6,7 @@ const seat = (id: string, extra: Partial<DriverSeat> = {}): DriverSeat => ({ id,
 const room = (extra: Partial<RoomView> = {}): RoomView => ({ capacity: 4, phase: 'lobby', circuit: 'coastal-launch', laps: 2, round: 0, host: 'a', drivers: [seat('a'), seat('b')], physics: 22, compiler: 21, trackVersion: 8, created: 1, ...extra });
 const input = (extra: Partial<DuelScreenInput> = {}): DuelScreenInput => ({ view: room(), sessionId: 'a', connection: 'connected', sceneReady: true, sendingLine: false, menu: false, ...extra });
 
-describe('Private Duels screen model', () => {
+describe('Private Races screen model', () => {
   it('starts on the entry screen and shows Connecting while a room is being reached', () => {
     expect(duelScreen(input({ view: undefined, connection: 'idle' })).kind).toBe('entry');
     expect(duelScreen(input({ view: undefined, connection: 'connecting' }))).toMatchObject({ kind: 'connecting', title: 'Connecting' });

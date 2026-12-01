@@ -25,7 +25,7 @@ describe('room server release step', () => {
     await expect(releaseRoomServer({ revision, contract: 'new', server, hook }, t.io)).resolves.toBe('skip-current');
     expect(t.calls.filter(c => c.startsWith('POST'))).toEqual([]);
   });
-  it('publishes website-only releases when Private Duels is deliberately unconfigured', async () => {
+  it('publishes website-only releases when Private Races is deliberately unconfigured', async () => {
     const t = io(() => { throw new Error('no server expected'); });
     await expect(releaseRoomServer({ revision, contract: 'new' }, t.io)).resolves.toBe('skip-unconfigured');
     expect(t.calls).toEqual([]);

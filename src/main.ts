@@ -104,7 +104,7 @@ const countdownElement = document.querySelector<HTMLElement>('.countdown')!, con
 const pauseButton = document.querySelector<HTMLButtonElement>('.pause-button')!, notice = document.querySelector<HTMLElement>('.race-notice')!;
 const diagnosticSection = document.querySelector<HTMLElement>('#diagnostics')!, raceProgress = document.querySelector<HTMLElement>('.race-progress')!;
 const labels = [...document.querySelectorAll<HTMLElement>('.vehicle-label')];
-/** Private Duels: subtle corner brackets that follow your own car for the whole race. */
+/** Private Races: subtle corner brackets that follow your own car for the whole race. */
 const ownBracket = Object.assign(document.createElement('div'), { className: 'own-car-bracket', hidden: true });
 labels[0]?.parentElement?.append(ownBracket);
 const coach = document.querySelector<HTMLElement>('.tutorial-coach')!;
@@ -602,7 +602,7 @@ function updateHud() {
     tourLabel: activeTour ? `ROUND ${roundIndex + 1}/${activeTour.state.rounds.length} · ${activeTrack.name.toUpperCase()}` : '',
     personalBest: personalLap?.duration, readyPlayers, driverName, hud, controls, raceProgress });
 }
-/** Corner brackets around your own car in a Private Duel, sized from its projected length, kept inside the course area. */
+/** Corner brackets around your own car in a Private Race, sized from its projected length, kept inside the course area. */
 function placeOwnBracket(own: RaceFrame['cars'][number] | undefined) {
   const seat = duel?.seatIndex ?? -1, visible = !!own && seat >= 0 && ['countdown', 'racing'].includes(phase) && !own.finished && own.time >= own.recoveringUntil && !own.recoveryWaiting;
   ownBracket.hidden = !visible;
@@ -704,7 +704,7 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'settings' && ['welcome', 'setup'].includes(phase)) openSettings();
   if (action === 'close-settings') closeSettings();
   if (action === 'sound') toggleSound();
-  if (action === 'duel-tips') { CoachCards.reset(); const note = document.querySelector('#duel-tips-note'); if (note) note.textContent = 'Tips will show on your next Private Duel.'; }
+  if (action === 'duel-tips') { CoachCards.reset(); const note = document.querySelector('#duel-tips-note'); if (note) note.textContent = 'Tips will show on your next Private Race.'; }
   if (action === 'graphics' && settingsDialog.open && isGraphicsChoice(target!.dataset.graphics)) { graphicsChoice = target!.dataset.graphics; graphicsPreference.choice = graphicsChoice; saveGraphicsPreference(graphicsPreference); world.setGraphics(graphicsChoice); refreshSettings(`[data-graphics="${graphicsChoice}"]`); }
   // A different backend needs a new engine: save and reload. Settings opens only on Home and race setup, so no race is lost.
   if (action === 'renderer' && settingsDialog.open && isRendererChoice(target!.dataset.renderer) && target!.dataset.renderer !== graphicsPreference.renderer) { graphicsPreference.renderer = target!.dataset.renderer; saveGraphicsPreference(graphicsPreference); const url = new URL(location.href); url.searchParams.delete('renderer'); location.replace(url); }
@@ -993,7 +993,7 @@ async function openDuel(code='', reclaimed?:Room, returnCircuit=activeCircuit.id
       home(){duel=undefined;resetDuelRace();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
     });
     duel.open(code,reclaimed);
-  } catch {showNotice('Could not load Private Duels. Please refresh.',5);}
+  } catch {showNotice('Could not load Private Races. Please refresh.',5);}
   finally{openingDuel=false;}
 }
 /** Drops the previous online race's frames and own-car display (new drawing round, back to the lobby, or leaving). */
@@ -1029,7 +1029,7 @@ try {
   const returnCircuit=activeCircuit.id;
   // Without an invite, Home appears now, over its hero picture; the scene joins it when loaded. The development
   // server (which the browser specs drive through window.__roadster) keeps Home until the scene is ready unless
-  // ?earlyHome is given; built sites (Pages, the Private Duels suite) always show it early.
+  // ?earlyHome is given; built sites (Pages, the Private Races suite) always show it early.
   if(!inviteCheck&&(!import.meta.env.DEV||circuitQuery.has('earlyHome')))setPhase('welcome');
   if(validInvite)reclaimed=await reclaimBeforeGraphics(validInvite);
   // Use the room's invite hint to build its course once on a cold start.

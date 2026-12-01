@@ -18,7 +18,7 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     // B03b: the host renders at SIX_SEAT_TIER (default medium; run once with low) and is measured while racing.
     const tier = process.env.SIX_SEAT_TIER || 'medium';
     await host.goto('/?graphics=' + tier); await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
     await host.getByLabel('Driver name', { exact: true }).fill('Host');
     await pickPaint(host, 'glacier'); await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();

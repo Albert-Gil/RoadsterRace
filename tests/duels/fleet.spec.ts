@@ -26,7 +26,7 @@ test('san-diego-fleet with 4 devices, both shortcuts, portrait drawing and priva
   try {
     await host.goto('/');
     await host.getByRole('button',{name:'Multiplayer'}).click();
-    await host.getByRole('button',{name:'Private Duel'}).click();
+    await host.getByRole('button',{name:'Private Race'}).click();
     await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
     await pickCircuit(host,'san-diego-fleet');
     await pickLaps(host,1);

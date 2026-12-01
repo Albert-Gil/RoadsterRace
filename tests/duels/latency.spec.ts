@@ -21,7 +21,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
   try {
     await host.goto(`/?duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`);
     await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);
     // If a room is not reached, report what the dialog said (connection failures: docs/OPEN_ISSUES.md OI-6).
     const said = async (page: typeof host) => (await page.locator('.paddock-status, .duel-updating').allInnerTexts().catch(() => ['(no dialog)'])).join(' | ').replace(/\s+/g, ' ').slice(0, 300);

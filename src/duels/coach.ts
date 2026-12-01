@@ -2,7 +2,7 @@ import type { DuelScreenKind } from './screen';
 
 /**
  * Guided first online race (plan step 4.4): short, dismissible cards in the paddock on a device's first
- * Private Duels. Never during racing (the race and loading screens have none). Dismissed cards are
+ * Private Races. Never during racing (the race and loading screens have none). Dismissed cards are
  * remembered on this device; Settings can show them again.
  */
 export type CoachId = 'invite' | 'private-lines' | 'pads' | 'rematch';
@@ -38,6 +38,6 @@ export class CoachCards {
     this.seen.add(id);
     try { this.storage?.setItem(COACH_STORAGE_KEY, JSON.stringify([...this.seen])); } catch { /* Private browsing: dismissed for this visit only. */ }
   }
-  /** Settings: show every card again on the next Private Duels. */
+  /** Settings: show every card again on the next Private Races. */
   static reset(storage: Store | undefined = browserStorage()) { try { storage?.removeItem(COACH_STORAGE_KEY); } catch { /* Nothing stored. */ } }
 }

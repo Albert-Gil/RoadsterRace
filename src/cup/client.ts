@@ -5,7 +5,7 @@ import type { DrawSample } from '../core/types';
 import { CUP_DEADLINE_DAYS, CUP_ERROR_TEXT, CUP_MAX_LAPS, CUP_PROTOCOL, type CupErrorReason, type CupPress, type CupView } from './protocol';
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, segmentedMarkup, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
-/** A new cup's distance unless the creator picks another (Race Setup and Private Duel default too). */
+/** A new cup's distance unless the creator picks another (Race Setup and Private Race default too). */
 export const DEFAULT_CUP_LAPS = 2;
 const CUP_CIRCUITS = 3;
 
@@ -119,7 +119,7 @@ export class CupClient {
       let available = false;
       try { const health = await (await fetch(new URL('/health', this.base ?? location.href), { cache: 'no-store' })).json() as { cup?: number | null }; available = health.cup === CUP_PROTOCOL; } catch { /* Unreachable: say so below. */ }
       if (this.closed) return;
-      if (!available) { this.show('unavailable', 'Weekend Cup', 'The Weekend Cup is not available right now. Private Duels still work.'); this.actions.append(button('Try again', () => void this.openCup(), true), button('Home', () => this.leave())); return; }
+      if (!available) { this.show('unavailable', 'Weekend Cup', 'The Weekend Cup is not available right now. Private Races still work.'); this.actions.append(button('Try again', () => void this.openCup(), true), button('Home', () => this.leave())); return; }
       return this.createScreen();
     }
     this.show('loading', 'Weekend Cup', 'Loading the cup…');

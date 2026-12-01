@@ -9,7 +9,7 @@ export const duelEndpoint = testEndpoint || import.meta.env.VITE_DUEL_SERVER ||
 let lastWake = -Infinity;
 /**
  * Opening the Multiplayer menu starts waking a sleeping room server (Render Free sleeps after 15 min idle), so
- * it is closer to ready when Private Duel is chosen. Fire-and-forget, at most once a minute; no credentials.
+ * it is closer to ready when Private Race is chosen. Fire-and-forget, at most once a minute; no credentials.
  */
 export function wakeDuelServer(now = Date.now()) {
   if (!duelEndpoint || now - lastWake < 60_000) return;

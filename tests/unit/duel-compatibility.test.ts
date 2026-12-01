@@ -4,7 +4,7 @@ import { judgeHealth, recheckWhileUpdating, type HealthVerdict } from '../../src
 const local = { protocol: 3, physics: 22, compiler: 21, tracks: { 'coastal-launch': 8 } };
 const body = (extra: object = {}) => ({ kind: 'http' as const, status: 200, body: { ok: true, ...local, venues: ['coastal-launch'], ...extra } });
 
-describe('Private Duel entry compatibility', () => {
+describe('Private Race entry compatibility', () => {
   it('keeps wake-up, connectivity and version mismatches distinct', () => {
     expect(judgeHealth(body(), local)).toEqual({ kind: 'ok', venues: ['coastal-launch'], maxSeats: {} });
     expect(judgeHealth({ kind: 'timeout' }, local)).toEqual({ kind: 'asleep' });

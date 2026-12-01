@@ -4,7 +4,7 @@ import { COACH_CARDS, type CoachId } from './coach';
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
 /**
- * The Private Duels paddock: one full-screen, circuit-led overlay, mounted once (plan step 4.2).
+ * The Private Races paddock: one full-screen, circuit-led overlay, mounted once (plan step 4.2).
  * It renders a DuelScreen (src/duels/screen.ts) in place: player cards are kept by seat id and only their
  * changed text is touched, an open circuit picker and the focused control survive updates, and a press
  * that began on the previous screen cannot act on a new one (the press guard advances only when the
@@ -143,7 +143,7 @@ export class Paddock {
     this.roomSummary.append(el('strong'), el('span'));
     this.title.id = 'private-duel-title';
     this.dialog.setAttribute('aria-labelledby', this.title.id);
-    this.head.append(el('span', 'Private Duel', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress);
+    this.head.append(el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress);
     // The host settings are attached only while shown, so the entry form's own Circuit picker is the only one.
     this.coach.setAttribute('role', 'note'); this.coach.hidden = true;
     this.panel.append(this.head, this.coach, this.body, this.seats, this.actions, this.status);
@@ -219,7 +219,7 @@ export class Paddock {
    * the summary and the main button in the footer. Returns its controls; the client wires probing and connecting.
    */
   entry(driver: { name: string; paint: string }, finishes: readonly { id: string; name: string }[], venues: readonly { id: string; name: string }[], home: () => void, invited = false): EntryForm {
-    this.enter('entry', 'Private Duel'); this.layout('entry');
+    this.enter('entry', 'Private Race'); this.layout('entry');
     this.line.textContent = 'Race friends on your own devices. Only you can see your line.'; this.code.hidden = true;
     this.seats.hidden = true; this.renderCoach(undefined); this.settingsBox.remove(); this.cards.clear(); this.seats.replaceChildren(); this.actionKey = '';
     const paints = finishes.map(f => ({ ...f, color: this.paintColor(f.id) }));

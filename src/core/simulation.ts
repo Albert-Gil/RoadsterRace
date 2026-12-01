@@ -47,7 +47,7 @@ export class RaceSimulation {
   markLapIncident(kind:'barrierContacts'|'carContacts'|'recoveries'){this.lapIncidents[kind]++;}
   private queuedThrust = false;
   private queuedHop = false;
-  /** Outcome of the last evaluated press per ability, until taken (Private Duel acknowledgments). */
+  /** Outcome of the last evaluated press per ability, until taken (Private Race acknowledgments). */
   private outcomes: Partial<Record<Ability, RuleOutcome>> = {};
   private lastSafeDistance = 0;
   /** This car's last nearest centre-line segment (a seed for the surface query; never changes its result). */

@@ -4,7 +4,7 @@ import { assetUrl } from './urls';
 import { circuitArtRevision } from './themes';
 
 /**
- * Pieces of the Race Setup screen (src/presentation/race-setup.ts) shared with the online screens (Private Duel
+ * Pieces of the Race Setup screen (src/presentation/race-setup.ts) shared with the online screens (Private Race
  * entry and room, Weekend Cup), so every setup screen uses the same numbered sections, circuit cards, lap
  * buttons and paint swatches.
  */

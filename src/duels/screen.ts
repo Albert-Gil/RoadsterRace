@@ -3,7 +3,7 @@ import type { Standing } from '../core/local-race';
 import { duelVenues, type DriverSeat, type RoomView } from './protocol';
 
 /**
- * What the Private Duels paddock shows, decided without the DOM (plan paddock-circuits-cup, step 4.1).
+ * What the Private Races paddock shows, decided without the DOM (plan paddock-circuits-cup, step 4.1).
  * The network client feeds it the room view and its own connection state; the paddock renders the result.
  */
 export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'waiting' | 'loading' | 'race' | 'menu' | 'reconnecting' | 'results';
@@ -85,7 +85,7 @@ function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine:
 
 export function duelScreen(input: DuelScreenInput): DuelScreen {
   const { view, sessionId, connection } = input;
-  const empty: DuelScreen = { kind: 'entry', title: 'Private Duel', cards: [], openSeats: 0, isHost: false, settings: false, canStart: false, waitingFor: [], enoughForRematch: false, canChangeCircuit: false, ownVote: null };
+  const empty: DuelScreen = { kind: 'entry', title: 'Private Race', cards: [], openSeats: 0, isHost: false, settings: false, canStart: false, waitingFor: [], enoughForRematch: false, canChangeCircuit: false, ownVote: null };
   if (!view) return connection === 'connecting' ? { ...empty, kind: 'connecting', title: 'Connecting' } : empty;
   const isHost = !!sessionId && view.host === sessionId, seatIndex = view.drivers.findIndex(d => d.id === sessionId), own = view.drivers[seatIndex];
   const standings = new Map((input.order ?? []).map(s => [s.player, s]));

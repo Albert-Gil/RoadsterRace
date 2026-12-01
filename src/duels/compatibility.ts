@@ -4,7 +4,7 @@ import { offeredVenues, offeredMaxSeats } from './protocol';
 /** What one /health request said, before interpretation. */
 export type HealthReply = { kind: 'timeout' } | { kind: 'error' } | { kind: 'http'; status: number; body: unknown };
 /**
- * What the Private Duel entry screen does with it. `updating` means one side is ahead (or the server is too
+ * What the Private Race entry screen does with it. `updating` means one side is ahead (or the server is too
  * old to report a protocol): Create and Join stay disabled while it rechecks. Wake-up (`asleep`) and
  * connectivity (`unreachable`) are reported separately and never block the buttons.
  */

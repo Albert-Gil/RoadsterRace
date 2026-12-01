@@ -17,7 +17,7 @@ for (const venue of ['snowy-tahoe', 'capitan-yosemite', 'lax'] as const) test(`v
   const errors: string[] = []; for (const p of [host, guest]) p.on('pageerror', e => errors.push(e.message));
   try {
     await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Private Duel' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
     await pickCircuit(host, venue);
     await pickLaps(host, 1);
     // Earlier specs may still hold seats in their reconnect window; a heavy venue needs the server to itself.

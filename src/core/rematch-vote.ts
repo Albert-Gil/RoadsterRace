@@ -3,7 +3,7 @@ export type BallotChoice = 'same' | 'redraw' | 'home';
 export type BallotOutcome = 'pending' | BallotChoice;
 
 /**
- * Shared rule for local multiplayer and Private Duels. Pending until every eligible seat has
+ * Shared rule for local multiplayer and Private Races. Pending until every eligible seat has
  * voted; then any Home sends the group home, otherwise any redraw means fresh lines for
  * everyone, otherwise (unanimous) the same lines are raced again.
  */

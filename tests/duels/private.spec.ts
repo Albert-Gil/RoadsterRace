@@ -30,7 +30,7 @@ for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-g
     const errors:string[]=[];pages.forEach(p=>p.on('pageerror',e=>{errors.push(e.message);console.error('Page error:',e.message);}));
     try{
       await host.goto('/');await host.getByRole('button',{name:'Multiplayer'}).click();
-      await host.getByRole('button',{name:'Private Duel'}).click();
+      await host.getByRole('button',{name:'Private Race'}).click();
       await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
       await pickPaint(host,'crimson');
       await pickCircuit(host,venue);
@@ -137,7 +137,7 @@ test('a server ahead of this tab offers Reload game once a newer website build i
     await route.fulfill({ contentType: 'text/html', body: html.replace(/(<script type="module"[^>]*src=")([^"]+)"/, '$1$2?next"') });
   });
   await page.getByRole('button', { name: 'Multiplayer' }).click();
-  await page.getByRole('button', { name: 'Private Duel' }).click();
+  await page.getByRole('button', { name: 'Private Race' }).click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByText('Online play is updating')).toBeVisible({ timeout: 30000 });
   await expect(dialog.getByRole('button', { name: 'Reload game' })).toBeVisible({ timeout: 30000 });
@@ -166,7 +166,7 @@ test('the updating screen gives up within its 15 s window when the server stops 
   await expect(page.locator('.playground')).toHaveAttribute('data-phase', 'welcome');
 });
 
-test('opening Multiplayer starts waking the room server before Private Duel is chosen', async ({ page }) => {
+test('opening Multiplayer starts waking the room server before Private Race is chosen', async ({ page }) => {
   await page.goto('/');
   const wake = page.waitForRequest(request => new URL(request.url()).pathname === '/health', { timeout: 10000 });
   await page.getByRole('button', { name: 'Multiplayer' }).click();

@@ -1,5 +1,5 @@
 /**
- * Typed Private Duel errors (protocol 4). Every failure has a category, which decides where it is shown,
+ * Typed Private Race errors (protocol 4). Every failure has a category, which decides where it is shown,
  * and a stable reason code, which decides the words and the offered action. Raw SDK or server text is
  * never shown: failures are mapped here, at the network boundary.
  *   drawing    → back to the player's retained line ("Check your line").
