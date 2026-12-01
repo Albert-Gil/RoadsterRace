@@ -6,6 +6,9 @@ name: iOS test app (unsigned IPA)
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - AI_HANDOFF.md
+      - 'docs/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
