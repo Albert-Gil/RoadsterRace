@@ -55,7 +55,8 @@ test('LiveKit Cloud sends remote audio tracks, honors host moderation and cuts o
     await Promise.all([observeMic(host), observeMic(guest)]);
     await host.goto('/');
     await host.getByRole('button', { name: 'Multiplayer', exact: true }).click();
-    await host.getByRole('button', { name: 'Private Race', exact: true }).click();
+    // The inline help marker contributes '?' to the accessible name.
+    await host.getByRole('button', { name: 'Private Race' }).click({ timeout: 30_000 });
     await host.getByLabel('Driver name', { exact: true }).fill('Radio Host');
     await host.getByRole('button', { name: 'Create room', exact: true }).click();
     await expect(host.getByRole('heading', { name: 'Roadster Radio' })).toBeVisible({ timeout: 60_000 });
