@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | Pages serving c6e408f after all pre-deploy checks passed. Live create/join smoke selector fixed. Next: B24 Roadster Radio | — |
+| Codex | 2026-12-01 | B24 Roadster Radio server | server/voice.ts, server/duel-room.ts, protocol, tests, plan |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
