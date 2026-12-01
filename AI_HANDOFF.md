@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Fix OI-9 Windows server release contracts | Server build contract, focused checks and issue record |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — Portable server contract and iPhone test build
+- **Start:** [B-voice runbook](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm duel:build` to check the staging manifest.
+- `f0dde9d` closes OI-9. Windows counts 68 inputs, a server edit changes the hash, a Safari-only edit does not, and the server bundle bytes match the previous build. Builds and 6 release unit tests passed.
+- `63f88f5` adds optional `duel_server` to the manual iOS workflow. Local app bundle and origin validator passed. Signed-device and hosted Safari checks are pending.
+- Next: confirm the separate HTTPS environment with the owner, then run B-voice on devices. Public Radio stays off. B26 remains partial.
+
 ### 2026-12-01 — Codex — B26 reconnect and LiveKit smoke result
 - **Start:** [B26 reconnect record](docs/benchmarks/2026-12-01-b26-reconnect.md). Run `node --experimental-transform-types tools/duel-audit/bench-reconnect.mjs` on a verified isolated host.
 - `eee8e6e` adds the runner. Smoke 8/8 and matrix 70/70 attempted. Automatic review stopped the matrix, Away and focused run after flagging unidentified external telemetry. See OI-9 for the Windows contract issue.
@@ -55,8 +61,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Claim `87e2a3c`, lobby-only grants and moderation `05343a5`, socket test countdown waits `123e834`. Voice stays off in production pending B25.
 - Verified: typecheck/build, 59 focused, 25 duel browser tests with voice off, 30 legacy fixtures. Initial full run 1,292/1,294; the two staging-wait failures passed after the test fix. Full rerun result unavailable after workstation disconnect.
 - Next: B25 muted opt-in, mic/deafen/volume and host controls. Verify real LiveKit moderation and cleanup timing before enabling. Hosted public smoke rerun unverified here.
-
-### 2026-12-01 — Codex — Confirm Pages rollout and repair public smoke
-- **Start:** B24 in [the plan](docs/plans/pending/private-multiplayer-2.md#8-voice-architecture--roadster-radio). Run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- [Pages run #245](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46699237754): verified all 25 duel specs passed, Pages served build `c6e408f`, and Render matched the server contract. The post-deploy smoke stopped at its old Private Duel selector before creating a room.
-- Claim `e918fc1`, smoke fix `c0cdcc0`. Updated selector to Private Race and checked script syntax. Hosted smoke rerun pending. Next: B24, with six seats off pending Gate B.
