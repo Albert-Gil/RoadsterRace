@@ -79,10 +79,12 @@ export class GameAudio {
   private active = false;
   private menuMusic?: MenuMusic;
   private musicWanted = false;
+  private radioMusic = false;
   muted = false;
   constructor(private assets: AudioAssets = audioAssets) {}
   setVenue(venue: VenueAudio) { this.ambience = venueLoop[venue]; }
   setMenuMusic(enabled: boolean) { this.musicWanted = enabled; this.menuMusic?.setEnabled(enabled && !this.muted); }
+  setRadioMusic(enabled: boolean) { this.radioMusic = enabled; this.menuMusic?.setDucked(enabled); }
   unlock() {
     try {
       if (!this.context) {
@@ -95,7 +97,10 @@ export class GameAudio {
         this.analyser = c.createAnalyser(); this.analyser.fftSize = 512;
         this.master.connect(compressor).connect(this.analyser).connect(c.destination); this.noise = noiseBuffer(c);
         this.createVoices(); void this.loadAssets();
-        if (this.assets.music) this.menuMusic = new MenuMusic(c, this.master, this.assets.music, audioMix.music);
+        if (this.assets.music) {
+          this.menuMusic = new MenuMusic(c, this.master, this.assets.music, audioMix.music);
+          this.menuMusic.setDucked(this.radioMusic);
+        }
       }
       if (this.context.state === 'suspended') void this.context.resume().catch(() => {});
       this.menuMusic?.setEnabled(this.musicWanted && !this.muted);

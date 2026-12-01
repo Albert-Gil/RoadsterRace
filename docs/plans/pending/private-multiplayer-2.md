@@ -528,8 +528,8 @@ Gameplay isolation (defence in depth; review finding 8):
 UX: explicit opt-in, mute, deafen, per-participant volume, speaking ring on seat cards, and reconnect while in the lobby.
 Every lobby entry starts with the microphone muted. The host can mute every driver at once or mute a single driver.
 Only the driver can choose to turn on their microphone. Apply host mute via the server so it applies across devices.
-iOS app needs `NSMicrophoneUsageDescription` in
-`ios/App/App/Info.plist` (absent today [V]) [A: Capacitor WKWebView supports getUserMedia on iOS ≥ 14.3].
+The iOS app declares `NSMicrophoneUsageDescription` in `ios/App/App/Info.plist`. On-device capture and
+playback remain B-voice checks.
 
 Many rooms: provider rooms are created on demand per room code and closed on revoke; our server holds no media.
 
@@ -791,7 +791,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B22 | Server Series + GP lobby (5.3) — **done 2026-12-01**: server GP (protocol 10) freezes the roster by seat ID at race 1, scores each race once, and uses a 20 s intermission or host Next. The host's lobby ends it. Local tournaments use series v2 with `p0`–`p3`, in-place v1 save migration, 10/6/4/0 points and shared titles on equal points. | M | B08, B15, B18a, B21 | `tests/duels/grand-prix.spec.ts`, `tests/unit/tournament.test.ts`, `tests/unit/series.test.ts` |
 | B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
 | B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby-only grants, generation revocation and host mute authority (6.2–6.3). | S | B15 | `tests/unit/voice.test.ts` checks cutoff, retry and authority with a fake provider. Live removal timing and token revocation await the B25 integration run. |
-| B25 | Voice client, muted lobby entry, mute-one/mute-all controls (6.4–6.5) | M | B24 | B-voice incl. mobile capture and moderation |
+| B25 | **Client implemented 2026-12-01:** lazy voice, muted lobby entry, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
 | B26 | Soak/reconnect/restart benches (7) | M | B02 | §12 thresholds |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |

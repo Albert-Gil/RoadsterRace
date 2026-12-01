@@ -7,6 +7,7 @@ export class MenuMusic {
   private readonly gain: GainNode;
   private stopTimer?: ReturnType<typeof setTimeout>;
   private enabled = false;
+  private ducked = false;
   private failed = false;
 
   constructor(private context: AudioContext, destination: AudioNode, asset: SoundAsset, volume: number) {
@@ -18,13 +19,23 @@ export class MenuMusic {
     this.element.addEventListener('error', () => { this.failed = true; this.element.pause(); });
   }
   private readonly volume: number;
+  private get target() { return this.enabled ? this.volume * (this.ducked ? .25 : 1) : 0; }
+
+  setDucked(ducked: boolean) {
+    if (this.ducked === ducked) return;
+    this.ducked = ducked;
+    if (!this.enabled) return;
+    const now = this.context.currentTime;
+    this.gain.gain.cancelScheduledValues(now);
+    this.gain.gain.setTargetAtTime(this.target, now, .12);
+  }
 
   setEnabled(enabled: boolean, immediate = false) {
     this.enabled = enabled;
     clearTimeout(this.stopTimer);
     const now = this.context.currentTime;
     this.gain.gain.cancelScheduledValues(now);
-    this.gain.gain.setTargetAtTime(enabled ? this.volume : 0, now, enabled ? .18 : immediate ? .005 : .025);
+    this.gain.gain.setTargetAtTime(this.target, now, enabled ? .18 : immediate ? .005 : .025);
     if (enabled && !this.failed) {
       if (this.element.paused) void this.element.play().catch(() => {
         // A browser policy interruption can be retried by the next real gesture.

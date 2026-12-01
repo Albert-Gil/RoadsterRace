@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { DUEL_PROTOCOL, duelVenues, offeredVenues, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket } from './protocol';
+import { DUEL_PROTOCOL, duelVenues, offeredVenues, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
@@ -12,6 +12,7 @@ import { DEFAULT_DUEL_LAPS, Paddock, type EntryForm } from './paddock';
 import { duelScreen, loadedToReport } from './screen';
 import { CoachCards } from './coach';
 import { cleanDriverName } from '../presentation/race-settings';
+import { RoadsterRadio } from './radio';
 
 interface Hooks {
   driver: { name: string; paint: string };
@@ -24,6 +25,7 @@ interface Hooks {
   /** The room went back to the lobby after a race (host's Change circuit): stop presenting that race. */
   lobby():void;
   home():void;
+  radioMusic?(connected:boolean):void;
   /** The circuit's artwork URL for the paddock background. */
   circuitArt?(circuit:string):string|undefined;
   /** The 3D scene can draw the room's circuit (course and grid); until then a racing room shows Loading circuit. */
@@ -62,6 +64,8 @@ export class DuelClient {
   /** Seats per circuit from /health (B11/B12). */
   private maxSeats:Record<string,number>={};
   private paddock:Paddock;
+  private readonly radio:RoadsterRadio;
+  private readonly radioListeners=new AbortController();
   private coach=new CoachCards();
   private get status(){return this.paddock.status;}
   private closed=false;
@@ -79,6 +83,12 @@ export class DuelClient {
   constructor(private hooks:Hooks){
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
     const color=new Map(hooks.finishes.map(f=>[f.id,f.color]));
+    this.radio=new RoadsterRadio((type,data)=>{
+      if(!this.closed&&!this.gone&&!this.disconnected)this.room?.send(type,data);
+    },view=>{
+      this.paddock.setRadio(view);
+      this.hooks.radioMusic?.(view?.state==='joined'||view?.state==='reconnecting');
+    });
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
       vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
@@ -90,7 +100,12 @@ export class DuelClient {
       resume:()=>this.resume(),
       skipIntro:()=>{this.introUntil=0;this.present();},
       home:()=>this.leave(),
+      radio:this.radio,
     });
+    const signal=this.radioListeners.signal;
+    const hideRadio=()=>{this.radio.leave();this.radio.offer();};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideRadio();else this.offerRadio();},{signal});
+    window.addEventListener('pagehide',hideRadio,{signal});
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
   }
   private venueList(ids:readonly string[]=this.venues){return ids.map(id=>({id,name:duelVenues[id as DuelVenue]??id}));}
@@ -234,11 +249,13 @@ export class DuelClient {
       room.onMessage('ability-result',(r:AbilityResult)=>{if(live())this.settle(r);});
       room.onMessage('ownLine',(data:{samples:DrawingPacket;sequence:number})=>{if(!live())return;this.sequence=Math.max(this.sequence,data.sequence);this.hooks.ownLine(data.samples.map(([x,z,time])=>({x,z,time})));});
       room.onMessage('error',(error:DuelError)=>{if(live())this.roomError(error);});
-      room.onDrop(()=>{if(!live())return;this.disconnected=true;this.pending=[];this.queued=undefined;this.present();});
+      room.onMessage('voice-grant',(grant:RadioGrant)=>{if(live()&&!this.disconnected)void this.radio.grant(grant);});
+      room.onMessage('voice-state',(state:RadioState)=>{if(live()&&!this.disconnected)this.radio.state(state);});
+      room.onDrop(()=>{if(!live())return;this.disconnected=true;this.radio.offer();this.pending=[];this.queued=undefined;this.present();});
       room.onReconnect(()=>{if(!live())return;this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
-      room.onLeave((code:number)=>{this.gone=true;this.stopRoomTimers();if(code===4002||code===4003)storeHeld(room.roomId,null);if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
+      room.onLeave((code:number)=>{this.gone=true;this.radio.offer();this.radioListeners.abort();this.stopRoomTimers();if(code===4002||code===4003)storeHeld(room.roomId,null);if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,code?(savedSeat(code)?'reconnect':'join'):'create'),()=>void this.connect(code,options));}
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
@@ -257,7 +274,7 @@ export class DuelClient {
     if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;this.queued=undefined;this.pending=[];}
     if(view.phase==='lobby'&&previousPhase&&previousPhase!=='lobby')this.hooks.lobby();
     if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
-    this.view=view;this.reportLoaded();this.trackDeadline();
+    this.view=view;this.offerRadio();this.reportLoaded();this.trackDeadline();
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
       this.roundDrawn=view.round;this.drawingShownAt=performance.now();this.hooks.draw(view);
@@ -265,6 +282,9 @@ export class DuelClient {
       this.introUntil=this.drawingShownAt+INTRO_MS;clearTimeout(this.introTimer);this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
     }
     this.present();
+  }
+  private offerRadio(){
+    this.radio.offer(!this.closed&&!this.gone&&!this.disconnected&&!document.hidden&&this.view?.phase==='lobby'?this.view.radio?.generation:undefined);
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
@@ -396,6 +416,7 @@ export class DuelClient {
   pause(){this.menu=true;this.present();}
   private resume(){this.menu=false;this.paddock.close(true);this.present();}
   leave(){
+    this.radio.leave();this.radio.offer();this.radioListeners.abort();
     this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);if(this.room)storeHeld(this.room.roomId,null);
     // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
     this.stopRoomTimers();

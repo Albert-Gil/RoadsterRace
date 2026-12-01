@@ -4,6 +4,7 @@ import { COACH_CARDS, type CoachId } from './coach';
 import { enterTransition } from '../ui/transition';
 import { duelVenues } from './protocol';
 import { CUPS } from '../core/progression';
+import type { RadioView, RoadsterRadio } from './radio';
 const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
@@ -29,6 +30,7 @@ export interface PaddockActions {
   /** Skips the track intro (B19 4.2). */
   skipIntro(): void;
   home(): void;
+  radio: RoadsterRadio;
 }
 export interface RoomExtras {
   /** Six-character room code (lobby). */
@@ -114,6 +116,10 @@ export class Paddock {
   private roomMain = el('div', '', 'setup-main');
   private roomSide = el('div', '', 'setup-side');
   private seatsSection = el('section', '', 'setup-section');
+  private radioSection = el('section', '', 'setup-section lobby-radio');
+  private radioScreen?: DuelScreen;
+  private radioView?: RadioView;
+  private radioKey = '';
   private guestBox = el('div', '', 'paddock-settings paddock-guest');
   private guestKey = '';
   private roomSummary = el('div', '', 'setup-summary');
@@ -235,6 +241,8 @@ export class Paddock {
       this.body.hidden = false;
       return;
     }
+    this.radioScreen = undefined;
+    this.renderRadio();
     if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
     if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
     this.guestBox.remove(); this.gpSection.remove(); this.gpDraft = this.gpPending = undefined; this.gpKey = '';
@@ -358,6 +366,7 @@ export class Paddock {
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderCards(screen);
+    if (screen.kind === 'room') { this.radioScreen = screen; this.renderRadio(); }
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
       this.startBlocked = !!screen.startBlocked;
@@ -413,6 +422,46 @@ export class Paddock {
     this.coach.setAttribute('aria-label', card.title);
     this.coach.replaceChildren(el('strong', card.title), el('p', card.text), got);
   }
+  setRadio(view?: RadioView) { this.radioView = view; this.renderRadio(); }
+
+  private renderRadio() {
+    const view = this.radioView, screen = this.radioScreen;
+    for (const [id, card] of this.cards) card.classList.toggle('radio-speaking', !!screen && !!view?.speakers.includes(id));
+    if (!view || !screen) { this.radioSection.remove(); this.radioKey = ''; return; }
+    const radio = this.handlers.radio;
+    const connected = view.state === 'joined' || view.state === 'reconnecting';
+    const drivers = screen.cards.filter(card => !card.you && (screen.isHost || view.peers.includes(card.id)));
+    const key = JSON.stringify([view.state, view.mic, view.deafened, view.audioBlocked, view.notice, view.peers, screen.isHost, drivers.map(c => [c.id, c.name])]);
+    if (this.radioKey === key) return;
+    this.radioKey = key;
+    if (!this.radioSection.parentElement) this.roomMain.append(this.radioSection);
+    const status = el('p', view.notice || (view.state === 'joining' ? 'Connecting…' : view.state === 'reconnecting' ? 'Reconnecting…' : ''), 'radio-status');
+    status.setAttribute('role', 'status');
+    const actions = el('div', '', 'radio-actions');
+    if (connected) {
+      const mic = button(view.mic === 'off' ? 'Unmute mic' : 'Mute mic', () => radio.toggleMic());
+      mic.disabled = view.state === 'reconnecting';
+      actions.append(mic, button(view.deafened ? 'Undeafen' : 'Deafen', () => radio.toggleDeafen()), button('Leave Radio', () => radio.leave()));
+      if (view.audioBlocked) actions.append(button('Enable sound', () => radio.unmutePlayback()));
+    } else if (view.state === 'joining') actions.append(button('Cancel Radio', () => radio.leave()));
+    else actions.append(button('Join Radio', () => radio.join()));
+    if (screen.isHost && drivers.length) actions.append(button('Mute all', () => radio.hostMute('all')));
+    this.radioSection.replaceChildren(el('h3', 'Roadster Radio'), actions, status);
+    for (const driver of drivers) {
+      const row = el('div', '', 'radio-driver');
+      row.append(el('span', driver.name));
+      if (view.peers.includes(driver.id)) {
+        const volume = el('input');
+        volume.type = 'range'; volume.min = '0'; volume.max = '1'; volume.step = '.05';
+        volume.value = String(radio.volume(driver.id)); volume.setAttribute('aria-label', `${driver.name} volume`);
+        volume.oninput = () => radio.changeVolume(driver.id, volume.valueAsNumber);
+        row.append(volume);
+      }
+      if (screen.isHost) row.append(button(`Mute ${driver.name}`, () => radio.hostMute(driver.id)));
+      this.radioSection.append(row);
+    }
+  }
+
   private renderCards(screen: DuelScreen) {
     const showCards = screen.kind !== 'menu' && this.dialog.dataset.compact !== 'true';
     this.seats.hidden = !showCards;

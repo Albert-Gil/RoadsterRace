@@ -154,16 +154,20 @@ export class DuelRoom extends Room {
     if(provider){
       const voice=this.voice=new RoomVoice(this.roomId,provider,(seat,state)=>this.clientOf(seat)?.send('voice-state',state),()=>this.broadcast('room',this.view));
       voice.phase(this.machine.phase);
-      this.onMessage('voice-join',(c,data?:{generation?:unknown})=>{
+      this.onMessage('voice-join',(c,data?:{generation?:unknown;request?:unknown})=>{
         const seat=this.voiceSeat(c);if(!seat)return;
+        const request=Number.isSafeInteger(data?.request) ? data!.request as number : undefined;
         const grant=voice.join(seat,data?.generation);
-        if(grant)c.send('voice-grant',grant);
+        if(grant)c.send('voice-grant',{...grant,request});
+        else if(request!==undefined&&typeof data?.generation==='string'&&voice.offer?.generation===data.generation)
+          c.send('voice-state',{generation:data.generation,kind:'unavailable',request});
       });
       this.onMessage('voice-leave',(c,data?:{generation?:unknown})=>{
-        const seat=this.voiceSeat(c);if(seat&&typeof data?.generation==='string')voice.leave(seat,data.generation);
+        const seat=this.voiceSeat(c);if(seat&&typeof data?.generation==='string')voice.leave(seat,data.generation,false);
       });
-      this.onMessage('voice-mic',(c,data?:{generation?:unknown;enabled?:unknown})=>{
-        const seat=this.voiceSeat(c);if(seat&&typeof data?.enabled==='boolean')voice.mic(seat,data.generation,data.enabled);
+      this.onMessage('voice-mic',(c,data?:{generation?:unknown;enabled?:unknown;attempt?:unknown})=>{
+        const seat=this.voiceSeat(c);if(seat&&typeof data?.enabled==='boolean')voice.mic(seat,data.generation,data.enabled,
+          typeof data.attempt==='number'&&Number.isSafeInteger(data.attempt)?data.attempt:undefined);
       });
       this.onMessage('voice-mute',(c,data?:{generation?:unknown;target?:unknown})=>{
         if(this.voiceSeat(c)===this.machine.host&&typeof data?.target==='string')voice.mute(data.generation,data.target);

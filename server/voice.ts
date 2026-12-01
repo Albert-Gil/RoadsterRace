@@ -65,6 +65,7 @@ interface Member {
   identity: string;
   desired: boolean;
   applied: boolean;
+  micAttempt?: number;
   updating?: boolean;
   retiring?: boolean;
   removal?: Promise<boolean>;
@@ -107,9 +108,11 @@ export class RoomVoice {
     return member.grant.value;
   }
 
-  mic(seat: string, generation: unknown, enabled: boolean) {
+  mic(seat: string, generation: unknown, enabled: boolean, attempt?: number) {
     const window = this.accept(generation), member = window?.members.get(seat);
-    if (window && member && !member.retiring) this.requestMic(window, seat, member, enabled);
+    if (!window || !member || member.retiring) return;
+    member.micAttempt = attempt;
+    this.requestMic(window, seat, member, enabled, false);
   }
 
   mute(generation: unknown, target: string) {
@@ -120,11 +123,11 @@ export class RoomVoice {
     }
   }
 
-  leave(seat: string, generation: unknown = this.window?.id) {
+  leave(seat: string, generation: unknown = this.window?.id, notify = true) {
     const window = this.accept(generation), member = window?.members.get(seat);
     if (!window || !member || member.retiring) return;
     member.retiring = true;
-    this.send(seat, { generation: window.id, kind: 'closed' });
+    if (notify) this.send(seat, { generation: window.id, kind: 'closed' });
     void this.remove(window, member).then(removed => {
       if (this.window !== window) return;
       if (removed) window.members.delete(seat);
@@ -169,10 +172,12 @@ export class RoomVoice {
     }
   }
 
-  private requestMic(window: Window, seat: string, member: Member, enabled: boolean) {
+  private requestMic(window: Window, seat: string, member: Member, enabled: boolean, notifyMute = true) {
     member.desired = enabled;
-    if (!enabled) this.send(seat, { generation: window.id, kind: 'mic', enabled: false });
-    if (!member.updating && member.desired !== member.applied) void this.updateMic(window, seat, member);
+    if (!enabled && notifyMute) this.send(seat, { generation: window.id, kind: 'mic', enabled: false });
+    if (member.updating) return;
+    if (member.desired !== member.applied) void this.updateMic(window, seat, member);
+    else if (enabled) this.send(seat, { generation: window.id, kind: 'mic', enabled: true, attempt: member.micAttempt });
   }
 
   private async updateMic(window: Window, seat: string, member: Member) {
@@ -188,7 +193,7 @@ export class RoomVoice {
           return;
         }
         member.applied = enabled;
-        if (enabled && member.desired) this.send(seat, { generation: window.id, kind: 'mic', enabled: true });
+        if (enabled && member.desired) this.send(seat, { generation: window.id, kind: 'mic', enabled: true, attempt: member.micAttempt });
       }
     } catch { if (this.window === window && !member.retiring) this.failed(); }
     finally { member.updating = false; }

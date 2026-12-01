@@ -89,10 +89,11 @@ it('routes voice grants to authenticated seats and ignores guest moderation and 
     const guest = await client.joinById(host.roomId, options), g = attach(guest);
     await vi.waitFor(() => expect(g.view?.radio?.generation).toBeDefined());
     const generation = g.view!.radio!.generation;
-    guest.send('voice-join', { generation, seat: host.sessionId });
+      guest.send('voice-join', { generation, seat: host.sessionId, request: 7 });
     await vi.waitFor(() => expect(g.grants).toHaveLength(1));
     expect(h.grants).toHaveLength(0);
     expect(claims(g.grants[0].token).metadata).toBe(guest.sessionId);
+      expect(g.grants[0].request).toBe(7);
     guest.send('voice-mic', { generation, enabled: true });
     await vi.waitFor(() => expect(requests).toHaveLength(1));
     const lobbyUpdates = g.updates;

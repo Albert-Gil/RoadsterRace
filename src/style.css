@@ -21,6 +21,13 @@
 .duel-dialog section > strong { font:700 1.4rem monospace; letter-spacing:.12em; }
 .duel-dialog :is(select,input) { min-height:44px; width:100%; box-sizing:border-box; padding:6px 12px; color:var(--text); background:var(--ink); border:1px solid var(--raised-border); font:inherit; font-size:16px; }
 .duel-dialog [role=status]:not(:empty) { margin-top:12px; }
+.duel-dialog .lobby-radio { gap:8px; }
+.lobby-radio h3 { margin:0; }
+.radio-actions, .radio-driver { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.radio-driver > span { flex:1; overflow-wrap:anywhere; }
+.duel-dialog .radio-driver input { width:clamp(80px,22vw,145px); padding:0; accent-color:var(--accent); }
+.duel-dialog .radio-status:empty { display:none; }
+.seat-card.radio-speaking { outline:2px solid currentColor; outline-offset:-2px; }
 /* Private Races paddock (src/duels/paddock.ts): full screen, led by the circuit's artwork. */
 .duel-dialog.paddock { width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:var(--ink); overflow:hidden; }
 .paddock .paddock-art { position:absolute; inset:0; overflow:hidden; opacity:0; transition:opacity var(--motion-ms,220ms) ease; }

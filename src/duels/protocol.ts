@@ -70,9 +70,10 @@ export interface RoomView {
   /** Opt-in voice is offered only while this lobby generation accepts new grants. */
   radio?: { generation: string };
 }
-export interface RadioGrant { generation: string; url: string; token: string; identity: string }
-export type RadioState = { generation: string; kind: 'closed' | 'unavailable' }
-  | { generation: string; kind: 'mic'; enabled: boolean };
+export interface RadioGrant { generation: string; url: string; token: string; identity: string; request?: number }
+export type RadioState = { generation: string; kind: 'closed' }
+  | { generation: string; kind: 'unavailable'; request?: number }
+  | { generation: string; kind: 'mic'; enabled: boolean; attempt?: number };
 export interface GrandPrixView {
   /** Circuit ids, race 1 first (2–6). */ schedule: string[];
   /** Races scored so far. */ scored: number;
