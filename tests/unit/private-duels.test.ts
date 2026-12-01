@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { DuelRoom, drain, duelTracks } from '../../server/duel-room';
 import { stats } from '../../server/stats';
+import { joinLimiter } from '../../server/join-limiter';
 import { createPracticeSamples, compileRoute, COMPILER_VERSION } from '../../src/core/route';
 import { LocalRace } from '../../src/core/local-race';
 import { RULES } from '../../src/core/simulation';
@@ -411,9 +412,14 @@ describe('private duel transport and authority',()=>{
       for(const d of drivers)d.room.send('line',{round:1,samples});
       await until(()=>host.frame?.countdown!==undefined);
       const id=guest.room.sessionId,key=(room as any).keys.get(id) as string;
+      // Review 2–3: the right key while the seat is attached is busy (key kept); a wrong key is freed and charged to the limiter.
+      const failures=()=>[...((joinLimiter as any).failures as Map<string,number[]>).values()].reduce((n,l)=>n+l.length,0),before=failures();
+      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow('seat-busy');
+      expect(failures()).toBe(before);
       guest.room.reconnection.enabled=false;guest.room.connection.close(4001);
       await until(()=>host.view!.drivers.some(s=>s.id===id&&s.away));
-      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key+'x'})).rejects.toThrow();
+      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key+'x'})).rejects.toThrow('seat-freed');
+      expect(failures()).toBe(before+1);
       const back=new Driver(await client.joinById(host.room.roomId,{...opts,name:'Other',seatId:id,seatKey:key}));drivers.push(back);
       await until(()=>host.view!.drivers.some(s=>s.id===id&&s.connected&&!s.away));
       expect(host.view!.drivers.map(d=>[d.id,d.name])).toEqual([[host.room.sessionId,'A'],[id,'B']]);

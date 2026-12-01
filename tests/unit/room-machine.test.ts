@@ -364,4 +364,19 @@ describe('RoomMachine (B08)', () => {
     expect(kick.apply({ type: 'drop', id: 'x' }, 90_100).reconnect).toBe(false);
     kick.apply({ type: 'away', id: 'x', carRunning: false }, 90_200); expect(kick.seats.map(s => s.id)).toEqual(['h', 'g']);
   });
+  it('B18a review 1: an Away seat sits out the next round on either choice (reference route, car withdrawn at the start)', () => {
+    const away = () => { const m = results(['h', 'g', 'x']); m.apply({ type: 'drop', id: 'x' }, 9_100); m.apply({ type: 'away', id: 'x', carRunning: false }, 40_000); return m; };
+    const same = away(); same.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 41_000);
+    const started = same.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 41_000).effects;
+    expect(same.phase).toBe('staging'); expect(started).toContainEqual({ type: 'withdrawCar', id: 'x' });
+    expect(same.seat('x')).toMatchObject({ sittingOut: true, ready: true, route: { id: 'reference' } });
+    const redraw = away(); redraw.apply({ type: 'rematch', by: 'h', round: 1, vote: 'redraw' }, 41_000); redraw.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 41_000);
+    expect([redraw.phase, redraw.seat('x')?.sittingOut, redraw.seat('x')?.ready]).toEqual(['drawing', true, true]);
+    redraw.apply({ type: 'line', by: 'h', round: 2, samples: 'a' }, 42_000);
+    const next = redraw.apply({ type: 'line', by: 'g', round: 2, samples: 'b' }, 42_000).effects;
+    expect(redraw.phase).toBe('staging'); expect(next).toContainEqual({ type: 'withdrawCar', id: 'x' });
+    // Going Away while drawing sits out at once; one racer left returns the room to the lobby, not a one-car race.
+    const solo = lobby(['h', 'g']); solo.apply({ type: 'start', by: 'h' }, 0); solo.apply({ type: 'line', by: 'h', round: 1, samples: 'a' }, 100);
+    solo.apply({ type: 'drop', id: 'g' }, 200); solo.apply({ type: 'away', id: 'g', carRunning: false }, 30_200); expect(solo.phase).toBe('lobby');
+  });
 });

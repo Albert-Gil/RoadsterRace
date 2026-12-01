@@ -31,6 +31,15 @@ export async function draw(page:Page,touch:boolean,shortcut?:string){
     }
     return shortcut?out:t.centerline.flatMap((p:unknown,i:number)=>i%Math.max(1,Math.floor(t.centerline.length/54))===0||i===t.centerline.length-1?[{...g.project(p),time:t.distances[i]/t.length*6}]:[]) as {x:number;y:number;time:number}[];
   },shortcut);
+  // Flake diagnostics (B18a review 6): what is under the first point right before the press, and every paddock screen
+  // and button press while the stroke runs. A preview timeout reports them instead of a bare timeout.
+  const first=await page.evaluate(([x,y])=>{
+    const log:string[]=((window as any).__drawLog=[]);const at=()=>`${document.querySelector('.playground')?.getAttribute('data-phase')}/${(document.querySelector('dialog[open]') as HTMLElement|null)?.dataset.screen??'-'}`;
+    new MutationObserver(()=>log.push(`${Math.round(performance.now())} screen ${at()}`)).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open','data-screen']});
+    document.addEventListener('click',e=>{const b=(e.target as Element).closest?.('button');if(b)log.push(`${Math.round(performance.now())} click "${b.textContent?.trim()}" ${at()} title="${document.querySelector('dialog[open] h2,dialog[open] h1')?.textContent??''}"`);},true);
+    const hit=document.elementFromPoint(x,y);return `${hit?.tagName}.${(hit as HTMLElement|null)?.className??''} ${at()}`;
+  },[points[0].x,points[0].y]);
+  if(!first.startsWith('CANVAS'))throw new Error(`draw: the first point is covered just before the press: ${first}`);
   const cdp=await page.context().newCDPSession(page),epoch=Date.now()/1000;
   if(touch)await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true});
   for(const [i,p] of points.entries()){
@@ -40,5 +49,8 @@ export async function draw(page:Page,touch:boolean,shortcut?:string){
   const last=points.at(-1)!;
   if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:epoch+last.time+.01});
   else await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:last.x,y:last.y,timestamp:epoch+last.time+.01});
-  await cdp.detach();await waitForPhase(page,'preview',18000);await page.locator('[data-action=confirm]').click();
+  await cdp.detach();
+  try{await waitForPhase(page,'preview',18000);}
+  catch(error){throw new Error(`draw: no preview; first point ${first}; log ${JSON.stringify(await page.evaluate(()=>(window as any).__drawLog).catch(()=>'page gone'))}`,{cause:error});}
+  await page.locator('[data-action=confirm]').click();
 }

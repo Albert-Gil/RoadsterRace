@@ -178,7 +178,8 @@ export class DuelClient {
         const options={protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
         const token=code && savedSeat(code), held=code?heldSeat(code):undefined;
         // B18a: a held Away seat comes back with its seat key (any phase); a refused key is forgotten.
-        const rejoin=async()=>{try{return await client.joinById(code!,{...options,seatId:held!.id,seatKey:held!.key});}catch(error){storeHeld(code!,null);throw new DuelFailure(mapConnectionFailure(error,'join'));}};
+        const rejoin=async()=>{try{return await client.joinById(code!,{...options,seatId:held!.id,seatKey:held!.key});}catch(error){const failure=mapConnectionFailure(error,'join');if(failure.reason==='seat-freed')storeHeld(code!,null);throw new DuelFailure(failure);}};
+        // Only a definitive loss (seat freed, key replaced) forgets the key; a busy seat or a network failure keeps it (review 2).
         if(token){
           try{room=await client.reconnect(token);}
           catch{storeSeat(null);if(!held)throw new DuelFailure(duelError('seat-expired'));room=await rejoin();}
@@ -196,10 +197,10 @@ export class DuelClient {
       this.room=room;storeSeat(room.reconnectionToken);
       const address=new URL(location.href);if(address.searchParams.get('duel')!==room.roomId)address.searchParams.delete('since');address.searchParams.set('duel',room.roomId);history.replaceState(null,'',address);
       room.onMessage('room',(view:RoomView)=>this.receive(view));
-      room.onMessage('seat',(seat:{id:string;key:string;created:number})=>{this.seatId=seat.id;storeHeld(room.roomId,seat);});
+      room.onMessage('seat',(seat:{id:string;key:string;created:number})=>{if(this.gone)return;const changed=this.seatId!==seat.id;this.seatId=seat.id;storeHeld(room.roomId,seat);if(changed&&this.view)this.present();});
       room.onMessage('frame',(wire:WireFrame)=>{
         const frame=unpackFrame(wire);
-        if(this.closed||!this.view||frame.round!==this.view.round)return;
+        if(this.closed||this.gone||!this.view||frame.round!==this.view.round)return;
         const own=frame.cars[this.seatIndex];
         if(own&&this.cooldowns?.round===frame.round){own.hopReadyAt=this.cooldowns.hopReadyAt;own.thrustReadyAt=this.cooldowns.thrustReadyAt;}
         this.latest=frame;
@@ -223,7 +224,7 @@ export class DuelClient {
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
   }
   private receive(view:RoomView) {
-    if(this.closed)return;
+    if(this.closed||this.gone)return;
     // The address is the invite: its circuit hint follows the room's current circuit (so a new guest preloads the
     // right scene); the room code and creation stamp never change.
     if (this.room && (!this.view || this.view.circuit !== view.circuit)) {

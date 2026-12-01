@@ -195,7 +195,7 @@ export class RoomMachine<V extends Venue = Venue> {
         const result = this.context.compile(command.samples, this.venue);
         if (!result.ok) return fail(command.by, result.reason, result.detail);
         seat.route = result.route; seat.samples = result.samples; seat.ready = true;
-        return this.seats.every(s => s.ready) ? this.toStaging(now) : publish();
+        return this.seats.every(s => s.ready) ? this.resolveDrawing(now) : publish();
       }
       case 'press': {
         // A command from an earlier round is dropped: that client already cleared it on the round change.
@@ -244,6 +244,8 @@ export class RoomMachine<V extends Venue = Venue> {
         const seat = this.seat(command.id);
         if (!seat || this.removed.delete(command.id)) return this.leave(command.id, command.carRunning, now);
         this.reserved.delete(command.id); seat.connected = false; seat.away = true;
+        // While drawing, an Away seat without a line sits out at once, so the others need not wait for the deadline.
+        if (this.phase === 'drawing' && !seat.ready) { this.sitOut(seat); if (this.seats.every(s => s.ready)) return this.resolveDrawing(now); }
         if (this.phase === 'staging' && this.stagingDone()) return this.toCountdown();
         if (this.phase === 'results') return this.checkVotes(now);
         return publish();
@@ -304,6 +306,10 @@ export class RoomMachine<V extends Venue = Venue> {
     }
     return this.toStaging(now);
   }
+  /** A seat that sits out this round: ready, on the reference route, its car withdrawn at the start. */
+  private sitOut(seat: MachineSeat) {
+    Object.assign(seat, { ready: true, sittingOut: true, route: this.context.reference(this.venue), samples: undefined, partial: undefined, vote: null, withdrawn: false, lastSequence: 0 });
+  }
   private stagingDone() { return this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }
   private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'beginCountdown' }, { type: 'publish' }] }; }
 
@@ -326,7 +332,7 @@ export class RoomMachine<V extends Venue = Venue> {
       this.hostDroppedAt = next && !next.connected ? now : undefined; this.droppedHost = undefined;
     }
     if (this.homeHost === seat.id) this.homeHost = undefined;
-    if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.toStaging(now); return { effects: [...effects, ...next.effects] }; }
+    if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.resolveDrawing(now); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'staging' && this.stagingDone()) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'results') { const next = this.checkVotes(now); return { effects: [...effects, ...next.effects] }; }
     return { effects: [...effects, { type: 'publish' }] };
@@ -343,6 +349,8 @@ export class RoomMachine<V extends Venue = Venue> {
       // Same lines need two seats that drew their own; otherwise everyone draws again (B15 review 2).
       const redraw = outcome === 'redraw' || remaining.filter(s => !s.sittingOut).length < 2; this.seats = this.seats.filter(s => s.connected || s.away); this.round++;
       for (const s of remaining) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = !redraw; if (redraw) { s.samples = undefined; s.route = undefined; s.sittingOut = false; } }
+      // Away seats sit out the new round on either choice (B18a review 1): never their previous route.
+      for (const s of this.seats.filter(s => s.away)) this.sitOut(s);
       if (!redraw) { const next = this.toStaging(now); return { effects: [{ type: 'resetRace' }, ...next.effects] }; }
       this.phase = 'drawing'; this.drawingSince = now;
       return { effects: [{ type: 'resetRace' }, { type: 'publish' }] };

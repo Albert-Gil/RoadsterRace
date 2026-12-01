@@ -28,7 +28,10 @@ export function clientAddress(req: IncomingMessage) {
  * so the limit sits in front of every handler. Only `joinById` failures count; creating rooms is limited
  * separately by the room cap.
  */
-export function guardJoins(http: HttpServer, limiter = new JoinLimiter()) {
+/** One limiter per process: HTTP joins and seat-key checks in the room (B18a review 3) share it. */
+export const joinLimiter = new JoinLimiter();
+
+export function guardJoins(http: HttpServer, limiter = joinLimiter) {
   const handlers = http.listeners('request') as ((req: IncomingMessage, res: ServerResponse) => void)[];
   http.removeAllListeners('request');
   http.on('request', (req: IncomingMessage, res: ServerResponse) => {

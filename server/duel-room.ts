@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { CloseCode, Room, ServerError, matchMaker, type Client } from '@colyseus/core';
+import { CloseCode, Room, ServerError, matchMaker, type AuthContext, type Client } from '@colyseus/core';
 import { newRoomCode } from '../src/duels/codes';
 import { duelError, type DuelReason } from '../src/duels/errors';
 import { LocalRace } from '../src/core/local-race';
@@ -20,6 +20,7 @@ import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
 import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
+import { joinLimiter } from './join-limiter';
 import { admits, capacitySettings, maxSeatsFor } from './capacity';
 import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
@@ -190,18 +191,27 @@ export class DuelRoom extends Room {
   private compatible(o: Options, track: TrackDefinition = this.track) {
     if (o.protocol!==DUEL_PROTOCOL || o.physics!==RULES.version || o.compiler!==COMPILER_VERSION || o.versions?.[track.id]!==track.version) throw new ServerError(409,'version-mismatch' satisfies DuelReason);
   }
-  onAuth(_c: Client,o: Options) {
+  onAuth(_c: Client,o: Options,context?: AuthContext) {
     this.compatible(o);
     // An invite link names the room it was made for; a newer room reusing the code is not that room.
     if (o.since!==undefined && o.since!==this.machine.created) throw new ServerError(410,'invite-expired' satisfies DuelReason);
     // B18a: a seat key reattaches its Away seat in any phase (constant-time compare; failures count in the join limiter).
-    if (o.seatKey!==undefined && !this.heldBy(o.seatId,o.seatKey)) throw new ServerError(409,'seat-freed' satisfies DuelReason);
-    return true;
+    const ip=context?.ip ?? 'unknown';
+    if (o.seatKey!==undefined) {
+      if (joinLimiter.blocked(ip)) throw new ServerError(429,'too-many-attempts' satisfies DuelReason);
+      const held=this.heldBy(o.seatId,o.seatKey);
+      // A wrong key counts like a failed join (the HTTP guard sees only matchmaking failures; review 3).
+      if (held==='freed') { if (!context?.req) joinLimiter.fail(ip); throw new ServerError(409,'seat-freed' satisfies DuelReason); }
+      // The right key while the seat is still attached (another tab, or a drop inside its 30 s window): keep the key.
+      if (held==='busy') throw new ServerError(409,'seat-busy' satisfies DuelReason);
+    }
+    return { ip };
   }
   onJoin(c: Client,o: Options) {
     if (o.seatKey!==undefined) {
       // Re-checked here: another device may have taken the seat between auth and join.
-      if (!this.heldBy(o.seatId,o.seatKey)) throw new ServerError(409,'seat-freed' satisfies DuelReason);
+      const held=this.heldBy(o.seatId,o.seatKey);
+      if (held!=='ok') { if (held==='freed') joinLimiter.fail((c.auth as { ip?: string } | undefined)?.ip ?? 'unknown'); throw new ServerError(409,held==='busy'?'seat-busy':'seat-freed'); }
       this.seatOf.set(c.sessionId,o.seatId!); this.apply({type:'reconnect',id:o.seatId!});
     } else {
       const outcome=this.machine.apply({type:'join',id:c.sessionId,name:o.name,paint:o.paint,versions:o.versions},Date.now());
@@ -216,11 +226,13 @@ export class DuelRoom extends Room {
   private seatOf=new Map<string,string>(); private keys=new Map<string,string>();
   private sid(c: Client) { return this.seatOf.get(c.sessionId) ?? c.sessionId; }
   private clientOf(seatId: string) { return this.clients.find(c=>this.sid(c)===seatId); }
-  /** One authenticated occupant per seat: only an Away seat, with its current key. */
-  private heldBy(seatId: string|undefined, key: string) {
+  /** One authenticated occupant per seat: only an Away seat, with its current key ('busy': right key, seat still attached). */
+  private heldBy(seatId: string|undefined, key: unknown): 'ok'|'busy'|'freed' {
     const seat=seatId===undefined?undefined:this.machine.seat(seatId), want=seatId===undefined?undefined:this.keys.get(seatId);
-    if (!seat?.away || !want || typeof key!=='string') return false;
-    const a=Buffer.from(key), b=Buffer.from(want); return a.length===b.length && timingSafeEqual(a,b);
+    if (!seat || !want || typeof key!=='string') return 'freed';
+    const a=Buffer.from(key), b=Buffer.from(want);
+    if (a.length!==b.length || !timingSafeEqual(a,b)) return 'freed';
+    return seat.away ? 'ok' : 'busy';
   }
   private publish() {
     this.idleSince=Date.now();
@@ -229,9 +241,9 @@ export class DuelRoom extends Room {
   /** A typed error for one seat (src/duels/errors.ts); the client decides where it is shown. */
   private fail(c: Client, reason: DuelReason, detail?: string) { c.send('error', duelError(reason, detail)); }
   private sync(c: Client) {
-    c.send('room',this.machine.view());
-    // B18a: the seat id and key again (after a reload or a reconnect the client registers its handlers before sync).
+    // B18a: the seat id and key first, so the first view already renders this device's own seat (review 4).
     const key=this.keys.get(this.sid(c)); if(key) c.send('seat',{id:this.sid(c),key,created:this.machine.created});
+    c.send('room',this.machine.view());
     const seat=this.machine.seat(this.sid(c));
     if(seat?.samples) c.send('ownLine',{samples:seat.samples.map(p=>[p.x,p.z,p.time]),sequence:seat.lastSequence});
     if(this.race) { c.send('frame',this.frame()); const st=seat&&this.race.racers[this.seats.indexOf(seat)]?.state; if(st) c.send('cooldowns',{round:this.machine.round,hopReadyAt:st.hopReadyAt,thrustReadyAt:st.thrustReadyAt}); }
