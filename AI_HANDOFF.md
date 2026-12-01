@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | B23 Grand Prix schedule and screens | Grand Prix UI, focused tests, plan status, AI_HANDOFF.md |
+| none | 2026-12-01 | B23 and Pages verification fixes on main. Public rollout pending CI. Next: B24 Roadster Radio. Gate B and iPhone pending | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -28,9 +28,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Next actions: …
 ```
 
-Older entries are in the [November handoff archive](docs/handoff-archive/2026-11.md).
+Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Codex — B23 Grand Prix screens and Pages verification
+- **Start:** B24 in [the plan](docs/plans/pending/private-multiplayer-2.md#8-voice-architecture--roadster-radio); use `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts` to check the lobby gate.
+- Claim `a57b629`, B23 `9377694`, CI fixes `c6e408f`. Live check: Pages `4b83b79` (protocol 5), Render protocol 10 and 4 seats. [Run #244](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46635428610) skipped deploy after verification failures.
+- B23: typecheck/build, focused 69/69, legacy 30/30, Grand Prix and five browser regression cases verified before the final Results label polish. LAX batches 4/4 by direct assertions. Hosted rechecks and physical iPhone pending.
+- Next: verify the matched live release, then B24. LiveKit project ready. Lobby only, muted entry, host mute one/all, immediate official-client cutoff and server removal retries recorded in the plan.
 
 ### 2026-12-01 — Codex — Home-screen Private Race Rejoin
 - **Start:** B23 in [the plan](docs/plans/pending/private-multiplayer-2.md), `src/duels/paddock.ts`, and `RoomView.grandPrix`; run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/grand-prix.spec.ts`.
@@ -55,9 +61,3 @@ Older entries are in the [November handoff archive](docs/handoff-archive/2026-11
 - Typecheck passed, focused Vitest 61/61. Rejoin and two screens cases passed. The isolated update-close case passed with a Playwright web-server teardown error.
 - All-Away five-minute Rejoin and physical iPhone checks remain open.
 - Next: retain all-Away rooms before B22.
-
-### 2026-12-01 — Codex — B18a follow-up review
-- **Start:** trace last-client expiry in `DuelRoom.onLeave` and add an all-Away retention test. Run `pnpm exec vitest run tests/unit/private-duels.test.ts tests/unit/room-machine.test.ts`.
-- [Review](docs/reviews/2026-12-01-codex-b18a-followup.md) (`0fd3dc4`): also protect rotated keys across tabs and filter non-owner pointer cancellation.
-- Checks: focused Vitest and typecheck blocked because pnpm was unavailable. Reported 24/24 duel pass is one run.
-- Next: all-Away room retention before B22 so a valid key can actually restore its seat.
