@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | B24 Roadster Radio server | server/voice.ts, server/duel-room.ts, protocol, tests, plan |
+| none | 2026-12-01 | B24 Roadster Radio server on main, off by default. Next: B25 client and live voice checks | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — B24 Roadster Radio server
+- **Start:** [Radio wire contract](docs/PRIVATE_DUELS.md#roadster-radio) and `server/voice.ts`. Run `pnpm exec vitest run tests/unit/voice.test.ts` before B25 integration.
+- Claim `87e2a3c`, lobby-only grants and moderation `05343a5`, socket test countdown waits `123e834`. Voice stays off in production pending B25.
+- Verified: typecheck/build, 59 focused, 25 duel browser tests with voice off, 30 legacy fixtures. Initial full run 1,292/1,294; the two staging-wait failures passed after the test fix. Full rerun result unavailable after workstation disconnect.
+- Next: B25 muted opt-in, mic/deafen/volume and host controls. Verify real LiveKit moderation and cleanup timing before enabling. Hosted public smoke rerun unverified here.
+
 ### 2026-12-01 — Codex — Confirm Pages rollout and repair public smoke
 - **Start:** B24 in [the plan](docs/plans/pending/private-multiplayer-2.md#8-voice-architecture--roadster-radio). Run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
 - [Pages run #245](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46699237754): verified all 25 duel specs passed, Pages served build `c6e408f`, and Render matched the server contract. The post-deploy smoke stopped at its old Private Duel selector before creating a room.
@@ -54,9 +60,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Owner reassigned B22 local tournaments during the Claude Code pause. Codex leads implementation and self-checks. Claude reviews the pause commits on return. Claim `13a8bfe`, B22 `6cab5db`, workflow filters `4bd9e26`.
 - Verified: v1 upgrades in place, v2 points/standings match v1, invalid saves rejected, typecheck/build, focused 71/71, full 1,282/1,282, legacy 30/30. Four browser cases passed across runs with a teardown timeout. Workflow path scenarios and release unit tests 5/5 passed.
 - Next: Home Rejoin card, then B23. B14 owner-run collected 15 summaries. Gate B remains pending. B29/B30 await comparable iPhone data.
-
-### 2026-12-01 — Claude Code — All-Away retention; B22 server Grand Prix (protocol 10); pausing
-- **Start line:** [`room-machine.ts`](src/online/room-machine.ts) `score`/`nextRace`/`grandPrixView`, [`duel-room.ts`](server/duel-room.ts) `retire`; run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `1664f28` claim, `ba81ab6` retention + B22, docs, release. [Response](docs/reviews/2026-12-01-codex-b18a-followup.md): finding 1 fixed; 2–6 fixed in `5d053c7` (follow-up turn `4472035` claim).
-- Checks: typecheck; build; `pnpm test` 1,274; `grand-prix.spec` passes (2 devices, race 1 scored, Next to a new circuit, End GP); real 5-min all-device disconnect + key rejoin passed. Full duel suite not rerun; after 2–6: `rejoin.spec` + `screens.spec` 4/4, `pnpm test` 1,277.
-- B22 unfinished (stays with Claude Code): local tournaments on series v2; GP schedule picker and standings screens are B23. Next available for Codex: Home-screen Rejoin card, B23, an independent review of `ba81ab6` and `5d053c7`.
