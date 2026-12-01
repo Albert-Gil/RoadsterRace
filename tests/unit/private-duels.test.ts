@@ -83,7 +83,7 @@ describe('private duel transport and authority',()=>{
       const lines=[createPracticeSamples(track,8),createPracticeSamples(track,9),createPracticeSamples(track,8,'support-a-lane'),createPracticeSamples(track,8,'support-b-lane')].map(line=>line.map(p=>[p.x,p.z,p.time]));
       const presses=new Map([[700,3],[1100,2]]);
       drivers.forEach((d,i)=>d.room.send('line',{round:1,samples:lines[i]}));
-      await until(()=>drivers.every(d=>d.frame?.countdown));
+      await until(()=>drivers.every(d=>d.view?.phase==='countdown'&&d.frame?.countdown));
       const room=matchMaker.getLocalRoomById(code) as DuelRoom;
       room.setTimestep();
       const routes=lines.map(line=>{const r=compileRoute(line.map(([x,z,time])=>({x,z,time})),track);if(!r.ok)throw new Error(r.message);return r.route;});
@@ -145,7 +145,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(track,7).map(p=>[p.x,p.z,p.time]);
       for(const d of [host,guest])d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       // A press during the countdown cannot apply.
       host.room.send('ability',{round:1,sequence:1,tick:0,ability:'thrust'});
       await until(()=>host.results.length===1);expect(host.results[0]).toMatchObject({sequence:1,outcome:'unavailable'});
@@ -212,7 +212,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;room.setTimestep();
       for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
       await until(()=>drivers.every(d=>d.view?.phase==='results'));
@@ -310,7 +310,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
       await until(()=>drivers.every(d=>d.view?.phase==='results'));
       guest.room.send('rematch',{round:1,vote:'redraw'});await until(()=>host.view?.drivers[1].vote==='redraw');
@@ -352,7 +352,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
       await until(()=>drivers.every(d=>d.view?.phase==='results'));
       const token=guest.room.reconnectionToken,id=guest.room.sessionId,code=host.room.roomId;
@@ -383,7 +383,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
       await until(()=>drivers.every(d=>d.view?.phase==='results'));
       const id=guest.room.sessionId,code=host.room.roomId;
@@ -471,7 +471,7 @@ describe('private duel transport and authority',()=>{
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(newport,8).map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>host.frame?.countdown);
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       for(let i=0;i<400&&room['view'].phase!=='racing';i++)room['advance'](1000/60);
       await delay(200);log.length=0;host.room.send('sync');await until(()=>log.includes('cooldowns'));
       expect(log).toEqual(['room:racing','ownLine','frame','cooldowns']);
@@ -639,7 +639,7 @@ describe('private duel transport and authority',()=>{
       await until(()=>drivers.every(d=>d.view?.phase==='drawing'));
       const samples=createPracticeSamples(track,6,circuit==='santa-monica').map(p=>[p.x,p.z,p.time]);
       for(const d of drivers)d.room.send('line',{round:1,samples});
-      await until(()=>drivers.every(d=>d.frame?.countdown));
+      await until(()=>drivers.every(d=>d.view?.phase==='countdown'&&d.frame?.countdown));
       const room=matchMaker.getLocalRoomById(code) as DuelRoom;
       // Advance the same room and fixed simulation ticks; omit wall-clock waits in long races.
       const before=host.frame!.countdown;
