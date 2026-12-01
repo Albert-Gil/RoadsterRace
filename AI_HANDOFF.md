@@ -32,7 +32,7 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 
 ### 2026-11-30 — Claude Code — B20 points, B21 series core v2; B17–B19 review response
 - **Start line:** [`points.ts`](src/core/points.ts), [`series.ts`](src/core/series.ts); run `npx vitest run tests/unit/points.test.ts tests/unit/series.test.ts`.
-- Commits: `e58756a` claim, `1711fde` review follow-ups (migration clock, drain cap; real SIGTERM verified), `07c9cf5` B20, `93074d6` B21, `<docs>` docs, release.
+- Commits: `e58756a` claim, `1711fde` review follow-ups (migration clock, drain cap; real SIGTERM verified), `07c9cf5` B20, `93074d6` B21, `e20615a` docs, release.
 - Not done this turn: B19 4.2–4.4 (needs phone screenshots) and B18a (protocol + client Rejoin) — each its own turn.
 - Checks: typecheck; builds; `pnpm test` 1,260. Duel browser suite not rerun (no client/room behaviour change beyond the tested host clock).
 
