@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | B23 and Pages verification fixes on main. Public rollout pending CI. Next: B24 Roadster Radio. Gate B and iPhone pending | — |
+| Codex | 2026-12-01 | Repair public smoke selector after Pages rollout | tools/public-smoke.mjs, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
