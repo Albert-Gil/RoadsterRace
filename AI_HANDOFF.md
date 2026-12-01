@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-01 | B22 complete, including local tournament v2. Claude Code paused, Codex leads. Next: Home Rejoin card, then B23. B14 owner-run; iPhone pending | — |
+| Codex | 2026-12-01 | Home-screen Rejoin card | Home UI, Rejoin tests, plan status, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
