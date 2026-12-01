@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-11-30 | B20 points, B21 series core v2 done; B17–B19 review answered. Next: Codex review, then B19 4.2–4.4 (screens) and B18a (Rejoin). B14 owner-run; iPhone pending | — |
+| Codex | 2026-11-30 | Reviewing B20–B21 and the host/drain follow-ups | AI_HANDOFF.md, docs/reviews/2026-11-30-codex-b20-b21.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
