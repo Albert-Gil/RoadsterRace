@@ -30,6 +30,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 
 ## Entries
 
+### 2026-11-30 — Claude Code — B19 4.2–4.4 screens; B20–B21 review response
+- **Start line:** [`screen.ts`](src/duels/screen.ts), [`paddock.ts`](src/duels/paddock.ts), [`transition.ts`](src/ui/transition.ts); run `pnpm exec vitest run tests/unit/duel-screen.test.ts`.
+- Commits: `583c801` claim, `18b5094`/`94d1093` review fixes + [response](docs/reviews/2026-11-30-codex-b20-b21.md), `f309a08` B19 4.2–4.4, `09207d5` timers dropped on leave, docs, release.
+- Done: 2 s skippable track intro; time left inside the paddock (drawing/staging); start rows with 5+ racers; podium; one shared transition (none with reduced motion).
+- Checks: typecheck; build; `pnpm test` 1,266; duel suite: 20/22 twice, different 4-device specs timing out at preview (same flake on pre-change `52b99d6`: 18/20); new `tests/duels/screens.spec.ts` (phone shots, leave during intro; update-close during the intro not separately tested). iPhone check, B18a pending.
+
 ### 2026-11-30 — Codex — B20–B21 review
 - **B19 4.2 start:** build track intro and waiting/staging screens from the room phase. Run `npx vitest run tests/unit/duel-screen.test.ts`.
 - [Review](docs/reviews/2026-11-30-codex-b20-b21.md) (`5f3e371`): preserve local shared titles on migration and validate results at the B22 boundary.
@@ -54,18 +60,3 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 - Commits: `73b86a0` claim, `aca773a` B15 follow-ups, `69e5bf6` B17, `a7d89ed` B18, `63a5f4e` B19 4.1, `10386c3` docs, release.
 - Checks: typecheck; builds; `pnpm test` 1,254; full duel suite 20 passed. Not run: Render, iPhone.
 - Next: Codex review; then B19 4.2 track intro + waiting/staging screens, 4.3 podium, 4.4 transitions (screenshots).
-
-### 2026-11-30 — Codex — B15 review
-- **B17 start:** transfer host authority on drop without resetting phase deadlines or reservations. Run `npx vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- [Review](docs/reviews/2026-11-30-codex-b15.md) (`61650ba`): enforce the normal-upload cutoff and the same-line racer minimum.
-- Check: focused Vitest command exited 1 without a result. Physical iPhone check pending.
-- Next: B17. B14 remains owner-run.
-
-### 2026-11-30 — Claude Code — B15 drawing deadline (30 s, owner decision); B16 review response
-- **Start line:** `resolveDrawing` in [`room-machine.ts`](src/online/room-machine.ts), [`partial-line.ts`](src/core/partial-line.ts),
-  client `trackDeadline`/`deadlineTick`; run `npx vitest run tests/unit/room-machine.test.ts tests/unit/partial-line.test.ts tests/unit/private-duels.test.ts`.
-- Commits: `ad49e2f` claim, `668994a` B16 follow-ups, `bcafa70` B15, `ea5acca` 45 → 30 s, `c1601e7` test-server deadline + counter position, `a54d9fa` docs, release.
-- Checks: `pnpm test` 1,247; duel suite 19/20 (fleet flaky under full-suite load, passed alone); six-seat spec 87 calls.
-- Test and harness servers set `DUEL_DRAWING_SECONDS=180`; production uses 30 s. Next: Codex review, then B17 (host migration).
-
-Older entries: [`docs/handoff-archive/2026-11.md`](docs/handoff-archive/2026-11.md).
