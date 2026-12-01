@@ -1,6 +1,6 @@
 import { GRID_ROW_SIZE, ONLINE_MAX_SEATS, gridRow } from '../core/seat-limits';
 import type { Standing } from '../core/local-race';
-import { duelVenues, type DriverSeat, type RoomView } from './protocol';
+import { duelVenues, type DriverSeat, type GrandPrixView, type RoomView } from './protocol';
 
 /**
  * What the Private Races paddock shows, decided without the DOM (plan paddock-circuits-cup, step 4.1).
@@ -60,6 +60,10 @@ export interface DuelScreen {
   podium?: SeatCard[];
   /** The room's race number. */
   round?: number;
+  /** B22: the Grand Prix set in the lobby, or running. */
+  grandPrix?: GrandPrixView;
+  /** B22 Results: races remain, so the host may start the next one before the deadline. */
+  canNext?: boolean;
 }
 
 export interface DuelScreenInput {
@@ -111,7 +115,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   });
   if (view.phase === 'results') cards.sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.number - b.number);
   const base: DuelScreen = {
-    ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round,
+    ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round, ...(view.grandPrix ? { grandPrix: view.grandPrix } : {}),
     openSeats: view.phase === 'lobby' ? Math.max(0, (view.capacity ?? MAX_SEATS) - view.drivers.length) : 0, capacity: view.capacity ?? MAX_SEATS, ownVote: own?.vote ?? null,
   };
   if (connection === 'reconnecting') return { ...base, kind: 'reconnecting', title: 'Reconnecting…' };
@@ -131,7 +135,8 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
       if (!input.sceneReady) return { ...base, kind: 'loading', title: 'Loading circuit' };
       return input.menu ? { ...base, kind: 'menu', title: 'Race menu' } : { ...base, kind: 'race', title: duelVenues[view.circuit] ?? 'Race' };
     case 'results': {
-      const here = view.drivers.filter(d => d.connected);
+      const here = view.drivers.filter(d => d.connected), gp = view.grandPrix && view.grandPrix.scored > 0 ? view.grandPrix : undefined;
+      if (gp) return { ...base, kind: 'results', title: gp.scored < gp.schedule.length ? `Race ${gp.scored} of ${gp.schedule.length}` : 'Grand Prix results', canChangeCircuit: isHost, canNext: isHost && gp.scored < gp.schedule.length, enoughForRematch: false, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null) };
       return {
         ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null),
         waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.length >= 2,

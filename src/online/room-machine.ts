@@ -1,6 +1,7 @@
 import { MIN_SEATS } from '../core/seat-limits';
 import type { CompiledRoute, DrawSample } from '../core/types';
 import { resolveBallot } from '../core/rematch-vote';
+import { createSeries, finalizeSeriesRound, seriesStandings, type SeriesState } from '../core/series';
 import type { DuelReason } from '../duels/errors';
 import type { DriverSeat, DuelPhase, DuelVenue, Rematch, RoomView } from '../duels/protocol';
 
@@ -22,6 +23,8 @@ export const LINE_UPLOAD_INTERVAL_MS = 800;
 export const STAGING_SECONDS = 10;
 /** Seconds each drawing phase lasts (owner decision Q6, changed from 45 to 30 on 2026-11-30; B15), and the grace after it for a cut-off stroke to arrive. */
 export const DRAWING_SECONDS = 30;
+/** B22: Results of a Grand Prix race wait this long (or for the host's Next) before the next race's drawing. */
+export const INTERMISSION_SECONDS = 20;
 export const PARTIAL_GRACE_MS = 1500;
 /** A dropped host keeps the role this long; then the next connected seat takes it until the host returns (B17, plan 3.3). */
 export const HOST_MIGRATION_MS = 10_000;
@@ -51,7 +54,9 @@ export interface RoomContext<V extends Venue> {
 export type RoomCommand =
   | { type: 'join'; id: string; name: unknown; paint: unknown; versions?: Record<string, number> }
   | { type: 'start'; by: string }
-  | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown }
+  | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown; grandPrix?: unknown }
+  /** B22: the host moves a Grand Prix on from Results before the intermission deadline. */
+  | { type: 'next'; by: string; round: unknown }
   | { type: 'remove'; by: string; id?: unknown }
   | { type: 'line'; by: string; round?: unknown; samples?: unknown; partial?: unknown }
   | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
@@ -70,7 +75,8 @@ export type RoomCommand =
   /** Clock input for deadlines (staging); the adapter sends it while a deadline runs. */
   | { type: 'tick' }
   | { type: 'countdownEnded' }
-  | { type: 'raceFinished' };
+  /** `finishes`: this round's result per seat id (rank and time only for finishers; B22 scores it once). */
+  | { type: 'raceFinished'; finishes?: { seat: string; finishTime: number | null }[] };
 export type RoomEffect<V extends Venue = Venue> =
   | { type: 'publish' }
   | { type: 'fail'; to: string; reason: DuelReason; detail?: string }
@@ -108,6 +114,8 @@ export class RoomMachine<V extends Venue = Venue> {
   capacity: number;
   seats: MachineSeat[] = [];
   /** Seats inside their reconnect window. */ readonly reserved = new Set<string>();
+  /** B22: the host's Grand Prix schedule (lobby) and, from race 1, the series keyed by seat id. */
+  schedule?: V[]; series?: SeriesState; resultsSince = 0; private scoredRound = -1; intermissionSeconds = INTERMISSION_SECONDS;
   /** Seats the host removed: their drop gets no reconnect window. */ readonly removed = new Set<string>();
   drawingSince = 0;
   stagingSince = 0;
@@ -130,10 +138,10 @@ export class RoomMachine<V extends Venue = Venue> {
 
   /** The `room` message. */
   view(now = Date.now()): RoomView {
-    const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : undefined;
+    const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : this.intermission() ? this.resultsSince + this.intermissionSeconds * 1000 : undefined;
     return { deadline: ends === undefined ? null : { phase: this.phase, remainingMs: Math.max(0, Math.round(ends - now)) }, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
       drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut, away }) => ({ ...(away ? { away: true } : {}), id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
-      physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version };
+      physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version, ...(this.schedule ? { grandPrix: this.grandPrixView() } : {}) };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
 
@@ -153,8 +161,14 @@ export class RoomMachine<V extends Venue = Venue> {
         // A new round starts its ability sequences from zero (clients reset theirs on the round change), so a late
         // press accepted while in the lobby cannot turn the next round's first presses into duplicates.
         this.seats.forEach(s => { s.lastSequence = 0; s.sittingOut = false; s.partial = undefined; });
+        const effects: RoomEffect<V>[] = [];
+        if (this.schedule) {
+          // B22: the roster is frozen by seat id; joins stay closed until the series ends (Q7).
+          this.series = createSeries(this.schedule.map(v => ({ circuitId: v.id, trackVersion: v.version })), this.seats.map(s => s.id), this.laps, 'online');
+          if (this.schedule[0].id !== this.venue.id) { this.venue = this.schedule[0]; effects.push({ type: 'circuit', venue: this.venue }); }
+        }
         this.phase = 'drawing'; this.round++; this.drawingSince = now;
-        return { effects: [{ type: 'lock' }, { type: 'clearAbilities' }, { type: 'publish' }] };
+        return { effects: [...effects, { type: 'lock' }, { type: 'clearAbilities' }, { type: 'publish' }] };
       }
       // The host changes circuit and laps in the lobby; from Results the host's `lobby` message comes back here first.
       case 'settings': {
@@ -165,6 +179,16 @@ export class RoomMachine<V extends Venue = Venue> {
         const capacity = command.capacity === undefined ? this.capacity : command.capacity;
         if (!Number.isInteger(capacity) || (capacity as number) < MIN_SEATS || (capacity as number) > this.context.maxSeats(venue.id) || (capacity as number) < this.seats.length) return fail(command.by, 'settings-invalid');
         if (this.seats.some(s => s.versions[venue.id] !== venue.version)) return fail(command.by, 'circuit-version');
+        // B22: null clears the format; a list of 2–6 offered circuits sets a Grand Prix (each must seat the room).
+        let schedule = this.schedule;
+        if (command.grandPrix === null) schedule = undefined;
+        else if (command.grandPrix !== undefined) {
+          const list = Array.isArray(command.grandPrix) ? command.grandPrix.map(id => this.context.venue(id)) : [];
+          if (list.length < 2 || list.length > 6 || list.some(v => !v || this.context.maxSeats(v.id) < (capacity as number))) return fail(command.by, 'settings-invalid');
+          if (list.some(v => this.seats.some(s => s.versions[v!.id] !== v!.version))) return fail(command.by, 'circuit-version');
+          schedule = list as V[];
+        }
+        this.schedule = schedule;
         const effects: RoomEffect<V>[] = [];
         // Circuit and seats are checked together, also for a seats-only change (B10 review).
         if ((venue.id !== this.venue.id || capacity !== this.capacity) && !this.context.canSwitchTo(venue.id, capacity as number)) return fail(command.by, 'circuit-busy');
@@ -209,6 +233,7 @@ export class RoomMachine<V extends Venue = Venue> {
       // plan §6.1): seats, names and paints stay, lines and votes are cleared, and the room accepts joins again.
       case 'lobby': {
         if (command.by !== this.host || this.phase !== 'results' || command.round !== this.round) return none();
+        this.series = undefined;
         // Drivers who left for good drop out; seats still inside their reconnect window are kept.
         this.seats = this.seats.filter(s => s.connected || s.away || this.reserved.has(s.id));
         for (const s of this.seats) { s.ready = false; s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.route = undefined; s.samples = undefined; s.sittingOut = false; }
@@ -216,6 +241,7 @@ export class RoomMachine<V extends Venue = Venue> {
         return { effects: [{ type: 'resetRace' }, { type: 'unlock' }, { type: 'publish' }] };
       }
       case 'rematch': {
+        if (this.series) return none(); // B22: a Grand Prix moves on by deadline or Next; the host's lobby ends it
         const seat = this.seat(command.by);
         if (!seat || this.phase !== 'results' || command.round !== this.round || (command.vote !== 'same' && command.vote !== 'redraw')) return none();
         seat.vote = command.vote as Rematch;
@@ -267,11 +293,13 @@ export class RoomMachine<V extends Venue = Venue> {
         return migrated && !phased.effects.length ? publish() : phased;
       }
       case 'countdownEnded': this.phase = 'racing'; return publish();
-      case 'raceFinished': this.phase = 'results'; return publish();
+      case 'raceFinished': if (this.phase === 'results') return none(); this.phase = 'results'; this.resultsSince = now; this.score(command.finishes ?? []); return publish();
+      case 'next': return command.by === this.host && command.round === this.round && this.intermission() ? this.nextRace(now) : none();
     }
   }
 
   private phaseTick(now: number): RoomOutcome<V> {
+    if (this.intermission() && now - this.resultsSince >= this.intermissionSeconds * 1000) return this.nextRace(now);
     if (this.phase === 'drawing') return now >= this.drawingSince + this.drawingSeconds * 1000 + PARTIAL_GRACE_MS ? this.resolveDrawing(now) : none();
     return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
   }
@@ -301,10 +329,43 @@ export class RoomMachine<V extends Venue = Venue> {
     }
     if (this.seats.filter(s => !s.sittingOut).length < 2) {
       for (const s of this.seats) { s.ready = false; s.route = undefined; s.samples = undefined; s.sittingOut = false; }
-      this.phase = 'lobby';
+      this.phase = 'lobby'; this.series = undefined;
       return { effects: [{ type: 'unlock' }, { type: 'publish' }] };
     }
     return this.toStaging(now);
+  }
+  /** B22: Results of a Grand Prix race with races left (votes are not used; the deadline or the host moves on). */
+  private intermission() { return this.phase === 'results' && !!this.series && this.series.results.length < this.series.rounds.length; }
+  /** Scores the race once: one result per roster seat; sit-outs, withdrawals, DNFs and seats gone get no rank or time. */
+  private score(finishes: { seat: string; finishTime: number | null }[]) {
+    const series = this.series; if (!series || series.results.length >= series.rounds.length || this.scoredRound === this.round) return;
+    this.scoredRound = this.round;
+    const raced = new Map(finishes.map(f => [f.seat, f.finishTime]));
+    const rows = series.seats.map(seat => {
+      const s = this.seat(seat), t = raced.get(seat);
+      return { seat, finishTime: s && !s.sittingOut && !s.withdrawn && typeof t === 'number' && Number.isFinite(t) && t > 0 ? t : null };
+    });
+    const timed = rows.filter(r => r.finishTime !== null).sort((a, b) => Math.round(a.finishTime! * 100) - Math.round(b.finishTime! * 100));
+    const rank = new Map<string, number>(); let place = 0, last: number | null = null;
+    timed.forEach((r, i) => { const h = Math.round(r.finishTime! * 100); if (h !== last) place = i + 1; last = h; rank.set(r.seat, place); });
+    const round = series.results.length;
+    this.series = finalizeSeriesRound(series, round, series.rounds[round], rows.map(r => ({ seat: r.seat, rank: rank.get(r.seat) ?? null, finishTime: r.finishTime })));
+  }
+  /** B22: the next Grand Prix race: its circuit, fresh lines for everyone (Away seats sit out). */
+  private nextRace(now: number): RoomOutcome<V> {
+    const series = this.series!, venue = this.schedule![series.results.length];
+    this.seats = this.seats.filter(s => s.connected || s.away || this.reserved.has(s.id));
+    for (const s of this.seats) { s.vote = null; s.withdrawn = false; s.lastSequence = 0; s.ready = false; s.samples = undefined; s.route = undefined; s.sittingOut = false; s.partial = undefined; s.loaded = false; }
+    const effects: RoomEffect<V>[] = [{ type: 'resetRace' }];
+    if (venue.id !== this.venue.id) { this.venue = venue; effects.push({ type: 'circuit', venue }); }
+    for (const s of this.seats.filter(s => s.away)) this.sitOut(s);
+    this.round++; this.phase = 'drawing'; this.drawingSince = now;
+    return { effects: [...effects, { type: 'clearAbilities' }, { type: 'publish' }] };
+  }
+  private grandPrixView() {
+    const series = this.series, last = series?.results.at(-1);
+    return { schedule: this.schedule!.map(v => v.id), scored: series?.results.length ?? 0, roster: series ? [...series.seats] : [],
+      standings: series ? seriesStandings(series) : [], last: last ? { ...last.points } : {} };
   }
   /** A seat that sits out this round: ready, on the reference route, its car withdrawn at the start. */
   private sitOut(seat: MachineSeat) {
@@ -322,7 +383,7 @@ export class RoomMachine<V extends Venue = Venue> {
     if (this.phase === 'lobby' || this.phase === 'drawing') {
       this.seats = this.seats.filter(other => other !== seat);
       if (this.phase === 'drawing' && this.seats.length < 2) {
-        this.phase = 'lobby'; this.seats.forEach(s => { s.ready = false; s.route = undefined; s.samples = undefined; });
+        this.phase = 'lobby'; this.series = undefined; this.seats.forEach(s => { s.ready = false; s.route = undefined; s.samples = undefined; });
         effects.push({ type: 'unlock' });
       }
     } else if (carRunning) { seat.withdrawn = true; effects.push({ type: 'withdrawCar', id }); }

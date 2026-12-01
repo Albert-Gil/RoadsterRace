@@ -2,6 +2,8 @@ import { pressTracker } from '../input/press-guard';
 import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCard } from './screen';
 import { COACH_CARDS, type CoachId } from './coach';
 import { enterTransition } from '../ui/transition';
+import { duelVenues } from './protocol';
+const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
 /**
@@ -15,6 +17,10 @@ export interface PaddockActions {
   start(): void;
   vote(choice: 'same' | 'redraw'): void;
   settings(circuit: string, laps: number, capacity?: number): void;
+  /** B22: sets (a schedule) or clears (null) the Grand Prix format. */
+  grandPrix(schedule: string[] | null): void;
+  /** B22: the host starts the next Grand Prix race. */
+  next(): void;
   /** Host on Results: everyone back to the room to pick another circuit. */
   lobby(): void;
   remove(id: string): void;
@@ -330,6 +336,14 @@ export class Paddock {
     if (screen.kind === 'reconnecting') { this.body.hidden = false; this.body.append(el('p', this.raceBehind ? 'Your car is following its line. Controls return when you reconnect.' : 'Restoring your connection to the room.')); }
     if (screen.kind === 'intro') { this.body.hidden = false; this.body.append(el('p', `Race ${screen.round ?? 1}`, 'intro-round'), el('p', 'Draw your line next. The timer is already running.')); }
     if (screen.kind === 'results' && screen.podium?.length) { this.body.hidden = false; this.body.append(this.podium(screen.podium)); }
+    if (screen.kind === 'results' && screen.grandPrix?.scored) {
+      // B22: championship totals (points this race in brackets); the full standings screen is B23.
+      const gp = screen.grandPrix, name = (id: string) => screen.cards.find(c => c.id === id)?.name ?? 'Driver', list = el('ol', '', 'gp-standings');
+      list.setAttribute('aria-label', 'Grand Prix standings');
+      for (const r of gp.standings) list.append(el('li', `${r.rank}. ${name(r.seat)} · ${r.points} pts (+${gp.last[r.seat] ?? 0})`));
+      this.body.hidden = false; this.body.append(list);
+    }
+    if (screen.kind === 'room' && screen.grandPrix) { this.body.append(el('p', `Grand Prix: ${screen.grandPrix.schedule.map(id => duelVenueName(id)).join(' → ')}`, 'gp-schedule')); }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderCards(screen);
@@ -459,7 +473,7 @@ export class Paddock {
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const canShare = typeof share.share === 'function';
-    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, screen.freeable?.map(f => f.id).join(','), extras.code, extras.link, canShare, extras.removable.map(r => r.id).join(',')].join('|');
+    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, screen.freeable?.map(f => f.id).join(','), screen.grandPrix?.schedule.join(','), screen.grandPrix?.scored, screen.canNext, extras.code, extras.link, canShare, extras.removable.map(r => r.id).join(',')].join('|');
     if (key === this.actionKey) return;
     // Rebuilding the buttons would drop focus: restore it to the same action afterwards.
     const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent?.trim();
@@ -469,10 +483,19 @@ export class Paddock {
       if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
       for (const f of screen.freeable ?? []) list.push(button(`Free ${f.name}’s seat`, () => this.handlers.remove(f.id)));
+      if (screen.canStart) {
+        // B22: Grand Prix of this circuit and the next two offered (2–6 races; the schedule UI comes with B23).
+        const ids = extras.venues.map(v => v.id), at = Math.max(0, ids.indexOf(screen.circuit ?? '')), cup = [0, 1, 2].map(k => ids[(at + k) % ids.length]).filter((v, k, a) => a.indexOf(v) === k);
+        const gp = button(screen.grandPrix ? 'Single race instead' : `Grand Prix · ${cup.length} races`, () => this.handlers.grandPrix(screen.grandPrix ? null : cup));
+        gp.disabled = !screen.grandPrix && cup.length < 2; list.push(gp);
+      }
       if (screen.canStart) { const start = button('Start drawing', () => this.handlers.start(), true); start.disabled = !!screen.startBlocked; list.push(start); }
     }
     if (screen.kind === 'waiting') for (const d of extras.removable) list.push(button(`Remove ${d.name}`, () => this.handlers.remove(d.id)));
-    if (screen.kind === 'results') {
+    if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
+      if (screen.canNext) list.push(button('Next race', () => this.handlers.next(), true));
+      if (screen.canChangeCircuit) list.push(button('End Grand Prix', () => this.handlers.lobby()));
+    } else if (screen.kind === 'results') {
       // The host's main action is a new circuit; racing the same one again is the second choice (owner request 2026-11-29).
       if (screen.canChangeCircuit) list.push(button('Change circuit', () => this.handlers.lobby(), true));
       const again = button('Race again', () => this.handlers.vote('same'), !screen.canChangeCircuit), redraw = button('New lines', () => this.handlers.vote('redraw'));

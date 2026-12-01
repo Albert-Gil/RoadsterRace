@@ -427,6 +427,24 @@ describe('private duel transport and authority',()=>{
       await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow();
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
+  it('B18a follow-up 1: a room whose devices all dropped stays for its Away seats, rejoins by key, then closes after retention',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const code=host.room.roomId,room=matchMaker.getLocalRoomById(code) as DuelRoom,drivers=[host,guest];
+    try{
+      await until(()=>host.view?.drivers.length===2);room.reconnectSeconds=0.3;room.retainMs=2500;
+      const id=guest.room.sessionId,key=(room as any).keys.get(id) as string;
+      for(const d of drivers){d.room.reconnection.enabled=false;d.room.connection.close(4001);}
+      await until(()=>(room as any).machine.seats.length===2&&(room as any).machine.seats.every((s:{away?:boolean})=>s.away));
+      await new Promise(r=>setTimeout(r,600));
+      expect(matchMaker.getLocalRoomById(code)).toBeDefined(); // past every reservation: kept for its Away seats
+      const back=new Driver(await client.joinById(code,{...opts,seatId:id,seatKey:key}));drivers.push(back);
+      await until(()=>back.view?.drivers.some(s=>s.id===id&&s.connected));
+      back.room.reconnection.enabled=false;back.room.connection.close(4001);
+      await until(()=>!matchMaker.getLocalRoomById(code)); // retention runs out: the room closes
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
   it('a full room with a seat held for reconnection still declines a fifth driver, and the held seat comes back (B06)',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     const host=new Driver(await client.create('private_duel',opts)), drivers=[host];

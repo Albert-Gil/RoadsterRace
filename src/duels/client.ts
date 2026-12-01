@@ -83,6 +83,8 @@ export class DuelClient {
       start:()=>this.room?.send('start'),
       vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
       settings:(circuit,laps,capacity)=>this.room?.send('settings',{circuit,laps,capacity}),
+      grandPrix:schedule=>{const v=this.view;if(v)this.room?.send('settings',{circuit:v.circuit,laps:v.laps,capacity:v.capacity,grandPrix:schedule});},
+      next:()=>this.room?.send('next',{round:this.view?.round}),
       lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
       remove:id=>this.room?.send('remove',{id}),
       resume:()=>this.resume(),

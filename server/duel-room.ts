@@ -83,6 +83,12 @@ export class DuelRoom extends Room {
   patchRate = null;
   /** Seconds a dropped seat is held (tests shorten it). */
   reconnectSeconds = RECONNECT_SECONDS;
+  /**
+   * All-Away retention (B18a follow-up 1): Colyseus would dispose a room the moment its last client's reservation
+   * ends, losing Away seats their devices can still rejoin by key. The room stays while it holds an Away seat, for at
+   * most `retainMs` after the last device left (10 min; test servers may shorten it), then closes.
+   */
+  retainMs = 10 * 60_000; private emptySince?: number; private everJoined = false; private readonly createdAt = Date.now();
   /** The circuit this room was counted under (its stats entry), or empty when it was refused. */
   private counted?: { circuit: string; seats: number };
   private machine!: RoomMachine<TrackDefinition>;
@@ -104,6 +110,8 @@ export class DuelRoom extends Room {
   private get track() { return this.machine.venue; }
 
   async onCreate(options: Options) {
+    this.autoDispose = false;
+    const retain=Number(process.env.DUEL_RETAIN_SECONDS); if(process.env.DUEL_TEST_SERVER==='1'&&retain>0)this.retainMs=retain*1000;
     const track = duelTracks().get(options.circuit)!;
     if (drain.on) throw new ServerError(503,'server-updating' satisfies DuelReason);
     const capacity = options.capacity ?? ONLINE_MAX_SEATS;
@@ -139,7 +147,8 @@ export class DuelRoom extends Room {
     if(process.env.DUEL_TEST_SERVER==='1')this.onMessage('test-update-close',()=>this.endForUpdate());
     this.onMessage('start', c => this.apply({type:'start',by:this.sid(c)}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:this.sid(c),round:data?.round,samples:data?.samples,partial:data?.partial}));
-    this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity}));
+    this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number;grandPrix?:unknown}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity,grandPrix:data?.grandPrix}));
+    this.onMessage('next',(c,data:{round?:number}) => this.apply({type:'next',by:this.sid(c),round:data?.round}));
     this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:this.sid(c),id:data?.id}));
     this.onMessage('ability',(c,command: AbilityCommand) => {
       const ability=command?.ability==='hop'||command?.ability==='thrust'?command.ability:null;
@@ -208,6 +217,7 @@ export class DuelRoom extends Room {
     return { ip };
   }
   onJoin(c: Client,o: Options) {
+    this.everJoined=true;
     if (o.seatKey!==undefined) {
       // Re-checked here: another device may have taken the seat between auth and join.
       const held=this.heldBy(o.seatId,o.seatKey);
@@ -272,6 +282,7 @@ export class DuelRoom extends Room {
     const phase=this.machine.phase;
     // Deadlines and host migration run on the machine's clock input in every phase (B15–B17).
     this.apply({type:'tick'});
+    if(this.retire(Date.now())) return;
     if(phase==='staging'||phase==='drawing'||this.machine.phase==='staging') return;
     if(!this.race || (phase!=='countdown' && phase!=='racing')) {
       if(Date.now()-this.idleSince>15*60_000) void this.disconnect(); return;
@@ -285,7 +296,7 @@ export class DuelRoom extends Room {
       } else {
         const began=performance.now(); this.race.step(); stats.recordStep(this.track.id,performance.now()-began); this.events.push(...this.race.drainEvents()); this.settleAbilities();
         if(this.race.time>15*60) this.seats.forEach((s,i)=>{if(!this.race!.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
-        if(this.race.finished) {const outcome=this.machine.apply({type:'raceFinished'},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
+        if(this.race.finished) {const finishes=this.race.standings().map(st=>({seat:this.seats[st.player].id,finishTime:st.finished&&!this.seats[st.player].withdrawn?st.finishTime:null}));const outcome=this.machine.apply({type:'raceFinished',finishes},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
       }
       if((this.countdown||this.race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
     }
@@ -326,6 +337,8 @@ export class DuelRoom extends Room {
     const car=this.race?.racers[this.seats.findIndex(s=>s.id===id)], carRunning=!!car&&!car.state.finished;
     this.apply(consented?{type:'leave',id,carRunning}:{type:'away',id,carRunning});
     if(!this.machine.seat(id)) this.keys.delete(id);
+    // The last device out of a room with no Away seat closes it at once, as Colyseus auto-disposal did.
+    queueMicrotask(()=>this.retire(Date.now()));
   }
   private count(circuit:string,seats:number) { this.counted={circuit,seats}; openRooms.push(this.counted); stats.roomOpened(circuit,seats); }
   private uncount() { const at=openRooms.indexOf(this.counted!); if(at>=0) openRooms.splice(at,1); stats.roomClosed(this.counted!.circuit,this.counted!.seats); this.counted=undefined; }
@@ -336,6 +349,15 @@ export class DuelRoom extends Room {
     const phase=this.machine.phase;
     if(phase==='countdown'||phase==='racing'){this.endAfterRace=true;this.drainTimer=setTimeout(()=>this.endForUpdate(),this.drainRaceMs);}
     else this.endForUpdate();
+  }
+  /** True once the empty room is closing: nobody connected or reserved, and no Away seat or retention over. */
+  private retire(now: number) {
+    // Before the creator's socket arrives the room is empty too: give the first join a minute (as the seat reservation does).
+    if(!this.everJoined){ if(now-this.createdAt<60_000) return false; void this.disconnect(); return true; }
+    if(this.clients.length||this.machine.reserved.size){this.emptySince=undefined;return false;}
+    this.emptySince??=now;
+    if(this.machine.seats.some(s=>s.away)&&now-this.emptySince<this.retainMs) return false;
+    void this.disconnect(); return true;
   }
   /** Tells every seat why the room is closing (no reconnect window), then closes it. */
   private endForUpdate() {

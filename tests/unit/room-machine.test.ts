@@ -379,4 +379,44 @@ describe('RoomMachine (B08)', () => {
     const solo = lobby(['h', 'g']); solo.apply({ type: 'start', by: 'h' }, 0); solo.apply({ type: 'line', by: 'h', round: 1, samples: 'a' }, 100);
     solo.apply({ type: 'drop', id: 'g' }, 200); solo.apply({ type: 'away', id: 'g', carRunning: false }, 30_200); expect(solo.phase).toBe('lobby');
   });
+  it('B22: a Grand Prix freezes its roster by seat id, scores each race once (one row per roster seat) and moves on by deadline or Next', () => {
+    const m = lobby(['h', 'g', 'x']);
+    expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['b'] }, 0).effects[0]).toMatchObject({ type: 'fail', reason: 'settings-invalid' });
+    m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['b', 'a'] }, 0);
+    expect(m.view(0).grandPrix).toMatchObject({ schedule: ['b', 'a'], scored: 0, roster: [] });
+    expect(types(m.apply({ type: 'start', by: 'h' }, 0))).toContain('circuit'); expect(m.venue.id).toBe('b');
+    ['h', 'g', 'x'].forEach((id, i) => m.apply({ type: 'line', by: id, round: 1, samples: 'r' + i }, 100));
+    ['h', 'g', 'x'].forEach(id => m.apply({ type: 'loaded', by: id, round: 1 }, 200)); m.apply({ type: 'countdownEnded' }, 300);
+    // x leaves mid-race (withdrawn); g and h tie at displayed hundredths; a stray seat id is ignored.
+    m.apply({ type: 'leave', id: 'x', carRunning: true }, 400);
+    m.apply({ type: 'raceFinished', finishes: [{ seat: 'h', finishTime: 40.001 }, { seat: 'g', finishTime: 40.004 }, { seat: 'x', finishTime: 39 }, { seat: 'zz', finishTime: 1 }] }, 1_000);
+    expect(m.series!.results[0].finishes).toEqual([{ seat: 'h', rank: 1, finishTime: 40.001 }, { seat: 'g', rank: 1, finishTime: 40.004 }, { seat: 'x', rank: null, finishTime: null }]);
+    expect(m.view(1_000).grandPrix).toMatchObject({ scored: 1, roster: ['h', 'g', 'x'], last: { h: 10, g: 10, x: 0 } });
+    expect(m.view(1_000).deadline).toEqual({ phase: 'results', remainingMs: 20_000 });
+    m.apply({ type: 'raceFinished', finishes: [] }, 1_100); expect(m.series!.results).toHaveLength(1); // scored once
+    expect(m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 1_200).effects).toEqual([]);
+    expect(m.apply({ type: 'next', by: 'g', round: 1 }, 2_000).effects).toEqual([]); // host only
+    expect(types(m.apply({ type: 'tick' }, 21_000))).toEqual(['resetRace', 'circuit', 'clearAbilities', 'publish']);
+    expect([m.phase, m.round, m.venue.id]).toEqual(['drawing', 2, 'a']);
+    ['h', 'g'].forEach((id, i) => m.apply({ type: 'line', by: id, round: 2, samples: 's' + i }, 21_100));
+    ['h', 'g'].forEach(id => m.apply({ type: 'loaded', by: id, round: 2 }, 21_200)); m.apply({ type: 'countdownEnded' }, 21_300);
+    m.apply({ type: 'raceFinished', finishes: [{ seat: 'g', finishTime: 30 }, { seat: 'h', finishTime: null }] }, 22_000);
+    expect(m.series!.results[1].finishes.map(f => [f.seat, f.rank])).toEqual([['h', null], ['g', 1], ['x', null]]);
+    expect(m.view(22_000).grandPrix!.standings.map(r => [r.seat, r.points])).toEqual([['g', 20], ['h', 10], ['x', 0]]);
+    expect(m.view(22_000).deadline).toBeNull(); m.apply({ type: 'tick' }, 60_000); expect(m.phase).toBe('results'); // final: stays
+    m.apply({ type: 'lobby', by: 'h', round: 2 }, 61_000); expect([m.phase, m.series]).toEqual(['lobby', undefined]);
+  });
+  it('B22: an Away seat keeps its roster place, scores no rank, and the host may move on early', () => {
+    const m = lobby(['h', 'g', 'x']); m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['a', 'b'] }, 0); m.apply({ type: 'start', by: 'h' }, 0);
+    ['h', 'g', 'x'].forEach((id, i) => m.apply({ type: 'line', by: id, round: 1, samples: 'r' + i }, 100));
+    ['h', 'g', 'x'].forEach(id => m.apply({ type: 'loaded', by: id, round: 1 }, 200)); m.apply({ type: 'countdownEnded' }, 300);
+    m.apply({ type: 'raceFinished', finishes: [{ seat: 'h', finishTime: 30 }, { seat: 'g', finishTime: 31 }, { seat: 'x', finishTime: 32 }] }, 1_000);
+    m.apply({ type: 'drop', id: 'x' }, 1_100); m.apply({ type: 'next', by: 'h', round: 1 }, 2_000); expect([m.phase, m.round]).toEqual(['drawing', 2]);
+    m.apply({ type: 'away', id: 'x', carRunning: false }, 31_100); expect(m.seat('x')).toMatchObject({ away: true, sittingOut: true });
+    ['h', 'g'].forEach((id, i) => m.apply({ type: 'line', by: id, round: 2, samples: 's' + i }, 31_200));
+    ['h', 'g'].forEach(id => m.apply({ type: 'loaded', by: id, round: 2 }, 31_300)); m.apply({ type: 'countdownEnded' }, 31_400);
+    m.apply({ type: 'raceFinished', finishes: [{ seat: 'h', finishTime: 30 }, { seat: 'g', finishTime: 31 }, { seat: 'x', finishTime: 29 }] }, 32_000);
+    expect(m.series!.results[1].finishes.find(f => f.seat === 'x')).toEqual({ seat: 'x', rank: null, finishTime: null });
+    expect(m.view(32_000).grandPrix!.standings.map(r => [r.seat, r.points])).toEqual([['h', 20], ['g', 12], ['x', 4]]);
+  });
 });

@@ -6,7 +6,7 @@ import type { Standing } from '../core/local-race';
  * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
  * Frames are unchanged since 2.
  */
-export const DUEL_PROTOCOL = 9;
+export const DUEL_PROTOCOL = 10;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',
@@ -65,6 +65,16 @@ export interface RoomView {
   trackVersion: number;
   /** When the room was created (seconds); invite links carry it so a reused code cannot admit an old link. */
   created: number;
+  /** B22 (protocol 10): the host's Grand Prix schedule in the lobby, then the running series. */
+  grandPrix?: GrandPrixView;
+}
+export interface GrandPrixView {
+  /** Circuit ids, race 1 first (2–6). */ schedule: string[];
+  /** Races scored so far. */ scored: number;
+  /** Roster seat ids, frozen at race 1. Empty in the lobby. */ roster: string[];
+  /** Totals by seat id, ranked (points only decide the order online after rounds finished and time; series.ts). */
+  standings: { seat: string; points: number; finished: number; rank: number }[];
+  /** Points each seat earned in the last scored race. */ last: Record<string, number>;
 }
 // Axes in metres, heading in radians clockwise from +Z. Times in seconds except drawing timestamps (ms).
 export interface RaceFrame {
