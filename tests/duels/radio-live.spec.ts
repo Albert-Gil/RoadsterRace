@@ -132,6 +132,9 @@ test('Radio restores mic choices after returning to the tab, Results and the lob
     await joinedMuted(host);
     await micRestored(guest, host);
   } finally {
+    // Leave through the client so a failed smoke does not hold an Away room on staging.
+    await Promise.allSettled([host, ...guestContext.pages()].map(page =>
+      page.evaluate(() => { Reflect.get(window, '__roadsterDuel')?.leave(); })));
     await guestContext.close();
   }
 });
