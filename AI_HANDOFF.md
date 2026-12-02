@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-01 | Docs-only: land Codex-pause review + Albert→Codex handoff; finalize Next notes | `docs/reviews/2026-12-01-cursor-codex-since-claude-pause.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 
 
