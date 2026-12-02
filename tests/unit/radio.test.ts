@@ -57,6 +57,18 @@ describe('Roadster Radio phase lifecycle', () => {
     radio.leave();
   });
 
+  it('keeps the seat playable and muted when microphone permission is denied', async () => {
+    const { radio, connect, media, send } = rig();
+    media.captureMic.mockRejectedValueOnce(new Error('Permission denied'));
+    await connect();
+    radio.toggleMic();
+    await Promise.resolve();
+    expect(radio.status).toMatchObject({ state: 'joined', mic: 'off', notice: 'Microphone unavailable. Check your permissions.' });
+    expect(media.publishMic).not.toHaveBeenCalled();
+    expect(send.mock.calls.map(([type]) => type)).toEqual(['voice-join']);
+    radio.leave();
+  });
+
   it('retries a temporarily refused auto-join and cancels that retry when the window closes', async () => {
     vi.useFakeTimers();
     try {

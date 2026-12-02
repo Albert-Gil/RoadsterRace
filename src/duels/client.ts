@@ -104,8 +104,11 @@ export class DuelClient {
     });
     const signal=this.radioListeners.signal;
     const hideRadio=()=>{this.radio.leave();this.radio.offer();};
+    // Safari/iPhone: visibility, pagehide, freeze and bfcache restore must stop capture and never re-open the mic.
     document.addEventListener('visibilitychange',()=>{if(document.hidden)hideRadio();else this.offerRadio();},{signal});
     window.addEventListener('pagehide',hideRadio,{signal});
+    document.addEventListener('freeze',hideRadio,{signal});
+    window.addEventListener('pageshow',event=>{if(event.persisted)this.offerRadio();},{signal});
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
   }
   private venueList(ids:readonly string[]=this.venues){return ids.map(id=>({id,name:duelVenues[id as DuelVenue]??id}));}
