@@ -1,3 +1,5 @@
+import { angleDelta } from '../core/geometry';
+import { PoseCorrection } from './car-pose';
 import { sampleRoute } from '../core/route';
 import type { CompiledRoute, TrackDefinition } from '../core/types';
 import type { CarView } from './protocol';
@@ -14,17 +16,32 @@ export interface OwnPose { x: number; z: number; y: number; heading: number }
  * of the line (a parallel deck, a hairpin's other side) can never be picked.
  */
 export function routeDistanceNear(route: CompiledRoute, p: { x: number; z: number }, near?: number) {
+  const points = route.points;
   let best = near ?? 0, gap = Infinity;
-  for (let i = 0; i < route.points.length - 1; i++) {
-    const a = route.points[i], b = route.points[i + 1];
-    if (near !== undefined) {
-      let rel = (a.distance - near) % route.length; if (rel < -route.length / 2) rel += route.length; if (rel > route.length / 2) rel -= route.length;
-      if (rel < -SEARCH_BEHIND - (b.distance - a.distance) || rel > SEARCH_AHEAD) continue;
+  const scan = (start: number, end: number) => {
+    // Find the first segment whose end reaches the search window.
+    let lo = 1, hi = points.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (points[mid].distance < start) lo = mid + 1;
+      else hi = mid;
     }
-    const dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz || 1;
-    const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / length2));
-    const x = a.x + dx * t, z = a.z + dz * t, d = (p.x - x) ** 2 + (p.z - z) ** 2;
-    if (d < gap) { gap = d; best = a.distance + (b.distance - a.distance) * t; }
+    for (let i = lo - 1; i < points.length - 1 && points[i].distance <= end; i++) {
+      const a = points[i], b = points[i + 1];
+      const dx = b.x - a.x, dz = b.z - a.z, length2 = dx * dx + dz * dz || 1;
+      const t = Math.min(1, Math.max(0, ((p.x - a.x) * dx + (p.z - a.z) * dz) / length2));
+      const x = a.x + dx * t, z = a.z + dz * t, d = (p.x - x) ** 2 + (p.z - z) ** 2;
+      if (d < gap) { gap = d; best = a.distance + (b.distance - a.distance) * t; }
+    }
+  };
+  const length = route.length;
+  if (near === undefined || length <= 2 * SEARCH_AHEAD) scan(0, length);
+  else {
+    const center = ((near % length) + length) % length;
+    const start = center - SEARCH_BEHIND, end = center + SEARCH_AHEAD;
+    if (end >= length) scan(0, end - length);
+    scan(Math.max(0, start), Math.min(length, end));
+    if (start < 0) scan(start + length, length);
   }
   return best;
 }
@@ -43,7 +60,12 @@ export function ownCarAhead(route: CompiledRoute, car: CarView, aheadMs: number,
   near?: number, lips: readonly number[] = []): OwnPose | null {
   const ahead = Math.min(OWN_AHEAD_CAP_MS, aheadMs);
   if (!(ahead > 0) || car.finished || car.movement !== 'grounded' || car.recoveryWaiting || car.time < car.recoveringUntil) return null;
-  const d0 = routeDistanceNear(route, car.position, near);
+  return leadFromDistance(route, car, ahead, height, routeDistanceNear(route, car.position, near), lips);
+}
+
+type GroundHeight = (position: { x: number; z: number }) => number | undefined;
+
+function leadFromDistance(route: CompiledRoute, car: CarView, ahead: number, height: GroundHeight | undefined, d0: number, lips: readonly number[]): OwnPose {
   let d1 = d0 + car.speed * ahead / 1000;
   // At or just past a lip while still grounded, the room has not confirmed a takeoff yet: hold the car there.
   for (const lip of lips) for (const at of [lip, lip + route.length]) if (at > d0 - 2 && at < d1) d1 = Math.max(d0, at);
@@ -56,14 +78,14 @@ export function ownCarAhead(route: CompiledRoute, car: CarView, aheadMs: number,
 type Mode = 'lead' | 'flight' | 'buffer';
 /**
  * Where your own car is drawn online, frame by frame. Grounded: the lead pose (stopping at lips). In flight:
- * the newest authoritative pose (the room has confirmed the takeoff). Recovery or finish: the 100 ms buffer.
- * Landing back into the lead is taken at once. While the car is already grounded, a predicted distance the
- * room has not reached is eased onto the next pose: a forward jump larger than one frame closes over the same
- * 1.5× window, and a target that falls behind slows the car instead of surging, stopping or stepping. It waits
- * only for a target that stops. A recovery resets everything (the car is moved by the room).
+ * sample the recent authoritative path. Blend landing into the grounded lead.
+ * Ease longitudinal corrections while moving and settle to the confirmed pose after a stop.
+ * Recovery starts from the authoritative pose.
  */
 export class OwnCarDisplay {
   private serverDistance?: number;
+  private serverCar?: CarView;
+  private correction = new PoseCorrection();
   private recoveries = -1;
   private shown?: { pose: OwnPose; distance: number; mode: Mode };
   private handoff?: { offset: { x: number; z: number; y: number }; start: number; duration: number };
@@ -78,8 +100,11 @@ export class OwnCarDisplay {
   private locate(p: { x: number; z: number }, near?: number) {
     const windowed = routeDistanceNear(this.route, p, near);
     if (near === undefined) return windowed;
-    const global = routeDistanceNear(this.route, p), gap = (d: number) => { const q = sampleRoute(this.route, d); return Math.hypot(q.x - p.x, q.z - p.z); };
-    return gap(global) + 4 < gap(windowed) ? global : windowed;
+    const gap = (d: number) => { const q = sampleRoute(this.route, d); return Math.hypot(q.x - p.x, q.z - p.z); };
+    const localGap = gap(windowed);
+    if (localGap <= 4) return windowed;
+    const global = routeDistanceNear(this.route, p);
+    return gap(global) + 4 < localGap ? global : windowed;
   }
 
   private wrap(delta: number) {
@@ -102,29 +127,37 @@ export class OwnCarDisplay {
     return { x: b.x + from.x - a.x, z: b.z + from.z - a.z, y, heading: from.heading + turn };
   }
 
-  update(now: number, car: CarView, leadMs: number, buffered: OwnPose | undefined, height?: (p: { x: number; z: number }) => number | undefined): OwnPose {
-    if (car.recoveryCount !== this.recoveries) {
+  update(now: number, car: CarView, leadMs: number, buffered: OwnPose | undefined, height?: GroundHeight, flight?: OwnPose): OwnPose {
+    const recovered = car.recoveryCount !== this.recoveries;
+    const newPose = car !== this.serverCar;
+    if (recovered) {
       this.recoveries = car.recoveryCount; this.serverDistance = undefined; this.shown = undefined; this.handoff = undefined; this.leadSample = undefined;
     }
-    this.serverDistance = this.locate(car.position, this.serverDistance);
-    const lead = ownCarAhead(this.route, car, leadMs, height, this.serverDistance, this.lips);
+    if (newPose || this.serverDistance === undefined) this.serverDistance = this.locate(car.position, this.serverDistance);
+    this.serverCar = car;
+    const recovering = car.recoveryWaiting || car.time < car.recoveringUntil;
+    const lead = leadMs > 0 && !car.finished && car.movement === 'grounded' && !recovering
+      ? leadFromDistance(this.route, car, Math.min(OWN_AHEAD_CAP_MS, leadMs), height, this.serverDistance, this.lips) : null;
     const latest: OwnPose = { x: car.position.x, z: car.position.z, y: car.elevation, heading: car.heading };
     const mode: Mode = lead ? 'lead' : car.movement === 'airborne' && !car.finished ? 'flight' : 'buffer';
-    const target = lead ?? (mode === 'flight' ? latest : buffered ?? latest);
+    const target = lead ?? (mode === 'flight' ? flight ?? latest : recovered || recovering ? latest : buffered ?? latest);
+    const previous = this.shown;
     let pose: OwnPose, distance: number, catchingUp = false;
-    // Only a lead that is already on screen is eased. The first pose and a landing still take the target at once.
+    // Ease longitudinal corrections on consecutive lead frames.
     if (this.shown?.mode === 'lead' && mode === 'lead') {
       const targetDistance = routeDistanceNear(this.route, target, this.shown.distance);
       const gap = this.wrap(targetDistance - this.shown.distance);
-      const dt = this.leadSample ? Math.min(100, Math.max(0, now - this.leadSample.now)) : 0;
+      const dt = this.leadSample ? Math.min(250, Math.max(0, now - this.leadSample.now)) : 0;
       const moved = this.leadSample ? this.wrap(targetDistance - this.leadSample.distance) : 0;
       const forward = dt > 0 ? Math.max(0, moved / (dt / 1000)) : 0;
       if (gap >= -0.05) {
         const natural = car.speed * Math.max(dt, 16) / 1000 + 0.2;
         let step = gap;
         if (dt > 0 && gap > natural) {
-          const duration = Math.max(200, 1500 * gap / Math.max(5, car.speed));
-          step = gap * (1 - Math.exp(-dt / (duration / 3)));
+          const drive = Math.min(car.speed, forward) * dt / 1000;
+          const correction = Math.max(0, gap - drive);
+          const duration = Math.max(200, 1500 * correction / Math.max(5, car.speed));
+          step = Math.min(gap, drive + correction * (1 - Math.exp(-dt / (duration / 3))));
         }
         distance = this.beforeLip(this.shown.distance, this.shown.distance + Math.max(0, step));
         const travel = distance - this.shown.distance;
@@ -133,9 +166,11 @@ export class OwnCarDisplay {
       } else {
         const back = -gap, duration = Math.max(200, 1500 * back / Math.max(5, car.speed)), closeRate = back / (duration / 1000);
         const shownRate = forward <= 0 ? 0 : Math.min(forward, Math.max(forward * 0.25, forward - closeRate));
-        const step = Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
+        const step = forward <= 0 && car.speed <= 1
+          ? -Math.min(back * (1 - Math.exp(-dt / 150)), 0.012 * dt)
+          : Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
         distance = this.beforeLip(this.shown.distance, this.shown.distance + step);
-        pose = this.along(this.shown.pose, this.shown.distance, distance, this.shown.pose.y);
+        pose = this.along(target, targetDistance, distance, target.y);
         catchingUp = true;
       }
       this.leadSample = { now, distance: targetDistance };
@@ -145,8 +180,7 @@ export class OwnCarDisplay {
         const offset = { x: from.x - target.x, z: from.z - target.z, y: from.y - target.y };
         this.handoff = { offset, start: now, duration: Math.max(200, 1500 * Math.hypot(offset.x, offset.z) / Math.max(5, car.speed)) };
       };
-      // A mode switch that moves the target ahead (landing back into the lead) is taken at once; one that moves it
-      // behind what is drawn is closed by the catch-up below, so the car never steps backwards.
+      // Preserve continuity when the flight or buffered pose is behind the lead.
       const blended = () => {
         if (this.handoff && now - this.handoff.start >= this.handoff.duration) this.handoff = undefined;
         const k = this.handoff ? 1 - (now - this.handoff.start) / this.handoff.duration : 0;
@@ -164,6 +198,13 @@ export class OwnCarDisplay {
     }
     this.state = { mode, catchingUp, serverDistance: this.serverDistance, shownDistance: distance, leadMs };
     this.shown = { pose, distance, mode };
-    return pose;
+    if (!previous || recovered || car.finished || recovering) return this.correction.sample(pose, now, false, true);
+    if (previous.mode !== mode && mode === 'lead') return this.correction.sample(pose, now, true, false);
+    // Preserve forward travel along the line while absorbing lateral, elevation and heading corrections.
+    const expected = mode === 'lead' && previous.mode === 'lead' && newPose
+      ? this.along(previous.pose, previous.distance, distance, previous.pose.y) : undefined;
+    const revised = !!expected && (Math.hypot(expected.x - pose.x, expected.z - pose.z) > 0.10 ||
+      Math.abs(expected.y - pose.y) > 0.15 || Math.abs(angleDelta(expected.heading, pose.heading)) > 0.08);
+    return this.correction.sample(pose, now, revised, false, expected);
   }
 }

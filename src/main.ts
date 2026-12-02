@@ -6,6 +6,7 @@ import { cupDrawingAtExpiry } from './cup/drawing-limit';
 import { latestHeldSeat, reclaimBeforeGraphics, wakeDuelServer } from './duels/seat';
 import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
+import { RemoteCarDisplay, sampleCarPose } from './duels/car-pose';
 import { OwnCarDisplay } from './duels/own-car';
 import { CoachCards } from './duels/coach';
 import type { Room } from '@colyseus/sdk';
@@ -149,6 +150,7 @@ let ownBuffered:{x:number;z:number}|undefined;
 /** Where your own car is drawn online (src/duels/own-car.ts); rebuilt for each new line. */
 let ownDisplay:OwnCarDisplay|undefined;
 const playback = new FramePlayback();
+const rivalDisplays: RemoteCarDisplay[] = [];
 const humans=()=>duel ? 1 : humanCount(sessionOptions.mode,playerCount);
 let recorder:LapRecorder|null=null, personalLap:LapRecord|null=null, activeGhost:LapRecord|null=null;
 let sessionLapRecord = false;
@@ -635,7 +637,7 @@ function updateVehicles(alpha: number) {
   const drawn=shown??remote, carCount=drawn?.cars.length??confirmedRoutes.length;
   for(let i=0;i<carCount;i++) {
     const line=confirmedRoutes[i];
-    const s = drawn?.cars[i] ?? race?.racers[i].state, previous = previousPoses[i];
+    const s = drawn?.cars[i] ?? race?.racers[i].state, previous = drawn ? undefined : previousPoses[i];
     const pose = s ? {
       x: previous && !s.finished ? lerp(previous.x, s.position.x, alpha) : s.position.x,
       z: previous && !s.finished ? lerp(previous.z, s.position.z, alpha) : s.position.z,
@@ -1065,7 +1067,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
   finally{openingDuel=false;}
 }
 /** Drops the previous online race's frames and own-car display (new drawing round, back to the lobby, or leaving). */
-function resetDuelRace(){remote=undefined;shown=undefined;playback.reset();ownDisplay=undefined;ownBuffered=undefined;}
+function resetDuelRace(){remote=undefined;shown=undefined;playback.reset();rivalDisplays.length=0;ownDisplay=undefined;ownBuffered=undefined;}
 function loadDuelVenue(view:RoomView){
   if(activeCircuit.id!==view.circuit)loadCircuit(view.circuit,false);
   playerCount=view.drivers.length;lapCount=view.laps;world.setPlayers(playerCount);
@@ -1078,7 +1080,7 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
     world.showVehicles(null,playerCount);world.drawLine(null);world.vehicles.forEach(v=>v.clearEffects());
   }
   // A new round starts a new rendering sample; a round first seen after its countdown was joined late.
-  if(first){playback.reset();ownDisplay=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');}
+  if(first){playback.reset();rivalDisplays.length=0;ownDisplay=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');}
   playback.push(frame,performance.now());
   remote=frame;
   const next=frame.countdown?'countdown':view.phase==='results'?'results':'racing';
@@ -1119,21 +1121,32 @@ try {
     // Capture every timestamp, but rebuild the live line at most once per rendered frame.
     if (phase === 'drawing' && drawing.dirty) { drawing.dirty = false; world.drawLine(drawing.samples); }
     if(duel && remote){
-      // Draw the cars 100 ms behind the server from buffered frames, coasting at most one
-      // broadcast past a missing snapshot, and never blending across a recovery.
-      const sample=playback.sample(now);
-      if(sample){shown=sample.to;previousPoses=sample.to.cars.map((car,i)=>{const a=sample.from.cars[i]??car,src=a.recoveryCount===car.recoveryCount?a:car;return{...src.position,y:src.elevation,heading:src.heading};});}
-      // Your own car: where it will be when a press sent now reaches the room (other cars stay 100 ms behind).
-      const latest=playback.latest,own=duel.seatIndex,ownCar=latest?.cars[own];
-      const f=sample?.from.cars[own],t=sample?.to.cars[own],a=sample?.alpha??1;
-      const buffered=f&&t?{x:f.position.x+(t.position.x-f.position.x)*a,z:f.position.z+(t.position.z-f.position.z)*a,y:f.elevation+(t.elevation-f.elevation)*a,heading:t.heading}:undefined;
-      ownBuffered=buffered&&{x:buffered.x,z:buffered.z};
-      if(sample&&ownCar&&route){
-        if(ownDisplay?.route!==route)ownDisplay=new OwnCarDisplay(route,activeTrack);
-        const pose=ownDisplay.update(now,ownCar,latest?playback.aheadOf(latest,now,duel.oneWayMs):0,buffered,activeTrack.decks?p=>supported(p,activeTrack)?groundHeight(p,activeTrack):undefined:undefined);
-        shown={...sample.to,cars:sample.to.cars.map((car,i)=>i===own?{...ownCar,position:{x:pose.x,z:pose.z},elevation:pose.y,heading:pose.heading}:car)};previousPoses[own]={...pose};
+      const sample = playback.sample(now);
+      const latest = playback.latest;
+      const own = duel.seatIndex;
+      const oneWayMs = duel.oneWayMs;
+      if (sample && latest) {
+        const ownCar = latest.cars[own];
+        const buffered = sample.to.cars[own] && sampleCarPose(sample, own);
+        ownBuffered = buffered && { x: buffered.x, z: buffered.z };
+        shown = {
+          ...sample.to,
+          cars: sample.to.cars.map((car, i) => {
+            if (i === own && ownCar && route) {
+              if (ownDisplay?.route !== route) ownDisplay = new OwnCarDisplay(route, activeTrack);
+              const flight = playback.sampleFlight(own);
+              const flightPose = flight && sampleCarPose(flight, own);
+              const height = activeTrack.decks ? (p: { x: number; z: number }) => supported(p, activeTrack) ? groundHeight(p, activeTrack) : undefined : undefined;
+              const pose = ownDisplay.update(now, ownCar, playback.aheadOf(latest, now, oneWayMs), buffered, height, flightPose);
+              return { ...ownCar, position: { ...ownCar.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
+            }
+            const display = rivalDisplays[i] ??= new RemoteCarDisplay();
+            const pose = display.update(now, sample, i);
+            return { ...car, position: { ...car.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
+          }),
+        };
       }
-      updateVehicles(sample?.alpha??1);
+      updateVehicles(1);
       // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race
       // sample still counts the hidden time, B28b).
       if(!duel.covering)world.render(now/1000,false);else world.renderSkipped(now/1000);return;

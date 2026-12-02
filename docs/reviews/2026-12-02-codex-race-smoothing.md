@@ -31,4 +31,4 @@ The server currently retains everyone's route and sends only the seat's own stro
 
 ## Review disposition
 
-Codex recommends addressing all five findings in the order in the plan. This is a review and design change. Runtime fixes, rate selection, protocol changes and physical acceptance remain open.
+The playback change addresses the clock, late-coast correction, own-car movement and route-search findings. The latency suite samples both actual meshes and checks continuity across visible frames with recovery markers. The [paired trials](../benchmarks/2026-12-02-private-race-motion.md) support keeping 20 Hz and the current own-stroke contract. Handset acceptance is pending.

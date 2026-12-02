@@ -422,7 +422,7 @@ Plan:
    discussed with ChatGPT). Auto may step down but not below Low. iPhones must still be able to choose Medium or
    higher. Do not retune graphics tiers as the fix. **B29 and B30 stay the separate resolution follow-up**; the four
    matched snapshots were not attached, and this reading does not authorize them. The prediction and refresh change
-   is [online-prediction-refresh.md](online-prediction-refresh.md) (SYNC-01 and SYNC-02 implemented 2026-12-02; SYNC-03–SYNC-04 not started).
+   is [online-prediction-refresh.md](online-prediction-refresh.md) (playback fixes implemented; SYNC-03 retains 20 Hz; SYNC-04 handset acceptance pending).
 2. **Governor fixes (B29), only if 1 confirms:** the 2026-12-02 reading does not confirm this. Ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner
@@ -873,7 +873,7 @@ in `docs/reviews/` before starting.
 | --- | --- | --- | --- |
 | Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
-| Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | **Decided 2026-12-02 (owner, America/Los_Angeles): keep 9.2 and watch `/stats` `behindMs`.** Do not set `DUEL_CAPACITY=6`. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. The [online prediction plan](online-prediction-refresh.md): SYNC-01 and SYNC-02 implemented 2026-12-02; SYNC-03–SYNC-04 not started. | Decided; watching is ongoing |
+| Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | **Decided 2026-12-02 (owner, America/Los_Angeles): keep 9.2 and watch `/stats` `behindMs`.** Do not set `DUEL_CAPACITY=6`. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. The [online prediction plan](online-prediction-refresh.md): playback fixes implemented; SYNC-03 retains 20 Hz; SYNC-04 handset acceptance pending. | Decided; watching is ongoing |
 | Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results. New seats start muted. Restore the last mic choice for the same seat after the race or on foreground return. Host mute clears the saved unmute; drawing, racing and backgrounding stop capture. | B24/B25 (Phase 6) |
 | Q13 | Cutoff if the provider is unreachable at the boundary | **Decided 2026-12-01 (owner delegated):** official app stops capture and playback immediately; the race continues while the server retries removal. An already-connected modified client may stay connected until removal succeeds. Keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. | B24 (Phase 6) |
 | Q14 | Allow Auto graphics to step back **up** within a session (exception to the `AGENTS.md` rule) | Ask only if the B28b trace shows loading-caused drops that the two-window rule does not fix | After B28b |

@@ -94,14 +94,18 @@ describe('your own car near Fleet jumps', () => {
 });
 
 describe('your own car after a landing', () => {
-  it('returns to the full lead at once instead of lagging behind the room', () => {
+  it('blends the first grounded pose into the full lead', () => {
     const display = new OwnCarDisplay(route, track);
     let now = 0;
     for (let d = 100; d < 110; d += 2, now += 67) display.update(now, car(d), 200, undefined);
     for (let d = 110; d < 130; d += 2, now += 67) display.update(now, car(d, { movement: 'airborne', elevation: 2 }), 200, undefined);
-    // Landed: the room's car is at 130 m; the lead puts yours 200 ms ahead (6 m at 30 m/s) on the very next frame.
-    const pose = display.update(now, car(130), 200, undefined);
-    expect(routeDistanceNear(route, pose, 130)).toBeCloseTo(136, 0);
+    const initial = display.update(now, car(130), 200, undefined);
+    expect(routeDistanceNear(route, initial, 130)).toBeGreaterThan(128);
+    expect(routeDistanceNear(route, initial, 130)).toBeLessThan(135);
+    for (let i = 1; i <= 30; i++) {
+      const pose = display.update(now + i * 16, car(130 + i * 0.48), 200, undefined);
+      if (i === 30) expect(routeDistanceNear(route, pose, 150)).toBeCloseTo(150.4, 0);
+    }
     expect(display.state).toMatchObject({ mode: 'lead', catchingUp: false });
   });
 });
@@ -145,14 +149,38 @@ describe('your own car when the lead shrinks', () => {
     expect(last).toBeGreaterThan(100.5 + 24 * 30 * 0.016 + 2);
     expect(display.state).toMatchObject({ mode: 'lead', catchingUp: false });
   });
-  it('waits for a target that stopped behind it rather than stepping back', () => {
+  it('gradually settles onto the authoritative pose after a stop', () => {
     const display = new OwnCarDisplay(route, track);
     display.update(0, car(100), 200, undefined);
     let pose = display.update(1, car(100, { speed: 0.5 }), 200, undefined);
+    expect(routeDistanceNear(route, pose, 100)).toBeGreaterThan(105);
     for (let now = 50; now <= 1000; now += 50) pose = display.update(now, car(100, { speed: 0.5 }), 200, undefined);
-    expect(routeDistanceNear(route, pose, 100)).toBeGreaterThan(100.5);
-    expect(display.state.catchingUp).toBe(true);
+    expect(routeDistanceNear(route, pose, 100)).toBeCloseTo(100.1, 1);
     for (let now = 1050, d = 100; now <= 2000; now += 50) { d += 1; pose = display.update(now, car(d), 200, undefined); }
     expect(display.state.catchingUp).toBe(false);
   });
+});
+
+it('absorbs an ordinary lateral and heading correction while keeping the car moving', () => {
+  const display = new OwnCarDisplay(route, track);
+  const before = display.update(0, car(100), 50, undefined);
+  const next = car(100.48);
+  next.position.x += 3 * Math.cos(next.heading);
+  next.position.z -= 3 * Math.sin(next.heading);
+  next.heading += 0.7;
+  const after = display.update(16, next, 50, undefined);
+  expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(1.1);
+  expect(Math.abs(after.heading - before.heading)).toBeLessThan(0.25);
+  const settled = display.update(320, next, 50, undefined);
+  const target = ownCarAhead(route, next, 50)!;
+  expect(Math.hypot(settled.x - target.x, settled.z - target.z)).toBeLessThan(0.03);
+});
+
+it('keeps up with normal travel while closing a lead correction at low frame rates', () => {
+  const display = new OwnCarDisplay(route, track);
+  display.update(0, car(100), 16, undefined);
+  let pose = display.update(175, car(105.25), 200, undefined);
+  expect(routeDistanceNear(route, pose, 105)).toBeGreaterThan(105);
+  for (let i = 2; i <= 8; i++) pose = display.update(i * 175, car(100 + i * 5.25), 200, undefined);
+  expect(routeDistanceNear(route, pose, 148)).toBeCloseTo(148, 0);
 });

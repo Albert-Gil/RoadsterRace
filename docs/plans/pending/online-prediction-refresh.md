@@ -1,6 +1,6 @@
 # Online prediction and server refresh
 
-Status: **SYNC-01 and SYNC-02 implemented** (2026-12-02). The owner reports visible repeated jumps in Private Race. The [follow-up review](../../reviews/2026-12-02-codex-race-smoothing.md) reproduced three discontinuities at the current rate. SYNC-03 and SYNC-04 implementation and physical acceptance remain pending. The rate decision follows the client fixes and matched measurements.
+Status: **20 Hz playback fixes implemented**. [Rendering and cadence trials](../../benchmarks/2026-12-02-private-race-motion.md) support keeping 20 Hz and the own-stroke-only protocol for this iteration. SYNC-04 physical acceptance is pending.
 
 Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 
@@ -21,15 +21,21 @@ Verified on `main`:
 
 ### SYNC-01 — Own-car lead
 
+**Follow-up implemented.** Cache route projection per snapshot and use an indexed local search. Keep normal travel while easing lead error. Blend ordinary lateral and heading corrections, sample confirmed flight near the head of the playback clock, and ease landing back into the ground lead. A stopped prediction converges to the confirmed pose.
+
 **Implemented** 2026-12-02. The grounded lead eases a correction onto the next pose, starting with the first update after entering lead mode. A landing still takes the lead pose immediately. The server stays authoritative. The takeoff-lip hold, flight pose, recovery snap, finish buffer, section search, and 4 m lost-track rule are unchanged. No vehicle physics, pace, or results change.
 
 ### SYNC-02 — Other cars
+
+**Follow-up implemented.** Advance one clock on render time, refill the buffer when sustained delay exhausts it, and reconcile a revised coast. Explicit recovery transitions retain the authoritative snap.
 
 **Implemented** 2026-12-02. Tick interpolation and the recovery snap stay. The extrapolation cap is **50 ms** (`OTHER_EXTRAPOLATE_MS`), one 20 Hz broadcast, then a hold. The previous 100 ms cap continued the last segment for a second broadcast, and the next real pose pulled the car back across that coast. The 100 ms buffer still advances a late or bunched packet. A packet up to one extra broadcast late still coasts, so the field does not freeze. No snapshot-rate change. No physics, pace, or results change.
 
 ### SYNC-03 — Snapshot rate
 
-Measure whether sending the same full-state frame more often improves visible motion after the playback fixes. Keep 20 Hz as the control and as the fallback if a higher rate has no measured benefit or exceeds the budget. Do not switch to delta frames or an adaptive rate. The Hertz is not chosen yet. Measure before coding it, on the existing duel harness, for a four-seat Newport room (production is four seats):
+**20 Hz retained.** Local 30 Hz adds about 46% in received WebSocket traffic per seat. A four-seat reconstruction trial found only millimetre-scale improvement with the higher rate or shared paths. Proceed to handset acceptance at 20 Hz. The rows below describe the trial and criteria for revisiting the decision.
+
+Measure whether sending the same full-state frame more often improves visible motion after the playback fixes. Keep 20 Hz as the control and as the fallback if a higher rate has no measured benefit or exceeds the budget. Do not switch to delta frames or an adaptive rate. The candidate rates were sized for a four-seat Newport room, the current production limit.
 
 | Candidate | Interval | Egress vs 20 Hz, from the published 22 / 81 KB/s table |
 | --- | --- | --- |
@@ -44,7 +50,7 @@ Prediction-only and rate changes must not alter race results: `pnpm test:legacy`
 
 ## Coordinated implementation and verification
 
-Use one input trace and one set of measurements across SYNC-01 through SYNC-04. Work through the rows in order when this item reaches the project queue. Run the inexpensive trace tests on every iteration. Reserve the room matrix and hardware runs for surviving candidates.
+Reuse the same traces and measures across SYNC-01 through SYNC-04. Rows 1–4 have local evidence in the benchmark above. Row 5 tracks final browser and handset acceptance.
 
 | Order | Work and acceptance |
 | --- | --- |

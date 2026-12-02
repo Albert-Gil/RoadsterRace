@@ -73,18 +73,46 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     // When the page itself keeps up (round trip within 100 ms of the network's, and drawing near its 15 fps cap), the
     // drawn car is within 3 ticks. A stalled software renderer draws a car from an old frame, whatever the netcode.
     if (roundTrip <= rtt + jitter + 100 && fps >= 12) expect(shown).toBeLessThanOrEqual(3);
-    // Sample the displayed own car: progress along the course must not step backwards (recoveries jump further than 25 m).
-    const progress = await host.evaluate(async () => {
-      const g = (window as any).__roadster, t = g.getTrack(), w = g.getWorld(), out: number[] = [];
-      for (let k = 0; k < 40; k++) {
-        const p = w.vehicles[0].root.position; let best = 0, gap = Infinity;
-        for (let i = 0; i < t.centerline.length; i++) { const c = t.centerline[i], d = (c.x - p.x) ** 2 + (c.z - p.z) ** 2; if (d < gap) { gap = d; best = t.distances[i]; } }
-        out.push(best); await new Promise(r => setTimeout(r, 100));
+    // Sample both actual vehicle meshes. Mark recovery by the server count and visibility,
+    // since a legitimate respawn can be shorter than 25 m.
+    const motion = await host.evaluate(async () => {
+      const w = window as any, game = w.__roadster, track = game.getTrack();
+      const duel = w.__roadsterDuel, engine = game.getWorld().engine;
+      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number };
+      const samples: Sample[][] = [[], []];
+      const start = performance.now();
+      let rendered = -1;
+      while (performance.now() - start < 4000) {
+        await new Promise(requestAnimationFrame);
+        if (rendered === engine.frameId || !duel.latest) continue;
+        rendered = engine.frameId;
+        for (let seat = 0; seat < samples.length; seat++) {
+          const car = duel.latest.cars[seat], root = game.getWorld().vehicles[seat].root;
+          let distance = 0, nearest = Infinity;
+          for (let i = 0; i < track.centerline.length; i++) {
+            const p = track.centerline[i], gap = (p.x - root.position.x) ** 2 + (p.z - root.position.z) ** 2;
+            if (gap < nearest) { nearest = gap; distance = track.distances[i]; }
+          }
+          samples[seat].push({ at: performance.now(), tick: duel.latest.tick, distance, visible: root.isEnabled(), recovery: car.recoveryCount });
+        }
       }
-      return { out, length: t.length };
+      return { samples, length: track.length, own: duel.seatIndex };
     });
-    const steps = progress.out.slice(1).map((v, i) => { let d = v - progress.out[i]; if (d < -progress.length / 2) d += progress.length; return d; });
-    expect(steps.filter(d => d < -1.5 && d > -25)).toEqual([]);
+    for (const [seat, samples] of motion.samples.entries()) {
+      const continuous = samples.slice(1).flatMap((sample, i) => {
+        const prior = samples[i];
+        if (!prior.visible || !sample.visible || prior.recovery !== sample.recovery) return [];
+        let change = sample.distance - prior.distance;
+        if (change < -motion.length / 2) change += motion.length;
+        if (change > motion.length / 2) change -= motion.length;
+        return [{ ...sample, dt: sample.at - prior.at, change }];
+      });
+      expect(continuous.length).toBeGreaterThan(3);
+      // Centre-line projection quantizes progress by the track sample spacing.
+      // Rival coast correction can gently move backwards, so apply the existing own-car bound there.
+      if (seat === motion.own) expect(continuous.filter(s => s.change < -1.5)).toEqual([]);
+      console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
+    }
     await Promise.all([host, guest].map(p => expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 150000 })));
   } finally {
     await Promise.allSettled(contexts.map(c => c.close()));
