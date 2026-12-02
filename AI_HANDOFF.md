@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | SYNC-01 own-car lead | own-car display, prediction plan, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — SYNC-01 own-car lead
+- Commits: `c737024` claim; `9e49cad` own-car lead (main).
+- Completed: **SYNC-01.** A grounded lead the room has not reached eases onto the next pose over the existing 1.5× window. No surge, freeze, or step. Landing still takes the lead at once. Lip hold, flight pose, recovery snap, finish buffer, section search, and the 4 m lost-track rule stay. No physics, pace, or results change. SYNC-02–SYNC-04 not started.
+- Unresolved: B14 raw Gate A. Q11 stays 9.2. B26.3 soak stays deferred. SYNC-03 rate still unmeasured.
+- Checks run: `pnpm typecheck`; `pnpm exec vitest run tests/unit/own-car.test.ts` (10 passed). Not run: full `pnpm test`, build, duel/browser, `test:legacy`.
+- Next actions: When a turn is free, take [B14.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start [SYNC-02–SYNC-04](docs/plans/pending/online-prediction-refresh.md), the 4 h soak, or B32.
 
 ### 2026-12-02 — Cursor — B26.1 idle retention and non-lobby Away
 - Commits: `ed60d53` claim; `72c7d80` idle cap; `083914f` Away bench; `48dd01e` record (main).
