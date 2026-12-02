@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-01 | Prepare B25.1 device verification | Staging and device test evidence |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Codex — B25.1 Drawing cutoff and device staging
+- Commit: `c714fd1` records the owner's drawing cutoff pass with the race format unspecified and links the staging setup.
+- Checks: verified live deploys for the Safari site and room service in Render. Browser and local GitHub access were unavailable, so the staging iOS workflow was not dispatched and health was not verified. Runtime suites were not run for this documentation change.
+- Next: finish the [B25.1 checks](docs/PRIVATE_DUELS.md#remaining-radio-release-tasks) on Safari and the installed app. B24.1 and B25.3 still gate public activation.
 
 ### 2026-12-01 — Codex — B24.1 LiveKit timing and B25.1 device checks
 - Commit: `41672ce` records the provider timing constraint and updates the release status.
