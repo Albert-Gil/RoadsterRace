@@ -72,9 +72,11 @@ that choice. Capture requires current permission. Seat badges show whether each 
 closing the room, or backgrounding the app stops local capture and playback.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
-Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. Leave the flag
-off in public rooms until the live B-voice checks pass. When either voice phase ends, grant issuance stops before revocation
-begins. If LiveKit removal fails, the room continues without fresh Radio grants until cleanup succeeds.
+Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. The owner approved
+public activation on 2026-12-02 (America/Los_Angeles) and the public room service flag is `VOICE_PROVIDER=livekit`.
+Grants stay off until that service also has a valid `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`. When
+either voice phase ends, grant issuance stops before revocation begins. If LiveKit removal fails, the room continues
+without fresh Radio grants until cleanup succeeds.
 
 For the first B-voice check, run the two-browser smoke test from the repo in PowerShell 7. Playwright starts its
 own local room server and site. The test connects through loopback and uses a synthetic Chromium microphone
@@ -121,16 +123,16 @@ muted and an unmuted seat restores after Results and after returning to the fore
 Grand Prix. Record the device, OS/browser version and outcome for each check. For provider outage, use the isolated
 LiveKit project to verify the lobby can still start drawing, two drivers reach Results and no local mic remains
 active. Record how the outage was induced to distinguish a provider failure from a single device losing network.
-Keep public Radio off until the Cloud, device and outage checks pass.
+The owner confirmed the remaining device checks and approved public activation on 2026-12-02 (America/Los_Angeles).
 
 ### Remaining Radio release tasks
 
 | ID | Task | Owner and dependency | Done when |
 | --- | --- | --- | --- |
-| B24.1 | LiveKit revocation evidence | Engineering, isolated LiveKit project | **Passed (revised requirement, owner 2026-12-02 America/Los_Angeles).** `DeleteRoom` and explicit unused/departed `RemoveParticipant` calls returned HTTP 200 on the isolated Cloud project (`cffd014`, acks 1,390–1,434 ms). The under-1-second acknowledgement gate is dropped; LiveKit offers no cross-region timing guarantee. Do not chase a new sub-second unused-grant ack. Public Radio stays off until B25.3. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
-| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | **Partial.** Owner confirmed Safari Bluetooth, cellular, drawing voice cutoff, and earlier mic-permission / deafen / volume / backgrounding / mic-restoration checks. Separate Single Race and Grand Prix cutoff results and installed-app checks remain open. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b251-owner-iphone-safari-checks) |
+| B24.1 | LiveKit revocation evidence | Engineering, isolated LiveKit project | **Passed (revised requirement, owner 2026-12-02 America/Los_Angeles).** `DeleteRoom` and explicit unused/departed `RemoveParticipant` calls returned HTTP 200 on the isolated Cloud project (`cffd014`, acks 1,390–1,434 ms). The under-1-second acknowledgement gate is dropped; LiveKit offers no cross-region timing guarantee. Do not chase a new sub-second unused-grant ack. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
+| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | **Passed (owner 2026-12-02 America/Los_Angeles).** Owner confirmed Single Race cutoff, Grand Prix cutoff, and the installed app, plus the earlier Safari Bluetooth, cellular, drawing voice cutoff, and mic-permission / deafen / volume / backgrounding / mic-restoration checks. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b251-owner-iphone-safari-checks) |
 | B25.2 | Outage playability | Engineering, isolated service | **Passed.** Two real LiveKit Cloud clients stopped audio, reached Results and recovered after the app's cleanup requests received controlled 503s. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b252-livekit-cloud-staging) |
-| B25.3 | Release decision | Owner, after remaining B25.1 device cases | Review connected cutoff, B24.1 acknowledgements, device and outage evidence together before approving public activation. Public Radio stays off until then. |
+| B25.3 | Release decision | Owner, after B25.1 | **Approved (owner 2026-12-02 America/Los_Angeles).** Public flag set to `VOICE_PROVIDER=livekit` on `roadster-race-duels` and in `render.yaml`. Live deploy `dep-dc7svqrlkjfs73bk8dj0` (revision `a43a096`) still reported `/health.voice` `off`, so the LiveKit URL, API key or secret is not active on that service yet. Those values stay in the Render dashboard, not in git. |
 
 ## Verification and capacity
 

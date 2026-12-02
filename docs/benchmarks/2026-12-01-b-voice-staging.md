@@ -28,7 +28,7 @@ LiveKit Cloud and the isolated Render room service on `48d3fcc`. The connected-o
 | Start drawing | 8/8 | 29 ms | 155 ms | `ROOM_DELETED` | 0 |
 | Restart | 8/8 | 29 ms | 560 ms | `ROOM_DELETED` | 0 |
 
-One passing connected run. Latency is from sending the command to SDK events on the runner. Unused and departed-grant administrative acknowledgements are recorded under [B24.1](#b241-provider-revocation-acknowledgements) (passed under the revised HTTP-200 requirement). Remaining open for public Radio: B25.1 Single Race / Grand Prix cutoff and installed-app, then B25.3. [Staging workflow run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46821412731), [raw connected sample](results/2026-12-01-b-voice-delete-room-connected.jsonl)
+One passing connected run. Latency is from sending the command to SDK events on the runner. Unused and departed-grant administrative acknowledgements are recorded under [B24.1](#b241-provider-revocation-acknowledgements) (passed under the revised HTTP-200 requirement). The owner confirmed the remaining B25.1 cases and approved public Radio (B25.3) on 2026-12-02 (America/Los_Angeles). [Staging workflow run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46821412731), [raw connected sample](results/2026-12-01-b-voice-delete-room-connected.jsonl)
 
 ## B25.2 simulated provider outage
 
@@ -46,8 +46,12 @@ Run with `ROADSTER_RADIO_OUTAGE_TEST=1` and `pnpm exec playwright test --config 
 
 LiveKit's [RoomService API](https://docs.livekit.io/reference/other/roomservice-api/#removeparticipant) documents the explicit cutoff used in this run. [LiveKit staff](https://community.livekit.io/t/removeparticipant-does-not-seem-to-revoke-the-participants-token-on-livekit-cloud/2556/3) confirmed that it applies to any participant identity on all Cloud plans and that LiveKit offers no cross-region timing guarantee for either revocation or `DeleteRoom`. The HTTP 200s measure API acknowledgement only.
 
-**Revised B24.1 requirement:** cleanup must return HTTP 200 for `DeleteRoom` and for the explicit `RemoveParticipant`/revocation calls covering the unused grant and the departed grant on the isolated LiveKit Cloud project. The previous under-1-second acknowledgement gate is dropped. This `cffd014` sample meets that requirement. Do not chase a new sub-second unused-grant acknowledgement. Public Radio stays off until B25.3.
+**Revised B24.1 requirement:** cleanup must return HTTP 200 for `DeleteRoom` and for the explicit `RemoveParticipant`/revocation calls covering the unused grant and the departed grant on the isolated LiveKit Cloud project. The previous under-1-second acknowledgement gate is dropped. This `cffd014` sample meets that requirement. Do not chase a new sub-second unused-grant acknowledgement.
 
 ## B25.1 Owner iPhone Safari checks
 
-Owner confirmed Safari passes for mic permission denied, deafen/volume, backgrounding, mic restoration, Bluetooth, cellular, and voice cutoff when drawing starts. The drawing-cutoff report did not name the race format, so separate Single Race and Grand Prix cutoff results are still pending. Installed-app checks remain open. Device model and OS version were not reported. Public Radio stays off.
+**Passed (owner 2026-12-02, America/Los_Angeles).** Owner confirmed Safari passes for mic permission denied, deafen/volume, backgrounding, mic restoration, Bluetooth, cellular, and voice cutoff when drawing starts, and confirmed the remaining Single Race cutoff, Grand Prix cutoff, and installed-app checks. Device model and OS version were not reported.
+
+## B25.3 Public activation
+
+**Approved (owner 2026-12-02, America/Los_Angeles).** The public room service `roadster-race-duels` was set to the existing `VOICE_PROVIDER=livekit` gate, and `render.yaml` records that same non-secret value. `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` stay in Render and are not in git. After env deploy `dep-dc7svqrlkjfs73bk8dj0` (revision `a43a096`), `https://roadster-race-duels.onrender.com/health` still reported `voice: off`. The adapter enables grants only when the flag and a valid Cloud project configuration are both present. The isolated staging service still reported `voice: livekit`.

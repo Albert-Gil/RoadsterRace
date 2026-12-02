@@ -11,6 +11,10 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # Public Roadster Radio (owner B25.3, 2026-12-02 America/Los_Angeles).
+      # LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET stay in the Render dashboard.
+      - key: VOICE_PROVIDER
+        value: livekit
       # Further circuits stay out of duels until /stats shows the free server can run them. Enable them one by one
       # with DUEL_EXTRA_VENUES (comma-separated ids) in the Render dashboard (docs/PRIVATE_DUELS.md).
       # Weekend Cup storage: the Neon connection string (sslmode=require), set in the dashboard. Without it the
