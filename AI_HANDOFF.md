@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-01 | Docs-only: Next queue, three-AI roles, Progress table | AGENTS.md, docs/plans/PROGRESS.md, docs/plans/pending/private-multiplayer-2.md, AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Cursor — Next queue and three-AI handoff roles
+- Commits: `7486d00` Claim docs-only Next queue and three-AI handoff turn (main); `adfee7f` Document Next queue and three-AI handoff roles (main)
+- Completed: Added Roles and turns to `AGENTS.md`; Next queue (P0–deferred) to `docs/plans/PROGRESS.md`; corrected stale Progress table in `docs/plans/pending/private-multiplayer-2.md` to match backlog rows. Cursor store kept as pointers only.
+- In progress / not finished: none for this docs turn.
+- Findings: Eight-seat Radio staging already recorded by Codex; unused grants, device edge cases and Restart cutoff tail remain (verified from newest handoff entry).
+- Proposed changes (not done): none.
+- Review requests: none.
+- Disagreements / alternatives: none.
+- Unresolved: Radio P0 evidence; B26; B14 / OI-3 / Q11 (owner); B32; B29/B30 after B28b iPhone reading.
+- Checks run: none (docs only); not run: typecheck, test, build, browser, duels.
+- Next actions: Next agent takes P0 Radio leftovers from `docs/plans/PROGRESS.md` Next queue (unused grants, Safari/iPhone edge cases, Restart cutoff tail); public Radio stays off.
 
 ### 2026-12-01 — Codex — Eight-seat Radio staging validation
 - **Start:** [Eight-seat Radio results](docs/benchmarks/2026-12-01-b-voice-staging.md). Run `node --experimental-transform-types tools/duel-audit/bench-radio.mjs` only with the isolated staging eight-seat override.
