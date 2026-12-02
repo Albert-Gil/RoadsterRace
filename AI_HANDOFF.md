@@ -35,7 +35,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 ## Entries
 
 ### 2026-12-02 — Cursor — Public Radio health is livekit
-- Commits: `9e8b411` claim; correction on main.
+- Commits: `9e8b411` claim; `911d6e8` health correction (main).
 - Completed: Corrected the handoff and Radio status docs that still said public `/health.voice` was off. Rechecked `https://roadster-race-duels.onrender.com/health` before writing: `voice` `livekit`, revision `eb9fc7e`, `maxSeats` 4. No secrets in git. No P1 and no netcode.
 - Findings: The `a43a096` deploy had reported `off` before the dashboard Cloud credentials were active. The later reading is `livekit` (verified).
 - Unresolved: B26.1 retention; B26.2/B26.3; B14 raw Gate A; public GP and six-seat flags. SYNC-03 is approved and not in progress. Q11 stays 9.2.
