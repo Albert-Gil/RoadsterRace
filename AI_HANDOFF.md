@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-02 | SYNC-01–04 jitter at 20 Hz | Playback, diagnostics, tests and SYNC plan |
 
 
 
