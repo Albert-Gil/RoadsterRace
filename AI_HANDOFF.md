@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| ChatGPT/Codex | 2026-12-02 | Fix Cursor review findings 1–5 | Private Duels, Speed Cup, and own-car playback |
 
 
 
