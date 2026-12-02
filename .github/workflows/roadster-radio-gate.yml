@@ -1,6 +1,9 @@
 name: Roadster Radio staging gate
 
 on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/roadster-radio-gate.yml]
   workflow_dispatch:
     inputs:
       connected_only:
@@ -30,5 +33,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Measure eight-player Radio on the isolated server
-        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs ${{ inputs.connected_only && '--connected-only' || '' }}
+        env:
+          RADIO_EXPECTED_REVISION: 48d3fcc48ef55ffaf3040b7ee536001a5638eb3b
+        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only
 
