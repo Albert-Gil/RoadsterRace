@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-01 | public-smoke Private Race locator | tools/public-smoke.mjs |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Cursor — public-smoke Private Race locator
+- Commits: `c858218` claim; `83da49e` Drop exact Private Race match in public-smoke (main).
+- Completed: `tools/public-smoke.mjs` no longer uses `exact: true` for Private Race so the trailing `↗` accessible name matches (same class of fix as `f929e15` in B-voice).
+- In progress / not finished: none for this turn.
+- Findings: Pages public-smoke timed out on `getByRole('button', { name: 'Private Race', exact: true })` while markup is `Private Race ↗` (verified from diagnosis + source).
+- Proposed changes (not done): none.
+- Review requests: none.
+- Disagreements / alternatives: none.
+- Unresolved: none from this locator turn; Radio P0 device/staging remainder unchanged and untouched.
+- Checks run: none beyond source/diff review; not run: hosted public-smoke, typecheck, test, build, duels.
+- Next actions: Pages public-smoke on next main deploy; Radio leftovers remain owner/staging per prior entry.
 
 ### 2026-12-01 — Cursor — P0 Radio leftovers cutoff packet
 - Commits: `3aa7e84` claim; `f85e339` DeleteRoom-first cutoff + unused revoke + staging unused probe; `42be009` Safari freeze/pageshow + mic-denial unit; `be35899` Next queue / Radio docs (main).
