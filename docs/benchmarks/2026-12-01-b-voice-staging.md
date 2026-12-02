@@ -44,7 +44,9 @@ Run with `ROADSTER_RADIO_OUTAGE_TEST=1` and `pnpm exec playwright test --config 
 
 **Timing gate missed.** After one client voluntarily disconnected from LiveKit, its timed revocation request returned HTTP 200 in 1,091 ms. The remaining window had one connected participant and exactly one issued grant that was never used. `DeleteRoom` completed in 363 ms. The two subsequent revocation calls used explicit cutoff timestamps and returned HTTP 200 at 1,390 and 1,434 ms from the start of cleanup. Both exceed 1,000 ms, so the unused grant misses the gate regardless of which response belonged to it. The test collected administrative acknowledgements and did not use the revoked grant.
 
-The standalone post-cutoff calls took 1,026 and 1,070 ms. Eliminating the wait for `DeleteRoom` alone would still leave this sample over the limit. Confirm provider timing and supported revocation behavior before selecting a change. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46830913381), [isolated revision](https://github.com/Albert-Gil/RoadsterRace/commit/cffd01492850418909f8516627c86b6fb6ce719b)
+The standalone post-cutoff calls took 1,026 and 1,070 ms. Eliminating the wait for `DeleteRoom` alone would still leave this sample over the limit. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46830913381), [isolated revision](https://github.com/Albert-Gil/RoadsterRace/commit/cffd01492850418909f8516627c86b6fb6ce719b)
+
+LiveKit's [RoomService API](https://docs.livekit.io/reference/other/roomservice-api/#removeparticipant) documents the explicit cutoff used in this run. [LiveKit staff](https://community.livekit.io/t/removeparticipant-does-not-seem-to-revoke-the-participants-token-on-livekit-cloud/2556/3) confirmed that it applies to any participant identity on all Cloud plans and that LiveKit offers no cross-region timing guarantee for either revocation or `DeleteRoom`. The HTTP 200s measure API acknowledgement, and this run did not measure when the revocation took effect. B24.1 stays open under the current one-second gate. Any change to the release requirement needs owner approval.
 
 ## B25.1 Owner iPhone Safari checks
 
