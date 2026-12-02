@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-02 | Investigate jitter on both cars | SYNC-04, render timing checks |
 
 
 
