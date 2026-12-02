@@ -50,4 +50,4 @@ LiveKit's [RoomService API](https://docs.livekit.io/reference/other/roomservice-
 
 ## B25.1 Owner iPhone Safari checks
 
-Owner confirmed passes for mic permission denied, deafen/volume, and backgrounding, and had previously confirmed mic restoration. Bluetooth, cellular, Single Race/Grand Prix cutoff, and the installed iOS app remain open. Device model and OS version were not reported.
+Owner confirmed passes for mic permission denied, deafen/volume, and backgrounding, and had previously confirmed mic restoration. The owner also confirmed that voice stops when drawing starts. The report did not specify the race format, so separate Single Race and Grand Prix results are still pending. Bluetooth, cellular, and installed-app checks remain open. Device model and OS version were not reported.
