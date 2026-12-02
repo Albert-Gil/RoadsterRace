@@ -22,7 +22,7 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Test mic persistence on the isolated site
+      - name: Test mic persistence with the isolated drawing harness
         env:
           ROADSTER_LIVE_VOICE_STAGING: '1'
         run: pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line
