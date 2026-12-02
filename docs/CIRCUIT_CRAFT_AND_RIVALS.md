@@ -1,6 +1,6 @@
 # Circuit craft and CPU rivals — 2026-11-04
 
-Implements priorities 4 and 5 of NEXT_IMPROVEMENTS_PLAN.md, plus the requested
+Implements priorities 4 and 5 of [historical next-improvements plan](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/docs/NEXT_IMPROVEMENTS_PLAN.md), plus the requested
 Santa Monica ramp restyling. Baseline: `55dfd3b`. Local implementation; no commit,
 push or deployment is included in this request.
 

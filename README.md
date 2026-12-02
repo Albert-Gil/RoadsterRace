@@ -1,5 +1,7 @@
 # Roadster Race
 
+**Development status:** this repository currently runs the Babylon.js web prototype and Capacitor device-test wrapper. The definitive product will be a native Unity app for iPhone/iPad, followed by Android from the same Unity project. The playable web client will be retired after verified migration. See the [master roadmap](docs/plans/PROGRESS.md) and [native migration plan](docs/plans/pending/native-unity-migration.md).
+
 A browser racing game with Solo Race against three computer drivers, local Multiplayer for two to four people, Time Trial with a personal-best ghost, and a guided Tutorial: draw a line and its pace, race one to six laps, and time your rechargeable thrust and hop. Visuals are replaceable through shared settings and assets. No account, backend, or external service is required to play.
 
 Choose **Challenges** from Home for three curated sessions: both Fleet support-vessel sequences in one lap, a clean Snowy Tahoe lap, or the Frontier Cup title against Hard opponents. Completions save locally, independently of venue medals. Ordinary settings return when you leave. See [challenge rules](docs/CHALLENGES.md).

@@ -1,0 +1,24 @@
+# Game-mode consolidation and player-facing improvements
+
+Status: owner requested a future plan on 2026-12-01. Draft; individual behavior and implementation order require approval. Preserve the existing Next queue.
+
+## Scope
+
+| Candidate | Current / proposed |
+| --- | --- |
+| Shared race setup | Reuse circuit, driver and format UI where appropriate; review Single Race/Tournament selection, unnecessary cap selection and random circuit selection. Specify eligibility, repeats and guest read-only behavior before code. |
+| Player identity and lobby | B32: car previews in chosen paint, compact room code/Join visibility; use existing private-multiplayer plan as canonical acceptance. |
+| Results and transitions | Private Race Restart/Back to lobby and GP Next race implemented; evaluate reusable presentation for solo and local modes without importing network-only logic. |
+| Championship engine | Series v2 already shared by local and online tournaments (B21/B22); preserve distinct scoring, save migration and tie rules. |
+| Radio and audio | Lobby/Results auto-join muted implemented; evaluate music attenuation and accessible mic state, never introduce voice during drawing/staging/countdown/racing. Preserve moderation, permissions and public activation gates. |
+| Dynamic camera | Separate [camera plan](race-camera-zoom.md); preserve drawing framing and input ownership. |
+| ORG | Owner-mentioned migration destination; exact identity, source and desired feature set not verified. |
+| Valor | Potential migration destination; identity and scope not verified, no implementation commitment. |
+
+## Approach and acceptance
+
+Inventory Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Record which feature is common, mode-specific, already implemented or excluded; confirm ORG/Valor before assigning them a mode or repository. Avoid duplicate state machines and speculative cross-project writes. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).
+
+## Retained future gameplay ideas (not approved)
+
+Shareable versioned ghost challenges and replay export/import; Double Hop and further authored shortcuts; nighttime Launchsite; multiple competitive routes; slipstreaming/tactical overtaking; circuit creator with shareable layouts; original racing liveries; Alpine Relay, Neon Harbour and Beverly Hills venue concepts. Review existing Collection/curated challenges before proposing duplicate mastery or challenge features. Independent Music/Effects controls should be checked against current settings before new work. Preserve protected terrain, progression, versioning, rights and performance gates.

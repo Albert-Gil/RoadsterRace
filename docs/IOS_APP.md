@@ -1,5 +1,7 @@
 # iOS app (test builds without the Apple Developer Program)
 
+**Scope:** temporary Capacitor device-testing wrapper, not the definitive native game. The owner has selected Unity for iPhone/iPad first, Android second; see [native migration](plans/pending/native-unity-migration.md). Retire this wrapper only after native cutover approval.
+
 Roadster Race can be installed as a real iOS app instead of a web page saved to the Home Screen.
 The app is the same game: the `pnpm build:app` bundle wrapped by [Capacitor](https://capacitorjs.com/)
 (`capacitor.config.ts`, native project in `ios/`). It launches full screen, has no browser bar,

@@ -1,10 +1,10 @@
 # B14 gate A preflight: owner runbook (live service, quiet hours; Q9)
 
-Plan [§12 gate A](../private-multiplayer-2.md). Claude cannot reach Render; the owner runs these steps. Production
+Plan [§12 gate A](../private-multiplayer-2.md). Owner runs these steps or explicitly authorizes an agent with verified staging/live access. The 2026-12-01 handoff reported 15 summaries collected; obtain the raw logs and assess them before rerunning. Production
 stays at four seats except during the run.
 
 **Before:** gate A's code items are merged (B06, B07, B09, B10, B12, B13, B31, B02b, B03b) and the release is live
-(`/health` shows the protocol of the current release — 8 after B15, 7 before — and `maxSeats` 4). Pick a quiet hour; live rooms may be refused or slowed while it runs.
+(`/health` shows the protocol of the current release — 10 at the current documented release; use the actual deployed version, not a historical constant — and `maxSeats` 4). Pick a quiet hour; live rooms may be refused or slowed while it runs.
 
 1. **Baseline (5 min, flag off).** Open `https://<room-service>/stats` twice, 5 minutes apart, with no rooms open and
    no restart in between (`uptimeSeconds` keeps rising). Idle CPU = Δ`process.cpuTotalMs` ÷ Δ`process.monotonicMs` × 1000
@@ -12,7 +12,7 @@ stays at four seats except during the run.
 2. **Enable six seats.** In Render → the room service → Environment, set `DUEL_MAX_SEATS=6` (keep `DUEL_SEAT_BUDGET`
    and `DUEL_LARGE_ROOMS` unset). Save; Render restarts the service. **Before sending load**, check `/health`: `maxSeats` 6, `maxSeatsByCircuit` `coastal-launch` and `golden-gate` 6
    (`la-nights` 4 if offered), and the protocol noted under Before. If anything differs, go straight to step 5.
-3. **Run the workload** from the PC (PowerShell, repository folder at the deployed commit — `git pull` first so the harness
+3. **Run the workload** from the PC (PowerShell, repository folder at the deployed commit — verify deployed revision and check out its matching harness so the client
    speaks the same protocol as `/health`; ≈ 5 minutes):
    ```
    $env:DUEL_AUDIT_ORIGIN="https://<room-service>"; $env:DUEL_AUDIT_LATENCY="pc-to-render"

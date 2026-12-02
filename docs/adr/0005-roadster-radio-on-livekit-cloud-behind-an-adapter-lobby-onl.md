@@ -1,6 +1,6 @@
-# ADR 0005: Roadster Radio on LiveKit Cloud behind an adapter, lobby-only, server-enforced
+# ADR 0005: Roadster Radio on LiveKit Cloud behind an adapter, lobby and Results, server-enforced
 
-Status: Accepted (owner Q4; planned, Phase 6) · Date: 2026-11-28
+Status: Accepted (owner Q4; updated Q12/Q13 2026-12-01; release validation pending) · Date: 2026-11-28
 
 ## Context
 Voice for up to 8 people per room, only outside gameplay; Render cannot host UDP media; P2P mesh is too heavy for phones at 8.
@@ -8,7 +8,7 @@ Voice for up to 8 people per room, only outside gameplay; Render cannot host UDP
 ## Decision
 LiveKit Cloud free Build plan; `server/voice.ts` mints short-lived tokens scoped to room, seat and voice window (microphone-only publish); voice client is a lazy chunk behind a small media adapter; failures never affect play.
 
-**Phase policy under owner decision (plan §16 Q12, Q13; review finding 8, 2026-11-29).** The title's "lobby-only" and the earlier "lobby/results" wording disagree with plan §5.1 and §8; neither is final until the owner answers Q12. Whatever is chosen is one predicate in the room: grants stop synchronously at the boundary, normal clients stop capture and listening, and the server then removes the window's participants through the provider (connected, departed and never-connected grants). The guarantee when removal fails is Q13. Radio stays off if that guarantee is not met; the game clock never waits on the provider.
+**Current owner policy (Q12/Q13, 2026-12-01):** automatic muted entry in lobby and Results only. No voice during drawing/staging/countdown/racing. Official clients stop capture/playback immediately at the boundary; grants stop synchronously and server removal retries cover connected, departed and unused grants. An already-connected modified client may remain until removal succeeds; keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. The game clock never waits on the provider. Public activation requires recorded release evidence.
 
 ## Alternatives considered
 P2P mesh; self-hosted SFU; Cloudflare Realtime (fallback if usage passes the free tier).

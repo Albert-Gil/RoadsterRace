@@ -779,12 +779,12 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B11 | Capacity weight × seats (2.2) — **done 2026-11-30** (`bd02f79`): room cost = weight × max(4, seats)/4; > 4 seats only within `DUEL_SEAT_BUDGET` (2.6: six on Newport, Golden Gate) and ≤ `DUEL_LARGE_ROOMS` (1); `/health.maxSeats` per circuit | XS | B10 | `duel-capacity`, `private-duels` |
 | B12 | Paddock 2–8 (2.3) — **done 2026-11-30** (`d188f8a`): host Room size row (2 to the circuit's limit), shown only when the server offers > 4 seats | S | B10 | `tests/duels/six-seats.spec.ts` drives it |
 | B13 | Six-seat duel spec (2.4) — **done 2026-11-30** (`d188f8a`): `tests/duels/six-seats.spec.ts` (duel test server `DUEL_MAX_SEATS=6`), six devices to identical Results | S | B07, B10 | green locally; CI pending |
-| B14 | Six-seat preflight (2.5, gate A) — owner-run; runbook `private-multiplayer-2-evidence/b14-gate-a-runbook.md` | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
+| B14 | Six-seat preflight (2.5, gate A) — owner reported 15 summaries; raw evidence and formal assessment pending; runbook `private-multiplayer-2-evidence/b14-gate-a-runbook.md` | S | B05, B09, B13, B02b, B03b, B31, Q9 | §12 gate A numbers on Free |
 | B15 | Server deadlines, 30 s drawing countdown (owner change 2026-11-30, was 45 s), partial-drawing completion (3.1) — **done 2026-11-30** (`bcafa70`): server deadline + `RoomView.deadline`, counter on every drawing screen, cut-off stroke sent as a partial and completed with the reference line (≥ 10 % of the lap), sit-outs on the reference route withdrawn before the first frame, < 2 racers → lobby; protocol 8. Open: physical-device check of the counter and cut-off capture | TBD | B08 | `partial-line`, `room-machine`, `private-duels` |
 | B16 | Staging + loaded (3.2) — **done 2026-11-30** (`987e6a7`): `staging` phase, `loaded {round}`, 10 s deadline, `RoomView.deadline`; protocol 7 | S | B08 | `room-machine`, `private-duels`, duel suite |
 | B17 | Host migration on drop (3.3) — **done 2026-11-30** (`69e5bf6`): 10 s, role returns on reconnect, deadlines untouched | XS | B08 | `room-machine` |
 | B18 | Graceful drain (3.4) — **done 2026-11-30** (`a7d89ed`): `onBeforeShutdown` refuses new rooms (`server-updating`), ends non-racing rooms at once, lets a race finish (≤ 25 s), close 4003 with the reason | S | — | `private-duels` drain test |
-| B18a | Seat keys, Away seats, Rejoin (3.5) — **done 2026-11-30** (protocol 9): per-seat key sent only to its device, `localStorage`; expired window → Away (counts, blocks Start, host frees in lobby); key rejoin in any phase; Rejoin card on Home and the Private Race entry | M | B08 | rejoin after app close verified (`tests/duels/rejoin.spec.ts`); 5 min not run |
+| B18a | Seat keys, Away seats, Rejoin (3.5) — **done 2026-11-30** (protocol 9): per-seat key sent only to its device, `localStorage`; expired window → Away (counts, blocks Start, host frees in lobby); key rejoin in any phase; Rejoin card on Home and the Private Race entry | M | B08 | rejoin after app close verified (`tests/duels/rejoin.spec.ts`); five-minute all-device rejoin passed earlier; full B26 matrix/Away validation pending |
 | B19 | Private Race naming + screens (4.x) — 4.1 rename **done 2026-11-30** (`63a5f4e`); 4.2 track intro (2 s, skippable) + time left on waiting/staging + start rows, 4.3 podium, 4.4 shared transition (`src/ui/transition.ts`) **done 2026-11-30**; phone shots in `tests/duels/screens.spec.ts`; iPhone check pending | S–M | B15, B16 | screenshots |
 | B20 | Points module (5.1) — **done 2026-11-30** (`07c9cf5`): `src/core/points.ts` (local 10/6/4/0; cup and online GP 10/6/4/3/2/1, Q2); tournament and cup use it | XS | — | `points.test.ts` |
 | B21 | Tournament core v2 (5.2) — **done 2026-11-30** (`93074d6`): `src/core/series.ts` seat-keyed 2–8, DNF, v1 migration, ties, identity, invalidation | S | B20 | `series.test.ts` |
@@ -892,13 +892,13 @@ OI-8 corrected.
 
 ## Progress
 
-If this table drifts, prefer the backlog rows above and [`PROGRESS.md`](../PROGRESS.md).
+The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRESS.md) owns the cross-project Next queue and future Unity/camera/mode plans.
 
 | Phase | Status |
 | --- | --- |
 | 0 Baseline | Partly done; B02b/B03b/B31 done; live Free numbers still via B14 |
 | 1 Foundations | Done (B05–B09, O6) |
-| 2 Six seats | B10–B13 done; production flag default 4; **B14 gate A pending owner** |
+| 2 Six seats | B10–B13 done; production flag default 4; **B14 gate A evidence collected (15 summaries reported); formal assessment pending** |
 | 3 Lifecycle | Done (B15–B18a) |
 | 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |

@@ -1,31 +1,39 @@
-# Plans in progress
+# RoadsterRace — roadmap and next queue
 
-Current development status for every agent. Update a row when a phase lands, in the same commit. The live state of
-work in progress (who holds the turn, what is half done) is in [`AI_HANDOFF.md`](../../AI_HANDOFF.md).
+Canonical planning index for Claude Code, Codex and Cursor. Live ownership is in [AI_HANDOFF.md](../../AI_HANDOFF.md); technical defects in [OPEN_ISSUES.md](../OPEN_ISSUES.md). Update the relevant row and detailed plan together. Status terms: **proposed** (not approved for code), **approved**, **in progress**, **implemented**, **validated** (specified evidence obtained), **released** (confirmed deployment). Implementation alone is not release approval.
 
 ## Next queue
 
-Ordered work for every agent. Do one item (or the published verification) per turn. Do not invent work above the head.
+Do one item (or its published verification) per turn; do not invent work above the head. Existing release flags and owner decisions remain unchanged.
 
-1. **P0 — Radio release evidence.** Public `VOICE_PROVIDER` stays off. Eight-seat staging recorded (`docs/benchmarks/2026-12-01-b-voice-staging.md`); still open: unused grants, Safari/iPhone edge cases, Restart cutoff tail, provider outage leaves race playable ([Roadster Radio](../PRIVATE_DUELS.md#roadster-radio)).
-2. **P1 — Reliability and capacity.** B26 reconnect matrix / Away / soak / SIGTERM; owner B14 gate A (quiet-hours Free preflight); OI-3 device checks and B28b iPhone graphics reading; Q11 `DUEL_CAPACITY` setting (OI-8).
-3. **P2 — Polish without raising flags.** B32 lobby car previews and room-code/Join visibility; B29/B30 only after B28b iPhone evidence; CI/public-smoke flakes when they block releases.
-4. **P3 — After measured gates.** Phase 9 (7–8 seats) only if §12 passes; paid hosting / Redis / multi-process / second region only on plan §10 triggers.
-5. **Deferred.** [race-camera-zoom.md](pending/race-camera-zoom.md) until owner design approval; public Radio; `DUEL_MAX_SEATS` above 4; public Grand Prix flag; ORG/Valor migration; commercial release.
+| Order | Work | Status / exit gate |
+| --- | --- | --- |
+| P0 | Radio release evidence (B24–25) | Implemented; owner functional check passed; eight-seat staging recorded. Resolve Restart cutoff tail (1,029 ms on one run, 698 ms repeat), unused grants, device edge cases and provider-outage behavior. Public voice off. [Evidence](../benchmarks/2026-12-01-b-voice-staging.md), [runbook](../PRIVATE_DUELS.md#roadster-radio). |
+| P1 | Reliability and capacity (B26, B14) | Reconnect 70/200 local attempts passed; complete matrix/Away, soak, SIGTERM and WAN checks. B14 owner run reported 15 summaries; obtain/review raw evidence and formally judge Gate A, then Gate B. Production four seats. |
+| P1 | Device and release checks | OI-3, B28b iPhone Auto/Medium, Q11 capacity setting; public smoke and compatible release; independent review of pause commits. |
+| P2 | Lobby and game-mode UX | B32 car previews and code/Join visibility; scope remaining setup/format, random circuit and music attenuation requests in [mode consolidation](pending/game-mode-consolidation.md). |
+| P2 | Adaptive graphics | B29/B30 after comparable B28b evidence; Q14 only if needed. |
+| P3 | Controlled rollout and expansion | Public GP/Radio and six-seat flags only after their respective gates; seven/eight seats only after equivalent §12 gates; hosting/Redis/multi-process/regions only on measured §10 triggers. |
+| Future | [Dynamic race camera](pending/race-camera-zoom.md) | Proposed, pending camera design approval; no drawing-camera or physics changes. |
+| Future | [Game-mode consolidation](pending/game-mode-consolidation.md) | Proposed; migrate applicable multiplayer UX into other modes; ORG/Valor identity and scope unresolved. |
+| Future | [Unity native migration](pending/native-unity-migration.md) | Owner-approved product direction: iPhone/iPad first, Android export second; retire web/Capacitor after parity and cutover gates. Implementation plan approval still required. |
+| Exploratory | [Commercial development](pending/commercial-development.md) | Not authorized for implementation or spending. |
 
-Owner-only: B14, OI-3 / B28b iPhone reading, Q11, Radio device credentials, Q10 / Q14 / camera zoom.
+Owner-only: B14 evidence, OI-3/B28b hardware checks, Q11, Radio device access, Q10/Q14 if triggered, camera design, migration targets and native scope/signing/budget.
+
+## Active plans
 
 | Plan | Status |
 | --- | --- |
-| [Private Multiplayer 2.0: 2–8 seat rooms, room lifecycle, Private Race UI, Private Grand Prix, Roadster Radio](pending/private-multiplayer-2.md) | Approved 2026-11-29; reviewed by ChatGPT/Codex 2026-11-29 (11 findings answered, plan §18); Phase 0 partly done (baseline `docs/benchmarks/2026-11-29-baseline.md`; B02b/B03b/B31 done; live Free via B14); B27 (Results → Change circuit, protocol 5) and its review follow-up done; B28b (race graphics snapshot in Settings) done and revised twice after review, owner iPhone reading pending; Phase 1: B05–B09 and O6 done; B10–B13 done (capacity, seat budget, room size, six-seat spec; flag default 4); B31 done; B15–B19, B18a, B20–B23 and B28c done; B14 runbook ready for the owner; B24/B25 Roadster Radio implemented and off by default; eight-seat staging recorded with Restart cutoff tail, unused grants and device checks still open; B26 local reconnect runner and partial evidence recorded, complete reconnect, soak and restart runs pending |
-| [Online fixes, CI and load time, capacity, paddock, more online circuits, Weekend Cup](pending/paddock-circuits-cup.md) | Approved 2026-11-27; stages 1–5 released (release run #110, `00939c4`); online setup screens in the Race Setup layout and 2-lap default released (`a66e2e6`); seven online circuits enabled 2026-11-29; owner device checks remain ([owner steps](pending/paddock-circuits-cup-owner-steps.md)) |
-| [Dynamic race camera zoom](pending/race-camera-zoom.md) | Future idea recorded 2026-11-29. Draft pending design and approval. |
+| [Private Multiplayer 2.0](pending/private-multiplayer-2.md) | Foundations, lifecycle, GP and Radio implemented; validation, rollout and B32/B29/B30 remain. §14 is the detailed B-ticket ledger; do not duplicate it here. |
+| [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4); seven extra circuits enabled 2026-11-29. [Remaining owner checks](pending/paddock-circuits-cup-owner-steps.md). |
+| [Dynamic camera](pending/race-camera-zoom.md) | Draft. |
+| [Mode consolidation](pending/game-mode-consolidation.md) | Draft. |
+| [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
+| [Commercial development](pending/commercial-development.md) | Exploratory. |
 
-## Archived
-| Plan | Outcome |
-| --- | --- |
-| [Multiplayer rematches, clearer cars, Private Duel fixes and San Diego Fleet](archive/multiplayer-rematch-fleet.md) | Done; owner real-device test folded into the next plans |
-| [Release handoff, duel messages, drawing and input cleanup, Fleet fixes](archive/release-multiplayer-input.md) | Done; stages 1 and 2 released (067982d); owner iPhone check and frame-time benchmark carried into paddock-circuits-cup Phase 9 |
+## Historical plans
 
-Plans moved from the top-level `plans/` folder to `docs/plans/` on 2026-11-28 (owner decision); paths inside archived
-plans are historical.
+- [Multiplayer rematches / Fleet](archive/multiplayer-rematch-fleet.md), [release / input cleanup](archive/release-multiplayer-input.md): completed; owner checks carried forward.
+- Superseded standalone plans removed from the active tree on 2026-12-01; immutable history remains available: [original roadmap](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/ROADSTER_RACE_PLAN.md), [original execution plan](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/ROADSTER_RACE_EXECUTION_PLAN.md), [next improvements](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/docs/NEXT_IMPROVEMENTS_PLAN.md), [Tahoe and online roadmap](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/docs/TAHOE_AND_ONLINE_ROADMAP.md). Historical requirements/estimates are not current authorization.
+- Circuit/art/physics specifications, ADRs, reviews, benchmark data and verification records remain intact. Plans moved to docs/plans on 2026-11-28; archived paths may be historical.

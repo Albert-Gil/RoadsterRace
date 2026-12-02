@@ -5,7 +5,7 @@
 Six venues are playable: Newport Island, Launchsite, Golden Gate, Santa Monica, Grand Canyon
 and LA nights. Rules are v15 and compiler v16. The proposed next sequence is existing-venue
 refinement, a Tahoe packed-snow circuit, then staged private online play; see
-[Tahoe and online roadmap](TAHOE_AND_ONLINE_ROADMAP.md). This is a discussion draft, not a
+[Tahoe and online roadmap](https://github.com/Albert-Gil/RoadsterRace/blob/53628ae29498c31e0b54d0c582e465cc724ac748/docs/TAHOE_AND_ONLINE_ROADMAP.md). This is a discussion draft, not a
 new circuit/network implementation. The earlier milestone descriptions below are retained
 as planning history and do not describe the current number of playable courses.
 
@@ -114,4 +114,4 @@ Future implementations must retain the current protected-area, supported-surface
 
 ## Snowy Tahoe — 2026-10-28
 
-The user authorized refinement of all existing circuits and a playable Lake Tahoe venue named **Snowy Tahoe**. It is registered seventh, with a 16 m packed-snow road climbing a 60 m mountain, alpine surroundings and an unmarked timber Hop trail. V4 adds lower snow grip, a natural automatic ski jump on the main summit road, rental/rescue chalets and denser gusting snowfall. The initial flat v1, subtle 12 m v2 and first mountain v3 are historical. Existing-circuit geometry and handling remain unchanged. See `TAHOE_SKI_UPGRADE.md` for current scope and verification. The online stages in `TAHOE_AND_ONLINE_ROADMAP.md` remain future proposals.
+The user authorized refinement of all existing circuits and a playable Lake Tahoe venue named **Snowy Tahoe**. It is registered seventh, with a 16 m packed-snow road climbing a 60 m mountain, alpine surroundings and an unmarked timber Hop trail. V4 adds lower snow grip, a natural automatic ski jump on the main summit road, rental/rescue chalets and denser gusting snowfall. The initial flat v1, subtle 12 m v2 and first mountain v3 are historical. Existing-circuit geometry and handling remain unchanged. See `TAHOE_SKI_UPGRADE.md` for current scope and verification. The earlier online proposal is historical; current online development is tracked in [the master roadmap](plans/PROGRESS.md).

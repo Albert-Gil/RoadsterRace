@@ -10,7 +10,7 @@ GitHub Pages: static client (Vite, Babylon.js, DOM/CSS UI) ──WebSocket (Coly
        src/main.ts, src/app, src/ui, src/presentation                                     server/index.ts, DuelRoom
        src/duels (online client), src/cup (Weekend Cup client)  ──HTTPS /health /stats /cup──►  server/cup ──► Neon Postgres
        src/core (simulation, shared by both sides) ◄─────────────── same code ──────────────►  src/core
-iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
+iOS test app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 ```
 
 | Layer | Responsibility | Key files | Must not |
@@ -28,11 +28,10 @@ iOS app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `tools` | Builds, bakes, benchmarks, release checks, deploy hook caller | `duel-audit/*`, `deploy-duel-server.mjs`, `public-smoke.mjs` | — |
 
 Online protocol: `DUEL_PROTOCOL` 10 (`src/duels/protocol.ts`); room phases lobby → drawing → staging → countdown → racing →
-results (→ lobby on the host's Change circuit; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect, then an Away seat its device rejoins with a per-seat key (B18a; `server/duel-room.ts` `heldBy`, `src/duels/seat.ts`).
+results (→ lobby on Back to lobby or Restart for another race; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect, then an Away seat its device rejoins with a per-seat key (B18a; `server/duel-room.ts` `heldBy`, `src/duels/seat.ts`).
 Grand Prix reserves admission capacity for its heaviest scheduled circuit. `/stats` reports the circuit the room is on.
 The server publishes the intermission deadline, per-race points, standings movement and frozen driver identities.
-Roadster Radio (`server/voice.ts`) issues listen-only grants in the lobby and updates LiveKit permissions when a player
-opts in to speaking. Revocation retries run separately from the race. Production keeps Radio off pending B25.
+Roadster Radio (`server/voice.ts`) issues listen-only grants in the lobby and Results; clients automatically join muted and opt in to speaking. Revocation retries run separately from the race. Production Radio stays off pending release evidence.
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 
 Release: `.github/workflows/pages.yml` runs unit, browser, duel and per-circuit checks, deploys Pages, redeploys the
@@ -41,3 +40,7 @@ are Render environment variables (`DUEL_EXTRA_VENUES`, `DUEL_MAX_ROOMS`, `DUEL_C
 `DATABASE_URL`); secrets never enter the repository.
 
 Scalability notes and thresholds for future growth: plan §4 and §10.
+
+## Target architecture (owner decision, 2026-12-01)
+
+The existing diagram is the current test architecture, not the final product. Unity/C# will replace the playable Babylon/Capacitor clients, targeting iPhone/iPad first and Android second. Keep shared data, rules, fixtures and wire contracts portable; validate the C# core against reference results. Retain or adapt the authoritative Node backend and storage unless evidence warrants a separate migration. See [native migration](plans/pending/native-unity-migration.md); no code or deployment changes are implied.
