@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-02 | B25.3 public Radio activation | `render.yaml`, Radio release docs, handoff |
 
 
 
