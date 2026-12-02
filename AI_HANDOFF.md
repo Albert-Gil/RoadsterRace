@@ -7,7 +7,8 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | B26 soak and SIGTERM drain evidence | tools/duel-audit/bench-soak.mjs, tools/duel-audit/bench-restart.mjs, docs/benchmarks/B26 soak/SIGTERM |
+| none | — | — | — |
+
 
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
@@ -32,6 +33,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — B26 SIGTERM drain; soak deferred
+- Commits: `f982945` claim; `09ae420` Add B26 SIGTERM drain and soak audit runners; evidence+docs+release (this commit) (main).
+- Completed: Process SIGTERM B-restart bench exit 0 — lobby `4003`/`server-updating`, creates refused, racing finished then `4003` within 25 s, process exit 0 ([record](docs/benchmarks/2026-12-02-b26-restart.md)). Runners on main. Owner stopped in-progress 4 h soak; **full soak deferred** (no Gate B soak JSONL published). Next queue P1 and B26/Phase 7 updated. Flags untouched (`VOICE_PROVIDER` off, four seats).
+- In progress / not finished: 4 h B-soak (deferred), WAN/latency reconnect profiles, owner physical Safari/cellular/app-close (OI-3).
+- Findings: Colyseus matchmaking refuses creates with `server is shutting down` after real SIGTERM; in-room clients still get `server-updating`/4003 (verified).
+- Proposed changes (not done): none; soak run later when owner schedules it.
+- Review requests: none for this evidence turn.
+- Disagreements / alternatives: none.
+- Unresolved: B26 soak/WAN/OI-3; B14 Gate A formal judgment; Radio P0 leftovers.
+- Checks run: `pnpm typecheck`; `pnpm duel:build`; focused `vitest` B18 drain; `bench-restart.mjs` exit 0. Not run: full `pnpm test`/`pnpm build`, Playwright duels, completed 4 h soak, WAN.
+- Next actions: Owner-scheduled 4 h soak via `bench-soak.mjs`; then WAN/latency reconnect; OI-3 remains owner. Public Radio stays off.
 
 ### 2026-12-01 — Cursor — B26 full local reconnect + Away
 - Commits: `c13c93a` claim; `5c543ea` Record full B26 local reconnect matrix and Away (main).
