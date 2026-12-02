@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Improve host removal and record device feedback | Private Race UI, removal lifecycle, tests |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Host removal and SYNC-04 feedback
+- Commits: `b8af8f6` confirms removal from a driver card and makes it terminal with immediate seat and reconnect revocation. `1e032ca` keeps the selection tied to new arrivals.
+- Checks: 74 focused tests, typecheck, production build, 30 legacy fixtures and three rejoin/removal browser cases passed. A focused browser check confirmed selection, cancellation and confirmation with six seats. The full six-device race passed the removal assertions, then hit the local drawing timeout. The full local unit run had not returned. [Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46921465441) is pending.
+- The [previous Pages release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787852) succeeded on attempt 2 after the verified server was deployed through Render. The workflow deploy-hook setting still needs correction for future automatic server changes.
+- Owner playtest: significantly smoother online, some jitter remains. SYNC-04 stays open pending a specific car and race moment to reproduce.
 
 ### 2026-12-02 — Codex — SYNC-04 device check ready after Pages
 - The [Pages run for b9f4939](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787852) had 15 successful jobs and no failures when checked. Private Duels verification and publication were pending. The automatic unsigned iOS build did not include a room-server origin, so use the published site in Safari for this test.
