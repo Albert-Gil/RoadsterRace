@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-01 | Resolve B24.1 and explain B25.1 | Roadster Radio revocation and release evidence |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Codex — B24.1 LiveKit timing and B25.1 device checks
+- Commit: `41672ce` records the provider timing constraint and updates the release status.
+- B24.1 remains blocked. LiveKit documents the explicit cutoff and offers no cross-region timing guarantee. The staging acknowledgements exceeded 1 s. [Evidence](docs/benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements).
+- Checks: provider guidance and published documentation diff verified. No runtime changes. Typecheck, unit, build, duel and staging suites were not run in this docs-only turn because the Windows environment disconnected.
+- Next: owner completes the remaining [B25.1 physical checks](docs/PRIVATE_DUELS.md#remaining-radio-release-tasks). Public activation stays gated by B24.1 and B25.3.
 
 ### 2026-12-01 — Codex — P0 Radio staging and usage efficiency
 - Start: [P0 release tasks](docs/PRIVATE_DUELS.md#remaining-radio-release-tasks).
