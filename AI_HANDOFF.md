@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Run isolated eight-participant Radio verification | Radio benchmark, dedicated CI and evidence docs |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,11 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — Eight-seat Radio staging validation
+- **Start:** [Eight-seat Radio results](docs/benchmarks/2026-12-01-b-voice-staging.md). Run `node --experimental-transform-types tools/duel-audit/bench-radio.mjs` only with the isolated staging eight-seat override.
+- Eight joined muted in both windows. LiveKit max cutoff in ms was 164/1,029 on Start Drawing/Restart, then 291/698 on repeat. One Restart exceeded the gate.
+- Restored staging's four-seat configuration. The CI gate is manual. Unused grants, device edge cases and the Restart tail remain open.
+
 ### 2026-12-01 — Codex — Owner confirmed updated Roadster Radio
 - **Start:** [Radio validation](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line` with the test project.
 - The owner confirmed Roadster Radio worked as intended after automatic muted joining and Results audio (`48ce6cd`) reached the isolated test services.
@@ -54,9 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - `eee8e6e` adds the runner. Smoke 8/8 and matrix 70/70 attempted. Automatic review stopped the matrix, Away and focused run after flagging unidentified external telemetry. See OI-9 for the Windows contract issue.
 - `f929e15` fixes the B-voice locator. Owner verified real LiveKit two-Chromium run, 1 passed (30.0 s). Recorded in `b9fb250`.
 - Next: isolated HTTPS Safari/iOS and provider cutoff for B-voice. Finish the B26 matrix and Away run, then soak and SIGTERM. Public Radio stays off.
-
-### 2026-12-01 — Codex — B-voice LiveKit Cloud smoke
-- **Start:** [Radio runbook](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line` with the test project environment.
-- `e1a39d7` adds the opt-in two-browser smoke for remote tracks, mute-one/mute-all and lobby cutoff with real LiveKit transport.
-- Checks: typecheck, build, 13 Radio unit tests, default skip and missing-credentials preflight passed. Game code unchanged. Full suite from B25.
-- Next: run with test project credentials, then complete physical Safari/iOS and provider cutoff timing. Public voice flag stays off.
