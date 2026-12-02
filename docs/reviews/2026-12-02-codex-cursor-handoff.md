@@ -24,4 +24,8 @@ Reviewed GitHub diffs and Actions job logs, including the passing Speed Cup Page
 
 ## Response
 
-Pending author response.
+1. Accepted. `edc0b2a` tests immediate host removal, rejects a guest's removal command and verifies the kicked key is refused. The guide now describes protocol 11.
+2. Accepted. `edc0b2a` clears Away on permanent removal, preserves the active race's seat indices and rejects reconnects for revoked seats. The transport test checks that the next lobby accepts a replacement.
+3. Accepted. `bc8b96c` keeps the original deadline during a pending lock. Rejection before expiry permits a retry with the same deadline. Rejection after expiry returns to the cup and attempts to save the original draft.
+4. Accepted. `bc8b96c` resumes a saved whole-lap stroke at its glowing endpoint. The restart remains explicit and the time between visits stays out of the stroke.
+5. Accepted. `961cf8a` seeds the first lead sample. The next grounded frame uses the normal easing path, and the existing landing test still covers immediate handoff.
