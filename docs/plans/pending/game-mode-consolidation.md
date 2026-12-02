@@ -28,6 +28,15 @@ Owner request 2026-12-01. Players enter the private room first, then choose or c
 
 Implementation planning must cover server-authoritative identity updates, validation, reconnect and room transitions, and tests for name/color changes and synchronization across devices. Integrate this with the P2 lobby and game-mode UX work.
 
+### Related P2 design tasks
+
+| Task | Dependency | Acceptance |
+| --- | --- | --- |
+| Single Race / Tournament chooser | Map current Solo and Private Race setup; settle tournament rules and guest permissions with the owner before code. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
+| Random circuit for Single Race | Decide the eligible circuits and repeat policy with the owner. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
+| Name and paint after joining | Existing Private lobby racer identity task above. | Host and guests can edit both values in the lobby and see the authoritative update on every device, including after reconnect. |
+| Lobby music with Radio | Reproduce the listening/speaking/muted cases on the staged build before proposing a change. | Record whether existing attenuation is sufficient and specify any needed adjustments only after the listening check. |
+
 ## Approach and acceptance
 
 Inventory Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Record which feature is common, mode-specific, already implemented or excluded; confirm ORG/Valor before assigning them a mode or repository. Avoid duplicate state machines and speculative cross-project writes. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).

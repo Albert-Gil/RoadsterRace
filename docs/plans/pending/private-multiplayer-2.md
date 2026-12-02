@@ -642,6 +642,17 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
 - `pnpm test:legacy` green against the commit before Phase 1.
 - Same gates, with 8 cars, for seven and eight seats (Phase 9).
 
+### Remaining reliability and capacity tasks
+
+| Task | Owner and dependency | Done when |
+| --- | --- | --- |
+| Align empty-room retention timers | Engineering, before expanding Away evidence | The lobby idle cap preserves the promised Away window. Cover a last-device drop from a long-idle lobby, a key reclaim before expiry, and final closure after expiry. [Review](../../reviews/2026-12-01-codex-claude-pause-b18a-b22.md) |
+| Extend B26 reconnect evidence | Engineering + owner, after the retention check | Add repeatable five-minute Away cases outside the lobby and capture app-close/reopen on a phone. Report counts and failures by phase against B-reconnect. Reuse existing loopback, WAN and SIGTERM results. |
+| Run B26 soak | Engineering, deferred by the owner | Once rescheduled, use the four-hour runner and report RSS slope, handles and timers against B-soak. |
+| Close B14 Gate A evidence | Owner supplies evidence, engineering reviews it | Obtain the reported 15 summaries, baseline and host readings. Match revision, circuit, seat/topology and workload to the [runbook](private-multiplayer-2-evidence/b14-gate-a-runbook.md). Record a pass, fail or evidence gap and confirm the restored four-seat setting. |
+| Prepare six-seat Gate B | Engineering + owner, after Gate A | Schedule the one-hour concurrent-room workload, six-seat latency check, six-car iPhone snapshot and legacy comparison. Assess each circuit against the Gate B criteria above; keep flags gated while any evidence is missing. |
+| Resolve Q11 capacity budget | Owner, with live stats | Record the choice between the reduced budget and monitoring the default. Log the selected configuration and the baseline it uses. |
+
 Regression: unit tests for machine transitions, grid 2–8 on all circuits, points/series; `pnpm test:legacy` for every
 simulation change; duel browser suite extended with a 6-seat room (SDK clients for seats 3–6 to keep CI time flat).
 
@@ -803,7 +814,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
 | B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
-| B32 | Private Room driver car previews and visible room-code entry (§6.3) | TBD | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
+| B32 | Private Room driver car previews and visible room-code entry (§6.3): car thumbnail feasibility, driver-card integration, code/Join visibility, phone verification | TBD | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
 hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets
