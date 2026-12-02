@@ -137,6 +137,7 @@ export class Paddock {
   private cards = new Map<string, HTMLLIElement>();
   private screenKey = '';
   private removing = false;
+  private removalView?: { screen: DuelScreen; extras: RoomExtras };
   private removalTarget?: string;
   private actionKey = '';
   private venueKey = '';
@@ -203,7 +204,7 @@ export class Paddock {
   /** Fades out over the interface motion time (none with reduced motion); the scene renders again at once. */
   close(immediate = false) {
     this.screenKey = '';
-    this.removing = false; this.removalTarget = undefined;
+    this.removing = false; this.removalTarget = undefined; this.removalView = undefined;
     if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.cancelClose();
       if (this.dialog.open) this.dialog.close();
@@ -218,7 +219,7 @@ export class Paddock {
 
   /** A new interactive screen: presses that began on the previous one cannot act here. */
   private enter(key: string, title: string) {
-    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.removing = false; this.removalTarget = undefined; this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
+    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.removing = false; this.removalTarget = undefined; this.removalView = undefined; this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
     setText(this.title, title);
     this.cancelClose();
     if (!this.dialog.open) {
@@ -383,7 +384,8 @@ export class Paddock {
       setText(this.roomSummary.firstElementChild!, screen.grandPrix ? `GRAND PRIX · ${screen.grandPrix.schedule.length} RACES` : (screen.circuitName ?? '').toUpperCase());
       setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${screen.capacity ?? MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
     }
-    this.renderRemoval(screen, extras);
+    this.removalView = { screen, extras };
+    this.renderRemoval();
     if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.announce(screen);
   }
@@ -490,15 +492,17 @@ export class Paddock {
     }
   }
 
-  private renderRemoval(screen: DuelScreen, extras: RoomExtras) {
+  private renderRemoval() {
+    if (!this.removalView) return;
+    const { screen, extras } = this.removalView;
     const targets = ['room', 'waiting', 'results', 'menu'].includes(screen.kind) ? screen.removable ?? [] : [];
     if (!targets.length) this.removing = false;
     const target = this.removing ? targets.find(driver => driver.id === this.removalTarget) : undefined;
     this.removalTarget = target?.id;
     const update = (id?: string) => {
       this.removalTarget = id;
-      this.renderRemoval(screen, extras);
-      this.announce(screen);
+      this.renderRemoval();
+      if (this.removalView) this.announce(this.removalView.screen);
       this.actions.querySelector<HTMLButtonElement>(id ? '[data-removal-no]' : '[data-remove-mode]')?.focus();
     };
     this.renderCards(screen, this.removing && !target ? targets.map(driver => driver.id) : [], update);
