@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-02 | CUP-01–CUP-04 Speed Cup | cup client/server, plans, handoff |
 
 
 
