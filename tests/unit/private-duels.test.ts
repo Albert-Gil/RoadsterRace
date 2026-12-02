@@ -186,7 +186,7 @@ describe('private duel transport and authority',()=>{
       await Promise.allSettled([guest,typed].map(d=>d.room.leave()));
     }finally{await host.room.leave();}
   });
-  it('lets only the host change circuit and laps, forces fresh lines after a circuit change, and removes a slow drawer after the grace period',async()=>{
+  it('lets only the host change circuit and laps or kick a guest, and revokes a kicked guest’s key',async()=>{
     const newport=findCircuit('coastal-launch').track,gate=findCircuit('golden-gate').track,versions={[newport.id]:newport.version,[gate.id]:gate.version};
     const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
     const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
@@ -196,10 +196,12 @@ describe('private duel transport and authority',()=>{
       host.room.send('settings',{circuit:gate.id,laps:3});await until(()=>guest.view?.circuit===gate.id&&guest.view.laps===3);
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const room=matchMaker.getLocalRoomById(host.room.roomId) as DuelRoom;
-      host.room.send('remove',{id:guest.room.sessionId});await delay(60);expect(host.view!.drivers).toHaveLength(2);
-      (room as unknown as {machine:{drawingSince:number;drawingSeconds:number}}).machine.drawingSeconds=1000;(room as unknown as {machine:{drawingSince:number}}).machine.drawingSince=Date.now()-100_000; // grace path, not the B15 deadline
-      host.room.send('remove',{id:guest.room.sessionId});await until(()=>host.view?.drivers.length===1);
+      const id=guest.room.sessionId,key=room['keys'].get(id);
+      expect(key).toBeTruthy();
+      guest.room.send('remove',{id:host.room.sessionId});await delay(60);expect(host.view!.drivers).toHaveLength(2);
+      host.room.send('remove',{id});await until(()=>host.view?.drivers.length===1);
       expect(host.view!.phase).toBe('lobby');
+      await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow('seat-freed');
     }finally{await Promise.allSettled([host.room.leave(),guest.room.leave()]);}
   });
   it('takes everyone back to the lobby from Results when the host changes circuit, and reopens the room to joins',async()=>{
@@ -398,6 +400,25 @@ describe('private duel transport and authority',()=>{
       const third=new Driver(await client.joinById(code,{...opts,name:'C'}));drivers.push(third);
       await until(()=>host.view?.drivers.length===2);
       host.room.send('start');await until(()=>[host,third].every(d=>d.view?.phase==='drawing'&&d.view.round===2));
+
+      // In the same room, a kick from Results must also release an Away seat for the next lobby.
+      for(const d of [host,third])d.room.send('line',{round:2,samples});
+      await until(()=>host.view?.phase==='countdown'&&host.frame?.round===2&&host.frame.countdown);
+      for(let i=0;i<4000&&room['view'].phase!=='results';i++)room['advance'](12*1000/60);
+      await until(()=>host.view?.phase==='results');
+      const awayId=third.room.sessionId,key=room['keys'].get(awayId);
+      expect(key).toBeTruthy();
+      room.reconnectSeconds=0.25;
+      third.room.reconnection.enabled=false;third.room.connection.close(4001);
+      await until(()=>host.view?.drivers.find(s=>s.id===awayId)?.away);
+      host.room.send('remove',{id:awayId});
+      await until(()=>host.view?.drivers.find(s=>s.id===awayId)?.away===undefined);
+      expect(host.view!.drivers.map(s=>s.id)).toEqual([host.room.sessionId,awayId]);
+      host.room.send('lobby',{round:2});await until(()=>host.view?.phase==='lobby');
+      expect(host.view!.drivers.map(s=>s.id)).toEqual([host.room.sessionId]);
+      await expect(client.joinById(code,{...opts,seatId:awayId,seatKey:key})).rejects.toThrow('seat-freed');
+      const replacement=new Driver(await client.joinById(code,{...opts,name:'D'}));drivers.push(replacement);
+      await until(()=>host.view?.drivers.some(s=>s.id===replacement.room.sessionId));
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
   it('B18a: an Away seat comes back mid-race with its seat key (same seat id); a wrong or reused key is refused',async()=>{

@@ -214,8 +214,7 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'remove': {
         const target = this.seats.find(s => s.id === command.id);
         if (command.by !== this.host || !target || target.id === command.by) return none();
-        if (this.phase === 'lobby' && target.away) return this.leave(target.id, false, now);
-        this.removed.add(target.id);
+        if (target.connected || this.reserved.has(target.id)) this.removed.add(target.id);
         if (target.connected) return { effects: [{ type: 'kick', id: target.id }] };
         const gone = this.leave(target.id, command.carRunning === true, now);
         return { effects: [{ type: 'kick', id: target.id }, ...gone.effects] };
@@ -394,6 +393,7 @@ export class RoomMachine<V extends Venue = Venue> {
     this.reserved.delete(id);
     const seat = this.seat(id); if (!seat) return none();
     seat.connected = false;
+    seat.away = false;
     const effects: RoomEffect<V>[] = [];
     // A race exists from the countdown until Results end; before it, a leaving seat simply goes.
     if (this.phase === 'lobby' || this.phase === 'drawing') {

@@ -370,7 +370,11 @@ export class DuelRoom extends Room {
     if(!this.apply({type:'drop',id:this.sid(c)}).reconnect) return this.onLeave(c,CloseCode.CONSENTED);
     try {await this.allowReconnection(c,this.reconnectSeconds);} catch { /* onLeave finalizes the seat */ }
   }
-  onReconnect(c:Client) { this.apply({type:'reconnect',id:this.sid(c)}); }
+  onReconnect(c:Client) {
+    const id=this.sid(c);
+    if(!this.keys.has(id)) { c.leave(4002); return; }
+    this.apply({type:'reconnect',id});
+  }
   /** An explicit Home (consented) leaves for good; an expired reconnect window leaves the seat Away (B18a). */
   onLeave(c:Client,code?:number) {
     const consented=code===CloseCode.CONSENTED;
