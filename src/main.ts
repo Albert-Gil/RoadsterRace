@@ -159,6 +159,11 @@ function createMotionTrace() {
   save.textContent = 'Save motion trace';
   save.style.cssText = 'position:fixed;right:1em;top:env(safe-area-inset-top,0);z-index:9999';
   document.body.append(save);
+  // Safari makes everything outside an open modal inert, including the trace button.
+  new MutationObserver(() => {
+    const parent = document.querySelector('dialog[open]') ?? document.body;
+    if (save.parentElement !== parent) parent.append(save);
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
   save.onclick = () => {
     const link = document.createElement('a');
     const ordered = samples.slice(cursor).concat(samples.slice(0, cursor));
