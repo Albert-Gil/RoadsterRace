@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-01 | Expired Private Race rejoin | Private Race client, rejoin tests and docs |
+| none | — | — | — |
 
 
 
@@ -34,17 +34,25 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — Expired Rejoin and short-term task breakdown
+- Start: [short-term queue](docs/plans/PROGRESS.md#next-queue); [Radio checks](docs/PRIVATE_DUELS.md#remaining-radio-release-tasks) remain first.
+- Commits: `4b556a8` expired Rejoin, `8b8d922` UX-01/02, `385cee5` P0–P2 task breakdown, `ca575db` workflow/checklist cleanup.
+- Checks: Typecheck, focused units and two [rejoin browser cases](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46827512768) passed. Full suite and hosted Rejoin deploy pending. Owner confirmed mic behavior works.
+- Next: finish the remaining isolated Radio release evidence; keep rollout flags gated.
+
 ### 2026-12-01 — Codex — Restore Radio mic choice per seat
 - Start: [Radio checklist](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec vitest run tests/unit/radio.test.ts tests/unit/held-seat.test.ts`.
 - Commits: `cbf455e` client/plan; `6388778` and `1c5d439` hosted smoke harness; `3aad143` docs/manual workflow; `0730fdf` smoke teardown.
 - Checks: 11 focused tests and [two-player staged Chromium check](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46825721439/attempts/2) passed. Cleared staging rooms on request. Full suite and physical Safari pending.
 - Next: physical Safari/iPhone, unused/departed-grant and outage evidence. Public Radio stays off.
 
+
 ### 2026-12-01 — Codex — Independent reviews and Radio DeleteRoom restage
 - Start: [Radio evidence and device checklist](docs/PRIVATE_DUELS.md#roadster-radio). Connected command `node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only` needs eight-seat staging.
 - Commits: `48d3fcc` cutoff measurement, `ba166ba` review/responses, `4d434c0` manual workflow, `8e2f99a` evidence.
 - Checks: hosted Radio 8/8, 155 ms drawing and 560 ms Restart, zero subscriptions; staging four-seat restore live. Audited existing B26/Pages records; no repeats.
 - Next: provider-confirmed unused-grant cutoff <1 s, departed grant, physical Safari/iPhone and outage; public Radio off. Then OI-3 retention finding and B14 raw evidence. Soak remains deferred.
+
 
 
 ### 2026-12-01 — Cursor — Codex-pause review + Albert→Codex handoff
@@ -60,21 +68,10 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Next actions: Albert paste Project-store `docs/codex-handoff.md` brief to ChatGPT/Codex; Codex claims next review/docs seat for Response + Claude pause review. Owner schedules Radio restage via `internal/livekit-restage-prep.md`. Public Radio stays off.
 
 
+
 ### 2026-12-01 — ChatGPT/Codex — Lobby racer identity
 - Commits: `9d95521` (claim), `967c5db` (plan), on `main`.
 - Completed: Added [lobby name and car color editing](docs/plans/pending/game-mode-consolidation.md#private-lobby-racer-identity) to the existing P2 lobby UX scope.
 - Checks: Reviewed the plan and existing queue. No game tests run for this documentation change.
 
-
-### 2026-12-02 — Cursor — B26 WAN/latency reconnect profiles
-- Commits: `93e7546` claim; evidence+docs+release (this commit) (main).
-- Completed: Latency-proxy reconnect profiles **0 / 50 / 150±40 / 250 ms** via `bench-reconnect.mjs`; primary 150±40 **200/200** all phases; companions 100/100 each ([WAN record](docs/benchmarks/2026-12-02-b26-wan-reconnect.md)). Next queue P1 and B26/Phase 7 updated. Flags untouched (`VOICE_PROVIDER` off, four seats). Skipped B32 and 4 h soak (deferred).
-- In progress / not finished: 4 h B-soak (owner-deferred), owner physical Safari/cellular/app-close (OI-3).
-- Findings: Resume medians ~3–4× injected RTT; no phase needed a widened pass floor (verified). Wait budgets scaled with RTT only.
-- Proposed changes (not done): none.
-- Review requests: none for this evidence turn.
-- Disagreements / alternatives: none.
-- Unresolved: B26 soak/OI-3; B14 Gate A formal judgment; Radio P0 leftovers; B32 still Next-queue P2.
-- Checks run: `pnpm typecheck`; `pnpm duel:build`; reconnect runner profiles exit 0. Not run: full `pnpm test`/`pnpm build`, Playwright duels, soak, physical WAN/cellular.
-- Next actions: Owner-scheduled 4 h soak via `bench-soak.mjs`; OI-3 remains owner. Public Radio stays off. B32 not started this turn.
 
