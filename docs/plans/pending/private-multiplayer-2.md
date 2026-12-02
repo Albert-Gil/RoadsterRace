@@ -771,7 +771,7 @@ B-soak, B-reconnect, B-restart, B-client on owner devices; O2/O4 only if P0/P7 d
 ### Phase 8 — Controlled rollout
 
 - **B23.1 — Public Grand Prix.** Review the Grand Prix release evidence and enable its flag only after owner approval.
-- **B25.3 — Public Radio.** **Approved 2026-12-02 (America/Los_Angeles).** Public `VOICE_PROVIDER=livekit`. Live `/health.voice` stayed `off` until the dashboard Cloud credentials are on that service. [Release record](../../PRIVATE_DUELS.md#remaining-radio-release-tasks).
+- **B25.3 — Public Radio.** **Live 2026-12-02 (America/Los_Angeles).** Public `/health.voice` is `livekit` on revision `eb9fc7e`, `maxSeats` 4. [Release record](../../PRIVATE_DUELS.md#remaining-radio-release-tasks).
 - **B33.1 — Six-seat rollout.** Obtain the B33 per-circuit verdict and owner approval before setting the production flag.
 
 Flags (server env, no redeploy of the site needed): `DUEL_MAX_SEATS` (4 → 6), `DUEL_GRAND_PRIX` (0/1), `VOICE_PROVIDER`
@@ -927,7 +927,7 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 3 Lifecycle | Done (B15–B18a) |
 | 4 UI | B19/B27/B28b/B28c done; **B32 pending**; OI-3 device checks passed 2026-12-02; B32 phone verification still pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
-| 6 Radio | B24/B25 implemented; eight-seat staging recorded; **B24.1 passed** under revised HTTP-200 ack requirement (owner 2026-12-02); B25.2 passed; **B25.1 passed** (owner 2026-12-02: Single Race, Grand Prix, installed app, plus earlier Safari checks); **B25.3 approved**; public `VOICE_PROVIDER=livekit` set, `/health.voice` still `off` without active Cloud credentials |
+| 6 Radio | B24/B25 implemented; eight-seat staging recorded; **B24.1 passed** under revised HTTP-200 ack requirement (owner 2026-12-02); B25.2 passed; **B25.1 passed** (owner 2026-12-02: Single Race, Grand Prix, installed app, plus earlier Safari checks); **B25.3 live** (`/health.voice` `livekit`, revision `eb9fc7e`, `maxSeats` 4) |
 | 7 Testing | B26 local token+Away, SIGTERM drain and WAN latency profiles validated; 4 h soak owner-deferred; OI-3 device checks passed 2026-12-02; B26.2 counts still open |
-| 8 Rollout | B25.3 flag set (`VOICE_PROVIDER=livekit`); public grants not live while `/health.voice` is `off`. Public GP and six-seat flags still off |
+| 8 Rollout | Public Radio live (`/health.voice` `livekit`, revision `eb9fc7e`, `maxSeats` 4). Public GP and six-seat flags still off |
 | 9 Seven/eight seats | Not started; blocked on §12 |

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | Record public Radio health livekit | Radio status docs, handoff |
+| none | — | — | — |
 
 
 
@@ -34,10 +34,18 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-02 — Cursor — Public Radio health is livekit
+- Commits: `9e8b411` claim; correction on main.
+- Completed: Corrected the handoff and Radio status docs that still said public `/health.voice` was off. Rechecked `https://roadster-race-duels.onrender.com/health` before writing: `voice` `livekit`, revision `eb9fc7e`, `maxSeats` 4. No secrets in git. No P1 and no netcode.
+- Findings: The `a43a096` deploy had reported `off` before the dashboard Cloud credentials were active. The later reading is `livekit` (verified).
+- Unresolved: B26.1 retention; B26.2/B26.3; B14 raw Gate A; public GP and six-seat flags. SYNC-03 is approved and not in progress. Q11 stays 9.2.
+- Checks run: public `/health` only. Not run: typecheck, unit, build, duel/browser (docs only).
+- Next actions: When a turn is free, the open engineering item is [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start the 4 h soak, B32, Speed Cup, or SYNC-01–SYNC-04.
+
 ### 2026-12-02 — Cursor — Q11 keep 9.2; prediction plan approved
 - Commits: `05de2ac` claim; `bfbadc9` decisions (main).
 - Completed: Q11 decided (owner 2026-12-02, America/Los_Angeles): keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. [Online prediction plan](docs/plans/pending/online-prediction-refresh.md) is **approved, not in progress**. No netcode.
-- Unresolved: SYNC-03 rate still unmeasured; LiveKit credentials on `roadster-race-duels`; B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup not started.
+- Unresolved: SYNC-03 rate still unmeasured; B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup not started. Public Radio health was corrected after this entry.
 - Checks run: none (docs only). Not run: typecheck, unit, build, duel/browser, `test:legacy`.
 - Next actions: Do not implement [SYNC-01–SYNC-04](docs/plans/pending/online-prediction-refresh.md) yet. When a turn is free, the open engineering item is [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not set `DUEL_CAPACITY` to 6, and do not start the 4 h soak, B32, or Speed Cup.
 
@@ -45,17 +53,17 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Commits: `b694af2` claim; `f649709` plan and status (main).
 - Completed: Recorded the owner's 2026-12-02 (America/Los_Angeles) OI-3 pass. Online jumpiness is trajectory prediction and low server refresh, not client FPS. Auto may step down but not below Low; iPhones must still choose Medium or higher. No graphics-tier retune. Proposed [online-prediction-refresh.md](docs/plans/pending/online-prediction-refresh.md) (SYNC-01–SYNC-04). Not approved for code.
 - Findings: Q11 was not changed. The written question still offers `DUEL_CAPACITY=6` or keep the default 9.2 and watch `/stats` `behindMs`. No written decision names a new limit, so none was invented. Current setting remains 9.2 Newport-rooms.
-- Unresolved: Q11; SYNC-03 snapshot rate (30 Hz is the first candidate to measure, not a decision); LiveKit credentials on `roadster-race-duels` (`/health.voice` was `off`); B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup were not started.
+- Unresolved: Q11; SYNC-03 snapshot rate (30 Hz is the first candidate to measure, not a decision); B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup were not started. Public `/health.voice` was `off` at this entry; the later recheck is `livekit`.
 - Checks run: none (docs only). Not run: typecheck, unit, build, duel/browser, `test:legacy`.
 - Next actions: Owner writes the Q11 choice in [plan §16](docs/plans/pending/private-multiplayer-2.md#16-owner-decisions-2026-11-28-and-remaining-approval) and says whether [the prediction plan](docs/plans/pending/online-prediction-refresh.md) is approved for code. Do not start the 4 h soak, B32, or Speed Cup.
 
 ### 2026-12-02 — Cursor — B25.3 public Radio flag
 - Commits: `a43a096` claim; `9d168af` docs and `render.yaml` (main).
 - Completed: Owner confirmed remaining B25.1 (Single Race cutoff, Grand Prix cutoff, installed app) and approved B25.3. Public service `roadster-race-duels` `VOICE_PROVIDER` set to `livekit`. `render.yaml` records that non-secret flag. LiveKit URL, API key and secret were not written to git.
-- Findings: Env deploy `dep-dc7svqrlkjfs73bk8dj0` (revision `a43a096`) is live. `https://roadster-race-duels.onrender.com/health` still reported `voice: off` (verified). Staging `roadster-race-radio-test` still reported `voice: livekit`. The adapter stays off until the public service has a valid Cloud URL, key and secret.
-- Unresolved: copy the existing LiveKit project credentials onto `roadster-race-duels` in the Render dashboard (not git), then confirm `/health.voice` is `livekit`. B26.1 retention, B26.2/B26.3, OI-3, B14 raw Gate A, public GP and six-seat flags remain open.
+- Findings: Env deploy `dep-dc7svqrlkjfs73bk8dj0` (revision `a43a096`) first reported `voice: off`. Later recheck of the same URL reported `voice: livekit` on revision `eb9fc7e`, `maxSeats` 4.
+- Unresolved: B26.1 retention, B26.2/B26.3, B14 raw Gate A, public GP and six-seat flags. OI-3 later passed. Public Radio credentials are no longer outstanding.
 - Checks run: public and staging `/health` after the env deploy. Not run: typecheck, unit, build, duel/browser (no application code change). P1 not started.
-- Next actions: Albert adds `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on `roadster-race-duels` (the same keys the adapter already reads) and rechecks `/health`. Agents may then take P1 B26.1. Do not start the 4 h soak or B32.
+- Next actions: Superseded by the public health recheck (`voice: livekit` on `eb9fc7e`). Do not start the 4 h soak or B32.
 
 ### 2026-12-02 — Cursor — B24.1 revised pass and B25.1 Safari passes
 - Commits: `1a6c8d5` claim; `e44b812` docs (main).
