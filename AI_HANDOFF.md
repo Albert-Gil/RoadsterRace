@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | Q11 keep 9.2; approve prediction plan | `docs/plans/`, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — Q11 keep 9.2; prediction plan approved
+- Commits: `05de2ac` claim; `bfbadc9` decisions (main).
+- Completed: Q11 decided (owner 2026-12-02, America/Los_Angeles): keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. [Online prediction plan](docs/plans/pending/online-prediction-refresh.md) is **approved, not in progress**. No netcode.
+- Unresolved: SYNC-03 rate still unmeasured; LiveKit credentials on `roadster-race-duels`; B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup not started.
+- Checks run: none (docs only). Not run: typecheck, unit, build, duel/browser, `test:legacy`.
+- Next actions: Do not implement [SYNC-01–SYNC-04](docs/plans/pending/online-prediction-refresh.md) yet. When a turn is free, the open engineering item is [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not set `DUEL_CAPACITY` to 6, and do not start the 4 h soak, B32, or Speed Cup.
 
 ### 2026-12-02 — Cursor — Online jumpiness plan; Q11 unchanged
 - Commits: `b694af2` claim; `f649709` plan and status (main).
