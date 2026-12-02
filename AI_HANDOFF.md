@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | SYNC-01–04 jitter at 20 Hz | Playback, diagnostics, tests and SYNC plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — 20 Hz jitter follow-up
+- `98039b4` stabilizes own-car timing, adapts remote buffering, and records optional handset motion. `408dcc5` keeps trace export available in the modal paddock. [Measurements and device check](docs/plans/pending/online-prediction-refresh.md#sync-04--checks).
+- 27 focused tests and 30 handling fixtures passed. Typecheck and production build passed in the local fixture. A two-browser race at 250 ms passed including trace download. The [final Pages run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46975800068) and physical iPhone acceptance were pending at handoff.
 
 ### 2026-12-02 — Codex — Both-car jitter follow-up
 - Commit: `3cd680e` records residual owner jitter on both cars and the controlled trace in [SYNC-04](docs/plans/pending/online-prediction-refresh.md#sync-04--checks). A sustained 200 ms delay step pauses both render paths; the smaller ordered jitter control pauses only the own-car lead. The physical trigger remains unknown.
