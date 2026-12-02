@@ -48,6 +48,21 @@ async function muted(speaker: Page, listener: Page) {
   await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(false);
 }
 
+// The live staging server enforces the real drawing deadline. Submit a valid line through the
+// isolated client's normal lock path so software rendering cannot eat the deadline.
+async function lockReferenceLine(page: Page) {
+  await page.waitForFunction(() => Reflect.get(window, '__roadsterDuel')?.view?.phase === 'drawing');
+  await page.evaluate(() => {
+    const track = Reflect.get(window, '__roadster').getTrack() as {
+      centerline: { x: number; z: number }[]; distances: number[]; length: number;
+    };
+    const step = Math.max(1, Math.floor(track.centerline.length / 54));
+    const samples = track.centerline.flatMap((point, i) =>
+      i % step === 0 || i === track.centerline.length - 1 ? [{ ...point, time: track.distances[i] / track.length * 6 }] : []);
+    Reflect.get(window, '__roadsterDuel').lock(samples);
+  });
+}
+
 async function micRestored(speaker: Page, listener: Page) {
   await expect(speaker.getByText('Your mic is on', { exact: true })).toBeVisible({ timeout: 30_000 });
   await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(true);
@@ -105,7 +120,8 @@ test('Radio restores mic choices after returning to the tab, Results and the lob
       expect(await micTracks(page)).not.toContain('live');
       expect(await receiving(page)).toBe(false);
     }));
-    await Promise.all([draw(host), draw(guest, true)]);
+    if (staging) await Promise.all([host, guest].map(lockReferenceLine));
+    else await Promise.all([draw(host, false), draw(guest, true)]);
     await Promise.all([host, guest].map(page =>
       expect(page.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 90_000 })));
     await joinedMuted(host);
