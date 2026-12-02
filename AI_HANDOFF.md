@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | Private-room host kick | room machine, duel protocol, paddock, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — Private-room host kick
+- Commits: `5fb5b6c` claim; `b81acdb` host kick (main).
+- Completed: A private-room host can kick any other seat. Reuses `remove` → close `4002` → no reconnect, and the seat key is dropped. The host cannot kick themselves. An Away lobby seat is still freed in place. A seat with no socket is dropped now; a running car is withdrawn. `DUEL_PROTOCOL` 11. Not added to local multiplayer or public modes. No Radio, CUP, B26, or soak.
+- Unresolved: B26.1 retention; B26.2/B26.3; B14 raw Gate A. Q11 stays 9.2.
+- Checks run: `pnpm typecheck`; `pnpm exec vitest run tests/unit/room-machine.test.ts` (27 passed). Not run: full `pnpm test`, build, duel/browser, `test:legacy`.
+- Next actions: When a turn is free, take [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start the 4 h soak, B32, or [SYNC-01–SYNC-04](docs/plans/pending/online-prediction-refresh.md).
 
 ### 2026-12-02 — Cursor — Speed Cup CUP-01 through CUP-04
 - Commits: `9323424` claim; `9576581` Speed Cup (main).
