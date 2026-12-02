@@ -800,9 +800,9 @@ function appendSample(event: PointerEvent) {
   const point = world.groundPoint(event.clientX, event.clientY, drawing.last); if (point) drawing.add(point, event.timeStamp);
 }
 canvas.addEventListener('pointerdown', e => {
-  if (phase !== 'drawing' || drawing.overview || drawing.drawing || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (phase !== 'drawing' || drawing.overview || drawing.drawing || cupRun?.locking || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (world.cameraMoving && !drawing.samples.length) { e.preventDefault(); return; }
-  if (drawing.sectorMode && drawing.samples.length) {
+  if (drawing.canContinue) {
     e.preventDefault();
     if (!continueStroke(e)) return;
     world.holdDrawingView();
@@ -816,7 +816,7 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault(); strokeCompiler.cancel(); world.showError(); canvas.setPointerCapture(e.pointerId);
 });
 /**
- * Phone sectors: a new touch continues the line only at its glowing end, or a little behind it to retake the
+ * A new touch continues an interrupted line or a sector at its glowing end, or a little behind it to retake the
  * last metres. The session picks up from the nearest sample on screen (src/drawing/session.ts).
  */
 function continueStroke(e: PointerEvent) {
@@ -838,14 +838,14 @@ canvas.addEventListener('pointerup', e => {
   if (drawing.pointer !== e.pointerId || phase !== 'drawing') return;
   const end = drawing.end(e.pointerId, world.groundPoint(e.clientX, e.clientY, drawing.last), e.timeStamp); if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   if (!end) return;
-  if (end.kind === 'sector') { showSector(true, undefined, end.progress); return; }
+  if (end.kind === 'sector') { showDrawingContinuation(true, undefined, end.progress); return; }
   strokeCompiler.compile(end.request.samples, activeTrack, result => {
     const outcome = drawing.accept(end.request, result, end.progress);
     if (outcome.kind === 'stale') return;
     if (outcome.kind === 'preview') { showPreview(outcome.route, outcome.trim); return; }
-    if (outcome.kind === 'sector') { showSector(true, undefined, outcome.progress); return; }
+    if (outcome.kind === 'sector') { showDrawingContinuation(true, undefined, outcome.progress); return; }
     world.showError(outcome.point, outcome.section);
-    if (outcome.sector) showSector(false, outcome.message, outcome.progress); else renderPanel(outcome.message);
+    if (drawing.canContinue) showDrawingContinuation(false, outcome.message, outcome.progress); else renderPanel(outcome.message);
   });
 });
 
@@ -855,7 +855,7 @@ function restartSector(index: number) {
   route = null; drawingTrim = undefined; planningNote = undefined;
   if (phase === 'preview') setPhase('drawing');
   world.showError();
-  if (drawing.samples.length) showSector(true, undefined, drawing.sectors[index].from);
+  if (drawing.samples.length) showDrawingContinuation(true, undefined, drawing.sectors[index].from);
   else {
     world.showContinueHandle(null);
     world.setDrawingFocus({ course: upcomingCourse(activeTrack, -12, Math.min(drawing.sectors[0].to + 22, sectorDrawingAppearance.courseAhead)), anchors: drawingStartBounds(activeTrack).corners, zoom: drawing.zoom }, true);
@@ -863,13 +863,16 @@ function restartSector(index: number) {
   }
 }
 
-/** Moves the zoomed camera on to the course ahead of the line's end and lights the continue handle. */
-function showSector(move = true, message?: string, progress = drawing.measure()) {
+/** Lights the continue handle and, in sector mode, fits the next part of the course. */
+function showDrawingContinuation(move = true, message?: string, progress?: number) {
   const end = drawing.last; if (!end) return;
-  const index = drawing.sectorFor(progress);
-  if (move) {
-    const ahead = Math.min(sectorDrawingAppearance.courseAhead, Math.max(24, drawing.sectors[index].to - progress + 20));
-    world.setDrawingFocus({ course: upcomingCourse(activeTrack, progress - 6, ahead), anchors: [end], zoom: drawing.zoom }, true);
+  if (drawing.sectorMode) {
+    const covered = progress ?? drawing.measure();
+    const index = drawing.sectorFor(covered);
+    if (move) {
+      const ahead = Math.min(sectorDrawingAppearance.courseAhead, Math.max(24, drawing.sectors[index].to - covered + 20));
+      world.setDrawingFocus({ course: upcomingCourse(activeTrack, covered - 6, ahead), anchors: [end], zoom: drawing.zoom }, true);
+    }
   }
   world.showContinueHandle(end);
   drawing.dirty = true; renderPanel(message);
@@ -879,11 +882,11 @@ function undoSector() {
   strokeCompiler.cancel();
   const undone = drawing.undo();
   if (undone === 'restart') { restartSector(0); return; }
-  if (undone === 'continue') { world.showError(); showSector(); }
+  if (undone === 'continue') { world.showError(); showDrawingContinuation(); }
 }
 function cancelStroke() {
   const result = drawing.cancel();
-  if (result === 'restored') { if (phase === 'drawing') showSector(false); return; }
+  if (result === 'restored') { if (phase === 'drawing') showDrawingContinuation(false); return; }
   if (result === 'cleared') { world.drawLine(null); if (phase === 'drawing') renderPanel('That drawing was interrupted. Start a fresh lap at the start line.'); }
 }
 // Only the drawing pointer's own cancel or capture loss ends its stroke; a second touch cannot (B18a follow-up 6).
@@ -893,7 +896,7 @@ function interrupt() {
   if(cupRun&&!cupRun.locked&&!cupRun.locking&&(phase==='drawing'||phase==='preview')&&drawing.samples.length>=2)void cupRun.run.saveDraft(drawing.samples);
   const awaitingPreview = strokeCompiler.cancel();
   audio.silence(); pauseRace('app-interruption'); clearRaceInput(); ownership.clear(); pressTracker.clear(); updateDiagnostics(); cancelStroke();
-  if (awaitingPreview && phase === 'drawing' && drawing.sectorMode) showSector(false);
+  if (awaitingPreview && phase === 'drawing' && drawing.canContinue) showDrawingContinuation(false);
   if (phase === 'ready') { readyPlayers.fill(false); renderPanel(); updateHud(); }
 }
 window.addEventListener('blur', interrupt); document.addEventListener('visibilitychange', () => { if (document.hidden) interrupt(); });
@@ -950,43 +953,63 @@ function prepareCupSession(circuit:string,laps:number){
   lapCount=laps;
 }
 /** The counted attempt: the line is locked with the server as the countdown starts (src/cup/client.ts). */
-function lockCupRun(){
+function lockCupRun(expiredLine?: readonly DrawSample[]){
   const counted=cupRun;
   if(!counted||counted.locking||!route)return;
+  if(!expiredLine&&performance.now()>=cupDrawEnds){expireCupDrawing();return;}
   counted.locking=true;renderPanel('Locking your counted run…');
-  counted.run.lock(drawing.samples).then(samples=>{
+  counted.run.lock(expiredLine??drawing.samples).then(samples=>{
     counted.locking=false;
     if(cupRun!==counted)return;
+    counted.locked=true;stopCupDrawClock();
     // Race exactly the line the server holds.
     const result=compileRoute(samples,activeTrack);
-    if(!result.ok){renderPanel(result.message);return;}
-    route=result.route;counted.locked=true;stopCupDrawClock();confirmRoute();
-  },error=>{counted.locking=false;if(cupRun!==counted)return;if(error instanceof Error&&error.message===CUP_ERROR_TEXT['run-exists']){leaveCupRace();return;}renderPanel(error instanceof Error?error.message:'The run could not be locked.');});
+    if(!result.ok){leaveCupRace(result.message);return;}
+    route=result.route;confirmRoute();
+  },error=>{
+    counted.locking=false;
+    if(cupRun!==counted)return;
+    if(error instanceof Error&&error.message===CUP_ERROR_TEXT['run-exists']){leaveCupRace();return;}
+    const message=error instanceof Error?error.message:'The run could not be locked.';
+    if(performance.now()>=cupDrawEnds){leaveCupRace(`Time is up. ${message}`);return;}
+    renderPanel(message);
+  });
 }
 function restoreCupDrawing(samples:DrawSample[]){
   drawing.restore(samples);world.drawLine(drawing.samples);
   const result=compileRoute(drawing.samples,activeTrack);
   if(result.ok){showPreview(result.route,result.drawing);return;}
-  if(drawing.sectorMode&&drawing.last){showSector(true,'Your saved drawing is back. Touch the glowing end to continue.');return;}
-  renderPanel('Your saved drawing is back. Start inside the box to draw again.');
+  showDrawingContinuation(true,'Your saved drawing is back. Touch the glowing end to continue.');
 }
-let cupDrawEnds=0,cupDrawFired=false,cupDrawTimer:number|undefined;
+let cupDrawEnds=0,cupDrawTimer:number|undefined;
 function stopCupDrawClock(){clearInterval(cupDrawTimer);cupDrawTimer=undefined;document.querySelector('.cup-draw-timer')?.remove();}
 function startCupDrawClock(seconds:number){
-  stopCupDrawClock();cupDrawEnds=performance.now()+seconds*1000;cupDrawFired=false;
+  stopCupDrawClock();cupDrawEnds=performance.now()+seconds*1000;
   const box=document.createElement('div');box.className='duel-deadline cup-draw-timer';box.setAttribute('role','timer');document.body.append(box);
   const tick=()=>{
-    if(!cupRun||cupRun.locked||cupRun.locking){stopCupDrawClock();return;}
+    if(!cupRun||cupRun.locked){stopCupDrawClock();return;}
     const left=Math.max(0,cupDrawEnds-performance.now()),secondsLeft=Math.ceil(left/1000);
     box.hidden=phase!=='drawing'&&phase!=='preview';box.textContent=`${secondsLeft} s`;box.dataset.urgent=String(left<10_000);
-    if(left<=0&&!cupDrawFired&&(phase==='drawing'||phase==='preview')){cupDrawFired=true;expireCupDrawing();}
+    if(left<=0&&!cupRun.locking&&!box.hidden)expireCupDrawing();
   };
   tick();cupDrawTimer=window.setInterval(tick,250);
 }
 function expireCupDrawing(){
   const counted=cupRun;if(!counted||counted.locked||counted.locking)return;
-  const decision=cupDrawingAtExpiry(drawing.samples,activeTrack);
-  if(decision.kind==='race'){const compiled=compileRoute(decision.samples,activeTrack);if(compiled.ok){drawing.restore(decision.samples);route=compiled.route;world.drawLine(route,compiled.drawing);lockCupRun();return;}}
+  const samples=drawing.samples.slice();
+  const decision=cupDrawingAtExpiry(samples,activeTrack);
+  if(decision.kind==='race'){
+    const compiled=compileRoute(decision.samples,activeTrack);
+    if(compiled.ok){
+      const pointer=drawing.pointer;
+      strokeCompiler.cancel();
+      drawing.restore(samples);
+      if(pointer!==null&&canvas.hasPointerCapture(pointer))canvas.releasePointerCapture(pointer);
+      world.showContinueHandle(null);
+      route=compiled.route;world.drawLine(route,compiled.drawing);
+      lockCupRun(decision.samples);return;
+    }
+  }
   leaveCupRace('Time is up. That drawing does not count yet. Resume it or draw again.');
 }
 /** Leaves a counted run or a replay for the cup screens. A locked run that is left still counts. */

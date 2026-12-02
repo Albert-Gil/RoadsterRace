@@ -15,12 +15,27 @@ async function player(browser: import('@playwright/test').Browser) {
   });
   return context.newPage();
 }
-async function countedRun(page: Page, circuitName: string) {
+async function countedRun(page: Page, circuitName: string, failFirstLock = false) {
+  if (failFirstLock) {
+    let rejected = false;
+    await page.route('**/cup/*/start', async request => {
+      if (rejected || request.request().method() !== 'POST') return request.fallback();
+      rejected = true;
+      // Hold the request across a timer tick, then fail before the drawing deadline.
+      await new Promise(resolve => setTimeout(resolve, 500));
+      await request.abort();
+    });
+  }
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('button', { name: `Race ${circuitName} (counts)` }).click();
   await expect(dialog.getByRole('heading', { name: `${circuitName}: counted run` })).toBeVisible();
   await dialog.getByRole('button', { name: 'Draw my line' }).click();
   await draw(page, false);
+  if (failFirstLock) {
+    await expect(page.locator('#panel')).toContainText('The cup server could not be reached.');
+    await expect(page.locator('.cup-draw-timer')).toBeVisible();
+    await page.locator('[data-action=confirm]').click();
+  }
   await waitForPhase(page, 'racing', 30000);
   // A locked counted run cannot restart.
   await page.keyboard.press('Escape');
@@ -51,7 +66,7 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     await expect(dialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 30000 });
     const link = host.url();
     expect(checkRoomCode(new URL(link).searchParams.get('cup') ?? '').ok).toBe(true);
-    await countedRun(host, 'Newport Island');
+    await countedRun(host, 'Newport Island', true);
     await expect(dialog.locator('[data-circuit="coastal-launch"] .cup-circuit-status')).toContainText('Your counted time:');
     await expect(dialog.getByRole('button', { name: 'Race Newport Island (counts)' })).toHaveCount(0);
     const hostTime = Number((await dialog.locator('[data-circuit="coastal-launch"] .cup-circuit-status').textContent())!.match(/([\d.]+) s/)![1]);

@@ -30,6 +30,26 @@ describe('drawing session (whole lap)', () => {
     expect(session.begin(1, { x: lap[40].x, z: lap[40].z }, 0)).toBe(false);
     expect(session.samples).toEqual([]);
   });
+  it('continues a restored whole-lap draft without counting the interruption as drawing time', () => {
+    const session = new DrawingSession(track, 1, 0, settings);
+    const join = Math.floor(lap.length / 2);
+    const paused = 20_000;
+    session.restore(lap.slice(0, join + 1));
+    expect(session.canContinue).toBe(true);
+    expect(session.continueCandidates()[0]).toBe(join);
+    session.continueFrom(join, 2, paused + lap[join].time, lap[join]);
+    for (const p of lap.slice(join + 1, -1)) session.add(p, paused + p.time);
+    const last = lap.at(-1)!;
+    const end = session.end(2, last, paused + last.time);
+    expect(end?.kind).toBe('compile');
+    expect(session.samples.map(({ x, z }) => [x, z])).toEqual(lap.map(({ x, z }) => [x, z]));
+    session.samples.forEach((sample, i) => expect(sample.time).toBeCloseTo(lap[i].time, 6));
+    expect(compileRoute(session.samples, track).ok).toBe(true);
+
+    expect(session.begin(3, lap[0], 40_000)).toBe(true);
+    expect(session.canContinue).toBe(false);
+    expect(session.last?.time).toBe(40_000);
+  });
   it('drops a compiler reply for an older stroke, another turn or another venue', () => {
     const session = new DrawingSession(track, 1, 0, settings), first = stroke(session);
     if (first?.kind !== 'compile') throw new Error('no compile');

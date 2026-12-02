@@ -45,6 +45,7 @@ export class DrawingSession {
   revision = 0;
   preview?: { route: CompiledRoute; trim?: DrawingTrim };
   private previousInputTime = 0;
+  private restoredWhole = false;
   private metresFromJoin = 0;
   private incomingPace?: number;
   private preserved = 0;
@@ -60,12 +61,14 @@ export class DrawingSession {
   get zoom() { return this.settings.zoomPerSector[this.sectors.length] ?? 1; }
   get last() { return this.samples.at(-1); }
   get drawing() { return this.pointer !== null; }
+  get canContinue() { return this.samples.length > 0 && (this.sectorMode || this.restoredWhole); }
   private changed() { this.revision++; this.dirty = true; }
 
-  /** Puts a saved stroke back. The next touch in the start box still begins a new lap. */
+  /** Puts a saved stroke back so the next touch can continue from its end. */
   restore(samples: readonly DrawSample[]) {
     this.pointer = null; this.beforeTouch = undefined; this.preview = undefined; this.overview = false;
     this.samples = samples.map(s => ({ x: s.x, z: s.z, time: s.time }));
+    this.restoredWhole = !this.sectorMode && this.samples.length > 0;
     this.strokeStarts = this.samples.length ? [0] : [];
     this.preserved = 0; this.sectorStarts = [0];
     if (this.sectorMode && this.samples.length) this.sectorFor(this.measure());
@@ -77,12 +80,14 @@ export class DrawingSession {
   /** One timestamped world point (coalesced events first). Pauses and sub-metre motion are kept; the compiler filters. */
   add(point: Point, inputTime: number) {
     const last = this.last;
-    if (this.sectorMode && inputTime < this.previousInputTime) return;
+    if ((this.sectorMode || this.restoredWhole) && inputTime < this.previousInputTime) return;
     let time = inputTime;
     if (this.sectorMode && last) {
       const metres = distance(point, last);
       time = last.time + sectorSampleDuration(inputTime - this.previousInputTime, this.zoom, metres, this.metresFromJoin, this.incomingPace);
       this.metresFromJoin += metres;
+    } else if (this.restoredWhole && last) {
+      time = last.time + (inputTime - this.previousInputTime);
     }
     this.previousInputTime = inputTime;
     // Sector samples also keep the raw input time (the joined clock is in `time`).
@@ -94,6 +99,7 @@ export class DrawingSession {
   begin(pointerId: number, point: Point, inputTime: number) {
     if (!canStartDrawing(point, this.track)) return false;
     this.pointer = pointerId; this.samples = []; this.strokeStarts = [0]; this.previousInputTime = inputTime; this.incomingPace = undefined; this.preview = undefined;
+    this.restoredWhole = false;
     this.changed(); this.add(point, inputTime);
     return true;
   }
@@ -108,16 +114,15 @@ export class DrawingSession {
     return out;
   }
   /**
-   * Phone sectors: continue from sample `best` (the glowing end, or a little behind it to retake the last
-   * metres; the overlap is trimmed). The clock is shifted so the joined samples read as one continuous
-   * stroke at the line's recent pace: lifting costs no time.
+   * Continue from a sample near the glowing end, trimming the overlap. A restored whole lap keeps the
+   * new stroke's raw timing relative to the join. Sectors also blend pace across changes in zoom.
    */
   continueFrom(best: number, pointerId: number, inputTime: number, point: Point | null) {
     let backup = best, metres = 0;
     while (backup > 0 && metres < 5) { metres += distance(this.samples[backup], this.samples[backup - 1]); backup--; }
     this.beforeTouch = { first: backup, tail: this.samples.slice(backup), starts: this.strokeStarts.slice() };
     this.samples.length = best + 1;
-    this.incomingPace = joinSectorTail(this.samples, this.preserved);
+    if (this.sectorMode) this.incomingPace = joinSectorTail(this.samples, this.preserved);
     this.previousInputTime = inputTime;
     this.metresFromJoin = 0;
     this.strokeStarts = this.strokeStarts.filter(i => i <= best);

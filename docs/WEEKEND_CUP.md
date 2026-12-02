@@ -4,9 +4,9 @@ Player-facing name (CUP-03). This file keeps its path. A group races three circu
 
 Join codes are one everyday word plus a digit (CUP-04), the same shape as private-race codes. Older 6–10 character cup ids still open.
 
-Drawing time is a cup setting: 15, 30 or 60 seconds, **30 by default** (CUP-02). The clock starts when that visit's drawing phase starts and stays up through sector view. At zero, a usable partial is completed with the reference line and locked. A drawing that is too short does not count; it stays a draft.
+Drawing time is a cup setting: 15, 30 or 60 seconds, **30 by default** (CUP-02). The clock starts when that visit's drawing phase starts and stays visible during sector view and a pending line lock. At zero, a usable partial is completed with the reference line and submitted. If the lock fails after expiry, the cup keeps the original drawing as a draft when it can save it. A drawing that is too short stays a draft.
 
-A drawing left before the line locks is a draft (CUP-01): Resume or Draw again, and it does not use the attempt. A line the server has locked stays the one counted run. **Record this run** settles it. Reconnecting cannot add a second result.
+A drawing left before the line locks is a draft (CUP-01). Choose Resume drawing to pick up at the glowing endpoint of a whole-lap or sector draft, or choose Draw again for a fresh line. Drafts leave the counted attempt available. A line the server has locked stays the one counted run. **Record this run** settles it. Reconnecting cannot add a second result.
 
 ## Rules
 - The creator picks a name, three different circuits (tap circuit cards in race order; a fourth tap replaces the third), 1–3 laps (2 by default) and a deadline of 1, 3 or 7 days. The create, join and cup screens use the Race Setup frame (`src/presentation/setup-parts.ts`). Up to 16 drivers join from the link with their own name and paint.
