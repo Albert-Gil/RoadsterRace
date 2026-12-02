@@ -35,3 +35,17 @@ One passing connected run. Latency is from sending the command to SDK events on 
 The isolated test used two Chromium players, a synthetic microphone, the real game server and a provider fixture that returned HTTP 503 for room cleanup. The test observed both failed cleanup calls. The active capture track ended on Start drawing, both players reached Results with Radio unavailable, and Radio restored the host's mic choice after the provider fixture recovered. This covers the application's outage path under an injected failure. Live-provider and physical-device evidence remain open.
 
 Run with `ROADSTER_RADIO_OUTAGE_TEST=1` and `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-outage.spec.ts --reporter=line`. The hosted CI runner passed typecheck, 19 focused unit tests and one browser case. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46828852865)
+
+## B25.2 LiveKit Cloud staging
+
+**Passed.** Two Chromium players were connected to the real isolated LiveKit Cloud project with a synthetic mic. The staged room server injected HTTP 503 responses for its cleanup calls for 75 seconds after Start drawing. Logs show the failures on both `DeleteRoom` and `RemoveParticipant`. Local capture and playback stopped, both players finished the race, and Results stayed silent until recovery. A real `RemoveParticipant` call returned HTTP 200 about 93 seconds after the first injected fault, then the test verified audio restored. The injection was in the application-to-provider cleanup path; LiveKit itself remained available. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46830178534), [isolated revision](https://github.com/Albert-Gil/RoadsterRace/commit/17714996508be44fa1a028e0a1091772198bb1b4)
+
+## B24.1 Provider revocation acknowledgements
+
+**Timing gate missed.** After one client voluntarily disconnected from LiveKit, its timed revocation request returned HTTP 200 in 1,091 ms. The remaining window had one connected participant and exactly one issued grant that was never used. `DeleteRoom` completed in 363 ms. The two subsequent revocation calls used explicit cutoff timestamps and returned HTTP 200 at 1,390 and 1,434 ms from the start of cleanup. Both exceed 1,000 ms, so the unused grant misses the gate regardless of which response belonged to it. The test collected administrative acknowledgements and did not use the revoked grant.
+
+The standalone post-cutoff calls took 1,026 and 1,070 ms. Eliminating the wait for `DeleteRoom` alone would still leave this sample over the limit. Confirm provider timing and supported revocation behavior before selecting a change. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46830913381), [isolated revision](https://github.com/Albert-Gil/RoadsterRace/commit/cffd01492850418909f8516627c86b6fb6ce719b)
+
+## B25.1 Owner iPhone Safari checks
+
+Owner confirmed passes for mic permission denied, deafen/volume, and backgrounding, and had previously confirmed mic restoration. Bluetooth, cellular, Single Race/Grand Prix cutoff, and the installed iOS app remain open. Device model and OS version were not reported.

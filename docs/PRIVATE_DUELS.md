@@ -125,9 +125,9 @@ Keep public Radio off until the Cloud, device and outage checks pass.
 
 | ID | Task | Owner and dependency | Done when |
 | --- | --- | --- | --- |
-| B24.1 | LiveKit revocation evidence | Engineering + provider support, isolated LiveKit project | Record provider-confirmed unused-grant cutoff under 1 s and departed-grant revocation separately, tied to the tested build. Missing data or a generic connection error cannot pass this check. |
-| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | Record the mic restoration confirmation and run the remaining hardware cases above. Record build, device/OS, portrait or landscape, network and outcome for each. |
-| B25.2 | Outage playability | Engineering + owner, isolated service | The [simulated browser outage](benchmarks/2026-12-01-b-voice-staging.md#b252-simulated-provider-outage) is verified. Record a live-provider run with local audio stopping, two drivers reaching Results and recovery. |
+| B24.1 | LiveKit revocation evidence | Engineering + provider support, isolated LiveKit project | **Timing gate missed.** The departed-grant and both post-cutoff administrative calls returned HTTP 200. The unused-grant acknowledgement arrived 1,390–1,434 ms after cleanup began; the gate requires under 1 s. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
+| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | **Partial.** Owner confirmed iPhone Safari passes for denied mic permission, deafen/volume, and backgrounding, in addition to mic restoration. Bluetooth, cellular, Single Race/Grand Prix cutoff, and installed-app checks remain to be recorded. |
+| B25.2 | Outage playability | Engineering, isolated service | **Passed.** Two real LiveKit Cloud clients stopped audio, reached Results and recovered after the app's cleanup requests received controlled 503s. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b252-livekit-cloud-staging) |
 | B25.3 | Release decision | Owner, after all B-voice checks | Review connected cutoff, grant revocation, device and outage evidence together before approving public activation. |
 
 ## Verification and capacity

@@ -21,35 +21,6 @@ function releaseContract(): string | null {
   try { return JSON.parse(readFileSync(new URL('./contract.json', import.meta.url), 'utf8')).contract ?? null; } catch { return null; }
 }
 const contract = releaseContract();
-
-/** B24.1 staging evidence. Log only HTTP status and timing for the test room's administrative requests. */
-if (process.env.RENDER_EXTERNAL_HOSTNAME === 'roadster-race-radio-test.onrender.com' &&
-    process.env.ROADSTER_RADIO_REVOKE_VERIFY === '1' && process.env.LIVEKIT_URL) {
-  const providerHost = new URL(process.env.LIVEKIT_URL).hostname;
-  const request = globalThis.fetch;
-  const cutoffs = new Map<string, number>();
-  globalThis.fetch = async (input, init) => {
-    const urlValue = input instanceof Request ? input.url : input;
-    const url = URL.canParse(urlValue) ? new URL(urlValue) : undefined;
-    const method = url?.hostname === providerHost &&
-      /^\/twirp\/livekit\.RoomService\/(DeleteRoom|RemoveParticipant)$/.exec(url.pathname)?.[1];
-    if (!method || typeof init?.body !== 'string') return request(input, init);
-    const { room, revoke_token_ts: timestamp } = JSON.parse(init.body);
-    if (typeof room !== 'string') return request(input, init);
-    const began = performance.now();
-    if (method === 'DeleteRoom' && !cutoffs.has(room)) cutoffs.set(room, began);
-    const response = await request(input, init);
-    const ended = performance.now();
-    const cutoff = cutoffs.get(room);
-    console.log(JSON.stringify({
-      type: 'b241-provider-ack', method, status: response.status,
-      ms: Math.round(ended - began), cutoffMs: cutoff === undefined ? null : Math.round(ended - cutoff),
-      explicitTimestamp: Number.isInteger(timestamp),
-    }));
-    return response;
-  };
-}
-
 /** Weekend Cup storage: Postgres with DATABASE_URL; in memory with CUP_MEMORY=1 (tests, local play); otherwise off. */
 async function cupService(): Promise<CupService | undefined> {
   const store: CupStore | undefined = process.env.DATABASE_URL ? new PostgresCupStore(process.env.DATABASE_URL) : process.env.CUP_MEMORY === '1' ? new MemoryCupStore() : undefined;

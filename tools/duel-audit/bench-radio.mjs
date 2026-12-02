@@ -12,12 +12,11 @@ const { COMPILER_VERSION, createPracticeSamples } = await import('../../src/core
 const { RULES } = await import('../../src/core/simulation.ts');
 const { DUEL_PROTOCOL } = await import('../../src/duels/protocol.ts');
 const track = findCircuit('coastal-launch').track;
-const providerAckOnly = process.argv.includes('--provider-ack-only');
-const capacity = providerAckOnly ? 4 : 8;
+const capacity = 8;
 const connectedOnly = process.argv.includes('--connected-only');
 const options = { circuit: track.id, paint: 'glacier', laps: 1, capacity, protocol: DUEL_PROTOCOL,
   physics: RULES.version, compiler: COMPILER_VERSION, versions: { [track.id]: track.version } };
-const report = { scenario: 'eight-seat-radio', circuit: track.id, mode: providerAckOnly ? 'provider-ack-only' : connectedOnly ? 'connected-only' : 'full', windows: [], cutoffs: [] };
+const report = { scenario: 'eight-seat-radio', circuit: track.id, mode: connectedOnly ? 'connected-only' : 'full', windows: [], cutoffs: [] };
 let step = 'health';
 
 async function until(check, label, timeout = 10_000) {
@@ -138,7 +137,7 @@ async function run() {
   assert.equal(response.ok, true, 'Staging health unavailable');
   const health = await response.json();
   assert.equal(health.voice, 'livekit', 'Staging must use LiveKit');
-  assert.equal(health.maxSeatsByCircuit?.[track.id], capacity, 'Staging Newport capacity does not match the test');
+  assert.equal(health.maxSeatsByCircuit?.[track.id], capacity, 'Staging Newport must offer eight seats');
   assert.equal(health.protocol, DUEL_PROTOCOL, 'Staging protocol mismatch');
   report.revision = health.revision;
   if (process.env.RADIO_EXPECTED_REVISION) assert.equal(health.revision, process.env.RADIO_EXPECTED_REVISION, 'Staging revision mismatch');
@@ -160,25 +159,7 @@ async function run() {
     for (let slot = 1; slot < capacity; slot++) {
       seats.push(observe(await client.joinById(host.room.roomId, { ...options, name: 'Radio probe ' + (slot + 1) })));
     }
-    await until(() => seats.every(s => s.view?.drivers.length === capacity), 'all test drivers');
-
-    if (providerAckOnly) {
-      step = 'administrative acknowledgement only';
-      const lobby = await until(() => host.view?.phase === 'lobby' && host.view.radio?.generation, 'lobby radio offer');
-      await joinMedia(page, await ask(host, lobby), 0);
-      await joinMedia(page, await ask(seats[1], lobby), 1);
-      await ask(seats[2], lobby); // This authorized grant is issued, then never used.
-      await page.evaluate(() => window.voiceSlots[1].room.disconnect());
-      seats[1].room.send('voice-leave', { generation: lobby });
-      await sleep(1_000); // Give the staged admin request time to finish before the cutoff.
-      host.room.send('start');
-      await until(() => host.view?.phase === 'drawing', 'drawing after cutoff');
-      await sleep(1_200); // Allow provider responses to be recorded before test cleanup.
-      report.connectedAtCutoff = 1;
-      report.departedBeforeCutoff = 1;
-      report.issuedUnused = 1;
-      return;
-    }
+    await until(() => seats.every(s => s.view?.drivers.length === capacity), 'eight drivers');
 
     async function openWindow(phase) {
       const offer = await until(() => host.view?.phase === phase && host.view?.radio?.generation, phase + ' radio offer');

@@ -19,8 +19,9 @@ These rules apply to every agent; the product rules below them still apply in fu
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
   in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md).
   Update the matching file in the same commit as the change; do not create parallel trackers.
-- **Documentation and context efficiency:** Start with the required rules and current handoff, then use targeted
-  searches, diffs, and bounded log excerpts to read what the task needs. Expand the scope when verification requires it.
+- **Documentation and usage efficiency:** Start with the required rules and current handoff. Use targeted searches,
+  diffs and bounded log excerpts. Batch independent reads and reuse recent evidence for unchanged code. Start with the
+  smallest check that can answer the question, then run broader checks when the change or a release gate requires them.
   At each handoff, tidy the documentation touched that turn: correct stale links and status, consolidate duplicated
   guidance in its canonical file, and move completed plans to `docs/plans/archive/` under the existing plan convention.
   Keep the next action, blockers, checks, and commit references easy to find. Summarize long logs and link their
