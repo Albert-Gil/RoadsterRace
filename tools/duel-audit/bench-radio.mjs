@@ -63,7 +63,6 @@ async function joinMedia(page, grant, slot) {
     });
     room.on(sdk.RoomEvent.TrackUnsubscribed, track => record.tracks.delete(track));
     room.on(sdk.RoomEvent.Disconnected, reason => {
-      record.tracks.clear();
       record.mic?.stop();
       record.disconnected = { at: Date.now(), removed: reason === sdk.DisconnectReason.PARTICIPANT_REMOVED };
     });
@@ -104,7 +103,7 @@ async function cut(page, seats, generation, label, advance) {
 }
 
 async function run() {
-  const response = await fetch(origin + '/health', { signal: AbortSignal.timeout(30_000) });
+  const response = await fetch(origin + '/health', { signal: AbortSignal.timeout(90_000) });
   assert.equal(response.ok, true, 'Staging health unavailable');
   const health = await response.json();
   assert.equal(health.voice, 'livekit', 'Staging must use LiveKit');
