@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | Next queue: Speed Cup before SYNC | `docs/plans/PROGRESS.md`, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — Speed Cup before prediction in the Next queue
+- Commits: `6a99828` claim; `5403356` queue order (main).
+- Completed: Owner order 2026-12-02 (America/Los_Angeles): remaining P1, then P2, then Speed Cup, then SYNC. **CUP-03** renames Weekend Cup to Speed Cup. **CUP-04** makes join codes one everyday word plus a digit, like private-race codes. SYNC-01–SYNC-04 stay approved, not in progress, and not assigned. Neither was implemented.
+- Unresolved: B26.1 retention; B26.2/B26.3; B14 raw Gate A. Q11 stays 9.2. Soak remains owner-deferred.
+- Checks run: none (docs only). Not run: typecheck, unit, build, duel/browser, `test:legacy`.
+- Next actions: When a turn is free, take remaining P1 at [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not implement [CUP-03/CUP-04](docs/plans/pending/paddock-circuits-cup.md#cup-03-speed-cup-name) or [SYNC-01–SYNC-04](docs/plans/pending/online-prediction-refresh.md) yet, and do not start the 4 h soak.
 
 ### 2026-12-02 — Cursor — Public Radio health is livekit
 - Commits: `9e8b411` claim; `911d6e8` health correction (main).
