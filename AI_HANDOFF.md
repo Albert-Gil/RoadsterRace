@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | CUP-01–CUP-04 Speed Cup | cup client/server, plans, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — Speed Cup CUP-01 through CUP-04
+- Commits: `9323424` claim; `9576581` Speed Cup (main).
+- Completed: **CUP-01** saves an unlocked drawing as a draft (resume or draw again; it does not count). A locked line stays the one attempt; **Record this run** settles it. **CUP-02** drawing limit is 15/30/60 s, default 30. The clock starts with that drawing visit, including sector view. A usable partial is completed with the reference line and locked. An empty or unusable drawing does not count (assumption; the plan left this open). **CUP-03** player-facing name is Speed Cup. **CUP-04** new join codes are one word plus a digit; older cup ids still open.
+- Unresolved: B26.1 retention; B26.2/B26.3; B14 raw Gate A. Q11 stays 9.2. iPhone Safari for this cup flow was not run.
+- Checks run: `pnpm typecheck`; `pnpm test` (1314); `pnpm build`. Not run: duel/browser, `test:legacy`, physical Safari.
+- Next actions: When a turn is free, take [B26.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start the 4 h soak, B32, or [SYNC-01–SYNC-04](docs/plans/pending/online-prediction-refresh.md).
 
 ### 2026-12-02 — Cursor — Speed Cup before prediction in the Next queue
 - Commits: `6a99828` claim; `5403356` queue order (main).
