@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-01 | B26.1 empty-room retention vs idle close | `server/duel-room.ts`, retention tests, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — B24.1 revised pass and B25.1 Safari passes
+- Commits: `1a6c8d5` claim; `e44b812` docs (main).
+- Completed: Owner revised B24.1 to HTTP 200 `DeleteRoom` + unused/departed revocation acks; cited `cffd014` / CI 46830913381 as meeting it (under-1 s gate dropped). Recorded B25.1 Safari Bluetooth, cellular, and drawing voice-cut passes. Public Radio left off.
+- In progress / not finished: B25.1 Single Race + Grand Prix cutoff and installed-app; B25.3 owner release decision. B26.1 retention fix deferred (not in this docs turn).
+- Findings: LiveKit offers no cross-region timing guarantee; measured unused-grant acks 1,390–1,434 ms remain valid evidence under the revised gate (verified from existing staging record).
+- Unresolved: remaining B25.1 device cases; B25.3; OI-3 hardware; B14 raw Gate A evidence; B26.2/B26.3.
+- Checks run: docs-only review of tip evidence; not run: typecheck, unit, build, duel/browser (no code change).
+- Next actions: owner finishes [B25.1 Single/GP + installed-app](docs/PRIVATE_DUELS.md#remaining-radio-release-tasks), then B25.3; agents may take P1 B26.1 retention next if free.
 
 ### 2026-12-01 — Codex — B25.1 Drawing cutoff and device staging
 - Commit: `c714fd1` records the owner's drawing cutoff pass with the race format unspecified and links the staging setup.
