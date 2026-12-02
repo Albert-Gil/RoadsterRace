@@ -1,6 +1,8 @@
 # Online prediction and server refresh
 
-Status: **proposed**. Albert approved planning this on 2026-12-02 (America/Los_Angeles). He did not approve code. Do not implement until he accepts this plan, including the snapshot rate in SYNC-03.
+Status: **approved, not in progress** (owner 2026-12-02, America/Los_Angeles). Do not implement SYNC-01–SYNC-04 yet. The snapshot rate in SYNC-03 is still measured before any code.
+
+Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 
 ## Finding
 
@@ -42,4 +44,4 @@ Prediction-only and rate changes must not alter race results: `pnpm test:legacy`
 
 ## Out of scope
 
-Graphics tier caps, governor windows, render scale, Q11 (`DUEL_CAPACITY` 9.2 until the owner picks 6 or keeps 9.2), the 4 h soak, B32, and the Speed Cup rename. No physics, compiler, or track-version change.
+Graphics tier caps, governor windows, render scale, changing Q11 (`DUEL_CAPACITY` stays 9.2), the 4 h soak, B32, and the Speed Cup rename. No physics, compiler, or track-version change. Do not start this plan's code in the approval turn.

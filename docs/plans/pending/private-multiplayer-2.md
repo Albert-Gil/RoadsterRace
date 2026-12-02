@@ -422,7 +422,7 @@ Plan:
    discussed with ChatGPT). Auto may step down but not below Low. iPhones must still be able to choose Medium or
    higher. Do not retune graphics tiers as the fix. **B29 and B30 stay the separate resolution follow-up**; the four
    matched snapshots were not attached, and this reading does not authorize them. The prediction and refresh change
-   is the proposed plan [online-prediction-refresh.md](online-prediction-refresh.md) (not approved for code).
+   is [online-prediction-refresh.md](online-prediction-refresh.md) (**approved, not in progress**; do not implement yet).
 2. **Governor fixes (B29), only if 1 confirms:** the 2026-12-02 reading does not confirm this. Ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner
@@ -655,7 +655,7 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
 | B26.3 | Run B26 soak | Engineering, deferred by the owner | Once rescheduled, use the four-hour runner and report RSS slope, handles and timers against B-soak. |
 | B14.1 | Close B14 Gate A evidence | Owner supplies evidence, engineering reviews it | Obtain the reported 15 summaries, baseline and host readings. Match revision, circuit, seat/topology and workload to the [runbook](private-multiplayer-2-evidence/b14-gate-a-runbook.md). Record a pass, fail or evidence gap and confirm the restored four-seat setting. |
 | B33 | Prepare six-seat Gate B | Engineering + owner, after Gate A | Schedule the one-hour concurrent-room workload, six-seat latency check, six-car iPhone snapshot and legacy comparison. Assess each circuit against the Gate B criteria above; keep flags gated while any evidence is missing. |
-| B31.1 | Resolve Q11 capacity budget | Owner, with live stats | Record the choice between the reduced budget and monitoring the default. Log the selected configuration and the baseline it uses. |
+| B31.1 | Resolve Q11 capacity budget — **decided 2026-12-02** | Owner | Keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. |
 
 Regression: unit tests for machine transitions, grid 2–8 on all circuits, points/series; `pnpm test:legacy` for every
 simulation change; duel browser suite extended with a 6-seat room (SDK clients for seats 3–6 to keep CI time flat).
@@ -873,7 +873,7 @@ in `docs/reviews/` before starting.
 | --- | --- | --- | --- |
 | Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
-| Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | (a) set `DUEL_CAPACITY=6` in Render now (two heavy rooms no longer run together); (b) keep 9.2 and watch `/stats` `behindMs` | Any time; a Render setting, no deploy |
+| Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | **Decided 2026-12-02 (owner, America/Los_Angeles): keep 9.2 and watch `/stats` `behindMs`.** Do not set `DUEL_CAPACITY=6`. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. The [online prediction plan](online-prediction-refresh.md) is **approved, not in progress**; do not implement it yet. | Decided; watching is ongoing |
 | Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results. New seats start muted. Restore the last mic choice for the same seat after the race or on foreground return. Host mute clears the saved unmute; drawing, racing and backgrounding stop capture. | B24/B25 (Phase 6) |
 | Q13 | Cutoff if the provider is unreachable at the boundary | **Decided 2026-12-01 (owner delegated):** official app stops capture and playback immediately; the race continues while the server retries removal. An already-connected modified client may stay connected until removal succeeds. Keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. | B24 (Phase 6) |
 | Q14 | Allow Auto graphics to step back **up** within a session (exception to the `AGENTS.md` rule) | Ask only if the B28b trace shows loading-caused drops that the two-window rule does not fix | After B28b |
