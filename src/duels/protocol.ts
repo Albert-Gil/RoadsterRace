@@ -33,6 +33,9 @@ export function offeredMaxSeats(health: unknown): Record<string, number> {
 }
 export type DuelVenue = keyof typeof duelVenues;
 export type DuelPhase = 'lobby' | 'drawing' | 'staging' | 'countdown' | 'racing' | 'results';
+export function radioAvailableIn(phase: DuelPhase | 'closed'): phase is 'lobby' | 'results' {
+  return phase === 'lobby' || phase === 'results';
+}
 export type Rematch = 'same' | 'redraw';
 export interface DriverSeat {
   id: string;

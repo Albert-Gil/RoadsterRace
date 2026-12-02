@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { draw } from './draw';
+import { pickLaps } from './pick';
 
 test.skip(process.env.ROADSTER_LIVE_VOICE_TEST !== '1', 'Opt in and configure the LiveKit Cloud test project');
 
@@ -25,10 +27,10 @@ const receiving = (page: Page) => page.locator('audio').evaluateAll(elements => 
   return stream instanceof MediaStream && stream.getAudioTracks().some(track => track.readyState === 'live');
 }));
 
-async function joinRadio(page: Page) {
-  await page.getByRole('button', { name: 'Join Radio', exact: true }).click();
+async function joinedMuted(page: Page) {
   await expect(page.getByRole('button', { name: 'Unmute mic', exact: true })).toBeEnabled({ timeout: 30_000 });
-  expect(await micTracks(page)).toEqual([]);
+  await expect(page.getByText('Your mic is muted', { exact: true })).toBeVisible();
+  expect(await micTracks(page)).not.toContain('live');
   const enableSound = page.getByRole('button', { name: 'Enable sound', exact: true });
   if (await enableSound.isVisible()) await enableSound.click();
 }
@@ -45,7 +47,7 @@ async function muted(speaker: Page, listener: Page) {
   await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(false);
 }
 
-test('LiveKit Cloud sends remote audio tracks, honors host moderation and cuts off at drawing', async ({ page: host, browser, request, browserName }) => {
+test('Radio joins automatically, cuts off for the race and reopens muted on Results', async ({ page: host, browser, request, browserName }) => {
   test.skip(browserName !== 'chromium', 'Uses the Chromium synthetic microphone');
   const health = await request.get(`http://127.0.0.1:${process.env.DUEL_ROOM_PORT || '2661'}/health`);
   expect((await health.json()).voice, 'Set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET for the test project').toBe('livekit');
@@ -58,17 +60,22 @@ test('LiveKit Cloud sends remote audio tracks, honors host moderation and cuts o
     // The inline help marker contributes '?' to the accessible name.
     await host.getByRole('button', { name: 'Private Race' }).click({ timeout: 30_000 });
     await host.getByLabel('Driver name', { exact: true }).fill('Radio Host');
+    await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room', exact: true }).click();
     await expect(host.getByRole('heading', { name: 'Roadster Radio' })).toBeVisible({ timeout: 60_000 });
     await guest.goto(host.url());
     await guest.getByLabel('Driver name', { exact: true }).fill('Radio Guest');
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
-    await joinRadio(host);
-    await joinRadio(guest);
+    await Promise.all([joinedMuted(host), joinedMuted(guest)]);
+    expect(await micTracks(host)).toEqual([]);
+    expect(await micTracks(guest)).toEqual([]);
 
     await talk(guest, host);
+    const guestMic = host.locator('.seat-card', { hasText: 'Radio Guest' }).locator('.seat-radio');
+    await expect(guestMic).toHaveText('Mic on');
     await host.getByRole('button', { name: 'Mute Radio Guest', exact: true }).click();
     await muted(guest, host);
+    await expect(guestMic).toHaveText('Muted');
     await talk(guest, host);
     await talk(host, guest);
     await host.getByRole('button', { name: 'Mute all', exact: true }).click();
@@ -81,6 +88,15 @@ test('LiveKit Cloud sends remote audio tracks, honors host moderation and cuts o
       expect(await micTracks(page)).not.toContain('live');
       expect(await receiving(page)).toBe(false);
     }));
+    await Promise.all([draw(host), draw(guest, true)]);
+    await Promise.all([host, guest].map(page =>
+      expect(page.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 90_000 })));
+    await Promise.all([joinedMuted(host), joinedMuted(guest)]);
+    await talk(guest, host);
+    await host.getByRole('button', { name: 'Back to lobby', exact: true }).click();
+    await Promise.all([host, guest].map(page =>
+      expect(page.getByRole('heading', { name: 'Private room' })).toBeVisible()));
+    await Promise.all([joinedMuted(host), joinedMuted(guest)]);
   } finally {
     await guestContext.close();
   }

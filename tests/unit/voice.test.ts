@@ -124,6 +124,29 @@ it('routes voice grants to authenticated seats and ignores guest moderation and 
 }, 15000);
 
 describe('room voice lifetime', () => {
+  it('opens a new listen-only window at results and resets it on returning to the lobby', async () => {
+    const { voice, provider, generation } = fixture();
+    const lobby = voice.join('host', generation)!;
+    for (const phase of ['drawing', 'staging', 'countdown', 'racing'] as const) {
+      voice.phase(phase);
+      expect(voice.offer).toBeUndefined();
+    }
+    voice.phase('results');
+    await vi.waitFor(() => expect(voice.offer).toBeDefined());
+    const results = voice.offer!.generation;
+    expect(results).not.toBe(generation);
+    expect(voice.join('host', generation)).toBeUndefined();
+    const postRace = voice.join('host', results)!;
+    expect(postRace.identity).not.toBe(lobby.identity);
+    expect(provider.mic).not.toHaveBeenCalled();
+    voice.phase('lobby');
+    expect(voice.offer).toBeUndefined();
+    await vi.waitFor(() => expect(voice.offer).toBeDefined());
+    expect(voice.offer!.generation).not.toBe(results);
+    expect(voice.join('host', results)).toBeUndefined();
+    expect(provider.remove.mock.calls.map(([, identity]) => identity)).toEqual([lobby.identity, postRace.identity]);
+  });
+
   it('starts each lobby muted and discards stale grants and mic updates on the boundary', async () => {
     const { voice, provider, send, generation } = fixture();
     const host = voice.join('host', generation)!;

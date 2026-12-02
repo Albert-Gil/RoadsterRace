@@ -17,7 +17,7 @@ import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsM
  */
 export interface PaddockActions {
   start(): void;
-  vote(choice: 'same' | 'redraw'): void;
+  restart(): void;
   settings(circuit: string, laps: number, capacity?: number): void;
   /** B22: sets (a schedule) or clears (null) the Grand Prix format. */
   grandPrix(schedule: string[] | null): void;
@@ -72,6 +72,14 @@ function button(label: string, action: () => void, primary = false) {
   const b = el('button', label, primary ? 'primary-button' : 'secondary-button'); b.type = 'button'; b.onclick = action;
   return b;
 }
+type MicStatus = 'muted' | 'on' | 'off';
+const MIC_LABEL: Record<MicStatus, string> = { muted: 'Muted', on: 'Mic on', off: 'Radio off' };
+function micIcon() {
+  const icon = el('span', '', 'mic-icon');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/><path class="mic-slash" d="m3 3 18 18"/></svg>';
+  return icon;
+}
 const setText = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
 /** Opacity fade of the paddock (ms); matches --motion-ms in the stylesheet's default. */
 export const FADE_MS = 180;
@@ -116,7 +124,7 @@ export class Paddock {
   private roomMain = el('div', '', 'setup-main');
   private roomSide = el('div', '', 'setup-side');
   private seatsSection = el('section', '', 'setup-section');
-  private radioSection = el('section', '', 'setup-section lobby-radio');
+  private radioSection = el('section', '', 'setup-section paddock-radio');
   private radioScreen?: DuelScreen;
   private radioView?: RadioView;
   private radioKey = '';
@@ -241,8 +249,10 @@ export class Paddock {
       this.body.hidden = false;
       return;
     }
-    this.radioScreen = undefined;
-    this.renderRadio();
+    if (kind !== 'results') {
+      this.radioScreen = undefined;
+      this.renderRadio();
+    }
     if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
     if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
     this.guestBox.remove(); this.gpSection.remove(); this.gpDraft = this.gpPending = undefined; this.gpKey = '';
@@ -366,7 +376,7 @@ export class Paddock {
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderCards(screen);
-    if (screen.kind === 'room') { this.radioScreen = screen; this.renderRadio(); }
+    if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
       this.startBlocked = !!screen.startBlocked;
@@ -426,27 +436,45 @@ export class Paddock {
 
   private renderRadio() {
     const view = this.radioView, screen = this.radioScreen;
-    for (const [id, card] of this.cards) card.classList.toggle('radio-speaking', !!screen && !!view?.speakers.includes(id));
+    for (const [id, seat] of this.cards) {
+      const badge = seat.querySelector<HTMLElement>('.seat-radio')!;
+      badge.hidden = !view || !screen;
+      seat.classList.toggle('radio-speaking', !badge.hidden && !!view?.speakers.includes(id));
+      if (badge.hidden) continue;
+      const status: MicStatus = seat.classList.contains('seat-you') ? view?.mic === 'on' ? 'on' : 'muted'
+        : view?.unmuted.includes(id) ? 'on' : view?.peers.includes(id) ? 'muted' : 'off';
+      badge.dataset.mic = status;
+      setText(badge.lastElementChild!, MIC_LABEL[status]);
+    }
     if (!view || !screen) { this.radioSection.remove(); this.radioKey = ''; return; }
+    if (screen.kind === 'room') {
+      if (this.radioSection.parentElement !== this.roomMain) this.roomMain.prepend(this.radioSection);
+    } else if (this.radioSection.parentElement !== this.panel) this.body.after(this.radioSection);
     const radio = this.handlers.radio;
     const connected = view.state === 'joined' || view.state === 'reconnecting';
     const drivers = screen.cards.filter(card => !card.you && (screen.isHost || view.peers.includes(card.id)));
     const key = JSON.stringify([view.state, view.mic, view.deafened, view.audioBlocked, view.notice, view.peers, screen.isHost, drivers.map(c => [c.id, c.name])]);
     if (this.radioKey === key) return;
     this.radioKey = key;
-    if (!this.radioSection.parentElement) this.roomMain.append(this.radioSection);
-    const status = el('p', view.notice || (view.state === 'joining' ? 'Connecting…' : view.state === 'reconnecting' ? 'Reconnecting…' : ''), 'radio-status');
+    const status = el('p', view.notice || (view.state === 'joining' ? 'Connecting to voice…' : view.state === 'reconnecting' ? 'Reconnecting to voice…' : ''), 'radio-status');
     status.setAttribute('role', 'status');
     const actions = el('div', '', 'radio-actions');
+    const mic = button(view.mic === 'off' ? 'Unmute mic' : 'Mute mic', () => radio.toggleMic());
+    mic.classList.add('radio-toggle');
+    mic.dataset.mic = view.mic === 'on' ? 'on' : 'muted';
+    mic.prepend(micIcon());
+    mic.disabled = view.state !== 'joined';
+    const own = el('strong', view.mic === 'on' ? 'Your mic is on' : view.mic === 'starting' ? 'Enabling your mic…' : 'Your mic is muted', 'radio-own-state');
+    own.dataset.mic = mic.dataset.mic;
+    actions.append(mic);
     if (connected) {
-      const mic = button(view.mic === 'off' ? 'Unmute mic' : 'Mute mic', () => radio.toggleMic());
-      mic.disabled = view.state === 'reconnecting';
-      actions.append(mic, button(view.deafened ? 'Undeafen' : 'Deafen', () => radio.toggleDeafen()), button('Leave Radio', () => radio.leave()));
+      actions.append(button(view.deafened ? 'Undeafen' : 'Deafen', () => radio.toggleDeafen()), button('Leave Radio', () => radio.leave()));
       if (view.audioBlocked) actions.append(button('Enable sound', () => radio.unmutePlayback()));
-    } else if (view.state === 'joining') actions.append(button('Cancel Radio', () => radio.leave()));
-    else actions.append(button('Join Radio', () => radio.join()));
+    } else if (view.state === 'idle') actions.append(button('Reconnect Radio', () => radio.join()));
     if (screen.isHost && drivers.length) actions.append(button('Mute all', () => radio.hostMute('all')));
-    this.radioSection.replaceChildren(el('h3', 'Roadster Radio'), actions, status);
+    const title = el('div', '', 'radio-heading');
+    title.append(el('h3', 'Roadster Radio'), own);
+    this.radioSection.replaceChildren(title, actions, status);
     for (const driver of drivers) {
       const row = el('div', '', 'radio-driver');
       row.append(el('span', driver.name));
@@ -490,7 +518,11 @@ export class Paddock {
     const li = el('li', '', 'seat-card');
     const car = el('span', '', 'seat-car'); car.setAttribute('aria-hidden', 'true');
     car.innerHTML = '<svg viewBox="0 0 64 28" focusable="false"><path d="M6 19c0-3 2-5 5-6l8-5c2-1 4-2 7-2h10c3 0 5 1 7 3l5 4h6c3 0 5 2 5 5v2c0 1-1 2-2 2h-4a6 6 0 0 0-12 0H24a6 6 0 0 0-12 0H8c-1 0-2-1-2-2z"/><circle cx="18" cy="22" r="4"/><circle cx="48" cy="22" r="4"/></svg>';
-    li.append(el('span', '', 'seat-number'), car, el('span', '', 'seat-name'), el('span', '', 'seat-tags'), el('p', '', 'seat-status'), el('p', '', 'seat-result'));
+    const name = el('div', '', 'seat-identity'), badge = el('span', '', 'seat-radio');
+    badge.hidden = true;
+    badge.append(micIcon(), el('span'));
+    name.append(el('span', '', 'seat-name'), badge);
+    li.append(el('span', '', 'seat-number'), car, name, el('span', '', 'seat-tags'), el('p', '', 'seat-status'), el('p', '', 'seat-result'));
     return li;
   }
   private updateCard(li: HTMLLIElement, card: SeatCard, results: boolean) {
@@ -637,14 +669,13 @@ export class Paddock {
     if (screen.kind === 'waiting') for (const d of extras.removable) list.push(button(`Remove ${d.name}`, () => this.handlers.remove(d.id)));
     if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
       if (screen.canNext) list.push(button('Next race', () => this.handlers.next(), true));
-      if (screen.canChangeCircuit) list.push(button('End Grand Prix', () => this.handlers.lobby()));
+      if (screen.canChangeCircuit) list.push(button('Back to lobby', () => this.handlers.lobby(), !screen.canNext));
     } else if (screen.kind === 'results') {
-      // The host's main action is a new circuit; racing the same one again is the second choice (owner request 2026-11-29).
-      if (screen.canChangeCircuit) list.push(button('Change circuit', () => this.handlers.lobby(), true));
-      const again = button('Race again', () => this.handlers.vote('same'), !screen.canChangeCircuit), redraw = button('New lines', () => this.handlers.vote('redraw'));
-      again.disabled = redraw.disabled = !screen.enoughForRematch;
-      again.setAttribute('aria-pressed', String(screen.ownVote === 'same')); redraw.setAttribute('aria-pressed', String(screen.ownVote === 'redraw'));
-      list.push(again, redraw);
+      if (screen.canChangeCircuit) list.push(button('Back to lobby', () => this.handlers.lobby(), true));
+      const again = button('Restart', () => this.handlers.restart(), !screen.canChangeCircuit);
+      again.disabled = !screen.enoughForRematch;
+      again.setAttribute('aria-pressed', String(screen.ownVote === 'same'));
+      list.push(again);
     }
     if (screen.kind === 'intro') list.push(button('Skip', () => this.handlers.skipIntro(), true));
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
@@ -667,8 +698,8 @@ export class Paddock {
     else if (screen.kind === 'room') text = 'Waiting for the host to start.';
     else if (screen.kind === 'waiting') { const drawing = screen.cards.filter(c => c.status === 'drawing').map(c => c.name); text = screen.cards.some(c => c.you && c.status === 'sending') ? 'Sending your line to the room…' : drawing.length ? `Waiting for ${drawing.join(', ')}.` : screen.cards.some(c => c.status === 'reconnecting') ? 'Waiting for a driver to reconnect.' : 'Lines locked. Countdown starts automatically.'; }
     else if (screen.kind === 'intro') text = `${screen.circuitName}: your drawing starts in a moment.`;
-    else if (screen.kind === 'results' && !screen.grandPrix) text = !screen.enoughForRematch ? (screen.canChangeCircuit ? 'Another race needs at least two drivers. Change circuit to invite more.' : 'Another race needs at least two drivers.')
-      : !screen.isHost && !screen.ownVote ? 'Vote to race again, or wait while the host picks a new circuit.'
+    else if (screen.kind === 'results' && !screen.grandPrix) text = !screen.enoughForRematch ? 'Restart needs two connected drivers with a saved line. Return to the lobby to draw again.'
+      : !screen.isHost && !screen.ownVote ? 'Choose Restart to race again with the same lines, or wait for the host to return to the lobby.'
       : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';
     if (text !== this.announced) { this.announced = text; this.status.textContent = text; }
   }

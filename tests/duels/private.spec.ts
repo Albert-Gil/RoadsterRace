@@ -91,7 +91,12 @@ for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-g
         expect(standings).toEqual(results[0].slice(0,count));
       }
       const redraw=venue==='santa-monica';
-      await Promise.all(pages.map(p=>p.getByRole('button',{name:redraw?'New lines':'Race again',exact:true}).click()));
+      if (redraw) {
+        await host.getByRole('button', { name: 'Back to lobby', exact: true }).click();
+        await host.getByRole('button', { name: 'Start drawing', exact: true }).click();
+      } else {
+        await Promise.all(pages.map(p=>p.getByRole('button',{name:'Restart',exact:true}).click()));
+      }
       await Promise.all(pages.map(p=>waitForPhase(p,redraw?'drawing':'racing')));
       expect(errors).toEqual([]);
     }finally{await Promise.all(contexts.map(c=>c.close()));}

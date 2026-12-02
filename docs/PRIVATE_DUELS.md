@@ -47,7 +47,7 @@ Protocol 5 is defined in `src/duels/protocol.ts` (frames as in protocol 2; proto
 | frame | Round, authoritative tick, countdown ticks remaining, car rows in `carCodec` order, standings as [player, rank, progress cm, finished, finish ms] and events since the previous broadcast. |
 | cooldowns | To one seat only: its round, hopReadyAt and thrustReadyAt (s), sent when they change and on sync. |
 | sync / ownLine | After joining or reconnecting, request the current view, latest frame and only that seat's accepted line and last accepted input sequence. |
-| rematch | Vote for same or redraw in the current results round. The next round gets a new identity, grid and cooldowns. |
+| rematch | **Restart** votes to race the same lines again. The protocol also accepts legacy redraw votes. The next round gets a new identity, grid and cooldowns. |
 | lobby | Host only, on Results: `{round}` of the results on screen. Everyone returns to the lobby (drivers who left drop out; seats inside their reconnect window stay), lines, votes and readiness are cleared and the room accepts joins again. |
 
 A dropped connection has 30 seconds to reclaim its seat. Its car follows the locked line without new inputs. A withdrawn, unfinished racer receives DNF and leaves contact. A finished driver keeps their finishing time. Local play runs without a room service.
@@ -60,17 +60,18 @@ A future Unity client can use the Colyseus C# SDK to consume the same messages. 
 
 ## Roadster Radio
 
-The room server accepts Radio requests only in the lobby. A `room` view with `radio.generation` offers a fresh
-opt-in window. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
+The room server offers Radio in the lobby and on Results. A visible client automatically joins a fresh
+`radio.generation` in listen-only mode. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
 takes `{generation, enabled, attempt}` for the sender only. The grant echoes `request`, and an enabled mic ack
 echoes `attempt`. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
-A new grant starts listen-only. The player enables their mic after connecting. LiveKit participant metadata holds
-the game seat ID for the speaking indicators. Leaving the lobby, closing the room, or backgrounding the app
-stops local capture and playback. A new lobby entry or provider reconnect starts with the mic off.
+The player explicitly enables their microphone after connecting. Seat badges show whether each connected driver
+is muted or publishing a mic, and a speaking outline shows when they are talking. Leaving either voice phase,
+closing the room, or backgrounding the app stops local capture and playback. Every new lobby or Results entry
+and provider reconnect starts muted.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. Leave the flag
-off in public rooms until the live B-voice checks pass. When lobby ends, grant issuance stops before revocation
+off in public rooms until the live B-voice checks pass. When either voice phase ends, grant issuance stops before revocation
 begins. If LiveKit removal fails, the room continues without fresh Radio grants until cleanup succeeds.
 
 For the first B-voice check, run the two-browser smoke test from the repo in PowerShell 7. Playwright starts its
@@ -90,9 +91,9 @@ try {
 }
 ```
 
-The smoke test checks muted entry, remote track delivery, host mute-one and mute-all, and local capture and
-playback cleanup when drawing starts. On 2026-12-01 the owner ran it against `f929e15` with LiveKit Cloud
-and reported 1 passed (30.0 s).
+The smoke test checks automatic muted entry, remote track delivery, host mute-one and mute-all, local capture
+and playback cutoff when drawing starts, and muted automatic return on Results. On 2026-12-01 the owner ran
+the original lobby-only smoke against `f929e15` with LiveKit Cloud and reported 1 passed (30.0 s).
 
 For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
 reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with

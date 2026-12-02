@@ -10,7 +10,7 @@ export type DuelScreenKind = 'entry' | 'connecting' | 'room' | 'intro' | 'waitin
 export type SeatStatus = 'joined' | 'drawing' | 'sending' | 'ready' | 'loading' | 'sitting-out' | 'reconnecting' | 'away' | 'racing' | 'finished' | 'out' | 'deciding' | 'race-again' | 'new-lines';
 export const SEAT_STATUS_TEXT: Record<SeatStatus, string> = {
   joined: 'Joined', drawing: 'Drawing', sending: 'Sending line', ready: 'Ready', loading: 'Loading', 'sitting-out': 'Sitting out', reconnecting: 'Reconnecting', away: 'Away', racing: 'Racing',
-  finished: 'Finished', out: 'DNF', deciding: 'Choosing', 'race-again': 'Race again', 'new-lines': 'New lines',
+  finished: 'Finished', out: 'DNF', deciding: 'Choosing', 'race-again': 'Ready to restart', 'new-lines': 'Ready to restart',
 };
 /** Seats a private room offers (src/core/seat-limits.ts). */
 export const MAX_SEATS = ONLINE_MAX_SEATS;
@@ -145,7 +145,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
       }
       return {
         ...base, kind: 'results', title: 'Race results', canChangeCircuit: isHost, podium: cards.filter(c => c.rank && c.rank <= 3 && c.finishTime != null),
-        waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.length >= 2,
+        waitingFor: here.filter(d => !d.vote).map(d => d.name), enoughForRematch: here.filter(d => !d.sittingOut).length >= 2,
       };
     }
   }

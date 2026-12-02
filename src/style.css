@@ -21,13 +21,26 @@
 .duel-dialog section > strong { font:700 1.4rem monospace; letter-spacing:.12em; }
 .duel-dialog :is(select,input) { min-height:44px; width:100%; box-sizing:border-box; padding:6px 12px; color:var(--text); background:var(--ink); border:1px solid var(--raised-border); font:inherit; font-size:16px; }
 .duel-dialog [role=status]:not(:empty) { margin-top:12px; }
-.duel-dialog .lobby-radio { gap:8px; }
-.lobby-radio h3 { margin:0; }
-.radio-actions, .radio-driver { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.duel-dialog .paddock-radio { gap:10px; padding:12px; border:1px solid var(--raised-border); border-radius:10px; background:rgb(12 18 26 / 88%); }
+.paddock-radio h3 { margin:0; }
+.radio-heading, .radio-actions, .radio-driver, .paddock .seat-identity { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+.radio-heading { justify-content:space-between; }
+.paddock .seat-identity { grid-area:name; min-width:0; gap:4px 8px; }
+.radio-own-state, .seat-radio { color:var(--mic-color,#bac7d6); }
+.radio-own-state { font-size:13px; }
+.seat-radio { display:inline-flex; align-items:center; gap:4px; padding:3px 7px; border-radius:999px; background:var(--mic-surface,#252d38); font-size:12px; white-space:nowrap; }
+.seat-radio[hidden] { display:none; }
+.paddock [data-mic="muted"] { --mic-color:#ffd0cb; --mic-surface:#392427; }
+.paddock [data-mic="on"] { --mic-color:#a8fac2; --mic-surface:#183d2a; }
+.paddock .radio-toggle { display:inline-flex; align-items:center; gap:7px; min-height:44px; color:var(--mic-color); background:var(--mic-surface); border-color:currentColor; }
+.mic-icon { display:inline-flex; width:1em; height:1em; flex:none; }
+.mic-icon svg { width:100%; height:100%; }
+.mic-slash { display:none; }
+[data-mic="muted"] .mic-slash, [data-mic="off"] .mic-slash { display:inline; }
 .radio-driver > span { flex:1; overflow-wrap:anywhere; }
 .duel-dialog .radio-driver input { width:clamp(80px,22vw,145px); padding:0; accent-color:var(--accent); }
 .duel-dialog .radio-status:empty { display:none; }
-.seat-card.radio-speaking { outline:2px solid currentColor; outline-offset:-2px; }
+.seat-card.radio-speaking { outline:2px solid #a8fac2; outline-offset:-2px; }
 /* Private Races paddock (src/duels/paddock.ts): full screen, led by the circuit's artwork. */
 .duel-dialog.paddock { width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border:0; border-radius:0; background:var(--ink); overflow:hidden; }
 .paddock .paddock-art { position:absolute; inset:0; overflow:hidden; opacity:0; transition:opacity var(--motion-ms,220ms) ease; }
@@ -63,6 +76,7 @@
 .paddock .seat-open .seat-number { background:var(--raised); color:var(--muted); }
 .paddock .paddock-settings { display:grid; grid-template-columns:2fr 1fr; gap:10px; }
 .paddock .paddock-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:auto; padding-top:4px; }
+.paddock[data-screen="results"] .paddock-actions { position:sticky; bottom:0; z-index:1; padding:8px; border-radius:10px; background:rgb(12 18 26 / 96%); }
 .paddock .paddock-actions > * { flex:1 1 160px; }
 .paddock .paddock-status { min-height:1.3em; color:var(--muted); font-weight:600; }
 @media (max-width: 520px) { .paddock .paddock-seats { grid-template-columns:1fr 1fr; } .paddock .seat-card { grid-template-columns:1fr; grid-template-areas:'num' 'name' 'car' 'tags' 'status' 'result'; min-height:0; } .paddock .seat-car { width:48px; } }

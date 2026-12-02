@@ -110,14 +110,14 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     expect(first).toMatchObject({ online: true, lateStart: false, lateVisible: true });
     expect(first.coveredFrames).toBeGreaterThan(0); expect(first.coveredMs).toBeGreaterThan(3000);
     if (first.frameP95Ms !== null) expect(first.frameP95Ms).toBeLessThan(3000);
-    // Results: the host's main action is Change circuit; Race again is the second choice. Guests cannot change circuit.
+    // Results: the host can return everyone to the lobby. All players can vote to restart.
     const hostActions = host.getByRole('dialog').locator('.paddock-actions');
-    await expect(hostActions.getByRole('button', { name: 'Change circuit' })).toHaveClass(/primary-button/);
-    await expect(hostActions.getByRole('button', { name: 'Race again', exact: true })).not.toHaveClass(/primary-button/);
-    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Change circuit' })).toHaveCount(0);
-    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Race again', exact: true })).toHaveClass(/primary-button/);
+    await expect(hostActions.getByRole('button', { name: 'Back to lobby' })).toHaveClass(/primary-button/);
+    await expect(hostActions.getByRole('button', { name: 'Restart', exact: true })).not.toHaveClass(/primary-button/);
+    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Back to lobby' })).toHaveCount(0);
+    await expect(guest.getByRole('dialog').getByRole('button', { name: 'Restart', exact: true })).toHaveClass(/primary-button/);
     const before = new URL(host.url());
-    await hostActions.getByRole('button', { name: 'Change circuit' }).click();
+    await hostActions.getByRole('button', { name: 'Back to lobby' }).click();
     for (const page of [host, guest]) await expect(page.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     await expect(host.getByRole('button', { name: 'Start drawing' })).toBeEnabled();
     await expect(guest.getByRole('dialog')).toContainText('Waiting for the host to start.');

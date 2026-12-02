@@ -75,8 +75,9 @@ test('san-diego-fleet with 4 devices, both shortcuts, portrait drawing and priva
       expect(result.every(row => /^\d+\. .+ · \d+\.\d{2} s$/.test(row))).toBe(true);
       expect(result).toEqual(results[0]);
     }
-    // New lines: a fresh drawing round where nobody sees any line from the last race.
-    await Promise.all(pages.map(p => p.getByRole('button',{name:'New lines',exact:true}).click()));
+    // A fresh drawing round from the lobby must clear the previous private lines.
+    await pages[0].getByRole('button',{name:'Back to lobby',exact:true}).click();
+    await pages[0].getByRole('button',{name:'Start drawing',exact:true}).click();
     await Promise.all(pages.map(p => waitForPhase(p,'drawing',30000)));
     for (const p of pages) expect(await routes(p)).toBe(0);
     expect(errors).toEqual([]);

@@ -1,7 +1,7 @@
 import type { RadioGrant, RadioState } from './protocol';
 
 export interface RadioMediaEvents {
-  peers(seats: readonly string[]): void;
+  peers(seats: readonly string[], unmuted: readonly string[]): void;
   speakers(seats: readonly string[]): void;
   playback(blocked: boolean): void;
   reconnecting(active: boolean): void;
@@ -26,6 +26,7 @@ export interface RadioView {
   deafened: boolean;
   audioBlocked: boolean;
   peers: readonly string[];
+  unmuted: readonly string[];
   speakers: readonly string[];
   notice: string;
 }
@@ -33,14 +34,17 @@ interface Session {
   generation: string;
   request: number;
   grantConsumed: boolean;
+  mediaReady: ReturnType<LoadMedia>;
   media?: RadioMedia;
   timer?: ReturnType<typeof setTimeout>;
+  retry?: ReturnType<typeof setTimeout>;
+  retries: number;
   micTimer?: ReturnType<typeof setTimeout>;
   micAttempt: number;
   awaitingMic: boolean;
 }
 
-/** Lobby opt-in lives here. Media operations never delay a game phase change. */
+/** Joins each allowed phase listen-only. Media operations never delay the game. */
 export class RoadsterRadio {
   private generation?: string;
   private request = 0;
@@ -57,12 +61,16 @@ export class RoadsterRadio {
     if (generation === this.generation) return;
     this.generation = generation;
     this.stop(false);
+    this.join();
   }
 
   join() {
     const generation = this.generation;
     if (!generation || this.session) return;
-    const session: Session = { generation, request: ++this.request, grantConsumed: false, micAttempt: 0, awaitingMic: false };
+    // Fetch the SDK while the game server is issuing the listen-only grant.
+    const mediaReady = this.loadMedia();
+    void mediaReady.catch(() => {});
+    const session: Session = { generation, request: ++this.request, grantConsumed: false, mediaReady, retries: 0, micAttempt: 0, awaitingMic: false };
     this.session = session;
     this.update({ state: 'joining', notice: '' });
     session.timer = setTimeout(() => { if (this.session === session) this.stop(true, 'Could not join Radio. Try again.'); }, 20_000);
@@ -74,12 +82,13 @@ export class RoadsterRadio {
     if (!session || session.grantConsumed || session.generation !== grant.generation || session.request !== grant.request || this.view.state !== 'joining') return;
     // Mark this grant consumed before waiting for the SDK chunk.
     session.grantConsumed = true;
+    clearTimeout(session.retry);
     const current = () => this.session === session;
     try {
-      const { createRadioMedia } = await this.loadMedia();
+      const { createRadioMedia } = await session.mediaReady;
       if (!current()) return;
       const media = session.media = createRadioMedia({
-        peers: peers => { if (current()) this.update({ peers }); },
+        peers: (peers, unmuted) => { if (current()) this.update({ peers, unmuted }); },
         speakers: speakers => { if (current()) this.update({ speakers }); },
         playback: audioBlocked => { if (current()) this.update({ audioBlocked }); },
         disconnected: () => { if (current()) this.stop(true, 'Radio disconnected.'); },
@@ -104,7 +113,14 @@ export class RoadsterRadio {
     if (message.kind === 'closed') { this.stop(false); return; }
     if (message.kind === 'unavailable') {
       if (message.request !== undefined && session.request !== message.request) return;
-      if (this.view.state === 'joining') this.stop(false, 'Radio unavailable.');
+      if (this.view.state === 'joining' && message.request !== undefined && !session.grantConsumed && session.retries < 2) {
+        // An immediate return from the background can beat removal of the previous connection.
+        session.retry ??= setTimeout(() => {
+          session.retry = undefined;
+          session.retries++;
+          this.send('voice-join', { generation: session.generation, request: session.request });
+        }, 750);
+      } else if (this.view.state === 'joining') this.stop(false, 'Radio unavailable.');
       else this.mute(session, false, 'Radio unavailable.');
       return;
     }
@@ -119,6 +135,7 @@ export class RoadsterRadio {
     const session = this.session;
     if (!session?.media || this.view.state !== 'joined') return;
     if (this.view.mic !== 'off') { this.mute(session, true); return; }
+    if (this.view.audioBlocked) this.unmutePlayback();
     const attempt = ++session.micAttempt;
     this.update({ mic: 'starting', notice: '' });
     void this.captureMic(session, attempt);
@@ -148,12 +165,12 @@ export class RoadsterRadio {
   hostMute(target: string) { if (this.generation) this.send('voice-mute', { generation: this.generation, target }); }
   leave() { this.stop(true); }
 
-  private idle(): RadioView { return { state: 'idle', mic: 'off', deafened: false, audioBlocked: false, peers: [], speakers: [], notice: '' }; }
+  private idle(): RadioView { return { state: 'idle', mic: 'off', deafened: false, audioBlocked: false, peers: [], unmuted: [], speakers: [], notice: '' }; }
 
   private stop(notify: boolean, notice = '') {
     const session = this.session;
     this.session = undefined;
-    clearTimeout(session?.timer); clearTimeout(session?.micTimer);
+    clearTimeout(session?.timer); clearTimeout(session?.retry); clearTimeout(session?.micTimer);
     session?.media?.close();
     if (session && notify) this.send('voice-leave', { generation: session.generation });
     this.view = { ...this.idle(), notice };

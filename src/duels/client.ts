@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { DUEL_PROTOCOL, duelVenues, offeredVenues, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
+import { DUEL_PROTOCOL, duelVenues, offeredVenues, radioAvailableIn, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
@@ -22,7 +22,7 @@ interface Hooks {
   draw(view:RoomView):void;
   frame(frame:RaceFrame,view:RoomView):void;
   ownLine(samples:DrawSample[]):void;
-  /** The room went back to the lobby after a race (host's Change circuit): stop presenting that race. */
+  /** The room went back to the lobby after a race: stop presenting that race. */
   lobby():void;
   home():void;
   radioMusic?(connected:boolean):void;
@@ -91,7 +91,7 @@ export class DuelClient {
     });
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
-      vote:choice=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:choice}),
+      restart:()=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:'same'}),
       settings:(circuit,laps,capacity)=>this.room?.send('settings',{circuit,laps,capacity}),
       grandPrix:schedule=>{const v=this.view;if(v)this.room?.send('settings',{circuit:schedule?.[0]??v.circuit,laps:v.laps,capacity:v.capacity,grandPrix:schedule});},
       next:()=>this.room?.send('next',{round:this.view?.round}),
@@ -284,7 +284,8 @@ export class DuelClient {
     this.present();
   }
   private offerRadio(){
-    this.radio.offer(!this.closed&&!this.gone&&!this.disconnected&&!document.hidden&&this.view?.phase==='lobby'?this.view.radio?.generation:undefined);
+    const view=this.view;
+    this.radio.offer(view&&!this.closed&&!this.gone&&!this.disconnected&&!document.hidden&&radioAvailableIn(view.phase)?view.radio?.generation:undefined);
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){

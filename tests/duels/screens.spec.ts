@@ -51,8 +51,8 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
     await Promise.all([capture(host, 'podium-portrait.png'), capture(guest, 'podium-landscape.png')]);
     // 4.4: the panel animates on a screen change; with reduced motion it never does.
     await guest.emulateMedia({ reducedMotion: 'reduce' });
-    await guest.getByRole('button', { name: 'Race again' }).click();
-    await host.getByRole('button', { name: 'Change circuit' }).click();
+    await guest.getByRole('button', { name: 'Restart' }).click();
+    await host.getByRole('button', { name: 'Back to lobby' }).click();
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(await guest.locator('.screen-enter').count()).toBe(0);
     expect(errors).toEqual([]);

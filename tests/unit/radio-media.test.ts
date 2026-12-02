@@ -16,14 +16,28 @@ vi.mock('livekit-client', () => ({
 }));
 
 function setup() {
-  const media = createRadioMedia({ peers: vi.fn(), speakers: vi.fn(), playback: vi.fn(), reconnecting: vi.fn(), disconnected: vi.fn(), micEnded: vi.fn() });
-  const room = sdk.room as EventEmitter & { localParticipant: { permissions: { canPublish: boolean }; publishTrack: ReturnType<typeof vi.fn> }; disconnect: ReturnType<typeof vi.fn> };
+  const peers = vi.fn();
+  const media = createRadioMedia({ peers, speakers: vi.fn(), playback: vi.fn(), reconnecting: vi.fn(), disconnected: vi.fn(), micEnded: vi.fn() });
+  const room = sdk.room as EventEmitter & { localParticipant: { permissions: { canPublish: boolean }; publishTrack: ReturnType<typeof vi.fn> }; disconnect: ReturnType<typeof vi.fn>; remoteParticipants: Map<string, { metadata: string; getTrackPublication(): { isMuted: boolean } | undefined }> };
   const mic = { stop: vi.fn(), on: vi.fn() };
-  return { media, room, mic };
+  return { media, room, mic, peers };
 }
 afterEach(() => vi.unstubAllGlobals());
 
 describe('Roadster Radio media adapter', () => {
+  it('reports remote microphone publication and mute changes even when nobody is speaking', () => {
+    const { media, peers, room } = setup();
+    let publication: { isMuted: boolean } | undefined;
+    room.remoteParticipants.set('remote', { metadata: 'guest', getTrackPublication: () => publication });
+    room.emit('ParticipantConnected');
+    expect(peers).toHaveBeenLastCalledWith(['guest'], []);
+    publication = { isMuted: false }; room.emit('TrackPublished');
+    expect(peers).toHaveBeenLastCalledWith(['guest'], ['guest']);
+    publication.isMuted = true; room.emit('TrackMuted');
+    expect(peers).toHaveBeenLastCalledWith(['guest'], []);
+    media.close();
+  });
+
   it('stops a late microphone capture, and cancels publication waiting on provider permission', async () => {
     const { media, room, mic } = setup();
     let captured!: (track: typeof mic) => void;

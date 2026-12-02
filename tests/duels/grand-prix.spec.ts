@@ -49,7 +49,7 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
     expect(await guest.evaluate(() => (window as any).__roadster.getTrack().id)).toBe('golden-gate');
     await draw(host, false); await draw(guest, false);
     for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Grand Prix results' })).toBeVisible({ timeout: 240000 });
-    await expect(room.getByText('Race again or New lines', { exact: true })).toHaveCount(0);
+    await expect(room.getByRole('button', { name: 'Restart', exact: true })).toHaveCount(0);
     await expect(room.locator('.seat-card[data-status="deciding"]')).toHaveCount(0);
     await expect(host.getByRole('dialog').getByRole('timer')).toBeHidden();
     await expect(host.getByRole('button', { name: 'Next race', exact: true })).toHaveCount(0);
@@ -57,7 +57,7 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
     await host.screenshot({ path: testInfo.outputPath('standings-portrait.png'), animations: 'disabled' });
     await host.setViewportSize({ width: 844, height: 390 });
     await host.screenshot({ path: testInfo.outputPath('standings-landscape.png'), animations: 'disabled' });
-    await host.getByRole('button', { name: 'End Grand Prix' }).click();
+    await host.getByRole('button', { name: 'Back to lobby' }).click();
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(errors).toEqual([]);
   } finally { await Promise.all(contexts.map(c => c.close())); }

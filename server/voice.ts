@@ -1,5 +1,5 @@
 import { createHmac, randomBytes } from 'node:crypto';
-import type { DuelPhase, RadioGrant, RadioState } from '../src/duels/protocol';
+import { radioAvailableIn, type DuelPhase, type RadioGrant, type RadioState } from '../src/duels/protocol';
 
 const GRANT_SECONDS = 30;
 const API_TIMEOUT_MS = 2_500;
@@ -11,9 +11,6 @@ export interface VoiceProvider {
   mic(room: string, identity: string, enabled: boolean): Promise<boolean>;
   remove(room: string, identity: string): Promise<void>;
 }
-
-/** Voice shares the game room's phase, with no provider work on game ticks. */
-export const voiceAllowed = (phase: DuelPhase | 'closed') => phase === 'lobby';
 
 /** Only the explicit flag and a complete Cloud project configuration enable voice. */
 export function liveKitVoice(env: NodeJS.ProcessEnv = process.env, request = fetch, now = Date.now): VoiceProvider | undefined {
@@ -76,7 +73,7 @@ const delay = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve,
 
 /** A closed generation can never accept another request, even while its provider cleanup retries. */
 export class RoomVoice {
-  private lobby = false;
+  private allowedPhase?: 'lobby' | 'results';
   private disposed = false;
   private window?: Window;
   private cleaning = false;
@@ -90,10 +87,11 @@ export class RoomVoice {
   phase(phase: DuelPhase | 'closed') {
     if (this.disposed) return;
     if (phase === 'closed') this.disposed = true;
-    const lobby = voiceAllowed(phase);
-    if (lobby === this.lobby) return;
-    this.lobby = lobby;
-    if (lobby) this.open(); else this.close();
+    const allowedPhase = radioAvailableIn(phase) ? phase : undefined;
+    if (allowedPhase === this.allowedPhase) return;
+    this.allowedPhase = allowedPhase;
+    this.close();
+    this.open();
   }
 
   join(seat: string, generation: unknown): RadioGrant | undefined {
@@ -138,7 +136,7 @@ export class RoomVoice {
   private accept(generation: unknown) { return this.window?.id === generation ? this.window : undefined; }
 
   private open() {
-    if (!this.lobby || this.cleaning) return;
+    if (!this.allowedPhase || this.cleaning || this.window) return;
     const id = randomBytes(12).toString('hex');
     this.window = { id, room: `rr-${this.code}-${id}`, members: new Map() };
   }
@@ -151,7 +149,7 @@ export class RoomVoice {
     for (const [seat, member] of window.members) {
       if (!member.retiring) this.send(seat, { generation: window.id, kind });
     }
-    void this.clean(window).then(() => { this.cleaning = false; this.open(); if (this.lobby) this.changed(); });
+    void this.clean(window).then(() => { this.cleaning = false; this.open(); if (this.window) this.changed(); });
   }
 
   private failed() { this.close('unavailable'); this.changed(); }

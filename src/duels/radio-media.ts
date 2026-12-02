@@ -23,7 +23,15 @@ export function createRadioMedia(events: RadioMediaEvents): RadioMedia {
     playback.delete(track);
   }
   function updatePeers() {
-    if (!closed) events.peers([...room.remoteParticipants.values()].flatMap(p => p.metadata ? [p.metadata] : []));
+    if (closed) return;
+    const peers: string[] = [], unmuted: string[] = [];
+    for (const participant of room.remoteParticipants.values()) {
+      if (!participant.metadata) continue;
+      peers.push(participant.metadata);
+      const mic = participant.getTrackPublication(Track.Source.Microphone);
+      if (mic && !mic.isMuted) unmuted.push(participant.metadata);
+    }
+    events.peers(peers, unmuted);
   }
   function unpublish(track: LocalAudioTrack) {
     void room.localParticipant.unpublishTrack(track).catch(() => {});
@@ -67,6 +75,10 @@ export function createRadioMedia(events: RadioMediaEvents): RadioMedia {
   room.on(RoomEvent.TrackUnsubscribed, track => detach(track as RemoteAudioTrack));
   room.on(RoomEvent.ParticipantConnected, updatePeers);
   room.on(RoomEvent.ParticipantDisconnected, updatePeers);
+  room.on(RoomEvent.TrackPublished, updatePeers);
+  room.on(RoomEvent.TrackUnpublished, updatePeers);
+  room.on(RoomEvent.TrackMuted, updatePeers);
+  room.on(RoomEvent.TrackUnmuted, updatePeers);
   room.on(RoomEvent.ActiveSpeakersChanged, speakers => {
     if (!closed && !reconnecting) events.speakers(speakers.flatMap(p => p.metadata ? [p.metadata] : []));
   });
