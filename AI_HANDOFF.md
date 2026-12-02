@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | B26 idle retention and Away evidence | duel room, reconnect bench, benchmarks, plans, open issues, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — B26.1 idle retention and non-lobby Away
+- Commits: `ed60d53` claim; `72c7d80` idle cap; `083914f` Away bench; `48dd01e` record (main).
+- Completed: B26.1. A connected lobby with no Away seat still closes after 15 min. An empty room, a reservation, or an Away seat closes only through `retire()`. Non-lobby Away at 300 s: drawing 3/3 (resumed in lobby), racing 3/3 (resumed in results), results 1/1. Extra results trials not required. Phone app-close is the existing 2026-12-02 OI-3 owner confirmation. Local Playwright rejoin passed before protocol 11 and was not re-run.
+- In progress / not finished: 4 h B-soak, owner-deferred. Not the 50-trial Gate B Away bar.
+- Unresolved: B14 raw Gate A. Q11 stays 9.2. B26.3 soak stays deferred.
+- Checks run: `pnpm typecheck`; `pnpm exec vitest run tests/unit/private-duels.test.ts -t B26.1` (1 passed). Not run: full `pnpm test`, build, `test:legacy`, soak, token 200/200, WAN, SIGTERM.
+- Next actions: When a turn is free, take [B14.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start the 4 h soak.
 
 ### 2026-12-02 — Cursor — Private-room host kick
 - Commits: `5fb5b6c` claim; `b81acdb` host kick (main).
