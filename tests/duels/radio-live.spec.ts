@@ -1,28 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { draw } from './draw';
 import { pickLaps } from './pick';
+import { lockReferenceLine, micTracks, observeMic } from './radio-fixtures';
 
 const staging = process.env.ROADSTER_LIVE_VOICE_STAGING === '1';
 test.skip(!staging && process.env.ROADSTER_LIVE_VOICE_TEST !== '1', 'Opt in and configure the LiveKit Cloud test project');
 
-async function observeMic(page: Page) {
-  await page.addInitScript(() => {
-    const devices = navigator.mediaDevices;
-    const capture = devices.getUserMedia.bind(devices);
-    const tracks: MediaStreamTrack[] = [];
-    Reflect.set(window, 'radioTestMicTracks', tracks);
-    devices.getUserMedia = async constraints => {
-      const stream = await capture(constraints);
-      tracks.push(...stream.getAudioTracks());
-      return stream;
-    };
-  });
-}
-
-const micTracks = (page: Page) => page.evaluate(() => {
-  const tracks: MediaStreamTrack[] = Reflect.get(window, 'radioTestMicTracks');
-  return tracks.map(track => track.readyState);
-});
 const receiving = (page: Page) => page.locator('audio').evaluateAll(elements => elements.some(element => {
   const stream = (element as HTMLAudioElement).srcObject;
   return stream instanceof MediaStream && stream.getAudioTracks().some(track => track.readyState === 'live');
@@ -46,21 +29,6 @@ async function muted(speaker: Page, listener: Page) {
   await expect(speaker.getByRole('button', { name: 'Unmute mic', exact: true })).toBeEnabled();
   expect(await micTracks(speaker)).not.toContain('live');
   await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(false);
-}
-
-// The live staging server enforces the real drawing deadline. Submit a valid line through the
-// isolated client's normal lock path so software rendering cannot eat the deadline.
-async function lockReferenceLine(page: Page) {
-  await page.waitForFunction(() => Reflect.get(window, '__roadsterDuel')?.view?.phase === 'drawing');
-  await page.evaluate(() => {
-    const track = Reflect.get(window, '__roadster').getTrack() as {
-      centerline: { x: number; z: number }[]; distances: number[]; length: number;
-    };
-    const step = Math.max(1, Math.floor(track.centerline.length / 54));
-    const samples = track.centerline.flatMap((point, i) =>
-      i % step === 0 || i === track.centerline.length - 1 ? [{ ...point, time: track.distances[i] / track.length * 6 }] : []);
-    Reflect.get(window, '__roadsterDuel').lock(samples);
-  });
 }
 
 async function micRestored(speaker: Page, listener: Page) {
