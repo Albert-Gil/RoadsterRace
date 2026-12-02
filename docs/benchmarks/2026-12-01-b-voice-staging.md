@@ -9,7 +9,7 @@ Eight staged Newport Island seats joined Radio muted in both the lobby and Resul
 | Warm first run | 17 ms | 164 ms | 1,029 ms | No |
 | Repeat | 18 ms | 291 ms | 698 ms | Yes |
 
-The first warm run missed the Restart gate by 29 ms in one out of eight removals. The passing repeat does not resolve that variability. Keep the public flag gated while the Restart tail is characterized and the device and unused-grant checks are completed.
+The first warm run missed the Restart gate by 29 ms in one out of eight removals. The passing repeat does not resolve that variability. Keep the public flag gated while the Restart tail is remeasured after the DeleteRoom-first cutoff and unused-grant probe, and while Safari/iPhone device checks are completed.
 
 ## Method
 

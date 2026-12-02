@@ -902,7 +902,7 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 3 Lifecycle | Done (B15–B18a) |
 | 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
-| 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; **unused grants, device edge cases and Restart cutoff tail pending** |
+| 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; unused/departed revoke + DeleteRoom cutoff and staging unused probe landed; **Restart-tail remeasure, Safari/iPhone and live provider-outage pending** |
 | 7 Testing | B26 partial; soak/reconnect/restart incomplete |
 | 8 Rollout | Not started (flags stay conservative) |
 | 9 Seven/eight seats | Not started; blocked on §12 |

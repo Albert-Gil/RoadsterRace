@@ -97,6 +97,12 @@ the original lobby-only smoke against `f929e15` with LiveKit Cloud and reported 
 After `48ce6cd` reached the isolated test services, the owner confirmed that Roadster Radio worked as intended.
 The report covers functional behavior. The [eight-participant staging results](benchmarks/2026-12-01-b-voice-staging.md) record one Restart cutoff over the one-second release limit and a passing repeat.
 
+Cutoff cleanup now deletes the LiveKit room once, then revokes connected, departed and unused identities with numeric
+`revoke_token_ts` (HTTP 404 counts as cleaned). The staging gate also probes an unused grant after Restart. Re-run the
+manual Radio staging workflow after this lands to close Restart-tail evidence. Client lifecycle also stops Radio on
+`freeze` and restores listen-only after bfcache `pageshow`. Physical Safari/iPhone edges and provider-outage on devices
+remain owner-device. Keep the public flag off until those pass.
+
 For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
 reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with
 `VITE_DUEL_SERVER` set to that room service origin. For iPhone, run the **iOS test app (unsigned IPA)** workflow
