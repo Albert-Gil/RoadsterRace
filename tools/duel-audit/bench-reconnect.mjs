@@ -1,4 +1,5 @@
 // B26: reconnect to real local rooms through the normal SDK transport and seat-key paths.
+// Optional DUEL_RECONNECT_RTT_MS / DUEL_RECONNECT_JITTER_MS route clients through tests/duels/latency-proxy.ts.
 import { Client } from '@colyseus/sdk';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
@@ -9,6 +10,7 @@ const { findCircuit } = await import('../../src/content/circuits.ts');
 const { COMPILER_VERSION, createPracticeSamples } = await import('../../src/core/route.ts');
 const { RULES } = await import('../../src/core/simulation.ts');
 const { DUEL_PROTOCOL, unpackFrame } = await import('../../src/duels/protocol.ts');
+const { latencyProxy } = await import('../../tests/duels/latency-proxy.ts');
 const phases = ['lobby', 'drawing', 'racing', 'results'];
 const track = findCircuit('coastal-launch').track;
 const defaults = { circuit: track.id, name: 'Reconnect', paint: 'glacier', laps: 1, capacity: 2,
@@ -19,8 +21,24 @@ function count(name, fallback, max) {
   if (!Number.isSafeInteger(value) || value < 1 || value > max) throw new Error(`${name} must be in 1..${max}`);
   return value;
 }
+function nonNeg(name, fallback) {
+  const value = Number(process.env[name] ?? fallback);
+  if (!Number.isFinite(value) || value < 0 || value > 5_000) throw new Error(`${name} must be in 0..5000`);
+  return value;
+}
 const port = count('DUEL_AUDIT_PORT', 2693, 65_535);
-const origin = `http://127.0.0.1:${port}`;
+const rttMs = nonNeg('DUEL_RECONNECT_RTT_MS', 0);
+const jitterMs = nonNeg('DUEL_RECONNECT_JITTER_MS', 0);
+const selected = new Set((process.env.DUEL_RECONNECT_PHASES ?? phases.join(','))
+  .split(',').map(s => s.trim()).filter(Boolean));
+for (const phase of selected) {
+  if (!phases.includes(phase)) throw new Error(`Unknown DUEL_RECONNECT_PHASES entry: ${phase}`);
+}
+const measuredPhases = phases.filter(phase => selected.has(phase));
+if (!measuredPhases.length) throw new Error('DUEL_RECONNECT_PHASES must keep at least one phase');
+// Transport waits scale with RTT so delayed sockets can finish; the ≥98% pass floor is unchanged.
+const waitBudget = (base) => base + Math.ceil(rttMs * 8 + jitterMs * 4);
+const originServer = `http://127.0.0.1:${port}`;
 const away = process.argv[2] === '--away';
 if (process.argv.length > (away ? 3 : 2)) throw new Error('Usage: node --experimental-transform-types tools/duel-audit/bench-reconnect.mjs [--away]');
 const cohorts = count('DUEL_RECONNECT_ROOMS', 5, 50);
@@ -33,7 +51,7 @@ function emit(record) {
   if (record.kind !== 'trial') process.stdout.write(data);
 }
 
-async function waitFor(predicate, label, limit = 5_000) {
+async function waitFor(predicate, label, limit = waitBudget(5_000)) {
   const deadline = performance.now() + limit;
   do {
     const result = predicate();
@@ -69,7 +87,7 @@ async function reattach(pair, phase, path) {
   await waitFor(() => seatOf(host, id)?.connected === false, 'host to observe the drop');
   const dropObservedMs = rounded(performance.now() - began);
   if (path === 'away') {
-    await waitFor(() => seatOf(host, id)?.away, 'the 30 s reservation to become Away', 40_000);
+    await waitFor(() => seatOf(host, id)?.away, 'the 30 s reservation to become Away', waitBudget(40_000));
     await sleep(Math.max(0, Math.ceil(300_000 - (performance.now() - began))));
   }
   const resume = performance.now();
@@ -97,8 +115,9 @@ async function reattach(pair, phase, path) {
 }
 
 async function collect(pair, cohort, phase, path, n) {
+  if (!selected.has(phase)) return;
   for (let trial = 1; trial <= n; trial++) {
-    const row = { kind: 'trial', cohort, phase, path, trial };
+    const row = { kind: 'trial', cohort, phase, path, trial, rttMs, jitterMs };
     try {
       Object.assign(row, await reattach(pair, phase, path), { ok: true });
     } catch (error) {
@@ -113,7 +132,7 @@ async function collect(pair, cohort, phase, path, n) {
 const line = pace => createPracticeSamples(track, pace).map(p => [p.x, p.z, p.time]);
 const samples = [line(8), line(8.15)];
 const results = [];
-async function runRoom(cohort) {
+async function runRoom(cohort, origin) {
   const client = new Client(origin), pair = { client };
   try {
     pair.host = driver(await client.create('private_duel', { ...defaults, name: 'Host' }));
@@ -122,6 +141,7 @@ async function runRoom(cohort) {
     await waitFor(() => pair.guest.seat && pair.guest.view?.drivers.length === 2, 'two-seat lobby');
     if (away) { await collect(pair, cohort, 'lobby', 'away', 1); return; }
     await collect(pair, cohort, 'lobby', 'token', trials);
+    if (!measuredPhases.some(phase => phase !== 'lobby')) return;
     host.room.send('start');
     await waitFor(() => pair.guest.view?.phase === 'drawing', 'drawing');
     const round = pair.guest.view.round;
@@ -130,6 +150,7 @@ async function runRoom(cohort) {
     pair.guest.room.send('sync');
     await waitFor(() => pair.guest.ownLine, 'guest line baseline');
     await collect(pair, cohort, 'drawing', 'token', trials);
+    if (!measuredPhases.some(phase => phase === 'racing' || phase === 'results')) return;
     host.room.send('line', { round, samples: samples[0] });
     await waitFor(() => pair.guest.view?.phase === 'staging' && host.view?.phase === 'staging', 'staging');
     for (const d of [host, pair.guest]) d.room.send('loaded', { round });
@@ -137,32 +158,43 @@ async function runRoom(cohort) {
     pair.guest.room.send('ability', { round, sequence: 1, tick: pair.guest.frame.tick, ability: 'thrust' });
     await waitFor(() => pair.guest.cooldowns?.thrustReadyAt > 0, 'the guest thrust to be applied');
     await collect(pair, cohort, 'racing', 'token', trials);
-    await waitFor(() => pair.guest.view?.phase === 'results' && pair.guest.frame?.order.every(place => place.finished), 'results', 90_000);
+    if (!selected.has('results')) return;
+    await waitFor(() => pair.guest.view?.phase === 'results' && pair.guest.frame?.order.every(place => place.finished),
+      'results', waitBudget(90_000));
     await collect(pair, cohort, 'results', 'token', trials);
   } finally {
     await Promise.allSettled([pair.guest, pair.host].filter(d => d?.room.connection.isOpen).map(d => d.room.leave()));
   }
 }
 
-const response = await fetch(`${origin}/health`, { signal: AbortSignal.timeout(5_000) });
+const response = await fetch(`${originServer}/health`, { signal: AbortSignal.timeout(5_000) });
 if (!response.ok) throw new Error(`Local /health returned ${response.status}`);
 const health = await response.json();
 if (health.protocol !== defaults.protocol || health.physics !== defaults.physics || health.compiler !== defaults.compiler || health.tracks?.[track.id] !== track.version) {
   throw new Error('Local room service and benchmark source versions do not match');
 }
 if (health.voice !== 'off') throw new Error('Use a local server with Radio off');
-emit({ kind: 'run', at: new Date().toISOString(), path: away ? 'away' : 'token', revision: health.revision, contract: health.contract,
-  node: process.version, platform: process.platform, protocol: health.protocol, circuit: track.id, cohorts: away ? 1 : cohorts, trials: away ? 1 : trials });
-let errors = 0;
-for (let cohort = 1; cohort <= (away ? 1 : cohorts); cohort++) {
-  try { await runRoom(cohort); }
-  catch (error) { errors++; emit({ kind: 'cohort-error', cohort, error: error.message }); }
-  await sleep(100);
+
+const proxy = (rttMs > 0 || jitterMs > 0) ? await latencyProxy(port, rttMs, jitterMs) : null;
+const origin = proxy ? `http://127.0.0.1:${proxy.port}` : originServer;
+try {
+  emit({ kind: 'run', at: new Date().toISOString(), path: away ? 'away' : 'token', revision: health.revision, contract: health.contract,
+    node: process.version, platform: process.platform, protocol: health.protocol, circuit: track.id,
+    cohorts: away ? 1 : cohorts, trials: away ? 1 : trials, rttMs, jitterMs, phases: away ? ['lobby'] : measuredPhases,
+    proxy: Boolean(proxy), waitBudgetBaseMs: waitBudget(5_000) });
+  let errors = 0;
+  for (let cohort = 1; cohort <= (away ? 1 : cohorts); cohort++) {
+    try { await runRoom(cohort, origin); }
+    catch (error) { errors++; emit({ kind: 'cohort-error', cohort, error: error.message, rttMs, jitterMs }); }
+    await sleep(100);
+  }
+  for (const phase of away ? ['lobby'] : measuredPhases) {
+    const group = results.filter(r => r.phase === phase), times = group.filter(r => r.ok).map(r => r.resumeMs).sort((a, b) => a - b);
+    const planned = away ? 1 : cohorts * trials, q = p => times[Math.ceil(p * times.length) - 1] ?? null;
+    emit({ kind: 'summary', phase, planned, attempted: group.length, passed: times.length, p50Ms: q(.5), p95Ms: q(.95), p99Ms: q(.99), maxMs: q(1), rttMs, jitterMs });
+    if (group.length !== planned || times.length / planned < .98) process.exitCode = 1;
+  }
+  if (errors) process.exitCode = 1;
+} finally {
+  if (proxy) await proxy.close();
 }
-for (const phase of away ? ['lobby'] : phases) {
-  const group = results.filter(r => r.phase === phase), times = group.filter(r => r.ok).map(r => r.resumeMs).sort((a, b) => a - b);
-  const planned = away ? 1 : cohorts * trials, q = p => times[Math.ceil(p * times.length) - 1] ?? null;
-  emit({ kind: 'summary', phase, planned, attempted: group.length, passed: times.length, p50Ms: q(.5), p95Ms: q(.95), p99Ms: q(.99), maxMs: q(1) });
-  if (group.length !== planned || times.length / planned < .98) process.exitCode = 1;
-}
-if (errors) process.exitCode = 1;

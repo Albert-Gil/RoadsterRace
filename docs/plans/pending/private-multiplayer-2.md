@@ -792,7 +792,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
 | B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby and Results grants, generation revocation and host mute authority (6.2–6.3). | S | B15 | `tests/unit/voice.test.ts` checks cutoff, retry and authority with a fake provider. Live removal timing and token revocation await the B25 integration run. |
 | B25 | **Client implemented 2026-12-01:** lazy voice, automatic muted lobby and Results entry, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
-| B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain validated ([record](../../benchmarks/2026-12-02-b26-restart.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**, WAN/latency profiles, owner physical/network checks (OI-3). |
+| B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain ([record](../../benchmarks/2026-12-02-b26-restart.md)); WAN latency 0/50/150±40/250 with **200/200** at 150±40 ([record](../../benchmarks/2026-12-02-b26-wan-reconnect.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**, owner physical/network checks (OI-3). |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
 | B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
@@ -903,6 +903,6 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
 | 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; unused/departed revoke + DeleteRoom cutoff and staging unused probe landed; **Restart-tail remeasure, Safari/iPhone and live provider-outage pending** |
-| 7 Testing | B26 local token+Away reconnect + SIGTERM drain validated; 4 h soak owner-deferred; WAN / device incomplete |
+| 7 Testing | B26 local token+Away, SIGTERM drain and WAN latency profiles validated; 4 h soak owner-deferred; owner device incomplete |
 | 8 Rollout | Not started (flags stay conservative) |
 | 9 Seven/eight seats | Not started; blocked on §12 |
