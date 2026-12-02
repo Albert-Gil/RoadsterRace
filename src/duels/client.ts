@@ -33,6 +33,7 @@ interface Hooks {
   /** The stroke being drawn right now, sent as a partial line when the drawing deadline cuts it off (B15). */
   currentStroke?():DrawSample[];
   /** Where your own car is drawn right now (diagnostics: display error against the server at press time). */
+  abilityTiming?(stage:'press'|'sent'|'reply', at:number, data:{round:number;seat:number;ability:Ability;sequence:number;tick:number;outcome?:AbilityOutcome}):void;
   ownShown?():{x:number;z:number;buffered?:{x:number;z:number};display?:Record<string,unknown>}|undefined;
 }
 /** B19 4.2: the track intro before each drawing (skippable). */
@@ -44,7 +45,7 @@ export class DuelClient {
   private sequence=0;
   private cooldowns?:Cooldowns;
   /** A press made in the last countdown beat, sent with the first racing frame. */
-  private queued?:Ability;
+  private queued?:{ability:Ability;pressedAt:number;tick:number};
   /** Sent commands awaiting the server's private reply, matched by round and sequence. */
   private pending:{round:number;sequence:number;ability:Ability;at:number;shown?:{x:number;z:number;buffered?:{x:number;z:number};display?:Record<string,unknown>}}[]=[];
   /** Your car's recent server positions by tick, to measure how far the drawn car was from the room. */
@@ -254,7 +255,7 @@ export class DuelClient {
         if(own&&this.cooldowns?.round===frame.round){own.hopReadyAt=this.cooldowns.hopReadyAt;own.thrustReadyAt=this.cooldowns.thrustReadyAt;}
         this.latest=frame;
         if(own){this.ownTrail.push({tick:frame.tick,x:own.position.x,z:own.position.z,speed:own.speed});if(this.ownTrail.length>120)this.ownTrail.shift();this.measure();}
-        if(this.queued&&!frame.countdown&&this.view.phase==='racing'){const ability=this.queued;this.queued=undefined;this.send(ability);}
+        if(this.queued&&!frame.countdown&&this.view.phase==='racing'){const {ability,pressedAt,tick}=this.queued;this.queued=undefined;this.send(ability,pressedAt,tick);}
         this.expirePending();
         this.hooks.frame(frame,this.view);
         if(this.view.phase==='results')this.present();
@@ -411,22 +412,30 @@ export class DuelClient {
   press(ability:Ability){
     if(this.gone||this.menu||this.disconnected||!this.latest)return;
     // Within the last countdown beat a press is held and sent at GO; earlier presses are ignored.
-    if(this.view?.phase==='countdown'){if(this.latest.countdown>0&&this.latest.countdown<=60)this.queued=ability;return;}
+    if(this.view?.phase==='countdown'){if(this.latest.countdown>0&&this.latest.countdown<=60)this.queued={ability,pressedAt:performance.now(),tick:this.latest.tick};return;}
     if(this.view?.phase!=='racing')return;
-    this.send(ability);
+    this.send(ability,performance.now(),this.latest.tick);
   }
-  private send(ability:Ability){
+  private send(ability:Ability,pressedAt:number,pressTick:number){
     if(!this.room||!this.view||!this.latest)return;
     const command={round:this.view.round,ability,sequence:++this.sequence,tick:this.latest.tick};
+    const at=performance.now();
+    if(this.hooks.abilityTiming){
+      const data={...command,seat:this.seatIndex};
+      this.hooks.abilityTiming('press',pressedAt,{...data,tick:pressTick});
+      this.hooks.abilityTiming('sent',at,data);
+    }
     this.room.send('ability',command);
-    this.pending.push({round:command.round,sequence:command.sequence,ability,at:performance.now(),shown:this.hooks.ownShown?.()});
+    this.pending.push({round:command.round,sequence:command.sequence,ability,at,shown:this.hooks.ownShown?.()});
   }
   private log(entry:DuelClient['commandLog'][number]){this.commandLog.push(entry);if(this.commandLog.length>50)this.commandLog.shift();}
   /** The server's private reply. Button feedback and recharge rings already come from frames and cooldowns. */
   private settle(r:AbilityResult){
+    const at=performance.now();
+    this.hooks.abilityTiming?.('reply',at,{...r,seat:this.seatIndex});
     const i=this.pending.findIndex(p=>p.round===r.round&&p.sequence===r.sequence);
     if(i<0)return;
-    const [p]=this.pending.splice(i,1),roundTrip=performance.now()-p.at;
+    const [p]=this.pending.splice(i,1),roundTrip=at-p.at;
     this.oneWayMs=this.oneWayMs?this.oneWayMs*.8+roundTrip/2*.2:roundTrip/2;
     const entry={round:r.round,sequence:r.sequence,ability:r.ability,outcome:r.outcome,roundTripMs:Math.round(roundTrip)} as DuelClient['commandLog'][number];
     this.log(entry);

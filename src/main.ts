@@ -153,7 +153,12 @@ const playback = new FramePlayback();
 const motionTrace = new URLSearchParams(location.search).has('motionTrace') ? createMotionTrace() : undefined;
 
 function createMotionTrace() {
-  const samples: object[] = [];
+  const samples: object[] = [], events: object[] = [];
+  const mark = (stage: string, at: number, data: object) => {
+    events.push({ stage, at, ...data });
+    if (events.length > 512) events.shift();
+  };
+  let lastMotion: { x:number; z:number; y:number; speed:number|null; hop:number|null; thrust:number|null; visible:boolean; lifted:boolean; accelerated:boolean; recovery:number }[] = [];
   let cursor = 0, previous: RaceFrame | undefined, lastAt = 0;
   const save = document.createElement('button');
   save.textContent = 'Save motion trace';
@@ -167,21 +172,54 @@ function createMotionTrace() {
   save.onclick = () => {
     const link = document.createElement('a');
     const ordered = samples.slice(cursor).concat(samples.slice(0, cursor));
-    link.href = URL.createObjectURL(new Blob([JSON.stringify(ordered)], { type: 'application/json' }));
+    link.href = URL.createObjectURL(new Blob([JSON.stringify({ version: 2, samples: ordered, events })], { type: 'application/json' }));
     link.download = 'roadster-motion.json';
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   };
-  return (now: number, frame: RaceFrame, own: number) => {
+  const sample = (now: number, frame: RaceFrame, own: number) => {
     const prior = previous;
-    const steps = frame.cars.map((car, i) => {
-      const p = prior?.cars[i]?.position;
-      return p && prior?.round === frame.round ? Math.hypot(car.position.x - p.x, car.position.z - p.z) : null;
+    const dt = prior?.round === frame.round ? now - lastAt : 0;
+    const steps: (number|null)[] = [];
+    const motion = frame.cars.map((car, seat) => {
+      const root = world.vehicles[seat].root;
+      const { x, y, z } = root.position;
+      const priorSeat = lastMotion[seat];
+      const before = dt > 0 && priorSeat?.visible && priorSeat.recovery === car.recoveryCount ? priorSeat : undefined;
+      const visible = root.isEnabled();
+      const step = before && visible ? Math.hypot(x-before.x, z-before.z) : null;
+      const speed = step === null ? null : step * 1000 / dt;
+      steps.push(step);
+      const hop = car.movement === 'airborne' && car.flightOrigin === 'hop' ? car.flightStartedAt : null;
+      const thrust = !car.finished && car.time < car.thrustUntil ? car.thrustUntil : null;
+      const data = { round: frame.round, seat, sampleTick: frame.tick };
+      if (visible && hop !== null && before?.hop !== hop)
+        mark('shown', now, { ...data, ability: 'hop', flightStartedAt: hop });
+      if (visible && thrust !== null && before?.thrust !== thrust)
+        mark('shown', now, { ...data, ability: 'thrust', thrustUntil: thrust });
+      let lifted = hop !== null && before?.hop === hop && before.lifted;
+      let accelerated = thrust !== null && before?.thrust === thrust && before.accelerated;
+      if (visible && before && hop !== null && !lifted && y > before.y + 0.001) {
+        lifted = true;
+        mark('rise', now, { ...data, ability: 'hop', flightStartedAt: hop, dy: y-before.y });
+      }
+      if (visible && speed !== null && before?.speed != null && thrust !== null && !accelerated && speed > before.speed + 0.05) {
+        accelerated = true;
+        mark('speed-increase', now, { ...data, ability: 'thrust', thrustUntil: thrust, deltaSpeed: speed-before.speed });
+      }
+      return { x, y, z, speed, hop, thrust, visible, lifted, accelerated, recovery:car.recoveryCount };
     });
-    samples[cursor] = { now, dt: lastAt ? now - lastAt : null, round: frame.round, tick: playback.latest?.tick, own, steps, ...playback.timing(now) };
+    lastMotion = motion;
+    samples[cursor] = { now, dt: dt || null, round: frame.round, tick: playback.latest?.tick, own, steps, motion, ...playback.timing(now) };
     cursor = (cursor + 1) % 600;
     previous = frame;
     lastAt = now;
+  };
+  return { sample, mark, reset() { previous = undefined; lastMotion = []; cursor = lastAt = samples.length = events.length = 0; },
+    received(frame: RaceFrame, at: number) {
+      for (const event of frame.events) if (event.type === 'hop' || event.type === 'thrust')
+        mark('snapshot', at, { round: frame.round, tick: frame.tick, seat: event.player, ability: event.type, serverTime: event.time });
+    },
   };
 }
 const rivalDisplays: RemoteCarDisplay[] = [];
@@ -1093,6 +1131,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
         if(delayedRound!==view.round){delayedRound=view.round;delayedSince=performance.now();window.setTimeout(()=>duel?.sceneChanged(),duelSceneDelayMs+50);}
         return built&&performance.now()-delayedSince>=duelSceneDelayMs;
       },
+      abilityTiming: motionTrace?.mark,
       ownShown(){const v=world.vehicles[duel?.seatIndex??0]?.root.position;return v?{x:v.x,z:v.z,buffered:ownBuffered,display:ownDisplay&&{...ownDisplay.state}}:undefined;},
       home(){duel=undefined;resetDuelRace();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
     });
@@ -1115,7 +1154,10 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
   }
   // A new round starts a new rendering sample; a round first seen after its countdown was joined late.
   if(first){playback.reset();rivalDisplays.length=0;ownDisplay=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');}
-  playback.push(frame,performance.now());
+  const receivedAt = performance.now();
+  playback.push(frame,receivedAt);
+  if(first) motionTrace?.reset();
+  motionTrace?.received(frame,receivedAt);
   remote=frame;
   const next=frame.countdown?'countdown':view.phase==='results'?'results':'racing';
   if(phase!==next){setPhase(next);if(next==='racing')audio.cue('start');}
@@ -1179,12 +1221,14 @@ try {
             return { ...car, position: { ...car.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
           }),
         };
-        if (motionTrace && !duel.covering && !latest.countdown) motionTrace(now, shown, own);
       }
       updateVehicles(1);
       // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race
       // sample still counts the hidden time, B28b).
-      if(!duel.covering)world.render(now/1000,false);else world.renderSkipped(now/1000);return;
+      if(!duel.covering){
+        world.render(now/1000,false);
+        if(shown && latest && !latest.countdown) motionTrace?.sample(performance.now(),shown,own);
+      }else world.renderSkipped(now/1000);return;
     }
     if (phase === 'racing' && elapsed > 0.5 && !testClock) pauseRace('render-delay');
     // A resumed tutorial race returns to its unanswered prompt before any further step.

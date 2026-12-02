@@ -115,15 +115,35 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
     }
     await Promise.all([host, guest].map(p => expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 150000 })));
-    const [download] = await Promise.all([
-      host.waitForEvent('download'),
-      host.getByRole('button', { name: 'Save motion trace' }).click(),
-    ]);
-    const trace = JSON.parse(await readFile((await download.path())!, 'utf8'));
-    expect(trace.length).toBeGreaterThan(4);
-    expect(trace.length).toBeLessThanOrEqual(600);
-    expect(trace.at(-1)).toMatchObject({ dt: expect.any(Number), ageMs: expect.any(Number),
-      gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
+    for (const page of [host, guest]) {
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', { name: 'Save motion trace' }).click(),
+      ]);
+      const trace = JSON.parse(await readFile((await download.path())!, 'utf8'));
+      expect(trace.version).toBe(2);
+      expect(trace.samples.length).toBeGreaterThan(4);
+      expect(trace.samples.length).toBeLessThanOrEqual(600);
+      const moving = trace.samples.find((s: { steps: (number|null)[] }) => s.steps.length === 2 && s.steps.every(v => v !== null));
+      expect(moving).toMatchObject({ dt: expect.any(Number), ageMs: expect.any(Number),
+        gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
+      type Marker = {stage:string; ability:string; sequence?:number; at:number; seat:number; outcome?:string};
+      const markers: Marker[] = trace.events;
+      if (page === host) {
+        for (const reply of outcomes) {
+          const command = markers.filter(m => m.sequence === reply.sequence);
+          expect(command.map(m => m.stage)).toEqual(['press','sent','reply']);
+          expect(command[0].at).toBeLessThanOrEqual(command[1].at);
+          expect(command[1].at).toBeLessThanOrEqual(command[2].at);
+          expect(command[2].outcome).toBe(reply.outcome);
+        }
+      } else expect(markers.some(m => m.stage === 'press')).toBe(false);
+      for (const fired of outcomes.filter(o => o.outcome === 'fired')) {
+        for (const stage of ['snapshot','shown']) expect(markers).toContainEqual(expect.objectContaining({
+          seat: 0, stage, ability: fired.ability,
+        }));
+      }
+    }
   } finally {
     await Promise.allSettled(contexts.map(c => c.close()));
     await proxy.close();
