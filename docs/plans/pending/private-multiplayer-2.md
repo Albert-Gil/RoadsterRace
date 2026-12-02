@@ -891,15 +891,18 @@ B05/B07/B08/B10/B14/B18/B21/B24/B25/B27/B29/B30; §16 Q9–Q14; baseline record 
 OI-8 corrected.
 
 ## Progress
+
+If this table drifts, prefer the backlog rows above and [`PROGRESS.md`](../PROGRESS.md).
+
 | Phase | Status |
 | --- | --- |
-| 0 Baseline | Partly done 2026-11-29: B01 `bench-seats.mjs`, B02 for 2–4 seats, B03 drawing view, B04 baseline record, B28 Settings readout. Remainder: B02b, B03b, B31, live `/stats` |
-| 1 Foundations | B05 1–3 done 2026-11-29; O6, B08, B06, B07, B09 done 2026-11-30; Phase 1 complete apart from B02b/B03b; next B10 (capacity, protocol 6) |
-| 2 Six seats | B10–B13 done 2026-11-30 (capacity, seat budget, room size, six-seat spec; production flag default 4); B14 gate A needs B02b, B03b, B31 |
-| 3 Lifecycle | Not started |
-| 4 UI | B27 Change circuit done 2026-11-29 (protocol 5) with review follow-up; B28b race graphics snapshot done; rest not started (Race Setup frame shipped a66e2e6) |
-| 5 Grand Prix | Not started |
-| 6 Radio | Not started |
-| 7 Testing | Not started |
-| 8 Rollout | Not started |
-| 9 Seven/eight seats | Not started |
+| 0 Baseline | Partly done; B02b/B03b/B31 done; live Free numbers still via B14 |
+| 1 Foundations | Done (B05–B09, O6) |
+| 2 Six seats | B10–B13 done; production flag default 4; **B14 gate A pending owner** |
+| 3 Lifecycle | Done (B15–B18a) |
+| 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
+| 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
+| 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; **unused grants, device edge cases and Restart cutoff tail pending** |
+| 7 Testing | B26 partial; soak/reconnect/restart incomplete |
+| 8 Rollout | Not started (flags stay conservative) |
+| 9 Seven/eight seats | Not started; blocked on §12 |

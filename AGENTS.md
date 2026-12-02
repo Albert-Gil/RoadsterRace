@@ -1,6 +1,6 @@
 # Roadster Race
 
-## Working agreement for every coding agent (Claude Code, ChatGPT/Codex)
+## Working agreement for every coding agent (Claude Code, ChatGPT/Codex, Cursor)
 
 These rules apply to every agent; the product rules below them still apply in full.
 
@@ -35,6 +35,20 @@ These rules apply to every agent; the product rules below them still apply in fu
   credentials, API keys, tokens, database URLs or deploy hooks (they live in Render and GitHub secrets only).
 - **Checks before handing over:** `pnpm typecheck`, `pnpm test`, `pnpm build`, plus the browser or duel suites for the
   areas touched (see the product rules below and `docs/PRIVATE_DUELS.md`). Report anything not run.
+
+### Roles and turns (Claude Code, Codex, Cursor)
+
+One project, one `main`, one writer. Ordered work lives in the **Next queue** in [`docs/plans/PROGRESS.md`](docs/plans/PROGRESS.md). Live claim lives only in [`AI_HANDOFF.md`](AI_HANDOFF.md). Do not open a second plan, handoff, issue list, or Cursor-only tracker.
+
+| Agent | Standing job | When the other seat is busy |
+| --- | --- | --- |
+| Claude Code | Primary implementer of the Next-queue head | Reviews in `docs/reviews/` if Codex is implementing |
+| ChatGPT / Codex | Primary independent reviewer; may implement when holding the published turn | Reviews Claude Code / Cursor work when not holding develop |
+| Cursor | Oversees; takes whichever seat is free | Same claim, checks and reviews; no parallel backlog |
+
+The owner decides product questions, holds secrets and runs physical-device checks. Agents do not decide those.
+
+Turn usage: fetch `main`, edit only if GitHub shows this agent as holder, do one Next-queue item (or the published verification), push release to `none`, and write a short handoff entry with commit hashes, checks run/not run, unresolved OI/owner Q ids, and **one** next action with a command or doc link. The non-holder reviews in `docs/reviews/` (accept, adapt or decline in the response section). Product questions (Q10, Q11, Q14, camera zoom, public Radio, paid hosting) return to the owner.
 
 ## Product and engineering rules
 

@@ -1,6 +1,6 @@
 # AI handoff
 
-How Claude Code and ChatGPT/Codex coordinate on `main` (rules: `AGENTS.md`, working agreement). Newest entry first.
+How Claude Code, ChatGPT/Codex and Cursor coordinate on `main` (rules: `AGENTS.md`, working agreement). Newest entry first.
 Keep entries short; link plans, reviews, issues and commits instead of repeating them.
 
 ## Turn
