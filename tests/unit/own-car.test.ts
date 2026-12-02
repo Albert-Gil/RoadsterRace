@@ -127,8 +127,7 @@ describe('your own car when the lead shrinks', () => {
   it('eases a predicted distance the room has not reached instead of surging', () => {
     const display = new OwnCarDisplay(route, track);
     let now = 0;
-    display.update(now, car(100), 16, undefined);
-    const before = routeDistanceNear(route, display.update(now += 16, car(100.5), 16, undefined), 100);
+    const before = routeDistanceNear(route, display.update(now, car(100), 16, undefined), 100);
     const eased = routeDistanceNear(route, display.update(now += 16, car(100.5), 200, undefined), before);
     // A 200 ms lead at 30 m/s is 6 m. The room is still at 100.5 m, so the draw must not jump there.
     expect(eased).toBeGreaterThan(before);

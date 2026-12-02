@@ -158,7 +158,9 @@ export class OwnCarDisplay {
         if (back > this.route.length / 2) back -= this.route.length; else if (back < -this.route.length / 2) back += this.route.length;
         if (back > 0.05 && back < 25) { blendFrom(this.shown.pose); pose = this.shown.pose; distance = this.shown.distance; catchingUp = true; }
       }
-      this.leadSample = undefined;
+      this.leadSample = mode === 'lead'
+        ? { now, distance: routeDistanceNear(this.route, target, this.shown?.distance ?? this.serverDistance) }
+        : undefined;
     }
     this.state = { mode, catchingUp, serverDistance: this.serverDistance, shownDistance: distance, leadMs };
     this.shown = { pose, distance, mode };

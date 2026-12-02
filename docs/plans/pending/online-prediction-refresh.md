@@ -21,7 +21,7 @@ Verified on `main`:
 
 ### SYNC-01 — Own-car lead
 
-**Implemented** 2026-12-02. The grounded lead eases a predicted distance the room has not reached onto the next pose, without a surge, stop, or step. The server stays authoritative. The takeoff-lip hold, flight pose, recovery snap, finish buffer, section search, and 4 m lost-track rule are unchanged. No vehicle physics, pace, or results change.
+**Implemented** 2026-12-02. The grounded lead eases a correction onto the next pose, starting with the first update after entering lead mode. A landing still takes the lead pose immediately. The server stays authoritative. The takeoff-lip hold, flight pose, recovery snap, finish buffer, section search, and 4 m lost-track rule are unchanged. No vehicle physics, pace, or results change.
 
 ### SYNC-02 — Other cars
 
