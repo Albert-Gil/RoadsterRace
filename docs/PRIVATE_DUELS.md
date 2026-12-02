@@ -123,12 +123,12 @@ Keep public Radio off until the Cloud, device and outage checks pass.
 
 ### Remaining Radio release tasks
 
-| Task | Owner and dependency | Done when |
-| --- | --- | --- |
-| LiveKit revocation evidence | Engineering + provider support, isolated LiveKit project | Record provider-confirmed unused-grant cutoff under 1 s and departed-grant revocation separately, tied to the tested build. Missing data or a generic connection error cannot pass this check. |
-| Physical Safari and iOS app | Owner, two devices on the staged build | Record the mic restoration confirmation and run the remaining hardware cases above. Record build, device/OS, portrait or landscape, network and outcome for each. |
-| Outage playability | Engineering + owner, isolated service | Record the provider-unavailable condition, local audio stopping, and two drivers reaching Results. Record recovery and verify the room remains playable throughout. |
-| Release decision | Owner, after all B-voice checks | Review connected cutoff, grant revocation, device and outage evidence together before approving public activation. |
+| ID | Task | Owner and dependency | Done when |
+| --- | --- | --- | --- |
+| B24.1 | LiveKit revocation evidence | Engineering + provider support, isolated LiveKit project | Record provider-confirmed unused-grant cutoff under 1 s and departed-grant revocation separately, tied to the tested build. Missing data or a generic connection error cannot pass this check. |
+| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | Record the mic restoration confirmation and run the remaining hardware cases above. Record build, device/OS, portrait or landscape, network and outcome for each. |
+| B25.2 | Outage playability | Engineering + owner, isolated service | Record the provider-unavailable condition, local audio stopping, and two drivers reaching Results. Record recovery and verify the room remains playable throughout. |
+| B25.3 | Release decision | Owner, after all B-voice checks | Review connected cutoff, grant revocation, device and outage evidence together before approving public activation. |
 
 ## Verification and capacity
 

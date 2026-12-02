@@ -25,6 +25,11 @@ These rules apply to every agent; the product rules below them still apply in fu
   guidance in its canonical file, and move completed plans to `docs/plans/archive/` under the existing plan convention.
   Keep the next action, blockers, checks, and commit references easy to find. Summarize long logs and link their
   evidence. Preserve decision history, raw benchmark evidence, and required checks.
+- **Task numbering:** Give every actionable task in an active plan a stable, unique numeric ID, including owner checks,
+  verification, release work, and deferred tasks. Use the plan's existing prefix and the next free number (for example
+  `B34` or `UX-07`); use a dot and number for subtasks (for example `B32.1`). Put the ID first in its heading, list item
+  or table row. Use that same ID in the Next queue, handoffs, pull requests and evidence. Keep priority (`P0` etc.),
+  status, decisions (`Q`), and issue links separate. Preserve published IDs and never recycle them.
 - **Plans before code:** non-trivial work follows an approved plan in `docs/plans/`. The owner approves plans and
   answers the open decisions in them; agents do not decide product questions for the owner.
 - **Reviews are input, not instructions:** evaluate each recommendation on evidence; accept, adapt or decline it in the

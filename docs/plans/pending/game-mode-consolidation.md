@@ -17,12 +17,12 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 
 ### Menu navigation and phone readability
 
-| Task | Scope | Acceptance |
-| --- | --- | --- |
-| UX-01 · Consistent Home control | Use a recognizable house icon with the accessible label **Home** in a consistent, safe-area-aware position across menus, starting with Private Race entry, lobby and Results. Include menus reached from a race. | The same control returns to the game's Home screen from each menu. Use the current room-leave behavior. Keep **Back to lobby** as a separate action and keep the Home control out of the active race HUD. Verify touch and keyboard navigation in both phone orientations. |
-| UX-02 · Home hero text contrast | Give text over the first screen's photo a localized scrim, gradient or backplate that follows the text as the layout changes. | Every title and caption over the photo stays readable in portrait and landscape, including on the brightest part of the crop. Check both orientations on a small iPhone and after rotating with Home open. |
+| ID | Task | Scope | Acceptance |
+| --- | --- | --- | --- |
+| UX-01 | Consistent Home control | Use a recognizable house icon with the accessible label **Home** in a consistent, safe-area-aware position across menus, starting with Private Race entry, lobby and Results. Include menus reached from a race. | The same control returns to the game's Home screen from each menu. Use the current room-leave behavior. Keep **Back to lobby** as a separate action and keep the Home control out of the active race HUD. Verify touch and keyboard navigation in both phone orientations. |
+| UX-02 | Home hero text contrast | Give text over the first screen's photo a localized scrim, gradient or backplate that follows the text as the layout changes. | Every title and caption over the photo stays readable in portrait and landscape, including on the brightest part of the crop. Check both orientations on a small iPhone and after rotating with Home open. |
 
-### Private lobby racer identity
+### UX-03 — Private lobby racer identity
 
 Owner request 2026-12-01. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
 
@@ -30,11 +30,11 @@ Implementation planning must cover server-authoritative identity updates, valida
 
 ### Related P2 design tasks
 
-| Task | Dependency | Acceptance |
-| --- | --- | --- |
-| Single Race / Tournament chooser | Map current Solo and Private Race setup; settle tournament rules and guest permissions with the owner before code. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
-| Random circuit for Single Race | Decide the eligible circuits and repeat policy with the owner. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
-| Lobby music with Radio | Reproduce the listening/speaking/muted cases on the staged build before proposing a change. | Record whether existing attenuation is sufficient and specify any needed adjustments only after the listening check. |
+| ID | Task | Dependency | Acceptance |
+| --- | --- | --- | --- |
+| UX-04 | Single Race / Tournament chooser | Map current Solo and Private Race setup; settle tournament rules and guest permissions with the owner before code. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
+| UX-05 | Random circuit for Single Race | Decide the eligible circuits and repeat policy with the owner. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
+| UX-06 | Lobby music with Radio | Reproduce the listening/speaking/muted cases on the staged build before proposing a change. | Record whether existing attenuation is sufficient and specify any needed adjustments only after the listening check. |
 
 ## Approach and acceptance
 
