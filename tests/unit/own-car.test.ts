@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { findCircuit } from '../../src/content/circuits';
 import { compileRoute, createPracticeSamples, sampleRoute } from '../../src/core/route';
 import { ownCarAhead, routeDistanceNear, OWN_AHEAD_CAP_MS } from '../../src/duels/own-car';
+import { RemoteCarDisplay } from '../../src/duels/car-pose';
 import { FramePlayback } from '../../src/duels/playback';
 import type { CarView, RaceFrame } from '../../src/duels/protocol';
 
@@ -35,9 +36,8 @@ describe('your own car drawn closer to the present', () => {
     const playback = new FramePlayback(), frame = (tick: number) => ({ round: 1, tick, countdown: 0, cars: [], order: [], events: [] }) as unknown as RaceFrame;
     // Frames arrive 80 ms after the server sent them; the newest is tick 60 (1 s).
     playback.push(frame(57), 1000 + 950 + 80); playback.push(frame(60), 1000 + 1000 + 80);
-    // At wall time 2130 the server is at 1130 ms (tick 67.8); a press sent now lands 80 ms later, at 1210 ms:
-    // 210 ms ahead of the newest frame. Without a measured delay the lead is only the frame's age (50 ms).
-    expect(playback.aheadOf(playback.latest!, 2130, 80)).toBeCloseTo(210, 0);
+    // Reserve 100 ms of the 200 ms horizon for aging between packets.
+    expect(playback.aheadOf(playback.latest!, 2130, 80)).toBeCloseTo(150, 0);
     expect(playback.aheadOf(playback.latest!, 2130)).toBeCloseTo(50, 0);
   });
 });
@@ -183,4 +183,33 @@ it('keeps up with normal travel while closing a lead correction at low frame rat
   expect(routeDistanceNear(route, pose, 105)).toBeGreaterThan(105);
   for (let i = 2; i <= 8; i++) pose = display.update(i * 175, car(100 + i * 5.25), 200, undefined);
   expect(routeDistanceNear(route, pose, 148)).toBeCloseTo(148, 0);
+});
+
+it.each(['steady', 'uneven', 'step'])('measures both display paths on the same %s arrivals', profile => {
+  const clock = new FramePlayback(), own = new OwnCarDisplay(route, track), rival = new RemoteCarDisplay();
+  let next = 0, prevOwn = 0, prevRival = 0;
+  const steps: number[][] = [[], []];
+  const arrival = (k: number) => 80 + 50 * k + (profile === 'step' && k >= 20 ? 200 :
+    profile === 'uneven' ? [0, 37, 0, 16][k % 4] : 0);
+  for (let i = 0; i <= 180; i++) {
+    const now = i * 1000 / 60;
+    while (arrival(next) <= now + 1e-8) {
+      clock.push({ round: 1, tick: 3 * next, countdown: 0, cars: [car(200 + 1.5 * next)], order: [], events: [] }, arrival(next));
+      next++;
+    }
+    const frame = clock.latest;
+    if (!frame) continue;
+    const sample = clock.sample(now)!;
+    const other = rival.update(now, sample, 0);
+    const mine = own.update(now, frame.cars[0], clock.aheadOf(frame, now, 80), other);
+    const a = routeDistanceNear(route, mine), b = routeDistanceNear(route, other);
+    if (now >= 950 && now <= 1700) { steps[0].push(a - prevOwn); steps[1].push(b - prevRival); }
+    prevOwn = a; prevRival = b;
+  }
+  const metrics = steps.map(row => ({ short: row.filter(step => step < 0.05).length, max: Math.max(...row) }));
+  if (process.env.MOTION_BENCH) console.log(profile, JSON.stringify(metrics));
+  for (const m of metrics) {
+    expect(m.short).toBeLessThanOrEqual(profile === 'step' ? 9 : 0);
+    expect(m.max).toBeLessThan(0.56);
+  }
 });

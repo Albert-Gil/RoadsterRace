@@ -122,3 +122,18 @@ test('confirmed flight still advances between packets', () => {
     previous = pose.x;
   }
 });
+
+test('extra buffer is bounded during repeated jitter and drains on a stable connection', () => {
+  const clock = new FramePlayback();
+  for (let k = 0; k < 80; k++) clock.push(frame(3 * k), 50 * k + (k % 2) * 38);
+  expect(clock.bufferTargetMs).toBeGreaterThan(130);
+  expect(clock.bufferTargetMs).toBeLessThanOrEqual(160);
+  for (let k = 80; k < 240; k++) clock.push(frame(3 * k), 50 * k);
+  expect(clock.bufferTargetMs).toBe(100);
+});
+
+test('a backlog drained after the first packet cannot put the estimated clock behind a confirmed tick', () => {
+  const clock = new FramePlayback();
+  for (let k = 0; k < 12; k++) clock.push(frame(3 * k), 1000 + k);
+  expect(clock.aheadOf(clock.latest!, 1021, 40)).toBeGreaterThanOrEqual(90);
+});

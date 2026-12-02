@@ -8,6 +8,10 @@ export interface PlaybackSample { from: RaceFrame; to: RaceFrame; alpha: number 
 export class FramePlayback {
   private frames: RaceFrame[] = [];
   private latestAt = 0;
+  private arrivalOffset = 0;
+  private offsets: number[] = [];
+  private variation = 0;
+  private gapMs = 0;
   private clockAt = 0;
   private tick = 0;
   private starved = false;
@@ -24,7 +28,28 @@ export class FramePlayback {
       this.tick = frame.tick - this.delayMs / TICK_MS;
       this.clockAt = receivedAt;
     }
-    this.latestAt = receivedAt;
+    if (!frame.countdown && (!last || last.countdown || frame.tick > last.tick)) {
+      const offset = receivedAt - frame.tick * TICK_MS;
+      if (!last || last.countdown) {
+        this.arrivalOffset = offset;
+      } else {
+        const interval = (frame.tick - last.tick) * TICK_MS;
+        this.gapMs = receivedAt - this.latestAt;
+        if (this.gapMs - interval > 150) {
+          this.arrivalOffset = offset;
+          this.offsets.length = 0;
+        }
+        const deviation = Math.min(100, Math.abs(this.gapMs - interval));
+        this.variation += (deviation - this.variation) * (deviation > this.variation ? 0.15 : 0.04);
+      }
+      // The least delayed recent packet gives a stable reference through bunching.
+      this.offsets.push(offset);
+      if (this.offsets.length > 12) this.offsets.shift();
+      const adjustment = Math.min(...this.offsets) - this.arrivalOffset;
+      // A received tick is already confirmed, even after a long browser stall drains queued packets.
+      this.arrivalOffset = Math.min(offset, this.arrivalOffset + Math.max(-2, Math.min(2, adjustment)));
+    }
+    if (!last || frame.tick !== last.tick || last.countdown) this.latestAt = receivedAt;
     if (last && frame.tick === last.tick) {
       this.frames[this.frames.length - 1] = frame;
     } else {
@@ -36,13 +61,20 @@ export class FramePlayback {
   reset() {
     this.frames = [];
     this.starved = false;
+    this.offsets = [];
+    this.variation = this.gapMs = 0;
+  }
+
+  get bufferTargetMs() { return this.delayMs + Math.min(60, Math.max(0, 2 * this.variation - 8)); }
+  timing(now: number) {
+    return { gapMs: this.gapMs, ageMs: now - this.latestAt, bufferMs: ((this.latest?.tick ?? 0) - this.tick) * TICK_MS, targetMs: this.bufferTargetMs };
   }
 
   get latest() { return this.frames.at(-1); }
 
-  /** Age of the newest pose plus an estimated round trip to apply the next press. */
+  /** Leave 100 ms for packet spacing and jitter inside the 200 ms prediction horizon. */
   aheadOf(frame: RaceFrame, now: number, oneWayMs = 0) {
-    return frame.countdown ? 0 : Math.max(0, now - this.latestAt + 2 * oneWayMs);
+    return frame.countdown ? 0 : Math.max(0, now - frame.tick * TICK_MS - this.arrivalOffset + Math.min(100, 2 * oneWayMs));
   }
 
   sample(now: number): PlaybackSample | undefined {
@@ -60,11 +92,11 @@ export class FramePlayback {
       this.tick = Math.max(this.tick, latest.tick - this.delayMs / TICK_MS);
       this.starved = false;
     } else if (this.starved) {
-      if (depth >= this.delayMs) this.starved = false;
+      if (depth >= Math.min(50, this.delayMs)) this.starved = false;
     } else {
       // Correct a growing or shrinking buffer gradually. Ignore the normal inter-packet sawtooth.
-      const error = depth + Math.min(age, 50) - this.delayMs - elapsed;
-      const correction = Math.sign(error) * Math.max(0, Math.abs(error) - 50);
+      const error = depth + Math.min(age, 50) - this.bufferTargetMs - elapsed;
+      const correction = Math.sign(error) * Math.max(0, Math.abs(error) - (this.variation > 18 ? 12 : 50));
       const rate = age > 50 ? 1 : 1 + Math.max(-0.1, Math.min(0.1, correction / 500));
       this.tick = Math.min(cap, this.tick + elapsed * rate / TICK_MS);
       this.starved = this.tick >= cap && age >= this.delayMs + this.extrapolateMs + 50;
@@ -77,7 +109,7 @@ export class FramePlayback {
     const latest = this.latest;
     const car = latest?.cars[seat];
     if (!latest || car?.movement !== 'airborne') return undefined;
-    const tick = Math.min(latest.tick, this.tick + Math.max(0, this.delayMs - 50) / TICK_MS);
+    const tick = Math.min(latest.tick, this.tick + Math.max(0, this.bufferTargetMs - 50) / TICK_MS);
     const sample = this.at(tick, 0);
     const at = sample.to.cars[seat];
     if (at?.movement === 'airborne' && at.flightStartedAt === car.flightStartedAt && at.recoveryCount === car.recoveryCount) return sample;

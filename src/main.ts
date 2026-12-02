@@ -150,6 +150,35 @@ let ownBuffered:{x:number;z:number}|undefined;
 /** Where your own car is drawn online (src/duels/own-car.ts); rebuilt for each new line. */
 let ownDisplay:OwnCarDisplay|undefined;
 const playback = new FramePlayback();
+const motionTrace = new URLSearchParams(location.search).has('motionTrace') ? createMotionTrace() : undefined;
+
+function createMotionTrace() {
+  const samples: object[] = [];
+  let cursor = 0, previous: RaceFrame | undefined, lastAt = 0;
+  const save = document.createElement('button');
+  save.textContent = 'Save motion trace';
+  save.style.cssText = 'position:fixed;right:1em;top:env(safe-area-inset-top,0);z-index:9999';
+  document.body.append(save);
+  save.onclick = () => {
+    const link = document.createElement('a');
+    const ordered = samples.slice(cursor).concat(samples.slice(0, cursor));
+    link.href = URL.createObjectURL(new Blob([JSON.stringify(ordered)], { type: 'application/json' }));
+    link.download = 'roadster-motion.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+  };
+  return (now: number, frame: RaceFrame, own: number) => {
+    const prior = previous;
+    const steps = frame.cars.map((car, i) => {
+      const p = prior?.cars[i]?.position;
+      return p && prior?.round === frame.round ? Math.hypot(car.position.x - p.x, car.position.z - p.z) : null;
+    });
+    samples[cursor] = { now, dt: lastAt ? now - lastAt : null, round: frame.round, tick: playback.latest?.tick, own, steps, ...playback.timing(now) };
+    cursor = (cursor + 1) % 600;
+    previous = frame;
+    lastAt = now;
+  };
+}
 const rivalDisplays: RemoteCarDisplay[] = [];
 const humans=()=>duel ? 1 : humanCount(sessionOptions.mode,playerCount);
 let recorder:LapRecorder|null=null, personalLap:LapRecord|null=null, activeGhost:LapRecord|null=null;
@@ -1145,6 +1174,7 @@ try {
             return { ...car, position: { ...car.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
           }),
         };
+        if (motionTrace && !duel.covering && !latest.countdown) motionTrace(now, shown, own);
       }
       updateVehicles(1);
       // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race

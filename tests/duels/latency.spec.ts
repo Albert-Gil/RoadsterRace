@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
@@ -19,7 +20,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
   })));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage()));
   try {
-    await host.goto(`/?duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`);
+    await host.goto(`/?motionTrace&duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`);
     await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);
@@ -114,6 +115,15 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
     }
     await Promise.all([host, guest].map(p => expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 150000 })));
+    const [download] = await Promise.all([
+      host.waitForEvent('download'),
+      host.getByRole('button', { name: 'Save motion trace' }).click(),
+    ]);
+    const trace = JSON.parse(await readFile((await download.path())!, 'utf8'));
+    expect(trace.length).toBeGreaterThan(4);
+    expect(trace.length).toBeLessThanOrEqual(600);
+    expect(trace.at(-1)).toMatchObject({ dt: expect.any(Number), ageMs: expect.any(Number),
+      gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
   } finally {
     await Promise.allSettled(contexts.map(c => c.close()));
     await proxy.close();
