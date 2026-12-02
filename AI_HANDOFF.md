@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | SYNC-02 other cars | playback extrapolation, prediction plan, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — SYNC-02 other cars
+- Commits: `5b2a9f4` claim; `7224578` other-car coast (main).
+- Completed: **SYNC-02.** Other cars still interpolate by server tick and snap on recovery. A missing snapshot coasts along the last segment for at most 50 ms (`OTHER_EXTRAPOLATE_MS`, one 20 Hz broadcast), then holds. The 100 ms buffer still advances a late or bunched packet, and a packet that arrives during the coast still moves the field. No snapshot-rate change. No physics, pace, or results change. SYNC-03–SYNC-04 not started.
+- Unresolved: B14 raw Gate A. Q11 stays 9.2. B26.3 soak stays deferred. SYNC-03 rate still unmeasured.
+- Checks run: `pnpm typecheck`; `pnpm exec vitest run tests/unit/duel-playback.test.ts` (5 passed). Not run: full `pnpm test`, build, duel/browser, `test:legacy`.
+- Next actions: When a turn is free, take [B14.1](docs/plans/pending/private-multiplayer-2.md#remaining-reliability-and-capacity-tasks). Do not start [SYNC-03–SYNC-04](docs/plans/pending/online-prediction-refresh.md), the 4 h soak, or B32.
 
 ### 2026-12-02 — Cursor — SYNC-01 own-car lead
 - Commits: `c737024` claim; `9e49cad` own-car lead (main).
