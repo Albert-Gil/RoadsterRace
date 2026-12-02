@@ -1,0 +1,31 @@
+name: Roadster Radio staging gate
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/roadster-radio-gate.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roadster-radio-staging-gate
+  cancel-in-progress: false
+
+jobs:
+  radio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Measure eight-player Radio on the isolated server
+        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs
