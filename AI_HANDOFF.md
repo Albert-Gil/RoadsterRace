@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-01 | P0 Radio leftovers (unused grants, Restart cutoff, Safari edges) | Radio voice server/client, duels tests, Radio docs/benchmarks |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Cursor — P0 Radio leftovers cutoff packet
+- Commits: `3aa7e84` claim; `f85e339` DeleteRoom-first cutoff + unused revoke + staging unused probe; `42be009` Safari freeze/pageshow + mic-denial unit; `be35899` Next queue / Radio docs (main).
+- Completed: Unused/departed revoke no longer retries on 404; generation close clears the LiveKit room once then revokes identities; bench measures unused grant after Restart; client stops Radio on `freeze` and restores muted after bfcache `pageshow`. Public `VOICE_PROVIDER` unchanged (off unless livekit).
+- In progress / not finished: Restart-tail LiveKit remeasure on isolated staging; physical Safari/iPhone matrix; live provider-outage on devices.
+- Findings: Prior Restart 1,029 ms / 698 ms evidence still stands until restaged (verified from benchmark JSONL). Unit coverage for clear/unused/404 and permission denial (verified). Assumed DeleteRoom + numeric revoke_token_ts will shrink Restart variance on Cloud.
+- Proposed changes (not done): none beyond owner re-run of Radio staging gate and device checklist.
+- Review requests: none.
+- Disagreements / alternatives: none.
+- Unresolved: P0 owner-device remainder; B26; B14 / OI-3 / Q11; B32; B29/B30 after B28b iPhone reading.
+- Checks run: `pnpm typecheck`; focused vitest voice/radio/radio-media + private-duels/duel-screen/room-machine (82); `pnpm duel:build`; `pnpm build`; `pnpm build:app`. Not run: full `pnpm test`, legacy, live LiveKit staging gate, Playwright duels, physical Safari/iOS.
+- Next actions: Owner/staging re-run Roadster Radio staging gate after deploy; Safari/iPhone + provider-outage per `docs/PRIVATE_DUELS.md` and review checklist. Public Radio stays off. Then P1 from Next queue.
 
 ### 2026-12-01 — ChatGPT — Roadmap consolidation and Apple-first native direction
 - Commits: `53628ae` claim, `525da19` docs-only consolidation (main).
