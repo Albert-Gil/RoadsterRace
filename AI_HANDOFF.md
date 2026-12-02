@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Fix failed Pages deployment | Release workflow and handoff |
+| Codex | 2026-12-02 | Improve host removal and record device feedback | Private Race UI, removal lifecycle, tests |
 
 
 
