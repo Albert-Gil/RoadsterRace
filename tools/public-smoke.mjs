@@ -69,7 +69,8 @@ try {
   const build = await waitForBuild(host);
   console.log(`Site ${site.href} serves build ${build}.`);
   await host.getByRole('button', { name: 'Multiplayer' }).click();
-  await host.getByRole('button', { name: 'Private Race', exact: true }).click();
+  // Accessible name includes the trailing ↗ help marker.
+  await host.getByRole('button', { name: 'Private Race' }).click();
   await host.getByLabel('Driver name', { exact: true }).fill('Release check A');
   const newport = host.getByRole('dialog').getByRole('group', { name: 'Circuit', exact: true }).locator('[data-pick="coastal-launch"]');
   await newport.waitFor({ timeout: 30000 }); await newport.click();
