@@ -22,39 +22,31 @@ function releaseContract(): string | null {
 }
 const contract = releaseContract();
 
-/** B25.2 verification only. One isolated room loses access to LiveKit cleanup for 75 seconds. */
+/** B24.1 staging evidence. Log only HTTP status and timing for the test room's administrative requests. */
 if (process.env.RENDER_EXTERNAL_HOSTNAME === 'roadster-race-radio-test.onrender.com' &&
-    process.env.ROADSTER_RADIO_LIVE_OUTAGE === '1' && process.env.LIVEKIT_URL) {
+    process.env.ROADSTER_RADIO_REVOKE_VERIFY === '1' && process.env.LIVEKIT_URL) {
   const providerHost = new URL(process.env.LIVEKIT_URL).hostname;
   const request = globalThis.fetch;
-  let affectedRoom: string | undefined;
-  let unavailableUntil = 0;
-  const seen = new Set<string>();
+  const cutoffs = new Map<string, number>();
   globalThis.fetch = async (input, init) => {
     const urlValue = input instanceof Request ? input.url : input;
     const url = URL.canParse(urlValue) ? new URL(urlValue) : undefined;
     const method = url?.hostname === providerHost &&
       /^\/twirp\/livekit\.RoomService\/(DeleteRoom|RemoveParticipant)$/.exec(url.pathname)?.[1];
     if (!method || typeof init?.body !== 'string') return request(input, init);
-    const { room } = JSON.parse(init.body);
+    const { room, revoke_token_ts: timestamp } = JSON.parse(init.body);
     if (typeof room !== 'string') return request(input, init);
-    if (!affectedRoom && method === 'DeleteRoom') {
-      affectedRoom = room;
-      unavailableUntil = performance.now() + 75_000;
-    }
-    if (room === affectedRoom && performance.now() < unavailableUntil) {
-      if (!seen.has(method)) {
-        seen.add(method);
-        console.log(JSON.stringify({ type: 'b252-live-outage', method, status: 503 }));
-      }
-      return new Response('{}', { status: 503 });
-    }
-    const result = await request(input, init);
-    if (room === affectedRoom && result.ok && !seen.has('recovered')) {
-      seen.add('recovered');
-      console.log(JSON.stringify({ type: 'b252-live-outage', method, status: result.status, recovered: true }));
-    }
-    return result;
+    const began = performance.now();
+    if (method === 'DeleteRoom' && !cutoffs.has(room)) cutoffs.set(room, began);
+    const response = await request(input, init);
+    const ended = performance.now();
+    const cutoff = cutoffs.get(room);
+    console.log(JSON.stringify({
+      type: 'b241-provider-ack', method, status: response.status,
+      ms: Math.round(ended - began), cutoffMs: cutoff === undefined ? null : Math.round(ended - cutoff),
+      explicitTimestamp: Number.isInteger(timestamp),
+    }));
+    return response;
   };
 }
 
