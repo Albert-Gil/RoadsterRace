@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-02 | Fix Cursor review findings 1–5 | Private Duels, Speed Cup, and own-car playback |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Fixed all five Cursor review findings
+- Commits: `edc0b2a` host kick and Away cleanup, `bc8b96c` Cup expiry and whole-lap resume, `961cf8a` first lead correction, `ecbc433` [review response](docs/reviews/2026-12-02-codex-cursor-handoff.md#response).
+- Local checks: typecheck, 1,319 unit tests, production build and 30 legacy handling fixtures passed. The focused Chromium flow confirmed a rejected Cup lock leaves the timer visible and a retry starts the race. The full local Cup test did not return a result in this session.
+- Hosted checks: [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46864263726) passed. [Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46864263921) was pending behind an earlier run. Physical Cup and prediction checks were not run.
+- Next: verify the [Pages workflow](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46864263921) and public smoke. B14.1 remains the next capacity item.
 
 ### 2026-12-02 — Codex — Independent review of Cursor handoff
 - Commit: `64a6cc1` [review and evidence](docs/reviews/2026-12-02-codex-cursor-handoff.md).
