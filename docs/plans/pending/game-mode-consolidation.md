@@ -8,12 +8,12 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 | --- | --- |
 | Shared race setup | Reuse circuit, driver and format UI where appropriate; review Single Race/Tournament selection, unnecessary cap selection and random circuit selection. Specify eligibility, repeats and guest read-only behavior before code. |
 | Player identity and lobby | B32: car previews in chosen paint, compact room code/Join visibility; use existing private-multiplayer plan as canonical acceptance. |
-| Results and transitions | Private Race Restart/Back to lobby and GP Next race implemented; evaluate reusable presentation for solo and local modes without importing network-only logic. |
+| Results and transitions | Private Race Restart/Back to lobby and GP Next race implemented. UX-07 covers the reuse proposal. |
 | Championship engine | Series v2 already shared by local and online tournaments (B21/B22); preserve distinct scoring, save migration and tie rules. |
 | Radio and audio | Lobby/Results auto-join with first-entry mute and per-seat mic restoration implemented; evaluate music attenuation and accessible mic state, never introduce voice during drawing/staging/countdown/racing. Preserve moderation, permissions and public activation gates. |
 | Dynamic camera | Separate [camera plan](race-camera-zoom.md); preserve drawing framing and input ownership. |
-| ORG | Owner-mentioned migration destination; exact identity, source and desired feature set not verified. |
-| Valor | Potential migration destination; identity and scope not verified, no implementation commitment. |
+| ORG | UX-09 covers repository and scope discovery. |
+| Valor | UX-10 covers repository and scope discovery. |
 
 ### Menu navigation and phone readability
 
@@ -22,9 +22,9 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 | UX-01 | Consistent Home control | Use a recognizable house icon with the accessible label **Home** in a consistent, safe-area-aware position across menus, starting with Private Race entry, lobby and Results. Include menus reached from a race. | The same control returns to the game's Home screen from each menu. Use the current room-leave behavior. Keep **Back to lobby** as a separate action and keep the Home control out of the active race HUD. Verify touch and keyboard navigation in both phone orientations. |
 | UX-02 | Home hero text contrast | Give text over the first screen's photo a localized scrim, gradient or backplate that follows the text as the layout changes. | Every title and caption over the photo stays readable in portrait and landscape, including on the brightest part of the crop. Check both orientations on a small iPhone and after rotating with Home open. |
 
-### UX-03 — Private lobby racer identity
+### Private lobby racer identity
 
-Owner request 2026-12-01. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
+**UX-03 — Edit racer identity after joining.** Owner request 2026-12-01. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
 
 Implementation planning must cover server-authoritative identity updates, validation, reconnect and room transitions, and tests for name/color changes and synchronization across devices. Integrate this with the P2 lobby and game-mode UX work.
 
@@ -38,7 +38,12 @@ Implementation planning must cover server-authoritative identity updates, valida
 
 ## Approach and acceptance
 
-Inventory Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Record which feature is common, mode-specific, already implemented or excluded; confirm ORG/Valor before assigning them a mode or repository. Avoid duplicate state machines and speculative cross-project writes. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).
+- **UX-07 — Assess reusable Results UI.** Compare Solo and local flows with Private Race and Grand Prix; keep networking logic in its current mode.
+- **UX-08 — Inventory mode parity.** Compare Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Mark shared, mode-specific, implemented and excluded features.
+- **UX-09 — Identify ORG scope.** Confirm the repository, feature set and owner intent before planning migration.
+- **UX-10 — Identify Valor scope.** Confirm the repository, feature set and owner intent before planning migration.
+
+Preserve existing state machines and cross-project boundaries. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).
 
 ## Retained future gameplay ideas (not approved)
 

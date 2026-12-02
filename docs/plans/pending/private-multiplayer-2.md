@@ -765,12 +765,18 @@ return and host mute-one/mute-all in both race formats.
 B-soak, B-reconnect, B-restart, B-client on owner devices; O2/O4 only if P0/P7 data justify. Blocked by: 2–6 as they land.
 
 ### Phase 8 — Controlled rollout
+
+- **B23.1 — Public Grand Prix.** Review the Grand Prix release evidence and enable its flag only after owner approval.
+- **B25.3 — Public Radio.** Follow the [Radio release decision](../../PRIVATE_DUELS.md#remaining-radio-release-tasks).
+- **B33.1 — Six-seat rollout.** Obtain the B33 per-circuit verdict and owner approval before setting the production flag.
+
 Flags (server env, no redeploy of the site needed): `DUEL_MAX_SEATS` (4 → 6), `DUEL_GRAND_PRIX` (0/1), `VOICE_PROVIDER`
 (off/livekit). Client reads `/health`. Rollback = flag back + restart (seconds); code rollback = revert on `main` +
 release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week per flag.
 
 ### Phase 9 — Seven and eight seats; next infrastructure stage
-Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reassess §10 stage from production numbers.
+- **B33.2 — Seven and eight seats.** Run the §12 gate with eight cars before enabling `DUEL_MAX_SEATS=8`.
+- **B33.3 — Hosting expansion.** Reassess the §10 stage from production measurements and seek approval if a trigger is met.
 
 ---
 

@@ -163,7 +163,9 @@ Verified when: a group can create a cup, race three circuits before a deadline, 
 - Blocked by: 6.2, Phase 4 (reuses paddock cards)
 
 
-#### Weekend Cup interrupted drawing recovery
+<a id="weekend-cup-interrupted-drawing-recovery"></a>
+
+#### CUP-01 — Weekend Cup interrupted drawing recovery
 
 Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption while drawing on Golden Gate, the player returned to the cup and could not re-enter that circuit. The screen showed **Counted run in progress** without a recovery action. The screenshot confirms the blocked screen. The point at which the server accepted the line and how long the state persists still need verification.
 
@@ -171,7 +173,9 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 - If the server has not locked a line, let the player resume a recoverable draft or clear it and redraw. The failed draft must not consume the attempt. If the server has already accepted the line, keep the single counted attempt and show a clear recovery or result state.
 - Verify that reconnecting or retrying cannot create a second counted result, and that the other circuits' results stay intact. Cover iPhone Safari and coordinate recovery with the planned drawing timer and auto-completion rules.
 
-#### Weekend Cup drawing time limit
+<a id="weekend-cup-drawing-time-limit"></a>
+
+#### CUP-02 — Weekend Cup drawing time limit
 
 - **Status:** Owner requirements recorded 2026-11-29. Implementation pending.
 - Set the maximum drawing time as a Weekend Cup event setting, with **30 seconds by default**. Vary it by event to change the game dynamics. Apply the selected limit to each circuit's drawing phase.

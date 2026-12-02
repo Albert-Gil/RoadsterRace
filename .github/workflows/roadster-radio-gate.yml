@@ -1,15 +1,17 @@
-name: Verify isolated Radio outage
+name: Roadster Radio connected cutoff (staging)
 
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/roadster-radio-gate.yml]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: roadster-radio-staging-gate
+  cancel-in-progress: false
+
 jobs:
-  radio-outage:
+  radio:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -21,10 +23,7 @@ jobs:
         with:
           node-version: 24
       - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm exec vitest run tests/unit/voice.test.ts tests/unit/radio.test.ts
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Race through a provider outage
-        env:
-          ROADSTER_RADIO_OUTAGE_TEST: '1'
-        run: pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-outage.spec.ts --reporter=line
+      - name: Measure eight-player Radio on the isolated server
+        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only
+

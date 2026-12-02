@@ -29,3 +29,9 @@ LiveKit Cloud and the isolated Render room service on `48d3fcc`. The connected-o
 | Restart | 8/8 | 29 ms | 560 ms | `ROOM_DELETED` | 0 |
 
 One passing connected run. Latency is from sending the command to SDK events on the runner. Unused and departed-grant revocation, physical Safari/iPhone, and provider-outage behavior remain open. Keep public Radio off. [Staging workflow run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46821412731), [raw connected sample](results/2026-12-01-b-voice-delete-room-connected.jsonl)
+
+## B25.2 simulated provider outage
+
+The isolated test used two Chromium players, a synthetic microphone, the real game server and a provider fixture that returned HTTP 503 for room cleanup. The test observed both failed cleanup calls. The active capture track ended on Start drawing, both players reached Results with Radio unavailable, and Radio restored the host's mic choice after the provider fixture recovered. This covers the application's outage path under an injected failure. Live-provider and physical-device evidence remain open.
+
+Run with `ROADSTER_RADIO_OUTAGE_TEST=1` and `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-outage.spec.ts --reporter=line`. The hosted CI runner passed typecheck, 19 focused unit tests and one browser case. [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46828852865)
