@@ -331,8 +331,13 @@ export class DuelClient {
         else if(this.graceTimer===undefined)this.graceTimer=window.setTimeout(()=>{this.graceTimer=undefined;this.present();},Math.max(500,(DRAWING_GRACE-waited)*1000+200));
       }
     }
+    const kickable:{id:string;name:string}[]=[];
+    if(screen.isHost&&(screen.kind==='room'||screen.kind==='waiting'||screen.kind==='results'||screen.kind==='menu')){
+      const skip=new Set([...(screen.freeable??[]).map(f=>f.id),...removable.map(r=>r.id)]);
+      for(const d of view.drivers) if(d.id!==this.ownId&&!skip.has(d.id)) kickable.push({id:d.id,name:d.name});
+    }
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
-    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
+    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,kickable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
     this.deadlineTick();
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */

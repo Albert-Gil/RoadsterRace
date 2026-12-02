@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAWING_GRACE_SECONDS, DRAWING_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
+import { DRAWING_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
 import type { CompiledRoute } from '../../src/core/types';
 import type { DuelPhase } from '../../src/duels/protocol';
 
@@ -76,7 +76,7 @@ describe('RoomMachine (B08)', () => {
     }
     // The host's commands outside their phase are ignored too.
     const outside: [RoomCommand, DuelPhase[]][] = [[{ type: 'start', by: 'h' }, ['drawing', 'countdown', 'racing', 'results']], [{ type: 'settings', by: 'h', circuit: 'b', laps: 3 }, ['drawing', 'countdown', 'racing', 'results']],
-      [{ type: 'remove', by: 'h', id: 'g' }, ['lobby', 'countdown', 'racing', 'results']], [{ type: 'lobby', by: 'h', round: 1 }, ['lobby', 'drawing', 'countdown', 'racing']]];
+      [{ type: 'lobby', by: 'h', round: 1 }, ['lobby', 'drawing', 'countdown', 'racing']]];
     for (const [command, where] of outside) for (const [phase, build] of phases) if (where.includes(phase)) { const m = build(); expect(m.phase).toBe(phase); expect(m.apply(command, 1e9).effects, `${command.type} in ${phase}`).toEqual([]); }
   });
 
@@ -151,17 +151,21 @@ describe('RoomMachine (B08)', () => {
     expect(r.apply({ type: 'press', by: 'g', round: 1, sequence: 2 }, 0).press).toBe('unavailable');
   });
 
-  it('remove: only after the grace period, only an unready drawer, never yourself; their drop gets no reservation', () => {
+  it('remove: the host kicks any other seat immediately, never themselves; that drop gets no reconnect', () => {
     const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
-    const graceMs = (DRAWING_GRACE_SECONDS - 5) * 1000;
-    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, graceMs - 1).effects).toEqual([]);
-    expect(m.apply({ type: 'remove', by: 'h', id: 'h' }, graceMs).effects).toEqual([]);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'h' }, 0).effects).toEqual([]);
     m.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 1);
-    expect(m.apply({ type: 'remove', by: 'h', id: 'x' }, graceMs).effects).toEqual([]);
-    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, graceMs).effects).toEqual([{ type: 'kick', id: 'g' }]);
-    expect(m.apply({ type: 'drop', id: 'g' }, graceMs)).toEqual({ effects: [], reconnect: false });
-    expect(types(m.apply({ type: 'leave', id: 'g', carRunning: false }, graceMs))).toEqual(['publish']);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'x' }, 1).effects).toEqual([{ type: 'kick', id: 'x' }]);
+    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, 1).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    expect(m.apply({ type: 'drop', id: 'g' }, 2)).toEqual({ effects: [], reconnect: false });
+    expect(types(m.apply({ type: 'leave', id: 'g', carRunning: false }, 2))).toEqual(['publish']);
     expect(m.seats.map(s => s.id)).toEqual(['h', 'x']);
+    const lobbyKick = lobby();
+    expect(lobbyKick.apply({ type: 'remove', by: 'h', id: 'g' }, 0).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    const dropped = lobby(['h', 'g']); dropped.apply({ type: 'drop', id: 'g' }, 0);
+    expect(dropped.apply({ type: 'remove', by: 'h', id: 'g' }, 1).effects[0]).toEqual({ type: 'kick', id: 'g' });
+    expect(dropped.seats.map(s => s.id)).toEqual(['h']);
+    expect(racing().apply({ type: 'remove', by: 'h', id: 'g' }, 0).effects).toEqual([{ type: 'kick', id: 'g' }]);
   });
 
   it('leaving while drawing returns to the lobby below two seats; otherwise the rest may start racing', () => {

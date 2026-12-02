@@ -179,7 +179,10 @@ export class DuelRoom extends Room {
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:this.sid(c),round:data?.round,samples:data?.samples,partial:data?.partial}));
     this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number;grandPrix?:unknown}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity,grandPrix:data?.grandPrix}));
     this.onMessage('next',(c,data:{round?:number}) => this.apply({type:'next',by:this.sid(c),round:data?.round}));
-    this.onMessage('remove',(c,data:{id?:string}) => this.apply({type:'remove',by:this.sid(c),id:data?.id}));
+    this.onMessage('remove',(c,data:{id?:string}) => {
+      const id=data?.id, car=typeof id==='string'?this.race?.racers[this.seats.findIndex(s=>s.id===id)]:undefined;
+      this.apply({type:'remove',by:this.sid(c),id,carRunning:!!car&&!car.state.finished});
+    });
     this.onMessage('ability',(c,command: AbilityCommand) => {
       const ability=command?.ability==='hop'||command?.ability==='thrust'?command.ability:null;
       if (!command || !ability) return;
@@ -221,7 +224,7 @@ export class DuelRoom extends Room {
       case 'beginCountdown': this.accumulator=0; break;
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
-      case 'kick': this.clientOf(effect.id)?.leave(4002); break;
+      case 'kick': this.keys.delete(effect.id); this.clientOf(effect.id)?.leave(4002); break;
       case 'circuit': case 'schedule': this.recount(); break;
       // Settings change only in the lobby: held seats count, so a cut to the seated number locks it and a rise reopens it.
       case 'capacity': this.maxClients=effect.capacity; this.recount(); break;

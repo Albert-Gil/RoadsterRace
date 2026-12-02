@@ -43,6 +43,8 @@ export interface RoomExtras {
   maxSeats?: Readonly<Record<string, number>>;
   /** Drivers the host may remove after the drawing grace period. */
   removable: readonly { id: string; name: string }[];
+  /** Other guests the host may kick now. Private room only. */
+  kickable?: readonly { id: string; name: string }[];
   /** A guided-first-race card to show on this screen, and what dismissing it does. */
   coach?: { id: CoachId; dismiss(): void };
 }
@@ -654,7 +656,7 @@ export class Paddock {
   private renderActions(screen: DuelScreen, extras: RoomExtras) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const canShare = typeof share.share === 'function';
-    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, screen.freeable?.map(f => f.id).join(','), screen.grandPrix?.schedule.join(','), screen.grandPrix?.scored, screen.canNext, extras.code, extras.link, canShare, extras.removable.map(r => r.id).join(',')].join('|');
+    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, screen.freeable?.map(f => f.id).join(','), screen.grandPrix?.schedule.join(','), screen.grandPrix?.scored, screen.canNext, extras.code, extras.link, canShare, extras.removable.map(r => r.id).join(','), (extras.kickable ?? []).map(k => k.id).join(',')].join('|');
     if (key === this.actionKey) return;
     // Rebuilding the buttons would drop focus: restore it to the same action afterwards.
     const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent?.trim();
@@ -679,6 +681,8 @@ export class Paddock {
     }
     if (screen.kind === 'intro') list.push(button('Skip', () => this.handlers.skipIntro(), true));
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
+    if (screen.kind === 'room' || screen.kind === 'waiting' || screen.kind === 'results' || screen.kind === 'menu')
+      for (const d of extras.kickable ?? []) list.push(button(`Kick ${d.name}`, () => this.handlers.remove(d.id)));
     const home = button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home());
     if (screen.kind === 'room') {
       // Race Setup footer: summary on the left; Home, the invite and Start drawing on the right.

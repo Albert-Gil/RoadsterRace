@@ -30,7 +30,7 @@ const REASONS = {
   'seat-freed': { category: 'connection', text: 'Your seat in that race is no longer held: the room closed or the host freed it. Join again with the room code, or create a room.', action: 'none' },
   'seat-busy': { category: 'connection', text: 'Your seat is still connected, perhaps in another tab. Close it, or try again in half a minute.', action: 'retry' },
   'seat-expired': { category: 'connection', text: 'Your seat in that race has expired. Join again with the room code.', action: 'none' },
-  'removed': { category: 'connection', text: 'The host removed you from the race because your line took too long.', action: 'none' },
+  'removed': { category: 'connection', text: 'The host removed you from this private race.', action: 'none' },
   'too-many-attempts': { category: 'connection', text: 'Too many attempts. Wait a minute, then try again.', action: 'retry' },
   'not-configured': { category: 'connection', text: 'The private race server is not configured for this build.', action: 'none' },
   'unknown': { category: 'connection', text: 'Could not connect. Try again.', action: 'retry' },

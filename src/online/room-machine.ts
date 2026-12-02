@@ -57,7 +57,7 @@ export type RoomCommand =
   | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown; grandPrix?: unknown }
   /** B22: the host moves a Grand Prix on from Results before the intermission deadline. */
   | { type: 'next'; by: string; round: unknown }
-  | { type: 'remove'; by: string; id?: unknown }
+  | { type: 'remove'; by: string; id?: unknown; carRunning?: boolean }
   | { type: 'line'; by: string; round?: unknown; samples?: unknown; partial?: unknown }
   | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
   | { type: 'lobby'; by: string; round?: unknown }
@@ -209,15 +209,16 @@ export class RoomMachine<V extends Venue = Venue> {
         this.schedule = schedule; this.venue = venue; this.laps = laps as number; this.capacity = capacity as number;
         return { effects: [...effects, { type: 'publish' }] };
       }
-      // After the grace period the host can remove a driver who is still drawing; everyone else then races.
+      // The host kicks any other seat. A live socket is closed (4002); that drop gets no reconnect.
+      // An Away lobby seat is freed in place. A seat with no socket is dropped now (a running car is withdrawn).
       case 'remove': {
         const target = this.seats.find(s => s.id === command.id);
-        // B18a: the host frees an Away seat in the lobby.
-        if (command.by === this.host && this.phase === 'lobby' && target?.away) return this.leave(target.id, false, now);
-        if (command.by !== this.host || this.phase !== 'drawing' || !target || target.ready || target.id === command.by) return none();
-        if (now - this.drawingSince < (DRAWING_GRACE_SECONDS - 5) * 1000) return none();
+        if (command.by !== this.host || !target || target.id === command.by) return none();
+        if (this.phase === 'lobby' && target.away) return this.leave(target.id, false, now);
         this.removed.add(target.id);
-        return { effects: [{ type: 'kick', id: target.id }] };
+        if (target.connected) return { effects: [{ type: 'kick', id: target.id }] };
+        const gone = this.leave(target.id, command.carRunning === true, now);
+        return { effects: [{ type: 'kick', id: target.id }, ...gone.effects] };
       }
       case 'line': {
         const seat = this.seat(command.by);

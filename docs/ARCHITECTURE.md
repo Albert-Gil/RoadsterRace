@@ -27,7 +27,7 @@ iOS test app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `tests` | Unit (Vitest), browser (Playwright), duel suite (real room server) | `tests/unit`, `tests/browser`, `tests/duels` | — |
 | `tools` | Builds, bakes, benchmarks, release checks, deploy hook caller | `duel-audit/*`, `deploy-duel-server.mjs`, `public-smoke.mjs` | — |
 
-Online protocol: `DUEL_PROTOCOL` 10 (`src/duels/protocol.ts`); room phases lobby → drawing → staging → countdown → racing →
+Online protocol: `DUEL_PROTOCOL` 11 (`src/duels/protocol.ts`). The host of a private room can kick any other seat; that guest loses the seat and cannot reconnect. Room phases lobby → drawing → staging → countdown → racing →
 results (→ lobby on Back to lobby or Restart for another race; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect, then an Away seat its device rejoins with a per-seat key (B18a; `server/duel-room.ts` `heldBy`, `src/duels/seat.ts`).
 Grand Prix reserves admission capacity for its heaviest scheduled circuit. `/stats` reports the circuit the room is on.
 The server publishes the intermission deadline, per-race points, standings movement and frozen driver identities.
