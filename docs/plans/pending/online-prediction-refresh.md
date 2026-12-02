@@ -1,6 +1,6 @@
 # Online prediction and server refresh
 
-Status: **approved, not in progress** (owner 2026-12-02, America/Los_Angeles). Do not implement SYNC-01–SYNC-04 yet. The snapshot rate in SYNC-03 is still measured before any code.
+Status: **approved, not in progress, not assigned for implementation** (owner 2026-12-02, America/Los_Angeles). Queued after remaining P1, after P2, and after Speed Cup (CUP-03, CUP-04). Do not implement SYNC-01–SYNC-04 yet. The snapshot rate in SYNC-03 is still measured before any code.
 
 Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 

@@ -184,6 +184,20 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 - Still open: when the clock starts and how an empty or unusable drawing at expiry affects the counted attempt.
 - [Private rooms use the same completion rule with a 30 s limit](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
 
+<a id="cup-03-speed-cup-name"></a>
+
+#### CUP-03 — Speed Cup name
+
+- **Status:** Queued 2026-12-02 (America/Los_Angeles), after remaining P1 and P2, before SYNC-01–SYNC-04. Not assigned for implementation. Not started.
+- Rename the player-facing Weekend Cup to Speed Cup. Keep CUP-01 and CUP-02 as their own follow-ups.
+
+<a id="cup-04-speed-cup-codes"></a>
+
+#### CUP-04 — Speed Cup join codes
+
+- **Status:** Same queue place as CUP-03. Not assigned for implementation. Not started.
+- Join codes become one everyday word plus a digit, like private-race codes.
+
 ### Phase 9: Verification and rollout
 #### Step 9.1: Full verification (Size: S)
 - Acceptance criteria: typecheck, unit, `LEGACY_BASELINE=067982d pnpm test:legacy`, builds, duel suite, browser suites incl. the new CI job, Pages smoke, public smoke.
