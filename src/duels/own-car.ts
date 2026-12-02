@@ -57,16 +57,18 @@ type Mode = 'lead' | 'flight' | 'buffer';
 /**
  * Where your own car is drawn online, frame by frame. Grounded: the lead pose (stopping at lips). In flight:
  * the newest authoritative pose (the room has confirmed the takeoff). Recovery or finish: the 100 ms buffer.
- * A target ahead of what is drawn is taken at once (a landing hands back to the lead without lagging). A target
- * that falls behind what is drawn (entering a flight, a shorter lead, braking the lead did not foresee) is
- * closed over 1.5x the time needed to cover it, so the car slows instead of stepping backwards or stopping (it
- * waits only for a target that stops). A recovery resets everything (the car is moved by the room).
+ * Landing back into the lead is taken at once. While the car is already grounded, a predicted distance the
+ * room has not reached is eased onto the next pose: a forward jump larger than one frame closes over the same
+ * 1.5× window, and a target that falls behind slows the car instead of surging, stopping or stepping. It waits
+ * only for a target that stops. A recovery resets everything (the car is moved by the room).
  */
 export class OwnCarDisplay {
   private serverDistance?: number;
   private recoveries = -1;
   private shown?: { pose: OwnPose; distance: number; mode: Mode };
   private handoff?: { offset: { x: number; z: number; y: number }; start: number; duration: number };
+  /** Previous grounded-lead target, so a new pose can be eased instead of snapped. */
+  private leadSample?: { now: number; distance: number };
   private readonly lips: number[];
   /** Diagnostics for the last frame (the latency spec reports it with each press). */
   state: { mode?: Mode; catchingUp: boolean; serverDistance?: number; shownDistance?: number; leadMs: number } = { catchingUp: false, leadMs: 0 };
@@ -80,29 +82,83 @@ export class OwnCarDisplay {
     return gap(global) + 4 < gap(windowed) ? global : windowed;
   }
 
+  private wrap(delta: number) {
+    if (delta > this.route.length / 2) return delta - this.route.length;
+    if (delta < -this.route.length / 2) return delta + this.route.length;
+    return delta;
+  }
+
+  /** Keep a grounded lead from crossing the next takeoff lip before the room does. */
+  private beforeLip(fromDistance: number, distance: number) {
+    let d1 = distance;
+    for (const lip of this.lips) for (const at of [lip, lip + this.route.length]) if (at > fromDistance - 2 && at < d1) d1 = Math.max(fromDistance, at);
+    return d1;
+  }
+
+  /** `from` moved along the line to `distance`, keeping its offset from the line. */
+  private along(from: OwnPose, fromDistance: number, distance: number, y: number): OwnPose {
+    const a = sampleRoute(this.route, fromDistance), b = sampleRoute(this.route, distance);
+    let turn = b.heading - a.heading; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+    return { x: b.x + from.x - a.x, z: b.z + from.z - a.z, y, heading: from.heading + turn };
+  }
+
   update(now: number, car: CarView, leadMs: number, buffered: OwnPose | undefined, height?: (p: { x: number; z: number }) => number | undefined): OwnPose {
-    if (car.recoveryCount !== this.recoveries) { this.recoveries = car.recoveryCount; this.serverDistance = undefined; this.shown = undefined; this.handoff = undefined; }
+    if (car.recoveryCount !== this.recoveries) {
+      this.recoveries = car.recoveryCount; this.serverDistance = undefined; this.shown = undefined; this.handoff = undefined; this.leadSample = undefined;
+    }
     this.serverDistance = this.locate(car.position, this.serverDistance);
     const lead = ownCarAhead(this.route, car, leadMs, height, this.serverDistance, this.lips);
     const latest: OwnPose = { x: car.position.x, z: car.position.z, y: car.elevation, heading: car.heading };
     const mode: Mode = lead ? 'lead' : car.movement === 'airborne' && !car.finished ? 'flight' : 'buffer';
     const target = lead ?? (mode === 'flight' ? latest : buffered ?? latest);
-    const blendFrom = (from: OwnPose) => {
-      const offset = { x: from.x - target.x, z: from.z - target.z, y: from.y - target.y };
-      this.handoff = { offset, start: now, duration: Math.max(200, 1500 * Math.hypot(offset.x, offset.z) / Math.max(5, car.speed)) };
-    };
-    // A mode switch that moves the target ahead (landing back into the lead) is taken at once; one that moves it
-    // behind what is drawn is closed by the catch-up below, so the car never steps backwards.
-    const blended = () => {
-      if (this.handoff && now - this.handoff.start >= this.handoff.duration) this.handoff = undefined;
-      const k = this.handoff ? 1 - (now - this.handoff.start) / this.handoff.duration : 0;
-      return this.handoff ? { x: target.x + this.handoff.offset.x * k, z: target.z + this.handoff.offset.z * k, y: target.y + this.handoff.offset.y * k, heading: target.heading } : target;
-    };
-    let pose = blended(), distance = routeDistanceNear(this.route, pose, this.shown?.distance ?? this.serverDistance), catchingUp = false;
-    if (this.shown) {
-      let back = this.shown.distance - distance;
-      if (back > this.route.length / 2) back -= this.route.length; else if (back < -this.route.length / 2) back += this.route.length;
-      if (back > 0.05 && back < 25) { blendFrom(this.shown.pose); pose = this.shown.pose; distance = this.shown.distance; catchingUp = true; }
+    let pose: OwnPose, distance: number, catchingUp = false;
+    // Only a lead that is already on screen is eased. The first pose and a landing still take the target at once.
+    if (this.shown?.mode === 'lead' && mode === 'lead') {
+      const targetDistance = routeDistanceNear(this.route, target, this.shown.distance);
+      const gap = this.wrap(targetDistance - this.shown.distance);
+      const dt = this.leadSample ? Math.min(100, Math.max(0, now - this.leadSample.now)) : 0;
+      const moved = this.leadSample ? this.wrap(targetDistance - this.leadSample.distance) : 0;
+      const forward = dt > 0 ? Math.max(0, moved / (dt / 1000)) : 0;
+      if (gap >= -0.05) {
+        const natural = car.speed * Math.max(dt, 16) / 1000 + 0.2;
+        let step = gap;
+        if (dt > 0 && gap > natural) {
+          const duration = Math.max(200, 1500 * gap / Math.max(5, car.speed));
+          step = gap * (1 - Math.exp(-dt / (duration / 3)));
+        }
+        distance = this.beforeLip(this.shown.distance, this.shown.distance + Math.max(0, step));
+        const travel = distance - this.shown.distance;
+        if (travel >= gap - 0.02) { pose = target; distance = targetDistance; }
+        else pose = this.along(this.shown.pose, this.shown.distance, distance, this.shown.pose.y + (target.y - this.shown.pose.y) * (gap > 0 ? travel / gap : 0));
+      } else {
+        const back = -gap, duration = Math.max(200, 1500 * back / Math.max(5, car.speed)), closeRate = back / (duration / 1000);
+        const shownRate = forward <= 0 ? 0 : Math.min(forward, Math.max(forward * 0.25, forward - closeRate));
+        const step = Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
+        distance = this.beforeLip(this.shown.distance, this.shown.distance + step);
+        pose = this.along(this.shown.pose, this.shown.distance, distance, this.shown.pose.y);
+        catchingUp = true;
+      }
+      this.leadSample = { now, distance: targetDistance };
+      this.handoff = undefined;
+    } else {
+      const blendFrom = (from: OwnPose) => {
+        const offset = { x: from.x - target.x, z: from.z - target.z, y: from.y - target.y };
+        this.handoff = { offset, start: now, duration: Math.max(200, 1500 * Math.hypot(offset.x, offset.z) / Math.max(5, car.speed)) };
+      };
+      // A mode switch that moves the target ahead (landing back into the lead) is taken at once; one that moves it
+      // behind what is drawn is closed by the catch-up below, so the car never steps backwards.
+      const blended = () => {
+        if (this.handoff && now - this.handoff.start >= this.handoff.duration) this.handoff = undefined;
+        const k = this.handoff ? 1 - (now - this.handoff.start) / this.handoff.duration : 0;
+        return this.handoff ? { x: target.x + this.handoff.offset.x * k, z: target.z + this.handoff.offset.z * k, y: target.y + this.handoff.offset.y * k, heading: target.heading } : target;
+      };
+      pose = blended(); distance = routeDistanceNear(this.route, pose, this.shown?.distance ?? this.serverDistance);
+      if (this.shown) {
+        let back = this.shown.distance - distance;
+        if (back > this.route.length / 2) back -= this.route.length; else if (back < -this.route.length / 2) back += this.route.length;
+        if (back > 0.05 && back < 25) { blendFrom(this.shown.pose); pose = this.shown.pose; distance = this.shown.distance; catchingUp = true; }
+      }
+      this.leadSample = undefined;
     }
     this.state = { mode, catchingUp, serverDistance: this.serverDistance, shownDistance: distance, leadMs };
     this.shown = { pose, distance, mode };

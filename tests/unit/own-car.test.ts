@@ -124,6 +124,28 @@ describe('your own car when the lead shrinks', () => {
     // Never further from its target than the lead that disappeared (6 m at 30 m/s).
     expect(worst).toBeLessThanOrEqual(6.1);
   });
+  it('eases a predicted distance the room has not reached instead of surging', () => {
+    const display = new OwnCarDisplay(route, track);
+    let now = 0;
+    display.update(now, car(100), 16, undefined);
+    const before = routeDistanceNear(route, display.update(now += 16, car(100.5), 16, undefined), 100);
+    const eased = routeDistanceNear(route, display.update(now += 16, car(100.5), 200, undefined), before);
+    // A 200 ms lead at 30 m/s is 6 m. The room is still at 100.5 m, so the draw must not jump there.
+    expect(eased).toBeGreaterThan(before);
+    expect(eased).toBeLessThan(before + 2);
+    expect(eased).toBeLessThan(104);
+    let last = eased;
+    for (let i = 1; i <= 24; i++) {
+      now += 16;
+      const pose = display.update(now, car(100.5 + i * 30 * 0.016), 200, undefined);
+      const here = routeDistanceNear(route, pose, last);
+      expect(here, `frame ${i}`).toBeGreaterThanOrEqual(last - 1e-6);
+      expect(here - last, `frame ${i}`).toBeLessThan(30 * 0.016 + 1.5);
+      last = here;
+    }
+    expect(last).toBeGreaterThan(100.5 + 24 * 30 * 0.016 + 2);
+    expect(display.state).toMatchObject({ mode: 'lead', catchingUp: false });
+  });
   it('waits for a target that stopped behind it rather than stepping back', () => {
     const display = new OwnCarDisplay(route, track);
     display.update(0, car(100), 200, undefined);

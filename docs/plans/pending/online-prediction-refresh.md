@@ -1,6 +1,6 @@
 # Online prediction and server refresh
 
-Status: **approved, not in progress, not assigned for implementation** (owner 2026-12-02, America/Los_Angeles). Queued after remaining P1, after P2, and after Speed Cup (CUP-03, CUP-04). Do not implement SYNC-01–SYNC-04 yet. The snapshot rate in SYNC-03 is still measured before any code.
+Status: **SYNC-01 implemented** (2026-12-02). SYNC-02–SYNC-04 remain approved and not started. Do not start them in the SYNC-01 turn. The snapshot rate in SYNC-03 is still measured before any code.
 
 Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 
@@ -14,14 +14,14 @@ Verified on `main`:
 
 - The room simulates at 60 Hz and broadcasts a full quantized state every third tick, 20 Hz (`server/duel-room.ts`, `(countdown || race.tick) % 3 === 0`). [ADR 0002](../../adr/0002-keep-60-hz-simulation-and-20-hz-full-state-quantized-frames.md) keeps that rate and rejects delta frames and adaptive rates. The plan’s sizing table is about 22 KB/s for four seats and 81 KB/s for eight seats at 20 Hz.
 - Other cars render from `FramePlayback`: a 100 ms buffer interpolated by server tick, then up to 100 ms of extrapolation along the last segment, then a hold (`src/duels/playback.ts`). A real snapshot that does not lie on that segment pulls the car back.
-- Your own car is moved along its line from the newest server pose by the frame age plus twice the measured one-way delay, capped at 200 ms (`OWN_AHEAD_CAP_MS` in `src/duels/own-car.ts`). Flight, recovery and the finish leave that lead. A target behind the drawn pose is closed over 1.5× the time needed to cover the gap (at least 200 ms) instead of stepping backwards.
+- Your own car is moved along its line from the newest server pose by the frame age plus twice the measured one-way delay, capped at 200 ms (`OWN_AHEAD_CAP_MS` in `src/duels/own-car.ts`). Flight, recovery and the finish leave that lead. While the car is already grounded, a predicted distance the room has not reached is eased onto the next pose over that same 1.5× window. Landing back into the lead is still taken at once. A stopped target is waited for.
 - Settings already offers Auto, Low, Medium, High and Ultra (`graphicsChoices`). `lowerLevel` stops at Low. Phone Auto still starts on Medium when the short side is under 600 CSS px. None of that changes in this plan.
 
 ## Tasks
 
 ### SYNC-01 — Own-car lead
 
-Keep the server authoritative. Change the grounded lead so a predicted distance the room has not reached is eased onto the next pose without a visible surge, stop, or step. Keep the takeoff-lip hold, the flight pose, recovery snap, finish buffer, section search, and the 4 m lost-track rule. Do not change vehicle physics, pace, or results.
+**Implemented** 2026-12-02. The grounded lead eases a predicted distance the room has not reached onto the next pose, without a surge, stop, or step. The server stays authoritative. The takeoff-lip hold, flight pose, recovery snap, finish buffer, section search, and 4 m lost-track rule are unchanged. No vehicle physics, pace, or results change.
 
 ### SYNC-02 — Other cars
 
