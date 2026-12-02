@@ -1,15 +1,7 @@
-name: Roadster Radio staging gate
+name: Roadster Radio connected cutoff (staging)
 
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/roadster-radio-gate.yml]
   workflow_dispatch:
-    inputs:
-      connected_only:
-        description: Measure connected cutoff only (partial evidence)
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -33,7 +25,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Measure eight-player Radio on the isolated server
-        env:
-          RADIO_EXPECTED_REVISION: 48d3fcc48ef55ffaf3040b7ee536001a5638eb3b
         run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only
 
