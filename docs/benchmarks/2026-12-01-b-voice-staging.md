@@ -9,7 +9,7 @@ Eight staged Newport Island seats joined Radio muted in both the lobby and Resul
 | Warm first run | 17 ms | 164 ms | 1,029 ms | No |
 | Repeat | 18 ms | 291 ms | 698 ms | Yes |
 
-The first warm run missed the Restart gate by 29 ms in one out of eight removals. The passing repeat does not resolve that variability. Keep the public flag gated while the Restart tail is remeasured after the DeleteRoom-first cutoff and unused-grant probe, and while Safari/iPhone device checks are completed.
+The first warm run missed the Restart gate by 29 ms in one out of eight removals. The passing repeat does not resolve that variability. The following restage measures the new connected cutoff path.
 
 ## Method
 
@@ -17,4 +17,15 @@ Both runs used the isolated Render room service at `815416c` and LiveKit Cloud. 
 
 The first attempt timed out after 30 s waiting for Render health. The server announced readiness about two seconds later. The benchmark now allows 90 s for health. The warm runs are available in [first workflow](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46805149743/attempts/2) and [repeat workflow](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46805755532). [Raw samples](results/2026-12-01-b-voice-staging.jsonl)
 
-For a repeat, temporarily set `DUEL_MAX_SEATS=8` and `DUEL_ALLOW_EIGHT_SEATS=1` on the isolated Radio room service. Run **Roadster Radio staging gate** manually in GitHub Actions. Restore four seats after the run. LiveKit credentials remain on the staging room server.
+For a repeat, temporarily set `DUEL_MAX_SEATS=8` and `DUEL_ALLOW_EIGHT_SEATS=1` on the isolated Radio room service. Run **Roadster Radio connected cutoff (staging)** manually in GitHub Actions. Restore four seats after the run. LiveKit credentials remain on the staging room server.
+
+## DeleteRoom restage (2026-12-01)
+
+LiveKit Cloud and the isolated Render room service on `48d3fcc`. The connected-only runner checked the staged revision, protocol, and eight-seat offer, then ran a complete one-lap Newport Island race. All eight joined muted in each window, and the synthetic mic reached seven listeners. The benchmark now records both provider-initiated cutoff reasons and verifies no SDK subscriptions remain.
+
+| Transition | Connected | Max game notice | Max provider disconnect | Provider reason | Subscriptions after |
+| --- | ---: | ---: | ---: | --- | ---: |
+| Start drawing | 8/8 | 29 ms | 155 ms | `ROOM_DELETED` | 0 |
+| Restart | 8/8 | 29 ms | 560 ms | `ROOM_DELETED` | 0 |
+
+One passing connected run. Latency is from sending the command to SDK events on the runner. Unused and departed-grant revocation, physical Safari/iPhone, and provider-outage behavior remain open. Keep public Radio off. [Staging workflow run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46821412731), [raw connected sample](results/2026-12-01-b-voice-delete-room-connected.jsonl)

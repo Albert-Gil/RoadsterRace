@@ -97,11 +97,11 @@ the original lobby-only smoke against `f929e15` with LiveKit Cloud and reported 
 After `48ce6cd` reached the isolated test services, the owner confirmed that Roadster Radio worked as intended.
 The report covers functional behavior. The [eight-participant staging results](benchmarks/2026-12-01-b-voice-staging.md) record one Restart cutoff over the one-second release limit and a passing repeat.
 
-Cutoff cleanup now deletes the LiveKit room once, then revokes connected, departed and unused identities with numeric
-`revoke_token_ts` (HTTP 404 counts as cleaned). The staging gate also probes an unused grant after Restart. Re-run the
-manual Radio staging workflow after this lands to close Restart-tail evidence. Client lifecycle also stops Radio on
-`freeze` and restores listen-only after bfcache `pageshow`. Physical Safari/iPhone edges and provider-outage on devices
-remain owner-device. Keep the public flag off until those pass.
+Cutoff cleanup deletes the LiveKit room and requests per-identity revocation. A provider HTTP 404 is accepted for
+cleanup. The manual **Roadster Radio connected cutoff (staging)** workflow records the connected cutoff only. The
+[DeleteRoom restage](benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01) passed one eight-player
+connected run. Unused-grant acceptance requires provider-confirmed revocation within 1 s. Capture departed-grant
+evidence separately. The client also stops Radio on `freeze` and returns muted after a bfcache `pageshow`.
 
 For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
 reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with
@@ -110,9 +110,11 @@ manually with the same origin in `duel_server` and install that artifact using t
 The input is the public HTTPS origin only. Set the LiveKit credentials on the test room service.
 
 On two physical devices, check audible playback, permission denial, deafen and volume, backgrounding,
-Bluetooth, and the next lobby entry in hosted Safari and the iOS app. Repeat the cutoff in Single Race and Grand Prix. Record
-the eight-participant run and provider removal timing for connected, departed and unused grants. Check that a
-provider outage leaves racing playable with local audio stopped. Keep the public flag off until these pass.
+Bluetooth, cellular and the next lobby entry in hosted Safari and the iOS app. Repeat the cutoff in Single Race and
+Grand Prix. Record the device, OS/browser version and outcome for each check. For provider outage, use the isolated
+LiveKit project to verify the lobby can still start drawing, two drivers reach Results and no local mic remains
+active. Record how the outage was induced to distinguish a provider failure from a single device losing network.
+Keep public Radio off until the Cloud, device and outage checks pass.
 
 ## Verification and capacity
 
