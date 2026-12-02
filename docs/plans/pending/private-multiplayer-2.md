@@ -2,7 +2,7 @@
 
 Status: **approved 2026-11-29; Phase 0 partly done** (baseline: `docs/benchmarks/2026-11-29-baseline.md`; B02/B03
 remainders are B02b/B03b). Reviewed 2026-11-29 by ChatGPT/Codex (`docs/reviews/2026-11-29-chatgpt-private-multiplayer-2.md`,
-changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading pending). **Phase 1 started:**
+changes in §18). **B27 done** (§6.1, protocol 5); **B28b done** (§6.2; owner reading recorded 2026-12-02: jumpiness is not client FPS). **Phase 1 started:**
 B05 changes 1–3 and O6 done (`docs/benchmarks/2026-11-30-o6-car-pairs.md`); **B05–B13 done except B02b/B03b** (six-seat rooms work behind `DUEL_MAX_SEATS`, default 4); B31 done (`/stats` process CPU, lag, seats, frame time); B02b and B03b done; B14 runbook ready (owner-run); B15–B22 and B18a done (protocol 10); B19 4.1 done; next B19 4.2–4.4 (screens, screenshots) and B18a (seat keys, Rejoin). Owner
 questions: §16 Q9–Q14.
 Docs-only commit on `main` (the repository uses `main` only; agents take turns — see `AGENTS.md`).
@@ -417,9 +417,13 @@ Plan:
    "about"), stored phase names validated and escaped. **Build for the first iPhone comparison:** the release of the
    commit that ends that turn (recorded in `AI_HANDOFF.md`); both passes on the same build. Caveats: covered time is an
    estimate; a note with loading intervals or "first frame shown after the start" is partial evidence and the race is
-   repeated. Owner reading pending (OI-3). **B29 and B30 stay pending** until comparable online and local readings
-   exist.
-2. **Governor fixes (B29), only if 1 confirms:** ignore frames while a circuit/scene is loading (separate loading from
+   repeated. **Owner reading 2026-12-02 (America/Los_Angeles):** OI-3 passed. B28b sometimes drops Auto to Low and the PC
+   looked better, but the jumpiness is trajectory prediction and a low server refresh, not client FPS (previously
+   discussed with ChatGPT). Auto may step down but not below Low. iPhones must still be able to choose Medium or
+   higher. Do not retune graphics tiers as the fix. **B29 and B30 stay the separate resolution follow-up**; the four
+   matched snapshots were not attached, and this reading does not authorize them. The prediction and refresh change
+   is the proposed plan [online-prediction-refresh.md](online-prediction-refresh.md) (not approved for code).
+2. **Governor fixes (B29), only if 1 confirms:** the 2026-12-02 reading does not confirm this. Ignore frames while a circuit/scene is loading (separate loading from
    steady-state samples); require two consecutive slow windows before stepping down (first choice). Stepping back up
    after sustained headroom contradicts `AGENTS.md` ("Auto may only step down within a session") and is **owner
    decision Q14**, asked only if the trace shows the down-steps are caused by loading and the consecutive-window rule is
@@ -812,13 +816,13 @@ release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week pe
 | B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
 | B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby and Results grants, generation revocation and host mute authority (6.2–6.3). **B24.1 passed 2026-12-02** under the owner-revised HTTP-200 acknowledgement requirement (`cffd014` unused/departed + `DeleteRoom`). | S | B15 | `tests/unit/voice.test.ts`; [connected cutoff](../../benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01); [B24.1 acks](../../benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
 | B25 | **Client implemented 2026-12-01:** lazy voice, first-entry mute and per-seat mic restoration in lobby and Results, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
-| B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain ([record](../../benchmarks/2026-12-02-b26-restart.md)); WAN latency 0/50/150±40/250 with **200/200** at 150±40 ([record](../../benchmarks/2026-12-02-b26-wan-reconnect.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**, owner physical/network checks (OI-3). |
+| B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain ([record](../../benchmarks/2026-12-02-b26-restart.md)); WAN latency 0/50/150±40/250 with **200/200** at 150±40 ([record](../../benchmarks/2026-12-02-b26-wan-reconnect.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**. OI-3 device checks passed 2026-12-02; B26.2 still wants repeatable non-lobby Away and app-close counts. |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
-| B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room; owner compares online/local, Auto/Medium on iPhone |
+| B28b | Race-scoped graphics snapshot at Results (last online and last local race) (§6.2) — **done 2026-11-29** | S | — | survives leaving the room. Owner reading 2026-12-02: Auto sometimes reached Low, the PC looked better, and the jumpiness is not the tier. The four matched snapshots were not attached |
 | B28c | Background during covered time — **done 2026-11-30** (`e4b43c4`): panel time stops at the last skipped callback and one hidden interval is counted | XS | — | `race-sampler.test.ts` |
-| B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14 | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor` |
-| B30 | Dynamic render scale within the tier (§6.2) | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window |
+| B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14. Not the 2026-12-02 jumpiness fix | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor`; Auto still cannot step below Low |
+| B30 | Dynamic render scale within the tier (§6.2). Not the 2026-12-02 jumpiness fix | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window; iPhones can still choose Medium or higher |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
 | B32 | Private Room driver car previews and visible room-code entry (§6.3): car thumbnail feasibility, driver-card integration, code/Join visibility, phone verification | TBD | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 | B33 | Six-seat Gate B preparation and per-circuit verdict (§12) | L | B14.1, B26, B28b.1 | One-hour concurrent-room evidence and all Gate B criteria recorded. |
@@ -921,9 +925,9 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 1 Foundations | Done (B05–B09, O6) |
 | 2 Six seats | B10–B13 done; production flag default 4; **B14 gate A evidence collected (15 summaries reported); formal assessment pending** |
 | 3 Lifecycle | Done (B15–B18a) |
-| 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
+| 4 UI | B19/B27/B28b/B28c done; **B32 pending**; OI-3 device checks passed 2026-12-02; B32 phone verification still pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
 | 6 Radio | B24/B25 implemented; eight-seat staging recorded; **B24.1 passed** under revised HTTP-200 ack requirement (owner 2026-12-02); B25.2 passed; **B25.1 passed** (owner 2026-12-02: Single Race, Grand Prix, installed app, plus earlier Safari checks); **B25.3 approved**; public `VOICE_PROVIDER=livekit` set, `/health.voice` still `off` without active Cloud credentials |
-| 7 Testing | B26 local token+Away, SIGTERM drain and WAN latency profiles validated; 4 h soak owner-deferred; owner device incomplete |
+| 7 Testing | B26 local token+Away, SIGTERM drain and WAN latency profiles validated; 4 h soak owner-deferred; OI-3 device checks passed 2026-12-02; B26.2 counts still open |
 | 8 Rollout | B25.3 flag set (`VOICE_PROVIDER=livekit`); public grants not live while `/health.voice` is `off`. Public GP and six-seat flags still off |
 | 9 Seven/eight seats | Not started; blocked on §12 |
