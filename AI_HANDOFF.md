@@ -7,7 +7,8 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-02 | B26 soak and SIGTERM drain evidence | tools/duel-audit/bench-soak.mjs, tools/duel-audit/bench-restart.mjs, docs/benchmarks/B26 soak/SIGTERM |
+
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
