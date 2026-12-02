@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| ChatGPT/Codex | 2026-12-01 | Record lobby racer identity editing | `AI_HANDOFF.md`, `docs/plans/pending/game-mode-consolidation.md` |
 
 
 
