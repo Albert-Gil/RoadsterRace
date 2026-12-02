@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-01 | Restore Radio mic preference | Radio client, tests, plan and staging |
+| none | — | — | — |
 
 
 
@@ -34,11 +34,18 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — Restore Radio mic choice per seat
+- Start: [Radio checklist](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec vitest run tests/unit/radio.test.ts tests/unit/held-seat.test.ts`.
+- Commits: `cbf455e` client/plan; `6388778` and `1c5d439` hosted smoke harness; `3aad143` docs/manual workflow; `0730fdf` smoke teardown.
+- Checks: 11 focused tests and [two-player staged Chromium check](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46825721439/attempts/2) passed. Cleared staging rooms on request. Full suite and physical Safari pending.
+- Next: physical Safari/iPhone, unused/departed-grant and outage evidence. Public Radio stays off.
+
 ### 2026-12-01 — Codex — Independent reviews and Radio DeleteRoom restage
 - Start: [Radio evidence and device checklist](docs/PRIVATE_DUELS.md#roadster-radio). Connected command `node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only` needs eight-seat staging.
 - Commits: `48d3fcc` cutoff measurement, `ba166ba` review/responses, `4d434c0` manual workflow, `8e2f99a` evidence.
 - Checks: hosted Radio 8/8, 155 ms drawing and 560 ms Restart, zero subscriptions; staging four-seat restore live. Audited existing B26/Pages records; no repeats.
 - Next: provider-confirmed unused-grant cutoff <1 s, departed grant, physical Safari/iPhone and outage; public Radio off. Then OI-3 retention finding and B14 raw evidence. Soak remains deferred.
+
 
 ### 2026-12-01 — Cursor — Codex-pause review + Albert→Codex handoff
 - Commits: `299e053` claim; `b7bc2c6` land reviews + Next queue; this commit release (main).
@@ -52,10 +59,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Checks run: docs review/link edit only. Not run: `pnpm typecheck`/`test`/`build`, Playwright, LiveKit restage, physical Safari.
 - Next actions: Albert paste Project-store `docs/codex-handoff.md` brief to ChatGPT/Codex; Codex claims next review/docs seat for Response + Claude pause review. Owner schedules Radio restage via `internal/livekit-restage-prep.md`. Public Radio stays off.
 
+
 ### 2026-12-01 — ChatGPT/Codex — Lobby racer identity
 - Commits: `9d95521` (claim), `967c5db` (plan), on `main`.
 - Completed: Added [lobby name and car color editing](docs/plans/pending/game-mode-consolidation.md#private-lobby-racer-identity) to the existing P2 lobby UX scope.
 - Checks: Reviewed the plan and existing queue. No game tests run for this documentation change.
+
 
 ### 2026-12-02 — Cursor — B26 WAN/latency reconnect profiles
 - Commits: `93e7546` claim; evidence+docs+release (this commit) (main).
@@ -69,14 +78,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Checks run: `pnpm typecheck`; `pnpm duel:build`; reconnect runner profiles exit 0. Not run: full `pnpm test`/`pnpm build`, Playwright duels, soak, physical WAN/cellular.
 - Next actions: Owner-scheduled 4 h soak via `bench-soak.mjs`; OI-3 remains owner. Public Radio stays off. B32 not started this turn.
 
-### 2026-12-02 — Cursor — B26 SIGTERM drain; soak deferred
-- Commits: `f982945` claim; `09ae420` Add B26 SIGTERM drain and soak audit runners; evidence+docs+release (this commit) (main).
-- Completed: Process SIGTERM B-restart bench exit 0 — lobby `4003`/`server-updating`, creates refused, racing finished then `4003` within 25 s, process exit 0 ([record](docs/benchmarks/2026-12-02-b26-restart.md)). Runners on main. Owner stopped in-progress 4 h soak; **full soak deferred** (no Gate B soak JSONL published). Next queue P1 and B26/Phase 7 updated. Flags untouched (`VOICE_PROVIDER` off, four seats).
-- In progress / not finished: 4 h B-soak (deferred), WAN/latency reconnect profiles, owner physical Safari/cellular/app-close (OI-3).
-- Findings: Colyseus matchmaking refuses creates with `server is shutting down` after real SIGTERM; in-room clients still get `server-updating`/4003 (verified).
-- Proposed changes (not done): none; soak run later when owner schedules it.
-- Review requests: none for this evidence turn.
-- Disagreements / alternatives: none.
-- Unresolved: B26 soak/WAN/OI-3; B14 Gate A formal judgment; Radio P0 leftovers.
-- Checks run: `pnpm typecheck`; `pnpm duel:build`; focused `vitest` B18 drain; `bench-restart.mjs` exit 0. Not run: full `pnpm test`/`pnpm build`, Playwright duels, completed 4 h soak, WAN.
-- Next actions: Owner-scheduled 4 h soak via `bench-soak.mjs`; then WAN/latency reconnect; OI-3 remains owner. Public Radio stays off.
