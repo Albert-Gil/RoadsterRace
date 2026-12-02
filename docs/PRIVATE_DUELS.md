@@ -66,8 +66,7 @@ takes `{generation, enabled, attempt}` for the sender only. The grant echoes `re
 echoes `attempt`. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
 Each new seat starts muted. After a successful unmute, the device remembers that seat's mic choice and restores it when
 Radio reconnects, including on Results and after returning to Safari. Muting yourself or receiving a host mute clears
-that choice. Capture still requires current permission and stops when the page is hidden or Radio closes. Seat badges show whether each connected driver
-is muted or publishing a mic, and a speaking outline shows when they are talking. Leaving either voice phase,
+that choice. Capture requires current permission. Seat badges show whether each connected driver is muted or publishing a mic, and a speaking outline shows when they are talking. Leaving either voice phase,
 closing the room, or backgrounding the app stops local capture and playback.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
@@ -92,8 +91,10 @@ try {
 }
 ```
 
-The smoke test checks automatic muted entry, remote track delivery, host mute-one and mute-all, local capture
-and playback cutoff when drawing starts, and muted automatic return on Results. On 2026-12-01 the owner ran
+The smoke test checks first-entry mute, remote audio, host mute-one and mute-all, local cutoff, and restoring the
+mic choice after returning and on Results. For the isolated hosted room server, set `ROADSTER_LIVE_VOICE_STAGING=1`
+and run the same Playwright command from an up-to-date checkout. That mode builds the isolated test client and
+uses the hosted LiveKit configuration. On 2026-12-01 the owner ran
 the original lobby-only smoke against `f929e15` with LiveKit Cloud and reported 1 passed (30.0 s).
 After `48ce6cd` reached the isolated test services, the owner confirmed that Roadster Radio worked as intended.
 The report covers functional behavior. The [eight-participant staging results](benchmarks/2026-12-01-b-voice-staging.md) record one Restart cutoff over the one-second release limit and a passing repeat.

@@ -1,12 +1,14 @@
-name: Verify Radio mic persistence on staging
+name: Roadster Radio connected cutoff (staging)
 
 on:
-  push:
-    branches: [main]
-    paths: [.github/workflows/roadster-radio-gate.yml]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: roadster-radio-staging-gate
+  cancel-in-progress: false
 
 jobs:
   radio:
@@ -22,7 +24,6 @@ jobs:
           node-version: 24
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
-      - name: Test Radio with valid lines under the live drawing deadline
-        env:
-          ROADSTER_LIVE_VOICE_STAGING: '1'
-        run: pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line
+      - name: Measure eight-player Radio on the isolated server
+        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs --connected-only
+
