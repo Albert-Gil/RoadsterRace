@@ -36,11 +36,17 @@ for (const phase of selected) {
 }
 const measuredPhases = phases.filter(phase => selected.has(phase));
 if (!measuredPhases.length) throw new Error('DUEL_RECONNECT_PHASES must keep at least one phase');
+const away = process.argv[2] === '--away';
+if (process.argv.length > (away ? 3 : 2)) throw new Error('Usage: node --experimental-transform-types tools/duel-audit/bench-reconnect.mjs [--away]');
+const awayHoldMs = Number(process.env.DUEL_RECONNECT_AWAY_HOLD_MS ?? 300_000);
+if (away && (!Number.isFinite(awayHoldMs) || awayHoldMs < 0 || awayHoldMs > 300_000)) {
+  throw new Error('DUEL_RECONNECT_AWAY_HOLD_MS must be in 0..300000');
+}
+const awayTrials = away ? count('DUEL_RECONNECT_AWAY_TRIALS', 1, 50) : 0;
+const awayPhases = process.env.DUEL_RECONNECT_PHASES ? measuredPhases : ['lobby'];
 // Transport waits scale with RTT so delayed sockets can finish; the ≥98% pass floor is unchanged.
 const waitBudget = (base) => base + Math.ceil(rttMs * 8 + jitterMs * 4);
 const originServer = `http://127.0.0.1:${port}`;
-const away = process.argv[2] === '--away';
-if (process.argv.length > (away ? 3 : 2)) throw new Error('Usage: node --experimental-transform-types tools/duel-audit/bench-reconnect.mjs [--away]');
 const cohorts = count('DUEL_RECONNECT_ROOMS', 5, 50);
 const trials = count('DUEL_RECONNECT_TRIALS_PER_ROOM', 10, 50);
 const log = process.env.DUEL_RECONNECT_LOG;
@@ -88,7 +94,7 @@ async function reattach(pair, phase, path) {
   const dropObservedMs = rounded(performance.now() - began);
   if (path === 'away') {
     await waitFor(() => seatOf(host, id)?.away, 'the 30 s reservation to become Away', waitBudget(40_000));
-    await sleep(Math.max(0, Math.ceil(300_000 - (performance.now() - began))));
+    await sleep(Math.max(0, Math.ceil(awayHoldMs - (performance.now() - began))));
   }
   const resume = performance.now();
   const restored = pair.guest = driver(path === 'token' ? await client.reconnect(token)
@@ -98,20 +104,30 @@ async function reattach(pair, phase, path) {
   if (restored.seat.id !== id || restored.room.roomId !== host.room.roomId || restored.view.drivers.length !== 2) {
     throw new Error('Resume changed the seat, room or driver count');
   }
-  if (restored.view.phase !== phase || restored.view.round !== round) throw new Error('Phase or round changed during resume');
-  if (path === 'away' && restored.seat.key === key) throw new Error('Away rejoin did not rotate the seat key');
-  if (phase !== 'lobby') {
+  const resumePhase = restored.view.phase;
+  if (path === 'away') {
+    if (restored.seat.key === key) throw new Error('Away rejoin did not rotate the seat key');
+    if (seatOf(restored, id)?.away || seatOf(host, id)?.away) throw new Error('Away flag still set after rejoin');
+    if ((phase === 'lobby' || phase === 'results') && (resumePhase !== phase || restored.view.round !== round)) {
+      throw new Error('Phase or round changed during resume');
+    }
+  } else if (resumePhase !== phase || restored.view.round !== round) throw new Error('Phase or round changed during resume');
+  if (resumePhase !== 'lobby' && (path !== 'away' || guest.ownLine)) {
     await waitFor(() => restored.ownLine, 'private line sync');
     if (JSON.stringify(restored.ownLine.samples) !== JSON.stringify(guest.ownLine.samples)) throw new Error('Private line changed');
   }
-  if (phase === 'racing' || phase === 'results') {
+  if (path === 'away' && phase === 'results') {
+    await waitFor(() => restored.frame?.round === round, 'results frame');
+    if (JSON.stringify(restored.frame.order) !== JSON.stringify(guest.frame.order)) throw new Error('Results changed');
+  }
+  if (path !== 'away' && (phase === 'racing' || phase === 'results')) {
     await waitFor(() => restored.frame?.round === round && restored.cooldowns?.round === round, 'race frame and ability state');
     if (restored.frame.tick < tick) throw new Error('Race tick moved backwards');
     if (restored.cooldowns.thrustReadyAt <= 0) throw new Error('Guest lost its applied thrust cooldown');
     if (phase === 'results' && (JSON.stringify(restored.frame.order) !== JSON.stringify(guest.frame.order)
       || restored.cooldowns.thrustReadyAt !== guest.cooldowns.thrustReadyAt)) throw new Error('Results or cooldown changed');
   }
-  return { dropObservedMs, disconnectedMs: rounded(resume - began), resumeMs: rounded(performance.now() - resume) };
+  return { dropObservedMs, disconnectedMs: rounded(resume - began), resumeMs: rounded(performance.now() - resume), resumePhase };
 }
 
 async function collect(pair, cohort, phase, path, n) {
@@ -139,7 +155,6 @@ async function runRoom(cohort, origin) {
     const host = pair.host;
     pair.guest = driver(await client.joinById(host.room.roomId, { ...defaults, name: 'Guest' }));
     await waitFor(() => pair.guest.seat && pair.guest.view?.drivers.length === 2, 'two-seat lobby');
-    if (away) { await collect(pair, cohort, 'lobby', 'away', 1); return; }
     await collect(pair, cohort, 'lobby', 'token', trials);
     if (!measuredPhases.some(phase => phase !== 'lobby')) return;
     host.room.send('start');
@@ -167,6 +182,42 @@ async function runRoom(cohort, origin) {
   }
 }
 
+async function runAwayRoom(cohort, phase, trial, origin) {
+  const client = new Client(origin), pair = { client };
+  try {
+    pair.host = driver(await client.create('private_duel', { ...defaults, name: 'Host' }));
+    const host = pair.host;
+    pair.guest = driver(await client.joinById(host.room.roomId, { ...defaults, name: 'Guest' }));
+    await waitFor(() => pair.guest.seat && pair.guest.view?.drivers.length === 2, 'two-seat lobby');
+    if (phase !== 'lobby') {
+      host.room.send('start');
+      await waitFor(() => pair.guest.view?.phase === 'drawing', 'drawing');
+      const round = pair.guest.view.round;
+      pair.guest.room.send('line', { round, samples: samples[1] });
+      await waitFor(() => seatOf(pair.guest, pair.guest.seat.id)?.ready, 'guest line accepted');
+      pair.guest.room.send('sync');
+      await waitFor(() => pair.guest.ownLine, 'guest line baseline');
+      if (phase !== 'drawing') {
+        host.room.send('line', { round, samples: samples[0] });
+        await waitFor(() => pair.guest.view?.phase === 'staging' && host.view?.phase === 'staging', 'staging');
+        for (const d of [host, pair.guest]) d.room.send('loaded', { round });
+        await waitFor(() => pair.guest.view?.phase === 'racing' && pair.guest.frame?.tick > 0, 'live race');
+        if (phase === 'results') {
+          await waitFor(() => pair.guest.view?.phase === 'results' && pair.guest.frame?.order.every(place => place.finished),
+            'results', waitBudget(90_000));
+        }
+      }
+    }
+    const row = { kind: 'trial', cohort, phase, path: 'away', trial, rttMs, jitterMs, holdMs: awayHoldMs };
+    try { Object.assign(row, await reattach(pair, phase, 'away'), { ok: true }); }
+    catch (error) { Object.assign(row, { ok: false, error: error.message }); }
+    results.push(row);
+    emit(row);
+  } finally {
+    await Promise.allSettled([pair.guest, pair.host].filter(d => d?.room.connection.isOpen).map(d => d.room.leave()));
+  }
+}
+
 const response = await fetch(`${originServer}/health`, { signal: AbortSignal.timeout(5_000) });
 if (!response.ok) throw new Error(`Local /health returned ${response.status}`);
 const health = await response.json();
@@ -180,17 +231,26 @@ const origin = proxy ? `http://127.0.0.1:${proxy.port}` : originServer;
 try {
   emit({ kind: 'run', at: new Date().toISOString(), path: away ? 'away' : 'token', revision: health.revision, contract: health.contract,
     node: process.version, platform: process.platform, protocol: health.protocol, circuit: track.id,
-    cohorts: away ? 1 : cohorts, trials: away ? 1 : trials, rttMs, jitterMs, phases: away ? ['lobby'] : measuredPhases,
+    cohorts: away ? awayTrials : cohorts, trials: away ? awayTrials : trials, holdMs: away ? awayHoldMs : undefined,
+    rttMs, jitterMs, phases: away ? awayPhases : measuredPhases,
     proxy: Boolean(proxy), waitBudgetBaseMs: waitBudget(5_000) });
   let errors = 0;
-  for (let cohort = 1; cohort <= (away ? 1 : cohorts); cohort++) {
+  if (away) {
+    let cohort = 0;
+    for (const phase of awayPhases) for (let trial = 1; trial <= awayTrials; trial++) {
+      cohort++;
+      try { await runAwayRoom(cohort, phase, trial, origin); }
+      catch (error) { errors++; emit({ kind: 'cohort-error', cohort, phase, error: error.message, rttMs, jitterMs }); }
+      await sleep(100);
+    }
+  } else for (let cohort = 1; cohort <= cohorts; cohort++) {
     try { await runRoom(cohort, origin); }
     catch (error) { errors++; emit({ kind: 'cohort-error', cohort, error: error.message, rttMs, jitterMs }); }
     await sleep(100);
   }
-  for (const phase of away ? ['lobby'] : measuredPhases) {
+  for (const phase of away ? awayPhases : measuredPhases) {
     const group = results.filter(r => r.phase === phase), times = group.filter(r => r.ok).map(r => r.resumeMs).sort((a, b) => a - b);
-    const planned = away ? 1 : cohorts * trials, q = p => times[Math.ceil(p * times.length) - 1] ?? null;
+    const planned = away ? awayTrials : cohorts * trials, q = p => times[Math.ceil(p * times.length) - 1] ?? null;
     emit({ kind: 'summary', phase, planned, attempted: group.length, passed: times.length, p50Ms: q(.5), p95Ms: q(.95), p99Ms: q(.99), maxMs: q(1), rttMs, jitterMs });
     if (group.length !== planned || times.length / planned < .98) process.exitCode = 1;
   }
