@@ -104,8 +104,10 @@ The report covers functional behavior. The [eight-participant staging results](b
 Cutoff cleanup deletes the LiveKit room and requests per-identity revocation. A provider HTTP 404 is accepted for
 cleanup. The manual **Roadster Radio connected cutoff (staging)** workflow records the connected cutoff only. The
 [DeleteRoom restage](benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01) passed one eight-player
-connected run. Unused-grant acceptance requires provider-confirmed revocation within 1 s. Capture departed-grant
-evidence separately. The client stops Radio on `freeze` and restores the seat's mic choice after a visible bfcache `pageshow`.
+connected run. Unused-grant and departed-grant acceptance require HTTP 200 administrative acknowledgements for
+`DeleteRoom` and the explicit `RemoveParticipant`/revocation calls on the isolated LiveKit Cloud project (owner
+revised 2026-12-02 America/Los_Angeles; the under-1-second acknowledgement gate is dropped). The client stops Radio
+on `freeze` and restores the seat's mic choice after a visible bfcache `pageshow`.
 
 Open the [Safari staging build](https://roadster-race-radio-safari-test.onrender.com) on both devices and check
 that the [staging room service](https://roadster-race-radio-test.onrender.com/health) reports `voice: livekit` and
@@ -125,10 +127,10 @@ Keep public Radio off until the Cloud, device and outage checks pass.
 
 | ID | Task | Owner and dependency | Done when |
 | --- | --- | --- | --- |
-| B24.1 | LiveKit revocation evidence | Engineering + provider support, isolated LiveKit project | **Blocked at the current gate.** The departed-grant and both post-cutoff administrative calls returned HTTP 200. The unused-grant acknowledgement arrived 1,390–1,434 ms after cleanup began. LiveKit offers no cross-region timing guarantee. Keep public Radio off pending evidence under the current gate or an owner-approved change to the release requirement. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
-| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | **Partial.** The owner confirmed a voice cutoff on entering drawing, with the format unspecified, in addition to earlier Safari checks. Bluetooth, cellular, separate Single Race and Grand Prix results, and installed-app checks remain open. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b251-owner-iphone-safari-checks) |
+| B24.1 | LiveKit revocation evidence | Engineering, isolated LiveKit project | **Passed (revised requirement, owner 2026-12-02 America/Los_Angeles).** `DeleteRoom` and explicit unused/departed `RemoveParticipant` calls returned HTTP 200 on the isolated Cloud project (`cffd014`, acks 1,390–1,434 ms). The under-1-second acknowledgement gate is dropped; LiveKit offers no cross-region timing guarantee. Do not chase a new sub-second unused-grant ack. Public Radio stays off until B25.3. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
+| B25.1 | Physical Safari and iOS app | Owner, two devices on the staged build | **Partial.** Owner confirmed Safari Bluetooth, cellular, drawing voice cutoff, and earlier mic-permission / deafen / volume / backgrounding / mic-restoration checks. Separate Single Race and Grand Prix cutoff results and installed-app checks remain open. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b251-owner-iphone-safari-checks) |
 | B25.2 | Outage playability | Engineering, isolated service | **Passed.** Two real LiveKit Cloud clients stopped audio, reached Results and recovered after the app's cleanup requests received controlled 503s. [Evidence](benchmarks/2026-12-01-b-voice-staging.md#b252-livekit-cloud-staging) |
-| B25.3 | Release decision | Owner, after all B-voice checks | Review connected cutoff, grant revocation, device and outage evidence together before approving public activation. |
+| B25.3 | Release decision | Owner, after remaining B25.1 device cases | Review connected cutoff, B24.1 acknowledgements, device and outage evidence together before approving public activation. Public Radio stays off until then. |
 
 ## Verification and capacity
 

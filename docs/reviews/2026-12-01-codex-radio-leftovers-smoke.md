@@ -51,6 +51,10 @@ Hosted Pages tip `d4d2c3f` run [46814571043](https://github.com/Albert-Gil/Roads
 3. Accepted and verified — [Pages #262](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46814571043) completed its public Create/Join smoke on `d4d2c3f`. No rerun needed.
 4. Accepted — voluntary departure is handled by the leave path. Describe provider room deletion, unused grants and already-departed identities separately.
 
+### Owner follow-up on B24.1 timing (2026-12-02, America/Los_Angeles)
+
+Adapted — finding 1's "under 1 s" unused-grant acceptance and the follow-up review's timing language are superseded for release. Owner revised B24.1 to pass on HTTP 200 acknowledgements for `DeleteRoom` and unused/departed `RemoveParticipant` calls; the `cffd014` / CI 46830913381 sample meets that requirement. Connected cutoff and zero-subscription checks remain. Public Radio still waits on remaining B25.1 device cases and B25.3.
+
 ## Codex follow-up review
 
 1. **Major · benchmark false failure.** The runner counted only `PARTICIPANT_REMOVED`; LiveKit reports `ROOM_DELETED` for a successful DeleteRoom. Accept either provider reason, report it, and retain checks for zero subscriptions and under 1 s. [Runner](../../tools/duel-audit/bench-radio.mjs#L65), [SDK events](https://docs.livekit.io/reference/client-sdk-js/enums/RoomEvent.html)

@@ -610,7 +610,7 @@ machine info, committed under `docs/benchmarks/results/` only when they back a d
 | B-client | browser, seats 2–8, Low/Medium | draw calls, frame time p50/p95/p99, long tasks |
 | B-reconnect | 50 trials per phase (lobby, drawing, racing, results) | success rate, time to resume |
 | B-gp | full GP (3 rounds) at 2, 4, 6 seats | correctness of standings, time per round |
-| B-voice | 8 participants join/leave, phase transitions | connect success rate, time to revoke (< 1 s), no audio after revoke |
+| B-voice | 8 participants join/leave, phase transitions | connect success rate; HTTP 200 cleanup acks for `DeleteRoom` and unused/departed revocation (under-1 s ack gate dropped, owner 2026-12-02); no audio after revoke |
 | B-restart | SIGTERM during race/lobby | clean exit, client message |
 
 **Six-seat gates** (restated 2026-11-29 after review findings 2, 3 and 5). Estimates never count as passing; the
@@ -810,7 +810,7 @@ release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week pe
 | B21 | Tournament core v2 (5.2) — **done 2026-11-30** (`93074d6`): `src/core/series.ts` seat-keyed 2–8, DNF, v1 migration, ties, identity, invalidation | S | B20 | `series.test.ts` |
 | B22 | Server Series + GP lobby (5.3) — **done 2026-12-01**: server GP (protocol 10) freezes the roster by seat ID at race 1, scores each race once, and uses a 20 s intermission or host Next. The host's lobby ends it. Local tournaments use series v2 with `p0`–`p3`, in-place v1 save migration, 10/6/4/0 points and shared titles on equal points. | M | B08, B15, B18a, B21 | `tests/duels/grand-prix.spec.ts`, `tests/unit/tournament.test.ts`, `tests/unit/series.test.ts` |
 | B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
-| B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby and Results grants, generation revocation and host mute authority (6.2–6.3). | S | B15 | `tests/unit/voice.test.ts` checks cutoff, retry and authority with a fake provider. [LiveKit connected cutoff](../../benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01) passed one eight-player run. Unused and departed-grant revocation evidence remains open. |
+| B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby and Results grants, generation revocation and host mute authority (6.2–6.3). **B24.1 passed 2026-12-02** under the owner-revised HTTP-200 acknowledgement requirement (`cffd014` unused/departed + `DeleteRoom`). | S | B15 | `tests/unit/voice.test.ts`; [connected cutoff](../../benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01); [B24.1 acks](../../benchmarks/2026-12-01-b-voice-staging.md#b241-provider-revocation-acknowledgements) |
 | B25 | **Client implemented 2026-12-01:** lazy voice, first-entry mute and per-seat mic restoration in lobby and Results, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
 | B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain ([record](../../benchmarks/2026-12-02-b26-restart.md)); WAN latency 0/50/150±40/250 with **200/200** at 150±40 ([record](../../benchmarks/2026-12-02-b26-wan-reconnect.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**, owner physical/network checks (OI-3). |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
@@ -923,7 +923,7 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 3 Lifecycle | Done (B15–B18a) |
 | 4 UI | B19/B27/B28b/B28c done; **B32 pending**; iPhone checks pending |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
-| 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; unused/departed revoke + DeleteRoom cutoff and staging unused probe landed; **Restart-tail remeasure, Safari/iPhone and live provider-outage pending** |
+| 6 Radio | B24/B25 implemented, off by default; eight-seat staging recorded; **B24.1 passed** under revised HTTP-200 ack requirement (owner 2026-12-02); B25.2 passed; B25.1 Safari Bluetooth/cellular/drawing cutoff + earlier mic cases recorded (Single/GP cutoff + installed-app still open); **B25.3** owner release pending; public Radio off |
 | 7 Testing | B26 local token+Away, SIGTERM drain and WAN latency profiles validated; 4 h soak owner-deferred; owner device incomplete |
 | 8 Rollout | Not started (flags stay conservative) |
 | 9 Seven/eight seats | Not started; blocked on §12 |
