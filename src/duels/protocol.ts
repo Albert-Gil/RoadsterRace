@@ -38,6 +38,8 @@ export function radioAvailableIn(phase: DuelPhase | 'closed'): phase is 'lobby' 
 }
 export type Rematch = 'same' | 'redraw';
 export interface DriverSeat {
+  /** Whether a disconnected non-Away seat still has a live transport reservation. */
+  reconnecting?: boolean;
   id: string;
   name: string;
   paint: string;

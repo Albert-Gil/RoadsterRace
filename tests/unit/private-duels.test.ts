@@ -199,9 +199,23 @@ describe('private duel transport and authority',()=>{
       const id=guest.room.sessionId,key=room['keys'].get(id);
       expect(key).toBeTruthy();
       guest.room.send('remove',{id:host.room.sessionId});await delay(60);expect(host.view!.drivers).toHaveLength(2);
-      host.room.send('remove',{id});await until(()=>host.view?.drivers.length===1);
+      const closed: number[] = [], dropped: number[] = [];
+      guest.room.onLeave(code=>closed.push(code)); guest.room.onDrop(code=>dropped.push(code));
+      host.room.send('remove',{id});await until(()=>host.view?.drivers.length===1&&closed.length);
       expect(host.view!.phase).toBe('lobby');
+      expect(guest.error?.reason).toBe('removed');
+      expect(closed).toEqual([4002]);expect(dropped).toEqual([]);
       await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow('seat-freed');
+
+      const replacement=new Driver(await client.joinById(host.room.roomId,{...opts,name:'C'}));
+      replacement.room.reconnection.enabled=false;
+      const replacementId=replacement.room.sessionId;
+      const token=replacement.room.reconnectionToken.split(':')[1];
+      replacement.room.connection.close(4001);
+      await until(()=>host.view?.drivers.some(s=>s.id===replacementId&&s.reconnecting));
+      expect(room.checkReconnectionToken(token)).toBe(replacementId);
+      host.room.send('remove',{id:replacementId});
+      await until(()=>host.view?.drivers.length===1&&!room.checkReconnectionToken(token));
     }finally{await Promise.allSettled([host.room.leave(),guest.room.leave()]);}
   });
   it('takes everyone back to the lobby from Results when the host changes circuit, and reopens the room to joins',async()=>{

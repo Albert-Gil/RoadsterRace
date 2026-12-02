@@ -47,8 +47,8 @@ export interface DuelScreen {
   /** Start drawing: shown to the host in the lobby; `startBlocked` says why it is disabled. */
   canStart: boolean;
   startBlocked?: 'needs-two' | 'reconnecting' | 'away';
-  /** Lobby, host only: Away seats the host may free (B18a). */
-  freeable?: { id: string; name: string }[];
+  /** Host-only targets that still occupy a live, reserved or Away seat. */
+  removable?: { id: string; name: string }[];
   /** Results: drivers still choosing, and whether another race is possible. */
   waitingFor: string[];
   enoughForRematch: boolean;
@@ -88,7 +88,7 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine: boolean, standing?: Standing): SeatStatus {
   if (seat.away) return 'away';
-  if (!seat.connected) return 'reconnecting';
+  if (!seat.connected) return seat.reconnecting !== false ? 'reconnecting' : standing?.finished && !seat.withdrawn ? 'finished' : 'out';
   switch (view.phase) {
     case 'lobby': return 'joined';
     case 'drawing': return seat.ready ? 'ready' : you && sendingLine ? 'sending' : 'drawing';
@@ -121,12 +121,16 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
     ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round, ...(view.grandPrix ? { grandPrix: view.grandPrix } : {}),
     openSeats: view.phase === 'lobby' ? Math.max(0, (view.capacity ?? MAX_SEATS) - view.drivers.length) : 0, capacity: view.capacity ?? MAX_SEATS, ownVote: own?.vote ?? null,
   };
+  if (isHost && connection === 'connected') {
+    base.removable = view.drivers.filter(d => d.id !== sessionId && (d.connected || d.away || d.reconnecting !== false))
+      .map(({ id, name }) => ({ id, name }));
+  }
   if (connection === 'reconnecting') return { ...base, kind: 'reconnecting', title: 'Reconnecting…' };
   switch (view.phase) {
     case 'lobby': {
       const away = view.drivers.filter(d => d.away);
       const startBlocked = view.drivers.length < 2 ? 'needs-two' as const : away.length ? 'away' as const : view.drivers.some(d => !d.connected) ? 'reconnecting' as const : undefined;
-      return { ...base, kind: 'room', title: 'Private room', settings: isHost, canStart: isHost, startBlocked, ...(isHost && away.length ? { freeable: away.map(d => ({ id: d.id, name: d.name })) } : {}) };
+      return { ...base, kind: 'room', title: 'Private room', settings: isHost, canStart: isHost, startBlocked };
     }
     case 'drawing':
       // Your own drawing uses the full screen; once your line is in (or on its way), the paddock returns.

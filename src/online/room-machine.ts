@@ -15,8 +15,6 @@ import type { DriverSeat, DuelPhase, DuelVenue, Rematch, RoomView } from '../due
 
 /** Seconds a dropped driver keeps their seat (Colyseus `allowReconnection`); expiry arrives as a `leave`. */
 export const RECONNECT_SECONDS = 30;
-/** Seconds a driver may keep drawing before the host can remove them (the client shows the button 5 s earlier). */
-export const DRAWING_GRACE_SECONDS = 90;
 /** Minimum milliseconds between one seat's line uploads. */
 export const LINE_UPLOAD_INTERVAL_MS = 800;
 /** Seconds staging waits for every connected device to load the circuit before the countdown starts anyway (B16). */
@@ -144,7 +142,7 @@ export class RoomMachine<V extends Venue = Venue> {
   view(now = Date.now()): RoomView {
     const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : this.intermission() ? this.resultsSince + this.intermissionSeconds * 1000 : undefined;
     return { deadline: ends === undefined ? null : { phase: this.phase, remainingMs: Math.max(0, Math.round(ends - now)) }, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
-      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut, away }) => ({ ...(away ? { away: true } : {}), id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
+      drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut, away }) => ({ ...(away ? { away: true } : {}), ...(!connected && !away ? { reconnecting: this.reserved.has(id) } : {}), id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
       physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version, ...(this.schedule ? { grandPrix: this.grandPrixView() } : {}) };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
@@ -209,13 +207,12 @@ export class RoomMachine<V extends Venue = Venue> {
         this.schedule = schedule; this.venue = venue; this.laps = laps as number; this.capacity = capacity as number;
         return { effects: [...effects, { type: 'publish' }] };
       }
-      // The host kicks any other seat. A live socket is closed (4002); that drop gets no reconnect.
-      // An Away lobby seat is freed in place. A seat with no socket is dropped now (a running car is withdrawn).
+      // Commit removal before notifying the socket. Keep the race roster indices until the round ends.
       case 'remove': {
         const target = this.seats.find(s => s.id === command.id);
-        if (command.by !== this.host || !target || target.id === command.by) return none();
+        if (command.by !== this.host || !target || target.id === command.by || this.removed.has(target.id) ||
+          !(target.connected || target.away || this.reserved.has(target.id))) return none();
         if (target.connected || this.reserved.has(target.id)) this.removed.add(target.id);
-        if (target.connected) return { effects: [{ type: 'kick', id: target.id }] };
         const gone = this.leave(target.id, command.carRunning === true, now);
         return { effects: [{ type: 'kick', id: target.id }, ...gone.effects] };
       }
@@ -236,7 +233,7 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'press': {
         // A command from an earlier round is dropped: that client already cleared it on the round change.
         const seat = this.seat(command.by), sequence = command.sequence as number;
-        if (command.round !== this.round || !seat || !Number.isSafeInteger(sequence)) return { effects: [], press: 'ignore' };
+        if (command.round !== this.round || !seat?.connected || !Number.isSafeInteger(sequence)) return { effects: [], press: 'ignore' };
         if (sequence <= seat.lastSequence) return { effects: [], press: 'duplicate' };
         seat.lastSequence = sequence;
         return { effects: [], press: this.phase !== 'racing' || seat.withdrawn ? 'unavailable' : 'racing' };
@@ -255,14 +252,14 @@ export class RoomMachine<V extends Venue = Venue> {
       case 'rematch': {
         if (this.series) return none(); // B22: a Grand Prix moves on by deadline or Next; the host's lobby ends it
         const seat = this.seat(command.by);
-        if (!seat || this.phase !== 'results' || command.round !== this.round || (command.vote !== 'same' && command.vote !== 'redraw')) return none();
+        if (!seat?.connected || this.phase !== 'results' || command.round !== this.round || (command.vote !== 'same' && command.vote !== 'redraw')) return none();
         seat.vote = command.vote as Rematch;
         return this.checkVotes(now);
       }
       case 'drop': {
         // A driver the host removed gets no reconnect window.
-        if (this.removed.has(command.id)) return { effects: [], reconnect: false };
         const seat = this.seat(command.id);
+        if (!seat?.connected || this.removed.has(command.id)) return { effects: [], reconnect: false };
         this.reserved.add(command.id); if (seat) seat.connected = false;
         if (command.id === this.host) { this.hostDroppedAt = now; this.droppedHost = command.id; }
         if (this.phase === 'staging' && this.stagingDone()) return { effects: [...this.toCountdown().effects], reconnect: true };
@@ -276,12 +273,12 @@ export class RoomMachine<V extends Venue = Venue> {
         // A complete ballot waited only for this reservation (B18a follow-up 5).
         return this.phase === 'results' ? this.checkVotes(now) : publish();
       }
-      case 'leave': this.removed.delete(command.id); return this.leave(command.id, command.carRunning, now);
+      case 'leave': return this.removed.delete(command.id) ? none() : this.leave(command.id, command.carRunning, now);
       case 'away': {
         // A removed seat, or one already gone, leaves for good; otherwise it stays (counted against capacity) until its
         // device rejoins with its seat key or the host frees it in the lobby. Mid-race its car keeps following its line.
         const seat = this.seat(command.id);
-        if (!seat || this.removed.delete(command.id)) return this.leave(command.id, command.carRunning, now);
+        if (this.removed.delete(command.id) || !seat) return none();
         this.reserved.delete(command.id); seat.connected = false; seat.away = true;
         // While drawing, an Away seat without a line sits out at once, so the others need not wait for the deadline.
         if (this.phase === 'drawing' && !seat.ready) { this.sitOut(seat); if (this.seats.every(s => s.ready)) return this.resolveDrawing(now); }

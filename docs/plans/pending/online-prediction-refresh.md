@@ -1,6 +1,6 @@
 # Online prediction and server refresh
 
-Status: **20 Hz playback fixes implemented**. [Rendering and cadence trials](../../benchmarks/2026-12-02-private-race-motion.md) support keeping 20 Hz and the own-stroke-only protocol for this iteration. SYNC-04 physical acceptance is pending.
+Status: **20 Hz playback fixes implemented**. [Rendering and cadence trials](../../benchmarks/2026-12-02-private-race-motion.md) support keeping 20 Hz and the own-stroke-only protocol for this iteration. SYNC-04 has partial owner acceptance. Online play is significantly smoother, with some jitter remaining.
 
 Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 
@@ -45,6 +45,8 @@ Measure whether sending the same full-state frame more often improves visible mo
 Eight seats at 60 Hz passes the ADR 0002 150 KB/s line where delta encoding would be reconsidered. That is a reason to measure 30 Hz first, not a decision to ship it. Record step time, frame-build time, broadcast time, `behindMs`, and wire bytes. Stop if the Free CPU budget or `behindMs` moves. A same-shape frame needs no protocol-number bump if an older client still interpolates by tick; confirm that with a test rather than assuming a new contract.
 
 ### SYNC-04 — Checks
+
+Owner playtest (2026-12-02): online play worked and felt significantly smoother, with some jitter remaining. The report did not identify which car or maneuver triggered it. Keep SYNC-04 open until the residual jump is isolated and the physical check passes.
 
 Prediction-only and rate changes must not alter race results: `pnpm test:legacy`, plus `pnpm typecheck`, `pnpm test`, `pnpm build`, and the duel playback / own-car / latency tests. Acceptance on a physical iPhone is that online cars stop jumping while Auto is allowed to sit on Low. A smoother picture from a higher graphics tier does not pass SYNC-04.
 

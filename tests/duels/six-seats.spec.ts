@@ -35,6 +35,15 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
       await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
     }
     await expect(room).toContainText('6 of 6 drivers', { timeout: 30000 });
+    const remove = room.getByRole('button', { name: 'Remove driver', exact: true });
+    await expect(remove).toHaveCount(1);
+    await remove.click();
+    await expect(room.getByRole('button', { name: /^Remove Guest [1-5], driver [2-6]$/ })).toHaveCount(5);
+    await room.getByRole('button', { name: 'Remove Guest 5, driver 6' }).click();
+    await room.getByRole('button', { name: 'No, keep driver' }).click();
+    await expect(remove).toHaveAttribute('aria-pressed', 'true');
+    await remove.click();
+    await expect(room).toContainText('6 of 6 drivers');
     await host.getByRole('button', { name: 'Start drawing' }).click();
     // B15: the room's drawing deadline counts down on every drawing screen.
     await expect(host.locator('.duel-deadline')).toHaveText(/^\d+ s$/, { timeout: 15000 });

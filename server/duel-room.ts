@@ -34,7 +34,7 @@ export function duelTracks(): Map<string, TrackDefinition> {
 const tickMs = 1000 / 60;
 /** Circuit of each counted room on this process. Limits: server/capacity.ts (Render Free has 0.1 CPU; tune from /stats). */
 const openRooms: { circuit: string; seats: number }[] = [];
-export { DRAWING_GRACE_SECONDS, RECONNECT_SECONDS } from '../src/online/room-machine';
+export { RECONNECT_SECONDS } from '../src/online/room-machine';
 /** How stale a press's observed tick may be (1 s): a slow phone's press still counts, applied on arrival. */
 const ABILITY_WINDOW_TICKS = 60;
 const creations: number[] = [];
@@ -224,7 +224,15 @@ export class DuelRoom extends Room {
       case 'beginCountdown': this.accumulator=0; break;
       case 'resetRace': this.race=undefined; this.awaiting=[]; this.events=[]; break;
       case 'clearAbilities': this.awaiting=[]; break;
-      case 'kick': this.keys.delete(effect.id); this.clientOf(effect.id)?.leave(4002); break;
+      case 'kick': {
+        this.keys.delete(effect.id);
+        this.reconnections.get(effect.id)?.reject(new Error('removed'));
+        const client = this.clientOf(effect.id);
+        if (client) this.fail(client, 'removed');
+        this.voice?.leave(effect.id);
+        client?.leave(4002);
+        break;
+      }
       case 'circuit': case 'schedule': this.recount(); break;
       // Settings change only in the lobby: held seats count, so a cut to the seated number locks it and a rise reopens it.
       case 'capacity': this.maxClients=effect.capacity; this.recount(); break;
@@ -269,6 +277,7 @@ export class DuelRoom extends Room {
   }
   /** B18a: the seat a client drives (its session id unless it rejoined an Away seat with that seat's key). */
   private seatOf=new Map<string,string>(); private keys=new Map<string,string>();
+  private reconnections = new Map<string, ReturnType<Room['allowReconnection']>>();
   private sid(c: Client) { return this.seatOf.get(c.sessionId) ?? c.sessionId; }
   private voiceSeat(c: Client) { const id=this.sid(c); return this.machine.seat(id)?.connected ? id : undefined; }
   private clientOf(seatId: string) { return this.clients.find(c=>this.sid(c)===seatId); }
@@ -364,15 +373,17 @@ export class DuelRoom extends Room {
     });
   }
   async onDrop(c:Client) {
-    this.voice?.leave(this.sid(c));
-    // A driver the host removed gets no reconnect window (the machine says so).
-    // A removed driver gets no window and leaves for good at once (Colyseus calls only onDrop for that close).
-    if(!this.apply({type:'drop',id:this.sid(c)}).reconnect) return this.onLeave(c,CloseCode.CONSENTED);
-    try {await this.allowReconnection(c,this.reconnectSeconds);} catch { /* onLeave finalizes the seat */ }
+    const id = this.sid(c);
+    this.voice?.leave(id);
+    if (!this.apply({type:'drop',id}).reconnect) return;
+    const reservation = this.allowReconnection(c, this.reconnectSeconds);
+    this.reconnections.set(id, reservation);
+    try { await reservation; } catch { /* onLeave finalizes the seat */ }
+    finally { if (this.reconnections.get(id) === reservation) this.reconnections.delete(id); }
   }
   onReconnect(c:Client) {
     const id=this.sid(c);
-    if(!this.keys.has(id)) { c.leave(4002); return; }
+    if(!this.keys.has(id)) { this.fail(c, 'removed'); c.leave(4002); return; }
     this.apply({type:'reconnect',id});
   }
   /** An explicit Home (consented) leaves for good; an expired reconnect window leaves the seat Away (B18a). */

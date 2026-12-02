@@ -41,10 +41,6 @@ export interface RoomExtras {
   venues: readonly { id: string; name: string }[];
   /** Seats each circuit may offer (/health.maxSeats; absent = four). */
   maxSeats?: Readonly<Record<string, number>>;
-  /** Drivers the host may remove after the drawing grace period. */
-  removable: readonly { id: string; name: string }[];
-  /** Other guests the host may kick now. Private room only. */
-  kickable?: readonly { id: string; name: string }[];
   /** A guided-first-race card to show on this screen, and what dismissing it does. */
   coach?: { id: CoachId; dismiss(): void };
 }
@@ -140,6 +136,8 @@ export class Paddock {
   private time = el('p', '', 'paddock-time');
   private cards = new Map<string, HTMLLIElement>();
   private screenKey = '';
+  private removing = false;
+  private removalTarget?: string;
   private actionKey = '';
   private venueKey = '';
   private announced = '';
@@ -205,6 +203,7 @@ export class Paddock {
   /** Fades out over the interface motion time (none with reduced motion); the scene renders again at once. */
   close(immediate = false) {
     this.screenKey = '';
+    this.removing = false; this.removalTarget = undefined;
     if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.cancelClose();
       if (this.dialog.open) this.dialog.close();
@@ -219,7 +218,7 @@ export class Paddock {
 
   /** A new interactive screen: presses that began on the previous one cannot act here. */
   private enter(key: string, title: string) {
-    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
+    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.removing = false; this.removalTarget = undefined; this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
     setText(this.title, title);
     this.cancelClose();
     if (!this.dialog.open) {
@@ -377,8 +376,6 @@ export class Paddock {
     }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
-    this.renderCards(screen);
-    if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
       this.startBlocked = !!screen.startBlocked;
@@ -386,7 +383,8 @@ export class Paddock {
       setText(this.roomSummary.firstElementChild!, screen.grandPrix ? `GRAND PRIX · ${screen.grandPrix.schedule.length} RACES` : (screen.circuitName ?? '').toUpperCase());
       setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${screen.capacity ?? MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
     }
-    this.renderActions(screen, extras);
+    this.renderRemoval(screen, extras);
+    if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.announce(screen);
   }
 
@@ -492,8 +490,30 @@ export class Paddock {
     }
   }
 
-  private renderCards(screen: DuelScreen) {
-    const showCards = screen.kind !== 'menu' && this.dialog.dataset.compact !== 'true';
+  private renderRemoval(screen: DuelScreen, extras: RoomExtras) {
+    const targets = ['room', 'waiting', 'results', 'menu'].includes(screen.kind) ? screen.removable ?? [] : [];
+    if (!targets.length) this.removing = false;
+    const target = this.removing ? targets.find(driver => driver.id === this.removalTarget) : undefined;
+    this.removalTarget = target?.id;
+    const update = (id?: string) => {
+      this.removalTarget = id;
+      this.renderRemoval(screen, extras);
+      this.announce(screen);
+      this.actions.querySelector<HTMLButtonElement>(id ? '[data-removal-no]' : '[data-remove-mode]')?.focus();
+    };
+    this.renderCards(screen, this.removing && !target ? targets.map(driver => driver.id) : [], update);
+    this.renderActions(screen, extras, targets.length > 0, () => {
+      this.removing = !this.removing;
+      update();
+    }, target && {
+      name: target.name,
+      cancel: () => update(),
+      confirm: () => { this.handlers.remove(target.id); update(); },
+    });
+  }
+
+  private renderCards(screen: DuelScreen, selectable: readonly string[], select: (id: string) => void) {
+    const showCards = this.removing || screen.kind !== 'menu' && this.dialog.dataset.compact !== 'true';
     this.seats.hidden = !showCards;
     if (!showCards) return;
     const keep = new Set(screen.cards.map(c => c.id));
@@ -503,6 +523,14 @@ export class Paddock {
       let li = this.cards.get(card.id);
       if (!li) { li = this.createCard(); this.cards.set(card.id, li); }
       this.updateCard(li, card, screen.kind === 'results');
+      const picker = li.querySelector<HTMLButtonElement>('.seat-remove');
+      if (selectable.includes(card.id)) {
+        const action = picker ?? el('button', '', 'seat-remove');
+        action.type = 'button';
+        action.setAttribute('aria-label', `Remove ${card.name}, driver ${card.number}`);
+        action.onclick = () => select(card.id);
+        if (!picker) li.append(action);
+      } else picker?.remove();
       // Order by seat (or rank on Results) while moving as few nodes as possible.
       const at: Element | null = previous ? previous.nextElementSibling : this.seats.firstElementChild;
       if (at !== li) this.seats.insertBefore(li, at);
@@ -653,22 +681,32 @@ export class Paddock {
     }
     if (!this.gpDraft && (schedule || !screen.isHost)) this.gpSection.append(el('p', schedule ? `Grand Prix: ${schedule.map(duelVenueName).join(' → ')}` : 'Single race', 'gp-schedule'));
   }
-  private renderActions(screen: DuelScreen, extras: RoomExtras) {
+  private renderActions(screen: DuelScreen, extras: RoomExtras, canRemove: boolean, toggleRemoval: () => void,
+    confirmation?: { name: string; confirm: () => void; cancel: () => void }) {
     const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const canShare = typeof share.share === 'function';
-    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch, screen.canChangeCircuit, screen.freeable?.map(f => f.id).join(','), screen.grandPrix?.schedule.join(','), screen.grandPrix?.scored, screen.canNext, extras.code, extras.link, canShare, extras.removable.map(r => r.id).join(','), (extras.kickable ?? []).map(k => k.id).join(',')].join('|');
+    const key = [screen.kind, screen.canStart, screen.startBlocked, screen.ownVote, screen.enoughForRematch,
+      screen.canChangeCircuit, screen.grandPrix?.schedule.join(','), screen.grandPrix?.scored, screen.canNext,
+      extras.code, extras.link, canShare, canRemove, this.removing, this.removalTarget, confirmation?.name].join('|');
     if (key === this.actionKey) return;
     // Rebuilding the buttons would drop focus: restore it to the same action afterwards.
     const focused = (document.activeElement as HTMLElement | null)?.closest?.('.paddock-actions button')?.textContent?.trim();
     this.actionKey = key;
+    if (confirmation) {
+      const prompt = el('p', `Remove ${confirmation.name} from the room?`, 'paddock-remove-prompt');
+      prompt.setAttribute('role', 'status');
+      const no = button('No, keep driver', confirmation.cancel);
+      no.dataset.removalNo = '';
+      const yes = button('Yes, remove', confirmation.confirm, true);
+      this.actions.replaceChildren(prompt, no, yes);
+      return;
+    }
     const list: HTMLButtonElement[] = [];
     if (screen.kind === 'room') {
       if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
-      for (const f of screen.freeable ?? []) list.push(button(`Free ${f.name}’s seat`, () => this.handlers.remove(f.id)));
       if (screen.canStart) { this.startButton = button('Start drawing', () => this.handlers.start(), true); this.syncStart(); list.push(this.startButton); }
     }
-    if (screen.kind === 'waiting') for (const d of extras.removable) list.push(button(`Remove ${d.name}`, () => this.handlers.remove(d.id)));
     if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
       if (screen.canNext) list.push(button('Next race', () => this.handlers.next(), true));
       if (screen.canChangeCircuit) list.push(button('Back to lobby', () => this.handlers.lobby(), !screen.canNext));
@@ -681,8 +719,12 @@ export class Paddock {
     }
     if (screen.kind === 'intro') list.push(button('Skip', () => this.handlers.skipIntro(), true));
     if (screen.kind === 'menu') list.push(button('Resume', () => this.handlers.resume(), true));
-    if (screen.kind === 'room' || screen.kind === 'waiting' || screen.kind === 'results' || screen.kind === 'menu')
-      for (const d of extras.kickable ?? []) list.push(button(`Kick ${d.name}`, () => this.handlers.remove(d.id)));
+    if (canRemove) {
+      const remove = button('Remove driver', toggleRemoval);
+      remove.dataset.removeMode = '';
+      remove.setAttribute('aria-pressed', String(this.removing));
+      list.push(remove);
+    }
     const home = button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home());
     if (screen.kind === 'room') {
       // Race Setup footer: summary on the left; Home, the invite and Start drawing on the right.
@@ -698,7 +740,8 @@ export class Paddock {
   /** One status line per meaningful change (screen readers hear it once). */
   private announce(screen: DuelScreen) {
     let text = '';
-    if (screen.kind === 'room' && screen.isHost) text = screen.startBlocked === 'needs-two' ? 'Share the invite: a race needs at least two drivers.' : screen.startBlocked === 'reconnecting' ? 'Waiting for a driver to reconnect.' : screen.startBlocked === 'away' ? 'A driver is away: wait for them to rejoin, or free their seat.' : '';
+    if (this.removing && !this.removalTarget) text = 'Select the driver to remove.';
+    else if (screen.kind === 'room' && screen.isHost) text = screen.startBlocked === 'needs-two' ? 'Share the invite: a race needs at least two drivers.' : screen.startBlocked === 'reconnecting' ? 'Waiting for a driver to reconnect.' : screen.startBlocked === 'away' ? 'A driver is away: wait for them to rejoin, or free their seat.' : '';
     else if (screen.kind === 'room') text = 'Waiting for the host to start.';
     else if (screen.kind === 'waiting') { const drawing = screen.cards.filter(c => c.status === 'drawing').map(c => c.name); text = screen.cards.some(c => c.you && c.status === 'sending') ? 'Sending your line to the room…' : drawing.length ? `Waiting for ${drawing.join(', ')}.` : screen.cards.some(c => c.status === 'reconnecting') ? 'Waiting for a driver to reconnect.' : 'Lines locked. Countdown starts automatically.'; }
     else if (screen.kind === 'intro') text = `${screen.circuitName}: your drawing starts in a moment.`;

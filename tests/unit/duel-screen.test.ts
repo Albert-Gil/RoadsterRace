@@ -91,11 +91,20 @@ describe('Private Races screen model', () => {
       { player: 2, rank: 3, progress: 1, finished: true, finishTime: 31 }, { player: 3, rank: 4, progress: 1, finished: true, finishTime: 32 }, { player: 4, rank: 5, progress: 0.4, finished: false, finishTime: null }];
     expect(duelScreen(input({ view, order })).podium?.map(c => [c.name, c.rank])).toEqual([['A', 1], ['B', 1], ['C', 3]]);
   });
+  it('offers a reconnecting seat for removal and leaves removed finishers in Results', () => {
+    const view = room({ phase: 'results', drivers: [
+      seat('a'), seat('b', { connected: false, reconnecting: true }), seat('c', { connected: false, reconnecting: false }),
+    ] });
+    const order = [{ player: 2, rank: 1, progress: 1, finished: true, finishTime: 30 }];
+    const screen = duelScreen(input({ view, order }));
+    expect(screen.removable).toEqual([{ id: 'b', name: 'B' }]);
+    expect(screen.cards.find(card => card.id === 'c')).toMatchObject({ status: 'finished', rank: 1 });
+  });
   it('B18a: an Away seat reads Away, blocks the start and is offered to the host to free', () => {
     const view = room({ drivers: [seat('a'), seat('b'), seat('c', { connected: false, away: true })] });
     const host = duelScreen(input({ view }));
-    expect([host.startBlocked, host.freeable, host.cards[2].status]).toEqual(['away', [{ id: 'c', name: 'C' }], 'away']);
-    expect(duelScreen(input({ view, sessionId: 'b' })).freeable).toBeUndefined();
+    expect([host.startBlocked, host.removable, host.cards[2].status]).toEqual(['away', [{ id: 'b', name: 'B' }, { id: 'c', name: 'C' }], 'away']);
+    expect(duelScreen(input({ view, sessionId: 'b' })).removable).toBeUndefined();
   });
   it('B16: reports loaded once per round, only in staging and only once the scene is ready', () => {
     const staging = room({ phase: 'staging', round: 2 });

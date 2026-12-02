@@ -155,17 +155,23 @@ describe('RoomMachine (B08)', () => {
     const m = lobby(['h', 'g', 'x']); m.apply({ type: 'start', by: 'h' }, 0);
     expect(m.apply({ type: 'remove', by: 'h', id: 'h' }, 0).effects).toEqual([]);
     m.apply({ type: 'line', by: 'x', round: 1, samples: 'r' }, 1);
-    expect(m.apply({ type: 'remove', by: 'h', id: 'x' }, 1).effects).toEqual([{ type: 'kick', id: 'x' }]);
-    expect(m.apply({ type: 'remove', by: 'h', id: 'g' }, 1).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    expect(types(m.apply({ type: 'remove', by: 'h', id: 'x' }, 1))).toEqual(['kick', 'publish']);
+    expect(m.seats.map(s => s.id)).toEqual(['h', 'g']);
+    expect(types(m.apply({ type: 'remove', by: 'h', id: 'g' }, 1))).toEqual(['kick', 'unlock', 'publish']);
+    expect(m.phase).toBe('lobby');
+    expect(m.seats.map(s => s.id)).toEqual(['h']);
     expect(m.apply({ type: 'drop', id: 'g' }, 2)).toEqual({ effects: [], reconnect: false });
-    expect(types(m.apply({ type: 'leave', id: 'g', carRunning: false }, 2))).toEqual(['publish']);
-    expect(m.seats.map(s => s.id)).toEqual(['h', 'x']);
+    expect(m.apply({ type: 'leave', id: 'g', carRunning: false }, 2).effects).toEqual([]);
     const lobbyKick = lobby();
-    expect(lobbyKick.apply({ type: 'remove', by: 'h', id: 'g' }, 0).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    expect(types(lobbyKick.apply({ type: 'remove', by: 'h', id: 'g' }, 0))).toEqual(['kick', 'publish']);
+    expect(lobbyKick.seat('g')).toBeUndefined();
     const dropped = lobby(['h', 'g']); dropped.apply({ type: 'drop', id: 'g' }, 0);
     expect(dropped.apply({ type: 'remove', by: 'h', id: 'g' }, 1).effects[0]).toEqual({ type: 'kick', id: 'g' });
     expect(dropped.seats.map(s => s.id)).toEqual(['h']);
-    expect(racing().apply({ type: 'remove', by: 'h', id: 'g' }, 0).effects).toEqual([{ type: 'kick', id: 'g' }]);
+    expect(dropped.reserved.has('g')).toBe(false);
+    const inRace = racing();
+    expect(types(inRace.apply({ type: 'remove', by: 'h', id: 'g', carRunning: true }, 0))).toEqual(['kick', 'withdrawCar', 'publish']);
+    expect(inRace.view().drivers.find(d => d.id === 'g')).toMatchObject({ connected: false, reconnecting: false, withdrawn: true });
   });
 
   it('leaving while drawing returns to the lobby below two seats; otherwise the rest may start racing', () => {

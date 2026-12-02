@@ -35,8 +35,6 @@ interface Hooks {
   /** Where your own car is drawn right now (diagnostics: display error against the server at press time). */
   ownShown?():{x:number;z:number;buffered?:{x:number;z:number};display?:Record<string,unknown>}|undefined;
 }
-/** Matches the server's DRAWING_GRACE_SECONDS (src/online/room-machine.ts). */
-const DRAWING_GRACE=90;
 /** B19 4.2: the track intro before each drawing (skippable). */
 const INTRO_MS=2000;
 export class DuelClient {
@@ -44,8 +42,6 @@ export class DuelClient {
   view?:RoomView;
   latest?:RaceFrame;
   private sequence=0;
-  private drawingShownAt=0;
-  private graceTimer?:number;
   private cooldowns?:Cooldowns;
   /** A press made in the last countdown beat, sent with the first racing frame. */
   private queued?:Ability;
@@ -268,17 +264,37 @@ export class DuelClient {
       room.onMessage('cooldowns',(c:Cooldowns)=>{if(live())this.cooldowns=c;});
       room.onMessage('ability-result',(r:AbilityResult)=>{if(live())this.settle(r);});
       room.onMessage('ownLine',(data:{samples:DrawingPacket;sequence:number})=>{if(!live())return;this.sequence=Math.max(this.sequence,data.sequence);this.hooks.ownLine(data.samples.map(([x,z,time])=>({x,z,time})));});
-      room.onMessage('error',(error:DuelError)=>{if(live())this.roomError(error);});
+      room.onMessage('error',(error:DuelError)=>{
+        if(!live())return;
+        if(error.reason==='removed'){
+          this.endRoom(room,4002);
+          void room.leave().catch(()=>{});
+        }else this.roomError(error);
+      });
       room.onMessage('voice-grant',(grant:RadioGrant)=>{if(live()&&!this.disconnected)void this.radio.grant(grant);});
       room.onMessage('voice-state',(state:RadioState)=>{if(live()&&!this.disconnected)this.radio.state(state);});
       room.onDrop(()=>{if(!live())return;this.disconnected=true;this.radio.offer();this.pending=[];this.queued=undefined;this.present();});
       room.onReconnect(()=>{if(!live())return;this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
-      room.onLeave((code:number)=>{this.gone=true;this.radio.offer();this.radioListeners.abort();this.stopRoomTimers();if(code===4002||code===4003)storeHeld(room.roomId,null);if(!this.closed)this.paddock.message('closed','Room closed',code===4002?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,[{label:'Home',action:()=>this.leave(),primary:true}]);});
+      room.onLeave((code:number)=>this.endRoom(room,code));
       room.send('sync');
     }catch(e){if(!this.closed)this.connectionError(mapConnectionFailure(e,attempt),()=>void this.connect(code,options));}
     finally{clearTimeout(wake);this.connecting=false;delete this.paddock.dialog.dataset.connecting;}
+  }
+  private endRoom(room:Room,code:number){
+    if(this.closed||this.gone||this.room!==room)return;
+    this.gone=true;this.pending=[];this.queued=undefined;
+    this.radio.offer();this.radioListeners.abort();this.stopRoomTimers();
+    const removed=code===4002;
+    if(removed||code===4003){
+      const token=savedSeat(room.roomId);if(token)forgetSeat(token);
+      storeHeld(room.roomId,null);
+    }
+    if(removed){room.reconnection.enabled=false;this.clearRoomInvite();}
+    this.paddock.message(removed?'removed':'closed',removed?'Removed from room':'Room closed',
+      removed?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,
+      [{label:'Home',action:()=>this.leave(),primary:true}]);
   }
   private forgetRejoin(code:string,token?:string,held?:HeldSeat){
     if(token)forgetSeat(token);
@@ -307,9 +323,10 @@ export class DuelClient {
     this.view=view;this.offerRadio();this.reportLoaded();this.trackDeadline();
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
-      this.roundDrawn=view.round;this.drawingShownAt=performance.now();this.hooks.draw(view);
+      const shownAt=performance.now();
+      this.roundDrawn=view.round;this.hooks.draw(view);
       // B19 4.2: a 2 s skippable track intro before the drawing (the server deadline is already running).
-      this.introUntil=this.drawingShownAt+INTRO_MS;clearTimeout(this.introTimer);this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
+      this.introUntil=shownAt+INTRO_MS;clearTimeout(this.introTimer);this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
     }
     this.present();
   }
@@ -323,21 +340,8 @@ export class DuelClient {
     const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
-    const removable:{id:string;name:string}[]=[];
-    if(screen.kind==='waiting'&&screen.isHost){
-      const waited=(performance.now()-this.drawingShownAt)/1000;
-      for(const d of view.drivers.filter(d=>!d.ready&&d.id!==this.ownId)){
-        if(waited>=DRAWING_GRACE)removable.push({id:d.id,name:d.name});
-        else if(this.graceTimer===undefined)this.graceTimer=window.setTimeout(()=>{this.graceTimer=undefined;this.present();},Math.max(500,(DRAWING_GRACE-waited)*1000+200));
-      }
-    }
-    const kickable:{id:string;name:string}[]=[];
-    if(screen.isHost&&(screen.kind==='room'||screen.kind==='waiting'||screen.kind==='results'||screen.kind==='menu')){
-      const skip=new Set([...(screen.freeable??[]).map(f=>f.id),...removable.map(r=>r.id)]);
-      for(const d of view.drivers) if(d.id!==this.ownId&&!skip.has(d.id)) kickable.push({id:d.id,name:d.name});
-    }
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
-    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,removable,kickable,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
+    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
     this.deadlineTick();
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */
@@ -351,7 +355,7 @@ export class DuelClient {
   /** B18a: the seat this device drives (its session id, unless it rejoined an Away seat). */
   private seatId?:string;
   private get ownId(){return this.seatId??this.room?.sessionId;}
-  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;clearTimeout(this.graceTimer);this.graceTimer=undefined;}
+  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;}
   private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
   private trackDeadline(){
     const v=this.view;if(!v?.deadline){this.deadlineTick();return;}
@@ -405,7 +409,7 @@ export class DuelClient {
     if(action==='retry'&&retry)Paddock.statusAction(this.status,'Try again',()=>{this.status.textContent='';retry();});
   }
   press(ability:Ability){
-    if(this.menu||this.disconnected||!this.latest)return;
+    if(this.gone||this.menu||this.disconnected||!this.latest)return;
     // Within the last countdown beat a press is held and sent at GO; earlier presses are ignored.
     if(this.view?.phase==='countdown'){if(this.latest.countdown>0&&this.latest.countdown<=60)this.queued=ability;return;}
     if(this.view?.phase!=='racing')return;
@@ -457,7 +461,10 @@ export class DuelClient {
     // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
     this.stopRoomTimers();
     if(this.room)void this.room.leave().catch(()=>{});
-    const url=new URL(location.href);url.searchParams.delete('duel');url.searchParams.delete('duelCircuit');url.searchParams.delete('since');history.replaceState(null,'',url);
+    this.clearRoomInvite();
     this.hooks.home();
+  }
+  private clearRoomInvite(){
+    const url=new URL(location.href);url.searchParams.delete('duel');url.searchParams.delete('duelCircuit');url.searchParams.delete('since');history.replaceState(null,'',url);
   }
 }

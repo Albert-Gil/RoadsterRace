@@ -20,7 +20,7 @@ test('B18a: Away after closing the app, then one-tap Rejoin restores the same se
     await expect(dialog).toContainText('2 of', { timeout: 60000 });
     await first.close(); // the app is closed: no explicit leave
     await expect(dialog.locator('.seat-card[data-status="away"]')).toHaveCount(1, { timeout: 60000 });
-    await expect(dialog.getByRole('button', { name: 'Free Guest’s seat' })).toBeVisible();
+    await expect(dialog.getByRole('button', { name: 'Remove driver', exact: true })).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Start drawing' })).toBeDisabled();
     const again = await guestContext.newPage(); again.on('pageerror', e => errors.push(e.message));
     await again.goto('/');
@@ -32,7 +32,9 @@ test('B18a: Away after closing the app, then one-tap Rejoin restores the same se
 
     await again.close();
     await expect(dialog.locator('.seat-card[data-status="away"]')).toHaveCount(1, { timeout: 60000 });
-    await dialog.getByRole('button', { name: 'Free Guest’s seat' }).click();
+    await dialog.getByRole('button', { name: 'Remove driver', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Remove Guest, driver 2' }).click();
+    await dialog.getByRole('button', { name: 'Yes, remove' }).click();
     await expect(dialog.locator('.seat-card[data-status="away"]')).toHaveCount(0);
     const freed = await guestContext.newPage(); freed.on('pageerror', e => errors.push(e.message));
     await freed.goto('/');
@@ -85,4 +87,56 @@ test('a saved race can be retried during a network failure and is removed once t
   await expect(dialog.getByRole('button', { name: 'Join room', exact: true })).toBeEnabled();
   await dialog.getByRole('button', { name: 'Home', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Rejoin your race' })).toHaveCount(0);
+});
+
+
+test('the host confirms removal and the guest goes straight to a Home-only notice', async ({ browser }) => {
+  const hostContext = await browser.newContext({ viewport: { width: 430, height: 760 } });
+  const guestContext = await browser.newContext({ viewport: { width: 430, height: 760 } });
+  const [host, guest] = await Promise.all([hostContext.newPage(), guestContext.newPage()]);
+  try {
+    await host.goto('/');
+    await host.getByRole('button', { name: 'Multiplayer' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
+    await host.getByRole('button', { name: 'Create room' }).click();
+    const room = host.getByRole('dialog');
+    await expect(room.getByRole('heading', { name: 'Private room' })).toBeVisible({ timeout: 45000 });
+    await guest.goto(host.url());
+    await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
+    await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    const guestRoom = guest.getByRole('dialog');
+    await expect(guestRoom.getByRole('heading', { name: 'Private room' })).toBeVisible({ timeout: 45000 });
+    const mode = room.getByRole('button', { name: 'Remove driver', exact: true });
+    await expect(guestRoom.getByRole('button', { name: 'Remove driver', exact: true })).toHaveCount(0);
+    await mode.click();
+    const card = room.getByRole('button', { name: 'Remove Guest, driver 2' });
+    await card.click();
+    await expect(room.getByText('Remove Guest from the room?')).toBeVisible();
+    await room.getByRole('button', { name: 'No, keep driver' }).click();
+    await expect(mode).toHaveAttribute('aria-pressed', 'true');
+    await expect(guestRoom.getByRole('heading', { name: 'Private room' })).toBeVisible();
+
+    const reconnecting = await guest.evaluateHandle(() => {
+      const saw = { value: false };
+      new MutationObserver(records => {
+        if (records.some(record => record.oldValue === 'reconnecting') ||
+          document.querySelector('dialog[data-screen="reconnecting"]')) saw.value = true;
+      }).observe(document.querySelector('dialog.paddock')!, { attributes: true, attributeOldValue: true, attributeFilter: ['data-screen'] });
+      return saw;
+    });
+    await card.click();
+    await room.getByRole('button', { name: 'Yes, remove' }).click();
+    await expect(guestRoom.getByRole('heading', { name: 'Removed from room' })).toBeVisible({ timeout: 5000 });
+    await expect(guestRoom.getByText('The host removed you from this private race.')).toBeVisible();
+    await expect(guestRoom.getByRole('button')).toHaveText(['Home']);
+    await expect(room).toContainText('1 of 4 drivers');
+    expect(await reconnecting.evaluate(state => state.value)).toBe(false);
+    expect(await guest.evaluate(() => [
+      localStorage.getItem('roadster-duel-seat-v1'),
+      new URL(location.href).searchParams.get('duel'),
+    ])).toEqual([null, null]);
+    await guestRoom.getByRole('button', { name: 'Home', exact: true }).click();
+    await expect(guest.getByRole('button', { name: 'Multiplayer' })).toBeVisible();
+    await expect(guest.getByRole('button', { name: 'Rejoin your race' })).toHaveCount(0);
+  } finally { await Promise.all([hostContext, guestContext].map(c => c.close())); }
 });
