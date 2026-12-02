@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-02 | Review Cursor handoff | Cursor changes and independent review |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Independent review of Cursor handoff
+- Commit: `64a6cc1` [review and evidence](docs/reviews/2026-12-02-codex-cursor-handoff.md).
+- Findings: Protocol 11 left a failing Pages assertion. A kicked Away seat can return in the next lobby. Speed Cup can lose the drawing deadline after a failed lock. Whole-lap draft continuation and the first SYNC-01 lead correction also need follow-up.
+- Checks: GitHub Actions logs and three isolated code checks reviewed. The latest Pages run was pending. Full local typecheck, test, build, browser, duel and legacy suites were not run against this older, modified checkout.
+- Next: resolve [findings 1 and 2](docs/reviews/2026-12-02-codex-cursor-handoff.md#findings) and verify the protocol 11 release. B14.1 evidence remains the next capacity item.
 
 ### 2026-12-02 — Cursor — SYNC-02 other cars
 - Commits: `5b2a9f4` claim; `7224578` other-car coast (main).
