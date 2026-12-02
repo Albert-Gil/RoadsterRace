@@ -2,7 +2,8 @@
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-const { FramePlayback } = await import(pathToFileURL(resolve(process.env.DUEL_CLOCK_SOURCE || "src/duels/playback.ts")));
+const { FramePlayback, OTHER_EXTRAPOLATE_MS } = await import(pathToFileURL(resolve(process.env.DUEL_CLOCK_SOURCE || "src/duels/playback.ts")));
+const extrapolateTicks = OTHER_EXTRAPOLATE_MS * 60 / 1000;
 const lines = readFileSync(process.argv[2], "utf8").trim().split("\n");
 for (const line of lines) {
   const run = JSON.parse(line);
@@ -26,7 +27,7 @@ for (const line of lines) {
       const sample = p.sample(stamp);
       if (sample.alpha > 1) {
         extra++;
-        if ((sample.alpha - 1) * (sample.to.tick - sample.from.tick) >= 6 - 1e-6) held++;
+        if ((sample.alpha - 1) * (sample.to.tick - sample.from.tick) >= extrapolateTicks - 1e-6) held++;
       } else normal++;
       lead.push(p.aheadOf(p.latest, stamp, 0));
     }

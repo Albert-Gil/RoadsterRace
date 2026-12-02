@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { FramePlayback } from '../../src/duels/playback';
+import { FramePlayback, OTHER_EXTRAPOLATE_MS } from '../../src/duels/playback';
 import type { RaceFrame } from '../../src/duels/protocol';
 
 const frame = (tick: number): RaceFrame => ({ round: 1, tick, countdown: 0, cars: [], order: [], events: [] });
@@ -37,10 +37,24 @@ test('a late frame does not freeze the cars, and bunched frames do not jump them
   expect(after[0]).toBeGreaterThanOrEqual(before.at(-1)! - 1e-9);
   for (let i = 1; i < after.length; i++) expect(after[i] - after[i - 1]).toBeCloseTo(1.8, 6);
 });
-test('extrapolation stops after 100 ms and a new round starts clean', () => {
+test('extrapolation stops after one 50 ms broadcast and a new round starts clean', () => {
   const p = new FramePlayback();
   for (let k = 0; k <= 4; k++) p.push(frame(k * 3), 1000 + k * 50);
-  expect(shownTick(p, 5000)).toBeCloseTo(12 + 6, 6);
+  // The 100 ms buffer reaches tick 12 at t=1300. The coast is one broadcast (3 ticks), then a hold.
+  expect(OTHER_EXTRAPOLATE_MS).toBe(50);
+  expect(shownTick(p, 1325)).toBeGreaterThan(shownTick(p, 1300));
+  expect(shownTick(p, 1350)).toBeCloseTo(12 + 3, 6);
+  expect(shownTick(p, 5000)).toBeCloseTo(12 + 3, 6);
   p.push({ ...frame(0), round: 2 }, 5000);
   expect(p.sample(5000)!.to.round).toBe(2);
+});
+test('a snapshot that arrives during the coast does not freeze the field', () => {
+  const p = new FramePlayback();
+  for (let k = 0; k <= 4; k++) p.push(frame(k * 3), 1000 + k * 50);
+  const moving = shownTick(p, 1330);
+  expect(moving).toBeGreaterThan(12);
+  p.push(frame(15), 1340);
+  const after = [1340, 1370, 1400].map(t => shownTick(p, t));
+  expect(after[0]).toBeGreaterThanOrEqual(moving - 1e-9);
+  for (let i = 1; i < after.length; i++) expect(after[i]).toBeGreaterThan(after[i - 1]);
 });

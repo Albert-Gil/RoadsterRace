@@ -1,6 +1,6 @@
 # Online prediction and server refresh
 
-Status: **SYNC-01 implemented** (2026-12-02). SYNC-02–SYNC-04 remain approved and not started. Do not start them in the SYNC-01 turn. The snapshot rate in SYNC-03 is still measured before any code.
+Status: **SYNC-01 and SYNC-02 implemented** (2026-12-02). SYNC-03–SYNC-04 remain approved and not started. Do not start them in the SYNC-02 turn. The snapshot rate in SYNC-03 is still measured before any code.
 
 Q11, the same day: keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set it to 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4.
 
@@ -13,7 +13,7 @@ OI-3 passed on Albert’s device the same day. B28b sometimes drops Auto to Low,
 Verified on `main`:
 
 - The room simulates at 60 Hz and broadcasts a full quantized state every third tick, 20 Hz (`server/duel-room.ts`, `(countdown || race.tick) % 3 === 0`). [ADR 0002](../../adr/0002-keep-60-hz-simulation-and-20-hz-full-state-quantized-frames.md) keeps that rate and rejects delta frames and adaptive rates. The plan’s sizing table is about 22 KB/s for four seats and 81 KB/s for eight seats at 20 Hz.
-- Other cars render from `FramePlayback`: a 100 ms buffer interpolated by server tick, then up to 100 ms of extrapolation along the last segment, then a hold (`src/duels/playback.ts`). A real snapshot that does not lie on that segment pulls the car back.
+- Other cars render from `FramePlayback`: a 100 ms buffer interpolated by server tick, then at most 50 ms of extrapolation along the last segment (`OTHER_EXTRAPOLATE_MS`), then a hold (`src/duels/playback.ts`). Recovery still snaps. A real snapshot off that segment corrects by at most that one-broadcast coast.
 - Your own car is moved along its line from the newest server pose by the frame age plus twice the measured one-way delay, capped at 200 ms (`OWN_AHEAD_CAP_MS` in `src/duels/own-car.ts`). Flight, recovery and the finish leave that lead. While the car is already grounded, a predicted distance the room has not reached is eased onto the next pose over that same 1.5× window. Landing back into the lead is still taken at once. A stopped target is waited for.
 - Settings already offers Auto, Low, Medium, High and Ultra (`graphicsChoices`). `lowerLevel` stops at Low. Phone Auto still starts on Medium when the short side is under 600 CSS px. None of that changes in this plan.
 
@@ -25,7 +25,7 @@ Verified on `main`:
 
 ### SYNC-02 — Other cars
 
-Keep tick interpolation and the recovery snap. Shorten how far a missing snapshot may extrapolate, so the next real pose does not yank the car. A late or bunched packet must still not freeze the field. Define the new extrapolation cap in this task before coding it; 100 ms is the current cap, not the approved replacement.
+**Implemented** 2026-12-02. Tick interpolation and the recovery snap stay. The extrapolation cap is **50 ms** (`OTHER_EXTRAPOLATE_MS`), one 20 Hz broadcast, then a hold. The previous 100 ms cap continued the last segment for a second broadcast, and the next real pose pulled the car back across that coast. The 100 ms buffer still advances a late or bunched packet. A packet up to one extra broadcast late still coasts, so the field does not freeze. No snapshot-rate change. No physics, pace, or results change.
 
 ### SYNC-03 — Snapshot rate
 

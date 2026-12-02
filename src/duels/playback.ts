@@ -1,7 +1,13 @@
 import type { RaceFrame } from './protocol';
 
-/** Server ticks are 1/60 s. */
+/** Server ticks are 1/60 s. Snapshots go out every third tick, so one broadcast is 50 ms. */
 const TICK_MS = 1000 / 60;
+/**
+ * How far other cars may coast past the newest snapshot when the next one is missing.
+ * One broadcast. The 100 ms buffer already keeps a late or bunched packet moving; coasting
+ * a second broadcast is what the next real pose yanks back.
+ */
+export const OTHER_EXTRAPOLATE_MS = 50;
 export interface PlaybackSample { from: RaceFrame; to: RaceFrame; alpha: number }
 
 /**
@@ -14,7 +20,7 @@ export class FramePlayback {
   private frames: RaceFrame[] = [];
   /** Wall-clock time of server tick 0 implied by the fastest recent arrival (least delayed). */
   private origin = Infinity;
-  constructor(readonly delayMs = 100, readonly extrapolateMs = 100, private readonly keep = 40) {}
+  constructor(readonly delayMs = 100, readonly extrapolateMs = OTHER_EXTRAPOLATE_MS, private readonly keep = 40) {}
 
   push(frame: RaceFrame, receivedAt: number) {
     const last = this.frames.at(-1);

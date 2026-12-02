@@ -1096,7 +1096,8 @@ try {
     // Capture every timestamp, but rebuild the live line at most once per rendered frame.
     if (phase === 'drawing' && drawing.dirty) { drawing.dirty = false; world.drawLine(drawing.samples); }
     if(duel && remote){
-      // Draw the cars 100 ms behind the server from buffered frames, never blending across a recovery.
+      // Draw the cars 100 ms behind the server from buffered frames, coasting at most one
+      // broadcast past a missing snapshot, and never blending across a recovery.
       const sample=playback.sample(now);
       if(sample){shown=sample.to;previousPoses=sample.to.cars.map((car,i)=>{const a=sample.from.cars[i]??car,src=a.recoveryCount===car.recoveryCount?a:car;return{...src.position,y:src.elevation,heading:src.heading};});}
       // Your own car: where it will be when a press sent now reaches the room (other cars stay 100 ms behind).
