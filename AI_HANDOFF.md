@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-02 | B26 WAN/latency reconnect evidence | tools/duel-audit/bench-reconnect.mjs, docs/benchmarks/B26 WAN |
 
 
 
