@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | B25.3 public Radio activation | `render.yaml`, Radio release docs, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — B25.3 public Radio flag
+- Commits: `a43a096` claim; `9d168af` docs and `render.yaml` (main).
+- Completed: Owner confirmed remaining B25.1 (Single Race cutoff, Grand Prix cutoff, installed app) and approved B25.3. Public service `roadster-race-duels` `VOICE_PROVIDER` set to `livekit`. `render.yaml` records that non-secret flag. LiveKit URL, API key and secret were not written to git.
+- Findings: Env deploy `dep-dc7svqrlkjfs73bk8dj0` (revision `a43a096`) is live. `https://roadster-race-duels.onrender.com/health` still reported `voice: off` (verified). Staging `roadster-race-radio-test` still reported `voice: livekit`. The adapter stays off until the public service has a valid Cloud URL, key and secret.
+- Unresolved: copy the existing LiveKit project credentials onto `roadster-race-duels` in the Render dashboard (not git), then confirm `/health.voice` is `livekit`. B26.1 retention, B26.2/B26.3, OI-3, B14 raw Gate A, public GP and six-seat flags remain open.
+- Checks run: public and staging `/health` after the env deploy. Not run: typecheck, unit, build, duel/browser (no application code change). P1 not started.
+- Next actions: Albert adds `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` on `roadster-race-duels` (the same keys the adapter already reads) and rechecks `/health`. Agents may then take P1 B26.1. Do not start the 4 h soak or B32.
 
 ### 2026-12-02 — Cursor — B24.1 revised pass and B25.1 Safari passes
 - Commits: `1a6c8d5` claim; `e44b812` docs (main).
