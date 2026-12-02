@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT | 2026-12-01 | Documentation consolidation and native Apple-first migration | Planning docs, AGENTS.md, README.md, AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — ChatGPT — Roadmap consolidation and Apple-first native direction
+- Commits: `53628ae` claim, `525da19` docs-only consolidation (main).
+- [Canonical Next queue](docs/plans/PROGRESS.md); added native Unity cutover, game-mode consolidation and exploratory commercial plans. Owner direction: iPhone/iPad primary, Android secondary, web/Capacitor retired after verified parity and cutover; no code or flag changes.
+- Removed four superseded planning files from the active tree; pinned historical versions in PROGRESS.md and repaired known references. Kept technical specifications, decisions, benchmarks and evidence. Closed stale-doc issues OI-5/OI-7.
+- Reconciled Radio lobby/Results policy and B14 evidence status; preserved release gates. ORG/Valor identity and migration scope still require owner confirmation.
+- Checks: GitHub compare verified 20 Markdown-only changes; tree/link check 111 relative file links, eight pre-existing README local artifact paths absent from tracked tree, no other missing target paths in the checked docs. No runtime/build/browser suites run (docs-only connector work; no local execution).
+- Next: resume P0 Radio evidence per Next queue. Unity delivery plan and dynamic camera design require approval before code.
 
 ### 2026-12-01 — Cursor — Next queue and three-AI handoff roles
 - Commits: `7486d00` Claim docs-only Next queue and three-AI handoff turn (main); `adfee7f` Document Next queue and three-AI handoff roles (main)
