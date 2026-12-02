@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-01 | Record lobby racer identity editing | `AI_HANDOFF.md`, `docs/plans/pending/game-mode-consolidation.md` |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — ChatGPT/Codex — Lobby racer identity
+- Commits: `9d95521` (claim), `967c5db` (plan), on `main`.
+- Completed: Added [lobby name and car color editing](docs/plans/pending/game-mode-consolidation.md#private-lobby-racer-identity) to the existing P2 lobby UX scope.
+- Checks: Reviewed the plan and existing queue. No game tests run for this documentation change.
 
 ### 2026-12-02 — Cursor — B26 WAN/latency reconnect profiles
 - Commits: `93e7546` claim; evidence+docs+release (this commit) (main).
