@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Plan stable-connection buffer trial | SYNC plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Rival buffer experiment
+- `fb97b41` records paired phone results and the proposed 100/80 ms trial in the SYNC plan. Planning only.
 
 ### 2026-12-02 — Codex — SYNC-04 ability timing
 - `5fb60af` adds on-device Hop/Thrust timestamps and per-seat observed motion. Typecheck, 27 focused tests and the two-browser 150 ± 40 ms race with both trace downloads passed. Physical traces pending.
