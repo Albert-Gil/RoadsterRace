@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-01 | Record the owner's Roadster Radio validation | Private Race validation notes and handoff |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,11 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-01 — Codex — Owner confirmed updated Roadster Radio
+- **Start:** [Radio validation](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line` with the test project.
+- The owner confirmed Roadster Radio worked as intended after automatic muted joining and Results audio (`48ce6cd`) reached the isolated test services.
+- Remaining release evidence: device edge cases, eight participants and provider cutoff timing. Public Radio stays off.
+
 ### 2026-12-01 — Codex — Automatic muted Radio and simpler Results
 - **Start:** [Radio validation](docs/PRIVATE_DUELS.md#roadster-radio). Run `pnpm exec playwright test --config playwright.duels.config.ts tests/duels/radio-live.spec.ts --reporter=line` with the test project.
 - `48ce6cd` auto-joins muted at lobby and Results, adds mic status badges and changes the Results actions to Restart or Back to lobby. Grand Prix keeps Next race.
@@ -55,9 +60,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - `e1a39d7` adds the opt-in two-browser smoke for remote tracks, mute-one/mute-all and lobby cutoff with real LiveKit transport.
 - Checks: typecheck, build, 13 Radio unit tests, default skip and missing-credentials preflight passed. Game code unchanged. Full suite from B25.
 - Next: run with test project credentials, then complete physical Safari/iOS and provider cutoff timing. Public voice flag stays off.
-
-### 2026-12-01 — Codex — B24 review and B25 Roadster Radio client
-- **Start:** B-voice in plan §8 and `docs/PRIVATE_DUELS.md`. Run `pnpm exec vitest run tests/unit/voice.test.ts tests/unit/radio.test.ts tests/unit/radio-media.test.ts`.
-- `fd4dbe7` implements B25 and fixes stale voice responses. [B24 self-review](docs/reviews/2026-12-01-codex-b24-voice.md).
-- Checks: full suite 1,298 passed (before the two final adapter tests), final Radio 13 passed, typecheck and both builds passed. Paddock focus and two-browser mocked cutoff passed. Managed Paddock run stalled.
-- Next: isolated LiveKit Cloud B-voice checks on Safari and iOS, including unused grants. Public Radio `off`, Render seats 4. Claude Code reviews these commits on return.

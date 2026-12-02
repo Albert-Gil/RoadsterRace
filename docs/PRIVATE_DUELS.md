@@ -94,6 +94,8 @@ try {
 The smoke test checks automatic muted entry, remote track delivery, host mute-one and mute-all, local capture
 and playback cutoff when drawing starts, and muted automatic return on Results. On 2026-12-01 the owner ran
 the original lobby-only smoke against `f929e15` with LiveKit Cloud and reported 1 passed (30.0 s).
+After `48ce6cd` reached the isolated test services, the owner confirmed that Roadster Radio worked as intended.
+The report covers functional behavior. The extended device checklist and provider removal measurements are tracked below.
 
 For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
 reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with
