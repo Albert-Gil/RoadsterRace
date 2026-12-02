@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-01 | B26 full reconnect matrix + Away evidence | docs/benchmarks B26, tools/duel-audit reconnect, PROGRESS/B26 backlog |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-01 — Cursor — B26 full local reconnect + Away
+- Commits: `c13c93a` claim; `5c543ea` Record full B26 local reconnect matrix and Away (main).
+- Completed: Isolated `pnpm duel:serve` (`PORT=2701`, `VOICE_PROVIDER=off`, `CUP_MEMORY=1`, `maxSeats=4`); token matrix **200/200** and lobby Away 1/1 with key rotation; published JSONL + updated [B26 record](docs/benchmarks/2026-12-01-b26-reconnect.md), Next queue P1 and B26/B18a/Phase 7 rows.
+- In progress / not finished: B-soak, SIGTERM drain JSONL, WAN/latency reconnect profiles, owner physical Safari/cellular/app-close (OI-3).
+- Findings: Loopback resume medians ~8 ms per phase; Away resume 15.33 ms after ~300 s hold (verified). Public Radio and production seat flags untouched.
+- Proposed changes (not done): soak runner, formal SIGTERM harness, latency-proxy matrix.
+- Review requests: none for this evidence-only turn.
+- Disagreements / alternatives: none.
+- Unresolved: B26 remainder above; B14 Gate A formal judgment; Radio P0 owner/staging leftovers.
+- Checks run: `pnpm typecheck`; `pnpm duel:build`; focused `vitest` `tests/unit/private-duels.test.ts` (25); reconnect runner token+Away exit 0. Not run: full `pnpm test`, `pnpm build`, Playwright duels/`rejoin.spec.ts`, soak, SIGTERM process bench, WAN.
+- Next actions: Next B26 turn adds SIGTERM harness and soak runner/start; WAN profiles after; owner device remains OI-3. Public Radio stays off.
 
 ### 2026-12-01 — Cursor — public-smoke Private Race locator
 - Commits: `c858218` claim; `83da49e` Drop exact Private Race match in public-smoke (main).
