@@ -13,9 +13,10 @@ const { RULES } = await import('../../src/core/simulation.ts');
 const { DUEL_PROTOCOL } = await import('../../src/duels/protocol.ts');
 const track = findCircuit('coastal-launch').track;
 const capacity = 8;
+const connectedOnly = process.argv.includes('--connected-only');
 const options = { circuit: track.id, paint: 'glacier', laps: 1, capacity, protocol: DUEL_PROTOCOL,
   physics: RULES.version, compiler: COMPILER_VERSION, versions: { [track.id]: track.version } };
-const report = { scenario: 'eight-seat-radio', circuit: track.id, windows: [], cutoffs: [] };
+const report = { scenario: 'eight-seat-radio', circuit: track.id, mode: connectedOnly ? 'connected-only' : 'full', windows: [], cutoffs: [] };
 let step = 'health';
 
 async function until(check, label, timeout = 10_000) {
@@ -64,7 +65,8 @@ async function joinMedia(page, grant, slot) {
     room.on(sdk.RoomEvent.TrackUnsubscribed, track => record.tracks.delete(track));
     room.on(sdk.RoomEvent.Disconnected, reason => {
       record.mic?.stop();
-      record.disconnected = { at: Date.now(), removed: reason === sdk.DisconnectReason.PARTICIPANT_REMOVED };
+      const providerCutoff = reason === sdk.DisconnectReason.ROOM_DELETED || reason === sdk.DisconnectReason.PARTICIPANT_REMOVED;
+      record.disconnected = { at: Date.now(), reason: sdk.DisconnectReason[reason] ?? String(reason), providerCutoff };
     });
     const began = performance.now();
     await room.connect(grant.url, grant.token, { autoSubscribe: true });
@@ -106,7 +108,8 @@ async function cut(page, seats, generation, label, advance, connectedSlots) {
   const gameMs = seats.map(s => s.closed.at - before), providerMs = provider.map(s => s.at - before);
   report.cutoffs.push({
     label, gameMs, providerMs, connectedSlots: slots,
-    allRemoved: provider.every(s => s.removed),
+    allProviderCutoffs: provider.every(s => s.providerCutoff),
+    reasons: provider.map(s => s.reason),
     subscriptionsAfter: provider.map(s => s.subscriptions),
   });
   return before;
@@ -137,6 +140,7 @@ async function run() {
   assert.equal(health.maxSeatsByCircuit?.[track.id], capacity, 'Staging Newport must offer eight seats');
   assert.equal(health.protocol, DUEL_PROTOCOL, 'Staging protocol mismatch');
   report.revision = health.revision;
+  if (process.env.RADIO_EXPECTED_REVISION) assert.equal(health.revision, process.env.RADIO_EXPECTED_REVISION, 'Staging revision mismatch');
   const browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   const seats = [];
   try {
@@ -182,33 +186,44 @@ async function run() {
     for (const seat of seats) seat.room.send('loaded', { round });
     await until(() => seats.every(s => s.view?.phase === 'results'), 'results', 120_000);
 
-    step = 'results media with unused and departed grants';
-    const results = await until(() => host.view?.phase === 'results' && host.view?.radio?.generation, 'results radio offer');
-    assert.notEqual(results, lobby, 'Results reused the lobby grant generation');
-    const grants = await Promise.all(seats.map(s => ask(s, results)));
-    const unusedSlot = capacity - 1;
-    const departedSlot = capacity - 2;
-    const connectedSlots = seats.map((_, i) => i).filter(i => i !== unusedSlot);
-    const media = await Promise.all(connectedSlots.map(slot => joinMedia(page, grants[slot], slot)));
-    report.windows.push({ phase: 'results', media, unused: true, departedProbe: true });
-    assert(media.every(s => s.muted), 'results participants did not arrive muted');
-    await page.evaluate(slot => window.voiceSlots[slot].room.disconnect(), departedSlot);
-    seats[departedSlot].room.send('voice-leave', { generation: results });
-    report.departed = { slot: departedSlot, at: Date.now() };
-    const listening = connectedSlots.filter(i => i !== 0 && i !== departedSlot);
-    await talk(page, seats, results, listening);
-    step = 'restart cutoff';
-    for (const seat of seats.slice(1)) seat.room.send('rematch', { round, vote: 'same' });
-    await until(() => host.view?.drivers.filter(d => d.vote === 'same').length === 7, 'seven Restart votes');
-    const restartAt = await cut(page, seats, results, 'Restart', () => host.room.send('rematch', { round, vote: 'same' }),
-      connectedSlots.filter(i => i !== departedSlot));
-    report.unused = await rejectUnused(page, grants[unusedSlot], restartAt);
-    assert.equal(report.unused.joined, false, 'Unused grant still joined after Restart cutoff');
+    if (connectedOnly) {
+      step = 'results media';
+      const results = await openWindow('results');
+      assert.notEqual(results, lobby, 'Results reused the lobby grant generation');
+      await talk(page, seats, results);
+      step = 'restart cutoff';
+      for (const seat of seats.slice(1)) seat.room.send('rematch', { round, vote: 'same' });
+      await until(() => host.view?.drivers.filter(d => d.vote === 'same').length === capacity - 1, 'Restart votes from guests');
+      await cut(page, seats, results, 'Restart', () => host.room.send('rematch', { round, vote: 'same' }));
+    } else {
+      step = 'results media with unused and departed grants';
+      const results = await until(() => host.view?.phase === 'results' && host.view?.radio?.generation, 'results radio offer');
+      assert.notEqual(results, lobby, 'Results reused the lobby grant generation');
+      const grants = await Promise.all(seats.map(s => ask(s, results)));
+      const unusedSlot = capacity - 1;
+      const departedSlot = capacity - 2;
+      const connectedSlots = seats.map((_, i) => i).filter(i => i !== unusedSlot);
+      const media = await Promise.all(connectedSlots.map(slot => joinMedia(page, grants[slot], slot)));
+      report.windows.push({ phase: 'results', media, unused: true, departedProbe: true });
+      assert(media.every(s => s.muted), 'results participants did not arrive muted');
+      await page.evaluate(slot => window.voiceSlots[slot].room.disconnect(), departedSlot);
+      seats[departedSlot].room.send('voice-leave', { generation: results });
+      report.departed = { slot: departedSlot, at: Date.now() };
+      const listening = connectedSlots.filter(i => i !== 0 && i !== departedSlot);
+      await talk(page, seats, results, listening);
+      step = 'restart cutoff';
+      for (const seat of seats.slice(1)) seat.room.send('rematch', { round, vote: 'same' });
+      await until(() => host.view?.drivers.filter(d => d.vote === 'same').length === 7, 'seven Restart votes');
+      const restartAt = await cut(page, seats, results, 'Restart', () => host.room.send('rematch', { round, vote: 'same' }),
+        connectedSlots.filter(i => i !== departedSlot));
+      report.unused = await rejectUnused(page, grants[unusedSlot], restartAt);
+      assert.equal(report.unused.joined, false, 'Unused grant still joined after Restart cutoff');
+    }
     await until(() => seats.every(s => s.view?.phase === 'staging' && !s.view.radio), 'restart staging without voice');
     step = 'cutoff gate';
-    assert(report.cutoffs.every(c => c.allRemoved && c.providerMs.every(ms => ms < 1_000)
+    assert(report.cutoffs.every(c => c.allProviderCutoffs && c.providerMs.every(ms => ms < 1_000)
       && c.subscriptionsAfter.every(n => n === 0)), 'Provider cutoff missed the one-second gate');
-    assert(report.unused.afterCutoffMs < 1_000, 'Unused-grant rejection missed the one-second gate');
+    if (!connectedOnly) assert(report.unused.afterCutoffMs < 1_000, 'Unused-grant rejection missed the one-second gate');
   } finally {
     await Promise.allSettled(seats.map(s => s.room.leave()));
     await browser.close();

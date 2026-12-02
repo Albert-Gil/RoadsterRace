@@ -2,6 +2,11 @@ name: Roadster Radio staging gate
 
 on:
   workflow_dispatch:
+    inputs:
+      connected_only:
+        description: Measure connected cutoff only (partial evidence)
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -25,5 +30,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - name: Measure eight-player Radio on the isolated server
-        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs
+        run: node --experimental-transform-types tools/duel-audit/bench-radio.mjs ${{ inputs.connected_only && '--connected-only' || '' }}
 
