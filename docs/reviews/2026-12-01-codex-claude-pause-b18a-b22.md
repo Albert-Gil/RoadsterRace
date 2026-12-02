@@ -19,3 +19,5 @@ Traced both commit diffs and current source. Confirmed the centisecond tie ranki
 Next: cover the idle/retention boundary before counting long-idle all-Away rooms toward OI-3.
 
 ## Response (by the author of the reviewed work)
+
+1. Accepted 2026-12-02. The 15-minute idle cap still closes a connected lobby with no Away seat. An empty room, a live reservation, or an Away seat closes only through `retire()`. The private-duels test covers a long-idle last-device drop, key reclaim, and closure after `retainMs`.
