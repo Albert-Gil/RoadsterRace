@@ -3,7 +3,7 @@ import { DUEL_PROTOCOL, duelVenues, offeredVenues, radioAvailableIn, unpackFrame
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
-import { duelEndpoint, forgetHeld, forgetSeat, heldSeat, latestHeldSeat, savedSeat, storeHeld, storeSeat, type HeldSeat } from './seat';
+import { duelEndpoint, forgetHeld, forgetSeat, heldSeat, latestHeldSeat, savedSeat, storeHeld, storeHeldMic, storeSeat, type HeldSeat } from './seat';
 import { checkRoomCode, decodeSince, encodeSince } from './codes';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure, type DuelError } from './errors';
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
@@ -66,6 +66,7 @@ export class DuelClient {
   private paddock:Paddock;
   private readonly radio:RoadsterRadio;
   private readonly radioListeners=new AbortController();
+  private radioPagePaused=false;
   private coach=new CoachCards();
   private get status(){return this.paddock.status;}
   private closed=false;
@@ -88,7 +89,7 @@ export class DuelClient {
     },view=>{
       this.paddock.setRadio(view);
       this.hooks.radioMusic?.(view?.state==='joined'||view?.state==='reconnecting');
-    });
+    },undefined,enabled=>{if(this.room&&this.seatId)storeHeldMic(this.room.roomId,this.seatId,enabled);});
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
       restart:()=>this.view&&this.room?.send('rematch',{round:this.view.round,vote:'same'}),
@@ -103,12 +104,13 @@ export class DuelClient {
       radio:this.radio,
     });
     const signal=this.radioListeners.signal;
-    const hideRadio=()=>{this.radio.leave();this.radio.offer();};
-    // Safari/iPhone: visibility, pagehide, freeze and bfcache restore must stop capture and never re-open the mic.
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideRadio();else this.offerRadio();},{signal});
+    const hideRadio=()=>{this.radioPagePaused=true;this.radio.leave();this.radio.offer();};
+    const showRadio=()=>{this.radioPagePaused=false;this.offerRadio();};
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)hideRadio();else showRadio();},{signal});
     window.addEventListener('pagehide',hideRadio,{signal});
+    window.addEventListener('pageshow',event=>{if(event.persisted)showRadio();},{signal});
     document.addEventListener('freeze',hideRadio,{signal});
-    window.addEventListener('pageshow',event=>{if(event.persisted)this.offerRadio();},{signal});
+    document.addEventListener('resume',showRadio,{signal});
     if(import.meta.env.DEV)(window as unknown as {__roadsterDuel?:DuelClient}).__roadsterDuel=this;
   }
   private venueList(ids:readonly string[]=this.venues){return ids.map(id=>({id,name:duelVenues[id as DuelVenue]??id}));}
@@ -233,7 +235,16 @@ export class DuelClient {
       this.room=room;storeSeat(room.reconnectionToken);
       const address=new URL(location.href);if(address.searchParams.get('duel')!==room.roomId)address.searchParams.delete('since');address.searchParams.set('duel',room.roomId);history.replaceState(null,'',address);
       room.onMessage('room',(view:RoomView)=>this.receive(view));
-      room.onMessage('seat',(seat:{id:string;key:string;created:number})=>{if(this.gone)return;const changed=this.seatId!==seat.id;this.seatId=seat.id;storeHeld(room.roomId,seat);if(changed&&this.view)this.present();});
+      room.onMessage('seat',(seat:{id:string;key:string;created:number})=>{
+        if(this.closed||this.gone||this.room!==room)return;
+        const changed=this.seatId!==seat.id;
+        this.seatId=seat.id;storeHeld(room.roomId,seat);
+        if(changed){
+          this.radio.restoreMicPreference(heldSeat(room.roomId)?.micOn===true);
+          this.offerRadio();
+          if(this.view)this.present();
+        }
+      });
       room.onMessage('frame',(wire:WireFrame)=>{
         const frame=unpackFrame(wire);
         if(this.closed||this.gone||!this.view||frame.round!==this.view.round)return;
@@ -288,7 +299,7 @@ export class DuelClient {
   }
   private offerRadio(){
     const view=this.view;
-    this.radio.offer(view&&!this.closed&&!this.gone&&!this.disconnected&&!document.hidden&&radioAvailableIn(view.phase)?view.radio?.generation:undefined);
+    this.radio.offer(view&&this.seatId&&!this.closed&&!this.gone&&!this.disconnected&&!this.radioPagePaused&&!document.hidden&&radioAvailableIn(view.phase)?view.radio?.generation:undefined);
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){

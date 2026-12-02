@@ -2,18 +2,28 @@ import { describe, expect, it, vi } from 'vitest';
 import { RoadsterRadio, type RadioMedia, type RadioMediaEvents } from '../../src/duels/radio';
 
 function rig() {
-  const send = vi.fn();
+  const send = vi.fn(), preference = vi.fn();
   let events: RadioMediaEvents;
   const media = {
     connect: vi.fn(async () => {}), captureMic: vi.fn(async () => true), publishMic: vi.fn(async () => true),
     stopMic: vi.fn(), deafen: vi.fn(), volume: vi.fn(), unlockAudio: vi.fn(async () => {}), close: vi.fn(),
   } satisfies RadioMedia;
   const load = vi.fn(async () => ({ createRadioMedia: (callbacks: RadioMediaEvents) => { events = callbacks; return media; } }));
-  const radio = new RoadsterRadio(send, vi.fn(), load);
+  const radio = new RoadsterRadio(send, vi.fn(), load, preference);
   const grant = (request: number, generation = 'lobby') => radio.grant({ request, generation, url: 'wss://voice.test', token: 'test', identity: 'voice' });
   const connect = async () => { await grant(1); };
   radio.offer('lobby');
-  return { radio, grant, connect, send, media, load, events: () => events };
+  return { radio, grant, connect, send, media, load, preference, events: () => events };
+}
+
+async function acknowledgeMic({ radio, send }: ReturnType<typeof rig>, generation: string) {
+  await Promise.resolve();
+  const attempt: number = send.mock.lastCall?.[1].attempt;
+  expect(send).toHaveBeenLastCalledWith('voice-mic', { generation, enabled: true, attempt });
+  radio.state({ kind: 'mic', generation, enabled: true, attempt });
+  await Promise.resolve();
+  expect(radio.status?.mic).toBe('on');
+  return attempt;
 }
 
 describe('Roadster Radio phase lifecycle', () => {
@@ -103,7 +113,74 @@ describe('Roadster Radio phase lifecycle', () => {
     radio.leave();
   });
 
-  it('restores playback explicitly and never resumes the mic after provider reconnection', async () => {
+  it('restores a live mic after the race and after returning to the same generation', async () => {
+    const r = rig();
+    const { radio, send, media, preference } = r;
+    await r.connect();
+    radio.toggleMic();
+    const lobbyAttempt = await acknowledgeMic(r, 'lobby');
+    expect(preference).toHaveBeenLastCalledWith(true);
+
+    radio.offer();
+    expect(media.close).toHaveBeenCalledTimes(1);
+    expect(radio.status).toBeUndefined();
+    radio.offer('results');
+    await r.grant(2, 'results');
+    const resultsAttempt = await acknowledgeMic(r, 'results');
+    expect(resultsAttempt).toBeGreaterThan(lobbyAttempt);
+
+    radio.leave(); radio.offer();
+    expect(media.close).toHaveBeenCalledTimes(2);
+    radio.offer('results');
+    await r.grant(3, 'results');
+    radio.state({ kind: 'mic', generation: 'results', enabled: true, attempt: resultsAttempt });
+    expect(media.publishMic).toHaveBeenCalledTimes(2);
+    await acknowledgeMic(r, 'results');
+    expect(media.publishMic).toHaveBeenCalledTimes(3);
+
+    radio.toggleMic();
+    expect(preference).toHaveBeenLastCalledWith(false);
+    expect(send).toHaveBeenLastCalledWith('voice-mic', { generation: 'results', enabled: false });
+    radio.offer('return-lobby');
+    await r.grant(4, 'return-lobby');
+    expect(radio.status?.mic).toBe('off');
+    expect(media.captureMic).toHaveBeenCalledTimes(3);
+    radio.leave();
+  });
+
+  it('restores a saved seat choice after media reconnect, and remembers host mute', async () => {
+    const r = rig();
+    const { radio, events, preference, media } = r;
+    radio.restoreMicPreference(true);
+    await r.connect();
+    await acknowledgeMic(r, 'lobby');
+    events().reconnecting(true);
+    expect(radio.status).toMatchObject({ state: 'reconnecting', mic: 'off' });
+    events().reconnecting(false);
+    await acknowledgeMic(r, 'lobby');
+    radio.state({ kind: 'mic', generation: 'lobby', enabled: false });
+    expect(preference).toHaveBeenLastCalledWith(false);
+    radio.offer('results');
+    await r.grant(2, 'results');
+    expect(radio.status?.mic).toBe('off');
+    expect(media.captureMic).toHaveBeenCalledTimes(2);
+    radio.leave();
+  });
+
+  it('clears an automatic restore preference if the device refuses capture', async () => {
+    const { radio, connect, media, grant, preference } = rig();
+    radio.restoreMicPreference(true);
+    media.captureMic.mockRejectedValueOnce(new Error('Permission denied'));
+    await connect();
+    expect(radio.status).toMatchObject({ state: 'joined', mic: 'off' });
+    expect(preference.mock.calls).toEqual([[false]]);
+    radio.offer('results');
+    await grant(2, 'results');
+    expect(media.captureMic).toHaveBeenCalledOnce();
+    radio.leave();
+  });
+
+  it('restores playback explicitly and discards a pending unmute on provider reconnection', async () => {
     const { radio, connect, media, events } = rig();
     await connect();
     events().peers(['guest'], ['guest']); events().speakers(['guest']); events().playback(true);

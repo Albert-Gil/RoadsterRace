@@ -39,7 +39,7 @@ export function savedSeat(code: string) {
 
 const heldKey = 'roadster-duel-held-v1', HELD_MS = 24 * 3600_000;
 /** B18a (plan §7.1): a seat this device holds in a room — its seat id and key, issued by the server only to this device. */
-export interface HeldSeat { code: string; id: string; key: string; created: number; at: number }
+export interface HeldSeat { code: string; id: string; key: string; created: number; at: number; micOn?: true }
 function heldSeats(now = Date.now()): HeldSeat[] {
   try {
     const list = JSON.parse(localStorage.getItem(heldKey) ?? '[]') as HeldSeat[];
@@ -47,9 +47,21 @@ function heldSeats(now = Date.now()): HeldSeat[] {
   } catch { return []; }
 }
 /** Stores (or, with null, forgets) the seat held in room `code`; keeps the three most recent rooms. */
-export function storeHeld(code: string, seat: Omit<HeldSeat, 'code' | 'at'> | null, now = Date.now()) {
-  const rest = heldSeats(now).filter(h => h.code !== code);
-  try { localStorage.setItem(heldKey, JSON.stringify(seat ? [{ ...seat, code, at: now }, ...rest].slice(0, 3) : rest)); } catch { /* no device storage */ }
+export function storeHeld(code: string, seat: Omit<HeldSeat, 'code' | 'at' | 'micOn'> | null, now = Date.now()) {
+  const seats = heldSeats(now);
+  const previous = seat && seats.find(h => h.code === code && h.id === seat.id && h.created === seat.created);
+  const rest = seats.filter(h => h.code !== code);
+  const micOn = previous?.micOn === true ? true : undefined;
+  try { localStorage.setItem(heldKey, JSON.stringify(seat ? [{ ...seat, code, at: now, micOn }, ...rest].slice(0, 3) : rest)); } catch { /* no device storage */ }
+}
+
+/** Retain the mic choice only for the current verified seat, across a rotated reconnect key. */
+export function storeHeldMic(code: string, id: string, enabled: boolean) {
+  const seats = heldSeats();
+  const seat = seats.find(h => h.code === code && h.id === id);
+  if (!seat) return;
+  seat.micOn = enabled ? true : undefined;
+  try { localStorage.setItem(heldKey, JSON.stringify(seats)); } catch { /* no device storage */ }
 }
 /** Forgets the held seat of `code` only if its key is still `key` (a winning tab's rotated key survives; review 2). */
 export function forgetHeld(code: string, key: string, now = Date.now()) {

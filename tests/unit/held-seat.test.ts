@@ -13,4 +13,20 @@ describe('held seat and token storage', () => {
     seat.storeSeat('ABCD12:t2'); seat.forgetSeat('ABCD12:t1'); expect(seat.savedSeat('ABCD12')).toBe('ABCD12:t2');
     seat.forgetSeat('ABCD12:t2'); expect(seat.savedSeat('ABCD12')).toBeUndefined();
   });
+  it('keeps a mic preference only for the same room instance and seat', () => {
+    seat.storeHeld('ABCD12', { id: 's1', key: 'old', created: 1 });
+    expect(seat.heldSeat('ABCD12')?.micOn).toBeUndefined();
+    seat.storeHeldMic('ABCD12', 's1', true);
+    seat.storeHeld('ABCD12', { id: 's1', key: 'new', created: 1 });
+    expect(seat.heldSeat('ABCD12')).toMatchObject({ key: 'new', micOn: true });
+    seat.storeHeldMic('ABCD12', 's1', false);
+    expect(seat.heldSeat('ABCD12')?.micOn).toBeUndefined();
+    seat.storeHeldMic('ABCD12', 's1', true);
+    seat.storeHeld('ABCD12', { id: 's1', key: 'newer', created: 2 });
+    expect(seat.heldSeat('ABCD12')?.micOn).toBeUndefined();
+    seat.storeHeldMic('ABCD12', 's1', true);
+    seat.storeHeld('ABCD12', { id: 's2', key: 'other', created: 2 });
+    seat.storeHeldMic('ABCD12', 's1', true);
+    expect(seat.heldSeat('ABCD12')?.micOn).toBeUndefined();
+  });
 });

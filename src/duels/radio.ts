@@ -44,16 +44,22 @@ interface Session {
   awaitingMic: boolean;
 }
 
-/** Joins each allowed phase listen-only. Media operations never delay the game. */
+/** Joins each allowed phase with a fresh listen-only grant, then restores the driver's mic choice. */
 export class RoadsterRadio {
   private generation?: string;
   private request = 0;
+  private micAttempt = 0;
+  private micPreferred = false;
   private session?: Session;
   private view: RadioView = this.idle();
   private volumes = new Map<string, number>();
 
   constructor(private readonly send: Send, private readonly changed: (view?: RadioView) => void,
-    private readonly loadMedia: LoadMedia = () => import('./radio-media')) {}
+    private readonly loadMedia: LoadMedia = () => import('./radio-media'),
+    private readonly micPreferenceChanged: (enabled: boolean) => void = () => {}) {}
+
+  /** Load the verified seat's preference before offering Radio. */
+  restoreMicPreference(enabled: boolean) { this.micPreferred = enabled; }
 
   get status() { return this.generation ? this.view : undefined; }
 
@@ -96,14 +102,14 @@ export class RoadsterRadio {
         reconnecting: reconnecting => {
           if (!current()) return;
           if (reconnecting) { this.mute(session, true); this.update({ state: 'reconnecting', speakers: [] }); }
-          else this.update({ state: 'joined' });
+          else this.joined(session);
         },
       });
       for (const [seat, volume] of this.volumes) media.volume(seat, volume);
       await media.connect(grant);
       if (!current()) return;
       clearTimeout(session.timer);
-      this.update({ state: 'joined' });
+      this.joined(session);
     } catch { if (current()) this.stop(true, 'Could not join Radio. Try again.'); }
   }
 
@@ -124,7 +130,7 @@ export class RoadsterRadio {
       else this.mute(session, false, 'Radio unavailable.');
       return;
     }
-    if (message.enabled === false) { this.mute(session, false); return; }
+    if (message.enabled === false) { this.preferMic(false); this.mute(session, false); return; }
     if (this.view.state === 'joined' && session.awaitingMic && message.attempt === session.micAttempt) {
       session.awaitingMic = false;
       void this.publishMic(session, session.micAttempt);
@@ -134,11 +140,30 @@ export class RoadsterRadio {
   toggleMic() {
     const session = this.session;
     if (!session?.media || this.view.state !== 'joined') return;
-    if (this.view.mic !== 'off') { this.mute(session, true); return; }
+    if (this.view.mic !== 'off') {
+      this.preferMic(false);
+      this.mute(session, true);
+      return;
+    }
     if (this.view.audioBlocked) this.unmutePlayback();
-    const attempt = ++session.micAttempt;
+    this.startMic(session);
+  }
+
+  private joined(session: Session) {
+    this.update({ state: 'joined' });
+    if (this.micPreferred && this.view.mic === 'off') this.startMic(session);
+  }
+
+  private startMic(session: Session) {
+    const attempt = session.micAttempt = ++this.micAttempt;
     this.update({ mic: 'starting', notice: '' });
     void this.captureMic(session, attempt);
+  }
+
+  private preferMic(enabled: boolean) {
+    if (enabled === this.micPreferred) return;
+    this.micPreferred = enabled;
+    this.micPreferenceChanged(enabled);
   }
 
   toggleDeafen() {
@@ -180,7 +205,7 @@ export class RoadsterRadio {
   private update(changes: Partial<RadioView>) { this.view = { ...this.view, ...changes }; this.changed(this.status); }
 
   private mute(session: Session, notify: boolean, notice = '') {
-    session.micAttempt++;
+    session.micAttempt = 0;
     session.awaitingMic = false;
     clearTimeout(session.micTimer);
     session.media?.stopMic();
@@ -192,11 +217,15 @@ export class RoadsterRadio {
     try {
       const captured = await session.media!.captureMic();
       if (this.session !== session || session.micAttempt !== attempt) return;
-      if (!captured) { this.mute(session, false, 'Microphone unavailable.'); return; }
+      if (!captured) { this.preferMic(false); this.mute(session, false, 'Microphone unavailable.'); return; }
       session.awaitingMic = true;
       session.micTimer = setTimeout(() => { if (this.session === session && session.micAttempt === attempt) this.mute(session, true, 'Could not enable microphone.'); }, 8_000);
       this.send('voice-mic', { generation: session.generation, enabled: true, attempt });
-    } catch { if (this.session === session && session.micAttempt === attempt) this.mute(session, false, 'Microphone unavailable. Check your permissions.'); }
+    } catch {
+      if (this.session !== session || session.micAttempt !== attempt) return;
+      this.preferMic(false);
+      this.mute(session, false, 'Microphone unavailable. Check your permissions.');
+    }
   }
 
   private async publishMic(session: Session, attempt: number) {
@@ -205,6 +234,7 @@ export class RoadsterRadio {
       if (this.session !== session || session.micAttempt !== attempt) return;
       if (!published) { this.mute(session, true, 'Could not enable microphone.'); return; }
       clearTimeout(session.micTimer);
+      this.preferMic(true);
       this.update({ mic: 'on' });
     } catch { if (this.session === session && session.micAttempt === attempt) this.mute(session, true, 'Could not enable microphone.'); }
   }

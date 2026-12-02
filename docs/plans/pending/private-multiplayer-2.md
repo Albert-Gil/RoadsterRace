@@ -525,8 +525,10 @@ Gameplay isolation (defence in depth; review finding 8):
 4. Independence: voice runs in its own lazy chunk behind small client and server adapters; every voice call is
    wrapped and failures only show "Radio unavailable"; the game clock never waits on the provider.
 
-UX: explicit opt-in, mute, deafen, per-participant volume, speaking ring on seat cards, and reconnect while in the lobby.
-Every lobby entry starts with the microphone muted. The host can mute every driver at once or mute a single driver.
+UX: automatic Radio join, mute, deafen, per-participant volume, speaking ring on seat cards, and reconnect.
+New seats enter muted. After the driver unmutes successfully, the device restores their seat's mic choice when
+Radio reconnects in the foreground or after the race. Backgrounding still stops capture immediately. The host can
+mute every driver at once or mute a single driver, clearing the saved unmute for those who receive it.
 Only the driver can choose to turn on their microphone. Apply host mute via the server so it applies across devices.
 The iOS app declares `NSMicrophoneUsageDescription` in `ios/App/App/Info.plist`. On-device capture and
 playback remain B-voice checks.
@@ -791,7 +793,7 @@ Run the §12 gate with 8 cars; enable `DUEL_MAX_SEATS=8` only if it passes; reas
 | B22 | Server Series + GP lobby (5.3) — **done 2026-12-01**: server GP (protocol 10) freezes the roster by seat ID at race 1, scores each race once, and uses a 20 s intermission or host Next. The host's lobby ends it. Local tournaments use series v2 with `p0`–`p3`, in-place v1 save migration, 10/6/4/0 points and shared titles on equal points. | M | B08, B15, B18a, B21 | `tests/duels/grand-prix.spec.ts`, `tests/unit/tournament.test.ts`, `tests/unit/series.test.ts` |
 | B23 | **Done 2026-12-01:** host preset/custom schedule (2–6 races), read-only guest schedule, standings with points and movement, next circuit and server intermission countdown. Admission reserves for the heaviest scheduled round. | S | B22 | `tests/duels/grand-prix.spec.ts`; phone layouts in Chromium, physical iPhone pending |
 | B24 | **Server implemented 2026-12-01:** LiveKit adapter, lobby and Results grants, generation revocation and host mute authority (6.2–6.3). | S | B15 | `tests/unit/voice.test.ts` checks cutoff, retry and authority with a fake provider. [LiveKit connected cutoff](../../benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01) passed one eight-player run. Unused and departed-grant revocation evidence remains open. |
-| B25 | **Client implemented 2026-12-01:** lazy voice, automatic muted lobby and Results entry, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
+| B25 | **Client implemented 2026-12-01:** lazy voice, first-entry mute and per-seat mic restoration in lobby and Results, deafen, volume, speaking indicators, mute-one/mute-all, iOS permission text (6.4-6.5). | M | B24 | Local checks in [B24 review](../../reviews/2026-12-01-codex-b24-voice.md); release gated on live B-voice including mobile capture and moderation. |
 | B26 | Soak/reconnect/restart benches (7), in progress | M | B02 | Reconnect token **200/200** + Away 1/1 ([record](../../benchmarks/2026-12-01-b26-reconnect.md)); B-restart SIGTERM drain ([record](../../benchmarks/2026-12-02-b26-restart.md)); WAN latency 0/50/150±40/250 with **200/200** at 150±40 ([record](../../benchmarks/2026-12-02-b26-wan-reconnect.md)). Remaining: **4 h B-soak (owner-deferred; runner on main)**, owner physical/network checks (OI-3). |
 | B27 | Results: host **Change circuit** (primary) back to lobby; Race again (same/new lines) secondary (§6.1) — **done 2026-11-29** | S | — (owner request; B08 migrates it) | room tests incl. last vote racing `lobby`, same/fresh rematch, delayed messages; duel spec |
 | B28 | Diagnostics readout: tier, render scale, frame p50/p95, step-downs (§6.2) — shipped | XS | — | visible in Settings |
@@ -849,7 +851,7 @@ in `docs/reviews/` before starting.
 | Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
 | Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | (a) set `DUEL_CAPACITY=6` in Render now (two heavy rooms no longer run together); (b) keep 9.2 and watch `/stats` `behindMs` | Any time; a Render setting, no deploy |
-| Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results, muted on each entry. The drawing/race cutoff and host moderation remain. | B24/B25 (Phase 6) |
+| Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results. New seats start muted. Restore the last mic choice for the same seat after the race or on foreground return. Host mute clears the saved unmute; drawing, racing and backgrounding stop capture. | B24/B25 (Phase 6) |
 | Q13 | Cutoff if the provider is unreachable at the boundary | **Decided 2026-12-01 (owner delegated):** official app stops capture and playback immediately; the race continues while the server retries removal. An already-connected modified client may stay connected until removal succeeds. Keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. | B24 (Phase 6) |
 | Q14 | Allow Auto graphics to step back **up** within a session (exception to the `AGENTS.md` rule) | Ask only if the B28b trace shows loading-caused drops that the two-window rule does not fix | After B28b |
 

@@ -64,10 +64,11 @@ The room server offers Radio in the lobby and on Results. A visible client autom
 `radio.generation` in listen-only mode. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
 takes `{generation, enabled, attempt}` for the sender only. The grant echoes `request`, and an enabled mic ack
 echoes `attempt`. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
-The player explicitly enables their microphone after connecting. Seat badges show whether each connected driver
+Each new seat starts muted. After a successful unmute, the device remembers that seat's mic choice and restores it when
+Radio reconnects, including on Results and after returning to Safari. Muting yourself or receiving a host mute clears
+that choice. Capture still requires current permission and stops when the page is hidden or Radio closes. Seat badges show whether each connected driver
 is muted or publishing a mic, and a speaking outline shows when they are talking. Leaving either voice phase,
-closing the room, or backgrounding the app stops local capture and playback. Every new lobby or Results entry
-and provider reconnect starts muted.
+closing the room, or backgrounding the app stops local capture and playback.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. Leave the flag
@@ -101,7 +102,7 @@ Cutoff cleanup deletes the LiveKit room and requests per-identity revocation. A 
 cleanup. The manual **Roadster Radio connected cutoff (staging)** workflow records the connected cutoff only. The
 [DeleteRoom restage](benchmarks/2026-12-01-b-voice-staging.md#deleteroom-restage-2026-12-01) passed one eight-player
 connected run. Unused-grant acceptance requires provider-confirmed revocation within 1 s. Capture departed-grant
-evidence separately. The client also stops Radio on `freeze` and returns muted after a bfcache `pageshow`.
+evidence separately. The client stops Radio on `freeze` and restores the seat's mic choice after a visible bfcache `pageshow`.
 
 For the physical check, use a separate HTTPS room service with the test LiveKit project. Check that `/health`
 reports `voice: livekit` and the expected protocol and revision. Build the Safari test site with
@@ -110,7 +111,8 @@ manually with the same origin in `duel_server` and install that artifact using t
 The input is the public HTTPS origin only. Set the LiveKit credentials on the test room service.
 
 On two physical devices, check audible playback, permission denial, deafen and volume, backgrounding,
-Bluetooth, cellular and the next lobby entry in hosted Safari and the iOS app. Repeat the cutoff in Single Race and
+Bluetooth, cellular and mic-choice restoration in hosted Safari and the iOS app. Check that a muted seat remains
+muted and an unmuted seat restores after Results and after returning to the foreground. Repeat the cutoff in Single Race and
 Grand Prix. Record the device, OS/browser version and outcome for each check. For provider outage, use the isolated
 LiveKit project to verify the lobby can still start drawing, two drivers reach Results and no local mic remains
 active. Record how the outage was induced to distinguish a provider failure from a single device losing network.

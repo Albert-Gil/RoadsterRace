@@ -2,7 +2,8 @@ import { expect, test, type Page } from '@playwright/test';
 import { draw } from './draw';
 import { pickLaps } from './pick';
 
-test.skip(process.env.ROADSTER_LIVE_VOICE_TEST !== '1', 'Opt in and configure the LiveKit Cloud test project');
+const staging = process.env.ROADSTER_LIVE_VOICE_STAGING === '1';
+test.skip(!staging && process.env.ROADSTER_LIVE_VOICE_TEST !== '1', 'Opt in and configure the LiveKit Cloud test project');
 
 async function observeMic(page: Page) {
   await page.addInitScript(() => {
@@ -47,10 +48,19 @@ async function muted(speaker: Page, listener: Page) {
   await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(false);
 }
 
-test('Radio joins automatically, cuts off for the race and reopens muted on Results', async ({ page: host, browser, request, browserName }) => {
+async function micRestored(speaker: Page, listener: Page) {
+  await expect(speaker.getByText('Your mic is on', { exact: true })).toBeVisible({ timeout: 30_000 });
+  await expect.poll(() => receiving(listener), { timeout: 15_000 }).toBe(true);
+  expect(await micTracks(speaker)).toContain('live');
+}
+
+test('Radio restores mic choices after returning to the tab, Results and the lobby', async ({ page: host, browser, request, browserName }) => {
   test.skip(browserName !== 'chromium', 'Uses the Chromium synthetic microphone');
-  const health = await request.get(`http://127.0.0.1:${process.env.DUEL_ROOM_PORT || '2661'}/health`);
-  expect((await health.json()).voice, 'Set LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET for the test project').toBe('livekit');
+  const rooms = staging ? 'https://roadster-race-radio-test.onrender.com' : `http://127.0.0.1:${process.env.DUEL_ROOM_PORT || '2661'}`;
+  await expect.poll(async () => {
+    const reply = await request.get(rooms + '/health', { timeout: 30_000 });
+    return reply.ok() ? (await reply.json().catch(() => null))?.voice : undefined;
+  }, { timeout: staging ? 90_000 : 5_000, message: 'The test room server should report LiveKit enabled' }).toBe('livekit');
   const guestContext = await browser.newContext({ permissions: ['microphone'], viewport: { width: 960, height: 640 } });
   try {
     const guest = await guestContext.newPage();
@@ -82,6 +92,13 @@ test('Radio joins automatically, cuts off for the race and reopens muted on Resu
     await Promise.all([muted(guest, host), muted(host, guest)]);
 
     await talk(guest, host);
+    await guest.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+    await expect(guest.getByRole('heading', { name: 'Roadster Radio' })).toHaveCount(0);
+    expect(await micTracks(guest)).not.toContain('live');
+    await expect.poll(() => receiving(host), { timeout: 15_000 }).toBe(false);
+    await guest.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })));
+    await micRestored(guest, host);
+
     await host.getByRole('button', { name: 'Start drawing', exact: true }).click();
     await Promise.all([host, guest].map(async page => {
       await expect(page.getByRole('heading', { name: 'Roadster Radio' })).toHaveCount(0);
@@ -91,12 +108,13 @@ test('Radio joins automatically, cuts off for the race and reopens muted on Resu
     await Promise.all([draw(host), draw(guest, true)]);
     await Promise.all([host, guest].map(page =>
       expect(page.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 90_000 })));
-    await Promise.all([joinedMuted(host), joinedMuted(guest)]);
-    await talk(guest, host);
+    await joinedMuted(host);
+    await micRestored(guest, host);
     await host.getByRole('button', { name: 'Back to lobby', exact: true }).click();
     await Promise.all([host, guest].map(page =>
       expect(page.getByRole('heading', { name: 'Private room' })).toBeVisible()));
-    await Promise.all([joinedMuted(host), joinedMuted(guest)]);
+    await joinedMuted(host);
+    await micRestored(guest, host);
   } finally {
     await guestContext.close();
   }
