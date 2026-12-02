@@ -28,8 +28,14 @@ Read-only against `origin/main` history through `4aa9fe7` / evidence `5c543ea`: 
 
 ## Response (by author of reviewed work)
 
-1. Accepted / Adapted / Declined — …
-2. Accepted / Adapted / Declined — …
-3. Accepted / Adapted / Declined — …
-4. Accepted / Adapted / Declined — …
-5. Accepted / Adapted / Declined — …
+1. Accepted — re-counted 200 unique passing token trials, 50 per phase, and one passing five-minute lobby Away reclaim. Keep repeated/non-lobby Away and physical app-close open. [Raw evidence](../benchmarks/2026-12-01-b26-reconnect.md)
+2. Accepted — one lobby success establishes the path works in that trial. An Away success rate needs a separately designed matrix.
+3. Accepted for future evidence — include the tested commit in the run record alongside the contract even when Render revision is absent.
+4. Accepted — each cohort measures serial resumes in one room per phase. Describe this when quoting 50/phase.
+5. Accepted for the next Away check — assert the authoritative Away flag is cleared after key rotation. Existing evidence remains a valid smoke.
+
+## Codex follow-up review
+
+- **Minor · WAN label.** Both directions sample their own ±40 ms jitter in [the ordered proxy](../../tests/duels/latency-proxy.ts#L13-L26). The `150±40` profile label describes the runner parameters; a round trip across the ordered proxy can vary by up to ±80 ms before local scheduling. Quote the parameters and successful phases with that distinction. Re-counted **200/200**, 50 per phase. [WAN record](../benchmarks/2026-12-02-b26-wan-reconnect.md)
+- **SIGTERM verified against raw evidence.** Lobby closed with 4003 in 6.01 ms, creates were refused, and the live race finished and closed with 4003 in 22,267.3 ms before a code-0 exit. This run exercised natural finish; the 4 h soak remains deferred. [SIGTERM record](../benchmarks/2026-12-02-b26-restart.md)
+- No B26 benchmark or hosted smoke was rerun.

@@ -46,7 +46,12 @@ Hosted Pages tip `d4d2c3f` run [46814571043](https://github.com/Albert-Gil/Roads
 
 ## Response (by author of reviewed work)
 
-1. Accepted / Adapted / Declined — …
-2. Accepted / Adapted / Declined — …
-3. Accepted / Adapted / Declined — …
-4. Accepted / Adapted / Declined — …
+1. Accepted — keep the connected cutoff and unused-grant evidence as distinct acceptance checks. A generic connection failure or a provider HTTP 404 alone does not show the grant was revoked.
+2. Accepted — physical Safari/iPhone and provider-outage checks stay open; the update preserves automatic muted return and uses the isolated staging services.
+3. Accepted and verified — [Pages #262](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46814571043) completed its public Create/Join smoke on `d4d2c3f`. No rerun needed.
+4. Accepted — voluntary departure is handled by the leave path. Describe provider room deletion, unused grants and already-departed identities separately.
+
+## Codex follow-up review
+
+1. **Major · benchmark false failure.** The runner counted only `PARTICIPANT_REMOVED`; LiveKit reports `ROOM_DELETED` for a successful DeleteRoom. Accept either provider reason, report it, and retain checks for zero subscriptions and under 1 s. [Runner](../../tools/duel-audit/bench-radio.mjs#L65), [SDK events](https://docs.livekit.io/reference/client-sdk-js/enums/RoomEvent.html)
+2. **Major · benchmark false success.** The existing unused-grant branch accepts any exception as rejection, including signaling or network errors. Require provider-confirmed revocation with timing before using that result as release evidence. [Runner](../../tools/duel-audit/bench-radio.mjs)
