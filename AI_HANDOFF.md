@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Investigate and resolve Pages failures | CI logs, failing tests, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Identified the previous Pages latency failure
+- The [private-duels job on ecbc433](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46864263921/job/143418290799) had 25 passing scenarios and one failure. At 150 ± 40 ms the own-car median error was 64.5 ticks versus 24.3 buffered, at 6.1 FPS. The lead fell further behind on successive rendered frames.
+- The later smoothing commit `b9f4939` preserves normal travel while easing only the correction, with a low-FPS regression test. The same local latency scenario passed with 17.0 ticks versus 29.8 buffered.
+- The [current Pages run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787852) was in progress with no failing jobs at this check. This turn inspected CI logs and made no runtime changes.
 
 ### 2026-12-02 — Codex — Smoothed Private Race playback
 - Commit: `b9f4939` continuous room playback clock, coast reconciliation, own-car cross-track and flight smoothing and cached route projection. See the [SYNC plan](docs/plans/pending/online-prediction-refresh.md).
