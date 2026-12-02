@@ -20,9 +20,24 @@ describe('typed Private Race errors', () => {
     expect(mapConnectionFailure(sdk('room-started', 409), 'join').reason).toBe('room-started');
     expect(mapConnectionFailure(sdk('version-mismatch', 409), 'join').reason).toBe('version-mismatch');
     expect(mapConnectionFailure(sdk('room "TIGER7" not found', 4212), 'join').reason).toBe('room-not-found');
-    expect(mapConnectionFailure(sdk('anything', 500), 'reconnect').reason).toBe('seat-expired');
+    expect(mapConnectionFailure(sdk('reconnection token invalid or expired.', 524), 'reconnect').reason).toBe('seat-expired');
+    expect(mapConnectionFailure(sdk('anything', 500), 'reconnect').reason).toBe('unknown');
     expect(mapConnectionFailure(sdk('Failed to fetch'), 'create').reason).toBe('server-unreachable');
     expect(mapConnectionFailure(sdk('Internal stack trace at foo.js:12'), 'create').reason).toBe('unknown');
     expect(mapConnectionFailure(new DuelFailure(duelError('server-asleep')), 'join').reason).toBe('server-asleep');
+  });
+  it('separates ended races from temporary reconnect failures', () => {
+    const sdk = (message: string, code?: number) => Object.assign(new Error(message), { code });
+    for (const attempt of ['rejoin', 'reconnect'] as const) {
+      const ended = mapConnectionFailure(sdk('room "TIGER7" not found', 522), attempt);
+      expect(ended.reason).toBe('room-ended');
+      expect(duelErrorAction(ended)).toBe('none');
+      expect(mapConnectionFailure(sdk('room "TIGER7" has been disposed.', 522), attempt).reason).toBe('room-ended');
+      expect(mapConnectionFailure(sdk('invite-expired', 410), attempt).reason).toBe('room-ended');
+      expect(mapConnectionFailure(sdk('Load failed'), attempt).reason).toBe('server-unreachable');
+      expect(duelErrorAction(mapConnectionFailure(sdk('Connection timed out', 522), attempt))).toBe('retry');
+    }
+    expect(duelErrorAction(mapConnectionFailure(sdk('room "TIGER7" is locked', 522), 'rejoin'))).toBe('retry');
+    expect(mapConnectionFailure(sdk('invite-expired', 410), 'join').reason).toBe('invite-expired');
   });
 });

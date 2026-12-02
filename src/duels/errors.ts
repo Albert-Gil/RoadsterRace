@@ -24,6 +24,7 @@ const REASONS = {
   'version-mismatch': { category: 'connection', text: 'Your game and this room are on different versions.', action: 'updating' },
   'room-started': { category: 'connection', text: 'This race has already started. Ask for an invite to the next one.', action: 'none' },
   'room-not-found': { category: 'connection', text: 'No open race uses this code. Check it, or ask for a new invite.', action: 'none' },
+  'room-ended': { category: 'connection', text: 'That private race is no longer available. Create a room or join another race with a new invite.', action: 'none' },
   'invite-expired': { category: 'connection', text: 'This invite has expired. Ask your friend for a new one.', action: 'none' },
   'old-invite': { category: 'connection', text: 'This invite is from an older version of the game. Ask your friend for a new invite.', action: 'none' },
   'seat-freed': { category: 'connection', text: 'Your seat in that race is no longer held: the room closed or the host freed it. Join again with the room code, or create a room.', action: 'none' },
@@ -58,14 +59,19 @@ export class DuelFailure extends Error {
  * Maps anything a join, create or reconnect threw. The room server puts a reason code in its ServerError
  * message; the SDK's own failures are recognised by code or wording. Unrecognised text becomes `unknown`.
  */
-export function mapConnectionFailure(failure: unknown, attempt: 'create' | 'join' | 'reconnect'): DuelError {
+export type ConnectionAttempt = 'create' | 'join' | 'rejoin' | 'reconnect';
+export function mapConnectionFailure(failure: unknown, attempt: ConnectionAttempt): DuelError {
   if (failure instanceof DuelFailure) return failure.error;
   const message = failure instanceof Error ? failure.message : typeof failure === 'string' ? failure : '';
   const code = (failure as { code?: unknown } | null)?.code;
+  const returning = attempt === 'rejoin' || attempt === 'reconnect';
+  if (returning && (message === 'invite-expired' || message === 'room-not-found')) return duelError('room-ended');
   if (isDuelReason(message)) return duelError(message);
-  if (attempt === 'reconnect') return duelError('seat-expired');
   if (code === 429) return duelError('server-full');
-  if (attempt === 'join' && /not found|invalid|locked|no rooms/i.test(message)) return duelError('room-not-found');
-  if (/failed to fetch|network|ECONNREFUSED|timed? ?out/i.test(message)) return duelError('server-unreachable');
+  // Colyseus uses the same code for a missing room and a locked one; their messages distinguish the two.
+  if (/^room "[^"]+" (?:not found|has been disposed\.)$/i.test(message)) return duelError(returning ? 'room-ended' : 'room-not-found');
+  if (attempt === 'join' && /^room "[^"]+" is locked$/i.test(message)) return duelError('room-full');
+  if (attempt === 'reconnect' && /^(?:reconnection token invalid or expired\.?|invalid reconnection token format\.|failed to reconnect|already consumed|seat reservation expired\.?)/i.test(message)) return duelError('seat-expired');
+  if (/failed to fetch|load failed|network|ECONNREFUSED|timed? ?out/i.test(message)) return duelError('server-unreachable');
   return duelError('unknown');
 }

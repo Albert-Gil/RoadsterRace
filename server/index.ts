@@ -1,7 +1,7 @@
 import { capacitySettings, maxSeatsFor } from './capacity';
 import { serverMaxSeats } from '../src/core/seat-limits';
 import { readFileSync } from 'node:fs';
-import { Server } from '@colyseus/core';
+import { matchMaker, Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { DuelRoom, duelTracks } from './duel-room';
 import { guardJoins } from './join-limiter';
@@ -43,6 +43,8 @@ const health = JSON.stringify({
   voice: liveKitVoice() ? 'livekit' : 'off',
 });
 
+// Keep matchmaker errors intact through hosting proxies that reserve HTTP 52x for upstream failures.
+matchMaker.controller.standardHttpStatus = true;
 const server = new Server({
   transport: new WebSocketTransport({
     maxPayload: 768 * 1024, perMessageDeflate: false,

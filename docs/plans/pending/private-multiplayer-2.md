@@ -484,7 +484,8 @@ Today a seat is kept 30 s (`allowReconnection(c, 30)`) and the reclaim token liv
 - Joining with a matching seat key (constant-time compare, rate-limited like failed joins) reattaches the same seat id,
   name, paint, points and, mid-race, the same car (which kept following its line, as today).
 - UI: Home and the Private Race entry show **Rejoin your race** when a held seat exists; one tap, no code typing; a
-  failed rejoin says why (room closed, seat freed) and offers Create/Join.
+  confirmed room closure or freed seat removes that Rejoin shortcut and offers Create/Join. Temporary connection
+  failures retain the shortcut and offer Try again.
 
 ---
 

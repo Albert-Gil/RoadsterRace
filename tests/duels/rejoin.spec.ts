@@ -47,3 +47,42 @@ test('B18a: Away after closing the app, then one-tap Rejoin restores the same se
     expect(errors).toEqual([]);
   } finally { await Promise.all([hostContext, guestContext].map(c => c.close())); }
 });
+
+test('a saved race can be retried during a network failure and is removed once the server confirms it ended', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Multiplayer' }).click();
+  await page.getByRole('button', { name: 'Private Race' }).click();
+  await page.getByRole('button', { name: 'Create room' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45_000 });
+
+  // Keep this room's credentials as if they had been saved by a tab before the room closed.
+  const stale = await page.evaluate(() => ({
+    token: localStorage.getItem('roadster-duel-seat-v1'),
+    held: localStorage.getItem('roadster-duel-held-v1'),
+  }));
+  expect(Boolean(stale.token && stale.held)).toBe(true);
+  await dialog.getByRole('button', { name: 'Home', exact: true }).click();
+  await page.evaluate(({ token, held }) => {
+    localStorage.setItem('roadster-duel-seat-v1', token!);
+    localStorage.setItem('roadster-duel-held-v1', held!);
+  }, stale);
+  await page.reload();
+
+  const reconnect = '**/matchmake/reconnect/*';
+  await page.route(reconnect, route => route.abort());
+  await page.getByRole('navigation', { name: 'Game modes' }).getByRole('button', { name: 'Rejoin your race' }).click();
+  await expect(dialog.getByText(/race server is unreachable/)).toBeVisible({ timeout: 30_000 });
+  await expect(dialog.getByRole('button', { name: /Rejoin your race/ })).toBeVisible();
+  await page.unroute(reconnect);
+
+  const ended = page.waitForResponse(reply => reply.url().includes('/matchmake/reconnect/'));
+  await dialog.getByRole('button', { name: 'Try again', exact: true }).click();
+  expect((await ended).status()).toBe(404);
+  await expect(dialog.getByText(/that private race is no longer available/i)).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /Rejoin|Try again/ })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Create room' })).toBeEnabled();
+  await expect(dialog.getByRole('button', { name: 'Join room', exact: true })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Home', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Rejoin your race' })).toHaveCount(0);
+});
