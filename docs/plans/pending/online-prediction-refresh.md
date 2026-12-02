@@ -46,7 +46,9 @@ Eight seats at 60 Hz passes the ADR 0002 150 KB/s line where delta encoding woul
 
 ### SYNC-04 — Checks
 
-Owner playtest (2026-12-02): online play worked and felt significantly smoother, with some jitter remaining. The report did not identify which car or maneuver triggered it. Keep SYNC-04 open until the residual jump is isolated and the physical check passes.
+Owner playtest (2026-12-02): online play worked and felt significantly smoother, with some jitter remaining. The remaining jitter affects both the owner’s car and rivals. The report did not identify a maneuver or whether the cars paused together. Keep SYNC-04 open until the residual jump is isolated and the physical check passes.
+
+A controlled Newport trace fed both display paths the same 20 Hz snapshots at 60 render FPS and 30 m/s, with 80 ms one-way delay. In the 0.95–1.70 s window, steady delivery had no steps under 5 cm on either car. Adding a sustained 200 ms at 1 s left 11 such steps on the own car and 12 on the rival, with about 0.50 m maximum travel per step. Repeating 0/37/0/16 ms of extra delay produced seven short steps on the own car and none on the rival. These controls can distinguish a shared delivery pause from ordinary own-car correction. They do not identify the cause of the handset report. Next device sample should record whether both cars pause together during steady driving and whether it coincides with a render-frame gap or snapshot gap.
 
 Prediction-only and rate changes must not alter race results: `pnpm test:legacy`, plus `pnpm typecheck`, `pnpm test`, `pnpm build`, and the duel playback / own-car / latency tests. Acceptance on a physical iPhone is that online cars stop jumping while Auto is allowed to sit on Low. A smoother picture from a higher graphics tier does not pass SYNC-04.
 
