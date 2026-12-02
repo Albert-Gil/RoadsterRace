@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Hop and Thrust motion trace | Duel client, renderer, trace tests, SYNC plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — SYNC-04 ability timing
+- `5fb60af` adds on-device Hop/Thrust timestamps and per-seat observed motion. Typecheck, 27 focused tests and the two-browser 150 ± 40 ms race with both trace downloads passed. Physical traces pending.
 
 ### 2026-12-02 — Codex — 20 Hz jitter follow-up
 - `98039b4` stabilizes own-car timing, adapts remote buffering, and records optional handset motion. `408dcc5` keeps trace export available in the modal paddock. [Measurements and device check](docs/plans/pending/online-prediction-refresh.md#sync-04--checks).
