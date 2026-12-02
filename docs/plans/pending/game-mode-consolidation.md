@@ -34,7 +34,6 @@ Implementation planning must cover server-authoritative identity updates, valida
 | --- | --- | --- |
 | Single Race / Tournament chooser | Map current Solo and Private Race setup; settle tournament rules and guest permissions with the owner before code. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
 | Random circuit for Single Race | Decide the eligible circuits and repeat policy with the owner. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
-| Name and paint after joining | Existing Private lobby racer identity task above. | Host and guests can edit both values in the lobby and see the authoritative update on every device, including after reconnect. |
 | Lobby music with Radio | Reproduce the listening/speaking/muted cases on the staged build before proposing a change. | Record whether existing attenuation is sufficient and specify any needed adjustments only after the listening check. |
 
 ## Approach and acceptance
