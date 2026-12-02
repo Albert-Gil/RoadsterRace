@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Implement Private Race motion smoothing | Playback, presentation, regression tests, sync plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Smoothed Private Race playback
+- Commit: `b9f4939` continuous room playback clock, coast reconciliation, own-car cross-track and flight smoothing and cached route projection. See the [SYNC plan](docs/plans/pending/online-prediction-refresh.md).
+- Decision: keep 20 Hz and the existing line contract. The [local four-seat trials](docs/benchmarks/2026-12-02-private-race-motion.md) measured about 46% more snapshot traffic at 30 Hz and millimetre-scale gains from shared paths on Newport.
+- Checks: typecheck, production build, 22 focused unit tests on the published files, 1,325 tests in the full run started before the last focused regression, and 30 legacy fixtures passed. The five browser latency scenarios passed at 0/50/150/250 and 150 ± 40 ms. The software browser ran below 12 FPS, so the 3-tick low-latency assertion was not exercised. [Unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787720) passed.
+- Next: [Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787852) is queued. Finish SYNC-04 on physical iPhone hardware once the build is available. B14 remains a separate capacity gate.
 
 ### 2026-12-02 — Codex — Private Race motion review
 - Commit: `fe312fb` [review and reproducible traces](docs/reviews/2026-12-02-codex-race-smoothing.md), [coordinated SYNC plan](docs/plans/pending/online-prediction-refresh.md#coordinated-implementation-and-verification).
