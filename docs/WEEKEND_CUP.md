@@ -1,6 +1,12 @@
-# Weekend Cup
+# Speed Cup
 
-A group races three circuits before a deadline, one counted run per circuit, on their own devices and at their own time. Multiplayer → **Weekend Cup ↗** creates a cup or opens one from its link (`?cup=CODE`).
+Player-facing name (CUP-03). This file keeps its path. A group races three circuits before a deadline, one counted run per circuit, on their own devices and at their own time. Multiplayer → **Speed Cup ↗** creates a cup or opens one from its link (`?cup=TIGER7`).
+
+Join codes are one everyday word plus a digit (CUP-04), the same shape as private-race codes. Older 6–10 character cup ids still open.
+
+Drawing time is a cup setting: 15, 30 or 60 seconds, **30 by default** (CUP-02). The clock starts when that visit's drawing phase starts and stays up through sector view. At zero, a usable partial is completed with the reference line and locked. A drawing that is too short does not count; it stays a draft.
+
+A drawing left before the line locks is a draft (CUP-01): Resume or Draw again, and it does not use the attempt. A line the server has locked stays the one counted run. **Record this run** settles it. Reconnecting cannot add a second result.
 
 ## Rules
 - The creator picks a name, three different circuits (tap circuit cards in race order; a fourth tap replaces the third), 1–3 laps (2 by default) and a deadline of 1, 3 or 7 days. The create, join and cup screens use the Race Setup frame (`src/presentation/setup-parts.ts`). Up to 16 drivers join from the link with their own name and paint.
@@ -13,7 +19,7 @@ A group races three circuits before a deadline, one counted run per circuit, on 
 - A cup pins the rules, compiler and circuit versions it was created with. After a game or server update that changes them, the cup stays viewable but takes no new runs.
 
 ## Server
-The cup API runs on the Private Duels room server (`server/cup/`, HTTP under `/cup`, open CORS, a per-device token per cup stored only as a SHA-256 hash, per-address rate limits). Re-simulations run one at a time in small slices so live duel rooms keep their 60 Hz steps. `/health` reports `cup: 1` when cups are available, `null` otherwise (the game then says the Weekend Cup is not available).
+The cup API runs on the Private Duels room server (`server/cup/`, HTTP under `/cup`, open CORS, a per-device token per cup stored only as a SHA-256 hash, per-address rate limits). Re-simulations run one at a time in small slices so live duel rooms keep their 60 Hz steps. `/health` reports `cup: 1` when cups are available, `null` otherwise (the game then says Speed Cup is not available).
 
 Storage:
 - **Production:** Postgres via `DATABASE_URL` (Neon Free: create a project, copy its connection string with `sslmode=require`, and set it as `DATABASE_URL` on the Render service). Tables are created on start. Neon scales to zero when idle; the first request after a pause waits for it to wake.

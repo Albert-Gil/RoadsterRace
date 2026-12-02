@@ -26,6 +26,22 @@ export function readLine(input: unknown, track: TrackDefinition): { ok: true; sa
   return result.ok ? { ok: true, samples, route: result.route } : { ok: false };
 }
 
+/**
+ * A recoverable drawing (CUP-01). It does not have to compile: the player may still be mid-lap.
+ * The same bounds as a locked line, with a shorter minimum so a short stroke can be resumed.
+ */
+export function readDraft(input: unknown): DrawSample[] | undefined {
+  if (!Array.isArray(input) || input.length < 2 || input.length > 16384) return undefined;
+  const samples: DrawSample[] = [];
+  for (const point of input) {
+    if (!Array.isArray(point) || point.length !== 3 || !point.every(n => typeof n === 'number' && Number.isFinite(n))) return undefined;
+    const [x, z, time] = point as number[];
+    if (Math.abs(x) > 5000 || Math.abs(z) > 5000 || time < 0 || time > 3_600_000) return undefined;
+    samples.push({ x, z, time });
+  }
+  return samples;
+}
+
 export function readPresses(input: unknown): CupPress[] | undefined {
   if (!Array.isArray(input) || input.length > CUP_MAX_PRESSES) return undefined;
   const presses: CupPress[] = [];

@@ -1,6 +1,8 @@
 import type { DuelClient } from './duels/client';
 import type { CupClient, CountedRun } from './cup/client';
+import { CUP_ERROR_TEXT } from './cup/protocol';
 import type { CupPress } from './cup/protocol';
+import { cupDrawingAtExpiry } from './cup/drawing-limit';
 import { latestHeldSeat, reclaimBeforeGraphics, wakeDuelServer } from './duels/seat';
 import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
@@ -888,6 +890,7 @@ function cancelStroke() {
 const ownPointer = (e: PointerEvent) => { if (drawing.pointer === e.pointerId) cancelStroke(); };
 canvas.addEventListener('pointercancel', ownPointer); canvas.addEventListener('lostpointercapture', ownPointer);
 function interrupt() {
+  if(cupRun&&!cupRun.locked&&!cupRun.locking&&(phase==='drawing'||phase==='preview')&&drawing.samples.length>=2)void cupRun.run.saveDraft(drawing.samples);
   const awaitingPreview = strokeCompiler.cancel();
   audio.silence(); pauseRace('app-interruption'); clearRaceInput(); ownership.clear(); pressTracker.clear(); updateDiagnostics(); cancelStroke();
   if (awaitingPreview && phase === 'drawing' && drawing.sectorMode) showSector(false);
@@ -920,9 +923,11 @@ async function openCup(id?:string){
       finishes:[...paintFinishes,...rewardPaintFinishes].filter(p=>paintUnlocked(p.id,collection.state)),
       circuits:circuits.map(c=>({id:c.id,name:c.track.name,art:c.artwork?assetUrl(c.artwork)+'?v='+circuitArtRevision:undefined})),
       saveDriver(driver){Object.assign(preferences.drivers[0],driver);saveSettings();},
-      race(circuit,laps,run){
+      race(circuit,laps,run,resume){
         cupReplay=undefined;cupRun={run,presses:[],locked:false,finished:false,locking:false};
         prepareCupSession(circuit,laps);newSession(1);
+        if(resume?.length)restoreCupDrawing(resume);
+        startCupDrawClock(run.drawSeconds);
       },
       watch(circuit,laps,line,presses,name){
         const result=compileRoute(line,findCircuit(circuit).track);
@@ -935,7 +940,7 @@ async function openCup(id?:string){
       home(){cup=undefined;cupRun=undefined;cupReplay=undefined;goHome(true);},
     });
     void cup.openCup(id);
-  }catch{showNotice('Could not load the Weekend Cup. Please refresh.',5);}
+  }catch{showNotice('Could not load Speed Cup. Please refresh.',5);}
   finally{openingCup=false;}
 }
 function prepareCupSession(circuit:string,laps:number){
@@ -955,21 +960,50 @@ function lockCupRun(){
     // Race exactly the line the server holds.
     const result=compileRoute(samples,activeTrack);
     if(!result.ok){renderPanel(result.message);return;}
-    route=result.route;counted.locked=true;confirmRoute();
-  },error=>{counted.locking=false;if(cupRun===counted)renderPanel(error instanceof Error?error.message:'The run could not be locked.');});
+    route=result.route;counted.locked=true;stopCupDrawClock();confirmRoute();
+  },error=>{counted.locking=false;if(cupRun!==counted)return;if(error instanceof Error&&error.message===CUP_ERROR_TEXT['run-exists']){leaveCupRace();return;}renderPanel(error instanceof Error?error.message:'The run could not be locked.');});
+}
+function restoreCupDrawing(samples:DrawSample[]){
+  drawing.restore(samples);world.drawLine(drawing.samples);
+  const result=compileRoute(drawing.samples,activeTrack);
+  if(result.ok){showPreview(result.route,result.drawing);return;}
+  if(drawing.sectorMode&&drawing.last){showSector(true,'Your saved drawing is back. Touch the glowing end to continue.');return;}
+  renderPanel('Your saved drawing is back. Start inside the box to draw again.');
+}
+let cupDrawEnds=0,cupDrawFired=false,cupDrawTimer:number|undefined;
+function stopCupDrawClock(){clearInterval(cupDrawTimer);cupDrawTimer=undefined;document.querySelector('.cup-draw-timer')?.remove();}
+function startCupDrawClock(seconds:number){
+  stopCupDrawClock();cupDrawEnds=performance.now()+seconds*1000;cupDrawFired=false;
+  const box=document.createElement('div');box.className='duel-deadline cup-draw-timer';box.setAttribute('role','timer');document.body.append(box);
+  const tick=()=>{
+    if(!cupRun||cupRun.locked||cupRun.locking){stopCupDrawClock();return;}
+    const left=Math.max(0,cupDrawEnds-performance.now()),secondsLeft=Math.ceil(left/1000);
+    box.hidden=phase!=='drawing'&&phase!=='preview';box.textContent=`${secondsLeft} s`;box.dataset.urgent=String(left<10_000);
+    if(left<=0&&!cupDrawFired&&(phase==='drawing'||phase==='preview')){cupDrawFired=true;expireCupDrawing();}
+  };
+  tick();cupDrawTimer=window.setInterval(tick,250);
+}
+function expireCupDrawing(){
+  const counted=cupRun;if(!counted||counted.locked||counted.locking)return;
+  const decision=cupDrawingAtExpiry(drawing.samples,activeTrack);
+  if(decision.kind==='race'){const compiled=compileRoute(decision.samples,activeTrack);if(compiled.ok){drawing.restore(decision.samples);route=compiled.route;world.drawLine(route,compiled.drawing);lockCupRun();return;}}
+  leaveCupRace('Time is up. That drawing does not count yet. Resume it or draw again.');
 }
 /** Leaves a counted run or a replay for the cup screens. A locked run that is left still counts. */
-function leaveCupRace(){
+function leaveCupRace(message?:string){
+  const counted=cupRun,samples=drawing.samples.slice();
+  const save=counted&&!counted.locked&&!counted.locking&&samples.length>=2?counted.run.saveDraft(samples):Promise.resolve();
+  stopCupDrawClock();
   cupRun=undefined;cupReplay=undefined;
   cancelStroke();clearRaceInput();playerCount=1;turn=0;route=null;race=null;confirmedRoutes=[];readyPlayers=[];
   renderControls();world.setPlayers(1);applyDriverPresentation();world.setPlanningPlayer(null);world.drawLine(null);world.showError();world.vehicle.update(startPose());notice.textContent='';setPhase('welcome');
-  cup?.reopen();
+  void save.then(()=>cup?.reopen(message));
 }
 function cupResultsPanel(){
   const time=race?.racers[0].state.finishTime;
   const title=cupReplay?`${escapeHtml(cupReplay.name)}'s run`:'Counted run finished';
   const text=cupReplay?`Replay finished${time!=null?` · ${time.toFixed(2)} s`:''}.`:`Your time here: ${time!=null?time.toFixed(2)+' s':'DNF'}. The cup records the time the server computes from your line and presses.`;
-  return `<span class="eyebrow">WEEKEND CUP</span><h2>${title}</h2><p>${text}</p><div class="panel-actions"><button class="primary-button" data-action="cup-back">Back to the cup</button></div>`;
+  return `<span class="eyebrow">SPEED CUP</span><h2>${title}</h2><p>${text}</p><div class="panel-actions"><button class="primary-button" data-action="cup-back">Back to the cup</button></div>`;
 }
 /** Test seam (development and duel-test builds): ?duelSceneDelay=ms treats each round's scene as still loading for that long. */
 const duelSceneDelayMs=import.meta.env.DEV?Number(circuitQuery.get('duelSceneDelay'))||0:0;

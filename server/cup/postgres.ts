@@ -1,6 +1,6 @@
 import postgres from 'postgres';
 import type { CupPress } from '../../src/cup/protocol';
-import type { CupStore, StoredCup, StoredPlayer, StoredRun } from './store';
+import type { CupStore, StoredCup, StoredDraft, StoredPlayer, StoredRun } from './store';
 
 /**
  * Weekend Cup storage on Postgres (Neon Free via `DATABASE_URL`, TLS required by the URL). Tables are created
@@ -16,6 +16,7 @@ export class PostgresCupStore implements CupStore {
     await this.sql`create table if not exists cups (
       id text primary key, name text not null, circuits jsonb not null, laps int not null,
       deadline bigint not null, created bigint not null, versions jsonb not null)`;
+    await this.sql`alter table cups add column if not exists draw_seconds int not null default 30`;
     await this.sql`create table if not exists cup_players (
       cup text not null references cups(id) on delete cascade, id text not null, name text not null, paint text not null,
       token_hash text not null, joined bigint not null, primary key (cup, id))`;
@@ -24,14 +25,17 @@ export class PostgresCupStore implements CupStore {
       line jsonb not null, started bigint not null, deadline bigint not null, status text not null,
       presses jsonb, time double precision, finished bigint, primary key (cup, player, circuit))`;
     await this.sql`create index if not exists cup_runs_running on cup_runs (deadline) where status = 'running'`;
+    await this.sql`create table if not exists cup_drafts (
+      cup text not null references cups(id) on delete cascade, player text not null, circuit text not null,
+      line jsonb not null, updated bigint not null, primary key (cup, player, circuit))`;
   }
   async createCup(c: StoredCup) {
-    await this.sql`insert into cups (id, name, circuits, laps, deadline, created, versions)
-      values (${c.id}, ${c.name}, ${this.sql.json(c.circuits)}, ${c.laps}, ${c.deadline}, ${c.created}, ${this.sql.json(c.versions)})`;
+    await this.sql`insert into cups (id, name, circuits, laps, deadline, created, versions, draw_seconds)
+      values (${c.id}, ${c.name}, ${this.sql.json(c.circuits)}, ${c.laps}, ${c.deadline}, ${c.created}, ${this.sql.json(c.versions)}, ${c.drawSeconds ?? 30})`;
   }
   async getCup(id: string) {
     const [row] = await this.sql`select * from cups where id = ${id}`;
-    return row ? { id: row.id, name: row.name, circuits: row.circuits, laps: row.laps, deadline: Number(row.deadline), created: Number(row.created), versions: row.versions } as StoredCup : undefined;
+    return row ? { id: row.id, name: row.name, circuits: row.circuits, laps: row.laps, deadline: Number(row.deadline), created: Number(row.created), drawSeconds: Number(row.draw_seconds ?? 30), versions: row.versions } as StoredCup : undefined;
   }
   async players(cup: string) {
     const rows = await this.sql`select * from cup_players where cup = ${cup} order by joined, id`;
@@ -56,6 +60,28 @@ export class PostgresCupStore implements CupStore {
     return rows.length === 1;
   }
   async overdueRuns(now: number) { return (await this.sql`select * from cup_runs where status = 'running' and deadline <= ${now} limit 20`).map(r => this.run(r)); }
+  private draftRow(r: postgres.Row): StoredDraft {
+    return { cup: r.cup, player: r.player, circuit: r.circuit, line: r.line, updated: Number(r.updated) };
+  }
+  async saveDraft(d: StoredDraft) {
+    const line = this.sql.json(d.line as unknown as postgres.JSONValue);
+    await this.sql`insert into cup_drafts (cup, player, circuit, line, updated)
+      values (${d.cup}, ${d.player}, ${d.circuit}, ${line}, ${d.updated})
+      on conflict (cup, player, circuit) do update set line = excluded.line, updated = excluded.updated`;
+  }
+  async clearDraft(cup: string, player: string, circuit: string) {
+    await this.sql`delete from cup_drafts where cup = ${cup} and player = ${player} and circuit = ${circuit}`;
+  }
+  async getDraft(cup: string, player: string, circuit: string) {
+    const [row] = await this.sql`select * from cup_drafts where cup = ${cup} and player = ${player} and circuit = ${circuit}`;
+    return row ? this.draftRow(row) : undefined;
+  }
+  async drafts(cup: string, player?: string) {
+    const rows = player === undefined
+      ? await this.sql`select * from cup_drafts where cup = ${cup}`
+      : await this.sql`select * from cup_drafts where cup = ${cup} and player = ${player}`;
+    return rows.map(r => this.draftRow(r));
+  }
   async purge(before: number) { return (await this.sql`delete from cups where deadline < ${before} returning id`).length; }
   async close() { await this.sql.end({ timeout: 5 }); }
 }

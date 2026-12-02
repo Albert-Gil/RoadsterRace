@@ -4,7 +4,10 @@ import type { AddressInfo } from 'node:net';
 import { findCircuit } from '../../src/content/circuits';
 import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { LocalRace } from '../../src/core/local-race';
+import { normalizeCupCode } from '../../src/cup/codes';
+import { cupDrawingAtExpiry } from '../../src/cup/drawing-limit';
 import { circuitPlaces, cupStandings, CUP_RETENTION_MS } from '../../src/cup/protocol';
+import { checkRoomCode } from '../../src/duels/codes';
 import { CupService } from '../../server/cup/service';
 import { MemoryCupStore } from '../../server/cup/store';
 import { cupHandler, CupRateLimiter } from '../../server/cup/http';
@@ -48,6 +51,10 @@ describe('Weekend Cup service', () => {
     const made = await service.create({ name: ' Friday Cup ', circuits, laps: 2, deadlineDays: 3, driver: { name: 'Albert', paint: 'crimson' } });
     expect(made.cup).toMatchObject({ name: 'Friday Cup', circuits, laps: 2, closed: false, players: [{ id: made.player, name: 'Albert', paint: 'crimson' }] });
     expect(made.cup.deadline - made.cup.created).toBe(3 * day);
+    expect(made.cup.drawSeconds).toBe(30);
+    expect(checkRoomCode(made.cup.id).ok).toBe(true);
+    await expect(service.create({ name: 'Friday', circuits, laps: 1, deadlineDays: 3, drawSeconds: 45 })).rejects.toThrow('cup-invalid');
+    expect((await service.create({ name: 'Fast', circuits, laps: 1, deadlineDays: 1, drawSeconds: 15 })).cup.drawSeconds).toBe(15);
     expect(made.token.length).toBeGreaterThan(20);
     expect(made.cup.versions.tracks['golden-gate']).toBe(findCircuit('golden-gate').track.version);
   });
@@ -126,12 +133,47 @@ describe('Weekend Cup service', () => {
     await expect(service.view(cup.id)).rejects.toThrow('cup-not-found');
   });
 
+  it('keeps a draft off the counted runs, and one lock still allows only one result', async () => {
+    const { service, store } = setup();
+    const { cup, token, player } = await service.create({ name: 'Cup', circuits, laps: 1, deadlineDays: 1, driver: { name: 'A' } });
+    const partial = line('golden-gate').slice(0, 6);
+    await service.saveDraft(cup.id, { token, circuit: 'golden-gate', line: partial });
+    expect((await service.view(cup.id)).runs).toEqual([]);
+    expect((await service.view(cup.id, token)).myDrafts).toEqual([{ circuit: 'golden-gate' }]);
+    expect(JSON.stringify(await service.view(cup.id))).not.toMatch(/"line"/);
+    expect((await service.draft(cup.id, { token, circuit: 'golden-gate' })).line).toEqual(partial);
+    await service.clearDraft(cup.id, { token, circuit: 'golden-gate' });
+    expect((await service.view(cup.id, token)).myDrafts).toEqual([]);
+    await service.saveDraft(cup.id, { token, circuit: 'coastal-launch', line: partial });
+    await service.start(cup.id, { token, circuit: 'coastal-launch', line: line('coastal-launch') });
+    await expect(service.saveDraft(cup.id, { token, circuit: 'coastal-launch', line: partial })).rejects.toThrow('run-exists');
+    await expect(service.start(cup.id, { token, circuit: 'coastal-launch', line: line('coastal-launch', 7) })).rejects.toThrow('run-exists');
+    expect(await store.getDraft(cup.id, player, 'coastal-launch')).toBeUndefined();
+    const settled = await service.finish(cup.id, { token, circuit: 'coastal-launch', presses: [] });
+    expect((await service.finish(cup.id, { token, circuit: 'coastal-launch', presses: [] })).time).toBe(settled.time);
+    expect((await service.view(cup.id)).runs.filter(r => r.circuit === 'golden-gate')).toEqual([]);
+  });
+
   it('reads presses strictly', () => {
     expect(readPresses([{ tick: 1, ability: 'hop' }, { tick: 2, ability: 'thrust' }])).toHaveLength(2);
     expect(readPresses([{ tick: 2, ability: 'hop' }, { tick: 2, ability: 'thrust' }])).toHaveLength(2);
     expect(readPresses([{ tick: 2, ability: 'hop' }, { tick: 2, ability: 'hop' }])).toBeUndefined();
     for (const bad of [null, {}, [{ tick: -1, ability: 'hop' }], [{ tick: 1.5, ability: 'hop' }], [{ tick: 1, ability: 'boost' }], [{ tick: 2, ability: 'hop' }, { tick: 1, ability: 'hop' }], Array.from({ length: 401 }, (_, i) => ({ tick: i, ability: 'hop' }))])
       expect(readPresses(bad)).toBeUndefined();
+  });
+});
+
+describe('Speed Cup drawing limit', () => {
+  it('completes a usable partial and keeps a short one', () => {
+    const track = findCircuit('coastal-launch').track;
+    const full = createPracticeSamples(track, 8);
+    const partial = full.slice(0, Math.max(2, Math.ceil(full.length * 0.2)));
+    const raced = cupDrawingAtExpiry(partial, track);
+    expect(raced.kind).toBe('race');
+    if (raced.kind === 'race') expect(compileRoute(raced.samples, track).ok).toBe(true);
+    expect(cupDrawingAtExpiry(full.slice(0, 2), track).kind).toBe('keep');
+    expect(normalizeCupCode(' tiger-7 ')).toBe('TIGER7');
+    expect(normalizeCupCode('ABCDEFGH')).toBe('ABCDEFGH');
   });
 });
 

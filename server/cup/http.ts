@@ -10,6 +10,9 @@ import { CupError, type CupService } from './service';
  *   POST /cup/:id/join                join
  *   POST /cup/:id/start               lock a counted run's line (the countdown starts)
  *   POST /cup/:id/finish              send that run's presses; the server's time is recorded
+ *   POST /cup/:id/draft               save a drawing that does not count yet
+ *   POST /cup/:id/draft/clear         drop that drawing
+ *   GET  /cup/:id/draft?circuit&token the saved drawing, for its owner
  *   GET  /cup/:id/watch?circuit&player&token   another run, after your own on that circuit
  */
 const LIMITS: Record<string, { count: number; windowMs: number }> = {
@@ -50,13 +53,16 @@ export function cupHandler(service: CupService | undefined, limiter = new CupRat
     }
     try {
       if (!service) throw new CupError('storage-unavailable', 503);
-      const [, , id, action] = url.pathname.split('/'), ip = clientAddress(req);
+      const [, , id, action, extra] = url.pathname.split('/'), ip = clientAddress(req);
       const kind = req.method === 'GET' ? 'read' : !id ? 'create' : action === 'join' ? 'join' : 'run';
       if (!limiter.allow(ip, kind)) throw new CupError('too-many-requests', 429);
       if (req.method === 'POST' && !id) return send(res, 201, await service.create(await readJson(req))), true;
-      if (req.method === 'GET' && id && !action) return send(res, 200, await service.view(id)), true;
+      if (req.method === 'GET' && id && !action) return send(res, 200, await service.view(id, url.searchParams.get('token') ?? undefined)), true;
       if (req.method === 'GET' && id && action === 'watch') return send(res, 200, await service.watch(id, Object.fromEntries(url.searchParams))), true;
       if (req.method === 'POST' && id && action === 'join') return send(res, 201, await service.join(id, (await readJson(req)).driver as object ?? {})), true;
+      if (req.method === 'POST' && id && action === 'draft' && extra === 'clear') return send(res, 200, await service.clearDraft(id, await readJson(req))), true;
+      if (req.method === 'POST' && id && action === 'draft' && !extra) return send(res, 200, await service.saveDraft(id, await readJson(req))), true;
+      if (req.method === 'GET' && id && action === 'draft') return send(res, 200, await service.draft(id, Object.fromEntries(url.searchParams))), true;
       if (req.method === 'POST' && id && action === 'start') return send(res, 201, await service.start(id, await readJson(req))), true;
       if (req.method === 'POST' && id && action === 'finish') return send(res, 200, await service.finish(id, await readJson(req))), true;
       send(res, 404, { error: 'cup-not-found' });

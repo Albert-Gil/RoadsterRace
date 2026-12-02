@@ -1,6 +1,7 @@
 /**
- * Weekend Cup (plan phase 6): a group races three circuits before a deadline, one counted run per circuit.
- * Shared by the room server's HTTP API (server/cup/*) and the game. Separate from the duel protocol.
+ * Speed Cup (plan phase 6; player-facing name from CUP-03, previously Weekend Cup): a group races three
+ * circuits before a deadline, one counted run per circuit. Shared by the room server's HTTP API
+ * (server/cup/*) and the game. Separate from the duel protocol.
  *
  * Scoring: per circuit, places by time (equal times share the place; no counted finish, no place) give
  * 10/6/4/3/2/1 points, then 0. Standings: total points, then fewer circuits without a finish, then the
@@ -19,6 +20,9 @@ export const CUP_RETENTION_MS = 30 * 24 * 3600_000;
 export const CUP_MAX_PRESSES = 400;
 /** Seconds of countdown before a counted run's race clock starts (as in local races). */
 export const CUP_COUNTDOWN_SECONDS = 3;
+/** Drawing time a creator can set for every circuit (CUP-02). The default is 30 seconds. */
+export const CUP_DRAW_SECONDS = [15, 30, 60] as const;
+export const CUP_DEFAULT_DRAW_SECONDS = 30;
 
 export type CupAbility = 'hop' | 'thrust';
 export interface CupPress { tick: number; ability: CupAbility }
@@ -36,6 +40,13 @@ export interface CupView {
   created: number;
   /** Versions the cup was created with; runs need the same (a newer game or server version closes it to new runs). */
   versions: { physics: number; compiler: number; tracks: Record<string, number> };
+  /** Drawing limit for every circuit, in seconds (CUP-02). Older cups omit it; treat that as the default. */
+  drawSeconds?: number;
+  /**
+   * This device's recoverable drawings (CUP-01). Present only when the view was loaded with that device's
+   * token. Circuit ids only: lines stay off the public view and a draft is not a counted run.
+   */
+  myDrafts?: { circuit: string }[];
   players: CupPlayerView[];
   runs: CupRunView[];
   standings: CupStanding[];
@@ -50,7 +61,7 @@ export const CUP_ERROR_TEXT: Record<CupErrorReason, string> = {
   'cup-closed': 'This cup has finished. The results are final.',
   'cup-full': 'This cup is full.',
   'cup-version': 'This cup was made with another version of the game, so new runs cannot count. The results stay visible.',
-  'cup-invalid': 'Choose a name, three different circuits, 1–3 laps and a deadline.',
+  'cup-invalid': 'Choose a name, three different circuits, 1–3 laps, a deadline and a drawing time.',
   'run-exists': 'You already have a counted run on this circuit.',
   'run-not-found': 'That run was not found.',
   'run-not-yours': 'That run belongs to another driver.',

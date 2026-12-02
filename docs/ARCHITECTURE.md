@@ -21,7 +21,7 @@ iOS test app: the same client packaged with Capacitor (ios/, docs/IOS_APP.md)
 | `src/ui`, `src/app`, `src/input` | Panels, controls, shell, input ownership, test clock | `ui/panels/*`, `app/*`, `input/*` | — |
 | `src/main.ts` | App state machine for local play; glue for online and cup sessions | `main.ts` | — |
 | `src/duels` | Online room client: protocol (versioned, Babylon/Colyseus-free), paddock UI, playback, own-car display | `protocol.ts`, `client.ts`, `paddock.ts`, `screen.ts`, `playback.ts` | Hold authoritative state |
-| `src/cup` | Weekend Cup client and shared protocol/points | `client.ts`, `protocol.ts` | — |
+| `src/cup` | Speed Cup client and shared protocol (player-facing name; was Weekend Cup) | `client.ts`, `protocol.ts` | — |
 | `src/online` | Room rules as a pure state machine (phases, seats, host, lines, votes, reservations; plan B08) | `room-machine.ts` | Touch sockets, timers or the simulation |
 | `server` | Authoritative rooms: `DuelRoom` adapts messages to `RoomMachine` commands, runs `LocalRace`, broadcasts 20 Hz frames; capacity, join limits, `/health`, `/stats`, cup API | `duel-room.ts`, `capacity.ts`, `stats.ts`, `join-limiter.ts`, `cup/*` | Trust client physics |
 | `tests` | Unit (Vitest), browser (Playwright), duel suite (real room server) | `tests/unit`, `tests/browser`, `tests/duels` | — |

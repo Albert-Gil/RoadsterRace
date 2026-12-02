@@ -172,30 +172,31 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 - Reproduce the interruption mid-drawing and around the submission that locks the line, including a lost response and reopening the cup. Use the server's state to distinguish a draft from a committed counted run.
 - If the server has not locked a line, let the player resume a recoverable draft or clear it and redraw. The failed draft must not consume the attempt. If the server has already accepted the line, keep the single counted attempt and show a clear recovery or result state.
 - Verify that reconnecting or retrying cannot create a second counted result, and that the other circuits' results stay intact. Cover iPhone Safari and coordinate recovery with the planned drawing timer and auto-completion rules.
+- **Status:** Implemented 2026-12-02. A draft is not a counted run (resume or draw again). A locked line stays the one attempt; **Record this run** settles it. iPhone Safari remains an owner check.
 
 <a id="weekend-cup-drawing-time-limit"></a>
 
 #### CUP-02 — Weekend Cup drawing time limit
 
-- **Status:** Owner requirements recorded 2026-11-29. Implementation pending.
+- **Status:** Implemented 2026-12-02. Create-screen choices are 15, 30 and 60 seconds; **30 is the default**. The clock starts when that visit's drawing phase starts (overview, sectors, preview) and is shown on the drawing screen, including sector view.
 - Set the maximum drawing time as a Weekend Cup event setting, with **30 seconds by default**. Vary it by event to change the game dynamics. Apply the selected limit to each circuit's drawing phase.
 - Show each player the remaining seconds throughout drawing, including in sector view on phones.
 - If time expires on a usable partial drawing, the car follows the player's path and the circuit's standard reference line fills the undrawn remainder. Validate and compile the complete route for the counted run.
-- Still open: when the clock starts and how an empty or unusable drawing at expiry affects the counted attempt.
+- Assumption until the owner says otherwise: an empty or unusable drawing at expiry does not consume the counted attempt. It is kept as a draft.
 - [Private rooms use the same completion rule with a 30 s limit](private-multiplayer-2.md#phase-3--lifecycle-and-synchronization).
 
 <a id="cup-03-speed-cup-name"></a>
 
 #### CUP-03 — Speed Cup name
 
-- **Status:** Queued 2026-12-02 (America/Los_Angeles), after remaining P1 and P2, before SYNC-01–SYNC-04. Not assigned for implementation. Not started.
+- **Status:** Implemented 2026-12-02. Player-facing name is Speed Cup. The `weekend-cup` action id is unchanged.
 - Rename the player-facing Weekend Cup to Speed Cup. Keep CUP-01 and CUP-02 as their own follow-ups.
 
 <a id="cup-04-speed-cup-codes"></a>
 
 #### CUP-04 — Speed Cup join codes
 
-- **Status:** Same queue place as CUP-03. Not assigned for implementation. Not started.
+- **Status:** Implemented 2026-12-02. New cups use `newRoomCode` (one word plus a digit). Older cup ids still open.
 - Join codes become one everyday word plus a digit, like private-race codes.
 
 ### Phase 9: Verification and rollout

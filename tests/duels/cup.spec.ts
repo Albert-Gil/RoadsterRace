@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { checkRoomCode } from '../../src/duels/codes';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { circuitCard } from './pick';
@@ -35,7 +36,7 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
   const host = await player(browser), guest = await player(browser);
   try {
     await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
-    await host.getByRole('button', { name: 'Weekend Cup' }).click();
+    await host.getByRole('button', { name: 'Speed Cup' }).click();
     const dialog = host.getByRole('dialog');
     await dialog.getByLabel('Driver name', { exact: true }).fill('Harbor Racer');
     await dialog.getByLabel('Cup name').fill('Test Cup');
@@ -49,7 +50,7 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     await dialog.getByRole('button', { name: 'Create cup' }).click();
     await expect(dialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 30000 });
     const link = host.url();
-    expect(new URL(link).searchParams.get('cup')).toMatch(/^[0-9A-Z]{8}$/);
+    expect(checkRoomCode(new URL(link).searchParams.get('cup') ?? '').ok).toBe(true);
     await countedRun(host, 'Newport Island');
     await expect(dialog.locator('[data-circuit="coastal-launch"] .cup-circuit-status')).toContainText('Your counted time:');
     await expect(dialog.getByRole('button', { name: 'Race Newport Island (counts)' })).toHaveCount(0);

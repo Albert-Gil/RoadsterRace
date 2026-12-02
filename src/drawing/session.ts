@@ -62,6 +62,15 @@ export class DrawingSession {
   get drawing() { return this.pointer !== null; }
   private changed() { this.revision++; this.dirty = true; }
 
+  /** Puts a saved stroke back. The next touch in the start box still begins a new lap. */
+  restore(samples: readonly DrawSample[]) {
+    this.pointer = null; this.beforeTouch = undefined; this.preview = undefined; this.overview = false;
+    this.samples = samples.map(s => ({ x: s.x, z: s.z, time: s.time }));
+    this.strokeStarts = this.samples.length ? [0] : [];
+    this.preserved = 0; this.sectorStarts = [0];
+    if (this.sectorMode && this.samples.length) this.sectorFor(this.measure());
+    this.changed();
+  }
   /** Phones: draw the whole lap in one stroke instead of sectors. */
   chooseWhole() { if (!this.overview) return false; this.sectors.length = 0; this.overview = false; return true; }
 
