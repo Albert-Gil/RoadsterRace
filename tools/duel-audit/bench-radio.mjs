@@ -72,8 +72,9 @@ async function joinMedia(page, grant, slot) {
   }, { grant, slot });
 }
 
-async function talk(page, seats, generation) {
+async function talk(page, seats, generation, listenerSlots) {
   const host = seats[0];
+  const listeners = listenerSlots ?? seats.map((_, i) => i).slice(1);
   const attempt = host.request;
   host.room.send('voice-mic', { generation, enabled: true, attempt });
   await until(() => host.mic?.enabled && host.mic.attempt === attempt && host.mic.generation === generation, 'mic permission ack');
@@ -87,19 +88,45 @@ async function talk(page, seats, generation) {
     host.mic = await sdk.createLocalAudioTrack();
     await host.room.localParticipant.publishTrack(host.mic, { source: sdk.Track.Source.Microphone });
   });
-  await until(() => page.evaluate(() => window.voiceSlots.slice(1).every(slot => slot.tracks.size === 1)), 'all seven subscriptions');
+  await until(() => page.evaluate(indexes => indexes.every(i => window.voiceSlots[i]?.tracks.size === 1), listeners),
+    'listener subscriptions');
 }
 
-async function cut(page, seats, generation, label, advance) {
+async function cut(page, seats, generation, label, advance, connectedSlots) {
   const before = Date.now();
   advance();
   await until(() => seats.every(s => s.closed?.generation === generation), 'all game cutoff notices');
-  const provider = await until(() => page.evaluate(() => {
-    const slots = window.voiceSlots;
-    return slots.every(slot => slot.disconnected) ? slots.map(slot => ({ ...slot.disconnected, subscriptions: slot.tracks.size })) : null;
-  }), 'all LiveKit disconnections');
+  const slots = connectedSlots ?? seats.map((_, i) => i);
+  const provider = await until(() => page.evaluate(indexes => {
+    const chosen = indexes.map(i => window.voiceSlots[i]).filter(Boolean);
+    return chosen.length === indexes.length && chosen.every(slot => slot.disconnected)
+      ? chosen.map(slot => ({ ...slot.disconnected, subscriptions: slot.tracks.size }))
+      : null;
+  }, slots), 'LiveKit disconnections for connected grants');
   const gameMs = seats.map(s => s.closed.at - before), providerMs = provider.map(s => s.at - before);
-  report.cutoffs.push({ label, gameMs, providerMs, allRemoved: provider.every(s => s.removed), subscriptionsAfter: provider.map(s => s.subscriptions) });
+  report.cutoffs.push({
+    label, gameMs, providerMs, connectedSlots: slots,
+    allRemoved: provider.every(s => s.removed),
+    subscriptionsAfter: provider.map(s => s.subscriptions),
+  });
+  return before;
+}
+
+async function rejectUnused(page, grant, before) {
+  const result = await page.evaluate(async ({ grant }) => {
+    const sdk = window.LivekitClient;
+    const room = new sdk.Room();
+    const began = Date.now();
+    try {
+      await room.connect(grant.url, grant.token, { autoSubscribe: false });
+      await room.disconnect();
+      return { joined: true, ms: Date.now() - began };
+    } catch (error) {
+      return { joined: false, ms: Date.now() - began, name: error?.name ?? 'Error' };
+    }
+  }, { grant });
+  result.afterCutoffMs = Date.now() - before;
+  return result;
 }
 
 async function run() {
@@ -155,24 +182,33 @@ async function run() {
     for (const seat of seats) seat.room.send('loaded', { round });
     await until(() => seats.every(s => s.view?.phase === 'results'), 'results', 120_000);
 
-    step = 'results media and rejoin';
-    const results = await openWindow('results');
+    step = 'results media with unused and departed grants';
+    const results = await until(() => host.view?.phase === 'results' && host.view?.radio?.generation, 'results radio offer');
     assert.notEqual(results, lobby, 'Results reused the lobby grant generation');
-    const last = seats.at(-1), slot = capacity - 1;
-    await page.evaluate(slot => window.voiceSlots[slot].room.disconnect(), slot);
-    last.room.send('voice-leave', { generation: results });
-    const retry = await ask(last, results, 8);
-    report.rejoin = await joinMedia(page, retry, slot);
-    assert.equal(report.rejoin.muted, true, 'Rejoining participant did not arrive muted');
-    await talk(page, seats, results);
+    const grants = await Promise.all(seats.map(s => ask(s, results)));
+    const unusedSlot = capacity - 1;
+    const departedSlot = capacity - 2;
+    const connectedSlots = seats.map((_, i) => i).filter(i => i !== unusedSlot);
+    const media = await Promise.all(connectedSlots.map(slot => joinMedia(page, grants[slot], slot)));
+    report.windows.push({ phase: 'results', media, unused: true, departedProbe: true });
+    assert(media.every(s => s.muted), 'results participants did not arrive muted');
+    await page.evaluate(slot => window.voiceSlots[slot].room.disconnect(), departedSlot);
+    seats[departedSlot].room.send('voice-leave', { generation: results });
+    report.departed = { slot: departedSlot, at: Date.now() };
+    const listening = connectedSlots.filter(i => i !== 0 && i !== departedSlot);
+    await talk(page, seats, results, listening);
     step = 'restart cutoff';
     for (const seat of seats.slice(1)) seat.room.send('rematch', { round, vote: 'same' });
     await until(() => host.view?.drivers.filter(d => d.vote === 'same').length === 7, 'seven Restart votes');
-    await cut(page, seats, results, 'Restart', () => host.room.send('rematch', { round, vote: 'same' }));
+    const restartAt = await cut(page, seats, results, 'Restart', () => host.room.send('rematch', { round, vote: 'same' }),
+      connectedSlots.filter(i => i !== departedSlot));
+    report.unused = await rejectUnused(page, grants[unusedSlot], restartAt);
+    assert.equal(report.unused.joined, false, 'Unused grant still joined after Restart cutoff');
     await until(() => seats.every(s => s.view?.phase === 'staging' && !s.view.radio), 'restart staging without voice');
     step = 'cutoff gate';
     assert(report.cutoffs.every(c => c.allRemoved && c.providerMs.every(ms => ms < 1_000)
       && c.subscriptionsAfter.every(n => n === 0)), 'Provider cutoff missed the one-second gate');
+    assert(report.unused.afterCutoffMs < 1_000, 'Unused-grant rejection missed the one-second gate');
   } finally {
     await Promise.allSettled(seats.map(s => s.room.leave()));
     await browser.close();

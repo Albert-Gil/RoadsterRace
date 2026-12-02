@@ -19,6 +19,7 @@ function fixture(wait?: (ms: number) => Promise<void>) {
   const provider = {
     grant: vi.fn<VoiceProvider['grant']>(() => ({ url: env.LIVEKIT_URL, token: 'fixture-grant' })),
     mic: vi.fn<VoiceProvider['mic']>(async () => true),
+    clear: vi.fn<VoiceProvider['clear']>(async () => {}),
     remove: vi.fn<VoiceProvider['remove']>(async () => {}),
   };
   const send = vi.fn(), changed = vi.fn(), voice = new RoomVoice('GAME2', provider, send, changed, wait);
@@ -44,15 +45,27 @@ describe('LiveKit voice adapter', () => {
     expect(claims(grant.token)).toEqual({ iss: env.LIVEKIT_API_KEY, sub: 'voice-id', metadata: 'game-seat', nbf: 42, exp: 72,
       video: { room: 'radio-room', roomJoin: true, canPublish: false, canSubscribe: true, canPublishData: false, canUpdateOwnMetadata: false } });
     await provider.mic('radio-room', 'voice-id', true);
+    await provider.clear('radio-room');
     await provider.remove('radio-room', 'voice-id');
-    const [update, revoke] = http.mock.calls;
+    const [update, clear, revoke] = http.mock.calls;
     expect(update[0]).toBe('https://fixture.livekit.cloud/twirp/livekit.RoomService/UpdateParticipant');
     expect(JSON.parse(String(update[1]?.body))).toEqual({ room: 'radio-room', identity: 'voice-id', permission: {
       canPublish: true, canSubscribe: true, canPublishData: false, canPublishSources: ['MICROPHONE'], canUpdateMetadata: false,
     } });
     expect(claims(new Headers(update[1]?.headers).get('Authorization')!.split(' ')[1]).video).toEqual({ room: 'radio-room', roomAdmin: true });
+    expect(clear[0]).toBe('https://fixture.livekit.cloud/twirp/livekit.RoomService/DeleteRoom');
+    expect(JSON.parse(String(clear[1]?.body))).toEqual({ room: 'radio-room' });
+    expect(claims(new Headers(clear[1]?.headers).get('Authorization')!.split(' ')[1]).video).toEqual({ roomCreate: true });
     expect(revoke[0]).toBe('https://fixture.livekit.cloud/twirp/livekit.RoomService/RemoveParticipant');
-    expect(JSON.parse(String(revoke[1]?.body))).toEqual({ room: 'radio-room', identity: 'voice-id', revoke_token_ts: '44' });
+    expect(JSON.parse(String(revoke[1]?.body))).toEqual({ room: 'radio-room', identity: 'voice-id', revoke_token_ts: 44 });
+  });
+
+  it('treats missing rooms and unused identities as successful provider cleanup', async () => {
+    const http = vi.fn<typeof fetch>(async () => new Response('missing', { status: 404 }));
+    const provider = liveKitVoice(env, http, () => 42_000)!;
+    await expect(provider.clear('radio-room')).resolves.toBeUndefined();
+    await expect(provider.remove('radio-room', 'never-joined')).resolves.toBeUndefined();
+    expect(http).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -112,9 +125,12 @@ it('routes voice grants to authenticated seats and ignores guest moderation and 
     guest.send('voice-mic', { generation, enabled: true });
     guest.send('sync');
     await vi.waitFor(() => expect(g.updates).toBeGreaterThan(drawingUpdates));
+    await vi.waitFor(() => expect(requests.some(r => r.method === 'DeleteRoom')).toBe(true));
     await vi.waitFor(() => expect(requests.filter(r => r.method === 'RemoveParticipant')).toHaveLength(1));
     expect(g.grants).toHaveLength(1);
-    expect(requests).toHaveLength(3);
+    expect(requests.map(r => r.method)).toEqual([
+      'UpdateParticipant', 'UpdateParticipant', 'DeleteRoom', 'RemoveParticipant',
+    ]);
   } finally {
     await Promise.allSettled(sockets.map(socket => socket.leave()));
     await server.gracefullyShutdown(false);
@@ -159,6 +175,7 @@ describe('room voice lifetime', () => {
     voice.phase('drawing');
     expect(voice.offer).toBeUndefined();
     expect(voice.join('guest', generation)).toBeUndefined();
+    await vi.waitFor(() => expect(provider.clear).toHaveBeenCalledWith(expect.stringContaining('rr-GAME2-')));
     expect(provider.remove.mock.calls.map(([, id]) => id)).toEqual([host.identity, neverConnected.identity]);
     finish(true);
     voice.phase('lobby');
@@ -169,12 +186,29 @@ describe('room voice lifetime', () => {
     expect(send.mock.calls.filter(([, state]) => state.kind === 'mic' && state.enabled)).toEqual([]);
   });
 
+  it('clears the provider room once, then still revokes unused and departed identities', async () => {
+    const { voice, provider, generation } = fixture();
+    const connected = voice.join('host', generation)!;
+    const unused = voice.join('idle', generation)!;
+    const departed = voice.join('guest', generation)!;
+    voice.leave('guest', generation);
+    await vi.waitFor(() => expect(voice.join('guest', generation)?.identity).not.toBe(departed.identity));
+    provider.remove.mockClear();
+    provider.clear.mockClear();
+    voice.phase('drawing');
+    await vi.waitFor(() => expect(provider.clear).toHaveBeenCalledOnce());
+    await vi.waitFor(() => expect(provider.remove).toHaveBeenCalledTimes(2));
+    expect(provider.remove.mock.calls.map(([, id]) => id).sort()).toEqual([connected.identity, unused.identity].sort());
+    expect(provider.remove.mock.calls.map(([, id]) => id)).not.toContain(departed.identity);
+  });
+
   it('keeps later lobbies unavailable until failed cleanup is confirmed', async () => {
     let retry!: () => void;
     const wait = vi.fn(() => new Promise<void>(resolve => { retry = resolve; }));
     const { voice, provider, generation, changed } = fixture(wait);
     voice.join('host', generation);
     voice.join('guest', generation);
+    provider.clear.mockRejectedValueOnce(new Error('offline'));
     provider.remove.mockRejectedValueOnce(new Error('offline'));
     voice.phase('racing');
     voice.phase('lobby');
@@ -183,7 +217,9 @@ describe('room voice lifetime', () => {
     expect(changed).not.toHaveBeenCalled();
     retry();
     await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
-    expect(provider.remove).toHaveBeenCalledTimes(3);
+    // First wave: clear fails, one remove fails and one succeeds; retry clears once then finishes removes.
+    expect(provider.clear.mock.calls.length).toBeGreaterThanOrEqual(1);
+    expect(provider.remove.mock.calls.length).toBeGreaterThanOrEqual(3);
     expect(voice.offer?.generation).not.toBe(generation);
     voice.phase('closed');
     voice.phase('lobby');

@@ -9,6 +9,12 @@ export interface VoiceProvider {
   grant(room: string, identity: string, seat: string): { url: string; token: string };
   /** False means the participant has not connected (or disconnected before the call). */
   mic(room: string, identity: string, enabled: boolean): Promise<boolean>;
+  /**
+   * Disconnect every connected participant in the provider room.
+   * Token revocation for connected, departed and unused grants still goes through `remove`.
+   */
+  clear(room: string): Promise<void>;
+  /** Remove a participant when present and revoke that identity's outstanding tokens. */
   remove(room: string, identity: string): Promise<void>;
 }
 
@@ -31,10 +37,10 @@ export function liveKitVoice(env: NodeJS.ProcessEnv = process.env, request = fet
     const content = `${header}.${body}`;
     return `${content}.${createHmac('sha256', secret!).update(content).digest('base64url')}`;
   }
-  async function admin(method: string, room: string, data: object) {
+  async function admin(method: string, room: string, data: object, video: object = { room, roomAdmin: true }) {
     const reply = await request(api + method, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(API_TIMEOUT_MS),
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sign({ room, roomAdmin: true })}` },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${sign(video)}` },
       body: JSON.stringify({ room, ...data }),
     });
     await reply.arrayBuffer();
@@ -50,9 +56,17 @@ export function liveKitVoice(env: NodeJS.ProcessEnv = process.env, request = fet
       if (!reply.ok) throw new Error('Voice permissions unavailable');
       return true;
     },
+    async clear(room) {
+      // One DeleteRoom drops every connected participant before per-identity token revocation.
+      const reply = await admin('DeleteRoom', room, {}, { roomCreate: true });
+      if (reply.status === 404) return;
+      if (!reply.ok) throw new Error('Voice room cleanup unavailable');
+    },
     async remove(room, identity) {
-      // A cutoff just after this second covers tokens minted in the same second, including refreshed tokens.
-      const reply = await admin('RemoveParticipant', room, { identity, revoke_token_ts: String(seconds() + 2) });
+      // LiveKit Cloud: revoke_token_ts (int seconds) suppresses "participant does not exist" for
+      // departed/unused identities while still cutting off tokens issued before the cutoff.
+      const reply = await admin('RemoveParticipant', room, { identity, revoke_token_ts: seconds() + 2 });
+      if (reply.status === 404) return;
       if (!reply.ok) throw new Error('Voice revocation unavailable');
     },
   };
@@ -162,8 +176,16 @@ export class RoomVoice {
   }
 
   private async clean(window: Window) {
-    let remaining = [...window.members.values()], wait = 500;
+    let remaining = [...window.members.values()], wait = 500, cleared = false;
     while (remaining.length) {
+      // Clear connected participants in one provider call before token revocation. A clear
+      // failure must not block remove retries for unused or departed grants.
+      if (!cleared) {
+        try {
+          await this.provider.clear(window.room);
+          cleared = true;
+        } catch { /* per-identity remove still covers connected seats */ }
+      }
       const removed = await Promise.all(remaining.map(member => this.remove(window, member)));
       remaining = remaining.filter((_, i) => !removed[i]);
       if (remaining.length) { await this.wait(wait); wait = Math.min(wait * 2, 30_000); }
