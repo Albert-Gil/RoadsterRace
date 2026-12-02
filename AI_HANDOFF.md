@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-02 | Review SYNC-01/02 and plan SYNC-03/04 | Sync plan, independent review, handoff |
 
 
 
