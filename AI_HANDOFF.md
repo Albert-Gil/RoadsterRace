@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Review SYNC-01/02 and plan SYNC-03/04 | Sync plan, independent review, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Private Race motion review
+- Commit: `fe312fb` [review and reproducible traces](docs/reviews/2026-12-02-codex-race-smoothing.md), [coordinated SYNC plan](docs/plans/pending/online-prediction-refresh.md#coordinated-implementation-and-verification).
+- Findings: a lasting delay increase produced 40 holds in 60 render frames on a moving straight. A late brake rewound a rival 1.47 m. Own-car lateral corrections and confirmed flight also stepped. These are code reproductions. The owner’s phone has not been traced.
+- Next within SYNC: capture both rendered cars, fix clock and pose reconciliation at 20 Hz, compare shared locked path geometry, then compare snapshot rates with four seats and concurrent rooms. Existing P1/P2 order and capacity gates still apply. No production setting or runtime change this turn.
+- Checks: typecheck, production build, 15 focused unit tests and 30 legacy fixtures passed. Full unit and browser/duel suites were not rerun in this documentation turn. Physical verification is pending.
 
 ### 2026-12-02 — Codex — Fixed all five Cursor review findings
 - Commits: `edc0b2a` host kick and Away cleanup, `bc8b96c` Cup expiry and whole-lap resume, `961cf8a` first lead correction, `ecbc433` [review response](docs/reviews/2026-12-02-codex-cursor-handoff.md#response).
