@@ -1,6 +1,6 @@
 # Game-mode consolidation and player-facing improvements
 
-Status: owner requested a future plan on 2026-12-01. Draft; individual behavior and implementation order require approval. Preserve the existing Next queue.
+Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks below reflect the owner's requested behavior. Other draft items and implementation order still follow the Next queue.
 
 ## Scope
 
@@ -10,10 +10,17 @@ Status: owner requested a future plan on 2026-12-01. Draft; individual behavior 
 | Player identity and lobby | B32: car previews in chosen paint, compact room code/Join visibility; use existing private-multiplayer plan as canonical acceptance. |
 | Results and transitions | Private Race Restart/Back to lobby and GP Next race implemented; evaluate reusable presentation for solo and local modes without importing network-only logic. |
 | Championship engine | Series v2 already shared by local and online tournaments (B21/B22); preserve distinct scoring, save migration and tie rules. |
-| Radio and audio | Lobby/Results auto-join muted implemented; evaluate music attenuation and accessible mic state, never introduce voice during drawing/staging/countdown/racing. Preserve moderation, permissions and public activation gates. |
+| Radio and audio | Lobby/Results auto-join with first-entry mute and per-seat mic restoration implemented; evaluate music attenuation and accessible mic state, never introduce voice during drawing/staging/countdown/racing. Preserve moderation, permissions and public activation gates. |
 | Dynamic camera | Separate [camera plan](race-camera-zoom.md); preserve drawing framing and input ownership. |
 | ORG | Owner-mentioned migration destination; exact identity, source and desired feature set not verified. |
 | Valor | Potential migration destination; identity and scope not verified, no implementation commitment. |
+
+### Menu navigation and phone readability
+
+| Task | Scope | Acceptance |
+| --- | --- | --- |
+| UX-01 · Consistent Home control | Use a recognizable house icon with the accessible label **Home** in a consistent, safe-area-aware position across menus, starting with Private Race entry, lobby and Results. Include menus reached from a race. | The same control returns to the game's Home screen from each menu. Use the current room-leave behavior. Keep **Back to lobby** as a separate action and keep the Home control out of the active race HUD. Verify touch and keyboard navigation in both phone orientations. |
+| UX-02 · Home hero text contrast | Give text over the first screen's photo a localized scrim, gradient or backplate that follows the text as the layout changes. | Every title and caption over the photo stays readable in portrait and landscape, including on the brightest part of the crop. Check both orientations on a small iPhone and after rotating with Home open. |
 
 ### Private lobby racer identity
 
