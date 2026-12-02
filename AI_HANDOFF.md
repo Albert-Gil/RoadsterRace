@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Verify SYNC-04 | Deployment, device test, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — SYNC-04 device check ready after Pages
+- The [Pages run for b9f4939](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46870787852) had 15 successful jobs and no failures when checked. Private Duels verification and publication were pending. The automatic unsigned iOS build did not include a room-server origin, so use the published site in Safari for this test.
+- Pending physical check: host and join one Newport Island lap on two devices, including an iPhone. Use Auto and record its tier. Watch both cars on a straight and a bend, and through Hop, Thrust, contact and recovery. Record both build labels, iPhone/iOS, FPS and RTT if available, and where any visible jumps remain. See the [SYNC-04 acceptance](docs/plans/pending/online-prediction-refresh.md#sync-04--checks).
 
 ### 2026-12-02 — Codex — Identified the previous Pages latency failure
 - The [private-duels job on ecbc433](https://github.com/Albert-Gil/RoadsterRace/actions/runs/46864263921/job/143418290799) had 25 passing scenarios and one failure. At 150 ± 40 ms the own-car median error was 64.5 ticks versus 24.3 buffered, at 6.1 FPS. The lead fell further behind on successive rendered frames.
