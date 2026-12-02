@@ -15,6 +15,12 @@ Status: owner requested a future plan on 2026-12-01. Draft; individual behavior 
 | ORG | Owner-mentioned migration destination; exact identity, source and desired feature set not verified. |
 | Valor | Potential migration destination; identity and scope not verified, no implementation commitment. |
 
+### Private lobby racer identity
+
+Owner request 2026-12-01. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
+
+Implementation planning must cover server-authoritative identity updates, validation, reconnect and room transitions, and tests for name/color changes and synchronization across devices. Integrate this with the P2 lobby and game-mode UX work.
+
 ## Approach and acceptance
 
 Inventory Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Record which feature is common, mode-specific, already implemented or excluded; confirm ORG/Valor before assigning them a mode or repository. Avoid duplicate state machines and speculative cross-project writes. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).
