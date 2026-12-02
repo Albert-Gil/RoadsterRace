@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Cursor | 2026-12-02 | Online jumpiness plan and Q11 | `docs/plans/`, `docs/OPEN_ISSUES.md`, handoff |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Cursor — Online jumpiness plan; Q11 unchanged
+- Commits: `b694af2` claim; `f649709` plan and status (main).
+- Completed: Recorded the owner's 2026-12-02 (America/Los_Angeles) OI-3 pass. Online jumpiness is trajectory prediction and low server refresh, not client FPS. Auto may step down but not below Low; iPhones must still choose Medium or higher. No graphics-tier retune. Proposed [online-prediction-refresh.md](docs/plans/pending/online-prediction-refresh.md) (SYNC-01–SYNC-04). Not approved for code.
+- Findings: Q11 was not changed. The written question still offers `DUEL_CAPACITY=6` or keep the default 9.2 and watch `/stats` `behindMs`. No written decision names a new limit, so none was invented. Current setting remains 9.2 Newport-rooms.
+- Unresolved: Q11; SYNC-03 snapshot rate (30 Hz is the first candidate to measure, not a decision); LiveKit credentials on `roadster-race-duels` (`/health.voice` was `off`); B26.1 retention; B26.2/B26.3; B14 raw Gate A. Soak, B32 and Speed Cup were not started.
+- Checks run: none (docs only). Not run: typecheck, unit, build, duel/browser, `test:legacy`.
+- Next actions: Owner writes the Q11 choice in [plan §16](docs/plans/pending/private-multiplayer-2.md#16-owner-decisions-2026-11-28-and-remaining-approval) and says whether [the prediction plan](docs/plans/pending/online-prediction-refresh.md) is approved for code. Do not start the 4 h soak, B32, or Speed Cup.
 
 ### 2026-12-02 — Cursor — B25.3 public Radio flag
 - Commits: `a43a096` claim; `9d168af` docs and `render.yaml` (main).
