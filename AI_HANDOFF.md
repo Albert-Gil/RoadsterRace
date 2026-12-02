@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-01 | B26.1 empty-room retention vs idle close | `server/duel-room.ts`, retention tests, handoff |
 
 
 
