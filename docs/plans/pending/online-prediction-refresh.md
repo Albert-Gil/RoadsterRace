@@ -77,3 +77,13 @@ Reuse the same traces and measures across SYNC-01 through SYNC-04. Rows 1–4 ha
 ## Out of scope
 
 Graphics tier caps, governor windows, render scale, changing Q11 (`DUEL_CAPACITY` stays 9.2), the 4 h soak, B32, and the Speed Cup rename. No physics, compiler, or track-version change. Do not start this plan's code in the approval turn.
+
+
+### SYNC-02.1 — Trial a shorter rival playback buffer at 20 Hz
+
+Paired round 3 phone traces matched one fired Hop and one fired Thrust by server tick. The driver saw movement 91 and 93 ms after pressing. The observer saw movement 74 and 89 ms after receiving the corresponding snapshot. Frame samples covered a later window, so the exact buffer depth during those actions is unknown.
+
+- **SYNC-04.1** Retain a short window of frame samples around each ability in trace mode. Record snapshot arrival, displayed tick, actual buffer depth, frame interval and first visible motion. Compare elapsed time on each phone separately.
+- **SYNC-02.2** Compare the current 100 ms base with an opt-in 80 ms base during steady delivery. Apply the trial to rivals only. Keep own-car prediction and flight timing on the control timeline. Use arrival variation and buffer starvation to restore the standard target when the network worsens. Slew between targets without jumping the display clock.
+- **SYNC-04.2** Replay steady, uneven, bunched and sustained-delay cases at both settings. Compare near-stops, longest hold and largest correction at matched speed. On the same phones run 100 → 80 → 100 ms on Newport, with at least ten fired samples per ability per setting. Include a corner, late stop and landing. Report median and 95th-percentile snapshot-to-visible delay separately for Hop and Thrust.
+- **SYNC-03.1** Proposed adoption gate: improve median rival delay by at least one 60 FPS frame (about 17 ms) for both abilities, preserve driver timing, and show no increase in near-stops or worst corrections on matched replays. Check phone traces for new hitches. Keep 20 Hz throughout this trial. Consider a separate 30 Hz comparison if the shorter buffer fails this gate.
