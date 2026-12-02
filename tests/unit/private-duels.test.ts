@@ -445,6 +445,29 @@ describe('private duel transport and authority',()=>{
       await until(()=>!matchMaker.getLocalRoomById(code)); // retention runs out: the room closes
     }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
   },60000);
+  it('B26.1: a long-idle lobby keeps the Away window after the last device drops, then closes after retention',async()=>{
+    const newport=findCircuit('coastal-launch').track,versions={[newport.id]:newport.version};
+    const opts={circuit:newport.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions,name:'A',paint:'glacier'};
+    const host=new Driver(await client.create('private_duel',opts)),guest=new Driver(await client.joinById(host.room.roomId,{...opts,name:'B'}));
+    const code=host.room.roomId,room=matchMaker.getLocalRoomById(code) as DuelRoom,drivers=[host,guest];
+    try{
+      await until(()=>host.view?.drivers.length===2);room.setTimestep();room.reconnectSeconds=0.25;room.retainMs=1200;
+      (room as any).idleSince=Date.now()-15*60_000-5_000;
+      const id=guest.room.sessionId,key=(room as any).keys.get(id) as string;
+      for(const d of drivers){d.room.reconnection.enabled=false;d.room.connection.close(4001);}
+      await until(()=>(room as any).machine.reserved.size>0||(room as any).machine.seats.some((s:{away?:boolean})=>s.away));
+      room['advance'](1000/60);expect(matchMaker.getLocalRoomById(code)).toBeDefined();
+      await until(()=>(room as any).machine.seats.every((s:{away?:boolean})=>s.away));
+      room['advance'](1000/60);expect(matchMaker.getLocalRoomById(code)).toBeDefined();
+      const back=new Driver(await client.joinById(code,{...opts,seatId:id,seatKey:key}));drivers.push(back);
+      await until(()=>back.view?.drivers.some(s=>s.id===id&&s.connected&&!s.away));
+      expect((room as any).keys.get(id)).not.toBe(key);
+      back.room.reconnection.enabled=false;back.room.connection.close(4001);
+      await until(()=>(room as any).machine.seats.every((s:{away?:boolean})=>s.away));
+      await delay(1400);room['advance'](1000/60);
+      await until(()=>!matchMaker.getLocalRoomById(code));
+    }finally{await Promise.allSettled(drivers.map(d=>d.room.leave()));}
+  },60000);
   it('a full room with a seat held for reconnection still declines a fifth driver, and the held seat comes back (B06)',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     const host=new Driver(await client.create('private_duel',opts)), drivers=[host];

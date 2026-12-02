@@ -321,7 +321,11 @@ export class DuelRoom extends Room {
     if(this.retire(Date.now())) return;
     if(phase==='staging'||phase==='drawing'||this.machine.phase==='staging') return;
     if(!this.race || (phase!=='countdown' && phase!=='racing')) {
-      if(Date.now()-this.idleSince>15*60_000) void this.disconnect(); return;
+      // B26.1: a connected lobby with no Away seat still closes after 15 min idle.
+      // An empty room, a live reservation, or an Away seat closes only through retire() (retainMs).
+      const held=this.clients.length===0||this.machine.reserved.size>0||this.machine.seats.some(s=>s.away);
+      if(!held && Date.now()-this.idleSince>15*60_000) void this.disconnect();
+      return;
     }
     if(dt>250) stats.recordBehind(this.track.id,dt-250);
     this.accumulator+=Math.min(250,dt);
