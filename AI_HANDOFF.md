@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Cursor | 2026-12-02 | Online jumpiness plan and Q11 | `docs/plans/`, `docs/OPEN_ISSUES.md`, handoff |
 
 
 
