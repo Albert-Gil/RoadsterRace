@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (reviewer) | 2026-12-03 | B35.1 release verification (owner-authorized takeover) | Drawing timer, submission label and phone checks |
+| none | 2026-12-03 | B35.1 released. Physical iPhone verification and Q15 pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B35.1 drawing guidance released
+
+- `98a411a3d` groups the shared timer and guidance and labels the submission **Send line**. `a9d3c77f` fixes the Playwright fixture and is live on Pages. [Public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47204821176/job/144634604276) verified two clients could join and leave the live room.
+- Typecheck, unit tests, production and unsigned iOS builds, browser suites and all three private-duel shards passed. Launchsite passed on retry after the first run repeatedly paused before Hop registered. All 30 legacy fixtures passed against `10625c6` using a snapshot whose runner and 46 loaded sources match the candidate.
+- Next action: check the [B35.1 drawing guidance and B34.4 transitions on a physical iPhone](docs/plans/pending/private-multiplayer-2.md#b344--release-and-device-verification). Q15 remains open.
 
 ### 2026-12-03 — Codex — B34.4 desktop verification
 
