@@ -47,6 +47,13 @@ async function enterLobby(page, press) {
   }
 }
 
+async function updateDriver(page, name) {
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Driver name', { exact: true }).fill(name);
+  await dialog.getByRole('button', { name: 'Save driver', exact: true }).click();
+  await dialog.locator('.seat-you').getByText(name, { exact: true }).waitFor({ timeout: 30_000 });
+}
+
 /** Prints the room server's live numbers; informational, never fails the check. */
 async function reportStats(server) {
   try {
@@ -71,19 +78,19 @@ try {
   await host.getByRole('button', { name: 'Multiplayer' }).click();
   // Accessible name includes the trailing ↗ help marker.
   await host.getByRole('button', { name: 'Private Race' }).click();
-  await host.getByLabel('Driver name', { exact: true }).fill('Release check A');
   const newport = host.getByRole('dialog').getByRole('group', { name: 'Circuit', exact: true }).locator('[data-pick="coastal-launch"]');
   await newport.waitFor({ timeout: 30000 }); await newport.click();
   await host.getByRole('dialog').getByRole('group', { name: 'Race distance', exact: true }).getByRole('button', { name: '1 lap', exact: true }).click();
   await enterLobby(host, () => host.getByRole('button', { name: 'Create room' }).click());
+  await updateDriver(host, 'Release check A');
   const invite = host.url();
   console.log(`Created room ${new URL(invite).searchParams.get('duel')}.`);
 
   const guest = await (await browser.newContext({ viewport: { width: 900, height: 700 } })).newPage(); pages.push(guest);
   await guest.goto(invite, { waitUntil: 'domcontentloaded' });
-  await guest.getByLabel('Driver name', { exact: true }).fill('Release check B');
   await enterLobby(guest, () => guest.getByRole('button', { name: 'Join room', exact: true }).click());
-  await host.getByRole('dialog').locator('p').filter({ hasText: 'Joined' }).nth(1).waitFor({ timeout: 30_000 });
+  await updateDriver(guest, 'Release check B');
+  await host.getByRole('dialog').locator('.seat-card').getByText('Release check B', { exact: true }).waitFor({ timeout: 30_000 });
   console.log('Both players are in the room.');
 
   for (const page of [guest, host]) await page.getByRole('dialog').getByRole('button', { name: 'Home', exact: true }).click();
