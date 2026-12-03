@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-03 | Speed Cup mobile changes on main. Release verification running. | — |
+| Codex | 2026-12-03 | B35.2–B35.3 Private Race final drawing window | Q15, room deadline and acceptance tests |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
