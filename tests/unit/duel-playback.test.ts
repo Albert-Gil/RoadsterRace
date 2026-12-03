@@ -137,3 +137,79 @@ test('a backlog drained after the first packet cannot put the estimated clock be
   for (let k = 0; k < 12; k++) clock.push(frame(3 * k), 1000 + k);
   expect(clock.aheadOf(clock.latest!, 1021, 40)).toBeGreaterThanOrEqual(90);
 });
+
+test.each([
+  ['steady', [0]],
+  ['uneven', [0, 37, 0, 16]],
+  ['bunched', [0, 49, 0, 0]],
+  ['delay increase', [0]],
+] as const)('compares rival buffers through %s delivery', (profile, delays) => {
+  const control = new FramePlayback(), trial = FramePlayback.withShortRivalBuffer();
+  const cars = [new RemoteCarDisplay(), new RemoteCarDisplay()];
+  const motion = cars.map(() => ({ previous: 0, nearStops: 0, hold: 0, longestHold: 0, largestStep: 0 }));
+  const abilityDelay = cars.map(() => [] as number[]);
+  const seen = cars.map(() => new Set<number>());
+  const arrival = (k: number) => 50 * k + delays[k % delays.length] + (profile === 'delay increase' && k >= 40 ? 200 : 0);
+  let next = 0;
+  for (let i = 0; i <= 360; i++) {
+    const now = i * 1000 / 60;
+    while (arrival(next) <= now + 1e-8) {
+      const hop = next >= 15 && next < 20;
+      const snapshot = movingFrame(next * 3, next * 1.5, {
+        movement: hop ? 'airborne' : 'grounded', flightStartedAt: hop ? 0.75 : -1,
+        flightOrigin: hop ? 'hop' : null, time: next * 0.05, thrustUntil: next >= 30 ? 1.9 : -1,
+      });
+      control.push(snapshot, arrival(next));
+      trial.push(snapshot, arrival(next));
+      next++;
+    }
+    const normal = control.sample(now)!, same = trial.sample(now)!;
+    expect(same).toEqual(normal);
+    const faster = trial.sampleRivals(same);
+    for (const [j, sample] of [normal, faster].entries()) {
+      const pose = cars[j].update(now, sample, 0);
+      const car = sample.to.cars[0];
+      for (const [k, active] of [[15, car.movement === 'airborne'], [30, car.time < car.thrustUntil]] as const) {
+        if (active && !seen[j].has(k)) {
+          abilityDelay[j].push(now - arrival(k));
+          seen[j].add(k);
+        }
+      }
+      const stats = motion[j];
+      const step = pose.x - stats.previous;
+      stats.previous = pose.x;
+      if (now < 400) continue;
+      expect(step).toBeGreaterThanOrEqual(-1e-8);
+      stats.nearStops += Number(step < 0.05);
+      stats.hold = step < 1e-8 ? stats.hold + 1 : 0;
+      stats.longestHold = Math.max(stats.longestHold, stats.hold);
+      stats.largestStep = Math.max(stats.largestStep, step);
+    }
+  }
+  if (process.env.MOTION_BENCH) console.log(profile, JSON.stringify({ motion, abilityDelay }));
+  if (profile === 'steady') {
+    expect(trial.rivalTiming().targetMs).toBe(80);
+    expect(abilityDelay[1]).toHaveLength(2);
+    for (const [i, delay] of abilityDelay[1].entries()) expect(abilityDelay[0][i] - delay).toBeGreaterThanOrEqual(1000 / 60 - 1e-8);
+  }
+  expect(motion[1].nearStops).toBeLessThanOrEqual(motion[0].nearStops);
+  expect(motion[1].longestHold).toBeLessThanOrEqual(motion[0].longestHold);
+  expect(motion[1].largestStep).toBeLessThanOrEqual(Math.max(0.56, motion[0].largestStep + 1e-8));
+});
+
+test('a late packet restores the standard rival target without reversing the clock', () => {
+  const playback = FramePlayback.withShortRivalBuffer();
+  for (let t = 0; t <= 1000; t += 10) {
+    if (t % 50 === 0) playback.push(frame(t * 0.06), t);
+    playback.sample(t);
+  }
+  expect(playback.rivalTiming().targetMs).toBe(80);
+  for (let t = 1010; t <= 1190; t += 10) {
+    const previous = playback.rivalTiming().tick;
+    playback.sample(t);
+    expect(playback.rivalTiming().tick).toBeGreaterThanOrEqual(previous);
+  }
+  expect(playback.rivalTiming().targetMs).toBe(100);
+  playback.push({ ...frame(0), round: 2 }, 1200);
+  expect(playback.rivalTiming().targetMs).toBe(100);
+});

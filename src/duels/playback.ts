@@ -2,6 +2,9 @@ import type { RaceFrame } from './protocol';
 
 const TICK_MS = 1000 / 60;
 export const OTHER_EXTRAPOLATE_MS = 50;
+const SHORT_BUFFER_ADVANCE_MS = 20;
+const STABLE_GAP_LIMIT_MS = 70;
+const STABLE_SNAPSHOTS = 8;
 export interface PlaybackSample { from: RaceFrame; to: RaceFrame; alpha: number }
 
 /** One continuous render clock per room, with a bounded coast while awaiting a snapshot. */
@@ -15,7 +18,14 @@ export class FramePlayback {
   private clockAt = 0;
   private tick = 0;
   private starved = false;
-  constructor(readonly delayMs = 100, readonly extrapolateMs = OTHER_EXTRAPOLATE_MS, private readonly keep = 40) {}
+  private stableSnapshots = 0;
+  private rivalAdvanceMs = 0;
+  private rivalTargetMs = 0;
+  constructor(readonly delayMs = 100, readonly extrapolateMs = OTHER_EXTRAPOLATE_MS, private readonly keep = 40, private readonly shortRivalBuffer = false) {}
+
+  static withShortRivalBuffer() {
+    return new FramePlayback(undefined, undefined, undefined, true);
+  }
 
   push(frame: RaceFrame, receivedAt: number) {
     let last = this.latest;
@@ -40,6 +50,10 @@ export class FramePlayback {
           this.offsets.length = 0;
         }
         const deviation = Math.min(100, Math.abs(this.gapMs - interval));
+        if (this.shortRivalBuffer) {
+          this.stableSnapshots = this.gapMs <= STABLE_GAP_LIMIT_MS && deviation <= 20
+            ? Math.min(STABLE_SNAPSHOTS, this.stableSnapshots + 1) : 0;
+        }
         this.variation += (deviation - this.variation) * (deviation > this.variation ? 0.15 : 0.04);
       }
       // The least delayed recent packet gives a stable reference through bunching.
@@ -63,11 +77,25 @@ export class FramePlayback {
     this.starved = false;
     this.offsets = [];
     this.variation = this.gapMs = 0;
+    this.stableSnapshots = this.rivalAdvanceMs = this.rivalTargetMs = 0;
   }
 
   get bufferTargetMs() { return this.delayMs + Math.min(60, Math.max(0, 2 * this.variation - 8)); }
   timing(now: number) {
-    return { gapMs: this.gapMs, ageMs: now - this.latestAt, bufferMs: ((this.latest?.tick ?? 0) - this.tick) * TICK_MS, targetMs: this.bufferTargetMs };
+    return { playbackTick: this.tick, gapMs: this.gapMs, ageMs: now - this.latestAt, bufferMs: ((this.latest?.tick ?? 0) - this.tick) * TICK_MS, targetMs: this.bufferTargetMs };
+  }
+
+  rivalTiming() {
+    const tick = this.rivalTick;
+    return {
+      tick,
+      bufferMs: ((this.latest?.tick ?? 0) - tick) * TICK_MS,
+      targetMs: this.bufferTargetMs - this.rivalTargetMs,
+    };
+  }
+
+  private get rivalTick() {
+    return Math.min((this.latest?.tick ?? 0) + this.extrapolateMs / TICK_MS, this.tick + this.rivalAdvanceMs / TICK_MS);
   }
 
   get latest() { return this.frames.at(-1); }
@@ -82,6 +110,7 @@ export class FramePlayback {
     if (!latest) return undefined;
     if (latest.countdown) return { from: latest, to: latest, alpha: 1 };
 
+    const previousTick = this.tick;
     const elapsed = Math.max(0, now - this.clockAt);
     const age = Math.max(0, now - this.latestAt);
     const depth = (latest.tick - this.tick) * TICK_MS;
@@ -101,7 +130,22 @@ export class FramePlayback {
       this.tick = Math.min(cap, this.tick + elapsed * rate / TICK_MS);
       this.starved = this.tick >= cap && age >= this.delayMs + this.extrapolateMs + 50;
     }
+    if (this.shortRivalBuffer) {
+      if (age > STABLE_GAP_LIMIT_MS || this.starved) this.stableSnapshots = 0;
+      const stable = this.stableSnapshots >= STABLE_SNAPSHOTS && this.variation <= 10;
+      this.rivalTargetMs = stable ? SHORT_BUFFER_ADVANCE_MS : 0;
+      // Change the rival clock's offset by at most 10% on entry and 50% on fallback.
+      // Limit the fallback by actual control-clock travel so an outage cannot reverse a pose.
+      const travelMs = Math.max(0, (this.tick - previousTick) * TICK_MS);
+      const change = this.rivalTargetMs - this.rivalAdvanceMs;
+      this.rivalAdvanceMs += Math.max(-Math.min(elapsed, travelMs) * 0.5, Math.min(elapsed * 0.1, change));
+    }
     return this.at(this.tick, this.extrapolateMs);
+  }
+
+  /** Sample after advancing the control clock. Both timelines share the confirmed frames. */
+  sampleRivals(control: PlaybackSample): PlaybackSample {
+    return this.rivalAdvanceMs > 0 ? this.at(this.rivalTick, this.extrapolateMs) : control;
   }
 
   /** Confirmed flight plays near the head of the same timeline, between server poses. */

@@ -32,7 +32,9 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     await create.click();
     await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 })
       .catch(async error => { throw new Error(`No room opened. Dialog: ${await said(host)}`, { cause: error }); });
-    await guest.goto(host.url(), { waitUntil: 'domcontentloaded' });
+    const guestUrl = new URL(host.url());
+    guestUrl.searchParams.set('duelRivalBuffer', '80');
+    await guest.goto(guestUrl.href, { waitUntil: 'domcontentloaded' });
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await expect(host.getByRole('dialog').locator('p').filter({ hasText: 'Joined' })).toHaveCount(2, { timeout: 45000 })
       .catch(async error => { throw new Error(`The guest did not join. Guest dialog: ${await said(guest)}`, { cause: error }); });
@@ -122,6 +124,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       ]);
       const trace = JSON.parse(await readFile((await download.path())!, 'utf8'));
       expect(trace.version).toBe(2);
+      expect(trace.rivalBuffer).toBe(page === host ? 100 : 80);
       expect(trace.samples.length).toBeGreaterThan(4);
       expect(trace.samples.length).toBeLessThanOrEqual(600);
       const moving = trace.samples.find((s: { steps: (number|null)[] }) => s.steps.length === 2 && s.steps.every(v => v !== null));
@@ -138,6 +141,10 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
           expect(command[2].outcome).toBe(reply.outcome);
         }
       } else expect(markers.some(m => m.stage === 'press')).toBe(false);
+      for (const marker of markers.filter(m => m.stage === 'snapshot')) {
+        expect(trace.abilitySamples.some((s: { now: number }) =>
+          s.now >= marker.at - 350 && s.now <= marker.at + 500)).toBe(true);
+      }
       for (const fired of outcomes.filter(o => o.outcome === 'fired')) {
         for (const stage of ['snapshot','shown']) expect(markers).toContainEqual(expect.objectContaining({
           seat: 0, stage, ability: fired.ability,
