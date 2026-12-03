@@ -1156,6 +1156,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
       finishes:[...paintFinishes,...rewardPaintFinishes].filter(p=>paintUnlocked(p.id,collection.state)),
       saveDriver(driver){Object.assign(preferences.drivers[0],driver);saveSettings();},
       versions:Object.fromEntries(circuits.map(c=>[c.id,c.track.version])),
+      prepare(view){loadDuelVenue(view);},
       draw(view){resetDuelRace();loadDuelVenue(view);turn=Math.max(0,duel!.seatIndex);beginDrawing();},
       // Back in the lobby after a race: the render loop stops sampling the old frames (the paddock covers the scene).
       lobby(){resetDuelRace();world.vehicles.forEach(v=>v.clearEffects());},
@@ -1165,7 +1166,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
       circuitArt(id){const c=circuits.find(v=>v.id===id);return c?.artwork?assetUrl(c.artwork)+'?v='+circuitArtRevision:undefined;},
       currentStroke(){return drawing.samples;},
       sceneReady(){
-        const view=duel?.view,built=!!world&&!!view&&activeCircuit.id===view.circuit;
+        const view=duel?.view,built=!!world&&!!view&&activeCircuit.id===(view.preparation?.circuit??view.circuit);
         if(!duelSceneDelayMs||!view||(view.phase!=='countdown'&&view.phase!=='racing'))return built;
         if(delayedRound!==view.round){delayedRound=view.round;delayedSince=performance.now();window.setTimeout(()=>duel?.sceneChanged(),duelSceneDelayMs+50);}
         return built&&performance.now()-delayedSince>=duelSceneDelayMs;

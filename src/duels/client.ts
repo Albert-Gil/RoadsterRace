@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { DUEL_PROTOCOL, duelVenues, offeredVenues, radioAvailableIn, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
+import { DUEL_PROTOCOL, DRAWING_PREPARATION, duelVenues, offeredVenues, radioAvailableIn, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
 import type { Ability, DrawSample } from '../core/types';
@@ -19,6 +19,7 @@ interface Hooks {
   finishes: readonly { id: string; name: string; color: string }[];
   saveDriver(driver: { name: string; paint: string }): void;
   versions: Record<string,number>;
+  prepare(view:RoomView):void;
   draw(view:RoomView):void;
   frame(frame:RaceFrame,view:RoomView):void;
   ownLine(samples:DrawSample[]):void;
@@ -199,7 +200,7 @@ export class DuelClient {
         const client=new Client(duelEndpoint);
         // Joining from an invite link names the room it was made for (its creation stamp); a typed code does not.
         const link=new URL(location.href),since=code&&link.searchParams.get('duel')?.toUpperCase()===code?decodeSince(link.searchParams.get('since')):undefined;
-        const options={protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
+        const options={protocol:DUEL_PROTOCOL,drawingPreparation:DRAWING_PREPARATION,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
         const token=code && savedSeat(code), held=code?heldSeat(code):undefined;
         // A held seat belongs to a specific room instance. The code alone may now point to another race.
         const rejoin=async(seat:HeldSeat)=>{
@@ -274,7 +275,7 @@ export class DuelClient {
       });
       room.onMessage('voice-grant',(grant:RadioGrant)=>{if(live()&&!this.disconnected)void this.radio.grant(grant);});
       room.onMessage('voice-state',(state:RadioState)=>{if(live()&&!this.disconnected)this.radio.state(state);});
-      room.onDrop(()=>{if(!live())return;this.disconnected=true;this.radio.offer();this.pending=[];this.queued=undefined;this.present();});
+      room.onDrop(()=>{if(!live())return;this.disconnected=true;this.preparationSent=undefined;this.radio.offer();this.pending=[];this.queued=undefined;this.present();});
       room.onReconnect(()=>{if(!live())return;this.disconnected=false;storeSeat(room.reconnectionToken);room.send('sync');this.present();});
       // A tab can receive a close callback while navigating away. Retain its
       // credential through reload; the explicit Home action releases the seat.
@@ -317,7 +318,7 @@ export class DuelClient {
       if (!this.view) invite.searchParams.set('since', encodeSince(view.created * 1000));
       history.replaceState(null, '', invite);
     }
-    const previousPhase=this.view?.phase;
+    const previousPhase=this.view?.phase, previousPreparation=this.view?.preparation;
     if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;this.queued=undefined;this.pending=[];}
     if(view.phase==='lobby'&&previousPhase&&previousPhase!=='lobby')this.hooks.lobby();
     if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
@@ -331,14 +332,36 @@ export class DuelClient {
       }
     }
     this.offerRadio();this.reportLoaded();this.trackDeadline();
-    if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
+    if(view.preparation&&view.preparation.attempt!==previousPreparation?.attempt){
+      this.startIntro();
+      this.hooks.prepare({...view,circuit:view.preparation.circuit});
+    }else if(previousPreparation&&!view.preparation){
+      clearTimeout(this.introTimer);this.introUntil=0;
+      if(view.phase!=='drawing')this.hooks.prepare(view);
+    }
+    if(view.phase==='results'&&previousPhase!=='results'){
+      if(this.latest)this.hooks.frame({...this.latest,events:[]},view);
+      else if(previousPreparation)this.room?.send('sync');
+    }
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
-      const shownAt=performance.now();
-      this.roundDrawn=view.round;this.hooks.draw(view);
-      // B19 4.2: a 2 s skippable track intro before the drawing (the server deadline is already running).
-      this.introUntil=shownAt+INTRO_MS;clearTimeout(this.introTimer);this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
+      this.roundDrawn=view.round;
+      if(!view.preparedDrawing)this.startIntro();
+      this.hooks.draw(view);
     }
     this.present();
+  }
+  private startIntro(){
+    this.introUntil=performance.now()+INTRO_MS;
+    clearTimeout(this.introTimer);
+    this.introTimer=window.setTimeout(()=>{this.introTimer=undefined;this.present();},INTRO_MS);
+  }
+  private preparationSent?:number;
+  private reportPreparation(view:RoomView,sceneReady:boolean){
+    const prep=view.preparation,own=view.drivers.find(driver=>driver.id===this.ownId);
+    if(!prep||!own?.connected||this.disconnected||!sceneReady||performance.now()<this.introUntil||
+      prep.ready.includes(own.id)||this.preparationSent===prep.attempt)return;
+    this.preparationSent=prep.attempt;
+    this.room?.send('drawing-ready',{round:view.round,attempt:prep.attempt});
   }
   private offerRadio(){
     const view=this.view;
@@ -347,7 +370,9 @@ export class DuelClient {
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
     const view=this.view;if(!view||!this.room||this.gone)return;
-    const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady:this.hooks.sceneReady?.()??true,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
+    const sceneReady=this.hooks.sceneReady?.()??true;
+    this.reportPreparation(view,sceneReady);
+    const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
@@ -355,7 +380,7 @@ export class DuelClient {
     this.deadlineTick();
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */
-  sceneChanged(){this.reportLoaded();if(this.view&&(this.view.phase==='staging'||this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
+  sceneChanged(){this.reportLoaded();if(this.view&&(this.view.phase==='preparing'||this.view.phase==='staging'||this.view.phase==='countdown'||this.view.phase==='racing'))this.present();}
   /** B16: tells the room once per round that this device can draw the circuit, so the countdown can start. */
   private loadedRound=-1;
   /** B15: the drawing deadline on this device's clock, its on-screen counter, and the round a cut-off stroke was sent for. */

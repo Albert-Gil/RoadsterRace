@@ -23,7 +23,7 @@ import { stats } from './stats';
 import { addressFrom, joinLimiter } from './join-limiter';
 import { admits, capacitySettings, circuitWeight, maxSeatsFor } from './capacity';
 import { liveKitVoice, RoomVoice } from './voice';
-import { DUEL_PROTOCOL, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
+import { DUEL_PROTOCOL, DRAWING_PREPARATION, defaultDuelVenues, packFrame, type AbilityCommand, type AbilityOutcome, type AbilityResult, type DuelVenue, type RaceFrame } from '../src/duels/protocol';
 
 const allDuelTracks = [coastalTrack, goldenGateTrack, santaMonicaTrack, sanDiegoFleetTrack, orbitalTrack, canyonSouthRimTrack, laNightsTrack, snowyTahoeTrack, yosemiteTrack, laxTrack];
 /** Circuits this server offers: the defaults plus any listed in DUEL_EXTRA_VENUES (read on each call, comma-separated). */
@@ -45,7 +45,7 @@ const creations: number[] = [];
  */
 export const drain = { on: false };
 export const DRAIN_RACE_MS = 25_000;
-type Options = { capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number; seatId?: string; seatKey?: string };
+type Options = { drawingPreparation?: number; capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number; seatId?: string; seatKey?: string };
 
 /** The reference route per circuit (sit-out seats drive it, withdrawn at the start; B15). */
 const references = new Map<string, CompiledRoute>();
@@ -178,6 +178,7 @@ export class DuelRoom extends Room {
     this.onMessage('driver-profile', (c, data?: { name?: unknown; paint?: unknown }) =>
       this.apply({ type: 'driver-profile', by: this.sid(c), name: data?.name, paint: data?.paint }));
     this.onMessage('start', c => this.apply({type:'start',by:this.sid(c)}));
+    this.onMessage('drawing-ready',(c,data?:{round?:unknown;attempt?:unknown})=>this.apply({type:'drawing-ready',by:this.sid(c),round:data?.round,attempt:data?.attempt}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:this.sid(c),round:data?.round,samples:data?.samples,partial:data?.partial}));
     this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number;grandPrix?:unknown}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity,grandPrix:data?.grandPrix}));
     this.onMessage('next',(c,data:{round?:number}) => this.apply({type:'next',by:this.sid(c),round:data?.round}));
@@ -214,7 +215,7 @@ export class DuelRoom extends Room {
     return outcome;
   }
   private run(outcome: RoomOutcome<TrackDefinition>) {
-    this.voice?.phase(this.machine.phase);
+    this.voice?.phase(this.machine.visiblePhase);
     for (const effect of outcome.effects) switch (effect.type) {
       case 'publish': this.publish(); break;
       case 'fail': { const c=this.clientOf(effect.to); if(c) this.fail(c,effect.reason,effect.detail); break; }
@@ -264,12 +265,13 @@ export class DuelRoom extends Room {
   onJoin(c: Client,o: Options) {
     this.everJoined=true;
     if (o.seatKey!==undefined) {
+      if(this.machine.visiblePhase==='preparing'&&o.drawingPreparation!==DRAWING_PREPARATION) throw new ServerError(409,'version-mismatch');
       // Re-checked here: another device may have taken the seat between auth and join.
       const held=this.heldBy(o.seatId,o.seatKey);
       if (held!=='ok') { if (held==='freed') joinLimiter.fail((c.auth as { ip?: string } | undefined)?.ip ?? 'unknown'); throw new ServerError(409,held==='busy'?'seat-busy':'seat-freed'); }
-      this.seatOf.set(c.sessionId,o.seatId!); this.apply({type:'reconnect',id:o.seatId!});
+      this.seatOf.set(c.sessionId,o.seatId!); this.apply({type:'reconnect',id:o.seatId!,preparesDrawing:o.drawingPreparation===DRAWING_PREPARATION});
     } else {
-      const outcome=this.machine.apply({type:'join',id:c.sessionId,name:o.name,paint:o.paint,versions:o.versions},Date.now());
+      const outcome=this.machine.apply({type:'join',id:c.sessionId,name:o.name,paint:o.paint,versions:o.versions,preparesDrawing:o.drawingPreparation===DRAWING_PREPARATION},Date.now());
       if(outcome.refused) throw new ServerError(409,outcome.refused);
       this.run(outcome);
     }
@@ -301,6 +303,7 @@ export class DuelRoom extends Room {
     // B18a: the seat id and key first, so the first view already renders this device's own seat (review 4).
     const key=this.keys.get(this.sid(c)); if(key) c.send('seat',{id:this.sid(c),key,created:this.machine.created});
     c.send('room',this.view);
+    if(this.machine.visiblePhase==='preparing')return;
     const seat=this.machine.seat(this.sid(c));
     if(seat?.samples) c.send('ownLine',{samples:seat.samples.map(p=>[p.x,p.z,p.time]),sequence:seat.lastSequence});
     if(this.race) { c.send('frame',this.frame()); const st=seat&&this.race.racers[this.seats.indexOf(seat)]?.state; if(st) c.send('cooldowns',{round:this.machine.round,hopReadyAt:st.hopReadyAt,thrustReadyAt:st.thrustReadyAt}); }

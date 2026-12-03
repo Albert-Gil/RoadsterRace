@@ -376,6 +376,7 @@ export class Paddock {
     if (extras.code) this.code.setAttribute('aria-label', `Room code ${extras.code}`);
     const here = screen.cards.filter(card => card.status !== 'reconnecting');
     const progress = screen.kind === 'room' ? { count: screen.cards.length, total: screen.capacity ?? MAX_SEATS, label: 'seats filled' }
+      : screen.preparing ? { count: here.filter(c => c.status === 'ready').length, total: screen.cards.filter(c => c.status !== 'away' && c.status !== 'out').length, label: 'drivers ready' }
       : screen.kind === 'waiting' ? { count: screen.cards.filter(c => c.status === 'ready').length, total: screen.cards.length, label: 'lines locked' }
       : screen.kind === 'results' && screen.enoughForRematch ? { count: here.length - screen.waitingFor.length, total: here.length, label: 'rematch votes' }
       : undefined;
@@ -394,7 +395,7 @@ export class Paddock {
     if (screen.kind === 'reconnecting') { this.body.hidden = false; this.body.append(el('p', this.raceBehind ? 'Your car is following its line. Controls return when you reconnect.' : 'Restoring your connection to the room.')); }
     if (screen.kind === 'intro') {
       const race = screen.grandPrix ? `${screen.grandPrix.scored + 1} of ${screen.grandPrix.schedule.length}` : screen.round ?? 1;
-      this.body.hidden = false; this.body.append(el('p', `Race ${race}`, 'intro-round'), el('p', 'Draw your line next. The timer is already running.'));
+      this.body.hidden = false; this.body.append(el('p', `Race ${race}`, 'intro-round'), el('p', screen.preparing ? 'Draw your line when the room is ready.' : 'Draw your line next. The timer is already running.'));
     }
     if (screen.nextCircuit) {
       this.body.hidden = false;
@@ -404,7 +405,7 @@ export class Paddock {
     if (screen.kind === 'results' && screen.grandPrix?.scored) {
       this.body.hidden = false; this.body.append(this.grandPrixStandings(screen));
     }
-    if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', 'Your circuit is loading. You join the race where it is.')); }
+    if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', screen.preparing ? 'Loading the circuit before drawing.' : 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
@@ -418,6 +419,7 @@ export class Paddock {
     this.renderRemoval();
     if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.announce(screen);
+    if (screen.preparationFailed) setText(this.status, 'At least two drivers must be ready. Try again.');
   }
 
   private grandPrixStandings(screen: DuelScreen) {

@@ -27,7 +27,7 @@ async function closeRoom(pages: Page[]) {
   }));
 }
 
-async function room(browser: import('@playwright/test').Browser) {
+async function room(browser: import('@playwright/test').Browser, holdGuest = false) {
   const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: process.env.CI ? 1 : 2, hasTouch: true })));
   await Promise.all(contexts.map(slow));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
@@ -42,6 +42,11 @@ async function room(browser: import('@playwright/test').Browser) {
     await expectLobby(guest);
     await setDriver(guest, 'Guest', 'crimson');
     await expect(host.getByRole('dialog')).toContainText('2 of', { timeout: 60000 });
+    if (holdGuest) await guest.evaluate(() => {
+      const duel = (window as any).__roadsterDuel;
+      const sceneReady = duel.hooks.sceneReady;
+      duel.hooks.sceneReady = () => duel.view.phase !== 'preparing' && sceneReady();
+    });
     await host.getByRole('button', { name: 'Start drawing' }).click();
     return { host, guest, errors };
   } catch (error) {
@@ -58,6 +63,7 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
       const d = p.getByRole('dialog');
       await expect(d.getByRole('heading', { name: 'Newport Island' })).toBeVisible({ timeout: 15000 });
       await expect(d.getByRole('button', { name: 'Skip' })).toBeVisible(); await expect(d.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
+      await expect(p.locator('.duel-deadline')).toBeHidden();
     }));
     await Promise.all([capture(host, 'intro-portrait.png'), capture(guest, 'intro-landscape.png')]);
     await host.getByRole('button', { name: 'Skip' }).click();
@@ -77,6 +83,19 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
     await host.getByRole('button', { name: 'Back to lobby' }).click();
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(await guest.locator('.screen-enter').count()).toBe(0);
+    expect(errors).toEqual([]);
+  } finally { await closeRoom([host, guest]); }
+});
+
+test('B34.2 fewer than two ready drivers return to the lobby when preparation expires', async ({ browser }) => {
+  const { host, guest, errors } = await room(browser, true);
+  try {
+    await expect(guest.getByRole('dialog').getByRole('heading', { name: 'Loading circuit' })).toBeVisible();
+    for (const page of [host, guest]) {
+      await expectLobby(page);
+      await expect(page.getByRole('dialog')).toContainText('At least two drivers must be ready.');
+      await expect(page.locator('.duel-deadline')).toHaveCount(0);
+    }
     expect(errors).toEqual([]);
   } finally { await closeRoom([host, guest]); }
 });

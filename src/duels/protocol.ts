@@ -32,7 +32,9 @@ export function offeredMaxSeats(health: unknown): Record<string, number> {
   return Object.fromEntries(Object.entries(listed).filter(([, n]) => Number.isInteger(n) && (n as number) >= 2 && (n as number) <= 8)) as Record<string, number>;
 }
 export type DuelVenue = keyof typeof duelVenues;
-export type DuelPhase = 'lobby' | 'drawing' | 'staging' | 'countdown' | 'racing' | 'results';
+/** Optional protocol 11 capability, negotiated for every seat in the room. */
+export const DRAWING_PREPARATION = 1;
+export type DuelPhase = 'lobby' | 'preparing' | 'drawing' | 'staging' | 'countdown' | 'racing' | 'results';
 export function radioAvailableIn(phase: DuelPhase | 'closed'): phase is 'lobby' | 'results' {
   return phase === 'lobby' || phase === 'results';
 }
@@ -57,6 +59,9 @@ export interface DriverSeat {
 export interface RoomView {
   /** Additive lobby profile editing capability. */
   driverProfiles?: true;
+  preparation?: { attempt: number; circuit: DuelVenue; ready: string[] };
+  preparedDrawing?: true;
+  preparationFailed?: true;
   /** The running phase deadline, computed at send time (protocol 7; B16 staging, B15 drawing). */
   deadline?: { phase: DuelPhase; remainingMs: number } | null;
   /** Seats this room offers (2 to the server's `/health.maxSeats`; protocol 6, B10). */

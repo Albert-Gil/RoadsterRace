@@ -456,3 +456,76 @@ it('updates only the connected sender profile in the private lobby', () => {
   room.apply({ type: 'start', by: 'host' }, 3);
   expect(room.apply({ type: 'driver-profile', by: 'host', name: 'Changed', paint: 'crimson' }, 4).effects).toEqual([]);
 });
+
+describe('B34.2 drawing preparation', () => {
+  function prepRoom(ids = ['h', 'g']) {
+    const m = machine();
+    for (const id of ids) m.apply({ type: 'join', id, name: id, paint: 'glacier', versions, preparesDrawing: true }, 0);
+    return m;
+  }
+  const ready = (m: ReturnType<typeof prepRoom>, by: string, now: number, attempt = m.view(now).preparation!.attempt) =>
+    m.apply({ type: 'drawing-ready', by, round: m.round, attempt }, now);
+
+  it('starts a fresh deadline exactly once after all seats are ready', () => {
+    const m = prepRoom();
+    m.apply({ type: 'start', by: 'h' }, 100);
+    expect(m.view(100)).toMatchObject({ phase: 'preparing', round: 0, deadline: { remainingMs: 10_000 } });
+    const attempt = m.view(100).preparation!.attempt;
+    ready(m, 'h', 500);
+    expect(types(ready(m, 'h', 501))).toEqual([]);
+    ready(m, 'g', 800);
+    expect(m.view(800)).toMatchObject({ phase: 'drawing', round: 1, preparedDrawing: true, deadline: { remainingMs: 30_000 } });
+    expect(types(ready(m, 'g', 900, attempt))).toEqual([]);
+    expect(m.drawingSince).toBe(800);
+  });
+
+  it('keeps late seats but rejects readiness received at the cutoff', () => {
+    const m = prepRoom(['h', 'g', 'late']);
+    m.apply({ type: 'start', by: 'h' }, 0);
+    ready(m, 'h', 200); ready(m, 'g', 300);
+    ready(m, 'late', 10_000);
+    expect(m.view(10_000)).toMatchObject({ phase: 'drawing', deadline: { remainingMs: 30_000 } });
+    expect(m.seat('late')).toMatchObject({ ready: true, sittingOut: true });
+    expect(types(m.apply({ type: 'line', by: 'late', round: 1, samples: 'r' }, 11_000))).toEqual([]);
+  });
+
+  it('retries from the lobby and requires new readiness after reconnect', () => {
+    const m = prepRoom();
+    m.apply({ type: 'start', by: 'h' }, 0);
+    const expired = m.view(0).preparation!.attempt;
+    ready(m, 'h', 200);
+    m.apply({ type: 'drop', id: 'h' }, 300);
+    m.apply({ type: 'reconnect', id: 'h' }, 400);
+    ready(m, 'g', 500);
+    m.apply({ type: 'tick' }, 10_000);
+    expect(m.view(10_000)).toMatchObject({ phase: 'lobby', round: 0, preparationFailed: true });
+    m.apply({ type: 'start', by: 'h' }, 11_000);
+    expect(types(ready(m, 'h', 11_200, expired))).toEqual([]);
+    ready(m, 'g', 11_400);
+    expect(m.view(11_400).phase).toBe('preparing');
+    ready(m, 'h', 11_500);
+    expect(m.view(11_500).phase).toBe('drawing');
+  });
+
+  it('pauses a failed Grand Prix advance on the previous results and preserves the score and circuit', () => {
+    const m = prepRoom();
+    m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['a', 'b'] }, 0);
+    m.apply({ type: 'start', by: 'h' }, 0);
+    ready(m, 'h', 100); ready(m, 'g', 200);
+    for (const id of ['h', 'g']) m.apply({ type: 'line', by: id, round: 1, samples: id }, 1000);
+    for (const id of ['h', 'g']) m.apply({ type: 'loaded', by: id, round: 1 }, 1500);
+    m.apply({ type: 'countdownEnded' }, 5000);
+    m.apply({ type: 'raceFinished', finishes: [{ seat: 'h', finishTime: 8 }] }, 13_000);
+    const previous = m.view(13_000).grandPrix;
+    m.apply({ type: 'next', by: 'h', round: 1 }, 15_000);
+    expect(m.view(15_000)).toMatchObject({ phase: 'preparing', circuit: 'a', preparation: { circuit: 'b' } });
+    ready(m, 'h', 16_000);
+    m.apply({ type: 'tick' }, 25_000);
+    expect(m.view(25_000)).toMatchObject({ phase: 'results', circuit: 'a', round: 1, grandPrix: previous, deadline: null });
+    m.apply({ type: 'tick' }, 40_000);
+    expect(m.view(40_000).phase).toBe('results');
+    m.apply({ type: 'next', by: 'h', round: 1 }, 41_000);
+    ready(m, 'h', 41_200); ready(m, 'g', 41_300);
+    expect(m.view(41_300)).toMatchObject({ phase: 'drawing', circuit: 'b', round: 2, grandPrix: previous });
+  });
+});

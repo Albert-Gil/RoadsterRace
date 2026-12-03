@@ -63,6 +63,8 @@ export interface DuelScreen {
   /** B22: the Grand Prix set in the lobby, or running. */
   grandPrix?: GrandPrixView;
   nextCircuit?: string;
+  preparing?: boolean;
+  preparationFailed?: boolean;
   /** B22 Results: races remain, so the host may start the next one before the deadline. */
   canNext?: boolean;
 }
@@ -91,7 +93,8 @@ function seatStatus(view: RoomView, seat: DriverSeat, you: boolean, sendingLine:
   if (!seat.connected) return seat.reconnecting !== false ? 'reconnecting' : standing?.finished && !seat.withdrawn ? 'finished' : 'out';
   switch (view.phase) {
     case 'lobby': return 'joined';
-    case 'drawing': return seat.ready ? 'ready' : you && sendingLine ? 'sending' : 'drawing';
+    case 'preparing': return view.preparation?.ready.includes(seat.id) ? 'ready' : 'loading';
+    case 'drawing': return seat.sittingOut ? 'sitting-out' : seat.ready ? 'ready' : you && sendingLine ? 'sending' : 'drawing';
     case 'staging': return seat.sittingOut ? 'sitting-out' : seat.loaded ? 'ready' : 'loading';
     case 'countdown': return seat.sittingOut ? 'sitting-out' : 'ready';
     case 'racing': return seat.sittingOut ? 'sitting-out' : seat.withdrawn ? 'out' : standing?.finished ? 'finished' : 'racing';
@@ -118,7 +121,7 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
   });
   if (view.phase === 'results') cards.sort((a, b) => (a.rank || 99) - (b.rank || 99) || a.number - b.number);
   const base: DuelScreen = {
-    ...empty, cards, isHost, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round, ...(view.grandPrix ? { grandPrix: view.grandPrix } : {}),
+    ...empty, cards, isHost, preparationFailed: view.preparationFailed, circuit: view.circuit, circuitName: duelVenues[view.circuit] ?? view.circuit, laps: view.laps, round: view.round, ...(view.grandPrix ? { grandPrix: view.grandPrix } : {}),
     openSeats: view.phase === 'lobby' ? Math.max(0, (view.capacity ?? MAX_SEATS) - view.drivers.length) : 0, capacity: view.capacity ?? MAX_SEATS, ownVote: own?.vote ?? null,
   };
   if (isHost && connection === 'connected') {
@@ -132,7 +135,14 @@ export function duelScreen(input: DuelScreenInput): DuelScreen {
       const startBlocked = view.drivers.length < 2 ? 'needs-two' as const : away.length ? 'away' as const : view.drivers.some(d => !d.connected) ? 'reconnecting' as const : undefined;
       return { ...base, kind: 'room', title: 'Private room', settings: isHost, canStart: isHost, startBlocked };
     }
+    case 'preparing': {
+      const circuit = view.preparation?.circuit ?? view.circuit;
+      return { ...base, preparing: true, circuit, circuitName: duelVenues[circuit],
+        kind: input.intro ? 'intro' : input.sceneReady ? 'waiting' : 'loading',
+        title: input.intro ? duelVenues[circuit] : input.sceneReady ? 'Waiting for drivers' : 'Loading circuit' };
+    }
     case 'drawing':
+      if (own?.sittingOut) return { ...base, kind: 'waiting', title: 'Sitting out this race' };
       // Your own drawing uses the full screen; once your line is in (or on its way), the paddock returns.
       if (own && !own.ready && !input.sendingLine && input.intro) return { ...base, kind: 'intro', title: base.circuitName ?? 'Next race' };
       return own && !own.ready && !input.sendingLine ? { ...base, kind: 'race', title: 'Draw your line' } : { ...base, kind: 'waiting', title: 'Waiting for lines' };
