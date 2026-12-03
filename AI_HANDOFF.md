@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Tag very long-term plans | Roadmap, mode consolidation, vehicle variety |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Very long-term roadmap tags
+- `dc29976` defers UX-07–UX-12, VEH-01–VEH-06 and GAME-01–GAME-05 to the [very long-term roadmap](docs/plans/PROGRESS.md#very-long-term-plans). B36 can use the existing podium and standings independently of UX-07.1. Verified GitHub readback. Documentation only.
 
 ### 2026-12-03 — Codex — Remaining playtest backlog
 - `1fbcda3` adds 32 proposed, numbered tasks for private phase flow and drawing (B34–B35), Grand Prix recap (B36), mode discovery, vehicle variety (VEH-01–VEH-06), future gameplay and conditional contact timing. [Next queue](docs/plans/PROGRESS.md#next-queue).
