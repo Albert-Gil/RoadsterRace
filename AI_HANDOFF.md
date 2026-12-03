@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Review B26.3 four-hour soak evidence | B26 plan, roadmap and benchmarks |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B26.3 Windows soak evidence
+- `d23a9ee` archives the raw run and records the [B26.3 review](docs/benchmarks/2026-12-03-b26-soak-windows.md). Formal RSS +9.294 MiB/h failed. From minute 75 RSS was +0.399 MiB/h, with unchanged idle resources and no backlog. Reproduced the protocol 10 local bundle. Main at test time used protocol 11, and the runners differ.
+- Recomputed timestamp-bounded OLS and verified GitHub evidence and status. B26.3 acceptance remains open. Next action is owner review of the measurement protocol before any repeat. No new soak was run.
 
 ### 2026-12-03 — Codex — B34.2 pre-drawing readiness
 - `c05cbcf` implements the 10-second preparation gate and full 30-second drawing window. Protocol 11 readiness opts in per seat. Late seats sit out, and failed attempts return to the lobby or previous Results for retry.
