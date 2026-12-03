@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Fix counted-race CI release blocker | Cup browser fixture, verified release |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Speed Cup release gate
+- `dd8b9c6` keeps the manual lock retry and accepts a completed deadline start in the guest browser check. The Cup test passed locally. The previous hosted latency and room capacity checks passed.
+- Private Duels verification runs in three isolated shards. Await [Pages and smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47037978311).
 
 ### 2026-12-03 — Codex — Fix public smoke for lobby profiles
 - `30d3632` moves profile edits into the lobby and verifies the guest name reaches the host. The smoke passed against the local client and room server. Both seats left and /stats reported zero rooms.
