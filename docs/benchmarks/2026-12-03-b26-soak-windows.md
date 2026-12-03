@@ -8,7 +8,7 @@ Local Node v24.20.0, Windows, server PID 4440. Workload ran from 2026-12-03T09:5
 
 | Rows used | Samples | RSS MiB/h | Interpretation |
 | --- | ---: | ---: | --- |
-| Entire measured run | 2,889 | +15.559 | Includes the initial working-set change |
+| Entire measured run | 2,889 | +15.558 | Includes the initial working-set change |
 | Prespecified 15-minute warm-up excluded | 2,709 | **+9.294** | Reproduces the formal failure, limit strictly below 5 |
 | From minute 30 | 2,530 | +1.087 | Sensitivity check, still includes the end of the rise |
 | From minute 45 | 2,350 | +0.664 | Diagnostic plateau |
@@ -46,3 +46,12 @@ Keep the formal fail and B26.3 open. The plateau and lack of a rising observed h
 For a later owner-approved attempt, use an identified `main` bundle and keep the existing <5 MiB/h, zero-error and resource gates. Prefer the official workload and Linux metrics. If a Windows alternative is needed, first align concurrency, race inputs, duration/error policy and sampling. Record the bundle hash, revision and both OS process handles and Node resource categories. A short calibration can log V8 heap capacity and Windows private bytes alongside RSS to help distinguish committed memory from resident pages.
 
 A prospective warm-up is technically justified for estimating sustained growth. Candidate protocol is a fixed 60-minute preconditioning period with the same workload and two scheduled idle observations. Then start a separate, full four-hour measurement on the same process. Report the cold trajectory, absolute plateau, and both slopes. If the predeclared stabilization check fails, record an inconclusive steady-state fit without shifting the boundary. Keep the official cold-window result as the formal result until the revised measurement protocol and stability check are approved. Retrospective cutoffs are diagnostic and carry no acceptance credit.
+
+
+### B26.3 verification checklist for a future approval
+
+1. Use the official Linux runner at a pinned `main` revision. Record its SHA, the server bundle hash, `/health` revision/contract, PID, Node version and the settings it verifies. Use the standard Newport room lifecycle workload, with one room and two seats unless a separately recorded workload is requested.
+2. Validate the evidence collection in a short dry run. Retain raw readings and timestamps, require a single monitored PID and a known final sample, and capture idle resource snapshots before and after the load. For Windows equivalence, also measure OS process handles and private bytes, match the workload and gate definitions, and ensure the probe cannot include post-run readings.
+3. Run the existing four-hour qualification with RSS slope strictly below 5 MiB/h, zero race errors and the existing duration/resource checks. Report both the runner's descriptor result and idle handle/timer growth against §12. A separately proposed 60-minute preconditioning phase requires explicit method approval. It has no bearing on the recorded Windows failure.
+
+The archived samples were independently refit during the B14.1 review. The formal +9.294 MiB/h and post-75-minute +0.399 MiB/h results reproduce. Keep the next long run pending until the owner approves method and scheduling. B14's short host preflight does not supply B26.3 evidence.

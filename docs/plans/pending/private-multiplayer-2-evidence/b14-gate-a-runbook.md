@@ -1,10 +1,9 @@
 # B14 gate A preflight: owner runbook (live service, quiet hours; Q9)
 
-Plan [§12 gate A](../private-multiplayer-2.md). Owner runs these steps or explicitly authorizes an agent with verified staging/live access. The 2026-12-01 handoff reported 15 summaries collected; obtain the raw logs and assess them before rerunning. Production
-stays at four seats except during the run.
+Plan [§12 gate A](../private-multiplayer-2.md). Owner runs these steps or explicitly authorizes an agent with verified staging/live access. The [2026-12-01 preflight review](../../../benchmarks/2026-12-03-b14-gate-a-review.md) records the 15 summaries and provider metrics. Resolve documentation and release evidence before scheduling another run. Production stays at four seats except during an approved preflight.
 
 **Before:** gate A's code items are merged (B06, B07, B09, B10, B12, B13, B31, B02b, B03b) and the release is live
-(`/health` shows the protocol of the current release — 10 at the current documented release; use the actual deployed version, not a historical constant — and `maxSeats` 4). Pick a quiet hour; live rooms may be refused or slowed while it runs.
+(`/health` shows the protocol of the deployed release and `maxSeats` 4). Pick a quiet hour; live rooms may be refused or slowed while it runs.
 
 1. **Baseline (5 min, flag off).** Open `https://<room-service>/stats` twice, 5 minutes apart, with no rooms open and
    no restart in between (`uptimeSeconds` keeps rising). Idle CPU = Δ`process.cpuTotalMs` ÷ Δ`process.monotonicMs` × 1000
@@ -29,5 +28,5 @@ stays at four seats except during the run.
    records them in `docs/benchmarks/` and judges gate A; gate B (one hour with a second four-seat room racing) is a
    separate run.
 
-Gate A reads: per row `serverCpuMsPerSecond` (Render Free quota 100 ms/s), `runMeansMs`, `receiveGapMs`,
+Gate A reads: per row `serverCpuMsPerSecond` (documented Free baseline 100 ms/s, compare with the observed provider CPU limit), `runMeansMs`, `receiveGapMs`,
 `raceKbpsEstimate`, `server.process.lagExcessP99MsNow`.
