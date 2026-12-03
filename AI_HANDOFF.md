@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B14.1 and B26.3 evidence review | Capacity plans and benchmark records |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B14.1 and B26.3 review
+- `d1b3afc` archives 15 historical Render room traces and host evidence. [B14.1 review](docs/benchmarks/2026-12-03-b14-gate-a-review.md) corroborated protocol 10 revision `13a8bfe`. Concurrent Newport used 66.3–78.3 ms/s. The plan assumes 0.10 CPU and Render reports 0.15. One shared Golden Gate receive gap reached 261.78 ms. Gate B remains open.
+- [B26.3](docs/benchmarks/2026-12-03-b26-soak-windows.md) refit reproduces +9.294 MiB/h formal fail and +0.399 MiB/h after minute 75. A future canonical checklist is ready. No new load was started.
+- Next action: reconcile the quota and lag definitions and capture current health before scheduling Gate B. Verified archived blobs, links, raw gap quantiles and regressions.
 
 ### 2026-12-03 — Codex — B26.3 Windows soak evidence
 - `d23a9ee` archives the raw run and records the [B26.3 review](docs/benchmarks/2026-12-03-b26-soak-windows.md). Formal RSS +9.294 MiB/h failed. From minute 75 RSS was +0.399 MiB/h, with unchanged idle resources and no backlog. Reproduced the protocol 10 local bundle. Main at test time used protocol 11, and the runners differ.
