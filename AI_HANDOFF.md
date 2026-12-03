@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Plan private owner-car parity | SYNC plan, PROGRESS.md, AI_HANDOFF.md |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Private driver parity plan
+- `0e582ac` adds eight proposed tasks and links the [driver-parity plan](docs/plans/pending/online-prediction-refresh.md#private-driver-feel-compared-with-local-racing) in the Next queue. First deliverable is SYNC-04.3 baseline plus SYNC-01.1 zero-lead fix. Reassess before implementing SYNC-01.2–SYNC-01.5. SYNC-04.4 and SYNC-04.5 cover cost, iPhone feel and rollout. Verified task IDs, queue link and GitHub contents. Planning only. Gameplay tests were not run.
 
 ### 2026-12-03 — Codex — Private driver feel compared with local racing
 - On build dd8b9c6, the two Uniou traces show 84–95 ms from press to Hop rise and 97–107 ms to the first Thrust speed increase. The room uses LocalRace. Owner rendering projects along the line and waits for confirmed flight and abilities. The 80 ms parameter targets rivals.
