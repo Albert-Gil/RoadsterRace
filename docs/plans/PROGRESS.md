@@ -30,7 +30,7 @@ Owner-only: B14 evidence, Q10/Q14 if triggered, camera design, Q15 drawing timin
 
 The 2026-12-03 playtest notes map to the tasks above. The first lobby changes are implemented in `dffd1e9` (UX-03.1, UX-04.1, B32.4). B32.3 awaits physical iPhone evidence. B34–B36 cover remaining private-room UX, and VEH-01–VEH-06 cover very long-term vehicles and cosmetics. Track new work in the linked plans. Use this queue and the plans for tracking instead of GitHub Issues.
 
-| Planned | [CUP-05–CUP-07 · Speed Cup mobile usability](pending/paddock-circuits-cup.md#speed-cup-mobile-usability-follow-up-owner-feedback-2026-12-03) and [UX-13 · Consistent Home navigation](pending/game-mode-consolidation.md#ux-13--consistent-home-navigation-across-menus) | Join code at top, responsive portrait lobby, consistent Home icon and placement, then browser and physical iPhone checks. Existing queue priority unchanged. |
+**Planned — [CUP-05–CUP-07 · Speed Cup mobile usability](pending/paddock-circuits-cup.md#speed-cup-mobile-usability-follow-up-owner-feedback-2026-12-03) and [UX-13 · Consistent Home navigation](pending/game-mode-consolidation.md#ux-13--consistent-home-navigation-across-menus):** Join code at top, responsive portrait lobby, consistent Home icon and placement, then browser and physical iPhone checks. Existing queue priority unchanged.
 
 ## Active plans
 
