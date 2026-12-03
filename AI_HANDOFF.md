@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B35.1 private drawing guidance | Drawing timer, submission label and phone checks |
+| Codex (reviewer) | 2026-12-03 | B35.1 release verification (owner-authorized takeover) | Drawing timer, submission label and phone checks |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
