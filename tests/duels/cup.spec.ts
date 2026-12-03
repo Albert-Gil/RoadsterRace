@@ -30,11 +30,11 @@ async function countedRun(page: Page, circuitName: string, failFirstLock = false
   await dialog.getByRole('button', { name: `Race ${circuitName} (counts)` }).click();
   await expect(dialog.getByRole('heading', { name: `${circuitName}: counted run` })).toBeVisible();
   await dialog.getByRole('button', { name: 'Draw my line' }).click();
-  await draw(page, false);
+  await draw(page, false, undefined, { allowCupTimedStart: !failFirstLock });
   if (failFirstLock) {
     await expect(page.locator('#panel')).toContainText('The cup server could not be reached.');
     await expect(page.locator('.cup-draw-timer')).toBeVisible();
-    await page.locator('[data-action=confirm]').click();
+    await page.locator('[data-action=confirm]').click({ timeout: 10000 });
   }
   await waitForPhase(page, 'racing', 30000);
   // A locked counted run cannot restart.
@@ -62,6 +62,8 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     await expect(circuitCard(host, 'orbital-launchyard', 'Cup circuits')).toHaveAttribute('aria-pressed', 'false');
     await circuitCard(host, 'santa-monica', 'Cup circuits').click();
     await expect(dialog.locator('.setup-footer .setup-summary')).toContainText('3 of 3 circuits · 1 lap');
+    // Leave time for real pointer input and the intercepted lock on software-rendered CI.
+    await dialog.getByRole('group', { name: 'Drawing time', exact: true }).getByRole('button', { name: '60 s' }).click();
     await dialog.getByRole('button', { name: 'Create cup' }).click();
     await expect(dialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 30000 });
     const link = host.url();

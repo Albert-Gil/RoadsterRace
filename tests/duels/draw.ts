@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 
 /** Draws the course centreline, or a Hop shortcut when named, as a real stroke (mouse or touch) and locks the line. */
-export async function draw(page:Page,touch:boolean,shortcut?:string){
+export async function draw(page:Page,touch:boolean,shortcut?:string,{allowCupTimedStart=false}={}){
   await waitForPhase(page,'drawing',35000);
   // Drawing starts while the modal paddock is still fading. A real down must
   // hit the canvas, and the drawing camera must accept the projected point.
@@ -56,7 +56,21 @@ export async function draw(page:Page,touch:boolean,shortcut?:string){
   if(touch)await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[],timestamp:epoch+last.time+.01});
   else await cdp.send('Input.dispatchMouseEvent',{type:'mouseReleased',button:'left',x:last.x,y:last.y,timestamp:epoch+last.time+.01});
   await cdp.detach();await page.evaluate(()=>(window as any).__drawLog.push(`${Math.round(performance.now())} released`)).catch(()=>{});
-  try{await waitForPhase(page,'preview',18000);}
-  catch(error){throw new Error(`draw: no preview; first point ${first}; log ${JSON.stringify(await page.evaluate(()=>[...(window as any).__drawLog,`now ${Math.round(performance.now())}`,`text ${document.body.innerText.replace(/\s+/g,' ').slice(0,240)}`]).catch(()=>'page gone'))}`,{cause:error});}
-  await page.locator('[data-action=confirm]').click();
+  const playground=page.locator('.playground');
+  const preview=page.locator('.playground[data-phase="preview"] [data-action="confirm"]:visible');
+  const timedStart=page.locator('.playground:is([data-phase="countdown"], [data-phase="racing"])');
+  try{
+    if(allowCupTimedStart) await preview.or(timedStart).waitFor({timeout:18000});
+    else await waitForPhase(page,'preview',18000);
+    if(allowCupTimedStart&&await timedStart.count())return;
+    try{await preview.click({timeout:10000});}
+    catch(error){
+      // A Cup deadline can remove the button between finding it and dispatching the click.
+      if(!allowCupTimedStart)throw error;
+      await timedStart.waitFor({timeout:5000});
+    }
+  }catch(error){
+    const phase=await playground.getAttribute('data-phase').catch(()=>null);
+    throw new Error(`draw: could not confirm line in phase ${phase}; first point ${first}; log ${JSON.stringify(await page.evaluate(()=>[...(window as any).__drawLog,`now ${Math.round(performance.now())}`,`text ${document.body.innerText.replace(/\s+/g,' ').slice(0,240)}`]).catch(()=>'page gone'))}`,{cause:error});
+  }
 }
