@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B35.2–B35.3 Private Race final drawing window | Q15, room deadline and acceptance tests |
+| none | 2026-12-03 | B35.3 on main. Release verification queued. UX-13 next. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Private Race final drawing window
+
+- `bb1f4ff3` records the approved Q15 rule. `d05f2c30` starts one server-owned final window on the first valid line, capped at the prior cutoff, and preserves partial completion and reconnect timing. The protocol 11 view change is additive.
+- All 34 focused room-machine tests passed locally. The fixture suite uses the production timing rule. The existing software-rendered browser suite retains its test-only extended timer and the new two-client transport case checks the real five-second broadcast. Full [release checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47222592024) were queued at handoff. Physical iPhone remains pending.
+- Next action: implement UX-13 and verify the combined release, including CUP-07 and the B35.3 transport test. Production six-seat expansion still depends on Gate B.
 
 ### 2026-12-03 — Codex — Speed Cup mobile join and lobby
 
