@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Plan remaining playtest ideas | docs/plans and AI_HANDOFF.md |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Remaining playtest backlog
+- `1fbcda3` adds 32 proposed, numbered tasks for private phase flow and drawing (B34–B35), Grand Prix recap (B36), mode discovery, vehicle variety (VEH-01–VEH-06), future gameplay and conditional contact timing. [Next queue](docs/plans/PROGRESS.md#next-queue).
+- Checks: new links/anchors, task IDs and GitHub readback verified. Documentation only. Gameplay tests were not run. B32.3 still needs a physical iPhone.
+- Next action when the new playtest work is scheduled: B34.1 phase/readiness baseline. Q15 needs the owner’s definition of Done before any five-second drawing rule changes.
 
 ### 2026-12-03 — Codex — Private lobby playtest follow-ups
 - `dffd1e9` implements UX-03.1 lobby autosave, UX-04.1 custom-only Private Grand Prix, and B32.4 larger car previews in the [Next queue](docs/plans/PROGRESS.md#next-queue).
