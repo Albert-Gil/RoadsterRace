@@ -80,3 +80,8 @@ Use the same review points for web and native. Preserve progression isolation, r
 Original liveries, additional models and cosmetic-only customization are covered by the [vehicle variety plan](vehicle-variety.md). The [dynamic camera](race-camera-zoom.md) and [native migration](native-unity-migration.md) retain their own acceptance gates.
 
 The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landscape. It covered the first-screen room code and Join controls, Home via keyboard, post-join name and paint updates, the rendered preview, and host-only random circuit selection. A separate two-device Grand Prix completed both races. Physical iPhone verification remains B32.3.
+
+
+#### UX-13 — Consistent Home navigation across menus
+
+**Status:** Planned, owner request 2026-12-03. Audit all menus and use the Private Room Home control as the reference for consistent icon and placement, adapted to safe areas and orientation. Preserve existing session-exit and confirmation semantics; do not silently discard an active session. Deliverable: consistent accessible Home control across applicable menus, with navigation and layout checks. Coordinate Speed Cup verification with CUP-07 in [the Cup plan](paddock-circuits-cup.md#cup-07--verify-speed-cup-and-shared-home-navigation).
