@@ -1,6 +1,6 @@
 # B14 gate A preflight: owner runbook (live service, quiet hours; Q9)
 
-Plan [§12 gate A](../private-multiplayer-2.md). Owner runs these steps or explicitly authorizes an agent with verified staging/live access. The [2026-12-01 preflight review](../../../benchmarks/2026-12-03-b14-gate-a-review.md) records the 15 summaries and provider metrics. Resolve documentation and release evidence before scheduling another run. Production stays at four seats except during an approved preflight.
+Plan [§12 gate A](../private-multiplayer-2.md). Owner runs these steps or explicitly authorizes an agent with verified staging/live access. The [2026-12-01 preflight review](../../../benchmarks/2026-12-03-b14-gate-a-review.md) records the 15 summaries and provider metrics. The [Gate B measurement notes](../../../benchmarks/2026-12-03-b14-gate-a-review.md#gate-b-measurement-readiness) specify the CPU ceiling, lag field and target-host evidence before scheduling another run. Production stays at four seats except during an approved preflight.
 
 **Before:** gate A's code items are merged (B06, B07, B09, B10, B12, B13, B31, B02b, B03b) and the release is live
 (`/health` shows the protocol of the deployed release and `maxSeats` 4). Pick a quiet hour; live rooms may be refused or slowed while it runs.

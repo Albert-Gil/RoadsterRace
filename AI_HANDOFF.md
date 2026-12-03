@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (reviewer) | 2026-12-03 | B14.1 Gate B measurement review and CUP-01–CUP-04 verification | Capacity evidence and existing Speed Cup release |
+| none | 2026-12-03 | B14.1 measurement review and CUP-01–CUP-04 verification recorded | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Gate B measurement readiness and Speed Cup readback
+
+- [B14.1](docs/benchmarks/2026-12-03-b14-gate-a-review.md#gate-b-measurement-readiness) documents the 60 ms/s ceiling, B31 lag excess convention, quota and stall evidence. Live protocol 11 at `b945e838` reported four seats. Gate B and B26.3 remain open. No load, configuration changes or new runtime suite for this documentation turn.
+- CUP-01–CUP-04 already shipped from `957658158` with follow-up `bc8b96cb`; the [Speed Cup browser spec](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47204821176/job/144614313046) passed on live build `a9d3c77`'s revision. Physical Safari acceptance is pending.
+- Next action: implement the approved [CUP-05–CUP-07](docs/plans/pending/paddock-circuits-cup.md#speed-cup-mobile-usability-follow-up-owner-feedback-2026-12-03) follow-up in a separate turn.
 
 ### 2026-12-03 — Codex — Speed Cup and shared menu planning
 - Commits: `63faa58`, `f6d881c`, `6f760a5`, `410d2ef` record CUP-05–CUP-07 and UX-13 in the plans and roadmap.
