@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps, setDriver } from './pick';
+import { leaveDuel, pickLaps, setDriver } from './pick';
 
 // B19 4.2–4.4: track intro (skippable), waiting screen with time left, podium, the shared transition, and leaving
 // during the intro. Phone portrait (host) and landscape (guest) shots go to B19_SHOTS for review.
@@ -12,26 +12,47 @@ const capture = async (page: Page, file: string) => {
 const slow = (page: Page) => page.addInitScript(() => {
   const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = 10; window.clearInterval(timer); } }, 100);
 });
+async function expectLobby(page: Page) {
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Private room', exact: true }))
+    .toBeVisible({ timeout: 30_000 }).catch(async error => {
+      const notices = await page.locator('.paddock-status, .duel-updating').allTextContents().catch(() => []);
+      throw new Error(`The private lobby did not open. ${notices.join(' ').trim()}`, { cause: error });
+    });
+}
+
+async function closeRoom(pages: Page[]) {
+  await Promise.allSettled(pages.map(async page => {
+    try { await leaveDuel(page); }
+    finally { await page.context().close(); }
+  }));
+}
+
 async function room(browser: import('@playwright/test').Browser) {
   const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: process.env.CI ? 1 : 2, hasTouch: true })));
   await Promise.all(contexts.map(slow));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
-  await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
+  try {
+    await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);
-  await host.getByRole('button', { name: 'Create room' }).click();
-  await setDriver(host, 'Host', 'glacier');
-  await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
-  await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
-  await setDriver(guest, 'Guest', 'crimson');
-  await expect(host.getByRole('dialog')).toContainText('2 of', { timeout: 60000 });
-  await host.getByRole('button', { name: 'Start drawing' }).click();
-  return { contexts, host, guest, errors };
+    await host.getByRole('button', { name: 'Create room' }).click();
+    await expectLobby(host);
+    await setDriver(host, 'Host', 'glacier');
+    await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await expectLobby(guest);
+    await setDriver(guest, 'Guest', 'crimson');
+    await expect(host.getByRole('dialog')).toContainText('2 of', { timeout: 60000 });
+    await host.getByRole('button', { name: 'Start drawing' }).click();
+    return { host, guest, errors };
+  } catch (error) {
+    await closeRoom([host, guest]);
+    throw error;
+  }
 }
 
 test('B19: intro, waiting with time left, podium; transitions honour reduced motion', async ({ browser }) => {
   test.setTimeout(600_000);
-  const { contexts, host, guest, errors } = await room(browser);
+  const { host, guest, errors } = await room(browser);
   try {
     await Promise.all([host, guest].map(async p => {
       const d = p.getByRole('dialog');
@@ -57,12 +78,12 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
     expect(await guest.locator('.screen-enter').count()).toBe(0);
     expect(errors).toEqual([]);
-  } finally { await Promise.all(contexts.map(c => c.close())); }
+  } finally { await closeRoom([host, guest]); }
 });
 
 test('B19: a guest who leaves during the intro returns home; the host is back in the room', async ({ browser }) => {
   test.setTimeout(300_000);
-  const { contexts, host, guest, errors } = await room(browser);
+  const { host, guest, errors } = await room(browser);
   try {
     await expect(guest.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
     await guest.getByRole('dialog').getByRole('button', { name: 'Home' }).click();
@@ -70,12 +91,12 @@ test('B19: a guest who leaves during the intro returns home; the host is back in
     await expect(guest.locator('.duel-deadline')).toHaveCount(0); // no room timer on the home screen
     await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 30000 });
     expect(errors).toEqual([]);
-  } finally { await Promise.all(contexts.map(c => c.close())); }
+  } finally { await closeRoom([host, guest]); }
 });
 
 test('B19 review 1: a server update during the intro keeps its notice; no intro, counter or upload acts afterwards', async ({ browser }) => {
   test.setTimeout(300_000);
-  const { contexts, host, guest, errors } = await room(browser);
+  const { host, guest, errors } = await room(browser);
   try {
     await expect(host.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
     await host.evaluate(() => (window as any).__roadsterDuel.room.send('test-update-close'));
@@ -86,5 +107,5 @@ test('B19 review 1: a server update during the intro keeps its notice; no intro,
       await expect(p.locator('.duel-deadline')).toHaveCount(0);
     }
     expect(errors).toEqual([]);
-  } finally { await Promise.all(contexts.map(c => c.close())); }
+  } finally { await closeRoom([host, guest]); }
 });

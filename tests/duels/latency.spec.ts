@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps } from './pick';
+import { leaveDuel, pickLaps } from './pick';
 import { latencyProxy } from './latency-proxy';
 
 // Real browsers and the real room server, with every socket routed through a delaying proxy.
@@ -81,7 +81,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     const motion = await host.evaluate(async () => {
       const w = window as any, game = w.__roadster, track = game.getTrack();
       const duel = w.__roadsterDuel, engine = game.getWorld().engine;
-      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number };
+      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number; speed: number; movement: string };
       const samples: Sample[][] = [[], []];
       const start = performance.now();
       let rendered = -1;
@@ -93,10 +93,20 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
           const car = duel.latest.cars[seat], root = game.getWorld().vehicles[seat].root;
           let distance = 0, nearest = Infinity;
           for (let i = 0; i < track.centerline.length; i++) {
-            const p = track.centerline[i], gap = (p.x - root.position.x) ** 2 + (p.z - root.position.z) ** 2;
-            if (gap < nearest) { nearest = gap; distance = track.distances[i]; }
+            const j = (i + 1) % track.centerline.length;
+            const a = track.centerline[i], b = track.centerline[j];
+            const dx = b.x - a.x, dz = b.z - a.z;
+            const fraction = Math.max(0, Math.min(1, ((root.position.x - a.x) * dx + (root.position.z - a.z) * dz) /
+              (dx * dx + dz * dz || 1)));
+            const gap = (a.x + dx * fraction - root.position.x) ** 2 + (a.z + dz * fraction - root.position.z) ** 2;
+            if (gap < nearest) {
+              nearest = gap;
+              const end = j === 0 ? track.length : track.distances[j];
+              distance = track.distances[i] + fraction * (end - track.distances[i]);
+            }
           }
-          samples[seat].push({ at: performance.now(), tick: duel.latest.tick, distance, visible: root.isEnabled(), recovery: car.recoveryCount });
+          samples[seat].push({ at: performance.now(), tick: duel.latest.tick, distance, visible: root.isEnabled(),
+            recovery: car.recoveryCount, speed: car.speed, movement: car.movement });
         }
       }
       return { samples, length: track.length, own: duel.seatIndex };
@@ -111,7 +121,6 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
         return [{ ...sample, dt: sample.at - prior.at, change }];
       });
       expect(continuous.length).toBeGreaterThan(3);
-      // Centre-line projection quantizes progress by the track sample spacing.
       // Rival coast correction can gently move backwards, so apply the existing own-car bound there.
       if (seat === motion.own) expect(continuous.filter(s => s.change < -1.5)).toEqual([]);
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
@@ -152,6 +161,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       }
     }
   } finally {
+    await Promise.all([host, guest].map(leaveDuel));
     await Promise.allSettled(contexts.map(c => c.close()));
     await proxy.close();
   }

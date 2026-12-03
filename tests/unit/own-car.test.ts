@@ -213,3 +213,18 @@ it.each(['steady', 'uneven', 'step'])('measures both display paths on the same %
     expect(m.max).toBeLessThan(0.56);
   }
 });
+
+it('bounds backward settling after missed renders and still reaches the stopped position', () => {
+  const display = new OwnCarDisplay(route, track);
+  const moving = display.update(0, car(100), 200, undefined);
+  const stop = car(100, { speed: 0.5 });
+  let previous = routeDistanceNear(route, moving, 100);
+  expect(previous).toBeGreaterThan(105);
+  for (let now = 310; now <= 3100; now += 310) {
+    const pose = display.update(now, stop, 200, undefined);
+    const distance = routeDistanceNear(route, pose, previous);
+    expect(previous - distance).toBeLessThan(1.1);
+    previous = distance;
+  }
+  expect(previous).toBeCloseTo(100.1, 1);
+});

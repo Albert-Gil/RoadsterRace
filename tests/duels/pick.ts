@@ -36,3 +36,11 @@ export async function setDriver(page: Page, name: string, paint?: string) {
   await room.getByRole('button', { name: 'Save driver', exact: true }).click();
   await expect(room.locator('.seat-you .seat-name')).toHaveText(name);
 }
+
+/** Send a consented leave before closing the page so unrelated tests cannot fill the shared room server. */
+export async function leaveDuel(page: Page) {
+  await page.evaluate(async () => {
+    const room = (window as any).__roadsterDuel?.room;
+    if (room?.connection?.isOpen) await room.leave();
+  }).catch(() => {});
+}

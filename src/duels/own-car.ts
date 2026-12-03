@@ -86,6 +86,7 @@ export class OwnCarDisplay {
   private serverDistance?: number;
   private serverCar?: CarView;
   private correction = new PoseCorrection();
+  private visible?: { at: number; pose: OwnPose };
   private recoveries = -1;
   private shown?: { pose: OwnPose; distance: number; mode: Mode };
   private handoff?: { offset: { x: number; z: number; y: number }; start: number; duration: number };
@@ -166,8 +167,9 @@ export class OwnCarDisplay {
       } else {
         const back = -gap, duration = Math.max(200, 1500 * back / Math.max(5, car.speed)), closeRate = back / (duration / 1000);
         const shownRate = forward <= 0 ? 0 : Math.min(forward, Math.max(forward * 0.25, forward - closeRate));
+        // A low-FPS frame can cover several updates. Keep the stopped-car correction small per draw.
         const step = forward <= 0 && car.speed <= 1
-          ? -Math.min(back * (1 - Math.exp(-dt / 150)), 0.012 * dt)
+          ? -Math.min(back * (1 - Math.exp(-dt / 150)), 0.012 * dt, 1)
           : Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
         distance = this.beforeLip(this.shown.distance, this.shown.distance + step);
         pose = this.along(target, targetDistance, distance, target.y);
@@ -198,13 +200,24 @@ export class OwnCarDisplay {
     }
     this.state = { mode, catchingUp, serverDistance: this.serverDistance, shownDistance: distance, leadMs };
     this.shown = { pose, distance, mode };
-    if (!previous || recovered || car.finished || recovering) return this.correction.sample(pose, now, false, true);
-    if (previous.mode !== mode && mode === 'lead') return this.correction.sample(pose, now, true, false);
+    const reset = !previous || recovered || car.finished || recovering;
+    const enteringLead = previous?.mode !== mode && mode === 'lead';
     // Preserve forward travel along the line while absorbing lateral, elevation and heading corrections.
-    const expected = mode === 'lead' && previous.mode === 'lead' && newPose
+    const expected = mode === 'lead' && previous?.mode === 'lead' && newPose
       ? this.along(previous.pose, previous.distance, distance, previous.pose.y) : undefined;
     const revised = !!expected && (Math.hypot(expected.x - pose.x, expected.z - pose.z) > 0.10 ||
       Math.abs(expected.y - pose.y) > 0.15 || Math.abs(angleDelta(expected.heading, pose.heading)) > 0.08);
-    return this.correction.sample(pose, now, revised, false, expected);
+    let visible = this.correction.sample(pose, now, enteringLead || revised, reset, expected);
+    if (!reset && this.visible && now - this.visible.at <= 500 && car.movement === 'grounded' && car.speed > 1) {
+      // The correction offset can decay faster than the car moves. Keep that decay from pulling
+      // the visible car backwards down its line, while letting lateral and height corrections settle.
+      const before = this.visible.pose;
+      const dx = Math.sin(before.heading), dz = Math.cos(before.heading);
+      const reverse = (before.x - visible.x) * dx + (before.z - visible.z) * dz;
+      const correction = Math.max(0, reverse - 0.25);
+      if (correction > 0) visible = { ...visible, x: visible.x + dx * correction, z: visible.z + dz * correction };
+    }
+    this.visible = { at: now, pose: visible };
+    return visible;
   }
 }
