@@ -7,9 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Repair the B34.2 multiplayer release checks | Duel, Cup and six-player verification |
-
-
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -33,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B34.2 released
+
+- `b945e83` fixes own-car lag after slow render frames and repairs the Cup, Grand Prix and six-player browser checks. [Release and public smoke passed](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47162579176).
+- Type check, production build, 1,343 unit tests and 30 legacy handling fixtures passed. The six-seat browser check kept six frames with at most 87 draw calls. Physical device verification remains in B34.4.
+- Next action is [B34.3 phase transitions](docs/plans/pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap).
 
 ### 2026-12-03 — Codex — B34.2 latency release gate
 - `e815fb2` records the full authoritative ability interval and exact rendered source ticks. The latency check requires an appearance on a rendered ability frame and evidence bracketing a skipped interval when the browser draws none.
