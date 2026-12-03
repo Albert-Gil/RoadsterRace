@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Prioritize Private Room playtest feedback | Private multiplayer plan, game mode plan, Next queue |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Private Room playtest tasks
+- `2372ca1` records UX-03.1 lobby autosave, UX-04.1 custom Private Grand Prix setup, B32.4 larger car images, and B32.3 phone verification in the [Next queue](docs/plans/PROGRESS.md#next-queue). Next implementation item in this P2 batch is UX-03.1.
 
 ### 2026-12-03 — Codex — Speed Cup release gate
 - `dd8b9c6` keeps the manual lock retry and accepts a completed deadline start in the guest browser check. The Cup test passed locally. The previous hosted latency and room capacity checks passed.
