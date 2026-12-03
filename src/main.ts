@@ -158,7 +158,9 @@ const motionTrace = duelQuery.has('motionTrace') ? createMotionTrace() : undefin
 function createMotionTrace() {
   const samples: { now: number; dt: number | null; round: number }[] = [], events: object[] = [];
   const abilitySamples = new Set<(typeof samples)[number]>();
-  let captureUntil = -Infinity;
+  let captureUntil = -Infinity, captureNext = false;
+  // Follow the authoritative interval even when a slow client draws no frame during it.
+  const active = new Map<string, { round: number; seat: number; ability: 'hop' | 'thrust'; serverTime: number }>();
   const capture = (sample: (typeof samples)[number]) => {
     abilitySamples.add(sample);
     if (abilitySamples.size > 4800) abilitySamples.delete(abilitySamples.values().next().value!);
@@ -189,7 +191,7 @@ function createMotionTrace() {
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   };
-  const sample = (now: number, frame: RaceFrame, own: number) => {
+  const sample = (now: number, frame: RaceFrame, own: number, ownTick: number, rivalTick: number) => {
     const prior = previous;
     const dt = prior?.round === frame.round ? now - lastAt : 0;
     const steps: (number|null)[] = [];
@@ -205,7 +207,8 @@ function createMotionTrace() {
       steps.push(step);
       const hop = car.movement === 'airborne' && car.flightOrigin === 'hop' ? car.flightStartedAt : null;
       const thrust = !car.finished && car.time < car.thrustUntil ? car.thrustUntil : null;
-      const data = { round: frame.round, seat, sampleTick: seat === own ? frame.tick : rivals.tick };
+      const sourceTick = seat === own ? ownTick : rivalTick;
+      const data = { round: frame.round, seat, sampleTick: seat === own ? frame.tick : rivals.tick, sourceTick };
       if (visible && hop !== null && before?.hop !== hop)
         mark('shown', now, { ...data, ability: 'hop', flightStartedAt: hop });
       if (visible && thrust !== null && before?.thrust !== thrust)
@@ -220,12 +223,13 @@ function createMotionTrace() {
         accelerated = true;
         mark('speed-increase', now, { ...data, ability: 'thrust', thrustUntil: thrust, deltaSpeed: speed-before.speed });
       }
-      return { x, y, z, speed, hop, thrust, visible, lifted, accelerated, recovery:car.recoveryCount };
+      return { x, y, z, speed, hop, thrust, visible, lifted, accelerated, sourceTick, recovery:car.recoveryCount };
     });
     lastMotion = motion;
     const entry = { now, dt: dt || null, round: frame.round, tick: playback.latest?.tick,
       own, steps, motion, ...playback.timing(now), rivals };
-    if (now <= captureUntil) capture(entry);
+    if (now <= captureUntil || active.size || captureNext) capture(entry);
+    captureNext = false;
     samples[cursor] = entry;
     cursor = (cursor + 1) % 600;
     previous = frame;
@@ -237,15 +241,30 @@ function createMotionTrace() {
       lastMotion = [];
       cursor = lastAt = samples.length = events.length = 0;
       captureUntil = -Infinity;
+      captureNext = false;
+      active.clear();
       abilitySamples.clear();
     },
     received(frame: RaceFrame, at: number) {
       let ability = false;
       for (const event of frame.events) if (event.type === 'hop' || event.type === 'thrust') {
-        mark('snapshot', at, { round: frame.round, tick: frame.tick, seat: event.player, ability: event.type, serverTime: event.time });
+        const info = { round: frame.round, seat: event.player, ability: event.type, serverTime: event.time };
+        active.set(`${info.seat}:${info.ability}`, info);
+        mark('snapshot', at, { ...info, tick: frame.tick });
         ability = true;
       }
+      for (const [key, info] of active) {
+        const car = frame.cars[info.seat];
+        const running = car && !car.finished && (info.ability === 'hop'
+          ? car.movement === 'airborne' && car.flightOrigin === 'hop'
+          : car.time < car.thrustUntil);
+        if (running) continue;
+        mark('snapshot-end', at, { ...info, tick: frame.tick });
+        active.delete(key);
+        captureNext = true;
+      }
       if (!ability) return;
+      if (samples.length) capture(samples[(cursor + samples.length - 1) % samples.length]);
       for (let i = 0; i < samples.length; i++) {
         const prior = samples[(cursor + i) % samples.length];
         if (prior.now >= at - 350) capture(prior);
@@ -1241,8 +1260,8 @@ try {
       const latest = playback.latest;
       const own = duel.seatIndex;
       const oneWayMs = duel.oneWayMs;
-      if (sample && latest) {
-        const rivalSample = playback.sampleRivals(sample);
+      const rivalSample = sample && playback.sampleRivals(sample);
+      if (sample && rivalSample && latest) {
         const ownCar = latest.cars[own];
         const buffered = sample.to.cars[own] && sampleCarPose(sample, own);
         ownBuffered = buffered && { x: buffered.x, z: buffered.z };
@@ -1270,7 +1289,8 @@ try {
       // sample still counts the hidden time, B28b).
       if(!duel.covering){
         world.render(now/1000,false);
-        if(shown && latest && !latest.countdown) motionTrace?.sample(performance.now(),shown,own);
+        if(shown && sample && rivalSample && latest && !latest.countdown)
+          motionTrace?.sample(performance.now(),shown,own,route && latest.cars[own] ? latest.tick : sample.to.tick,rivalSample.to.tick);
       }else world.renderSkipped(now/1000);return;
     }
     if (phase === 'racing' && elapsed > 0.5 && !testClock) pauseRace('render-delay');

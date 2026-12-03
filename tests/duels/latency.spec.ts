@@ -139,7 +139,10 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       const moving = trace.samples.find((s: { steps: (number|null)[] }) => s.steps.length === 2 && s.steps.every(v => v !== null));
       expect(moving).toMatchObject({ dt: expect.any(Number), ageMs: expect.any(Number),
         gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
-      type Marker = {stage:string; ability:string; sequence?:number; at:number; seat:number; outcome?:string};
+      type Marker = { stage: string; ability: string; sequence?: number; at: number; seat: number; outcome?: string;
+        round: number; tick?: number; sourceTick?: number; serverTime?: number };
+      type Sample = { now: number; round: number; motion: { sourceTick: number }[] };
+      const frames: Sample[] = [...trace.abilitySamples, ...trace.samples];
       const markers: Marker[] = trace.events;
       if (page === host) {
         for (const reply of outcomes) {
@@ -150,14 +153,22 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
           expect(command[2].outcome).toBe(reply.outcome);
         }
       } else expect(markers.some(m => m.stage === 'press')).toBe(false);
-      for (const marker of markers.filter(m => m.stage === 'snapshot')) {
-        expect(trace.abilitySamples.some((s: { now: number }) =>
-          s.now >= marker.at - 350 && s.now <= marker.at + 500)).toBe(true);
-      }
       for (const fired of outcomes.filter(o => o.outcome === 'fired')) {
-        for (const stage of ['snapshot','shown']) expect(markers).toContainEqual(expect.objectContaining({
-          seat: 0, stage, ability: fired.ability,
-        }));
+        const label = `${page === host ? 'host' : 'guest'} ${fired.ability}`;
+        const start = markers.find(m => m.stage === 'snapshot' && m.seat === 0 && m.ability === fired.ability);
+        expect(start, `${label}: authoritative start`).toBeDefined();
+        const end = markers.find(m => m.stage === 'snapshot-end' && m.seat === 0 &&
+          m.ability === fired.ability && m.round === start!.round && m.serverTime === start!.serverTime);
+        expect(end, `${label}: authoritative end`).toBeDefined();
+        const first = start!.tick!, last = end!.tick!;
+        const ticks = frames.filter(s => s.round === start!.round).map(s => s.motion[0].sourceTick);
+        expect(ticks.some(t => t < first) && ticks.some(t => t >= last), `${label}: rendered frames bracket the interval`).toBe(true);
+        // A stalled browser can skip the entire authoritative interval. If it actually rendered any snapshot
+        // in that interval, the appearance marker is still mandatory, even at very low FPS.
+        if (ticks.some(t => t >= first && t < last)) {
+          expect(markers.some(m => m.seat === 0 && m.round === start!.round && m.stage === 'shown' &&
+            m.ability === fired.ability && m.sourceTick! >= first && m.sourceTick! < last), `${label}: shown in a rendered frame`).toBe(true);
+        } else console.log(`${label}: renderer skipped snapshot ticks ${first}–${last - 1}`);
       }
     }
   } finally {
