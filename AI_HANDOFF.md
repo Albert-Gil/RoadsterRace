@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-03 | Prioritize Private Room playtest feedback | Private multiplayer plan, game mode plan, Next queue |
 
 
 
