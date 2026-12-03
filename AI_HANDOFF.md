@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-03 | Investigate owner-car feel against local racing | AI_HANDOFF.md |
 
 
 
