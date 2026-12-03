@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-03 | Speed Cup and shared menu UX tasks recorded | — |
+| Codex (reviewer) | 2026-12-03 | B14.1 Gate B measurement review and CUP-01–CUP-04 verification | Capacity evidence and existing Speed Cup release |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
