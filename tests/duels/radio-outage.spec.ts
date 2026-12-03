@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pickLaps } from './pick';
+import { pickLaps, setDriver } from './pick';
 import { lockReferenceLine, micTracks, observeMic } from './radio-fixtures';
 
 const outage = process.env.ROADSTER_RADIO_OUTAGE_TEST === '1';
@@ -20,13 +20,13 @@ test('Radio provider failure stops capture and lets two players finish a race', 
     await host.goto('/');
     await host.getByRole('button', { name: 'Multiplayer', exact: true }).click();
     await host.getByRole('button', { name: 'Private Race' }).click();
-    await host.getByLabel('Driver name', { exact: true }).fill('Outage Host');
     await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room', exact: true }).click();
+    await setDriver(host, 'Outage Host');
     await expect(host.getByRole('heading', { name: 'Roadster Radio' })).toBeVisible({ timeout: 60_000 });
     await guest.goto(host.url());
-    await guest.getByLabel('Driver name', { exact: true }).fill('Outage Guest');
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await setDriver(guest, 'Outage Guest');
     for (const page of [host, guest]) {
       await expect(page.getByRole('button', { name: 'Unmute mic', exact: true })).toBeEnabled({ timeout: 30_000 });
     }

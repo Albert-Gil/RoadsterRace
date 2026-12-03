@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps, pickPaint } from './pick';
+import { pickLaps, setDriver } from './pick';
 
 test('B23: two devices race a custom Grand Prix, see the intermission and final table, and return to the lobby', async ({ browser }, testInfo) => {
   test.setTimeout(420_000);
@@ -10,11 +10,12 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
   try {
     await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
-    await host.getByLabel('Driver name', { exact: true }).fill('Host'); await pickPaint(host, 'glacier'); await pickLaps(host, 1);
+    await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
+    await setDriver(host, 'Host', 'glacier');
     const room = host.getByRole('dialog'); await expect(room.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
-    await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
-    await pickPaint(guest, 'crimson'); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await setDriver(guest, 'Guest', 'crimson');
     await expect(room).toContainText('2 of', { timeout: 60000 });
     const baseSize = host.viewportSize()!;
     await host.setViewportSize({ width: 390, height: 844 });

@@ -1,3 +1,4 @@
+import { cleanDriverName } from '../core/driver-name';
 import { MIN_SEATS } from '../core/seat-limits';
 import type { CompiledRoute, DrawSample } from '../core/types';
 import { resolveBallot } from '../core/rematch-vote';
@@ -51,6 +52,7 @@ export interface RoomContext<V extends Venue> {
 }
 export type RoomCommand =
   | { type: 'join'; id: string; name: unknown; paint: unknown; versions?: Record<string, number> }
+  | { type: 'driver-profile'; by: string; name?: unknown; paint?: unknown }
   | { type: 'start'; by: string }
   | { type: 'settings'; by: string; circuit?: unknown; laps?: unknown; capacity?: unknown; grandPrix?: unknown }
   /** B22: the host moves a Grand Prix on from Results before the intermission deadline. */
@@ -143,7 +145,7 @@ export class RoomMachine<V extends Venue = Venue> {
     const ends = this.phase === 'staging' ? this.stagingSince + this.stagingSeconds * 1000 : this.phase === 'drawing' ? this.drawingSince + this.drawingSeconds * 1000 : this.intermission() ? this.resultsSince + this.intermissionSeconds * 1000 : undefined;
     return { deadline: ends === undefined ? null : { phase: this.phase, remainingMs: Math.max(0, Math.round(ends - now)) }, created: this.created, capacity: this.capacity, phase: this.phase, circuit: this.venue.id as DuelVenue, laps: this.laps, round: this.round, host: this.host,
       drivers: this.seats.map(({ id, name, paint, ready, connected, withdrawn, vote, loaded, sittingOut, away }) => ({ ...(away ? { away: true } : {}), ...(!connected && !away ? { reconnecting: this.reserved.has(id) } : {}), id, name, paint, ready, connected, withdrawn, vote, loaded: !!loaded, sittingOut: !!sittingOut })),
-      physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version, ...(this.schedule ? { grandPrix: this.grandPrixView() } : {}) };
+      driverProfiles: true, physics: this.physics, compiler: this.compiler, trackVersion: this.venue.version, ...(this.schedule ? { grandPrix: this.grandPrixView() } : {}) };
   }
   seat(id: string) { return this.seats.find(s => s.id === id); }
 
@@ -157,6 +159,17 @@ export class RoomMachine<V extends Venue = Venue> {
         this.seats.push({ versions: { ...(command.versions ?? {}) }, id: command.id, name: String(command.name ?? 'Driver').trim().slice(0, 24) || 'Driver',
           paint: String(command.paint ?? 'glacier').slice(0, 24), ready: false, connected: true, withdrawn: false, vote: null, lastSequence: 0, lastUpload: -Infinity });
         if (!this.host) this.host = command.id;
+        return publish();
+      }
+      case 'driver-profile': {
+        const seat = this.seat(command.by);
+        if (this.phase !== 'lobby' || !seat?.connected ||
+          typeof command.name !== 'string' || typeof command.paint !== 'string' ||
+          !/^[a-z][a-z0-9-]{0,23}$/.test(command.paint)) return none();
+        const name = cleanDriverName(command.name, this.seats.indexOf(seat));
+        if (seat.name === name && seat.paint === command.paint) return none();
+        seat.name = name;
+        seat.paint = command.paint;
         return publish();
       }
       case 'start': {

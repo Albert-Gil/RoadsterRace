@@ -74,6 +74,7 @@ import type { GameScene } from './presentation/scene';
 import { applyPlayerColors, applyTheme, themes, hopEffects, heroImages, heroArtRevision, circuitArtRevision, interfaceMotion, sectorDrawingAppearance, paintFinishes, rewardPaintFinishes } from './presentation/themes';
 import { cleanDriverName, escapeHtml, finishFor, loadPreferences, savePreferences } from './presentation/race-settings';
 import { raceSetupMarkup } from './presentation/race-setup';
+import { pickRandomCircuit } from './presentation/setup-parts';
 import { isGraphicsChoice, isRendererChoice, loadGraphicsPreference, saveGraphicsPreference, type RendererChoice } from './presentation/graphics';
 /**
  * The 3D scene (Babylon.js and every venue's scenery) loads on demand, so the Home screen appears before it.
@@ -806,6 +807,13 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'play' || action === 'time-trial') { sessionOptions.mode=action==='play'?'solo-race':'time-trial';sessionOptions.seed=Math.floor(Math.random()*0x7fffffff);setupCount = 1;refreshLap(); applyDriverPresentation(); setPhase('setup'); }
   if (action === 'friends') { wakeDuelServer(); sessionOptions.mode='multiplayer';setupCount = 2; applyDriverPresentation(); setPhase('setup'); }
   if (action === 'circuit' && phase === 'setup') selectCircuit(target!.dataset.circuit!);
+  if (action === 'random-circuit' && phase === 'setup' && !tourSetup.enabled && sessionOptions.mode !== 'time-trial') {
+    const circuit = pickRandomCircuit(circuits, activeCircuit.id, c => c.id);
+    if (circuit) {
+      selectCircuit(circuit.id);
+      panel.querySelector<HTMLButtonElement>('[data-action="random-circuit"]')?.focus({ preventScroll: true });
+    }
+  }
   if(action==='difficulty'&&phase==='setup'){sessionOptions.difficulty=target!.dataset.difficulty as SessionOptions['difficulty'];refreshSetup();}
   if (action === 'drawing-mode' && phase === 'setup') {
     const mode = target?.dataset.mode;

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps, pickPaint } from './pick';
+import { pickLaps, setDriver } from './pick';
 
 // B19 4.2–4.4: track intro (skippable), waiting screen with time left, podium, the shared transition, and leaving
 // during the intro. Phone portrait (host) and landscape (guest) shots go to B19_SHOTS for review.
@@ -18,11 +18,12 @@ async function room(browser: import('@playwright/test').Browser) {
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
   await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
-  await host.getByLabel('Driver name', { exact: true }).fill('Host'); await pickPaint(host, 'glacier'); await pickLaps(host, 1);
+    await pickLaps(host, 1);
   await host.getByRole('button', { name: 'Create room' }).click();
+  await setDriver(host, 'Host', 'glacier');
   await expect(host.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
-  await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
-  await pickPaint(guest, 'crimson'); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+  await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+  await setDriver(guest, 'Guest', 'crimson');
   await expect(host.getByRole('dialog')).toContainText('2 of', { timeout: 60000 });
   await host.getByRole('button', { name: 'Start drawing' }).click();
   return { contexts, host, guest, errors };

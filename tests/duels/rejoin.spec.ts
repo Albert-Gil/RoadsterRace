@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pickLaps, pickPaint } from './pick';
+import { pickLaps, setDriver } from './pick';
 
 // B18a (plan §7.1): Home reclaims an Away seat in one tap; a seat freed by the host opens the entry screen.
 test('B18a: Away after closing the app, then one-tap Rejoin restores the same seat', async ({ browser }) => {
@@ -11,12 +11,14 @@ test('B18a: Away after closing the app, then one-tap Rejoin restores the same se
     await expect(host.getByRole('button', { name: 'Multiplayer' })).toBeVisible();
     await expect(host.getByRole('button', { name: 'Rejoin your race' })).toHaveCount(0);
     await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
-    await host.getByLabel('Driver name', { exact: true }).fill('Host'); await pickPaint(host, 'glacier'); await pickLaps(host, 1);
+    await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
+    await setDriver(host, 'Host', 'glacier');
     const dialog = host.getByRole('dialog'); await expect(dialog.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
     const first = await guestContext.newPage(); await first.goto(host.url(), { waitUntil: 'domcontentloaded' });
-    await first.getByLabel('Driver name', { exact: true }).fill('Guest'); await pickPaint(first, 'crimson');
+
     await first.getByRole('button', { name: 'Join room', exact: true }).click();
+    await setDriver(first, 'Guest', 'crimson');
     await expect(dialog).toContainText('2 of', { timeout: 60000 });
     await first.close(); // the app is closed: no explicit leave
     await expect(dialog.locator('.seat-card[data-status="away"]')).toHaveCount(1, { timeout: 60000 });
@@ -102,8 +104,8 @@ test('the host confirms removal and the guest goes straight to a Home-only notic
     const room = host.getByRole('dialog');
     await expect(room.getByRole('heading', { name: 'Private room' })).toBeVisible({ timeout: 45000 });
     await guest.goto(host.url());
-    await guest.getByLabel('Driver name', { exact: true }).fill('Guest');
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await setDriver(guest, 'Guest');
     const guestRoom = guest.getByRole('dialog');
     await expect(guestRoom.getByRole('heading', { name: 'Private room' })).toBeVisible({ timeout: 45000 });
     const mode = room.getByRole('button', { name: 'Remove driver', exact: true });

@@ -28,3 +28,11 @@ export async function pickLaps(page: Page, laps: number) {
   await b.click();
   await expect(b).toHaveAttribute('aria-pressed', 'true');
 }
+
+export async function setDriver(page: Page, name: string, paint?: string) {
+  const room = page.getByRole('dialog');
+  await room.getByLabel('Driver name', { exact: true }).fill(name);
+  if (paint) await pickPaint(page, paint);
+  await room.getByRole('button', { name: 'Save driver', exact: true }).click();
+  await expect(room.locator('.seat-you .seat-name')).toHaveText(name);
+}

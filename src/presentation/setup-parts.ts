@@ -77,3 +77,10 @@ export function wireDriverCard(card: HTMLElement, finishes: readonly { id: strin
 export function pressOne(group: Element, attribute: string, value: string) {
   group.querySelectorAll<HTMLElement>(`[${attribute}]`).forEach(b => b.setAttribute('aria-pressed', String(b.getAttribute(attribute) === value)));
 }
+
+/** Pick an available circuit other than the one already selected when possible. */
+export function pickRandomCircuit<T>(circuits: readonly T[], current: string, id: (circuit: T) => string): T | undefined {
+  const alternatives = circuits.filter(circuit => id(circuit) !== current);
+  const pool = alternatives.length ? alternatives : circuits;
+  return pool[Math.floor(Math.random() * pool.length)];
+}

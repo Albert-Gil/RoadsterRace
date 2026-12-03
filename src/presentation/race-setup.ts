@@ -25,7 +25,8 @@ export function raceSetupMarkup(preferences: RacePreferences, count: number, tou
   const label = (name: string, hint = '') => `<h3 class="setup-label"><span class="setup-number">${String(++section).padStart(2, '0')} /</span> ${name}${hint ? `<small>${hint}</small>` : ''}</h3>`;
   const racers = options.mode === 'solo-race' ? 4 : count, touring = !!tour?.enabled && options.mode !== 'time-trial' && racers > 1;
   const format = tour && options.mode !== 'time-trial' && racers > 1 ? tournamentSetupMarkup(tour, racers, label('RACE FORMAT', 'Real contact · every position counts')) : '';
-  const circuitSection = `<section class="setup-section">${label('CIRCUIT', 'Choose your venue')}
+  const random = options.mode === 'time-trial' ? '' : '<button class="secondary-button" data-action="random-circuit">Random circuit</button>';
+  const circuitSection = touring ? '' : `<section class="setup-section">${label('CIRCUIT', 'Choose your venue')}${random}
       <div class="circuit-options" role="group" aria-label="Circuit">${circuits.map(circuit => circuitCardMarkup(circuit, selected.id === circuit.id, `data-action="circuit" data-circuit="${circuit.id}"`)).join('')}</div></section>`;
   const grid = options.mode === 'multiplayer'
     ? `${label('GRID', 'One device · 2–4 drivers')}<div class="segmented player-options" role="group" aria-label="Number of players">${[2, 3, 4].map(n => `<button data-action="player-count" data-count="${n}" aria-pressed="${count === n}">${n} players</button>`).join('')}</div>`
@@ -49,8 +50,9 @@ export function raceSetupMarkup(preferences: RacePreferences, count: number, tou
     : options.mode === 'solo-race' ? `Solo race · ${laps(preferences.laps)} · ${options.difficulty[0].toUpperCase() + options.difficulty.slice(1)} rivals`
       : options.mode === 'time-trial' ? `Time trial · ${laps(preferences.laps)} · ghost ${ghost ? 'on' : 'off'}`
         : `${count} drivers · ${laps(preferences.laps)}`;
+  const summaryCircuit = touring ? findCircuit(tourSchedule(tour!)[0]) : selected;
   const start = touring ? 'Start tournament' : count === 1 ? 'Draw racing line' : 'Plan your lines';
   return `<div class="setup-scroll"><div class="setup-columns"><div class="setup-main">${options.mode === 'multiplayer' && (import.meta.env.DEV || import.meta.env.VITE_DUEL_SERVER) ? '<div class="duel-entry"><strong>Same device</strong><span class="duel-entry-actions"><button class="secondary-button" data-action="private-duel">Private Race ↗</button><button class="secondary-button" data-action="weekend-cup">Speed Cup ↗</button></span></div>':''}${format}${circuitSection}</div>
       <div class="setup-side"><section class="setup-section">${grid}</section><section class="setup-section">${distance}</section><section class="setup-section">${drawing}</section><section class="setup-section">${drivers}</section></div></div></div>
-    <div class="setup-footer"><div class="setup-summary"><strong>${escapeHtml(selected.track.name.toUpperCase())}</strong><span>${detail}</span></div><div class="panel-actions"><button class="text-button" data-action="collection">Collection</button><button class="primary-button" data-action="start-session">${start} ${chevron}</button></div></div>`;
+    <div class="setup-footer"><div class="setup-summary"><strong>${escapeHtml(summaryCircuit.track.name.toUpperCase())}</strong><span>${detail}</span></div><div class="panel-actions"><button class="text-button" data-action="collection">Collection</button><button class="primary-button" data-action="start-session">${start} ${chevron}</button></div></div>`;
 }

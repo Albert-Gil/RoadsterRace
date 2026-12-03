@@ -70,8 +70,7 @@
 .paddock .seat-card.seat-you { border-color:color-mix(in srgb, var(--accent) 70%, var(--raised-border)); box-shadow:0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent) inset; }
 .paddock .seat-number { grid-area:num; justify-self:start; display:inline-grid; place-items:center; min-width:28px; height:24px; padding:0 6px; background:var(--fill); color:var(--accent-text); font:italic 700 18px/1 var(--font-display); clip-path:polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%); }
 .paddock .seat-name { grid-area:name; overflow:hidden; font:700 18px/1.2 var(--font-body); text-overflow:ellipsis; white-space:nowrap; }
-.paddock .seat-car { grid-area:car; width:56px; color:var(--paint, #8a96a3); }
-.paddock .seat-car svg { display:block; width:100%; fill:currentColor; filter:drop-shadow(0 2px 3px rgb(0 0 0 / 50%)); }
+.paddock .seat-car { grid-area:car; display:block; width:76px; aspect-ratio:12/7; object-fit:contain; }
 .paddock .seat-tags { grid-area:tags; color:var(--muted); font:600 12px/1.2 var(--font-body); letter-spacing:.08em; text-transform:uppercase; }
 .paddock .seat-status { grid-area:status; font:600 14px/1.2 var(--font-body); }
 .paddock .seat-card[data-status="ready"] .seat-status, .paddock .seat-card[data-status="race-again"] .seat-status, .paddock .seat-card[data-status="finished"] .seat-status { color:#7bd88f; }
@@ -84,7 +83,7 @@
 .paddock[data-screen="results"] .paddock-actions { position:sticky; bottom:0; z-index:1; padding:8px; border-radius:10px; background:rgb(12 18 26 / 96%); }
 .paddock .paddock-actions > * { flex:1 1 160px; }
 .paddock .paddock-status { min-height:1.3em; color:var(--muted); font-weight:600; }
-@media (max-width: 520px) { .paddock .paddock-seats { grid-template-columns:1fr 1fr; } .paddock .seat-card { grid-template-columns:1fr; grid-template-areas:'num' 'name' 'car' 'tags' 'status' 'result'; min-height:0; } .paddock .seat-car { width:48px; } }
+@media (max-width: 520px) { .paddock .paddock-seats { grid-template-columns:1fr 1fr; } .paddock .seat-card { grid-template-columns:1fr; grid-template-areas:'num' 'name' 'car' 'tags' 'status' 'result'; min-height:0; } .paddock .seat-car { width:70px; } }
 @media (max-height: 500px) and (orientation: landscape) {
   .paddock .paddock-panel { width:100%; display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.2fr); grid-template-areas:'head seats' 'body seats' 'settings seats' 'actions seats' 'status seats'; grid-auto-rows:min-content; align-content:start; column-gap:20px; row-gap:10px; }
   .paddock .paddock-head { grid-area:head; } .paddock .paddock-body { grid-area:body; } .paddock .paddock-seats { grid-area:seats; grid-template-columns:1fr; align-self:start; }
@@ -843,3 +842,21 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .podium-car { width:2.25rem; height:1rem; border-radius:.5rem; background:var(--paint,#888); }
 .podium-time { font-variant-numeric:tabular-nums; font-size:.85rem; opacity:.85; }
 @media (prefers-reduced-motion: reduce) { .screen-enter { animation:none !important; } }
+
+/* Keep the Home action in the same header position throughout Private Race. */
+.paddock .paddock-head { position:relative; }
+.paddock .paddock-home:not([hidden]) { display:inline-flex; position:absolute; top:0; right:0; }
+.paddock .paddock-head:has(.paddock-home:not([hidden])) h2 { padding-inline-end:86px; }
+.paddock .paddock-panel[data-setup] .paddock-home { top:10px; right:14px; }
+.paddock .paddock-panel[data-room] .paddock-code { margin-inline-end:80px; }
+.paddock-join { margin-top:6px; }
+.paddock-join button { min-width:88px; }
+.paddock-driver form > button { margin-top:8px; }
+.paddock-driver-status { margin-inline-start:8px; }
+.home-intro { padding:10px 12px; border-radius:10px; background:linear-gradient(100deg, rgb(8 12 18 / 94%), rgb(8 12 18 / 78%)); }
+.playground[data-phase="welcome"] .home-intro h1 { margin-bottom:0; }
+.home-extras .collection-link { background:rgb(8 12 18 / 85%); border-radius:6px; padding-inline:8px; }
+@media (max-width:600px) {
+  .paddock .paddock-head:has(.paddock-home:not([hidden])) h2 { padding-inline-end:48px; }
+  .paddock .paddock-panel[data-room] .paddock-code { margin-inline-end:48px; }
+}

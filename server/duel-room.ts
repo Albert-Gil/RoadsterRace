@@ -175,6 +175,8 @@ export class DuelRoom extends Room {
     }
     // Test servers only: close the room as a server update would (close 4003), for update-during-transition specs (B19 review 1).
     if(process.env.DUEL_TEST_SERVER==='1')this.onMessage('test-update-close',()=>this.endForUpdate());
+    this.onMessage('driver-profile', (c, data?: { name?: unknown; paint?: unknown }) =>
+      this.apply({ type: 'driver-profile', by: this.sid(c), name: data?.name, paint: data?.paint }));
     this.onMessage('start', c => this.apply({type:'start',by:this.sid(c)}));
     this.onMessage('line', (c,data:{round?:number;samples?:unknown;partial?:boolean}) => this.apply({type:'line',by:this.sid(c),round:data?.round,samples:data?.samples,partial:data?.partial}));
     this.onMessage('settings',(c,data:{circuit?:string;laps?:number;capacity?:number;grandPrix?:unknown}) => this.apply({type:'settings',by:this.sid(c),circuit:data?.circuit,laps:data?.laps,capacity:data?.capacity,grandPrix:data?.grandPrix}));

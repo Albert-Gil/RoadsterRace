@@ -1,3 +1,6 @@
+import { homeIcon } from '../ui/panels/common';
+import { assetUrl } from '../presentation/urls';
+import { finishFor } from '../presentation/race-settings';
 import { pressTracker } from '../input/press-guard';
 import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCard } from './screen';
 import { COACH_CARDS, type CoachId } from './coach';
@@ -6,7 +9,7 @@ import { duelVenues } from './protocol';
 import { CUPS } from '../core/progression';
 import type { RadioView, RoadsterRadio } from './radio';
 const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
-import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
+import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pickRandomCircuit, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
 /**
  * The Private Races paddock: one full-screen, circuit-led overlay, mounted once (plan step 4.2).
@@ -30,6 +33,7 @@ export interface PaddockActions {
   /** Skips the track intro (B19 4.2). */
   skipIntro(): void;
   home(): void;
+  profile(name: string, paint: string): void;
   radio: RoadsterRadio;
 }
 export interface RoomExtras {
@@ -42,12 +46,11 @@ export interface RoomExtras {
   /** Seats each circuit may offer (/health.maxSeats; absent = four). */
   maxSeats?: Readonly<Record<string, number>>;
   /** A guided-first-race card to show on this screen, and what dismissing it does. */
+  finishes?: readonly { id: string; name: string; color: string }[];
   coach?: { id: CoachId; dismiss(): void };
 }
 export interface EntryForm {
-  name: HTMLInputElement;
-  /** The chosen paint, circuit and laps (cards and buttons, as on Race Setup). */
-  paint(): string;
+  /** The chosen circuit and laps (cards and buttons, as on Race Setup). */
   circuit(): string;
   laps(): number;
   /** Replaces the circuit cards with the circuits the server offers, keeping the choice when it is still offered. */
@@ -95,6 +98,10 @@ export class Paddock {
   private progressLabel = el('span', '', 'paddock-progress-label');
   private code = el('strong', '', 'paddock-code');
   private body = el('div', '', 'paddock-body');
+  private joinArea = el('div', '', 'paddock-join');
+  private homeButton = button('Home', () => this.handlers.home());
+  private driverSection = el('section', '', 'setup-section paddock-driver');
+  private driverEdit?: { id: string; confirmed: string };
   private seats = el('ul', '', 'paddock-seats');
   private coach = el('aside', '', 'paddock-coach');
   private coachId = '';
@@ -168,7 +175,11 @@ export class Paddock {
     });
     this.capacitySection.append(fromMarkup(setupLabel(3, 'ROOM SIZE', 'Seats in this room')), this.capacityBox);
     const lapsSection = el('section', '', 'setup-section');
-    this.circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), this.venueBox);
+    const random = button('Random circuit', () => {
+      const choices = [...this.venueBox.querySelectorAll<HTMLButtonElement>('[data-pick]:not(:disabled)')];
+      pickRandomCircuit(choices, this.chosen.circuit, card => card.dataset.pick!)?.click();
+    });
+    this.circuitSection.append(fromMarkup(setupLabel(1, 'CIRCUIT', 'Changing it means new lines')), random, this.venueBox);
     lapsSection.append(fromMarkup(setupLabel(2, 'RACE DISTANCE', 'One drawn line, repeated each lap')), this.lapsBox);
     this.settingsBox.append(this.circuitSection, lapsSection, this.capacitySection);
     this.settingsNumbers = [...this.settingsBox.querySelectorAll<HTMLElement>('.setup-number')];
@@ -177,7 +188,10 @@ export class Paddock {
     this.roomSummary.append(el('strong'), el('span'));
     this.title.id = 'private-duel-title';
     this.dialog.setAttribute('aria-labelledby', this.title.id);
-    this.head.append(el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress, this.time);
+    this.homeButton.className = 'quiet-button home-link paddock-home';
+    this.homeButton.setAttribute('aria-label', 'Home');
+    this.homeButton.innerHTML = homeIcon + '<span>Home</span>';
+    this.head.append(this.homeButton, el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress, this.time, this.joinArea);
     this.time.hidden = true; this.time.setAttribute('role', 'timer');
     // The host settings are attached only while shown, so the entry form's own Circuit picker is the only one.
     this.coach.setAttribute('role', 'note'); this.coach.hidden = true;
@@ -236,6 +250,8 @@ export class Paddock {
   private layout(kind: string) {
     this.progress.hidden = this.progressLabel.hidden = true;
     this.dialog.dataset.screen = kind; this.panel.removeAttribute('data-wide');
+    this.homeButton.hidden = kind === 'message';
+    this.joinArea.hidden = kind !== 'entry';
     // Entry and room use the Race Setup frame (toggled, not flipped, so an update keeps the scroll position).
     const framed = kind === 'entry' || kind === 'room';
     this.panel.toggleAttribute('data-setup', framed); this.panel.toggleAttribute('data-room', kind === 'room');
@@ -257,6 +273,7 @@ export class Paddock {
     }
     if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
     if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
+    this.driverEdit = undefined; this.driverSection.remove();
     this.guestBox.remove(); this.gpSection.remove(); this.gpDraft = this.gpPending = undefined; this.gpKey = '';
     this.body.replaceChildren(); this.body.hidden = true;
   }
@@ -265,11 +282,10 @@ export class Paddock {
    * Create/join form in the Race Setup layout: circuit cards, lap buttons, the driver card and the room code, with
    * the summary and the main button in the footer. Returns its controls; the client wires probing and connecting.
    */
-  entry(driver: { name: string; paint: string }, finishes: readonly { id: string; name: string }[], venues: readonly { id: string; name: string }[], home: () => void, invited = false): EntryForm {
+  entry(venues: readonly { id: string; name: string }[], invited = false): EntryForm {
     this.enter('entry', 'Private Race'); this.layout('entry');
     this.line.textContent = 'Race friends on your own devices. Only you can see your line.'; this.code.hidden = true;
     this.seats.hidden = true; this.renderCoach(undefined); this.settingsBox.remove(); this.cards.clear(); this.seats.replaceChildren(); this.actionKey = '';
-    const paints = finishes.map(f => ({ ...f, color: this.paintColor(f.id) }));
     let circuit = venues[0]?.id ?? '', laps = DEFAULT_DUEL_LAPS, offered = venues;
     let section = 0;
     const picker = el('div'), summary = el('div', '', 'setup-summary'), summaryName = el('strong'), summaryLine = el('span');
@@ -289,31 +305,38 @@ export class Paddock {
       const b = (e.target as Element).closest<HTMLElement>('[data-laps]'); if (!b) return;
       laps = Number(b.dataset.laps); pressOne(lapsGroup, 'data-laps', String(laps)); refresh();
     });
-    const card = fromMarkup(driverCardMarkup(driver, paints));
-    const wired = wireDriverCard(card, paints);
     const notice = el('div', '', 'duel-updating'); notice.setAttribute('role', 'status'); notice.hidden = true;
     const code = el('input', '', 'driver-name-input room-code-input'); code.placeholder = 'Room code, e.g. TIGER7'; code.setAttribute('aria-label', 'Room code'); code.maxLength = 8; code.autocapitalize = 'characters'; code.autocomplete = 'off';
     // With an invite the code is filled in and joining is the main action.
     const create = button('Create room', () => {}, !invited), join = button('Join room', () => {}, invited);
     (invited ? join : create).insertAdjacentHTML('beforeend', ' ' + chevron);
     const sectionOf = (title: string, hint: string, ...content: Node[]) => { const s = el('section', '', 'setup-section'); s.append(fromMarkup(setupLabel(++section, title, hint)), ...content); return s; };
-    const circuitSection = sectionOf('CIRCUIT', invited ? 'For a new room' : 'Online circuits', picker);
-    const codeRow = el('div', '', 'room-code-row'); codeRow.append(code); if (!invited) codeRow.append(join);
-    const codeSection = () => sectionOf(invited ? 'JOIN THE INVITE' : 'HAVE A CODE?', 'From your friend’s invite', codeRow);
+    const random = button('Random circuit', () => {
+      const pick = pickRandomCircuit(offered, circuit, venue => venue.id);
+      if (!pick) return;
+      circuit = pick.id;
+      pressOne(picker, 'data-pick', circuit);
+      refresh();
+    });
+    const circuitSection = sectionOf('CIRCUIT', invited ? 'For a new room' : 'Online circuits', random, picker);
+    const codeRow = el('div', '', 'room-code-row');
+    codeRow.append(code, join);
+    code.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); join.click(); }
+    });
+    this.joinArea.replaceChildren(codeRow);
     const main = el('div', '', 'setup-main'), side = el('div', '', 'setup-side'), columns = el('div', '', 'setup-columns');
     main.append(circuitSection);
-    if (invited) side.append(codeSection());
-    side.append(sectionOf('RACE DISTANCE', 'One drawn line, repeated each lap', lapsGroup), sectionOf('DRIVER & PAINT', 'What the room sees', card));
-    if (!invited) side.append(codeSection());
+    side.append(sectionOf('RACE DISTANCE', 'One drawn line, repeated each lap', lapsGroup));
     columns.append(main, side);
     drawVenues(); refresh();
     this.panel.toggleAttribute('data-setup', true);
     this.body.classList.add('setup-scroll'); this.body.hidden = false; this.body.append(notice, columns);
-    const buttons = el('div', '', 'panel-actions'), homeButton = button('Home', home); homeButton.className = 'text-button';
-    buttons.append(homeButton, ...(invited ? [create, join] : [create]));
+    const buttons = el('div', '', 'panel-actions');
+    buttons.append(create);
     this.actions.classList.add('setup-footer'); this.actions.replaceChildren(summary, buttons);
     return {
-      name: wired.name, paint: wired.paint, circuit: () => circuit, laps: () => laps, code, create, join, notice,
+      circuit: () => circuit, laps: () => laps, code, create, join, notice,
       setVenues: list => { offered = list; if (!list.some(v => v.id === circuit)) circuit = list[0]?.id ?? circuit; drawVenues(); refresh(); },
       addAction: (label, action) => { const b = button(label, action, true); notice.after(b); return b; },
     };
@@ -334,7 +357,12 @@ export class Paddock {
     this.enter(key, title); this.layout('message');
     this.line.textContent = ''; this.code.hidden = true; this.seats.hidden = true; this.renderCoach(undefined); this.settingsBox.remove();
     if (text) { this.body.hidden = false; this.body.append(el('p', text)); }
-    this.actionKey = ''; this.actions.replaceChildren(...actions.map(a => button(a.label, a.action, a.primary)));
+    this.actionKey = '';
+    this.actions.replaceChildren(...actions.map(a => {
+      const control = button(a.label, a.action, a.primary);
+      if (a.label === 'Home') control.insertAdjacentHTML('afterbegin', homeIcon);
+      return control;
+    }));
   }
 
   /** Set by the client: a race is on screen behind the paddock (reconnecting stays compact then). */
@@ -381,6 +409,7 @@ export class Paddock {
     if (screen.kind === 'room') {
       this.startBlocked = !!screen.startBlocked;
       this.renderGrandPrix(screen, extras);
+      this.renderDriver(screen.cards.find(card => card.you), extras.finishes);
       setText(this.roomSummary.firstElementChild!, screen.grandPrix ? `GRAND PRIX · ${screen.grandPrix.schedule.length} RACES` : (screen.circuitName ?? '').toUpperCase());
       setText(this.roomSummary.lastElementChild!, `${screen.cards.length} of ${screen.capacity ?? MAX_SEATS} drivers${screen.laps ? ` · ${lapsText(screen.laps)}` : ''}`);
     }
@@ -550,8 +579,7 @@ export class Paddock {
   }
   private createCard() {
     const li = el('li', '', 'seat-card');
-    const car = el('span', '', 'seat-car'); car.setAttribute('aria-hidden', 'true');
-    car.innerHTML = '<svg viewBox="0 0 64 28" focusable="false"><path d="M6 19c0-3 2-5 5-6l8-5c2-1 4-2 7-2h10c3 0 5 1 7 3l5 4h6c3 0 5 2 5 5v2c0 1-1 2-2 2h-4a6 6 0 0 0-12 0H24a6 6 0 0 0-12 0H8c-1 0-2-1-2-2z"/><circle cx="18" cy="22" r="4"/><circle cx="48" cy="22" r="4"/></svg>';
+    const car = el('img', '', 'seat-car'); car.alt = ''; car.decoding = 'async';
     const name = el('div', '', 'seat-identity'), badge = el('span', '', 'seat-radio');
     badge.hidden = true;
     badge.append(micIcon(), el('span'));
@@ -574,9 +602,43 @@ export class Paddock {
       result.dataset.key = key;
       result.replaceChildren(...(results ? [el('span', hidden, 'sr-only'), el('span', shown, 'seat-time')] : []));
     }
-    (li.querySelector('.seat-car') as HTMLElement).style.setProperty('--paint', this.paintColor(card.paint));
+    const preview = li.querySelector<HTMLImageElement>('.seat-car')!;
+    const paint = finishFor(card.paint);
+    if (preview.dataset.paint !== paint.id) {
+      preview.dataset.paint = paint.id;
+      preview.src = assetUrl(`assets/car-previews/${paint.id}.webp`);
+    }
     li.dataset.status = card.status; li.dataset.seat = card.id;
     li.classList.toggle('seat-you', card.you);
+  }
+  private renderDriver(driver: SeatCard | undefined, finishes: RoomExtras['finishes']) {
+    if (!driver || !finishes?.length) {
+      this.driverSection.remove();
+      this.driverEdit = undefined;
+      return;
+    }
+    const confirmed = JSON.stringify([driver.name, driver.paint]);
+    if (this.driverEdit?.id === driver.id) {
+      if (this.driverEdit.confirmed !== confirmed) {
+        this.driverEdit.confirmed = confirmed;
+        setText(this.driverSection.querySelector('[role="status"]')!, 'Driver updated');
+      }
+      return;
+    }
+    this.driverEdit = { id: driver.id, confirmed };
+    const form = el('form');
+    const card = fromMarkup(driverCardMarkup(driver, finishes));
+    const status = el('span', '', 'paddock-driver-status'); status.setAttribute('role', 'status');
+    const save = button('Save driver', () => {});
+    save.type = 'submit';
+    const editor = wireDriverCard(card, finishes, () => { status.textContent = ''; });
+    form.onsubmit = event => {
+      event.preventDefault();
+      this.handlers.profile(editor.name.value, editor.paint());
+    };
+    form.append(card, save, status);
+    this.driverSection.replaceChildren(form);
+    this.seatsSection.before(this.driverSection);
   }
   private renderSettings(screen: DuelScreen, extras: RoomExtras) {
     const framed = screen.kind === 'room';
@@ -594,7 +656,7 @@ export class Paddock {
       if (this.guestBox.parentElement !== this.roomSide) this.roomSide.append(this.guestBox);
     } else this.guestBox.remove();
     if (!screen.settings) { this.settingsBox.remove(); return; }
-    this.circuitSection.hidden = !!screen.grandPrix;
+    this.circuitSection.hidden = !!screen.grandPrix || !!this.gpDraft;
     this.settingsNumbers.forEach((n, i) => setText(n, `${String(i + (screen.grandPrix ? 2 : 3)).padStart(2, '0')} /`));
     if (framed) { if (this.settingsBox.parentElement !== this.roomSide) this.roomSide.append(this.settingsBox); }
     else if (this.settingsBox.parentElement !== this.panel) this.actions.before(this.settingsBox);
@@ -631,6 +693,7 @@ export class Paddock {
     const current = JSON.stringify(schedule ?? null);
     if (!screen.isHost || this.gpPending === current) this.gpDraft = this.gpPending = undefined;
     this.syncStart();
+    this.circuitSection.hidden = !!schedule || !!this.gpDraft;
     if (this.gpSection.parentElement !== this.roomSide) this.roomSide.prepend(this.gpSection);
     const key = JSON.stringify([screen.isHost, screen.circuit, current, venues.map(v => v.id), !!this.gpDraft, this.gpPending]);
     if (key === this.gpKey) return;
@@ -729,15 +792,12 @@ export class Paddock {
       remove.setAttribute('aria-pressed', String(this.removing));
       list.push(remove);
     }
-    const home = button(screen.kind === 'menu' ? 'Leave room' : 'Home', () => this.handlers.home());
     if (screen.kind === 'room') {
-      // Race Setup footer: summary on the left; Home, the invite and Start drawing on the right.
-      home.className = 'text-button';
       const primary = list.find(b => b.classList.contains('primary-button') && b.textContent === 'Start drawing');
       if (primary) primary.insertAdjacentHTML('beforeend', ' ' + chevron);
-      const wrap = el('div', '', 'panel-actions'); wrap.append(home, ...list);
+      const wrap = el('div', '', 'panel-actions'); wrap.append(...list);
       this.actions.replaceChildren(this.roomSummary, wrap);
-    } else { list.push(home); this.actions.replaceChildren(...list); }
+    } else { this.actions.replaceChildren(...list); }
     if (screen.kind === 'menu') list[0]?.focus({ preventScroll: true });
     else if (focused) [...this.actions.querySelectorAll('button')].find(b => b.textContent?.trim() === focused)?.focus();
   }

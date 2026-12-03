@@ -94,6 +94,10 @@ export class DuelClient {
       grandPrix:schedule=>{const v=this.view;if(v)this.room?.send('settings',{circuit:schedule?.[0]??v.circuit,laps:v.laps,capacity:v.capacity,grandPrix:schedule});},
       next:()=>this.room?.send('next',{round:this.view?.round}),
       lobby:()=>this.view&&this.room?.send('lobby',{round:this.view.round}),
+      profile:(name,paint)=>{
+        if(this.view?.phase==='lobby'&&this.view.driverProfiles&&!this.disconnected&&this.hooks.finishes.some(f=>f.id===paint))
+          this.room?.send('driver-profile',{name:cleanDriverName(name,0),paint});
+      },
       remove:id=>this.room?.send('remove',{id}),
       resume:()=>this.resume(),
       skipIntro:()=>{this.introUntil=0;this.present();},
@@ -113,11 +117,7 @@ export class DuelClient {
   private venueList(ids:readonly string[]=this.venues){return ids.map(id=>({id,name:duelVenues[id as DuelVenue]??id}));}
   open(initialCode='', {reclaimed,rejoinOnly=false}:{reclaimed?:Room;rejoinOnly?:boolean}={}) {
     const invite=initialCode?checkRoomCode(initialCode):undefined;
-    const form=this.paddock.entry(this.hooks.driver,this.hooks.finishes,this.venueList(),()=>this.leave(),!!invite?.ok&&!rejoinOnly);
-    const saveDriver=()=>{
-      this.hooks.driver={name:cleanDriverName(form.name.value,0),paint:form.paint()};
-      this.hooks.saveDriver(this.hooks.driver);
-    };
+    const form=this.paddock.entry(this.venueList(),!!invite?.ok&&!rejoinOnly);
     const fillVenues=()=>form.setVenues(this.venueList());
     // Ask the server which circuits it offers; this also starts waking a sleeping free instance.
     if(duelEndpoint&&!rejoinOnly)void this.probe(20_000).then(verdict=>{
@@ -126,10 +126,10 @@ export class DuelClient {
       else if(verdict.kind==='updating')void this.enterUpdating(verdict);
     });
     form.code.value=invite?.ok?invite.code:'';
-    form.create.onclick=()=>{saveDriver();void this.connect('',{circuit:form.circuit() as DuelVenue,laps:form.laps()});};
-    form.join.onclick=()=>{const check=checkRoomCode(form.code.value);if(check.ok){saveDriver();void this.connect(check.code);}else this.status.textContent=check.reason==='old-invite'?describeDuelError(duelError('old-invite')):'Enter the room code from your invite, for example TIGER7.';};
+    form.create.onclick=()=>{void this.connect('',{circuit:form.circuit() as DuelVenue,laps:form.laps()});};
+    form.join.onclick=()=>{const check=checkRoomCode(form.code.value);if(check.ok){void this.connect(check.code);}else this.status.textContent=check.reason==='old-invite'?describeDuelError(duelError('old-invite')):'Enter the room code from your invite, for example TIGER7.';};
     // B18a: one tap back into a room where this device still holds a seat (no code typing).
-    const held=latestHeldSeat(),rejoin=held&&form.addAction('Rejoin your race',()=>{saveDriver();void this.connect(held.code,{rejoinOnly:true});});
+    const held=latestHeldSeat(),rejoin=held&&form.addAction('Rejoin your race',()=>{void this.connect(held.code,{rejoinOnly:true});});
     if(rejoin){rejoin.dataset.rejoin=held.code;rejoin.setAttribute('aria-label',`Rejoin your race in room ${held.code}`);}
     this.entry={buttons:[form.create,form.join,...(rejoin?[rejoin]:[])],notice:form.notice,fillVenues,form};
     if(invite?.ok&&!reclaimed&&!rejoinOnly&&savedSeat(invite.code)){
@@ -321,7 +321,16 @@ export class DuelClient {
     if(view.phase==='lobby'){this.roundDrawn=0;this.waiting=false;this.latest=undefined;this.menu=false;this.queued=undefined;this.pending=[];}
     if(view.phase==='lobby'&&previousPhase&&previousPhase!=='lobby')this.hooks.lobby();
     if(this.view?.round!==view.round){this.ownTrail=[];this.measuring=[];this.latest=undefined;this.sequence=0;this.waiting=false;this.menu=false;this.queued=undefined;this.pending=[];this.cooldowns=undefined;}
-    this.view=view;this.offerRadio();this.reportLoaded();this.trackDeadline();
+    this.view=view;
+    if(view.phase==='lobby'&&view.driverProfiles){
+      const own=view.drivers.find(driver=>driver.id===this.ownId);
+      if(own&&(own.name!==this.hooks.driver.name||own.paint!==this.hooks.driver.paint)
+        &&this.hooks.finishes.some(f=>f.id===own.paint)){
+        this.hooks.driver={name:own.name,paint:own.paint};
+        this.hooks.saveDriver(this.hooks.driver);
+      }
+    }
+    this.offerRadio();this.reportLoaded();this.trackDeadline();
     if(view.phase==='results' && previousPhase!=='results' && this.latest)this.hooks.frame({...this.latest,events:[]},view);
     if(view.phase==='drawing' && this.roundDrawn!==view.round){
       const shownAt=performance.now();
@@ -342,7 +351,7 @@ export class DuelClient {
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
     if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
-    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
+    this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,finishes:view.driverProfiles?this.hooks.finishes:undefined,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
     this.deadlineTick();
   }
   /** While a racing room's scene is still loading, the paddock shows Loading circuit; main calls this once it can draw. */

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickLaps, pickPaint } from './pick';
+import { pickLaps, setDriver } from './pick';
 
 // B13 (plan §13 item 2.4): with DUEL_MAX_SEATS=6 (playwright.duels.config.ts) the host sets a six-seat room in the
 // paddock (B12), six devices join, draw, race on the two-row grid (B07) and all reach the same Results.
@@ -19,9 +19,9 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     const tier = process.env.SIX_SEAT_TIER || 'medium';
     await host.goto('/?graphics=' + tier); await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Race' }).click();
-    await host.getByLabel('Driver name', { exact: true }).fill('Host');
-    await pickPaint(host, 'glacier'); await pickLaps(host, 1);
+    await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
+    await setDriver(host, 'Host', 'glacier');
     const room = host.getByRole('dialog');
     await expect(room.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
     await room.getByRole('group', { name: 'Room size' }).getByRole('button', { name: '6 seats' }).click();
@@ -29,9 +29,9 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     const invite = host.url();
     for (const [i, guest] of guests.entries()) {
       await guest.goto(invite, { waitUntil: 'domcontentloaded' });
-      await guest.getByLabel('Driver name', { exact: true }).fill('Guest ' + (i + 1));
-      await pickPaint(guest, ['crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'][i]); // six distinct paints
+
       await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+      await setDriver(guest, 'Guest ' + (i + 1), ['crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'][i]);
       await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
     }
     await expect(room).toContainText('6 of 6 drivers', { timeout: 30000 });

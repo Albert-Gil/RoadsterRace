@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickCircuit, pickLaps } from './pick';
+import { pickCircuit, pickLaps, setDriver } from './pick';
 
 // San Diego Fleet is offered only when the room server sets DUEL_EXTRA_VENUES
 // (playwright.duels.config.ts does). Four devices: landscape mouse, portrait touch,
@@ -27,16 +27,16 @@ test('san-diego-fleet with 4 devices, both shortcuts, portrait drawing and priva
     await host.goto('/');
     await host.getByRole('button',{name:'Multiplayer'}).click();
     await host.getByRole('button',{name:'Private Race'}).click();
-    await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
     await pickCircuit(host,'san-diego-fleet');
     await pickLaps(host,1);
     await host.getByRole('button',{name:'Create room'}).click();
+    await setDriver(host, 'Harbor Racer');
     await expect(host.getByText('Private room',{exact:true})).toBeVisible({timeout:45000});
     const invite = host.url();
     for (const [i,guest] of pages.slice(1).entries()) {
       await guest.goto(invite,{waitUntil:'domcontentloaded'});
-      await guest.getByLabel('Driver name',{exact:true}).fill('Guest '+(i+1));
       await guest.getByRole('button',{name:'Join room',exact:true}).click();
+      await setDriver(guest, 'Guest '+(i+1));
       await expect(guest.getByRole('dialog').getByText('Private room',{exact:true})).toBeVisible({timeout:60000});
     }
     await expect(host.getByRole('dialog').locator('p').filter({hasText:'Joined'})).toHaveCount(4,{timeout:30000});

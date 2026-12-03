@@ -1,3 +1,5 @@
+import { cleanDriverName, defaultDriverName } from '../core/driver-name';
+export { cleanDriverName, defaultDriverName } from '../core/driver-name';
 import { DEFAULT_LAPS, MAX_LAPS, MIN_LAPS } from '../core/race-options';
 import { defaultCircuit, findCircuit } from '../content/circuits';
 
@@ -9,11 +11,6 @@ export type DrawingMode = 'auto' | 'sectors' | 'whole';
 export interface RacePreferences { version: 1; laps: number; drivers: DriverProfile[]; circuitId: string; ghost?: boolean; drawingMode?: DrawingMode }
 export const PREFERENCES_KEY = 'roadster-race.preferences.v1';
 const defaults = [defaultPaintId, 'cobalt', 'solar', 'verdant'];
-export const defaultDriverName = (index: number) => `Player ${index + 1}`;
-export function cleanDriverName(value: string, index: number) {
-  const name = Array.from(value.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g, '').trim().replace(/\s+/g, ' ')).slice(0, 18).join('');
-  return name || defaultDriverName(index);
-}
 export const finishFor = (id: string) => [...paintFinishes,...rewardPaintFinishes].find(paint => paint.id === id) ?? paintFinishes.find(paint => paint.id === defaultPaintId)!;
 export function defaultPreferences(): RacePreferences {
   return { version: 1, ghost: true, laps: DEFAULT_LAPS, circuitId: defaultCircuit.id, drivers: defaults.map((paint, index) => ({ name: defaultDriverName(index), paint })) };

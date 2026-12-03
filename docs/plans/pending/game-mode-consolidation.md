@@ -6,7 +6,7 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 
 | Candidate | Current / proposed |
 | --- | --- |
-| Shared race setup | Reuse circuit, driver and format UI where appropriate; review Single Race/Tournament selection, unnecessary cap selection and random circuit selection. Specify eligibility, repeats and guest read-only behavior before code. |
+| Shared race setup | Reuse circuit, driver and format UI where appropriate; show the format before circuit choices. Online Grand Prix retains its existing rules and host-only setup. Single Race random selection uses the mode’s available circuits and avoids the currently selected circuit when possible. |
 | Player identity and lobby | B32: car previews in chosen paint, compact room code/Join visibility; use existing private-multiplayer plan as canonical acceptance. |
 | Results and transitions | Private Race Restart/Back to lobby and GP Next race implemented. UX-07 covers the reuse proposal. |
 | Championship engine | Series v2 already shared by local and online tournaments (B21/B22); preserve distinct scoring, save migration and tie rules. |
@@ -24,7 +24,7 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 
 ### Private lobby racer identity
 
-**UX-03 — Edit racer identity after joining.** Owner request 2026-12-01. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
+**UX-03 — Edit racer identity after joining.** Implemented for hosts and guests. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
 
 Implementation planning must cover server-authoritative identity updates, validation, reconnect and room transitions, and tests for name/color changes and synchronization across devices. Integrate this with the P2 lobby and game-mode UX work.
 
@@ -32,9 +32,9 @@ Implementation planning must cover server-authoritative identity updates, valida
 
 | ID | Task | Dependency | Acceptance |
 | --- | --- | --- | --- |
-| UX-04 | Single Race / Tournament chooser | Map current Solo and Private Race setup; settle tournament rules and guest permissions with the owner before code. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
-| UX-05 | Random circuit for Single Race | Decide the eligible circuits and repeat policy with the owner. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
-| UX-06 | Lobby music with Radio | Reproduce the listening/speaking/muted cases on the staged build before proposing a change. | Record whether existing attenuation is sufficient and specify any needed adjustments only after the listening check. |
+| UX-04 | Single Race / Tournament chooser | Format comes before circuit. Solo Tournament uses its schedule and Private Race uses the existing Grand Prix rules with host-only setup. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
+| UX-05 | Random circuit for Single Race | Use every circuit available in the mode and avoid an immediate repeat when there is another eligible circuit. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
+| UX-06 | Lobby music with Radio | Closed by the owner. Existing music attenuation is sufficient. | Complete. |
 
 ## Approach and acceptance
 
@@ -48,3 +48,5 @@ Preserve existing state machines and cross-project boundaries. Preserve progress
 ## Retained future gameplay ideas (not approved)
 
 Shareable versioned ghost challenges and replay export/import; Double Hop and further authored shortcuts; nighttime Launchsite; multiple competitive routes; slipstreaming/tactical overtaking; circuit creator with shareable layouts; original racing liveries; Alpine Relay, Neon Harbour and Beverly Hills venue concepts. Review existing Collection/curated challenges before proposing duplicate mastery or challenge features. Independent Music/Effects controls should be checked against current settings before new work. Preserve protected terrain, progression, versioning, rights and performance gates.
+
+The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landscape. It covered the first-screen room code and Join controls, Home via keyboard, post-join name and paint updates, the rendered preview, and host-only random circuit selection. A separate two-device Grand Prix completed both races. Physical iPhone verification remains B32.3.

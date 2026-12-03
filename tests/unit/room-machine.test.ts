@@ -445,3 +445,14 @@ describe('RoomMachine (B08)', () => {
     m.apply({ type: 'reconnect', id: 'g' }, 9_400); expect([m.phase, m.round]).toEqual(['staging', 2]);
   });
 });
+
+it('updates only the connected sender profile in the private lobby', () => {
+  const room = machine();
+  for (const id of ['host', 'guest']) room.apply({ type: 'join', id, name: id, paint: 'glacier' }, 0);
+  expect(room.apply({ type: 'driver-profile', by: 'guest', name: '  Guest 1  ', paint: 'crimson' }, 1).effects).toContainEqual({ type: 'publish' });
+  expect(room.seat('host')).toMatchObject({ name: 'host', paint: 'glacier' });
+  expect(room.seat('guest')).toMatchObject({ name: 'Guest 1', paint: 'crimson' });
+  expect(room.apply({ type: 'driver-profile', by: 'guest', name: {}, paint: 'bad/url' }, 2).effects).toEqual([]);
+  room.apply({ type: 'start', by: 'host' }, 3);
+  expect(room.apply({ type: 'driver-profile', by: 'host', name: 'Changed', paint: 'crimson' }, 4).effects).toEqual([]);
+});

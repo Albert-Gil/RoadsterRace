@@ -55,6 +55,8 @@ export interface DriverSeat {
   away?: boolean;
 }
 export interface RoomView {
+  /** Additive lobby profile editing capability. */
+  driverProfiles?: true;
   /** The running phase deadline, computed at send time (protocol 7; B16 staging, B15 drawing). */
   deadline?: { phase: DuelPhase; remainingMs: number } | null;
   /** Seats this room offers (2 to the server's `/health.maxSeats`; protocol 6, B10). */

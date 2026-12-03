@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { circuitCard, pickCircuit, pickLaps } from './pick';
+import { circuitCard, pickCircuit, pickLaps, setDriver } from './pick';
 
 // The Private Races paddock (src/duels/paddock.ts): in-place updates, covered rendering, a device that is
 // still loading its circuit, and leaving while a room is being reached.
@@ -16,17 +16,17 @@ async function player(browser: Browser) {
 async function createRoom(host: Page, name = 'Harbor Racer', laps = 1) {
   await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
   await host.getByRole('button', { name: 'Private Race' }).click();
-  await host.getByLabel('Driver name', { exact: true }).fill(name);
   // New rooms default to 2 laps (as on Race Setup); other specs pick 1 to stay short.
   if (laps === 2) await expect(host.getByRole('dialog').getByRole('group', { name: 'Race distance', exact: true }).getByRole('button', { name: '2 laps' })).toHaveAttribute('aria-pressed', 'true');
   else await pickLaps(host, laps);
   await host.getByRole('button', { name: 'Create room' }).click();
+  await setDriver(host, name);
   await expect(host.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
 }
 async function join(guest: Page, invite: string, name = 'Guest 1') {
   await guest.goto(invite, { waitUntil: 'domcontentloaded' });
-  await guest.getByLabel('Driver name', { exact: true }).fill(name);
   await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+  await setDriver(guest, name);
   await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
 }
 /** Leaves through Home (releasing the seat at once, so the next test finds room on the server), then closes. */
@@ -90,7 +90,7 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await guest.locator('.pause-button').click();
     const menu = guest.getByRole('dialog', { name: 'Race menu' });
     await expect(menu.getByRole('button', { name: 'Resume' })).toBeFocused();
-    await expect(menu.getByRole('button', { name: 'Leave room' })).toBeVisible();
+    await expect(menu.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
     const tick = () => guest.evaluate(() => (window as any).__roadsterDuel.latest.tick as number);
     const openedAt = await tick();
     await expect.poll(tick).toBeGreaterThan(openedAt);
@@ -209,4 +209,45 @@ test('first online race: tips appear once per device and Settings shows them aga
     await host.getByRole('button', { name: 'Create room' }).click();
     await expect(host.getByRole('dialog').getByRole('note')).toContainText('Invite your friends', { timeout: 45000 });
   } finally { await leave(host); }
+});
+
+
+test('phone entry, lobby identity, random circuit and Home work across both orientations', async ({ browser }) => {
+  const host = await player(browser), guest = await player(browser);
+  try {
+    await host.setViewportSize({ width: 375, height: 667 });
+    await host.goto('/');
+    await expect(host.locator('.home-intro h1')).toBeInViewport({ ratio: 1 });
+    await host.setViewportSize({ width: 667, height: 375 });
+    await expect(host.locator('.home-intro h1')).toBeInViewport({ ratio: 1 });
+    await host.getByRole('button', { name: 'Multiplayer' }).click();
+    await host.getByRole('button', { name: 'Private Race' }).click();
+    const entry = host.getByRole('dialog');
+    for (const [width, height] of [[667, 375], [375, 667]]) {
+      await host.setViewportSize({ width, height });
+      await expect(entry.getByLabel('Room code', { exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(entry.getByRole('button', { name: 'Join room', exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(entry.getByRole('button', { name: 'Home', exact: true })).toBeInViewport({ ratio: 1 });
+      await expect(entry.getByLabel('Driver name', { exact: true })).toHaveCount(0);
+    }
+    await entry.getByRole('button', { name: 'Create room' }).click();
+    await setDriver(host, 'Host', 'glacier');
+    await guest.setViewportSize({ width: 667, height: 375 });
+    await guest.goto(host.url());
+    await guest.getByLabel('Room code', { exact: true }).press('Enter');
+    await setDriver(guest, 'Guest Paint', 'crimson');
+    const guestCard = entry.locator('.seat-card').filter({ hasText: 'Guest Paint' });
+    const preview = guestCard.locator('img');
+    await expect(preview).toHaveAttribute('data-paint', 'crimson');
+    await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    const previous = await entry.locator('.paddock-venues [aria-pressed="true"]').getAttribute('data-pick');
+    await entry.locator('.paddock-settings').getByRole('button', { name: 'Random circuit' }).click();
+    await expect(entry.locator('.paddock-venues [aria-pressed="true"]')).not.toHaveAttribute('data-pick', previous!);
+    await expect(guest.getByRole('button', { name: 'Random circuit' })).toHaveCount(0);
+    const home = guest.getByRole('dialog').getByRole('button', { name: 'Home', exact: true });
+    await home.focus();
+    await home.press('Enter');
+    await expect(guest.getByRole('dialog')).toHaveCount(0);
+    await expect(entry.locator('.seat-card').filter({ hasText: 'Guest Paint' })).toHaveCount(0);
+  } finally { await leave(host, guest); }
 });

@@ -3,11 +3,11 @@ import type { RaceState } from '../../core/types';
 import type { Standing } from '../../core/local-race';
 import { escapeHtml } from '../../presentation/race-settings';
 import { formatTime } from '../format';
-import { chevronIcon, playerChip, tags } from './common';
+import { chevronIcon, playerChip, tags, homeIcon } from './common';
 
 const laps = (count: number) => `${count} ${count === 1 ? 'LAP' : 'LAPS'}`;
 /** Single-race result actions: Restart (same lines), Draw new lines and Home, all direct. */
-const resultActions = (redraw: 'redraw' | 'redraw-all') => `<div class="panel-actions result-actions"><button class="primary-button" data-action="retry">Restart ${chevronIcon}</button><button class="secondary-button" data-action="${redraw}">Draw new lines</button><button class="secondary-button" data-action="home">Home</button></div>`;
+const resultActions = (redraw: 'redraw' | 'redraw-all') => `<div class="panel-actions result-actions"><button class="primary-button" data-action="retry">Restart ${chevronIcon}</button><button class="secondary-button" data-action="${redraw}">Draw new lines</button><button class="secondary-button" data-action="home" aria-label="Home">${homeIcon}Home</button></div>`;
 
 /** Time Trial: the fastest lap is the result; `personalBest` is the stored record, if any. */
 export interface TimeTrialResultsView { state: RaceState; lapCount: number; driver: string; trackName: string; personalBest?: number; newRecord?: boolean }

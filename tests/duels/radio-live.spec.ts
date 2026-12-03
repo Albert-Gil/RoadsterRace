@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { draw } from './draw';
-import { pickLaps } from './pick';
+import { pickLaps, setDriver } from './pick';
 import { lockReferenceLine, micTracks, observeMic } from './radio-fixtures';
 
 const staging = process.env.ROADSTER_LIVE_VOICE_STAGING === '1';
@@ -52,13 +52,13 @@ test('Radio restores mic choices after returning to the tab, Results and the lob
     await host.getByRole('button', { name: 'Multiplayer', exact: true }).click();
     // The inline help marker contributes '?' to the accessible name.
     await host.getByRole('button', { name: 'Private Race' }).click({ timeout: 30_000 });
-    await host.getByLabel('Driver name', { exact: true }).fill('Radio Host');
     await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room', exact: true }).click();
+    await setDriver(host, 'Radio Host');
     await expect(host.getByRole('heading', { name: 'Roadster Radio' })).toBeVisible({ timeout: 60_000 });
     await guest.goto(host.url());
-    await guest.getByLabel('Driver name', { exact: true }).fill('Radio Guest');
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
+    await setDriver(guest, 'Radio Guest');
     await Promise.all([joinedMuted(host), joinedMuted(guest)]);
     expect(await micTracks(host)).toEqual([]);
     expect(await micTracks(guest)).toEqual([]);

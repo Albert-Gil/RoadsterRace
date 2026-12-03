@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
-import { pickCircuit, pickLaps, pickPaint } from './pick';
+import { pickCircuit, pickLaps, setDriver } from './pick';
 
 for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-gate',4],['santa-monica',4]] as const){
   test(venue+' with '+count+' devices',async({browser})=>{
@@ -31,19 +31,19 @@ for(const [venue,count] of [['coastal-launch',2],['coastal-launch',4],['golden-g
     try{
       await host.goto('/');await host.getByRole('button',{name:'Multiplayer'}).click();
       await host.getByRole('button',{name:'Private Race'}).click();
-      await host.getByLabel('Driver name',{exact:true}).fill('Harbor Racer');
-      await pickPaint(host,'crimson');
+
       await pickCircuit(host,venue);
       await pickLaps(host,1);
       await host.getByRole('button',{name:'Create room'}).click();
+      await setDriver(host, 'Harbor Racer', 'crimson');
       await expect(host.getByText('Private room',{exact:true})).toBeVisible({timeout:45000});
       const invite = host.url();
       expect(new URL(invite).searchParams.get('duelCircuit')).toBe(venue);
       for (const [i,guest] of guests.entries()) {
         await guest.goto(invite, {waitUntil:'domcontentloaded'});
-        await guest.getByLabel('Driver name',{exact:true}).fill('Guest '+(i+1));
-        await pickPaint(guest,['cobalt','solar','verdant'][i]);
+
         await guest.getByRole('button',{name:'Join room',exact:true}).click();
+        await setDriver(guest, 'Guest '+(i+1), ['cobalt','solar','verdant'][i]);
         await expect(guest.getByRole('dialog').getByText('Private room',{exact:true})).toBeVisible({timeout:60000});
       }
       await expect(host.getByRole('dialog').locator('p').filter({hasText:'Joined'})).toHaveCount(count,{timeout:30000});

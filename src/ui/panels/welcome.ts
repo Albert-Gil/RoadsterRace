@@ -16,7 +16,7 @@ const modes = [
 export function welcomePanel({ tagline, savedTour, incompatibleTour, rejoinCode }: WelcomeView) {
   const title = tagline.replace(/\. (.+)$/, '.<br><em>$1</em>');
   const rejoin = rejoinCode ? `<button class="mode-bar" data-action="rejoin-duel" data-room="${escapeHtml(rejoinCode)}" aria-label="Rejoin your race">Rejoin your race<small>${escapeHtml(rejoinCode)}</small>${chevronIcon}</button>` : '';
-  let html = `<span class="eyebrow">A LITTLE PLANNING. A LOT OF RACING.</span><h1>${title}</h1>
+  let html = `<div class="home-intro"><span class="eyebrow">A LITTLE PLANNING. A LOT OF RACING.</span><h1>${title}</h1></div>
     <nav class="mode-menu" aria-label="Game modes">${rejoin}${modes.map((mode, i) => `<button class="mode-bar${i === 0 ? ' primary' : ''}" data-action="${mode.action}" aria-label="${mode.name}" aria-describedby="mode-note-${mode.action}">${mode.name}<small id="mode-note-${mode.action}">${mode.note}</small>${chevronIcon}</button>`).join('')}</nav>
     <div class="home-extras"><button class="collection-link text-button" data-action="collection" aria-label="Collection">Collection ↗</button><button class="collection-link text-button" data-action="challenges" aria-label="Challenges">Challenges ↗</button></div><p class="rotate-hint"><span aria-hidden="true">↻</span> Turn your phone sideways for the best line.</p>`;
   if (savedTour) {
