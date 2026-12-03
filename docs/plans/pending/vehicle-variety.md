@@ -1,6 +1,6 @@
 # Vehicle variety and cosmetics
 
-Status: exploratory owner ideas, 2026-12-03. The stages below are proposed. Begin with the existing car as the reference for physics, store data and art budgets. Keep vehicle handling and cosmetic identity separate across saves, private rooms and the planned Unity client.
+Status: **Very long term.** VEH-01–VEH-06 are proposed and deferred by the owner as of 2026-12-03. Begin with the existing car as the reference for physics, store data and art budgets. Keep vehicle handling and cosmetic identity separate across saves, private rooms and the planned Unity client.
 
 | Task | Dependency | Deliverable and exit check |
 | --- | --- | --- |
@@ -11,4 +11,4 @@ Status: exploratory owner ideas, 2026-12-03. The stages below are proposed. Begi
 | **VEH-05 · Define competitive eligibility** | VEH-04, owner approval | If selectable handling proceeds, propose a fixed vehicle class or separate leaderboard and Cup eligibility rules. Define versioning, validation, allowed circuits, safe fallback and how mixed clients are admitted. Test car contacts, route clearance, exploits in progression and replays, and reproducibility using server-owned physics. Approve before ranked, Cup or public enablement. |
 | **VEH-06 · Verify and package for native** | Applicable prototypes | Record model/skin ID, source art, dimensions, rights, budget and behavior in the Unity parity matrix. Verify existing defaults, offline use and staged reconnect across versions. Downloadable extras and any purchase flow require the separate COM-02 decision and launch gates. |
 
-VEH-01 is the next exploratory task. VEH-02 and VEH-03 are the smallest playable slice if approved. VEH-04 and VEH-05 are a separate gameplay proposal. Existing Collection paints, unlocks and car previews provide the starting point.
+VEH-01 is the first exploratory task when the owner schedules this work. VEH-02 and VEH-03 are the smallest playable slice if approved. VEH-04 and VEH-05 are a separate gameplay proposal. Existing Collection paints, unlocks and car previews provide the starting point.

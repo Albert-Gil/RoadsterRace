@@ -21,17 +21,14 @@ Do one item (or its published verification) per turn. Read the table top to bott
 | With B34 | [B35 · Drawing timer and Done](pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap) | **Proposed.** B35.1 improves the timer UI. B35.2 records the Q15 decision about Done and the five-second window. B35.3 applies the agreed rule. |
 | After B34 | [B36 · Optional Grand Prix recap](pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap) | **Proposed.** B36.1 chooses placement and skip behavior. B36.2 uses existing standings and verifies race advancement and device accessibility. |
 | Future | [Dynamic race camera](pending/race-camera-zoom.md) | CAM-01–CAM-05 proposed, pending camera design approval; no drawing-camera or physics changes. |
-| Future | [Game-mode consolidation](pending/game-mode-consolidation.md#mode-consolidation-and-migration-discovery) | **Proposed.** UX-07.1 inventories reusable Results, UX-08.1 inventories parity across modes. UX-09.1 and UX-10.1 await owner confirmation of ORG and Valor scope. |
 | Future | [Unity native migration](pending/native-unity-migration.md) | Owner-approved product direction: iPhone/iPad first, Android export second; retire web/Capacitor after parity and cutover gates. Implementation plan approval still required. |
-| Exploratory | [Vehicle variety and cosmetics](pending/vehicle-variety.md) | **Proposed.** VEH-01 defines the scope. VEH-02–VEH-03 deliver the first same-handling body and cosmetic experiment. VEH-04–VEH-06 cover optional balance, competitive rules and native packaging. |
-| Exploratory | [Gameplay, sharing and venue ideas](pending/game-mode-consolidation.md#future-gameplay-and-content-exploration) | **Proposed.** GAME-01–GAME-05 define one bounded prototype or design decision per topic. UX-11 and UX-12 check existing audio controls and mastery coverage before any implementation. |
 | Exploratory | [Commercial development](pending/commercial-development.md) | COM-01–COM-06 proposals. Implementation and spending require approval. |
 
-Owner-only: B14 evidence, Q10/Q14 if triggered, camera design, ORG/Valor scope, Q15 drawing timing, and native scope/signing/budget. Q11 is decided (keep 9.2; do not set 6). Speed Cup (CUP-01–CUP-04) is implemented. SYNC-01 and SYNC-02 are implemented. SYNC-03 keeps 20 Hz after local trials. SYNC-04 handset acceptance is pending.
+Owner-only: B14 evidence, Q10/Q14 if triggered, camera design, Q15 drawing timing, and native scope/signing/budget. Q11 is decided (keep 9.2; do not set 6). Speed Cup (CUP-01–CUP-04) is implemented. SYNC-01 and SYNC-02 are implemented. SYNC-03 keeps 20 Hz after local trials. SYNC-04 handset acceptance is pending.
 
 ## Playtest backlog status
 
-The 2026-12-03 playtest notes map to the tasks above. The first lobby changes are implemented in `dffd1e9` (UX-03.1, UX-04.1, B32.4). B32.3 awaits physical iPhone evidence. B34–B36 cover remaining private-room UX, and VEH-01–VEH-06 cover future vehicles and cosmetics. Track new work in the linked plans. Use this queue and the plans for tracking instead of GitHub Issues.
+The 2026-12-03 playtest notes map to the tasks above. The first lobby changes are implemented in `dffd1e9` (UX-03.1, UX-04.1, B32.4). B32.3 awaits physical iPhone evidence. B34–B36 cover remaining private-room UX, and VEH-01–VEH-06 cover very long-term vehicles and cosmetics. Track new work in the linked plans. Use this queue and the plans for tracking instead of GitHub Issues.
 
 ## Active plans
 
@@ -41,10 +38,18 @@ The 2026-12-03 playtest notes map to the tasks above. The first lobby changes ar
 | [Online prediction and server refresh](pending/online-prediction-refresh.md) | Client playback fixes implemented at 20 Hz. Rival handset acceptance is pending. The proposed driver-parity sequence starts with SYNC-04.3 and SYNC-01.1. |
 | [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4). CUP-01–CUP-04 implemented 2026-12-02 (Speed Cup name, word-plus-digit codes, drawing recovery, 30 s drawing limit). [Owner checks](pending/paddock-circuits-cup-owner-steps.md). |
 | [Dynamic camera](pending/race-camera-zoom.md) | Draft. |
-| [Mode consolidation](pending/game-mode-consolidation.md) | Draft. Includes cross-mode discovery and exploratory gameplay and content tasks. |
-| [Vehicle variety and cosmetics](pending/vehicle-variety.md) | Exploratory. First decision is the boundary between same-handling bodies and gameplay variants. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
 | [Commercial development](pending/commercial-development.md) | Exploratory. |
+
+## Very long-term plans
+
+Deferred by the owner on 2026-12-03. Revisit when the owner schedules a group.
+
+| Tasks | Plan |
+| --- | --- |
+| UX-07–UX-12 | [Shared UX and migration](pending/game-mode-consolidation.md#mode-consolidation-and-migration-discovery) |
+| VEH-01–VEH-06 | [Vehicle variety and cosmetics](pending/vehicle-variety.md) |
+| GAME-01–GAME-05 | [Gameplay, sharing and venue ideas](pending/game-mode-consolidation.md#future-gameplay-and-content-exploration) |
 
 ## Historical plans
 

@@ -1,6 +1,6 @@
 # Game-mode consolidation and player-facing improvements
 
-Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks below reflect the owner's requested behavior. Other draft items and implementation order still follow the Next queue.
+Status: UX-01–UX-06 record the P2 menu work. **Very long term:** UX-07–UX-12 and GAME-01–GAME-05 are deferred by the owner as of 2026-12-03.
 
 ## Scope
 
@@ -48,7 +48,7 @@ Acceptance is that the host can add, remove, and select rounds without a preset 
 
 ## Mode consolidation and migration discovery
 
-UX-07 covers reusable Results, UX-08 covers mode parity, UX-09 covers ORG and UX-10 covers Valor. Each keeps its original scope and has a discovery step before its pilot.
+**Very long term · UX-07–UX-10.** UX-07 covers reusable Results, UX-08 covers mode parity, UX-09 covers ORG and UX-10 covers Valor. Each keeps its original scope and has a discovery step before its pilot.
 
 | Task | Dependency | Deliverable and acceptance |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ Use the same review points for web and native. Preserve progression isolation, r
 
 ## Future gameplay and content exploration
 
-These discovery tasks each end with a decision and evidence. Subsequent rows are conditional on approval of their scope.
+**Very long term · GAME-01–GAME-05 and UX-11–UX-12.** These discovery tasks each end with a decision and evidence. Subsequent rows are conditional on approval of their scope.
 
 | Task | Dependency | Deliverable and exit check |
 | --- | --- | --- |
