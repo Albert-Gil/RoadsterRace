@@ -58,8 +58,7 @@ Phase 3 of the brief is *refinement*, not new architecture.
    draw calls). These pay off for current 4-seat rooms too.
 2. **Six-seat rooms behind a server flag** (`DUEL_MAX_SEATS`, advertised in `/health` per circuit), host-chosen
    capacity 2–6, capacity weighting by seats, protocol 6, on the Free instance (Q3): more than four seats only where
-   `weight × seats / 4 ≤ DUEL_SEAT_BUDGET` and at most `DUEL_LARGE_ROOMS` (1) such rooms. Enable in production only
-   when gate B in §12 passes on measured process CPU (estimates do not count).
+   `weight × seats / 4 ≤ DUEL_SEAT_BUDGET` and at most `DUEL_LARGE_ROOMS` (1) such rooms. The owner approved public six seats on 2026-12-03 before Gate B qualification. Gate B still defines the measurements needed for qualification.
 3. **Lifecycle refinements** (loading/staging gate, server drawing deadline, intermission deadlines, graceful shutdown).
 4. **Private Grand Prix** on a generalized `core/tournament.ts` (seat-keyed, DNF-aware, 2–8 drivers, one points module).
 5. **Roadster Radio** as an independent, flag-gated subsystem on LiveKit Cloud's free Build plan (Q4), in the
@@ -684,7 +683,7 @@ machine info, committed under `docs/benchmarks/results/` only when they back a d
 
 **Six-seat gates** (restated 2026-11-29 after review findings 2, 3 and 5). Estimates never count as passing; the
 Phase 0 estimates (Newport six seats ≈ 26 %, Golden Gate ≈ 37 %, LA Nights ≈ 53 % of Free, baseline §4) only choose
-what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` until gate B passes.
+what to measure first. On 2026-12-03 the owner approved six seats without waiting for Gate B. Production `/health` confirmed Newport Island and Golden Gate at six on `b945e838`. The existing one-large-room default, circuit budgets and four-seat limits on other circuits still apply. This approval covers six seats and leaves the Gate B evidence open. [Production configuration](../../PRIVATE_DUELS.md#production-seat-capacity).
 
 *Gate A — flagged integration and target-host preflight (ends Phase 2; the flag stays off in production):*
 - B06, B07 (with rotation fairness tests), B10, B12 merged; B13 six-seat duel spec green in CI.
@@ -696,7 +695,7 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
 - B31 deployed (process CPU, mean step, seats, frame-build time in `/stats` — code done 2026-11-30, `8ddd5b5`; live once released), then one preflight run on a Render Free
   instance (Q9, decided 2026-11-30: the live service at quiet hours).
 
-*Gate B — production switch `DUEL_MAX_SEATS=6` (Phase 8):*
+*Gate B — target-host qualification for six seats (Phase 8):*
 - Target host, measured: one six-seat room on each circuit to be allowed six seats, **plus a second four-seat Newport
   room actively racing**, for at least one hour of repeated races: process CPU (user + system over wall time) ≤ 60 %
   of the planning quota (0.10 CPU = 100 ms/s, ceiling 60 ms/s); `behindMs` = 0; B31 event-loop lag excess p99 ≤ 10 ms; no frame gap above
@@ -719,7 +718,7 @@ what to measure first. Production stays at four seats and `DUEL_LARGE_ROOMS=1` u
 | B26.2 | Extend B26 reconnect evidence — **sample recorded 2026-12-02** | Engineering + owner, after the retention check | Drawing 3/3 and racing 3/3 at a real 5 min hold; results 1/1. Extra results trials not required. Not the 50-trial Gate B bar. Phone app-close is the 2026-12-02 OI-3 owner confirmation. [Record](../../benchmarks/2026-12-02-b26-away-nonlobby.md). Reuses loopback, WAN and SIGTERM results. |
 | B26.3 | B26 soak acceptance | Evidence reviewed, acceptance open | Windows run completed with zero errors. Formal RSS gate failed, and the tested bundle/runner differ from main. See the [raw data and review](../../benchmarks/2026-12-03-b26-soak-windows.md). The follow-up checklist is prepared. A qualifying run or revised method requires owner approval. |
 | B14.1 | Gate A review complete, release evidence open | Engineering + owner, before Gate B | The 15 historical rooms, idle baseline, deployment history and provider CPU metrics are reviewed. Recorded the 0.10-CPU planning budget separately from Render’s 0.15-CPU metric, confirmed the live four-seat cap, and specified the B31 lag field and Gate B evidence. Capture target-instance quota and throttling evidence if available before interpreting capacity. See the [Gate A review](../../benchmarks/2026-12-03-b14-gate-a-review.md). |
-| B33 | Prepare six-seat Gate B | Engineering + owner, after Gate A | Schedule the one-hour concurrent-room workload, six-seat latency check, six-car iPhone snapshot and legacy comparison. Assess each circuit against the Gate B criteria above; keep flags gated while any evidence is missing. |
+| B33 | Prepare six-seat Gate B | Engineering + owner, after Gate A | Schedule the one-hour concurrent-room workload, six-seat latency check, six-car iPhone snapshot and legacy comparison. Assess each circuit against the Gate B criteria above. Record measured results separately from the owner's six-seat rollout approval. |
 | B31.1 | Resolve Q11 capacity budget — **decided 2026-12-02** | Owner | Keep `DUEL_CAPACITY` 9.2 and watch `/stats` `behindMs`. Do not set 6. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. |
 
 Regression: unit tests for machine transitions, grid 2–8 on all circuits, points/series; `pnpm test:legacy` for every
