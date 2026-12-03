@@ -822,6 +822,35 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .duel-deadline { position: fixed; z-index: 40; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); padding: 4px 12px; border-radius: 8px; background: var(--glass); color: var(--text); font: italic 700 20px/1.2 var(--font-display); pointer-events: none; }
 .duel-deadline[data-urgent="true"] { color: #ffd15a; }
 .duel-deadline[hidden] { display: none; }
+.playground:is([data-phase="drawing"], [data-phase="preview"]) .panel > .private-planning-guide {
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 6px);
+  left: calc(env(safe-area-inset-left, 0px) + 8px); right: calc(env(safe-area-inset-right, 0px) + var(--rail-button) + 20px);
+  display: flex; align-items: flex-start; gap: 8px; pointer-events: none;
+}
+@media (orientation: portrait) and (max-width: 650px) {
+  .playground:is([data-phase="drawing"], [data-phase="preview"]) .panel > .private-planning-guide {
+    right: calc(env(safe-area-inset-right, 0px) + 8px);
+  }
+}
+.private-planning-guide .duel-deadline:not([hidden]) {
+  position: static; flex: none; display: grid; justify-items: center; gap: 2px;
+  box-sizing: border-box; min-width: 70px; padding: 5px 8px;
+  border: 1px solid var(--border); background: rgb(12 18 26 / 93%);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.private-planning-guide .duel-deadline span {
+  color: var(--text); font: 600 11px/1 var(--font-body);
+}
+.private-planning-guide .duel-deadline strong { font-size: 24px; line-height: 1; }
+.private-planning-guide .duel-deadline[data-urgent] strong { color: #ffd15a; }
+.playground:is([data-phase="drawing"], [data-phase="preview"]) .private-planning-guide .planning-error {
+  position: static; min-width: 0; margin: 0; flex-wrap: wrap; align-items: flex-start;
+  gap: 4px 8px; padding: 6px 9px; font-size: 13px; text-align: left;
+}
+.private-planning-guide .planning-error strong { font-size: 17px; }
+.playground[data-phase="preview"] .planning-button[aria-label="Send line"] span {
+  font-size: max(10px, calc(9px * var(--ui-scale, 1))); line-height: 1.05; letter-spacing: 0;
+}
 /* B19 4.2–4.4: shared screen transition, track intro, time left, podium. */
 @keyframes screen-enter { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
 .screen-enter { animation:screen-enter var(--motion-ms,180ms) ease both; }

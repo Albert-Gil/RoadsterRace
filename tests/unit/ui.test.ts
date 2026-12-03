@@ -62,6 +62,15 @@ describe('panel markup', () => {
     expect(html).not.toContain('Hop required'); expect(html).toContain('&lt;b&gt;x&lt;/b&gt;'); expect(html).toContain('aria-label="Race this line"');
     expect(planningPanel({ preview: false, playerCount: 2, turn: 1, playerName: () => 'Bea', humans: () => 2, inTour: true })).toContain('data-action="home"');
   });
+  test('private drawing keeps sector guidance beside the clock and labels the line submission', () => {
+    const view = { playerCount: 2, turn: 0, playerName: () => 'P', humans: () => 2, inTour: false, privateDuel: true };
+    const drawing = planningPanel({ ...view, preview: false, sector: { index: 1, total: 2, continuing: true, canUndo: true } });
+    expect(drawing).toContain('class="private-planning-guide"');
+    expect(drawing).toContain('Touch the glowing end to continue.');
+    const preview = planningPanel({ ...view, preview: true });
+    expect(preview).toContain('data-action="confirm" aria-label="Send line"');
+    expect(preview).toContain('<span>Send line</span>');
+  });
   test('race results mark shared places and time trial reports the fastest lap', () => {
     const standings = [{ player: 1, rank: 1, progress: 0, finished: true, finishTime: 40.001 }, { player: 0, rank: 1, progress: 0, finished: true, finishTime: 40.004 }, { player: 2, rank: 3, progress: 0, finished: true, finishTime: 41 }];
     const html = raceResultsPanel({ standings, lapTimes: [[20, 20.004], [20, 20.001], [20.5, 20.5]], playerName: i => `D${i}`, cpuTag: () => '', trackName: 'Launchsite', lapCount: 2 });

@@ -374,6 +374,7 @@ export class DuelClient {
     this.reportPreparation(view,sceneReady);
     const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
+    if(this.drawingClock)this.drawingClock.box.hidden=screen.kind!=='race'||view.phase!=='drawing';
     if(screen.kind==='race'){this.paddock.close();return;}
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
     this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,finishes:view.driverProfiles?this.hooks.finishes:undefined,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
@@ -390,21 +391,40 @@ export class DuelClient {
   /** B18a: the seat this device drives (its session id, unless it rejoined an Away seat). */
   private seatId?:string;
   private get ownId(){return this.seatId??this.room?.sessionId;}
-  private stopRoomTimers(){this.deadlineBox?.remove();this.deadlineBox=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;}
-  private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;private deadlineBox?:HTMLElement;
+  private stopRoomTimers(){this.drawingClock?.box.remove();this.drawingClock=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;}
+  private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;
+  private drawingClock?:{box:HTMLElement;value:HTMLElement};
+  /** Planning markup is replaced between sectors and preview. Keep the same clock and deadline. */
+  mountDrawingClock(guide:HTMLElement|null){
+    if(guide&&this.drawingClock)guide.prepend(this.drawingClock.box);
+  }
   private trackDeadline(){
     const v=this.view;if(!v?.deadline){this.deadlineTick();return;}
     this.deadlineEnds=performance.now()+v.deadline.remainingMs;
-    if(v.phase==='drawing'&&!this.deadlineBox){this.deadlineBox=document.createElement('div');this.deadlineBox.className='duel-deadline';this.deadlineBox.setAttribute('role','timer');document.body.append(this.deadlineBox);}
+    if(v.phase==='drawing'&&!this.drawingClock){
+      const box=document.createElement('div'),label=document.createElement('span'),value=document.createElement('strong');
+      box.className='duel-deadline';
+      box.hidden=true;
+      box.setAttribute('role','timer');
+      box.setAttribute('aria-label','Drawing time left');
+      box.setAttribute('aria-live','off');
+      label.textContent='Time left';
+      label.setAttribute('aria-hidden','true');
+      box.append(label,value);
+      this.drawingClock={box,value};
+    }
     this.deadlineTick();
     this.deadlineTicker??=window.setInterval(()=>this.deadlineTick(),250);
   }
   private deadlineTick(){
-    const v=this.view,box=this.deadlineBox;
-    if(box)box.hidden=this.gone||v?.phase!=='drawing';
+    const v=this.view;
     if(this.gone||!v?.deadline){this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;return;}
     const left=Math.max(0,this.deadlineEnds-performance.now()), seconds=Math.ceil(left/1000);
-    if(box&&!box.hidden){box.textContent=`${seconds} s`;box.dataset.urgent=String(left<10_000);}
+    if(v.phase==='drawing'&&this.drawingClock){
+      const {box,value}=this.drawingClock, text=`${seconds} s`;
+      if(value.textContent!==text)value.textContent=text;
+      box.toggleAttribute('data-urgent',left<10_000);
+    }
     this.paddock.timeLeft(seconds);
     if(v.phase!=='drawing')return;
     const own=v.drivers.find(d=>d.id===this.ownId);

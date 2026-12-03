@@ -596,6 +596,8 @@ function renderPanel(message?: string) {
   document.querySelector('#mode-label')!.textContent = duel ? 'PRIVATE DUEL' : modeLabel(sessionOptions.mode, displayedCount);
   const html = panelMarkup(message);
   if (html !== null) panel.innerHTML = html+(phase==='results'&&sessionOptions.mode!=='tutorial'?((activeChallenge ? challengeResults(activeChallenge, challengeAttemptComplete, challengeTracker?.vessels ?? 0, practiceTurns.size > 0 || activeTour?.challengeEligible === false, !!activeTour && activeTour.state.results.length === activeTour.state.rounds.length) : '')+'<div class="collection-results">'+(resultAwards.length?'<p role="status">'+resultAwards.map(escapeHtml).join(' · ')+'</p>':'')+'<button class="text-button" data-action="collection">Collection ↗</button><button class="text-button" data-action="challenges">Challenges ↗</button></div>'):'');
+  if ((phase === 'drawing' || phase === 'preview') && duel)
+    duel.mountDrawingClock(panel.querySelector('.private-planning-guide'));
 }
 function panelMarkup(message?: string): string | null {
   switch (phase) {

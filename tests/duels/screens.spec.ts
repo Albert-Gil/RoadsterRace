@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { PREFERENCES_KEY } from '../../src/presentation/race-settings';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { leaveDuel, pickLaps, setDriver } from './pick';
@@ -27,7 +28,7 @@ async function closeRoom(pages: Page[]) {
   }));
 }
 
-async function room(browser: import('@playwright/test').Browser, holdGuest = false) {
+async function room(browser: import('@playwright/test').Browser, { holdGuest = false, guestSectors = false } = {}) {
   const contexts = await Promise.all([{ width: 390, height: 844 }, { width: 844, height: 390 }].map(viewport => browser.newContext({ viewport, deviceScaleFactor: process.env.CI ? 1 : 2, hasTouch: true })));
   await Promise.all(contexts.map(slow));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
@@ -38,6 +39,9 @@ async function room(browser: import('@playwright/test').Browser, holdGuest = fal
     await host.getByRole('button', { name: 'Create room' }).click();
     await expectLobby(host);
     await setDriver(host, 'Host', 'glacier');
+    if (guestSectors) await guest.addInitScript(key => {
+      localStorage.setItem(key, JSON.stringify({ version: 1, drawingMode: 'sectors' }));
+    }, PREFERENCES_KEY);
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await expectLobby(guest);
     await setDriver(guest, 'Guest', 'crimson');
@@ -57,7 +61,7 @@ async function room(browser: import('@playwright/test').Browser, holdGuest = fal
 
 test('B19: intro, waiting with time left, podium; transitions honour reduced motion', async ({ browser }) => {
   test.setTimeout(600_000);
-  const { host, guest, errors } = await room(browser);
+  const { host, guest, errors } = await room(browser, { guestSectors: true });
   try {
     await Promise.all([host, guest].map(async p => {
       const d = p.getByRole('dialog');
@@ -67,6 +71,19 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
     }));
     await Promise.all([capture(host, 'intro-portrait.png'), capture(guest, 'intro-landscape.png')]);
     await host.getByRole('button', { name: 'Skip' }).click();
+    await Promise.all([host, guest].map(async (page, seat) => {
+      const guide = page.locator('.private-planning-guide');
+      const timer = guide.getByRole('timer', { name: 'Drawing time left' });
+      const hint = guide.locator('.planning-note');
+      await expect(timer.locator('strong')).toHaveText(/^\d+ s$/);
+      await expect(timer).toHaveAttribute('aria-live', 'off');
+      await expect(hint).toContainText(seat === 0 ? 'Draw a lap from the start line.' : 'Circuit overview');
+      const [clock, note] = await Promise.all([timer.boundingBox(), hint.boundingBox()]);
+      expect(clock!.x + clock!.width).toBeLessThanOrEqual(note!.x);
+      expect(note!.x + note!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+    }));
+    await guest.getByRole('button', { name: 'Draw whole circuit' }).click();
+    await expect(guest.getByRole('timer', { name: 'Drawing time left' }).locator('strong')).toHaveText(/^\d+ s$/);
     await draw(host, true);
     const wait = host.getByRole('dialog');
     await expect(wait.getByRole('heading', { name: 'Waiting for lines' })).toBeVisible({ timeout: 20000 });
@@ -88,7 +105,7 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
 });
 
 test('B34.2 fewer than two ready drivers return to the lobby when preparation expires', async ({ browser }) => {
-  const { host, guest, errors } = await room(browser, true);
+  const { host, guest, errors } = await room(browser, { holdGuest: true });
   try {
     await expect(guest.getByRole('dialog').getByRole('heading', { name: 'Loading circuit' })).toBeVisible();
     for (const page of [host, guest]) {
