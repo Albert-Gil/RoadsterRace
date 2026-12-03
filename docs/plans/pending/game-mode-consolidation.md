@@ -46,17 +46,37 @@ Acceptance covers both host and guest, two-device name and paint synchronization
 
 Acceptance is that the host can add, remove, and select rounds without a preset picker, affected guests see the same ordered circuit list, and a two-device custom Grand Prix reaches Results. Keep presets in Solo Tournament and their associated progression.
 
-## Approach and acceptance
+## Mode consolidation and migration discovery
 
-- **UX-07 — Assess reusable Results UI.** Compare Solo and local flows with Private Race and Grand Prix; keep networking logic in its current mode.
-- **UX-08 — Inventory mode parity.** Compare Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Weekend Cup. Mark shared, mode-specific, implemented and excluded features.
-- **UX-09 — Identify ORG scope.** Confirm the repository, feature set and owner intent before planning migration.
-- **UX-10 — Identify Valor scope.** Confirm the repository, feature set and owner intent before planning migration.
+UX-07 covers reusable Results, UX-08 covers mode parity, UX-09 covers ORG and UX-10 covers Valor. Each keeps its original scope and has a discovery step before its pilot.
 
-Preserve existing state machines and cross-project boundaries. Preserve progression isolation, authoritative server rules, touch ownership and legacy race results. Verify each affected mode, physical iPhone/iPad, and relevant unit/browser/legacy suites. Keep portable UI/behavior requirements for [native migration](native-unity-migration.md).
+| Task | Dependency | Deliverable and acceptance |
+| --- | --- | --- |
+| **UX-07.1 · Compare Results screens** | Existing local and online results | Record the score, rank, next action, focus order and mobile layout by mode. Link B36 for the private GP recap and propose the smallest shared standings/results component. |
+| **UX-07.2 · Pilot shared Results presentation** | UX-07.1 and shared scope approval | Replace one common display component in two modes. Keep scoring, rematch, polling and routing in their existing owners. Verify ties, DNF, next race, return Home and keyboard/touch navigation. |
+| **UX-08.1 · Build a mode-parity matrix** | First for any cross-mode adoption | Compare Solo, local Multiplayer, Time Trial, Challenges, Private Race, Grand Prix and Speed Cup across entry, setup, drawing, race, results, progression and rejoin. Record what should transfer and what is mode-specific. Export the result to Unity U0. |
+| **UX-08.2 · Pick and verify the next shared UX slice** | UX-08.1 | Select one owner-approved feature to share outside the private lobby. Capture baseline flows, implement the smallest reusable piece and verify both affected modes plus legacy race results. |
+| **UX-09.1 · Establish ORG scope** | Owner identifies destination and feature scope | Verify the repo and maintainer, then produce a source/destination mapping for the requested multiplayer behavior. Record reuse boundaries, incompatible assumptions and a single pilot feature. |
+| **UX-09.2 · Validate an ORG pilot** | UX-09.1 and separate implementation approval | Exercise the agreed feature in an isolated prototype with client/server contract and asset checks. Record migration and rollback conditions. |
+| **UX-10.1 · Establish Valor scope** | Owner identifies repo and intended relationship | Verify whether Valor is a destination, source or separate product and map overlapping work with ORG. Decide whether a pilot is justified. |
+| **UX-10.2 · Validate a Valor pilot** | UX-10.1 and separate implementation approval | Verify one portable behavior with controlled fixtures. Document the owning repo, any remaining dependencies, and rollback. |
 
-## Retained future gameplay ideas (not approved)
+Use the same review points for web and native. Preserve progression isolation, room authority, touch ownership, accessibility and legacy results. Track the owner's ORG and Valor decisions here before editing either repo.
 
-Shareable versioned ghost challenges and replay export/import; Double Hop and further authored shortcuts; nighttime Launchsite; multiple competitive routes; slipstreaming/tactical overtaking; circuit creator with shareable layouts; original racing liveries; Alpine Relay, Neon Harbour and Beverly Hills venue concepts. Review existing Collection/curated challenges before proposing duplicate mastery or challenge features. Independent Music/Effects controls should be checked against current settings before new work. Preserve protected terrain, progression, versioning, rights and performance gates.
+## Future gameplay and content exploration
+
+These discovery tasks each end with a decision and evidence. Subsequent rows are conditional on approval of their scope.
+
+| Task | Dependency | Deliverable and exit check |
+| --- | --- | --- |
+| **GAME-01 · Shareable ghost challenges and replay export** | Existing personal lap ghost and Speed Cup replay | Inventory the common replay format and choose whether a minimal local export/import or invite workflow is the first slice. Prototype one same-version round trip with validity and size limits. Show clear handling for invalid or obsolete files and keep replayed runs out of live progression. Coordinate public publishing and verification with COM-03. |
+| **GAME-02 · Double Hop and authored shortcuts** | Existing Hop and shortcut rules | Compare Double Hop against one additional authored single-Hop shortcut on a controlled circuit. Establish cooldown, input and progression consequences in one offline prototype. Verify existing runs, no unintended bypass of gates, and a versioning plan before proposing a rules change. |
+| **GAME-03 · Multiple routes and tactical overtaking** | Current route, contact and grid behavior | Use one existing circuit to compare two competitive paths, then test slipstream separately in a prototype. Measure time trade-offs, contact and exploitability, and decide whether authored route choice alone meets the goal before adding a drafting mechanic. |
+| **GAME-04 · New venue and circuit variant shortlist** | Existing venue rules, camera safe area and asset budget | Write short concept briefs for nighttime Launchsite, Alpine Relay, Neon Harbour and Beverly Hills. Choose one candidate for blockout and verify course legibility, route compiler/clearance, shortcuts and target phone rendering. Pursue Fleet landing changes as a separate revision only if a repeatable handling problem and intended behavior are approved. |
+| **GAME-05 · Circuit creator feasibility** | Track format and native data pipeline | Define a restricted offline layout schema. Build one shareable sample and apply it through validation, size/count caps, start/finish and route checks. Record determinism, compatibility, publishing moderation and rollback before proposing public sharing. |
+| **UX-11 · Check independent Music and Effects controls** | Existing Settings and Radio behavior | Audit saved gain controls in local and private modes. If the controls are missing, propose one Music switch and one Effects switch. Verify persistence across relaunch, expected mixes in Home and race, and existing voice attenuation/cutoff behavior. |
+| **UX-12 · Audit mastery and challenge coverage** | Collection and curated challenges inventory | Map existing unlocks and attempts by source. Identify a specific progression gap with a baseline example before proposing a new challenge or mastery system. |
+
+Original liveries, additional models and cosmetic-only customization are covered by the [vehicle variety plan](vehicle-variety.md). The [dynamic camera](race-camera-zoom.md) and [native migration](native-unity-migration.md) retain their own acceptance gates.
 
 The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landscape. It covered the first-screen room code and Join controls, Home via keyboard, post-join name and paint updates, the rendered preview, and host-only random circuit selection. A separate two-device Grand Prix completed both races. Physical iPhone verification remains B32.3.

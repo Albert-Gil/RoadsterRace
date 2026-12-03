@@ -460,6 +460,24 @@ next** — encoded in the screen model (`screen.ts`) and unit-tested.
 
 ---
 
+### 6.4 Private race phase flow, drawing guidance and Grand Prix recap
+
+Owner feedback, 2026-12-03. These follow-ups are proposed. B19 already provides a skippable intro, shared fades and a podium. B16 readiness currently applies after drawing. Initial and subsequent Grand Prix rounds currently enter drawing before the two-second client intro ends. Preserve the existing 30-second drawing rule (Q6), partial-line handling, stable seat IDs and server-owned start, deadlines and results.
+
+| Task | Dependency | Deliverable and acceptance |
+| --- | --- | --- |
+| **B34.1 · Map transitions and define the server contract** | First | Produce one transition table for Single Race, same-line/rematch-redraw and Grand Prix. Cover entry, readiness acknowledgement, timeout, drop, Away, reconnect and host migration. Measure phase arrival and when controls become usable for two clients. Propose the load timeout, minimum ready seats and what late seats can do. Review the visible layout and confirm the policy with the owner before B34.2. |
+| **B34.2 · Stage loading and intro before drawing** | B34.1 | Have the room open a bounded preparation phase keyed by round. A seat is ready after its circuit and drawing controls are usable and it has dismissed or completed the intro. Start the shared drawing deadline once, after the agreed readiness rule or timeout. Reuse B16 patterns and current seat/lifecycle handling. Cover duplicate/stale acknowledgements, a missing client, a reconnect and insufficient ready seats. Keep Radio cutoff at the transition out of the lobby or Results. Version any contract change and stage client/server compatibility. |
+| **B34.3 · Smooth the three phase boundaries** | B34.1, B34.2 for the drawing boundary | Reuse the paddock transition for lobby→drawing, drawing→countdown/racing and racing→Results. Make pending actions and loading visible. Fades and reduced-motion alternatives must never hold server progress, eat drawing time, block the first usable countdown/race controls or obscure the score. Preserve focus, safe areas and active-touch ownership. |
+| **B34.4 · Verify transition timing and release** | B34.2–B34.3 | Repeat two- and four-player runs with a delayed loader, drop/rejoin, review of same-line and redraw rematches, and a two-round GP. Check that each phase opens once, drawing opens with the shared full 30 s under normal readiness, host migration does not freeze a phase, and Results score once. On physical iPhone, review portrait/landscape, audio cutoff and reduced motion. Keep an independently reversible rollout for any contract change. |
+| **B35.1 · Make current drawing time clear** | Can start after B34.1; verify with B34.2 | Show the room deadline clearly in full-line and sector modes. Put one brief instruction where it preserves the usable course, with a distinct label for the control that submits a line. Ensure a running countdown is legible in both orientations and accessible without announcing every tick. Preserve current expiry and partial-line behavior. |
+| **B35.2 · Specify the five-second request** | Owner decision Q15 | Confirm the meaning of **Done**, when the five seconds starts, and whether it shortens the remaining 30 s or grants extra time. Document concrete cases at 20 s, 3 s, with a partial stroke, and with two nearly simultaneous presses. Proposed starting point is to keep intro dismissal separate from line submission and start any room-wide change on an accepted server event. |
+| **B35.3 · Apply and verify the approved final window** | B35.2; B34.2 if timing uses preparation | Use a single server deadline and an idempotent update tied to the round. Test invalid submissions, duplicate requests, already-confirmed lines, pending sectors, a finger still down at expiry, partial-line salvage and reconnect. Ensure all clients show the same deadline within normal clock/transport tolerance. |
+| **B36.1 · Decide Grand Prix recap content and placement** | Reuse B23 standings and B19 podium; coordinate with UX-07.1 | Compare a short optional recap with the existing intermission and final table. Prototype the standings and points changes, one skip control and reduced-motion layout. Confirm whether the recap appears between rounds, only after the final race, or both. |
+| **B36.2 · Add and verify the approved recap** | B36.1 and B34.3 | Use the room's already-scored standings. A player's skip changes their own presentation. Host Next and the existing intermission deadline still advance the room, even with the recap open. Verify ties, DNF, reconnect, late views and one score per round. Check touch, keyboard and reduced motion on the final and intermission screens. |
+
+**Q15 (open)** asks what Done means and what the five seconds should do. B35.1 can progress before that decision. Proposed order after the existing queue is B34.1, then B34.2 and B34.3 with the reusable B35.1 UI work, then B34.4. B35.3 and B36.2 depend on their product decisions. Coordinate any room protocol revision with SYNC-01.2 and the [Unity networking parity package](native-unity-migration.md#migration-packages-and-gates).
+
 ## 7. Grand Prix integration strategy
 
 The Private Room schedule picker follow-up is [UX-04.1](game-mode-consolidation.md#ux-041--use-custom-schedules-in-private-grand-prix). Its scope is what the host sees when setting up a new Private Grand Prix.
@@ -832,6 +850,9 @@ release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week pe
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
 | B32 | Private Room driver car previews and visible room-code entry (§6.3): B32.1 and B32.2 implemented. B32.4 implemented. B32.3 handset check pending | Codex | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 | B33 | Six-seat Gate B preparation and per-circuit verdict (§12) | L | B14.1, B26, B28b.1 | One-hour concurrent-room evidence and all Gate B criteria recorded. |
+| B34 | Private race phase readiness and transitions (§6.4) — proposed | — | B19, B16 | Agree timing and complete room/device checks |
+| B35 | Drawing guidance and possible final window (§6.4) — proposed | — | B15, Q15 for timing | Clear timer and server-consistent accepted deadlines |
+| B36 | Optional Grand Prix recap (§6.4) — proposed | — | B23, UX-07.1, B34.3 | Approved placement and preserved scoring and intermission timing |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
 hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets

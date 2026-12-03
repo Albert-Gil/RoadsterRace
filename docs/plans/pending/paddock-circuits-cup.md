@@ -245,13 +245,12 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 - Always: physics, compiler and track versions unchanged; `test:legacy` identical; line privacy; server authority; flags off for new circuits by default; free hosting unless the owner decides otherwise.
 - Never in this plan: Android/iOS packaging, accounts, public matchmaking, server rewind, rule or track changes, paid services without the owner's decision.
 
-## Future plans (owner, 2026-11-27: out of scope now, keep for later)
-- Android and iOS store packaging.
-- Accounts.
-- Public matchmaking (open online play).
-- Server rewind / lag compensation.
-- Rule or track changes (e.g. softening Fleet's support-ship landing).
-- Paid hosting or services, only when the owner chooses them (e.g. Render Starter for the heavy circuits).
+## Follow-up plans for the ideas recorded 2026-11-27
+
+- iOS and Android store packaging follows [Unity U5–U7](native-unity-migration.md#migration-packages-and-gates).
+- Accounts, public matchmaking and publishing follow [COM-03](commercial-development.md). Hosting proposals follow Q10 in the [Private Multiplayer plan](private-multiplayer-2.md#16-owner-decisions-2026-11-28-and-remaining-approval) and COM-05.
+- Online driving latency follows [SYNC-01–SYNC-04](online-prediction-refresh.md). [SYNC-05.1–SYNC-05.2](online-prediction-refresh.md#conditional-contact-timing-investigation) cover the conditional server timing investigation.
+- Future rules and track changes, including potential Fleet landing tuning, follow [GAME-02 and GAME-04](game-mode-consolidation.md#future-gameplay-and-content-exploration).
 
 ## Progress
 | Phase | Status |

@@ -93,6 +93,11 @@ Reuse the same traces and measures across SYNC-01 through SYNC-04. Rows 1–4 ha
 
 **Scaling and contract.** For `N` cars and recipients, full-state room egress grows approximately with snapshot rate × `N²`. A shared path of `B` bytes per car costs roughly `N × (N−1) × B` additional room bytes once if each seat already has its own copy; measure framing and retransmission on rejoin. Do not transmit raw strokes, pace timestamps or route geometry in recurring snapshots. Receivers can inspect supplied geometry even while it is hidden. Document that change to the current own-stroke-only contract before shipping. If shared paths win, version the new message/capability and test missing paths, stale rounds, duplicate delivery, reconnect and mixed builds with snapshot-only fallback. If route anchors require a new packed car field, follow the protocol bump rule. Count CPU/bytes from a measured four-seat run. Six/eight-seat modelling informs design only. B14 evidence, the ADR's 150 KB/s review threshold and Q11's 9.2 capacity decision retain their existing scope.
 
+## Conditional contact timing investigation
+
+- **SYNC-05.1 — Diagnose remaining contact timing.** Run only if SYNC-04.4 or SYNC-04.5 records a repeatable contact disagreement after the owner-car trial. Replay two vehicles with the same inputs at the same server ticks. Measure contact acceptance, car corrections, and who benefits when delays differ. Determine whether the problem is presentation, owner reconciliation or handling of time on the server. A fix in the relevant existing task takes precedence when it covers the measured case.
+- **SYNC-05.2 — Compare a bounded server-side prototype.** If SYNC-05.1 isolates a server timing problem and the owner approves, compare a bounded historical-state prototype with the current contact policy under the same inputs. Measure fairness under asymmetric delay, legitimate contact outcomes, CPU and room capacity. Keep the current race result, input and physics authority until a replacement meets an approved release gate.
+
 ## Out of scope
 
 Graphics tier caps, governor windows, render scale, changing Q11 (`DUEL_CAPACITY` stays 9.2), the 4 h soak, B32, and the Speed Cup rename. No physics, compiler, or track-version change. Do not start this plan's code in the approval turn.
