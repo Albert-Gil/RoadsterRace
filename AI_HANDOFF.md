@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B34.2 pre-drawing readiness | Private room client, server, tests and plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B34.2 pre-drawing readiness
+- `c05cbcf` implements the 10-second preparation gate and full 30-second drawing window. Protocol 11 readiness opts in per seat. Late seats sit out, and failed attempts return to the lobby or previous Results for retry.
+- Passed typecheck, production build, 86 focused unit/integration tests, and five browser checks including timeout, intro leave/update and a complete Grand Prix. Hosted release and physical-device verification remain pending.
+- Next action: [B34.3 phase transitions](docs/plans/pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap).
 
 ### 2026-12-03 — Codex — B34.1 drawing timing and readiness
 - `3563df7` records the [phase baseline and approved rule](docs/plans/pending/private-multiplayer-2.md#b341--measured-phase-baseline-and-approved-readiness-rule). Two local Chromium clients had about 28 s left after the intro. Owner approved up to 10 s of preparation, a two-ready-seat minimum, and a fresh 30 s drawing window.
