@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | CUP-05–CUP-07 Speed Cup mobile menus | Cup join, lobby layout and focused verification |
+| none | 2026-12-03 | Speed Cup mobile changes on main. Release verification running. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Speed Cup mobile join and lobby
+
+- `24f153df` places Join before cup creation, fits circuit actions and standings on narrow phones, and uses the Private Race Home control in Speed Cup. `8a39fd78` handles Enter explicitly after the first phone test exposed a keyboard submission failure.
+- Parsed the TypeScript and CSS. The existing counted-cup browser case passed on the first candidate. All 30 legacy fixtures passed with matching runner and source inputs. The [corrected candidate CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47221855544) is running typecheck, unit, build and browser release checks. Physical iPhone remains open. CUP-07 shared Home checks across the remaining menus depend on UX-13.
+- Next action: record Q15 and implement B35.3. Check the corrected Speed Cup browser case before calling CUP-07 verified.
 
 ### 2026-12-03 — Codex — Gate B measurement readiness and Speed Cup readback
 
