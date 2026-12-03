@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-03 | B14.1 and B26.3 evidence review | Capacity plans and benchmark records |
 
 
 
