@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Fix Pages verification failures | Duel tests, playback, release notes |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Fix Private Duels release gate
+- `ff7ba55` releases test rooms on consented leave and bounds rendered own-car corrections. The CI evidence showed a full test server at room creation. The low-FPS backwards motion was reproduced locally.
+- Typecheck, 33 focused tests, two intro cases with a one-room server, and the 150 ± 40 ms browser race passed. Await [Pages verification and public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47029901945).
 
 ### 2026-12-02 — Codex — Private room and race setup UX
 - `915f586` implements B32 and UX-01 through UX-05. UX-06 is closed because the existing attenuation meets the owner’s need.
