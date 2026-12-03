@@ -47,6 +47,33 @@ describe('private duel transport and authority',()=>{
     client=new Client('http://127.0.0.1:'+(http.address() as AddressInfo).port);
   });
   afterAll(async()=>{await server.gracefullyShutdown(false);});
+  it('publishes the same final cutoff to both devices after the first accepted line', async () => {
+    const track = findCircuit('coastal-launch').track;
+    const options = { circuit: track.id, laps: 1, protocol: DUEL_PROTOCOL, physics: RULES.version,
+      compiler: COMPILER_VERSION, versions: { [track.id]: track.version }, name: 'Host', paint: 'glacier' };
+    const host = new Driver(await client.create('private_duel', options));
+    let guest: Driver | undefined;
+    try {
+      guest = new Driver(await client.joinById(host.room.roomId, { ...options, name: 'Guest' }));
+      const pair = [host, guest];
+      await until(() => host.view?.drivers.length === 2);
+      host.room.send('start');
+      await until(() => pair.every(d => d.view?.phase === 'drawing' && d.view.deadline?.remainingMs));
+      const round = host.view!.round;
+      const samples = createPracticeSamples(track).map(p => [p.x, p.z, p.time]);
+      host.room.send('line', { round, samples });
+      await until(() => pair.every(d => d.view?.finalDrawing));
+      const remaining = pair.map(d => d.view!.deadline!.remainingMs);
+      expect(Math.min(...remaining)).toBeGreaterThan(0);
+      expect(Math.max(...remaining)).toBeLessThanOrEqual(5_000);
+      expect(Math.max(...remaining) - Math.min(...remaining)).toBeLessThanOrEqual(100);
+      guest.room.send('line', { round, samples });
+      await until(() => pair.every(d => d.view?.phase === 'countdown' || d.view?.phase === 'racing'));
+    } finally {
+      await Promise.allSettled([host.room.leave(), guest?.room.leave()]);
+    }
+  });
+
   it('offers San Diego Fleet only when the server flag lists it',async()=>{
     const fleet=findCircuit('san-diego-fleet').track;
     const opts={circuit:fleet.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[fleet.id]:fleet.version},name:'A',paint:'glacier'};

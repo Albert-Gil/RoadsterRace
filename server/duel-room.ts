@@ -18,7 +18,7 @@ import { yosemiteTrack } from '../src/core/tracks/yosemite';
 import { laxTrack } from '../src/core/tracks/lax';
 import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src/core/types';
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
-import { RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
+import { DRAWING_SECONDS, RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
 import { addressFrom, joinLimiter } from './join-limiter';
 import { admits, capacitySettings, circuitWeight, maxSeatsFor } from './capacity';
@@ -133,7 +133,10 @@ export class DuelRoom extends Room {
     while (matchMaker.getLocalRoomById(code)) code = newRoomCode(n => randomBytes(n));
     this.roomId = code;
     await this.setPrivate(true);
-    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity }, {
+    // Browser suites can extend the window to draw on software renderers. Normal rooms use the final window.
+    const testDrawing = Number(process.env.DUEL_DRAWING_SECONDS);
+    const drawingSeconds = process.env.DUEL_TEST_SERVER === '1' && Number.isInteger(testDrawing) && testDrawing > 0 ? testDrawing : DRAWING_SECONDS;
+    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity, finalDrawingWindow:drawingSeconds <= DRAWING_SECONDS }, {
       venue: id => duelTracks().get(id as DuelVenue),
       canSwitchTo: (id, seats) => !this.admission || admits(openRooms,{circuit:id,seats},capacitySettings(),this.admission),
       maxSeats: id => maxSeatsFor(String(id),capacitySettings(),serverMaxSeats(process.env.DUEL_MAX_SEATS)),
@@ -147,8 +150,7 @@ export class DuelRoom extends Room {
         const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
       },
     });
-    // Test servers only: DUEL_DRAWING_SECONDS lengthens the drawing deadline for slow multi-browser specs (production: 30 s).
-    const drawing=Number(process.env.DUEL_DRAWING_SECONDS); if(process.env.DUEL_TEST_SERVER==='1'&&Number.isInteger(drawing)&&drawing>0)this.machine.drawingSeconds=drawing; // needs the test-server opt-in (B15 review 5)
+    this.machine.drawingSeconds = drawingSeconds;
     this.onMessage('sync', c => this.sync(c));
     const provider=liveKitVoice();
     if(provider){

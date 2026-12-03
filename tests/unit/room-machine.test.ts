@@ -9,8 +9,8 @@ import type { DuelPhase } from '../../src/duels/protocol';
  */
 const switches: string[] = [];
 const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
-function machine(options: { switchable?: boolean; maxSeats?: number | Record<string, number> } = {}) {
-  const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4 }, {
+function machine(options: { switchable?: boolean; maxSeats?: number | Record<string, number>; finalDrawingWindow?: boolean } = {}) {
+  const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4, finalDrawingWindow: options.finalDrawingWindow }, {
     venue: id => venues[id as string],
     canSwitchTo: (id, seats) => { switches.push(`${id}:${seats}`); return options.switchable ?? true; },
     maxSeats: id => (typeof options.maxSeats === 'number' ? options.maxSeats : options.maxSeats?.[id]) ?? 6,
@@ -284,6 +284,47 @@ describe('RoomMachine (B08)', () => {
     m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 61_000); m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 61_000);
     expect(types(m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 61_000))).toEqual(['resetRace', 'startRace', 'withdrawCar']);
     expect(m.seats.map(s => s.withdrawn)).toEqual([false, false, true]);
+  });
+
+  it('B35.3 starts the final drawing window once and salvages an unfinished stroke at the cutoff', () => {
+    const m = lobby(['h', 'g', 'x', 'y'], { finalDrawingWindow: true });
+    m.apply({ type: 'start', by: 'h' }, 0);
+    expect(m.apply({ type: 'line', by: 'h', round: 1, samples: 'invalid' }, 8_000).effects[0]).toMatchObject({ reason: 'line-invalid' });
+    m.apply({ type: 'line', by: 'g', round: 1, samples: 'part', partial: true }, 9_000);
+    expect(m.view(9_000)).not.toHaveProperty('finalDrawing');
+    expect(m.view(9_000).deadline?.remainingMs).toBe(21_000);
+
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'host' }, 10_000);
+    expect(m.view(10_000)).toMatchObject({ finalDrawing: true, deadline: { phase: 'drawing', remainingMs: 5_000 } });
+    expect(m.apply({ type: 'line', by: 'h', round: 1, samples: 'duplicate' }, 10_001).effects).toEqual([]);
+    m.apply({ type: 'line', by: 'g', round: 1, samples: 'guest' }, 10_002);
+    m.apply({ type: 'drop', id: 'x' }, 11_000);
+    m.apply({ type: 'reconnect', id: 'x' }, 12_000);
+    expect(m.view(12_000).deadline?.remainingMs).toBe(3_000);
+    expect(m.apply({ type: 'line', by: 'x', round: 0, samples: 'stale' }, 14_000).effects).toEqual([]);
+    expect(m.apply({ type: 'line', by: 'x', round: 1, samples: 'late lock' }, 15_000).effects).toEqual([]);
+    m.apply({ type: 'line', by: 'x', round: 1, samples: 'part', partial: true }, 15_400);
+    expect(m.apply({ type: 'tick' }, 16_499).effects).toEqual([]);
+    m.apply({ type: 'line', by: 'y', round: 1, samples: 'part', partial: true }, 16_501);
+    expect(m.apply({ type: 'tick' }, 16_501).effects).toEqual([{ type: 'startRace' }, { type: 'withdrawCar', id: 'y' }]);
+    expect(m.seats.map(s => [(s.route as unknown as { id: string }).id, !!s.sittingOut])).toEqual([
+      ['host', false], ['guest', false], ['done', false], ['reference', true],
+    ]);
+    expect(m.view(16_500)).not.toHaveProperty('finalDrawing');
+  });
+
+  it('B35.3 preserves a three-second deadline and opens a fresh window after a redraw', () => {
+    const m = lobby(['h', 'g'], { finalDrawingWindow: true });
+    m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'host' }, 27_000);
+    expect(m.view(27_000)).toMatchObject({ finalDrawing: true, deadline: { remainingMs: 3_000 } });
+    expect(types(m.apply({ type: 'line', by: 'g', round: 1, samples: 'guest' }, 27_001))).toEqual(['startRace']);
+    for (const by of ['h', 'g']) m.apply({ type: 'loaded', by, round: 1 }, 28_000);
+    m.apply({ type: 'countdownEnded' }, 31_000);
+    m.apply({ type: 'raceFinished' }, 45_000);
+    for (const by of ['h', 'g']) m.apply({ type: 'rematch', by, round: 1, vote: 'redraw' }, 46_000);
+    expect(m.view(46_000)).toMatchObject({ round: 2, phase: 'drawing', deadline: { remainingMs: 30_000 } });
+    expect(m.view(46_000)).not.toHaveProperty('finalDrawing');
   });
 
   it('B15: a late or unusable stroke sits out, and fewer than two racers return to the lobby', () => {

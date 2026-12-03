@@ -393,7 +393,7 @@ export class DuelClient {
   private get ownId(){return this.seatId??this.room?.sessionId;}
   private stopRoomTimers(){this.drawingClock?.box.remove();this.drawingClock=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;}
   private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;
-  private drawingClock?:{box:HTMLElement;value:HTMLElement};
+  private drawingClock?:{box:HTMLElement;label:HTMLElement;value:HTMLElement};
   /** Planning markup is replaced between sectors and preview. Keep the same clock and deadline. */
   mountDrawingClock(guide:HTMLElement|null){
     if(guide&&this.drawingClock)guide.prepend(this.drawingClock.box);
@@ -408,10 +408,9 @@ export class DuelClient {
       box.setAttribute('role','timer');
       box.setAttribute('aria-label','Drawing time left');
       box.setAttribute('aria-live','off');
-      label.textContent='Time left';
       label.setAttribute('aria-hidden','true');
       box.append(label,value);
-      this.drawingClock={box,value};
+      this.drawingClock={box,label,value};
     }
     this.deadlineTick();
     this.deadlineTicker??=window.setInterval(()=>this.deadlineTick(),250);
@@ -421,7 +420,12 @@ export class DuelClient {
     if(this.gone||!v?.deadline){this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;return;}
     const left=Math.max(0,this.deadlineEnds-performance.now()), seconds=Math.ceil(left/1000);
     if(v.phase==='drawing'&&this.drawingClock){
-      const {box,value}=this.drawingClock, text=`${seconds} s`;
+      const {box,label,value}=this.drawingClock, text=`${seconds} s`;
+      const caption=v.finalDrawing?'Final seconds':'Time left';
+      if(label.textContent!==caption){
+        label.textContent=caption;
+        box.setAttribute('aria-label',v.finalDrawing?'Final drawing time left':'Drawing time left');
+      }
       if(value.textContent!==text)value.textContent=text;
       box.toggleAttribute('data-urgent',left<10_000);
     }
@@ -436,6 +440,7 @@ export class DuelClient {
   private reportLoaded(){const round=loadedToReport(this.view,this.loadedRound,this.hooks.sceneReady?.()===true);if(round!==undefined){this.loadedRound=round;this.room?.send('loaded',{round});}}
   lock(samples:DrawSample[]){
     if(!samples.length||!this.room||!this.view)return;
+    if(this.view.finalDrawing&&performance.now()>=this.deadlineEnds){this.deadlineTick();return;}
     const start=samples[0].time;this.waiting=true;
     this.room.send('line',{round:this.view.round,samples:samples.map(p=>[p.x,p.z,p.time-start])});this.present();
   }

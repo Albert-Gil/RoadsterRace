@@ -61,6 +61,8 @@ export interface RoomView {
   driverProfiles?: true;
   preparation?: { attempt: number; circuit: DuelVenue; ready: string[] };
   preparedDrawing?: true;
+  /** B35.3: the first accepted line fixed this round's final cutoff. */
+  finalDrawing?: true;
   preparationFailed?: true;
   /** The running phase deadline, computed at send time (protocol 7; B16 staging, B15 drawing). */
   deadline?: { phase: DuelPhase; remainingMs: number } | null;
