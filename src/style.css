@@ -102,12 +102,12 @@
 .cup-dialog .cup-circuit-status { grid-area:status; margin:0; color:var(--muted); font-weight:600; }
 .cup-dialog .cup-circuit-actions { grid-area:actions; display:flex; flex-wrap:wrap; gap:8px; }
 .cup-dialog .cup-circuit-actions:empty { display:none; }
-.cup-dialog .cup-circuit-actions > * { flex:1 1 140px; min-height:40px; }
+.cup-dialog .cup-circuit-actions > * { flex:1 1 140px; min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
 .cup-dialog .cup-standings { width:100%; border-collapse:collapse; background:rgb(12 18 26 / 84%); border-radius:10px; overflow:hidden; font-variant-numeric:tabular-nums; }
 .cup-dialog .cup-standings :is(th, td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--raised-border); font-size:14px; }
 .cup-dialog .cup-standings th { color:var(--muted); font:700 11px/1.2 var(--font-body); letter-spacing:.1em; text-transform:uppercase; }
 .cup-dialog .cup-standings tr.cup-you td { color:var(--text); font-weight:700; background:color-mix(in srgb, var(--accent) 12%, transparent); }
-.cup-dialog .paddock-body:empty { display:none; }
+.cup-dialog :is(.paddock-body, .paddock-actions):empty { display:none; }
 /* Cup screens in the Race Setup frame. */
 .cup-dialog .cup-circuit { position:relative; }
 .cup-dialog .cup-circuit > .circuit-order { left:18px; top:16px; }
@@ -116,10 +116,29 @@
 .cup-dialog .paddock-panel[data-setup] .cup-circuit { background:rgb(255 255 255 / 4.5%); border-color:rgb(255 255 255 / 9%); }
 .cup-dialog .paddock-panel[data-setup] .cup-circuit-art { width:132px; height:74px; }
 .cup-dialog .paddock-panel[data-setup] .cup-circuit { grid-template-columns:132px 1fr; grid-template-areas:'art name' 'art status' 'art actions'; align-items:center; }
-.cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:0 1 auto; min-height:40px; padding-inline:16px; }
+.cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:0 1 auto; padding-inline:16px; }
 @container race-setup (max-width: 480px) { .cup-dialog .paddock-panel[data-setup] .cup-circuit { grid-template-columns:96px 1fr; grid-template-areas:'art name' 'art status' 'actions actions'; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-art { width:96px; height:56px; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:1 1 auto; } }
 .cup-dialog .paddock-panel[data-setup] .cup-standings { background:rgb(255 255 255 / 4.5%); }
-.cup-dialog .setup-section:has(> .cup-standings) { overflow-x:auto; }
+.cup-dialog .setup-columns > *, .cup-dialog .cup-circuit > * { min-width:0; }
+.cup-dialog .paddock-head :is(h2, .paddock-line), .cup-dialog .cup-circuit :is(strong, p) { overflow-wrap:anywhere; }
+.cup-dialog .cup-join { max-width:32rem; margin:0 0 16px; }
+.cup-dialog .cup-join .room-code-input { min-width:0; }
+.cup-dialog .cup-join button { min-height:44px; }
+.cup-dialog .cup-join-error { margin:6px 0 0; overflow-wrap:anywhere; }
+.cup-dialog .cup-join-error:empty { margin:0; }
+@container race-setup (max-width: 860px) {
+  .cup-dialog .cup-standings { table-layout:fixed; }
+  .cup-dialog .cup-standings :is(th, td) { overflow-wrap:anywhere; }
+}
+@container race-setup (max-width: 480px) {
+  .cup-dialog .paddock-panel[data-setup] .setup-footer .setup-summary { display:none; }
+  .cup-dialog .paddock-panel[data-setup] .setup-footer .panel-actions { flex:1 1 auto; min-width:0; flex-wrap:wrap; }
+  .cup-dialog .paddock-panel[data-setup] .setup-footer .panel-actions > button { flex:1 1 auto; min-width:0; min-height:44px; white-space:normal; }
+  .cup-dialog .cup-standings :is(th, td) { padding:6px 4px; }
+  .cup-dialog .cup-standings th:first-child { width:8%; }
+  .cup-dialog .cup-standings th:nth-child(2) { width:23%; }
+  .cup-dialog .cup-standings th:last-child { width:13%; }
+}
 .cup-dialog .circuit-card:disabled { opacity:1; cursor:default; }
 /* Online setup screens (Private Race entry, Weekend Cup) in the Race Setup frame: numbered sections, circuit cards,
    lap buttons and the driver card (src/presentation/setup-parts.ts), with the summary and main button in a footer. */

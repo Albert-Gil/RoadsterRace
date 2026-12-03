@@ -100,3 +100,65 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     await Promise.allSettled([host.context().close(), guest.context().close()]);
   }
 });
+
+test('CUP-05–CUP-07: join by code and use the lobby on a phone', async ({ browser }) => {
+  test.setTimeout(120_000);
+  const host = await player(browser);
+  const phone = await browser.newContext({ viewport: { width: 375, height: 667 }, hasTouch: true });
+  try {
+    await host.goto('/');
+    await host.getByRole('button', { name: 'Multiplayer' }).click();
+    await host.getByRole('button', { name: 'Speed Cup' }).click();
+    const hostCup = host.getByRole('dialog');
+    await hostCup.getByLabel('Cup name').fill('Phone Test Cup');
+    await hostCup.getByLabel('Driver name', { exact: true }).fill('Longdrivernameplus');
+    await hostCup.getByRole('button', { name: 'Create cup' }).click();
+    await expect(hostCup.getByRole('heading', { name: 'Phone Test Cup' })).toBeVisible();
+    const invite = new URL(host.url()).searchParams.get('cup');
+    expect(invite).toBeTruthy();
+
+    const guest = await phone.newPage();
+    await guest.goto('/');
+    await guest.getByRole('button', { name: 'Multiplayer' }).click();
+    await guest.getByRole('button', { name: 'Speed Cup' }).click();
+    const cup = guest.getByRole('dialog');
+    const code = cup.getByRole('textbox', { name: 'Cup code' });
+    const join = cup.getByRole('button', { name: 'Join', exact: true });
+    const home = cup.getByRole('button', { name: 'Home', exact: true });
+    await expect(code).toBeInViewport({ ratio: 1 });
+    await expect(join).toBeInViewport({ ratio: 1 });
+    await expect(home).toBeInViewport({ ratio: 1 });
+    await expect(home.locator('svg')).toHaveCount(1);
+    await code.fill('??');
+    await code.press('Enter');
+    await expect(cup.getByRole('alert')).toContainText('Enter a cup code');
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await code.fill('A00000');
+    await join.click();
+    await expect(cup.getByRole('alert')).toContainText('does not exist or has expired');
+    await code.fill(invite!.toLowerCase());
+    await code.press('Enter');
+    await expect(cup.getByRole('heading', { name: 'Phone Test Cup' })).toBeVisible();
+    await cup.getByRole('button', { name: 'Join cup' }).click();
+
+    const panel = cup.locator('.paddock-panel');
+    const tracks = cup.locator('.cup-circuit');
+    const standings = cup.getByRole('table', { name: 'Standings' });
+    for (const viewport of [{ width: 375, height: 667 }, { width: 667, height: 375 }]) {
+      await guest.setViewportSize(viewport);
+      await expect(tracks).toHaveCount(3);
+      await expect(standings).toContainText('Longdrivernameplus');
+      await expect(standings.getByRole('columnheader', { name: 'Points' })).toBeVisible();
+      await expect(cup.getByRole('button', { name: 'Refresh' })).toBeInViewport({ ratio: 1 });
+      await expect(cup.getByRole('button', { name: 'Copy link' })).toBeInViewport({ ratio: 1 });
+      await expect.poll(() => panel.evaluate(root => [...root.querySelectorAll('.setup-scroll, .setup-footer, .setup-section, .cup-standings, .cup-circuit-actions')]
+        .every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
+    }
+    await home.click();
+    await expect(cup).toHaveCount(0);
+    await expect(guest.getByRole('button', { name: 'Multiplayer' })).toBeVisible();
+    expect(new URL(guest.url()).searchParams.has('cup')).toBe(false);
+  } finally {
+    await Promise.allSettled([host.context().close(), phone.close()]);
+  }
+});

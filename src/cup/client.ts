@@ -3,6 +3,7 @@ import { duelEndpoint } from '../duels/seat';
 import { cleanDriverName } from '../presentation/race-settings';
 import type { DrawSample } from '../core/types';
 import { normalizeCupCode } from './codes';
+import { homeIcon } from '../ui/panels/common';
 import { CUP_DEADLINE_DAYS, CUP_DEFAULT_DRAW_SECONDS, CUP_DRAW_SECONDS, CUP_ERROR_TEXT, CUP_MAX_LAPS, CUP_PROTOCOL, type CupErrorReason, type CupPress, type CupView } from './protocol';
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, segmentedMarkup, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
@@ -80,7 +81,11 @@ export class CupClient {
     const art = el('div', '', 'paddock-art'); art.setAttribute('aria-hidden', 'true'); this.art.alt = '';
     this.art.addEventListener('load', () => art.classList.add('loaded')); art.append(this.art);
     this.status.setAttribute('role', 'status');
-    const head = el('header', '', 'paddock-head'); head.append(el('span', CUP_TITLE, 'paddock-kicker'), this.title, this.line);
+    const home = button('Home', () => this.leave());
+    home.className = 'quiet-button home-link paddock-home';
+    home.setAttribute('aria-label', 'Home');
+    home.innerHTML = homeIcon + '<span>Home</span>';
+    const head = el('header', '', 'paddock-head'); head.append(home, el('span', CUP_TITLE, 'paddock-kicker'), this.title, this.line);
     this.panel.append(head, this.body, this.actions, this.status);
     this.dialog.append(art, this.panel);
     this.dialog.addEventListener('cancel', e => e.preventDefault());
@@ -91,12 +96,14 @@ export class CupClient {
 
   private show(key: string, title: string, line = '', circuit?: string, framed = false) {
     if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.screenKey = key; this.status.textContent = ''; }
+    this.dialog.dataset.screen = key;
     this.title.textContent = title; this.line.textContent = line;
     // Create, join and the cup's home use the Race Setup frame; short messages keep the plain layout.
     this.panel.toggleAttribute('data-setup', framed); this.body.classList.toggle('setup-scroll', framed); this.actions.classList.toggle('setup-footer', framed);
     const art = circuit ? this.hooks.circuits.find(c => c.id === circuit)?.art : this.hooks.circuits[0]?.art;
     if (art && this.art.getAttribute('src') !== art) { this.art.parentElement!.classList.remove('loaded'); this.art.src = art; }
     this.body.replaceChildren(); this.actions.replaceChildren();
+    this.body.scrollTop = 0;
     if (!this.dialog.open) this.dialog.showModal();
   }
   private hide() { if (this.dialog.open) this.dialog.close(); this.screenKey = ''; }
@@ -123,28 +130,39 @@ export class CupClient {
     const code = requested ? normalizeCupCode(requested) ?? '' : '';
     if (requested && !code) {
       this.show('error', CUP_TITLE, 'Enter a cup code like TIGER7.');
-      this.actions.append(button('Try again', () => void this.openCup(), true), button('Home', () => this.leave()));
+      this.actions.append(button('Enter a different code', () => void this.openCup(''), true));
       return;
     }
     if (!code) {
       // The room server says whether it keeps cups (it needs its storage configured).
       this.show('loading', CUP_TITLE, 'Checking the cup server…');
-      this.actions.append(button('Home', () => this.leave()));
       let available = false;
       try { const health = await (await fetch(new URL('/health', this.base ?? location.href), { cache: 'no-store' })).json() as { cup?: number | null }; available = health.cup === CUP_PROTOCOL; } catch { /* Unreachable: say so below. */ }
       if (this.closed) return;
-      if (!available) { this.show('unavailable', CUP_TITLE, 'Speed Cup is not available right now. Private Races still work.'); this.actions.append(button('Try again', () => void this.openCup(), true), button('Home', () => this.leave())); return; }
+      if (!available) { this.show('unavailable', CUP_TITLE, 'Speed Cup is not available right now. Private Races still work.'); this.actions.append(button('Try again', () => void this.openCup(), true)); return; }
       return this.createScreen();
     }
     id = code;
     this.show('loading', CUP_TITLE, 'Loading the cup…');
-    this.actions.append(button('Home', () => this.leave()));
+    try {
+      const cup = await this.findCup(id);
+      if (!this.closed) this.showCup(cup);
+    } catch (e) {
+      if (this.closed) return;
+      this.show('error', CUP_TITLE, describe(e));
+      this.actions.append(button('Try again', () => void this.openCup(id), true), button('Enter a different code', () => void this.openCup('')));
+    }
+  }
+
+  private findCup(id: string) {
     const token = this.tokens[id]?.token;
-    try { this.cup = await this.api<CupView>('GET', `/cup/${encodeURIComponent(id)}${token ? `?token=${encodeURIComponent(token)}` : ''}`); }
-    catch (e) { if (this.closed) return; this.show('error', CUP_TITLE, describe(e)); this.actions.append(button('Try again', () => void this.openCup(id), true), button('Home', () => this.leave())); return; }
-    if (this.closed) return;
-    this.setAddress(this.cup.id);
-    if (this.cup.protocol !== CUP_PROTOCOL) { this.show('error', this.cup.name, 'This cup needs a newer version of the game. Reload to update.'); this.actions.append(button('Reload game', () => location.reload(), true), button('Home', () => this.leave())); return; }
+    return this.api<CupView>('GET', `/cup/${encodeURIComponent(id)}${token ? `?token=${encodeURIComponent(token)}` : ''}`);
+  }
+
+  private showCup(cup: CupView) {
+    this.cup = cup;
+    this.setAddress(cup.id);
+    if (this.cup.protocol !== CUP_PROTOCOL) { this.show('error', this.cup.name, 'This cup needs a newer version of the game. Reload to update.'); this.actions.append(button('Reload game', () => location.reload(), true)); return; }
     if (this.tokens[this.cup.id]) this.cupScreen(); else this.joinScreen();
   }
 
@@ -159,11 +177,11 @@ export class CupClient {
   private section(number: number, title: string, hint: string, ...content: Node[]) {
     const s = el('section', '', 'setup-section'); s.append(fromMarkup(setupLabel(number, title, hint)), ...content); return s;
   }
-  /** The frame's footer: summary on the left, actions (Home as a text button) on the right. */
+  /** The frame's footer has a summary on the left and cup actions on the right. */
   private footer(name: string, detail: string, ...buttons: HTMLButtonElement[]) {
     const summary = el('div', '', 'setup-summary'); summary.append(el('strong', name.toUpperCase()), el('span', detail));
-    const wrap = el('div', '', 'panel-actions'), home = button('Home', () => this.leave()); home.className = 'text-button';
-    wrap.append(home, ...buttons);
+    const wrap = el('div', '', 'panel-actions');
+    wrap.append(...buttons);
     this.actions.replaceChildren(summary, wrap);
     return summary;
   }
@@ -183,9 +201,6 @@ export class CupClient {
     const lapsGroup = fromMarkup(lapButtonsMarkup(laps, CUP_MAX_LAPS, 'Laps'));
     const daysGroup = fromMarkup(segmentedMarkup(CUP_DEADLINE_DAYS.map(d => ({ value: String(d), label: `${d} day${d === 1 ? '' : 's'}` })), String(days), 'Deadline'));
     const drawGroup = fromMarkup(segmentedMarkup(CUP_DRAW_SECONDS.map(s => ({ value: String(s), label: `${s} s` })), String(drawSeconds), 'Drawing time'));
-    const code = el('input', '', 'driver-name-input room-code-input'); code.setAttribute('aria-label', 'Cup code'); code.placeholder = 'TIGER7'; code.autocapitalize = 'characters'; code.maxLength = 12;
-    const open = button('Open cup', () => { const id = normalizeCupCode(code.value); if (id) void this.openCup(id); else this.status.textContent = 'Enter a cup code like TIGER7.'; });
-    const codeRow = el('div', '', 'room-code-row'); codeRow.append(code, open);
     let summary: HTMLElement | undefined;
     const refresh = () => {
       // Pressed cards show their race order (1–3).
@@ -213,12 +228,11 @@ export class CupClient {
     drawGroup.addEventListener('click', e => { const b = (e.target as Element).closest<HTMLElement>('[data-choice]'); if (!b) return; drawSeconds = Number(b.dataset.choice); pressOne(drawGroup, 'data-choice', String(drawSeconds)); refresh(); });
     cupName.addEventListener('input', refresh);
     this.body.hidden = false;
-    this.body.append(this.columns(
+    this.body.append(this.joinForm(), this.columns(
       [this.section(1, 'CIRCUITS', 'Pick three, in race order', picker)],
       [this.section(2, 'CUP NAME', 'Shown to everyone who joins', cupName), this.section(3, 'RACE DISTANCE', 'Laps on every circuit', lapsGroup),
         this.section(4, 'DEADLINE', 'Counted runs close after', daysGroup), this.section(5, 'DRAWING TIME', 'Seconds to draw each circuit', drawGroup),
-        this.section(6, 'DRIVER & PAINT', 'Your name in the standings', driver.card),
-        this.section(7, 'HAVE A CUP CODE?', 'One word and a digit, like TIGER7', codeRow)],
+        this.section(6, 'DRIVER & PAINT', 'Your name in the standings', driver.card)],
     ));
     const create = button('Create cup', async () => {
       if (new Set(picked).size !== CUP_CIRCUITS) { this.status.textContent = 'Choose three different circuits.'; return; }
@@ -226,12 +240,60 @@ export class CupClient {
       try {
         const made = await this.api<{ cup: CupView; player: string; token: string }>('POST', '/cup', { name: cupName.value, circuits: [...picked], laps, deadlineDays: days, drawSeconds, driver: driver.read() });
         this.tokens[made.cup.id] = { player: made.player, token: made.token }; saveTokens(this.tokens);
-        this.cup = made.cup; this.setAddress(made.cup.id); this.cupScreen();
-      } catch (e) { create.disabled = false; this.status.textContent = describe(e); }
+        if (!this.closed && create.isConnected) this.showCup(made.cup);
+      } catch (e) { if (!this.closed && create.isConnected) { create.disabled = false; this.status.textContent = describe(e); } }
     }, true);
     create.insertAdjacentHTML('beforeend', ' ' + chevron);
     summary = this.footer('', '', create);
     refresh();
+  }
+
+  private joinForm() {
+    const form = el('form', '', 'cup-join paddock-join');
+    const row = el('div', '', 'room-code-row');
+    const code = el('input', '', 'driver-name-input room-code-input');
+    code.setAttribute('aria-label', 'Cup code');
+    code.setAttribute('aria-describedby', 'cup-join-error');
+    code.setAttribute('enterkeyhint', 'go');
+    code.placeholder = 'TIGER7';
+    code.autocapitalize = 'characters';
+    code.autocomplete = 'off';
+    code.spellcheck = false;
+    code.maxLength = 12;
+    const join = el('button', 'Join', 'secondary-button');
+    join.type = 'submit';
+    const problem = el('p', '', 'cup-join-error');
+    problem.id = 'cup-join-error';
+    problem.setAttribute('role', 'alert');
+    code.addEventListener('input', () => {
+      code.removeAttribute('aria-invalid');
+      problem.textContent = '';
+    });
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (join.disabled) return;
+      const id = normalizeCupCode(code.value);
+      if (!id) {
+        code.setAttribute('aria-invalid', 'true');
+        problem.textContent = 'Enter a cup code like TIGER7.';
+        code.focus();
+        return;
+      }
+      join.disabled = true;
+      code.readOnly = true;
+      try {
+        const cup = await this.findCup(id);
+        if (form.isConnected && !this.closed) this.showCup(cup);
+      } catch (e) {
+        if (form.isConnected && !this.closed) problem.textContent = describe(e);
+      } finally {
+        join.disabled = false;
+        code.readOnly = false;
+      }
+    });
+    row.append(code, join);
+    form.append(row, problem);
+    return form;
   }
 
   private joinScreen() {
@@ -252,8 +314,8 @@ export class CupClient {
       try {
         const joined = await this.api<{ cup: CupView; player: string; token: string }>('POST', `/cup/${cup.id}/join`, { driver: driver.read() });
         this.tokens[cup.id] = { player: joined.player, token: joined.token }; saveTokens(this.tokens);
-        this.cup = joined.cup; this.cupScreen();
-      } catch (e) { join.disabled = false; this.status.textContent = describe(e); }
+        if (!this.closed && join.isConnected) this.showCup(joined.cup);
+      } catch (e) { if (!this.closed && join.isConnected) { join.disabled = false; this.status.textContent = describe(e); } }
     }, true);
     join.insertAdjacentHTML('beforeend', ' ' + chevron);
     this.footer(cup.name, detail, join);
@@ -343,7 +405,7 @@ export class CupClient {
           this.status.textContent = `Counted time on ${this.circuitName(circuit)}: ${formatTime(result.time)}.`;
         } catch (e) {
           this.show('checking', this.circuitName(circuit), describe(e), circuit);
-          this.actions.append(button('Try again', () => void this.openCup(cup.id), true), button('Home', () => this.leave()));
+          this.actions.append(button('Try again', () => void this.openCup(cup.id), true));
         }
       },
     };
