@@ -84,6 +84,7 @@ function micIcon() {
 const setText = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
 /** Opacity fade of the paddock (ms); matches --motion-ms in the stylesheet's default. */
 export const FADE_MS = 180;
+const PHASE_REQUEST_MS = 5000;
 /** A new room's distance unless the player picks another (Race Setup's default too). */
 export const DEFAULT_DUEL_LAPS = 2;
 
@@ -187,6 +188,7 @@ export class Paddock {
     this.roomColumns.append(this.roomMain, this.roomSide);
     this.roomSummary.append(el('strong'), el('span'));
     this.title.id = 'private-duel-title';
+    this.title.tabIndex = -1;
     this.dialog.setAttribute('aria-labelledby', this.title.id);
     this.homeButton.className = 'quiet-button home-link paddock-home';
     this.homeButton.setAttribute('aria-label', 'Home');
@@ -199,12 +201,14 @@ export class Paddock {
     this.dialog.append(art, this.panel);
     // Escape never drops the player out of a room; the race menu closes with it.
     this.dialog.addEventListener('cancel', e => { e.preventDefault(); if (this.screenKey === 'menu') this.handlers.resume(); });
-    document.body.append(this.dialog);
+    this.reveal.setAttribute('aria-hidden', 'true');
+    document.body.append(this.reveal, this.dialog);
   }
 
-  private closing?: number;
-  get open() { return this.dialog.open && this.closing === undefined; }
-  /** The paddock hides the whole scene (open, full screen and not fading out): the scene may skip rendering. */
+  private readonly reveal = el('div', '', 'paddock-reveal');
+  private phaseRequest?: number;
+  get open() { return this.dialog.open; }
+  /** The scene can skip drawing behind the full-screen dialog. */
   get covering() { return this.open && this.dialog.dataset.compact !== 'true'; }
   /** Shows the current waiting, loading, or Grand Prix intermission deadline. */
   timeLeft(seconds?: number) {
@@ -214,33 +218,46 @@ export class Paddock {
     setText(this.time, intermission ? `Next race in ${seconds} s` : `${seconds} s left`); this.time.dataset.urgent = String(seconds! <= 10);
   }
   get shownTitle() { return this.title.textContent ?? ''; }
-  remove() { this.clearDriverEditor(); this.cancelClose(); this.dialog.remove(); }
-  /** Fades out over the interface motion time (none with reduced motion); the scene renders again at once. */
+  remove() { this.clearDriverEditor(); this.clearPhaseRequest(); this.reveal.remove(); this.dialog.remove(); }
+  /** Release the modal and resume drawing immediately. Only the tint over the scene fades. */
   close(immediate = false) {
+    if (!this.dialog.open) return;
     this.clearDriverEditor();
+    this.clearPhaseRequest();
     this.screenKey = '';
     this.removing = false; this.removalTarget = undefined; this.removalView = undefined;
-    if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      this.cancelClose();
-      if (this.dialog.open) this.dialog.close();
-      return;
-    }
-    if (!this.dialog.open || this.closing !== undefined) return;
-    const ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : FADE_MS;
-    this.dialog.dataset.state = 'closing';
-    this.closing = window.setTimeout(() => { this.closing = undefined; delete this.dialog.dataset.state; this.dialog.close(); }, ms);
+    pressTracker.nextScreen();
+    delete this.dialog.dataset.state;
+    this.dialog.close();
+    if (!immediate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      this.reveal.animate([{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'ease-out' });
   }
-  private cancelClose() { if (this.closing !== undefined) { clearTimeout(this.closing); this.closing = undefined; delete this.dialog.dataset.state; } }
 
   /** A new interactive screen: presses that began on the previous one cannot act here. */
   private enter(key: string, title: string) {
-    if (key !== this.screenKey || !this.dialog.open) { pressTracker.nextScreen(); this.removing = false; this.removalTarget = undefined; this.removalView = undefined; this.screenKey = key; this.status.textContent = ''; this.announced = ''; enterTransition(this.panel); }
-    setText(this.title, title);
-    this.cancelClose();
-    if (!this.dialog.open) {
-      this.dialog.dataset.state = 'opening'; this.dialog.showModal();
-      requestAnimationFrame(() => { if (this.dialog.dataset.state === 'opening') delete this.dialog.dataset.state; });
+    const changed = key !== this.screenKey || !this.dialog.open;
+    const reduced = changed && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (changed) {
+      pressTracker.nextScreen();
+      this.clearPhaseRequest();
+      this.reveal.getAnimations().forEach(animation => animation.cancel());
+      this.removing = false; this.removalTarget = undefined; this.removalView = undefined;
+      this.screenKey = key; this.status.textContent = ''; this.announced = '';
+      // The scores and their actions appear immediately. Only the artwork fades in.
+      if (key === 'results') {
+        this.panel.classList.remove('screen-enter');
+        if (!reduced) this.art.parentElement!.animate([{ opacity: 0 }, {}], { duration: FADE_MS, easing: 'ease-out' });
+      } else enterTransition(this.panel, reduced);
     }
+    setText(this.title, title);
+    if (!this.dialog.open) {
+      const fade = key !== 'results' && !reduced;
+      if (fade) this.dialog.dataset.state = 'opening';
+      this.dialog.showModal();
+      if (fade) requestAnimationFrame(() => { if (this.dialog.dataset.state === 'opening') delete this.dialog.dataset.state; });
+    }
+    if (key === 'results') delete this.dialog.dataset.state;
+    return changed;
   }
   private showArt(circuit?: string) {
     const url = circuit ? this.artUrl(circuit) : undefined;
@@ -370,7 +387,8 @@ export class Paddock {
   raceBehind = false;
   /** Room, waiting, results, race menu, loading and reconnecting screens. */
   room(screen: DuelScreen, extras: RoomExtras) {
-    this.enter(screen.kind, screen.title); this.layout(screen.kind); this.showArt(screen.nextCircuit ?? screen.circuit);
+    const changed = this.enter(screen.kind, screen.title);
+    this.layout(screen.kind); this.showArt(screen.nextCircuit ?? screen.circuit);
     setText(this.line, settingsLine(screen));
     this.code.hidden = screen.kind !== 'room' || !extras.code; if (extras.code) setText(this.code, extras.code);
     if (extras.code) this.code.setAttribute('aria-label', `Room code ${extras.code}`);
@@ -420,6 +438,7 @@ export class Paddock {
     if (screen.kind === 'room' || screen.kind === 'results') { this.radioScreen = screen; this.renderRadio(); }
     this.announce(screen);
     if (screen.preparationFailed) setText(this.status, 'At least two drivers must be ready. Try again.');
+    if (changed && ['intro', 'waiting', 'loading', 'results'].includes(screen.kind)) this.title.focus({ preventScroll: true });
   }
 
   private grandPrixStandings(screen: DuelScreen) {
@@ -788,10 +807,10 @@ export class Paddock {
     if (screen.kind === 'room') {
       if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
-      if (screen.canStart) { this.startButton = button('Start drawing', () => { this.driverEdit?.flush(); this.handlers.start(); }, true); this.syncStart(); list.push(this.startButton); }
+      if (screen.canStart) { this.startButton = this.phaseAction('Start drawing', 'Starting drawing…', () => { this.driverEdit?.flush(); this.handlers.start(); }); this.syncStart(); list.push(this.startButton); }
     }
     if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
-      if (screen.canNext) list.push(button('Next race', () => this.handlers.next(), true));
+      if (screen.canNext) list.push(this.phaseAction('Next race', 'Starting the next race…', () => this.handlers.next()));
       if (screen.canChangeCircuit) list.push(button('Back to lobby', () => this.handlers.lobby(), !screen.canNext));
     } else if (screen.kind === 'results') {
       if (screen.canChangeCircuit) list.push(button('Back to lobby', () => this.handlers.lobby(), true));
@@ -816,6 +835,27 @@ export class Paddock {
     } else { this.actions.replaceChildren(...list); }
     if (screen.kind === 'menu') list[0]?.focus({ preventScroll: true });
     else if (focused) [...this.actions.querySelectorAll('button')].find(b => b.textContent?.trim() === focused)?.focus();
+  }
+  private phaseAction(label: string, pending: string, send: () => void) {
+    const action = button(label, () => {
+      if (this.phaseRequest !== undefined) return;
+      action.setAttribute('aria-disabled', 'true');
+      setText(this.status, pending);
+      this.phaseRequest = window.setTimeout(() => {
+        this.clearPhaseRequest();
+        if (this.status.textContent === pending) setText(this.status, 'No reply from the room. Try again.');
+      }, PHASE_REQUEST_MS);
+      send();
+    }, true);
+    action.dataset.phaseAction = '';
+    if (this.phaseRequest !== undefined) action.setAttribute('aria-disabled', 'true');
+    return action;
+  }
+  clearPhaseRequest() {
+    if (this.phaseRequest === undefined) return;
+    clearTimeout(this.phaseRequest);
+    this.phaseRequest = undefined;
+    this.actions.querySelector('[data-phase-action]')?.removeAttribute('aria-disabled');
   }
   /** One status line per meaningful change (screen readers hear it once). */
   private announce(screen: DuelScreen) {

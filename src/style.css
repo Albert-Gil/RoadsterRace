@@ -193,17 +193,22 @@
 }
 .paddock .paddock-settings .circuit-card-meta { font-size:10px; letter-spacing:.06em; white-space:nowrap; }
 .paddock .paddock-settings .circuit-card-meta > :first-child { overflow:hidden; text-overflow:ellipsis; }
-/* Short opacity fades in and out (src/duels/paddock.ts FADE_MS); none with reduced motion. */
+/* The modal closes before the tint fades, so the scene receives input throughout the reveal. */
+.paddock-reveal { position:fixed; inset:0; z-index:5; opacity:0; pointer-events:none; background:rgb(11 16 22 / 25%); }
 .duel-dialog.paddock { opacity:1; transition:opacity 180ms ease; }
-.duel-dialog.paddock[data-state="opening"], .duel-dialog.paddock[data-state="closing"] { opacity:0; }
-.duel-dialog.paddock[data-state="closing"] { pointer-events:none; }
+.duel-dialog.paddock[data-state="opening"] { opacity:0; }
+.paddock [data-phase-action][aria-disabled="true"] { cursor:wait; }
 /* A dropped connection during a race: a compact notice over the race. */
 .duel-dialog.paddock[data-compact="true"] { width:min(420px, calc(100vw - 24px)); height:auto; max-height:calc(100dvh - 24px); margin:max(12px, env(safe-area-inset-top)) auto auto; border:1px solid var(--raised-border); border-radius:12px; box-shadow:var(--shadow); }
 .duel-dialog.paddock[data-compact="true"]::backdrop { background:rgb(5 10 15 / 30%); }
 .duel-dialog.paddock[data-compact="true"] .paddock-art { display:none; }
 .duel-dialog.paddock[data-compact="true"] .paddock-panel { width:100%; height:auto; padding:16px 18px; gap:10px; }
 .duel-dialog.paddock[data-compact="true"] h2 { font-size:26px; }
-@media (prefers-reduced-motion: reduce) { .paddock .paddock-art, .duel-dialog.paddock { transition:none; } }
+@media (prefers-reduced-motion: reduce) {
+  .paddock-reveal { display:none; }
+  .paddock .paddock-art { transition:none; animation:none; }
+  .duel-dialog.paddock, .duel-dialog.paddock[data-state="opening"] { transition:none; opacity:1; }
+}
 :root { --ink: #0b1016; --raised: rgb(255 255 255 / 7%); --raised-border: rgb(255 255 255 / 13%); --shadow: 0 18px 50px rgb(0 0 0 / 45%); font-family: var(--font-body); color: var(--text); background: var(--ink); font-synthesis: none; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--ink); }

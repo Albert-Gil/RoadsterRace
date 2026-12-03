@@ -374,7 +374,7 @@ export class DuelClient {
     this.reportPreparation(view,sceneReady);
     const screen=duelScreen({view,sessionId:this.ownId,connection:this.disconnected?'reconnecting':'connected',sceneReady,sendingLine:this.waiting,menu:this.menu,order:this.latest?.order,intro:performance.now()<this.introUntil});
     this.paddock.raceBehind=view.phase==='countdown'||view.phase==='racing';
-    if(screen.kind==='race'){this.paddock.close(view.phase==='drawing');return;}
+    if(screen.kind==='race'){this.paddock.close();return;}
     const tip=screen.kind==='results'&&screen.grandPrix?undefined:this.coach.next(screen.kind,screen.isHost);
     this.paddock.room(screen,{code:this.room.roomId,link:location.href,venues:this.venueList(),maxSeats:this.maxSeats,finishes:view.driverProfiles?this.hooks.finishes:undefined,coach:tip&&{id:tip,dismiss:()=>{this.coach.dismiss(tip);this.present();}}});
     this.deadlineTick();
@@ -431,6 +431,7 @@ export class DuelClient {
       if(!this.paddock.open||this.paddock.shownTitle==='Waiting for lines')this.paddock.message('check-line','Check your line',undefined,[{label:'Return to drawing',action:()=>this.paddock.close(),primary:true}]);
       this.status.textContent=text;
     }else if(error.category==='lobby'){
+      this.paddock.clearPhaseRequest();
       if(this.view?.phase==='lobby'){this.paddock.settingsRejected();this.present();}
       if(this.view?.phase==='lobby'||this.view?.phase==='results')this.status.textContent=text;
     }

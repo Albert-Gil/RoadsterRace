@@ -77,6 +77,20 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await createRoom(host);
     const invite = new URL(host.url()); invite.searchParams.set('duelSceneDelay', '7000');
     await join(guest, invite.href);
+    await guest.emulateMedia({ reducedMotion: 'reduce' });
+    const trackReveals = (page: typeof host) => page.evaluate(() => {
+      const dialog = document.querySelector<HTMLDialogElement>('.duel-dialog.paddock')!;
+      const tint = document.querySelector<HTMLElement>('.paddock-reveal')!;
+      const duel = (window as any).__roadsterDuel;
+      const events: { phase: string; animation: boolean; pointerEvents: string; covered: boolean }[] = [];
+      (window as any).__testReveals = events;
+      new MutationObserver(() => {
+        if (dialog.open) return;
+        events.push({ phase: duel.view.phase, animation: tint.getAnimations().length > 0,
+          pointerEvents: getComputedStyle(tint).pointerEvents, covered: duel.covering });
+      }).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+    });
+    await Promise.all([host, guest].map(trackReveals));
     await host.getByRole('button', { name: 'Start drawing' }).click();
     await Promise.all([draw(host, false), draw(guest, true)]);
     const loading = guest.getByRole('dialog').getByRole('heading', { name: 'Loading circuit' });
@@ -87,6 +101,12 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect(guest.getByRole('dialog')).toHaveCount(0, { timeout: 5000 });
     await waitForPhase(guest, 'racing', 5000);
     await expect(guest.locator('.countdown')).toBeHidden();
+    const reveals = (page: typeof host) => page.evaluate(() => (window as any).__testReveals);
+    expect(await reveals(host)).toContainEqual({ phase: 'drawing', animation: true, pointerEvents: 'none', covered: false });
+    expect(await reveals(guest)).toEqual(expect.arrayContaining([
+      { phase: 'drawing', animation: false, pointerEvents: 'none', covered: false },
+      { phase: 'racing', animation: false, pointerEvents: 'none', covered: false },
+    ]));
     await guest.locator('.pause-button').click();
     const menu = guest.getByRole('dialog', { name: 'Race menu' });
     await expect(menu.getByRole('button', { name: 'Resume' })).toBeFocused();
@@ -101,7 +121,9 @@ test('a device still loading its circuit shows Loading circuit, then joins the r
     await expect.poll(() => renderId(guest), { timeout: 20000 }).toBeGreaterThan(racing);
     for (const page of [host, guest]) {
       const d = page.getByRole('dialog');
-      await expect(d.getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 200000 });
+      const score = d.getByRole('heading', { name: 'Race results' });
+      await expect(score).toBeVisible({ timeout: 200000 });
+      await expect(score).toBeFocused();
       await expect(d.locator('.seat-result')).toHaveCount(2);
     }
     // The guest's first race was hidden behind Loading circuit for its countdown and first seconds: that time is

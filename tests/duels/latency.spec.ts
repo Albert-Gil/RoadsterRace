@@ -38,8 +38,22 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await expect(host.getByRole('dialog').locator('p').filter({ hasText: 'Joined' })).toHaveCount(2, { timeout: 45000 })
       .catch(async error => { throw new Error(`The guest did not join. Guest dialog: ${await said(guest)}`, { cause: error }); });
+    const starting = await host.evaluateHandle(() => {
+      const status = document.querySelector('.paddock-status')!;
+      const observed = { pending: false };
+      const observer = new MutationObserver(() => {
+        if (status.textContent === 'Starting drawing…' && document.querySelector('[data-phase-action][aria-disabled="true"]')) {
+          observed.pending = true;
+          observer.disconnect();
+        }
+      });
+      observer.observe(status, { childList: true, characterData: true, subtree: true });
+      return observed;
+    });
     await host.getByRole('button', { name: 'Start drawing' }).click();
     await Promise.all([draw(host, false), draw(guest, true)]);
+    expect(await starting.jsonValue()).toEqual({ pending: true });
+    await starting.dispose();
     await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 30000)));
     // Press Hop and Thrust together: each command gets exactly one private outcome (no player-facing toast).
     await host.waitForTimeout(1500);
