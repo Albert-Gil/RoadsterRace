@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | B32 and UX-01 through UX-05 | Private lobby, game menus, related tests and plans |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — Private room and race setup UX
+- `915f586` implements B32 and UX-01 through UX-05. UX-06 is closed because the existing attenuation meets the owner’s need.
+- Typecheck and 66 room tests passed. Four local two-browser tests passed, including phone layouts, lobby updates and a complete Grand Prix. Solo random selection and format toggling passed. Next action is B32.3 on a physical iPhone after Pages deploys.
 
 ### 2026-12-02 — Codex — 20 Hz rival buffer trial
 - `88799e7` adds an opt-in 80 ms base and retains per-ability frame windows. Typecheck, build, 32 focused tests and the two-browser 150 ± 40 ms comparison passed locally. The matched replay and handset protocol are in the SYNC plan. The handset adoption gate remains open.
