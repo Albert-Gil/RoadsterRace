@@ -105,6 +105,7 @@ describe('tutorial copy and layout', () => {
     expect(planningPanel({ ...view, tutorial: false, preview: false })).not.toContain('tutorial-example');
     expect(tutorialIntroPanel()).toContain('data-action="tutorial-draw"');
     const done = tutorialCompletePanel(25.5);
-    expect(['play', 'tutorial', 'home'].every(a => done.includes(`data-action="${a}"`))).toBe(true);
+    expect(['play', 'tutorial'].every(a => done.includes(`data-action="${a}"`))).toBe(true);
+    expect(done).not.toContain('data-action="home"');
   });
 });

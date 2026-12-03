@@ -84,7 +84,7 @@ test('bad/full/blocked storage cannot interrupt challenge completion', () => {
   const s = new ChallengeStore({ getItem() { throw Error('blocked'); }, setItem() { throw Error('quota'); } }); expect(s.record({ id: 'alpine-precision', source: 'live', human: true, completed: true })).toBe(true); expect(s.persistent).toBe(false); expect(s.state.completed).toEqual(['alpine-precision']);
 });
 test('challenge menu stays separate from live race UI', () => {
-  const html = challengesPanel({ version: 1, completed: ['alpine-precision'] }, true); expect(html.match(/data-action="challenge-start"/g)).toHaveLength(3); expect(html).toContain('Play again'); expect(html).toContain('data-action="home"');
+  const html = challengesPanel({ version: 1, completed: ['alpine-precision'] }, true); expect(html.match(/data-action="challenge-start"/g)).toHaveLength(3); expect(html).toContain('Play again'); expect(html).not.toContain('data-action="home"');
   const layout = phaseLayout('challenges'); expect(layout.sceneLayout).toBe('setup'); expect(layout.menuMusic).toBe(true); expect(layout.hudVisible).toBe(false); expect(layout.padVisible('hop')).toBe(false);
 });
 test('both Fleet branches physically land in one lap and produce challenge evidence without physics assistance', () => {
