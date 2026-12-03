@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-03 | UX-03.1, UX-04.1, B32.4, B32.3 | Private lobby UI, checks and plans |
 
 
 
