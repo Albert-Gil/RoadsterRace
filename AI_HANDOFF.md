@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Fix public smoke lobby flow | tools/public-smoke.mjs |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Fix public smoke for lobby profiles
+- `30d3632` moves profile edits into the lobby and verifies the guest name reaches the host. The smoke passed against the local client and room server. Both seats left and /stats reported zero rooms.
+- Next action is the [queued Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47030933843). Deploy the verified room server if the Render hook is still unavailable.
 
 ### 2026-12-03 — Codex — Fix Private Duels release gate
 - `ff7ba55` releases test rooms on consented leave and bounds rendered own-car corrections. The CI evidence showed a full test server at room creation. The low-FPS backwards motion was reproduced locally.
