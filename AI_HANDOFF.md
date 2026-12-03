@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Investigate owner-car feel against local racing | AI_HANDOFF.md |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Private driver feel compared with local racing
+- On build dd8b9c6, the two Uniou traces show 84–95 ms from press to Hop rise and 97–107 ms to the first Thrust speed increase. The room uses LocalRace. Owner rendering projects along the line and waits for confirmed flight and abilities. The 80 ms parameter targets rivals.
+- A synthetic Newport practice-line replay at 60 FPS and 20 Hz snapshots used matching source blobs, one grounded car and no abilities. With immediate aligned delivery, zero lead repeatedly selected buffered playback. Keeping the grounded timeline active in the experiment reduced p95 absolute step-length error against local from 0.902 m to 0.013 m. With 50 ms RTT and uniform arrivals the current renderer measured 0.020 m. Device prevalence remains unmeasured.
+- Suggested order for [SYNC-01 and SYNC-04](docs/plans/pending/online-prediction-refresh.md): cover the zero-lead boundary, then trial shared owner physics and tick-based ability reconciliation against local on real hardware. Keep the 20 Hz broadcast during comparison. Investigation only.
 
 ### 2026-12-03 — Codex — Private Room playtest tasks
 - `2372ca1` records UX-03.1 lobby autosave, UX-04.1 custom Private Grand Prix setup, B32.4 larger car images, and B32.3 phone verification in the [Next queue](docs/plans/PROGRESS.md#next-queue). Next implementation item in this P2 batch is UX-03.1.
