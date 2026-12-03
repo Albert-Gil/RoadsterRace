@@ -3,7 +3,7 @@ import { duelEndpoint } from '../duels/seat';
 import { cleanDriverName } from '../presentation/race-settings';
 import type { DrawSample } from '../core/types';
 import { normalizeCupCode } from './codes';
-import { homeIcon } from '../ui/panels/common';
+import { homeButtonContent } from '../ui/panels/common';
 import { CUP_DEADLINE_DAYS, CUP_DEFAULT_DRAW_SECONDS, CUP_DRAW_SECONDS, CUP_ERROR_TEXT, CUP_MAX_LAPS, CUP_PROTOCOL, type CupErrorReason, type CupPress, type CupView } from './protocol';
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pressOne, segmentedMarkup, setupLabel, wireDriverCard } from '../presentation/setup-parts';
 
@@ -84,7 +84,7 @@ export class CupClient {
     const home = button('Home', () => this.leave());
     home.className = 'quiet-button home-link paddock-home';
     home.setAttribute('aria-label', 'Home');
-    home.innerHTML = homeIcon + '<span>Home</span>';
+    home.innerHTML = homeButtonContent;
     const head = el('header', '', 'paddock-head'); head.append(home, el('span', CUP_TITLE, 'paddock-kicker'), this.title, this.line);
     this.panel.append(head, this.body, this.actions, this.status);
     this.dialog.append(art, this.panel);

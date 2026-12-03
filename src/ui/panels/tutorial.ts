@@ -35,7 +35,7 @@ export const TUTORIAL_COPY = {
 
 export function tutorialIntroPanel() {
   const c = TUTORIAL_COPY.intro;
-  return `<span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2><p>${c.body}</p><div class="steps"><span><b>01</b> Draw a line</span><span><b>02</b> Thrust</span><span><b>03</b> Hop</span></div><div class="panel-actions"><button class="primary-button" data-action="tutorial-draw">Start tutorial ${arrow}</button><button class="text-button" data-action="home">Home</button></div>`;
+  return `<span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2><p>${c.body}</p><div class="steps"><span><b>01</b> Draw a line</span><span><b>02</b> Thrust</span><span><b>03</b> Hop</span></div><div class="panel-actions"><button class="primary-button" data-action="tutorial-draw">Start tutorial ${arrow}</button></div>`;
 }
 
 /** The floating coach card for a step; empty string hides it. */
@@ -48,5 +48,5 @@ export function tutorialCoach(step: CoachStep | null) {
 
 export function tutorialCompletePanel(lapTime: number | undefined) {
   const c = TUTORIAL_COPY.complete;
-  return `<span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2>${lapTime === undefined ? '' : `<div class="finish-time">${formatTime(lapTime)}</div>`}<p>${c.body}</p><div class="panel-actions"><button class="primary-button" data-action="play">Solo Race ${arrow}</button><button class="text-button" data-action="tutorial">Try the tutorial again</button><button class="secondary-button" data-action="home">Home</button></div>`;
+  return `<span class="eyebrow">${c.eyebrow}</span><h2>${c.title}</h2>${lapTime === undefined ? '' : `<div class="finish-time">${formatTime(lapTime)}</div>`}<p>${c.body}</p><div class="panel-actions"><button class="primary-button" data-action="play">Solo Race ${arrow}</button><button class="text-button" data-action="tutorial">Try the tutorial again</button></div>`;
 }

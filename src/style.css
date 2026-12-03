@@ -313,6 +313,16 @@ kbd { font: 600 11px/1 var(--font-body); border: 1px solid var(--raised-border);
 .home-link, .settings-button { display: none; }
 .quiet-button.home-link { min-height: 44px; padding: 0 16px 0 12px; border: 1px solid var(--raised-border); border-radius: 22px; background: rgb(16 22 30 / 72%); color: var(--text); }
 .home-link .icon { width: 18px; height: 18px; }
+.panel > .panel-home { display:inline-flex; position:absolute; z-index:1; inset-block-start:10px; inset-inline-end:14px; }
+.panel:has(> .panel-home) > :is(.collection-heading, .ready-head, .tag-pair, .eyebrow, h2) { padding-inline-end:86px; }
+.settings-nav { display:flex; align-items:center; gap:8px; }
+.settings-nav .settings-home { display:inline-flex; }
+.ballot-option .icon { width:16px; height:16px; margin-inline-end:4px; vertical-align:middle; }
+@media (max-width:700px), (max-height:450px) {
+  .panel:has(> .panel-home) > :is(.collection-heading, .ready-head, .tag-pair, .eyebrow, h2) { padding-inline-end:54px; }
+  .panel > .panel-home, .settings-nav .settings-home { width:44px; padding:0; justify-content:center; }
+  :is(.panel-home, .settings-home) span { display:none; }
+}
 .playground:is([data-phase="setup"], [data-phase="handoff"]) .home-link { display: inline-flex; }
 .playground:is([data-phase="welcome"], [data-phase="setup"]) .settings-button { display: inline-flex; }
 .playground[data-phase="setup"] .topbar-center { display: flex; }

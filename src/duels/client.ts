@@ -296,7 +296,7 @@ export class DuelClient {
     if(removed){room.reconnection.enabled=false;this.clearRoomInvite();}
     this.paddock.message(removed?'removed':'closed',removed?'Removed from room':'Room closed',
       removed?describeDuelError(duelError('removed')):code===4003?describeDuelError(duelError('server-updating')):undefined,
-      [{label:'Home',action:()=>this.leave(),primary:true}]);
+      []);
   }
   private forgetRejoin(code:string,token?:string,held?:HeldSeat){
     if(token)forgetSeat(token);

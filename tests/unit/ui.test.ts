@@ -95,17 +95,15 @@ describe('panel markup', () => {
 });
 
 describe('navigation and sizing', () => {
-  test('Home is in the planning rail (Exit stands in for it in tours and the tutorial) and on the ready screen', () => {
-    const view = { playerCount: 1, turn: 0, playerName: () => 'P', humans: () => 1, inTour: false };
+  test('the shell owns the setup and handoff Home control and the drawing rail keeps its exit', () => {
+    const view = { playerCount: 1, turn: 0, playerName: () => 'Solo', humans: () => 1, inTour: false };
     expect(planningPanel({ ...view, preview: false })).toContain('data-action="home"');
     expect(planningPanel({ ...view, preview: true })).toContain('data-action="home"');
     expect((planningPanel({ ...view, inTour: true, preview: false }).match(/data-action="home"/g) ?? []).length).toBe(1);
-    expect(readyPanel({ playerCount: 2, lapCount: 1, readyPlayers: [false, false], ghostSeconds: 3, playerName: i => `P${i}` })).toContain('data-action="home"');
     expect(appShellMarkup()).toContain('class="quiet-button home-link" data-action="home"');
-    // Setup and handoff rely on the header's Home: they carry no second one.
     expect(handoffPanel({ confirmedCount: 1, playerCount: 2, turn: 1, playerName: () => 'Bea' })).not.toContain('data-action="home"');
     expect(raceSetupMarkup(defaultPreferences(), 1, undefined, { mode: 'solo-race', difficulty: 'normal', seed: 1 })).not.toContain('data-action="home"');
-    expect((pausedPanel({ soundOn: true, status: '' }).match(/data-action="home"/g) ?? []).length).toBe(1);
+    expect(pausedPanel({ soundOn: true, status: '', counted: true })).toContain('data-action="cup-back"');
   });
   test('Settings holds sound, touch test, graphics and renderer; setup no longer does', () => {
     const html = settingsPanel({ soundOn: false, graphics: { choice: 'auto', level: 'medium', renderer: 'webgpu', activeRenderer: 'webgl2' }, buildId: 'abc<1>' });

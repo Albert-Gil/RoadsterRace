@@ -1,4 +1,4 @@
-import { homeIcon } from '../ui/panels/common';
+import { homeButtonContent } from '../ui/panels/common';
 import { assetUrl } from '../presentation/urls';
 import { finishFor } from '../presentation/race-settings';
 import { pressTracker } from '../input/press-guard';
@@ -192,7 +192,7 @@ export class Paddock {
     this.dialog.setAttribute('aria-labelledby', this.title.id);
     this.homeButton.className = 'quiet-button home-link paddock-home';
     this.homeButton.setAttribute('aria-label', 'Home');
-    this.homeButton.innerHTML = homeIcon + '<span>Home</span>';
+    this.homeButton.innerHTML = homeButtonContent;
     this.head.append(this.homeButton, el('span', 'Private Race', 'paddock-kicker'), this.title, this.line, this.code, this.progressLabel, this.progress, this.time, this.joinArea);
     this.time.hidden = true; this.time.setAttribute('role', 'timer');
     // The host settings are attached only while shown, so the entry form's own Circuit picker is the only one.
@@ -268,7 +268,6 @@ export class Paddock {
   private layout(kind: string) {
     this.progress.hidden = this.progressLabel.hidden = true;
     this.dialog.dataset.screen = kind; this.panel.removeAttribute('data-wide');
-    this.homeButton.hidden = kind === 'message';
     this.joinArea.hidden = kind !== 'entry';
     // Entry and room use the Race Setup frame (toggled, not flipped, so an update keeps the scroll position).
     const framed = kind === 'entry' || kind === 'room';
@@ -376,11 +375,7 @@ export class Paddock {
     this.line.textContent = ''; this.code.hidden = true; this.seats.hidden = true; this.renderCoach(undefined); this.settingsBox.remove();
     if (text) { this.body.hidden = false; this.body.append(el('p', text)); }
     this.actionKey = '';
-    this.actions.replaceChildren(...actions.map(a => {
-      const control = button(a.label, a.action, a.primary);
-      if (a.label === 'Home') control.insertAdjacentHTML('afterbegin', homeIcon);
-      return control;
-    }));
+    this.actions.replaceChildren(...actions.map(a => button(a.label, a.action, a.primary)));
   }
 
   /** Set by the client: a race is on screen behind the paddock (reconnecting stays compact then). */

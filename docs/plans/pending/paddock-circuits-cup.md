@@ -267,7 +267,7 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 
 ## Speed Cup mobile usability follow-up (owner feedback 2026-12-03)
 
-Status: CUP-05 and CUP-06 implemented. CUP-07 adds phone-size browser checks for Speed Cup. Physical iPhone acceptance and cross-menu checks after UX-13 remain pending.
+Status: CUP-05 and CUP-06 implemented. CUP-07 adds phone-size browser checks for Speed Cup. UX-13 adds shared Home checks across local menus. Browser and physical iPhone acceptance remain pending.
 
 #### CUP-05 — Put join code at the top
 Place the Speed Cup join-code input and Join action near the top of its entry menu, visible on the first portrait iPhone screen. Reuse established private-room UX patterns; preserve code validation, paste, errors and joining existing cups. Deliverable: updated entry screen and focused join-flow verification.
@@ -276,4 +276,4 @@ Place the Speed Cup join-code input and Join action near the top of its entry me
 Rework the lobby for narrow iPhone portrait screens: eliminate clipped content and unintended horizontal overflow, keep all player, standings and control information accessible, respect safe areas and support text wrapping. Check landscape and wider displays for regressions. Deliverable: responsive lobby and layout verification.
 
 #### CUP-07 — Verify Speed Cup and shared Home navigation
-The Speed Cup browser case covers first-screen Join, malformed and missing codes, a valid typed code, standings layout in both orientations and Home returning to the game menu. After UX-13, verify shared Home across the remaining menu flows. Check Speed Cup on a physical iPhone and record the device and result.
+The Speed Cup browser case covers first-screen Join, malformed and missing codes, a valid typed code, standings layout in both orientations and Home returning to the game menu. The UX-13 browser case checks Home in race setup, Settings, Collection, Challenges and Tutorial. Check Speed Cup on a physical iPhone and record the device and result.

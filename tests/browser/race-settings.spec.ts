@@ -96,3 +96,42 @@ test('garage fits phone portrait/landscape and tablet with reachable names, pain
     await page.screenshot({ path: `artifacts/race-settings/garage-${width}x${height}.png` });
   }
 });
+
+test('UX-13: menu Home stays in the header in portrait and landscape', async ({ page }) => {
+  test.setTimeout(120_000);
+  const home = page.getByRole('button', { name: 'Home', exact: true });
+  const verify = async (placement: RegExp, control = home) => {
+    await expect(control).toHaveCount(1);
+    await expect(control).toHaveClass(placement);
+    await expect(control).toBeInViewport({ ratio: 1 });
+    await expect(control.locator('svg path')).toHaveAttribute('d', 'm3 11 9-8 9 8M5 9v12h5v-7h4v7h5V9');
+    const box = await control.boundingBox();
+    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBeGreaterThanOrEqual(44);
+  };
+  for (const viewport of [{ width: 375, height: 667 }, { width: 667, height: 375 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/?circuit=golden-gate');
+    await waitForPhase(page, 'welcome');
+
+    await page.getByRole('button', { name: 'Solo Race', exact: true }).click();
+    await waitForPhase(page, 'setup');
+    await verify(/home-link/);
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    const settingsHome = page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Home', exact: true });
+    await verify(/settings-home/, settingsHome);
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await waitForPhase(page, 'setup');
+    await page.getByRole('button', { name: 'Settings', exact: true }).click();
+    await settingsHome.click();
+    await waitForPhase(page, 'welcome');
+
+    for (const [label, phase] of [['Collection', 'collection'], ['Challenges', 'challenges'], ['Tutorial', 'tutorial-intro']] as const) {
+      await page.getByRole('button', { name: label, exact: true }).click();
+      await waitForPhase(page, phase);
+      await verify(/panel-home/);
+      await home.click();
+      await waitForPhase(page, 'welcome');
+    }
+  }
+});

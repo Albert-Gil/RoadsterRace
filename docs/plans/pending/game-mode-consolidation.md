@@ -84,4 +84,4 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 #### UX-13 — Consistent Home navigation across menus
 
-**Status:** Planned, owner request 2026-12-03. Audit all menus and use the Private Room Home control as the reference for consistent icon and placement, adapted to safe areas and orientation. Preserve existing session-exit and confirmation semantics; do not silently discard an active session. Deliverable: consistent accessible Home control across applicable menus, with navigation and layout checks. Coordinate Speed Cup verification with CUP-07 in [the Cup plan](paddock-circuits-cup.md#cup-07--verify-speed-cup-and-shared-home-navigation).
+**Status:** Implemented. Home uses the Private Race house icon and the top-right menu header on local setup, handoff, ready, pause, results, settings, tutorial, collection and challenges, and in Private Race and Speed Cup. The active drawing rail stays in place. Championship exit confirmations and player-by-player results votes keep their existing safeguards. Speed Cup pause and results offer Home and Back to the cup. Browser verification and a physical iPhone check are pending.

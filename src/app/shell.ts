@@ -1,6 +1,6 @@
 import { ARCH_MAX_SEATS } from '../core/seat-limits';
 import { assetUrl } from '../presentation/urls';
-import { homeIcon, settingsIcon } from '../ui/panels/common';
+import { menuHomeButton, settingsIcon } from '../ui/panels/common';
 
 /** Static application frame. Phase content is rendered into #panel, #settings, #race-controls and the canvas. */
 export const appShellMarkup = () => `
@@ -13,7 +13,7 @@ export const appShellMarkup = () => `
     <header class="topbar">
       <a class="brand" href="${assetUrl('')}" aria-label="Roadster Race home"><img class="brand-mark" alt="" width="46" height="36"><span class="brand-name"></span></a>
       <div class="topbar-center"><span id="mode-label">SOLO RACE</span><span class="topbar-title">Race setup</span></div>
-      <div class="header-actions"><button class="quiet-button home-link" data-action="home" aria-label="Home">${homeIcon}<span>Home</span></button><button class="icon-button settings-button" data-action="settings" aria-label="Settings" aria-haspopup="dialog">${settingsIcon}</button></div>
+      <div class="header-actions"><button class="icon-button settings-button" data-action="settings" aria-label="Settings" aria-haspopup="dialog">${settingsIcon}</button>${menuHomeButton()}</div>
     </header>
     <section class="race-hud" aria-label="Race timing" hidden><div><small>TIME</small><strong id="race-time">00:00.00</strong></div><span class="hud-divider"></span><div><small id="lap-label">LAP</small><strong id="race-lap">1 <i>/ 2</i></strong></div><span class="hud-divider"></span><div><small id="pace-label">PACE</small><strong id="race-speed">0 <i>km/h</i></strong></div></section>
     <section id="panel" class="panel" aria-live="polite"></section>

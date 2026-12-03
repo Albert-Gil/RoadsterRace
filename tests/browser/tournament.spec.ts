@@ -100,11 +100,11 @@ test('custom schedule supports repeated circuits, 12 races, reorder, save/exit a
   await page.getByLabel('Number of tournament races').selectOption('2');
   await page.getByRole('button', { name: '6 laps', exact: true }).click(); await page.getByRole('button', { name: 'Start tournament', exact: false }).click();
   const ready = await state(page); expect(ready.tournament.rounds.map((r: any) => r.circuitId)).toEqual(['golden-gate', 'golden-gate']); expect(ready.tournament.laps).toBe(6); expect(ready.tournament.seats).toEqual(['p0', 'p1', 'p2', 'p3']);
-  await page.getByRole('button', { name: 'Save and exit', exact: true }).click(); await page.getByRole('button', { name: 'Keep playing', exact: false }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click(); await page.getByRole('button', { name: 'Keep playing', exact: false }).click();
   expect((await state(page)).phase).toBe('tour-intro');
-  await page.getByRole('button', { name: 'Save and exit', exact: true }).click(); await page.getByRole('button', { name: 'Save and exit', exact: true }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click(); await page.getByRole('button', { name: 'Save and exit', exact: true }).click();
   await page.reload(); await page.getByRole('button', { name: 'Resume tournament', exact: false }).click(); expect((await state(page)).tournament.seats).toEqual(['p0', 'p1', 'p2', 'p3']);
-  await page.getByRole('button', { name: 'Save and exit', exact: true }).click(); await page.getByRole('button', { name: 'Save and exit', exact: true }).click();
+  await page.getByRole('button', { name: 'Home', exact: true }).click(); await page.getByRole('button', { name: 'Save and exit', exact: true }).click();
   await page.getByRole('button', { name: 'Discard tournament', exact: true }).click(); await page.getByRole('button', { name: 'Discard tournament', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Resume tournament', exact: false })).toHaveCount(0);
 });

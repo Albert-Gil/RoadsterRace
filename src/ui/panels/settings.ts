@@ -2,7 +2,7 @@
 import { escapeHtml } from '../../presentation/race-settings';
 import { graphicsChoices, lowerLevel as graphicsLevelBelow, type GraphicsChoice, type RendererChoice } from '../../presentation/graphics';
 import { graphicsTiers, type GraphicsLevel } from '../../presentation/themes';
-import { chevronIcon, closeIcon, deviceIcon, soundIcon, switchMark } from './common';
+import { menuHomeButton, chevronIcon, closeIcon, deviceIcon, soundIcon, switchMark } from './common';
 import { MAX_RACING_SAMPLES, SLOW_FRAME_MS, type RaceFrameSample, type TierChange } from '../../presentation/race-sampler';
 
 export interface RenderStats { scale: number; frameP50Ms: number | null; frameP95Ms: number | null; stepDowns: number }
@@ -86,7 +86,7 @@ export function raceGraphicsNote(value?: RaceGraphics) {
 }
 export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId }: SettingsView) {
   return `<div class="settings-body">
-    <div class="settings-head"><h2 id="settings-title">Settings</h2><button class="icon-button" data-action="close-settings" aria-label="Close settings">${closeIcon}</button></div>
+    <div class="settings-head"><h2 id="settings-title">Settings</h2><div class="settings-nav"><button class="icon-button" data-action="close-settings" aria-label="Close settings">${closeIcon}</button>${menuHomeButton('settings-home')}</div></div>
     <div class="settings-grid">
       <div class="settings-column">
         <section class="setting-group" aria-labelledby="settings-audio"><h3 id="settings-audio" class="setting-label">Audio</h3>${soundToggle(soundOn, true)}<p class="setting-note">Engine, effects and menu music.</p></section>

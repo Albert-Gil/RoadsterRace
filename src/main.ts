@@ -51,6 +51,7 @@ import type { Ability, CompiledRoute, DrawSample, DrawingTrim } from './core/typ
 import { PointerOwnership } from './input/ownership';
 import { InputRouter } from './input/router';
 import { appShellMarkup } from './app/shell';
+import { menuHomeButton } from './ui/panels/common';
 import { modeLabel, phaseLayout, type Phase } from './app/phases';
 import { arrivesHome, nextHero } from './app/hero';
 import { installDevApi } from './app/dev-api';
@@ -595,7 +596,9 @@ function renderPanel(message?: string) {
   const displayedCount = phase === 'setup' ? setupCount : playerCount;
   document.querySelector('#mode-label')!.textContent = duel ? 'PRIVATE DUEL' : modeLabel(sessionOptions.mode, displayedCount);
   const html = panelMarkup(message);
-  if (html !== null) panel.innerHTML = html+(phase==='results'&&sessionOptions.mode!=='tutorial'?((activeChallenge ? challengeResults(activeChallenge, challengeAttemptComplete, challengeTracker?.vessels ?? 0, practiceTurns.size > 0 || activeTour?.challengeEligible === false, !!activeTour && activeTour.state.results.length === activeTour.state.rounds.length) : '')+'<div class="collection-results">'+(resultAwards.length?'<p role="status">'+resultAwards.map(escapeHtml).join(' · ')+'</p>':'')+'<button class="text-button" data-action="collection">Collection ↗</button><button class="text-button" data-action="challenges">Challenges ↗</button></div>'):'');
+  const home = ['collection', 'challenges', 'tutorial-intro', 'tour-intro', 'ready', 'paused'].includes(phase)
+    || (phase === 'results' && !ballotActive()) ? menuHomeButton('panel-home') : '';
+  if (html !== null) panel.innerHTML = home+html+(phase==='results'&&sessionOptions.mode!=='tutorial'?((activeChallenge ? challengeResults(activeChallenge, challengeAttemptComplete, challengeTracker?.vessels ?? 0, practiceTurns.size > 0 || activeTour?.challengeEligible === false, !!activeTour && activeTour.state.results.length === activeTour.state.rounds.length) : '')+'<div class="collection-results">'+(resultAwards.length?'<p role="status">'+resultAwards.map(escapeHtml).join(' · ')+'</p>':'')+'<button class="text-button" data-action="collection">Collection ↗</button><button class="text-button" data-action="challenges">Challenges ↗</button></div>'):'');
   if ((phase === 'drawing' || phase === 'preview') && duel)
     duel.mountDrawingClock(panel.querySelector('.private-planning-guide'));
 }
@@ -706,7 +709,7 @@ function startRace(resume = false) {
 function pauseRace(reason='user') { if(duel){if(reason==='user' && phase==='racing')duel.pause();return;} if (phase !== 'racing' && phase !== 'countdown' && phase !== 'coaching') return;pauseReason=reason; clearRaceInput(); setPhase('paused'); }
 function goHome(force = false) {
   if(duel){duel.leave();return;}
-  if(cupRun||cupReplay){leaveCupRace();return;}
+  if(cupRun||cupReplay){leaveCupRace(undefined, phase==='paused'||phase==='results');return;}
   if (activeTour && activeTour.state.results.length < activeTour.state.rounds.length && !force) { exitReturn = phase === 'racing' || phase === 'countdown' ? 'paused' : phase; cancelStroke(); clearRaceInput(); persistTour(); setPhase('tour-exit'); return; }
   if (activeTour && activeTour.state.results.length === activeTour.state.rounds.length) { savedTour = null; discardTournament(); }
   activeTour = null; exitTutorial(); leaveChallenge();
@@ -887,7 +890,7 @@ function runAction(target: HTMLElement | undefined) {
   }
   if (action === 'start-session') { preferences.drivers.forEach((driver, i) => driver.name = cleanDriverName(driver.name, i)); saveSettings(); if (sessionOptions.mode!=='time-trial' && tourSetup.enabled) { if (savedTour) setPhase('tour-replace'); else startTournament(); } else newSession(setupCount); }
   if (action === 'take-turn' && phase === 'handoff') beginDrawing();
-  if (action === 'home') goHome();
+  if (action === 'home') { closeSettings(); goHome(); }
   if (action === 'configure-race') { const count = challengeReturn?.setupCount ?? humans(); goHome(); setupCount = count; setPhase('setup'); }
   // A locked counted run (or a replay) cannot be redrawn or restarted.
   if ((cupRun?.locked || cupReplay) && ['redraw', 'redraw-all', 'retry'].includes(action ?? '')) return;
@@ -1147,11 +1150,16 @@ function expireCupDrawing(){
   leaveCupRace('Time is up. That drawing does not count yet. Resume it or draw again.');
 }
 /** Leaves a counted run or a replay for the cup screens. A locked run that is left still counts. */
-function leaveCupRace(message?:string){
+function leaveCupRace(message?:string, toHome=false){
   const counted=cupRun,samples=drawing.samples.slice();
   const save=counted&&!counted.locked&&!counted.locking&&samples.length>=2?counted.run.saveDraft(samples):Promise.resolve();
   stopCupDrawClock();
   cupRun=undefined;cupReplay=undefined;
+  if(toHome&&cup){
+    cup.leave();
+    void save.catch(()=>showNotice('The drawing draft could not be saved.',4));
+    return;
+  }
   cancelStroke();clearRaceInput();playerCount=1;turn=0;route=null;race=null;confirmedRoutes=[];readyPlayers=[];
   renderControls();world.setPlayers(1);applyDriverPresentation();world.setPlanningPlayer(null);world.drawLine(null);world.showError();world.vehicle.update(startPose());notice.textContent='';setPhase('welcome');
   void save.then(()=>cup?.reopen(message));
