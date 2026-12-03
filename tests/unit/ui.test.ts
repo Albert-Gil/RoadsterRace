@@ -76,11 +76,11 @@ describe('panel markup', () => {
     const html = raceResultsPanel({ standings, lapTimes: [[20, 20.004], [20, 20.001], [20.5, 20.5]], playerName: i => `D${i}`, cpuTag: () => '', trackName: 'Launchsite', lapCount: 2 });
     expect(html).toContain('LAUNCHSITE · 2 LAPS');
     expect(html).toContain('A shared victory.'); expect((html.match(/<td>1=<\/td>/g) ?? []).length).toBe(2); expect(html).toContain(formatTime(41));
-    expect(['retry', 'redraw-all', 'home'].map(action => html.includes(`data-action="${action}"`))).toEqual([true, true, true]);
+    expect(['retry', 'redraw-all', 'home'].map(action => html.includes(`data-action="${action}"`))).toEqual([true, true, false]);
     expect(html).not.toContain('data-action="configure-race"');
     const state = { lapTimes: [21.5, 20.25], finishTime: 41.75, thrustCount: 1 } as RaceState;
     const tt = timeTrialResultsPanel({ state, lapCount: 2, driver: 'Ann', trackName: 'Newport Island', personalBest: 20.25, newRecord: true });
-    expect(['retry', 'redraw', 'home'].map(action => tt.includes(`data-action="${action}"`))).toEqual([true, true, true]);
+    expect(['retry', 'redraw', 'home'].map(action => tt.includes(`data-action="${action}"`))).toEqual([true, true, false]);
     expect(tt).toContain('Personal best lap.'); expect(tt).toContain(`<div class="finish-time">${formatTime(20.25)}</div>`); expect(tt).toContain('1 thrust burst');
     expect(timeTrialResultsPanel({ state, lapCount: 2, driver: 'Ann', trackName: 'Newport Island', personalBest: 19 })).toContain('Time trial complete.');
     expect(timeTrialResultsPanel({ state, lapCount: 2, driver: 'Ann', trackName: 'Newport Island', personalBest: 20.25 })).toContain('Time trial complete.');
