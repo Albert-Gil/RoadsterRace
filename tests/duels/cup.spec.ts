@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { checkRoomCode } from '../../src/duels/codes';
-import { waitForPhase } from '../browser/ui';
+import { REAL_SPEED, waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { circuitCard } from './pick';
 
@@ -50,7 +50,8 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
   test.setTimeout(480_000);
   const host = await player(browser), guest = await player(browser);
   try {
-    await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click();
+    // Keep the real fixed-step timing while a stalled software frame catches up.
+    await host.goto('/' + REAL_SPEED); await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Speed Cup' }).click();
     const dialog = host.getByRole('dialog');
     await dialog.getByLabel('Driver name', { exact: true }).fill('Harbor Racer');
@@ -74,8 +75,9 @@ test('a Weekend Cup: create, counted runs timed by the server, join from the lin
     const hostTime = Number((await dialog.locator('[data-circuit="coastal-launch"] .cup-circuit-status').textContent())!.match(/([\d.]+) s/)![1]);
     expect(hostTime).toBeGreaterThan(5);
 
-    // The guest watches a replay on the page's own clock: catch up after slow test frames instead of pausing it.
-    await guest.goto(link + '&simRate=1');
+    // Retain the same clock for the guest's counted run and replay.
+    expect(new URL(link).searchParams.get('simRate')).toBe('1');
+    await guest.goto(link);
     const guestDialog = guest.getByRole('dialog');
     await expect(guestDialog.getByRole('heading', { name: 'Test Cup' })).toBeVisible({ timeout: 60000 });
     await guestDialog.getByLabel('Driver name', { exact: true }).fill('Guest 1');

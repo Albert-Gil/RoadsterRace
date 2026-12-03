@@ -148,7 +148,9 @@ export class OwnCarDisplay {
     if (this.shown?.mode === 'lead' && mode === 'lead') {
       const targetDistance = routeDistanceNear(this.route, target, this.shown.distance);
       const gap = this.wrap(targetDistance - this.shown.distance);
-      const dt = this.leadSample ? Math.min(250, Math.max(0, now - this.leadSample.now)) : 0;
+      // Ordinary travel uses the full frame interval, even when software rendering stalls.
+      const dt = this.leadSample ? Math.max(0, now - this.leadSample.now) : 0;
+      const correctionDt = Math.min(250, dt);
       const moved = this.leadSample ? this.wrap(targetDistance - this.leadSample.distance) : 0;
       const forward = dt > 0 ? Math.max(0, moved / (dt / 1000)) : 0;
       if (gap >= -0.05) {
@@ -158,7 +160,7 @@ export class OwnCarDisplay {
           const drive = Math.min(car.speed, forward) * dt / 1000;
           const correction = Math.max(0, gap - drive);
           const duration = Math.max(200, 1500 * correction / Math.max(5, car.speed));
-          step = Math.min(gap, drive + correction * (1 - Math.exp(-dt / (duration / 3))));
+          step = Math.min(gap, drive + correction * (1 - Math.exp(-correctionDt / (duration / 3))));
         }
         distance = this.beforeLip(this.shown.distance, this.shown.distance + Math.max(0, step));
         const travel = distance - this.shown.distance;
@@ -169,7 +171,7 @@ export class OwnCarDisplay {
         const shownRate = forward <= 0 ? 0 : Math.min(forward, Math.max(forward * 0.25, forward - closeRate));
         // A low-FPS frame can cover several updates. Keep the stopped-car correction small per draw.
         const step = forward <= 0 && car.speed <= 1
-          ? -Math.min(back * (1 - Math.exp(-dt / 150)), 0.012 * dt, 1)
+          ? -Math.min(back * (1 - Math.exp(-correctionDt / 150)), 0.012 * correctionDt, 1)
           : Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
         distance = this.beforeLip(this.shown.distance, this.shown.distance + step);
         pose = this.along(target, targetDistance, distance, target.y);

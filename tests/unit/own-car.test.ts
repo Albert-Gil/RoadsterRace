@@ -176,13 +176,15 @@ it('absorbs an ordinary lateral and heading correction while keeping the car mov
   expect(Math.hypot(settled.x - target.x, settled.z - target.z)).toBeLessThan(0.03);
 });
 
-it('keeps up with normal travel while closing a lead correction at low frame rates', () => {
+it.each([175, 400])('keeps up with normal travel while closing a lead correction across %i ms frames', frameMs => {
   const display = new OwnCarDisplay(route, track);
+  const travel = 30 * frameMs / 1000;
   display.update(0, car(100), 16, undefined);
-  let pose = display.update(175, car(105.25), 200, undefined);
-  expect(routeDistanceNear(route, pose, 105)).toBeGreaterThan(105);
-  for (let i = 2; i <= 8; i++) pose = display.update(i * 175, car(100 + i * 5.25), 200, undefined);
-  expect(routeDistanceNear(route, pose, 148)).toBeCloseTo(148, 0);
+  let pose = display.update(frameMs, car(100 + travel), 200, undefined);
+  expect(routeDistanceNear(route, pose, 100 + travel)).toBeGreaterThan(100 + travel);
+  for (let i = 2; i <= 8; i++) pose = display.update(i * frameMs, car(100 + i * travel), 200, undefined);
+  const target = 100 + 8 * travel + 6;
+  expect(routeDistanceNear(route, pose, target)).toBeCloseTo(target, 0);
 });
 
 it.each(['steady', 'uneven', 'step'])('measures both display paths on the same %s arrivals', profile => {

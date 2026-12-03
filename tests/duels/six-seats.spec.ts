@@ -9,9 +9,10 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
   const soft = process.env.WEBGL_BACKEND !== 'd3d11';
   test.setTimeout(soft ? 600_000 : 300_000);
   const contexts = await Promise.all(Array.from({ length: 6 }, () => browser.newContext({ viewport: soft ? { width: 640, height: 440 } : { width: 800, height: 600 }, deviceScaleFactor: soft ? 0.5 : 1 })));
-  if (soft) await Promise.all(contexts.map(c => c.addInitScript(() => {
-    const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = 10; window.clearInterval(timer); } }, 100);
-  })));
+  // Give the measured host more render time on the shared software GPU.
+  if (soft) await Promise.all(contexts.map((c, i) => c.addInitScript(maxFPS => {
+    const timer = window.setInterval(() => { const engine = (window as any).__roadster?.getWorld()?.engine; if (engine) { engine.maxFPS = maxFPS; window.clearInterval(timer); } }, 100);
+  }, i === 0 ? 10 : 5)));
   const pages = await Promise.all(contexts.map(c => c.newPage())), [host, ...guests] = pages, errors: string[] = [];
   pages.forEach(p => p.on('pageerror', e => errors.push(e.message)));
   try {
@@ -28,7 +29,9 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
     await expect(room).toContainText('of 6 drivers', { timeout: 15000 });
     const invite = host.url();
     for (const [i, guest] of guests.entries()) {
-      await guest.goto(invite, { waitUntil: 'domcontentloaded' });
+      const url = new URL(invite);
+      if (soft) url.searchParams.set('graphics', 'low');
+      await guest.goto(url.href, { waitUntil: 'domcontentloaded' });
 
       await guest.getByRole('button', { name: 'Join room', exact: true }).click();
       await setDriver(guest, 'Guest ' + (i + 1), ['crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'][i]);
@@ -66,9 +69,10 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
       const probe = await host.evaluate(async () => {
         // Keep unique rendered frames. Software WebGL can render fewer than six in the initial sampling interval.
         const g = (window as any).__roadster, w = g.getWorld(), kept: number[] = [];
-        let lastFrame = w.engine.frameId, frames = 0, polls = 0;
-        for (let i = 0; i < 60; i++) {
-          await new Promise(r => setTimeout(r, 300)); polls++;
+        let lastFrame = w.engine.frameId, frames = 0;
+        const started = performance.now();
+        while (performance.now() - started < 18000) {
+          await new Promise(requestAnimationFrame);
           if (document.querySelector<HTMLElement>('.playground')?.dataset.phase !== 'racing') break;
           const frame = w.engine.frameId;
           if (frame === lastFrame) continue;
@@ -76,9 +80,9 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
           const visible = w.vehicles.filter((v: any) => v.root.isEnabled()).length;
           const shadows = w.scene.lights.some((l: any) => (l.getShadowGenerator?.()?.getShadowMap?.()?.renderList?.length ?? 0) > 0);
           if (visible === 6 && shadows) kept.push(w.drawCalls);
-          if (polls >= 16 && frames >= 6 && kept.length >= 3) break;
+          if (performance.now() - started >= 4800 && frames >= 6 && kept.length >= 3) break;
         }
-        return { frames, polls, kept: kept.length, most: Math.max(0, ...kept),
+        return { frames, kept: kept.length, most: Math.max(0, ...kept),
           paints: new Set(w.vehicles.slice(0, 6).map((v: any) => v.paint.albedoColor.toHexString())).size };
       });
       console.log('B03b', tier, JSON.stringify(probe));

@@ -5,11 +5,13 @@ import { pickLaps, setDriver } from './pick';
 
 test('B23: two devices race a custom Grand Prix, see the intermission and final table, and return to the lobby', async ({ browser }, testInfo) => {
   test.setTimeout(420_000);
-  const contexts = await Promise.all([0, 1].map(() => browser.newContext()));
+  const softwareGraphics = process.env.WEBGL_BACKEND !== 'd3d11';
+  // Two software renderers share the CI host during the real 10-second readiness window.
+  const contexts = await Promise.all([0, 1].map(() => browser.newContext({ deviceScaleFactor: softwareGraphics ? 0.5 : 1 })));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
   try {
-    await host.goto('/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
+    await host.goto(softwareGraphics ? '/?graphics=low' : '/'); await host.getByRole('button', { name: 'Multiplayer' }).click(); await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);
     await host.getByRole('button', { name: 'Create room' }).click();
     await setDriver(host, 'Host', 'glacier');
