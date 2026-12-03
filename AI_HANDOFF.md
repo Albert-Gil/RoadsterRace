@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-02 | Implement 20 Hz rival buffer trial | Playback, trace, tests, SYNC plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,9 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-02 — Codex — 20 Hz rival buffer trial
+- `88799e7` adds an opt-in 80 ms base and retains per-ability frame windows. Typecheck, build, 32 focused tests and the two-browser 150 ± 40 ms comparison passed locally. The matched replay and handset protocol are in the SYNC plan. The handset adoption gate remains open.
 
 ### 2026-12-02 — Codex — Rival buffer experiment
 - `fb97b41` records paired phone results and the proposed 100/80 ms trial in the SYNC plan. Planning only.
