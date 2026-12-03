@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (planning) | 2026-12-03 | Record Speed Cup and shared menu UX tasks | Plans and handoff |
+| none | 2026-12-03 | Speed Cup and shared menu UX tasks recorded | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Speed Cup and shared menu planning
+- Commits: `63faa58`, `f6d881c`, `6f760a5`, `410d2ef` record CUP-05–CUP-07 and UX-13 in the plans and roadmap.
+- Checks: documentation review only; no runtime or physical iPhone tests run.
+- Next: follow the existing [Next queue](docs/plans/PROGRESS.md#next-queue); implement and verify the new tasks when scheduled.
+
 
 ### 2026-12-03 — Codex — B35.1 drawing guidance released
 
