@@ -263,3 +263,17 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 | 5 More circuits | in progress (stage 4): six circuits behind DUEL_EXTRA_VENUES, equivalence and reference races, heavy-venue browser test |
 | 6 Weekend Cup | in progress (stage 5): server API, storage, authoritative runs and cup screens built; owner creates Neon and sets DATABASE_URL |
 | 9 Rollout | not started |
+
+
+## Speed Cup mobile usability follow-up (owner feedback 2026-12-03)
+
+Status: planned; implementation and physical-device acceptance pending.
+
+#### CUP-05 — Put join code at the top
+Place the Speed Cup join-code input and Join action near the top of its entry menu, visible on the first portrait iPhone screen. Reuse established private-room UX patterns; preserve code validation, paste, errors and joining existing cups. Deliverable: updated entry screen and focused join-flow verification.
+
+#### CUP-06 — Fit the Speed Cup lobby in portrait
+Rework the lobby for narrow iPhone portrait screens: eliminate clipped content and unintended horizontal overflow, keep all player, standings and control information accessible, respect safe areas and support text wrapping. Check landscape and wider displays for regressions. Deliverable: responsive lobby and layout verification.
+
+#### CUP-07 — Verify Speed Cup and shared Home navigation
+After CUP-05, CUP-06 and UX-13, verify joining using a valid and invalid code, lobby content and controls, and Home behavior across menu flows. Capture portrait and landscape browser evidence and perform a real iPhone check; report physical verification pending until done.
