@@ -262,6 +262,11 @@ export class CupClient {
     code.maxLength = 12;
     const join = el('button', 'Join', 'secondary-button');
     join.type = 'submit';
+    code.addEventListener('keydown', event => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      if (!event.repeat && !join.disabled) form.requestSubmit(join);
+    });
     const problem = el('p', '', 'cup-join-error');
     problem.id = 'cup-join-error';
     problem.setAttribute('role', 'alert');
