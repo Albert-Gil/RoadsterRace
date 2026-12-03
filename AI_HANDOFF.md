@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex | 2026-12-03 | Plan private owner-car parity | SYNC plan, PROGRESS.md, AI_HANDOFF.md |
 
 
 
