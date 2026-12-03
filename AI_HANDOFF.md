@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | UX-03.1, UX-04.1, B32.4, B32.3 | Private lobby UI, checks and plans |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Private lobby playtest follow-ups
+- `dffd1e9` implements UX-03.1 lobby autosave, UX-04.1 custom-only Private Grand Prix, and B32.4 larger car previews in the [Next queue](docs/plans/PROGRESS.md#next-queue).
+- Passed typecheck, production build, 80 focused tests, two-browser phone-size lobby and reconnect, a complete two-round Grand Prix, the six-player browser race at both lobby orientations, and local release smoke. Full verification and deployment are tracked in [Pages run 47068319512](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47068319512).
+- Next action: after Pages serves the build, complete [B32.3 on a physical iPhone](docs/plans/pending/private-multiplayer-2.md#63-driver-car-previews-and-room-code-visibility).
 
 ### 2026-12-03 — Codex — Private driver parity plan
 - `0e582ac` adds eight proposed tasks and links the [driver-parity plan](docs/plans/pending/online-prediction-refresh.md#private-driver-feel-compared-with-local-racing) in the Next queue. First deliverable is SYNC-04.3 baseline plus SYNC-01.1 zero-lead fix. Reassess before implementing SYNC-01.2–SYNC-01.5. SYNC-04.4 and SYNC-04.5 cover cost, iPhone feel and rollout. Verified task IDs, queue link and GitHub contents. Planning only. Gameplay tests were not run.
