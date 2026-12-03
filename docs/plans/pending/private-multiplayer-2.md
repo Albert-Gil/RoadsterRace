@@ -444,7 +444,11 @@ Owner feedback from the iPhone Private Room screen, 2026-11-29. B32 implementati
 
 - **B32.1 — Lobby driver cards.** Replace the flat car silhouette in each occupied seat with a recognizable image or render of the in-game car in that driver's selected paint. Keep the driver number, name, host/self indicator and status legible, including when two drivers choose the same paint. The WebP thumbnails use the existing roadster model, rendered offline from a matching view for all ten paints.
 - **B32.2 — Join a private room.** Make the editable **Room code** field and **Join** action visible on the first phone screen without scrolling past circuit or setup options. The entry header holds the room code and Join controls. The lobby's displayed invite code serves the host's sharing flow.
-- **B32.3 — Verify on iPhone.** A new guest can find, enter or paste the code and join without searching below the fold. In the lobby, confirm that the car image matches each player's selected paint.
+- **B32.3 — Verify on iPhone.** A new guest can find, enter or paste the code and join without searching below the fold. In the lobby, confirm that the car image matches each player's selected paint. Repeat in portrait and landscape after B32.4 and UX-03.1, and verify that two devices see the latest valid name and paint without a Save step.
+
+#### B32.4 — Enlarge the car image on lobby cards
+
+**P2 · Planned.** Make the car the dominant visual element on occupied Private Room cards. Give it more of the card width and allow it to extend beneath the name area where space permits. Use the existing painted car artwork. Acceptance is a visibly larger image on narrow phones in both orientations, with names, seat numbers, Host/You tags and Radio indicators still readable. Check crowded grids and matching paints, using the six-seat test room for layout coverage. Verify with B32.3.
 
 Transitions: one shared CSS fade/slide (opacity + transform, 180 ms, existing `--motion-ms`, none with reduced motion);
 no animation library. The scene stops rendering under full-screen panels (existing `covering` rule). Preload: the next
@@ -457,6 +461,8 @@ next** — encoded in the screen model (`screen.ts`) and unit-tested.
 ---
 
 ## 7. Grand Prix integration strategy
+
+The Private Room schedule picker follow-up is [UX-04.1](game-mode-consolidation.md#ux-041--use-custom-schedules-in-private-grand-prix). Its scope is what the host sees when setting up a new Private Grand Prix.
 
 What exists [V]: schedule validation and presets; per-round commit once in order; hundredth-of-a-second ties sharing
 places; standings with shared titles; versioned saves (`core/tournament.ts`, `core/progression.ts` `CUPS`,
@@ -824,7 +830,7 @@ release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week pe
 | B29 | Governor: ignore loading frames, two consecutive slow windows (§6.2); step-up only with Q14. Not the 2026-12-02 jumpiness fix | S | B28b evidence | no tier drop from a circuit load; unit tests on `FrameGovernor`; Auto still cannot step below Low |
 | B30 | Dynamic render scale within the tier (§6.2). Not the 2026-12-02 jumpiness fix | M | B28b evidence | iPhone online p95 ≤ 33 ms and no governor step-down, defined floor/cap/window; iPhones can still choose Medium or higher |
 | B31 | `/stats`: process CPU (user + system over wall), mean step, seats, frame-build time — **done 2026-11-30** (`8ddd5b5`) | XS | — | fields visible; unit test |
-| B32 | Private Room driver car previews and visible room-code entry (§6.3): car thumbnail, driver-card integration and code/Join visibility implemented. Phone verification pending | Codex | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
+| B32 | Private Room driver car previews and visible room-code entry (§6.3): B32.1 and B32.2 implemented. B32.3 handset check and B32.4 thumbnail enlargement pending | Codex | — | iPhone: room code and Join visible without scrolling; each occupied card shows its driver's car paint |
 | B33 | Six-seat Gate B preparation and per-circuit verdict (§12) | L | B14.1, B26, B28b.1 | One-hour concurrent-room evidence and all Gate B criteria recorded. |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
@@ -925,7 +931,7 @@ The detailed backlog above is canonical for B-tickets; [`PROGRESS.md`](../PROGRE
 | 1 Foundations | Done (B05–B09, O6) |
 | 2 Six seats | B10–B13 done; production flag default 4; **B14 gate A evidence collected (15 summaries reported); formal assessment pending** |
 | 3 Lifecycle | Done (B15–B18a) |
-| 4 UI | B19/B27/B28b/B28c done; **B32 implemented**; OI-3 device checks passed 2026-12-02; B32 phone verification still pending |
+| 4 UI | B19/B27/B28b/B28c done; B32.1/B32.2 implemented. OI-3 device checks passed 2026-12-02. B32.3 and B32.4 pending. |
 | 5 Grand Prix | Done (B20–B23, protocol 10); public GP flag still off |
 | 6 Radio | B24/B25 implemented; eight-seat staging recorded; **B24.1 passed** under revised HTTP-200 ack requirement (owner 2026-12-02); B25.2 passed; **B25.1 passed** (owner 2026-12-02: Single Race, Grand Prix, installed app, plus earlier Safari checks); **B25.3 live** (`/health.voice` `livekit`, revision `eb9fc7e`, `maxSeats` 4) |
 | 7 Testing | B26.1 idle retention done; non-lobby Away drawing 3/3, racing 3/3, results 1/1; token, SIGTERM and WAN already validated; 4 h soak owner-deferred; OI-3 owner confirmation 2026-12-02 |

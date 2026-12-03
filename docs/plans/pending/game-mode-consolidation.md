@@ -26,7 +26,11 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 
 **UX-03 — Edit racer identity after joining.** Implemented for hosts and guests. Players enter the private room first, then choose or change their racer name and car color in the lobby while they can use Radio. Apply to hosts and guests. Keep the controls accessible throughout the lobby and show updates on all players' cards, including B32's car preview in the selected paint. The room-entry flow should not require choosing these details before joining.
 
-Implementation planning must cover server-authoritative identity updates, validation, reconnect and room transitions, and tests for name/color changes and synchronization across devices. Integrate this with the P2 lobby and game-mode UX work.
+#### UX-03.1 — Autosave Private Lobby identity
+
+**P2 · Planned.** Apply a valid paint selection immediately. Validate and commit the name as the player types, keeping a short debounce for network updates so rapid typing sends the final edit. Flush the latest valid name when the field loses focus or the host starts the race. Remove the Save button and show the server-confirmed name and paint on the existing lobby card.
+
+Acceptance covers both host and guest, two-device name and paint synchronization, rapid edits, empty or invalid names, and reconnect with the last accepted identity. Keep the input focused while room updates arrive. The lobby uses the existing server-authoritative profile and [painted car card](private-multiplayer-2.md#b324--enlarge-the-car-image-on-lobby-cards). Verify with B32.3.
 
 ### Related P2 design tasks
 
@@ -35,6 +39,12 @@ Implementation planning must cover server-authoritative identity updates, valida
 | UX-04 | Single Race / Tournament chooser | Format comes before circuit. Solo Tournament uses its schedule and Private Race uses the existing Grand Prix rules with host-only setup. | Put format first, make the circuit choice appropriate to that format and reuse the existing results and series rules. |
 | UX-05 | Random circuit for Single Race | Use every circuit available in the mode and avoid an immediate repeat when there is another eligible circuit. | Draw from circuits the current mode and server support. Show the selected circuit before the race begins. |
 | UX-06 | Lobby music with Radio | Closed by the owner. Existing music attenuation is sufficient. | Complete. |
+
+#### UX-04.1 — Use custom schedules in Private Grand Prix
+
+**P2 · Planned.** Remove the Pacific Cup, Frontier Cup and Fleet Cup shortcuts from the Private Room Grand Prix setup screen. Leave the existing host-controlled custom editor as the setup path. The host selects the circuits and their order within the existing two-to-six-round schedule rules. Guests see the schedule.
+
+Acceptance is that the host can add, remove, and select rounds without a preset picker, affected guests see the same ordered circuit list, and a two-device custom Grand Prix reaches Results. Keep presets in Solo Tournament and their associated progression.
 
 ## Approach and acceptance
 
