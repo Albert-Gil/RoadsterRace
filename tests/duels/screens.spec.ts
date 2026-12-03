@@ -1,5 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { PREFERENCES_KEY } from '../../src/presentation/race-settings';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { leaveDuel, pickLaps, setDriver } from './pick';
@@ -39,9 +38,9 @@ async function room(browser: import('@playwright/test').Browser, { holdGuest = f
     await host.getByRole('button', { name: 'Create room' }).click();
     await expectLobby(host);
     await setDriver(host, 'Host', 'glacier');
-    if (guestSectors) await guest.addInitScript(key => {
-      localStorage.setItem(key, JSON.stringify({ version: 1, drawingMode: 'sectors' }));
-    }, PREFERENCES_KEY);
+    if (guestSectors) await guest.addInitScript(() => {
+      localStorage.setItem('roadster-race.preferences.v1', JSON.stringify({ version: 1, drawingMode: 'sectors' }));
+    });
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await expectLobby(guest);
     await setDriver(guest, 'Guest', 'crimson');
