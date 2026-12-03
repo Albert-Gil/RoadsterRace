@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B34.3 private race transitions | Private duel client, paddock, CSS and checks |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B34.3 released
+
+- `3a0c1d5` releases input before the visual fade, shows scores immediately, and shows pending Start drawing and Next race requests. Reduced motion skips the fades.
+- Type check, unit tests, browser suites, unsigned iOS build and [Pages release and public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47177627366) passed. The local legacy check has no result because automatic review blocked its build command over possible telemetry and the execution environment is now unavailable.
+- Next is [B34.4 transition verification on physical devices](docs/plans/pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap).
 
 ### 2026-12-03 — Codex — B34.2 released
 
