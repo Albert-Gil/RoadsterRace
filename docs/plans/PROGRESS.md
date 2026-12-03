@@ -27,6 +27,17 @@ Do one item (or its published verification) per turn. Read the table top to bott
 
 Owner-only: B14 evidence, Q10/Q14 if triggered, camera design, migration targets and native scope/signing/budget. Q11 is decided (keep 9.2; do not set 6). Speed Cup (CUP-01–CUP-04) is implemented. SYNC-01 and SYNC-02 are implemented. SYNC-03 keeps 20 Hz after local trials. SYNC-04 handset acceptance is pending.
 
+## Playtest feedback and future vehicle ideas
+
+Recorded 2026-12-03 from the owner; these are planning items, not claims of implementation or release. Keep the existing queue order; prioritize transition work when scheduled. Do not create GitHub issues for tracking.
+
+- **Private Grand Prix setup:** already covered by [UX-04.1](pending/game-mode-consolidation.md#ux-041--use-custom-schedules-in-private-grand-prix): remove Pacific, Frontier and Fleet preset shortcuts from private host setup, simplifying circuit and race-count selection. Preserve other modes.
+- **Private lobby:** already covered by [UX-03.1](pending/game-mode-consolidation.md#ux-031--autosave-private-lobby-identity) and [B32.4 / B32.3](pending/private-multiplayer-2.md#b324--enlarge-the-car-image-on-lobby-cards): validate and autosave name and color; enlarge car artwork, optionally fading it behind the username while preserving readability; verify cross-device and on iPhone.
+- **Critical — private-room phase flow:** existing B19 includes a skippable two-second intro, fade helper and podium, but the owner reports phase changes are still too abrupt. Plan synchronized waiting/loading and fades from lobby to drawing, drawing to race, and race to results. Before drawing, wait for players to load and be ready; avoid consuming useful drawing time during loading or instructions. Define bounded handling for slow or disconnected players, and preserve server authority and accessibility/reduced motion.
+- **Drawing guidance:** make the drawing timer more prominent and show an instruction such as “Draw your line. You have X seconds.” The owner requested a five-second window for others after someone presses Done. Clarify whether Done dismisses the introduction, submits a completed line, or refers to separate actions, and when the countdown begins, before implementing.
+- **Grand Prix results:** explore a results recap or ceremony, potentially animated and skippable. Existing podium functionality is a starting point; define multiplayer skip behavior and race-to-results timing.
+- **Future — vehicle variety and cosmetics:** explore additional car models and shapes retaining hop and thrust but with potential trade-offs in top speed, acceleration, turning, weight, thrust duration and tether behavior. Explore cosmetic-only paint, skins and accessories, potentially downloadable or purchasable; availability and pricing are undecided. Keep cosmetics separate from gameplay properties, consider multiplayer fairness and Unity iPhone/iPad-first portability. No implementation schedule is approved.
+
 ## Active plans
 
 | Plan | Status |
