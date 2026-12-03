@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B34.1 phase timing and readiness proposal | Private Multiplayer plan and roadmap |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,10 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B34.1 drawing timing and readiness
+- `3563df7` records the [phase baseline and approved rule](docs/plans/pending/private-multiplayer-2.md#b341--measured-phase-baseline-and-approved-readiness-rule). Two local Chromium clients had about 28 s left after the intro. Owner approved up to 10 s of preparation, a two-ready-seat minimum, and a fresh 30 s drawing window.
+- Passed the two-browser timing check and the separate timing replay. Planning and measurement only. Next action is B34.2 implementation.
 
 ### 2026-12-03 — Codex — Very long-term roadmap tags
 - `dc29976` defers UX-07–UX-12, VEH-01–VEH-06 and GAME-01–GAME-05 to the [very long-term roadmap](docs/plans/PROGRESS.md#very-long-term-plans). B36 can use the existing podium and standings independently of UX-07.1. Verified GitHub readback. Documentation only.
