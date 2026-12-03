@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Fix B34.2 release gate | Motion playback, latency test and B34 plan |
+| none | — | — | — |
 
 
 
@@ -33,6 +33,11 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — B34.2 latency release gate
+- `e815fb2` records the full authoritative ability interval and exact rendered source ticks. The latency check requires an appearance on a rendered ability frame and evidence bracketing a skipped interval when the browser draws none.
+- Passed typecheck, 33 playback/owner-car tests, the normal 150 ± 40 ms software-rendered browser spec and a local forced Hop blackout. The optional fast D3D11 runs hit the existing three-tick display error bound before the trace checks.
+- Next action: verify the new Pages run and public smoke before B34.3.
 
 ### 2026-12-03 — Codex — B14.1 and B26.3 review
 - `d1b3afc` archives 15 historical Render room traces and host evidence. [B14.1 review](docs/benchmarks/2026-12-03-b14-gate-a-review.md) corroborated protocol 10 revision `13a8bfe`. Concurrent Newport used 66.3–78.3 ms/s. The plan assumes 0.10 CPU and Render reports 0.15. One shared Golden Gate receive gap reached 261.78 ms. Gate B remains open.
