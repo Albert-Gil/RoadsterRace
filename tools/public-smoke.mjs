@@ -50,7 +50,6 @@ async function enterLobby(page, press) {
 async function updateDriver(page, name) {
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Driver name', { exact: true }).fill(name);
-  await dialog.getByRole('button', { name: 'Save driver', exact: true }).click();
   await dialog.locator('.seat-you').getByText(name, { exact: true }).waitFor({ timeout: 30_000 });
 }
 

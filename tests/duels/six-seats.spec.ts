@@ -35,6 +35,17 @@ test('Newport with six devices in a six-seat room', async ({ browser }) => {
       await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 60000 });
     }
     await expect(room).toContainText('6 of 6 drivers', { timeout: 30000 });
+    const baseSize = host.viewportSize()!;
+    for (const [width, height] of [[375, 667], [667, 375]]) {
+      await host.setViewportSize({ width, height });
+      const cards = room.locator('.seat-card:not(.seat-open)');
+      await expect(cards.locator('.seat-car')).toHaveCount(6);
+      for (const [i, paint] of ['glacier', 'crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'].entries()) {
+        await expect(cards.nth(i).locator('.seat-car')).toHaveAttribute('data-paint', paint);
+        await expect.poll(async () => (await cards.nth(i).locator('.seat-car').boundingBox())?.width ?? 0).toBeGreaterThan(95);
+      }
+    }
+    await host.setViewportSize(baseSize);
     const remove = room.getByRole('button', { name: 'Remove driver', exact: true });
     await expect(remove).toHaveCount(1);
     await remove.click();

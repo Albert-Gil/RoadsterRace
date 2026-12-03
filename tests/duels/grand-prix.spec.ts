@@ -20,9 +20,13 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
     const baseSize = host.viewportSize()!;
     await host.setViewportSize({ width: 390, height: 844 });
     await room.getByRole('button', { name: 'Grand Prix', exact: true }).click();
-    await room.getByRole('button', { name: 'Pacific Cup', exact: true }).click();
-    await expect(room.getByRole('combobox', { name: 'Race 2', exact: true })).toHaveValue('santa-monica');
-    await expect(room.getByRole('combobox', { name: 'Race 3', exact: true })).toHaveValue('golden-gate');
+    await expect(room.getByRole('button', { name: /^(Pacific|Frontier|Fleet) Cup$/ })).toHaveCount(0);
+    await expect(room.locator('.gp-rounds select')).toHaveCount(2);
+    const add = room.getByRole('button', { name: 'Add race', exact: true });
+    const remove = room.getByRole('button', { name: 'Remove last race', exact: true });
+    for (let count = 2; count < 6; count++) await add.click();
+    await expect(add).toBeDisabled();
+    for (let count = 6; count > 3; count--) await remove.click();
     await host.screenshot({ path: testInfo.outputPath('schedule-portrait.png'), animations: 'disabled' });
     await host.setViewportSize({ width: 844, height: 390 });
     await host.screenshot({ path: testInfo.outputPath('schedule-landscape.png'), animations: 'disabled' });

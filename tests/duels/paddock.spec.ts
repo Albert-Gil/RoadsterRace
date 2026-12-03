@@ -240,6 +240,23 @@ test('phone entry, lobby identity, random circuit and Home work across both orie
     const preview = guestCard.locator('img');
     await expect(preview).toHaveAttribute('data-paint', 'crimson');
     await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+    for (const [width, height] of [[375, 667], [667, 375]]) {
+      await host.setViewportSize({ width, height });
+      await expect.poll(async () => (await preview.boundingBox())?.width ?? 0).toBeGreaterThan(95);
+      await expect(guestCard.locator('.seat-number')).toBeVisible();
+    }
+    const name = guest.getByRole('dialog').getByLabel('Driver name');
+    await name.fill('   ');
+    await name.press('Tab');
+    await expect(name).toHaveValue('Guest Paint');
+    await expect(guestCard).toHaveCount(1);
+    await name.fill('G');
+    await name.fill('Guest   Final');
+    await expect(entry.locator('.seat-card').filter({ hasText: 'Guest Final' })).toHaveCount(1);
+    await expect(name).toBeFocused();
+    await guest.reload();
+    await expect(guest.getByRole('dialog').locator('.seat-you .seat-name')).toHaveText('Guest Final', { timeout: 45000 });
+    await expect(guest.getByRole('dialog').locator('.seat-you .seat-car')).toHaveAttribute('data-paint', 'crimson');
     const previous = await entry.locator('.paddock-venues [aria-pressed="true"]').getAttribute('data-pick');
     await entry.locator('.paddock-settings').getByRole('button', { name: 'Random circuit' }).click();
     await expect(entry.locator('.paddock-venues [aria-pressed="true"]')).not.toHaveAttribute('data-pick', previous!);
@@ -248,6 +265,6 @@ test('phone entry, lobby identity, random circuit and Home work across both orie
     await home.focus();
     await home.press('Enter');
     await expect(guest.getByRole('dialog')).toHaveCount(0);
-    await expect(entry.locator('.seat-card').filter({ hasText: 'Guest Paint' })).toHaveCount(0);
+    await expect(entry.locator('.seat-card').filter({ hasText: 'Guest Final' })).toHaveCount(0);
   } finally { await leave(host, guest); }
 });

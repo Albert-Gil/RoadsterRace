@@ -6,7 +6,7 @@ import { SEAT_STATUS_TEXT, MAX_SEATS, settingsLine, type DuelScreen, type SeatCa
 import { COACH_CARDS, type CoachId } from './coach';
 import { enterTransition } from '../ui/transition';
 import { duelVenues } from './protocol';
-import { CUPS } from '../core/progression';
+import { normalizeDriverName } from '../core/driver-name';
 import type { RadioView, RoadsterRadio } from './radio';
 const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pickRandomCircuit, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
@@ -101,7 +101,7 @@ export class Paddock {
   private joinArea = el('div', '', 'paddock-join');
   private homeButton = button('Home', () => this.handlers.home());
   private driverSection = el('section', '', 'setup-section paddock-driver');
-  private driverEdit?: { id: string; confirmed: string };
+  private driverEdit?: { id: string; flush(): void; cancel(): void };
   private seats = el('ul', '', 'paddock-seats');
   private coach = el('aside', '', 'paddock-coach');
   private coachId = '';
@@ -214,9 +214,10 @@ export class Paddock {
     setText(this.time, intermission ? `Next race in ${seconds} s` : `${seconds} s left`); this.time.dataset.urgent = String(seconds! <= 10);
   }
   get shownTitle() { return this.title.textContent ?? ''; }
-  remove() { this.cancelClose(); this.dialog.remove(); }
+  remove() { this.clearDriverEditor(); this.cancelClose(); this.dialog.remove(); }
   /** Fades out over the interface motion time (none with reduced motion); the scene renders again at once. */
   close(immediate = false) {
+    this.clearDriverEditor();
     this.screenKey = '';
     this.removing = false; this.removalTarget = undefined; this.removalView = undefined;
     if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -273,7 +274,7 @@ export class Paddock {
     }
     if (this.coach.parentElement !== this.panel) this.head.after(this.coach);
     if (this.seats.parentElement !== this.panel) this.body.after(this.seats);
-    this.driverEdit = undefined; this.driverSection.remove();
+    this.clearDriverEditor();
     this.guestBox.remove(); this.gpSection.remove(); this.gpDraft = this.gpPending = undefined; this.gpKey = '';
     this.body.replaceChildren(); this.body.hidden = true;
   }
@@ -611,34 +612,54 @@ export class Paddock {
     li.dataset.status = card.status; li.dataset.seat = card.id;
     li.classList.toggle('seat-you', card.you);
   }
+  private clearDriverEditor() {
+    this.driverEdit?.cancel();
+    this.driverEdit = undefined;
+    this.driverSection.remove();
+  }
+
   private renderDriver(driver: SeatCard | undefined, finishes: RoomExtras['finishes']) {
-    if (!driver || !finishes?.length) {
-      this.driverSection.remove();
-      this.driverEdit = undefined;
-      return;
-    }
-    const confirmed = JSON.stringify([driver.name, driver.paint]);
-    if (this.driverEdit?.id === driver.id) {
-      if (this.driverEdit.confirmed !== confirmed) {
-        this.driverEdit.confirmed = confirmed;
-        setText(this.driverSection.querySelector('[role="status"]')!, 'Driver updated');
-      }
-      return;
-    }
-    this.driverEdit = { id: driver.id, confirmed };
+    if (!driver || !finishes?.length) { this.clearDriverEditor(); return; }
+    if (this.driverEdit?.id === driver.id) return;
+    this.clearDriverEditor();
     const form = el('form');
     const card = fromMarkup(driverCardMarkup(driver, finishes));
-    const status = el('span', '', 'paddock-driver-status'); status.setAttribute('role', 'status');
-    const save = button('Save driver', () => {});
-    save.type = 'submit';
-    const editor = wireDriverCard(card, finishes, () => { status.textContent = ''; });
-    form.onsubmit = event => {
-      event.preventDefault();
-      this.handlers.profile(editor.name.value, editor.paint());
+    let sentName = driver.name, sentPaint = driver.paint;
+    let timer: number | undefined;
+    let composing = false;
+    const cancel = () => window.clearTimeout(timer);
+    const send = (name: string, paint: string) => {
+      if (name === sentName && paint === sentPaint) return;
+      sentName = name;
+      sentPaint = paint;
+      this.handlers.profile(name, paint);
     };
-    form.append(card, save, status);
+    const saveName = () => {
+      const name = normalizeDriverName(editor.name.value);
+      if (name && !composing) send(name, editor.paint());
+    };
+    const schedule = () => {
+      cancel();
+      if (!composing) timer = window.setTimeout(saveName, 300);
+    };
+    const editor = wireDriverCard(card, finishes, field => {
+      if (field === 'paint') send(sentName, editor.paint());
+      else schedule();
+    });
+    const flush = () => {
+      cancel();
+      if (composing) return;
+      saveName();
+      editor.name.value = sentName;
+    };
+    editor.name.addEventListener('compositionstart', () => { composing = true; cancel(); });
+    editor.name.addEventListener('compositionend', () => { composing = false; schedule(); });
+    editor.name.onblur = flush;
+    form.onsubmit = event => { event.preventDefault(); flush(); };
+    form.append(card);
     this.driverSection.replaceChildren(form);
     this.seatsSection.before(this.driverSection);
+    this.driverEdit = { id: driver.id, flush, cancel };
   }
   private renderSettings(screen: DuelScreen, extras: RoomExtras) {
     const framed = screen.kind === 'room';
@@ -722,13 +743,6 @@ export class Paddock {
       const draft = this.gpDraft;
       if (draft) {
         const pending = !!this.gpPending;
-        const presets = el('div', '', 'gp-controls'); presets.setAttribute('role', 'group'); presets.setAttribute('aria-label', 'Preset cups');
-        for (const cup of CUPS) {
-          const preset = button(cup.name, () => { this.gpDraft = [...cup.rounds]; refresh(); this.gpSection.querySelector('select')?.focus(); });
-          preset.disabled = pending || !cup.rounds.every(id => choices.has(id));
-          if (preset.disabled && !pending) preset.title = 'Some circuits are unavailable at this room size.';
-          presets.append(preset);
-        }
         const rounds = el('div', '', 'gp-rounds');
         const save = button(pending ? 'Saving schedule…' : 'Save schedule', () => submit([...draft]), true);
         const updateSave = () => { save.disabled = pending || !draft.every(id => choices.has(id)); };
@@ -743,7 +757,7 @@ export class Paddock {
         const remove = button('Remove last race', () => { draft.pop(); refresh(); focusLastRace(); }); remove.disabled = pending || draft.length <= 2;
         const cancel = button('Cancel', () => { this.gpDraft = undefined; refresh(); this.gpSection.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus(); }); cancel.disabled = pending;
         const edit = el('div', '', 'gp-controls'); updateSave(); edit.append(add, remove, cancel, save);
-        this.gpSection.append(presets, rounds, edit);
+        this.gpSection.append(rounds, edit);
       }
     }
     if (!this.gpDraft && (schedule || !screen.isHost)) this.gpSection.append(el('p', schedule ? `Grand Prix: ${schedule.map(duelVenueName).join(' → ')}` : 'Single race', 'gp-schedule'));
@@ -772,7 +786,7 @@ export class Paddock {
     if (screen.kind === 'room') {
       if (extras.link && canShare) list.push(button('Share invite', async () => { try { await share.share!({ title: 'Roadster Race duel', text: `Race me in Roadster Race. Room ${extras.code}`, url: extras.link }); } catch { /* A dismissed share sheet needs no message. */ } }, !screen.canStart));
       if (extras.link) list.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(extras.link!); this.status.textContent = 'Invite link copied.'; } catch { this.status.textContent = extras.link!; } }));
-      if (screen.canStart) { this.startButton = button('Start drawing', () => this.handlers.start(), true); this.syncStart(); list.push(this.startButton); }
+      if (screen.canStart) { this.startButton = button('Start drawing', () => { this.driverEdit?.flush(); this.handlers.start(); }, true); this.syncStart(); list.push(this.startButton); }
     }
     if (screen.kind === 'results' && screen.grandPrix && screen.grandPrix.scored > 0) {
       if (screen.canNext) list.push(button('Next race', () => this.handlers.next(), true));

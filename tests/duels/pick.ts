@@ -33,8 +33,8 @@ export async function setDriver(page: Page, name: string, paint?: string) {
   const room = page.getByRole('dialog');
   await room.getByLabel('Driver name', { exact: true }).fill(name);
   if (paint) await pickPaint(page, paint);
-  await room.getByRole('button', { name: 'Save driver', exact: true }).click();
   await expect(room.locator('.seat-you .seat-name')).toHaveText(name);
+  if (paint) await expect(room.locator('.seat-you .seat-car')).toHaveAttribute('data-paint', paint);
 }
 
 /** Send a consented leave before closing the page so unrelated tests cannot fill the shared room server. */

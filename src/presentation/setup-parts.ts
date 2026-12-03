@@ -58,7 +58,7 @@ export function fromMarkup<T extends Element = HTMLElement>(markup: string): T {
 }
 
 /** Wires a driver card: typing and swatch taps update the card; `read` returns the cleaned choice. */
-export function wireDriverCard(card: HTMLElement, finishes: readonly { id: string; name: string; color: string }[], changed?: () => void) {
+export function wireDriverCard(card: HTMLElement, finishes: readonly { id: string; name: string; color: string }[], changed?: (field: 'name' | 'paint') => void) {
   const name = card.querySelector<HTMLInputElement>('[data-driver-name]')!;
   let paint = card.querySelector<HTMLElement>('.paint-swatch[aria-pressed="true"]')?.dataset.paint ?? finishes[0]?.id ?? '';
   card.querySelector('.paint-options')!.addEventListener('click', e => {
@@ -67,9 +67,9 @@ export function wireDriverCard(card: HTMLElement, finishes: readonly { id: strin
     card.querySelectorAll('.paint-swatch').forEach(s => s.setAttribute('aria-pressed', String(s === swatch)));
     const finish = finishes.find(f => f.id === paint);
     if (finish) { card.style.setProperty('--driver-paint', finish.color); card.querySelector('[data-paint-name]')!.textContent = finish.name; }
-    changed?.();
+    changed?.('paint');
   });
-  name.addEventListener('input', () => changed?.());
+  name.addEventListener('input', () => changed?.('name'));
   return { name, paint: () => paint };
 }
 

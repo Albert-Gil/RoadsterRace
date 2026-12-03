@@ -28,7 +28,7 @@ Status: future UX plan requested by the owner on 2026-12-01. The P2 menu tasks b
 
 #### UX-03.1 — Autosave Private Lobby identity
 
-**P2 · Planned.** Apply a valid paint selection immediately. Validate and commit the name as the player types, keeping a short debounce for network updates so rapid typing sends the final edit. Flush the latest valid name when the field loses focus or the host starts the race. Remove the Save button and show the server-confirmed name and paint on the existing lobby card.
+**P2 · Implemented.** Swatch changes send immediately. Valid names save after 300 ms of typing inactivity and flush on blur, Enter or host start. Empty edits restore the latest valid name on blur. The lobby card shows the server-confirmed identity.
 
 Acceptance covers both host and guest, two-device name and paint synchronization, rapid edits, empty or invalid names, and reconnect with the last accepted identity. Keep the input focused while room updates arrive. The lobby uses the existing server-authoritative profile and [painted car card](private-multiplayer-2.md#b324--enlarge-the-car-image-on-lobby-cards). Verify with B32.3.
 
@@ -42,7 +42,7 @@ Acceptance covers both host and guest, two-device name and paint synchronization
 
 #### UX-04.1 — Use custom schedules in Private Grand Prix
 
-**P2 · Planned.** Remove the Pacific Cup, Frontier Cup and Fleet Cup shortcuts from the Private Room Grand Prix setup screen. Leave the existing host-controlled custom editor as the setup path. The host selects the circuits and their order within the existing two-to-six-round schedule rules. Guests see the schedule.
+**P2 · Implemented.** Private Grand Prix opens directly to the host-controlled two-to-six-round schedule editor. Guests see the saved order. Solo Tournament retains its presets.
 
 Acceptance is that the host can add, remove, and select rounds without a preset picker, affected guests see the same ordered circuit list, and a two-device custom Grand Prix reaches Results. Keep presets in Solo Tournament and their associated progression.
 
