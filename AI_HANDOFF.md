@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | Radio mic prompts and Grand Canyon online lag | Radio capture lifecycle and four-player Canyon/Newport comparison |
+| none | 2026-12-03 | B25.4 and B33.4 fixes released. iPhone Radio and Canyon target-service checks pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Radio mic prompts and Grand Canyon server cost
+
+- `635b68d6` limits automatic mic restore to browser-reported `granted`. Confirm the return to lobby on physical iPhone Safari.
+- `63c3e7d2` reduces elevated-road projection cost. Render hit its 0.15 CPU limit around the reported four-seat Canyon race and discarded up to 49.099 s of clock time per minute. Canyon room-step time fell about 30% at four and 32% at six on loopback. [Incident and measurements](docs/benchmarks/2026-12-03-grand-canyon-online.md).
+- Typecheck, client/server build, 104 focused tests, isolated Radio browser test, 38,824 projection comparisons, 30 legacy fixtures, [Pages and public release smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47290590103), [Render contract check](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47290590103/job/144904380584), and unsigned iOS build passed.
+- Next action is the matched four-seat Canyon/Newport target-service replay. B33.4 and six-seat Canyon qualification remain open.
 
 ### 2026-12-03 — Codex — Grand Prix recap released
 
