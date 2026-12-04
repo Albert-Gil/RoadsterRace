@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-04 | B35.3 dense drawing verified on Render. B33.4 dense-race CPU still open. | — |
+| Codex | 2026-12-04 | B33.4 dense-race CPU profiling | Isolated load profiling and measured Canyon optimization |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
