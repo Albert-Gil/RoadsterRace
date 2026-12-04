@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-04 | B33.4 compact four-seat live replay passed. Dense drawing cutoff and Canyon six seats remain open. | — |
+| Codex | 2026-12-04 | B35.3 drawing deadline under compiler load | Server route validation and dense Grand Canyon replay |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
