@@ -76,10 +76,13 @@ The room server offers Radio in the lobby and on Results. A visible client autom
 `radio.generation` in listen-only mode. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
 takes `{generation, enabled, attempt}` for the sender only. The grant echoes `request`, and an enabled mic ack
 echoes `attempt`. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
-Each new seat starts muted. After a successful unmute, the device remembers that seat's mic choice and restores it when
-Radio reconnects, including on Results and after returning to Safari. Muting yourself or receiving a host mute clears
-that choice. Capture requires current permission. Seat badges show whether each connected driver is muted or publishing a mic, and a speaking outline shows when they are talking. Leaving either voice phase,
-closing the room, or backgrounding the app stops local capture and playback.
+Each new seat starts muted. After a successful unmute, the device remembers that seat's mic choice. On Results,
+back in the lobby, or after reconnecting, Radio restores the mic only when the browser reports permission is
+already granted. When the browser would ask, or cannot report permission, tap **Mic** to start capture.
+Safari users who want automatic restore can set **Microphone → Allow** for this website in Website Settings.
+Muting yourself or receiving a host mute clears the mic choice. Seat badges show each connected driver's mic state
+and highlight the current speaker. Leaving either voice phase, closing the room, or backgrounding the app stops
+local capture and playback.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. The owner approved
@@ -119,7 +122,7 @@ cleanup. The manual **Roadster Radio connected cutoff (staging)** workflow recor
 connected run. Unused-grant and departed-grant acceptance require HTTP 200 administrative acknowledgements for
 `DeleteRoom` and the explicit `RemoveParticipant`/revocation calls on the isolated LiveKit Cloud project (owner
 revised 2026-12-02 America/Los_Angeles; the under-1-second acknowledgement gate is dropped). The client stops Radio
-on `freeze` and restores the seat's mic choice after a visible bfcache `pageshow`.
+on `freeze` and restores the seat's mic choice after a visible bfcache `pageshow` when permission is granted.
 
 Open the [Safari staging build](https://roadster-race-radio-safari-test.onrender.com) on both devices and check
 that the [staging room service](https://roadster-race-radio-test.onrender.com/health) reports `voice: livekit` and

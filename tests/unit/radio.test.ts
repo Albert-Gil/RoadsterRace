@@ -1,7 +1,11 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { RoadsterRadio, type RadioMedia, type RadioMediaEvents } from '../../src/duels/radio';
 
-function rig() {
+afterEach(() => vi.unstubAllGlobals());
+
+function rig(state: PermissionState = 'granted') {
+  const permission = vi.fn<() => Promise<{ state: PermissionState }>>(async () => ({ state }));
+  vi.stubGlobal('navigator', { permissions: { query: permission } });
   const send = vi.fn(), preference = vi.fn();
   let events: RadioMediaEvents;
   const media = {
@@ -13,13 +17,12 @@ function rig() {
   const grant = (request: number, generation = 'lobby') => radio.grant({ request, generation, url: 'wss://voice.test', token: 'test', identity: 'voice' });
   const connect = async () => { await grant(1); };
   radio.offer('lobby');
-  return { radio, grant, connect, send, media, load, preference, events: () => events };
+  return { radio, grant, connect, send, media, load, preference, permission, events: () => events };
 }
 
 async function acknowledgeMic({ radio, send }: ReturnType<typeof rig>, generation: string) {
-  await Promise.resolve();
+  await vi.waitFor(() => expect(send).toHaveBeenLastCalledWith('voice-mic', { generation, enabled: true, attempt: expect.any(Number) }), { interval: 1, timeout: 100 });
   const attempt: number = send.mock.lastCall?.[1].attempt;
-  expect(send).toHaveBeenLastCalledWith('voice-mic', { generation, enabled: true, attempt });
   radio.state({ kind: 'mic', generation, enabled: true, attempt });
   await Promise.resolve();
   expect(radio.status?.mic).toBe('on');
@@ -165,6 +168,36 @@ describe('Roadster Radio phase lifecycle', () => {
     expect(radio.status?.mic).toBe('off');
     expect(media.captureMic).toHaveBeenCalledTimes(2);
     radio.leave();
+  });
+
+  it.each(['prompt', 'denied', 'unsupported'] as const)('waits for a Mic tap when permission is %s', async (state) => {
+    const r = rig(state === 'unsupported' ? 'prompt' : state);
+    if (state === 'unsupported') r.permission.mockRejectedValue(new TypeError('Unsupported permission'));
+    const { radio, media, preference } = r;
+    radio.restoreMicPreference(true);
+    await r.connect();
+    expect(r.permission).toHaveBeenCalledWith({ name: 'microphone' });
+    expect(media.captureMic).not.toHaveBeenCalled();
+    expect(preference).not.toHaveBeenCalled();
+    expect(radio.status).toMatchObject({ state: 'joined', mic: 'off' });
+
+    radio.toggleMic();
+    await acknowledgeMic(r, 'lobby');
+    expect(media.captureMic).toHaveBeenCalledOnce();
+    radio.leave();
+  });
+
+  it('ignores a granted query that resolves after the radio window closes', async () => {
+    const r = rig();
+    let resolvePermission!: (permission: { state: PermissionState }) => void;
+    r.permission.mockReturnValueOnce(new Promise(resolve => { resolvePermission = resolve; }));
+    r.radio.restoreMicPreference(true);
+    await r.connect();
+    r.radio.offer();
+    resolvePermission({ state: 'granted' });
+    await Promise.resolve();
+    expect(r.media.captureMic).not.toHaveBeenCalled();
+    expect(r.radio.status).toBeUndefined();
   });
 
   it('clears an automatic restore preference if the device refuses capture', async () => {

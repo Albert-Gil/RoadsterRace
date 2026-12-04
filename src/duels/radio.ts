@@ -151,7 +151,21 @@ export class RoadsterRadio {
 
   private joined(session: Session) {
     this.update({ state: 'joined' });
-    if (this.micPreferred && this.view.mic === 'off') this.startMic(session);
+    if (this.micPreferred && this.view.mic === 'off') void this.restoreMic(session);
+  }
+
+  private async restoreMic(session: Session) {
+    const attempt = ++this.micAttempt;
+    let permission: PermissionStatus | undefined;
+    try {
+      permission = await globalThis.navigator?.permissions?.query({ name: 'microphone' as PermissionName });
+    } catch {
+      // Some browsers cannot query microphone permissions. Leave capture to the Mic button.
+      return;
+    }
+    if (permission?.state !== 'granted' || this.session !== session || this.micAttempt !== attempt ||
+        !this.micPreferred || this.view.state !== 'joined' || this.view.mic !== 'off') return;
+    this.startMic(session);
   }
 
   private startMic(session: Session) {
