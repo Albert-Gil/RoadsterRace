@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-03 | B36.1–B36.2 released. Physical iPhone recap checks pending. | — |
+| Codex | 2026-12-03 | Radio mic prompts and Grand Canyon online lag | Radio capture lifecycle and four-player Canyon/Newport comparison |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
