@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | UX-13 consistent Home navigation | Shared menu controls and integrated browser verification |
+| none | 2026-12-03 | CUP-05–CUP-07, B35.3 and UX-13 released. Physical iPhone checks pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Speed Cup, final drawing window and Home navigation released
+
+- `24f153df` and `8a39fd78` put Speed Cup code entry first and fix portrait layout and Enter. `bb1f4ff3` records Q15. `d05f2c30` starts the shared final window. `e88f3276` standardizes Home. Verified Pages and Render revision `1cc3a98` through [release CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47225568080) and [public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47225568080/job/144699395729).
+- Typecheck, unit tests, production and unsigned iOS builds, browser suites and 30 legacy fixtures passed. The browser suites include portrait and landscape joins and Home, the 150 ± 40 ms race, and six-device Newport. The real two-client socket test confirmed the same final-window cutoff. Physical iPhone checks remain open.
+- Owner approved public six seats before Gate B. Render's configuration update briefly deployed `c191e8b`. Restored verified `b945e83` with the flag before release CI deployed `1cc3a98`. [Public health](https://roadster-race-duels.onrender.com/health) now confirms six on Newport Island and Golden Gate and four on the other offered circuits. Gate B and B26.3 evidence remain open.
+- Next action: [verify the released menu and drawing flow on a physical iPhone](docs/plans/pending/private-multiplayer-2.md#b344--release-and-device-verification).
 
 ### 2026-12-03 — Codex — Private Race final drawing window
 

@@ -8,7 +8,7 @@ Players join with their saved profile. Either driver can then edit their name an
 
 ## Production seat capacity
 
-On 2026-12-03 the owner approved `DUEL_MAX_SEATS=6` on the existing Render service before Gate B qualification. [Verified deployment](https://dashboard.render.com/web/srv-dc3ba41ksfps739k2770/deploys/dep-dc8vhju7bikc739v6gog) and [public health](https://roadster-race-duels.onrender.com/health) showed protocol 11 at `b945e838`, six seats on Newport Island and Golden Gate, and four seats on the other five offered circuits. Circuit weights and existing room admission rules still apply. The owner approval covers six seats. The qualification plan still tracks the outstanding workload, soak and device evidence.
+On 2026-12-03 the owner approved `DUEL_MAX_SEATS=6` on the existing Render service before Gate B qualification. [Verified deployment](https://dashboard.render.com/web/srv-dc3ba41ksfps739k2770/deploys/dep-dc8vhju7bikc739v6gog) and [public health](https://roadster-race-duels.onrender.com/health) showed protocol 11 at `b945e838`, six seats on Newport Island and Golden Gate, and four seats on the other five offered circuits. The release at `1cc3a98` retained those limits, as verified against public health. Circuit weights and existing room admission rules still apply. The owner approval covers six seats. The qualification plan still tracks the outstanding workload, soak and device evidence.
 
 ## Run locally
 
