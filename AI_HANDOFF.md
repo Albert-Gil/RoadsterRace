@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-03 | CUP-05–CUP-07, B35.3 and UX-13 released. Physical iPhone checks pending. | — |
+| Codex | 2026-12-03 | B36.1–B36.2 Grand Prix recap | Recap decision, presentation and verification |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
