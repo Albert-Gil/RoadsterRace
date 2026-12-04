@@ -518,6 +518,20 @@ The B35.1 guidance shipped in `a9d3c77`. Browser checks covered the whole-circui
 
 **Q15 (approved 2026-12-03).** **Send line** stays separate from dismissing the intro. The first line accepted by the server before the drawing cutoff starts a five-second final window for everyone in that round. The server uses the earlier of the old cutoff and five seconds after acceptance. A submission with 20 seconds remaining leaves 5. A submission with 3 seconds remaining leaves 3. A draft or invalid submission has no effect. If two valid lines arrive together, the first fixes the cutoff and the second leaves it alone. Rooms advance as soon as all eligible lines are ready. At the cutoff, the existing cut-off stroke completion remains available during the delivery grace, including a held finger or unfinished sector. After an announced final cutoff, new manual locks close and only the cut-off stroke path remains available. Reconnects preserve the deadline and redraws open a fresh window. B36.2 depends on its own product decision.
 
+#### B36.1 — Recap placement and skip behavior
+
+The current intermission shows the next circuit, race podium, points earned, total points, position changes and the driver's race card. The final screen already keeps the podium and championship standings available for inspection.
+
+| Placement | Effect |
+| --- | --- |
+| Between rounds only (recommended) | Highlights the last race and points when they affect the next round. The final screen stays focused on the settled standings. |
+| Final race only | Gives the championship one skippable ceremony. The gaps between races keep the existing intermission. |
+| Both | Applies the same recap treatment throughout the event. The final championship standings remain visible after Skip. |
+
+Prototype: show a **Race recap** section above the standings with the existing podium and one **Skip recap** button. The standings stay visible from the first Results frame. Their rows already show the earned points, total, and rank movement, including shared places and zero points for a DNF. Keep the current race result cards reachable for full classifications. Skipping clears the optional podium only for that device and round, then returns focus to the Results heading. A later round gets its own recap. Keep Next and the countdown independent of the recap. Use a short reveal once per recap and show it immediately with Reduce Motion. The same section wraps to fit a phone in either orientation.
+
+Placement awaits the owner’s selection. B36.2 uses the room’s existing result messages and requires no server changes.
+
 ## 7. Grand Prix integration strategy
 
 The Private Room schedule picker follow-up is [UX-04.1](game-mode-consolidation.md#ux-041--use-custom-schedules-in-private-grand-prix). Its scope is what the host sees when setting up a new Private Grand Prix.
