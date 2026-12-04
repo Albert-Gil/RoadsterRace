@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-04 | B33.4 optimized and dense four-seat replay completed. Shared stall and six-seat qualification pending. | — |
+| Codex | 2026-12-04 | B33.4 shared stall attribution | Bounded server runtime diagnostics and isolated Canyon replay |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
