@@ -388,6 +388,7 @@ export class Paddock {
     const focusedRecap = this.recapSkip === document.activeElement ? this.lastRecapKey : undefined;
     const changed = this.enter(screen.kind, screen.title);
     this.layout(screen.kind); this.showArt(screen.nextCircuit ?? screen.circuit);
+    this.panel.toggleAttribute('data-grand-prix-results', screen.kind === 'results' && !!screen.grandPrix?.scored);
     setText(this.line, settingsLine(screen));
     this.code.hidden = screen.kind !== 'room' || !extras.code; if (extras.code) setText(this.code, extras.code);
     if (extras.code) this.code.setAttribute('aria-label', `Room code ${extras.code}`);

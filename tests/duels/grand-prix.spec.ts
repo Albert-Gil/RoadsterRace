@@ -80,6 +80,11 @@ test('B23/B36: a two-device Grand Prix shows skippable recaps and preserves adva
     await host.setViewportSize({ width: 390, height: 844 });
     await host.screenshot({ path: testInfo.outputPath('standings-portrait.png'), animations: 'disabled' });
     await host.setViewportSize({ width: 844, height: 390 });
+    const standings = room.getByRole('list', { name: 'Grand Prix standings' });
+    await expect(standings).toBeInViewport({ ratio: 1 });
+    const standingsBounds = (await standings.boundingBox())!;
+    const actionsBounds = (await room.locator('.paddock-actions').boundingBox())!;
+    expect(standingsBounds.x + standingsBounds.width).toBeLessThanOrEqual(actionsBounds.x);
     await host.screenshot({ path: testInfo.outputPath('standings-landscape.png'), animations: 'disabled' });
     await host.getByRole('button', { name: 'Back to lobby' }).click();
     await expect(guest.getByRole('dialog').getByText('Private room', { exact: true })).toBeVisible({ timeout: 20000 });
