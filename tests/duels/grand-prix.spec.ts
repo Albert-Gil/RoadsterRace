@@ -3,11 +3,11 @@ import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { pickLaps, setDriver } from './pick';
 
-test('B23: two devices race a custom Grand Prix, see the intermission and final table, and return to the lobby', async ({ browser }, testInfo) => {
+test('B23/B36: a two-device Grand Prix shows skippable recaps and preserves advancement and standings', async ({ browser }, testInfo) => {
   test.setTimeout(420_000);
   const softwareGraphics = process.env.WEBGL_BACKEND !== 'd3d11';
   // Two software renderers share the CI host during the real 10-second readiness window.
-  const contexts = await Promise.all([0, 1].map(() => browser.newContext({ deviceScaleFactor: softwareGraphics ? 0.5 : 1 })));
+  const contexts = await Promise.all([false, true].map(hasTouch => browser.newContext({ hasTouch, deviceScaleFactor: softwareGraphics ? 0.5 : 1 })));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage())), errors: string[] = [];
   [host, guest].forEach(p => p.on('pageerror', e => errors.push(e.message)));
   try {
@@ -16,6 +16,9 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
     await host.getByRole('button', { name: 'Create room' }).click();
     await setDriver(host, 'Host', 'glacier');
     const room = host.getByRole('dialog'); await expect(room.getByText('Private room', { exact: true })).toBeVisible({ timeout: 45000 });
+    const hostRecap = room.getByRole('region', { name: 'Race recap' });
+    const guestRoom = guest.getByRole('dialog');
+    const guestRecap = guestRoom.getByRole('region', { name: 'Race recap' });
     await guest.goto(host.url(), { waitUntil: 'domcontentloaded' }); await guest.getByRole('button', { name: 'Join room', exact: true }).click();
     await setDriver(guest, 'Guest', 'crimson');
     await expect(room).toContainText('2 of', { timeout: 60000 });
@@ -51,15 +54,29 @@ test('B23: two devices race a custom Grand Prix, see the intermission and final 
     await expect(guest.getByRole('button', { name: 'Next race', exact: true })).toHaveCount(0);
     await expect(host.locator('.gp-standings li')).toHaveCount(2);
     await expect(host.locator('.gp-standings')).toContainText('pts');
+    await expect(hostRecap.getByRole('list', { name: 'Podium' })).toBeVisible();
+    await expect(guestRecap).toBeVisible();
+    await guestRecap.getByRole('button', { name: 'Skip recap' }).press('Enter');
+    await expect(guestRecap).toHaveCount(0);
+    await expect(guestRoom.getByRole('heading', { name: 'Race 1 of 2' })).toBeFocused();
+    await expect(guestRoom.getByRole('list', { name: 'Grand Prix standings' })).toBeVisible();
+    await expect(guestRoom.getByRole('timer')).toBeVisible();
+    await expect(hostRecap).toBeVisible();
     await host.getByRole('button', { name: 'Next race' }).click();
     await Promise.all([host, guest].map(p => waitForPhase(p, 'drawing', 60000)));
     expect(await guest.evaluate(() => (window as any).__roadster.getTrack().id)).toBe('golden-gate');
+    await guest.emulateMedia({ reducedMotion: 'reduce' });
     await draw(host, false); await draw(guest, false);
     for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Grand Prix results' })).toBeVisible({ timeout: 240000 });
     await expect(room.getByRole('button', { name: 'Restart', exact: true })).toHaveCount(0);
     await expect(room.locator('.seat-card[data-status="deciding"]')).toHaveCount(0);
     await expect(host.getByRole('dialog').getByRole('timer')).toBeHidden();
     await expect(host.getByRole('button', { name: 'Next race', exact: true })).toHaveCount(0);
+    await expect(hostRecap).toBeVisible();
+    await expect(guestRecap).toHaveCSS('animation-name', 'none');
+    await guestRecap.getByRole('button', { name: 'Skip recap' }).tap();
+    await expect(guestRecap).toHaveCount(0);
+    await expect(guestRoom.getByRole('list', { name: 'Grand Prix standings' })).toBeVisible();
     await host.setViewportSize({ width: 390, height: 844 });
     await host.screenshot({ path: testInfo.outputPath('standings-portrait.png'), animations: 'disabled' });
     await host.setViewportSize({ width: 844, height: 390 });

@@ -112,6 +112,9 @@ export class Paddock {
   private gpDraft?: string[];
   private gpPending?: string;
   private gpKey = '';
+  private lastRecapKey?: string;
+  private skippedRecapKey?: string;
+  private recapSkip?: HTMLButtonElement;
   private startButton?: HTMLButtonElement;
   private startBlocked = false;
   private venueBox = el('div', '', 'paddock-venues');
@@ -382,6 +385,7 @@ export class Paddock {
   raceBehind = false;
   /** Room, waiting, results, race menu, loading and reconnecting screens. */
   room(screen: DuelScreen, extras: RoomExtras) {
+    const focusedRecap = this.recapSkip === document.activeElement ? this.lastRecapKey : undefined;
     const changed = this.enter(screen.kind, screen.title);
     this.layout(screen.kind); this.showArt(screen.nextCircuit ?? screen.circuit);
     setText(this.line, settingsLine(screen));
@@ -414,9 +418,16 @@ export class Paddock {
       this.body.hidden = false;
       const next = el('p', '', 'gp-next'); next.append(el('span', 'Next circuit'), el('strong', duelVenueName(screen.nextCircuit))); this.body.append(next);
     }
-    if (screen.kind === 'results' && screen.podium?.length) { this.body.hidden = false; this.body.append(this.podium(screen.podium)); }
-    if (screen.kind === 'results' && screen.grandPrix?.scored) {
-      this.body.hidden = false; this.body.append(this.grandPrixStandings(screen));
+    if (screen.kind === 'results') {
+      if (screen.grandPrix?.scored) {
+        this.body.hidden = false;
+        const key = `${extras.code}:${screen.round}:${screen.grandPrix.scored}`;
+        if (this.skippedRecapKey !== key) this.body.append(this.grandPrixRecap(key, screen.podium ?? []));
+        this.body.append(this.grandPrixStandings(screen));
+      } else if (screen.podium?.length) {
+        this.body.hidden = false;
+        this.body.append(this.podium(screen.podium));
+      }
     }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', screen.preparing ? 'Loading the circuit before drawing.' : 'Your circuit is loading. You join the race where it is.')); }
     this.renderCoach(extras.coach);
@@ -434,6 +445,25 @@ export class Paddock {
     this.announce(screen);
     if (screen.preparationFailed) setText(this.status, 'At least two drivers must be ready. Try again.');
     if (changed && ['intro', 'waiting', 'loading', 'results'].includes(screen.kind)) this.title.focus({ preventScroll: true });
+    else if (focusedRecap !== undefined && focusedRecap === this.lastRecapKey && this.recapSkip?.isConnected)
+      this.recapSkip.focus({ preventScroll: true });
+  }
+
+  private grandPrixRecap(key: string, podium: SeatCard[]) {
+    const recap = el('section', '', 'gp-recap');
+    recap.setAttribute('aria-label', 'Race recap');
+    if (this.lastRecapKey !== key) recap.classList.add('screen-enter');
+    this.lastRecapKey = key;
+    const heading = el('div', '', 'gp-recap-heading');
+    const skip = button('Skip recap', () => {
+      this.skippedRecapKey = key;
+      recap.remove();
+      this.title.focus({ preventScroll: true });
+    });
+    this.recapSkip = skip;
+    heading.append(el('h3', 'Race recap'), skip);
+    recap.append(heading, podium.length ? this.podium(podium) : el('p', 'No classified finishers.'));
+    return recap;
   }
 
   private grandPrixStandings(screen: DuelScreen) {

@@ -895,6 +895,10 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .paddock .gp-schedule { margin:0; }
 .paddock .gp-next { display:flex; flex-wrap:wrap; align-items:baseline; gap:.4rem .7rem; margin:0; }
 .paddock .gp-next span { color:var(--muted); }
+.paddock .gp-recap { min-width:0; padding:10px 12px; border:1px solid var(--raised-border); border-radius:10px; background:rgb(12 18 26 / 72%); }
+.paddock .gp-recap-heading { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+.paddock .gp-recap-heading button { min-height:44px; }
+.paddock .gp-recap .podium { margin:0; }
 .paddock .gp-results { min-width:0; }
 .paddock .gp-results h3 { margin:0 0 .5rem; }
 .paddock .gp-standings { display:grid; gap:.25rem; list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums; }
