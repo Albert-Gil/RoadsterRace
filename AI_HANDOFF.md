@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-03 | B36.1–B36.2 Grand Prix recap | Recap decision, presentation and verification |
+| none | 2026-12-03 | B36.1–B36.2 released. Physical iPhone recap checks pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-03 — Codex — Grand Prix recap released
+
+- `16dd5832` compares the placements. `125458f7` records owner approval for both screens. `67248592` adds the local recap and `5c72808` keeps the standings clear of the action bar in landscape.
+- Typecheck, unit, production build, two-device Grand Prix, 30 legacy handling fixtures, and the results-view fixture passed. [Pages release and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47254070233) and the [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47254070206) passed.
+- Next action is [physical iPhone verification of the recap](docs/plans/pending/private-multiplayer-2.md#b361--recap-placement-and-skip-behavior).
 
 ### 2026-12-03 — Codex — Speed Cup, final drawing window and Home navigation released
 

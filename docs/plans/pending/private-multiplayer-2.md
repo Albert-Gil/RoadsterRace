@@ -473,7 +473,7 @@ Owner feedback, 2026-12-03. These follow-ups are proposed. B19 already provides 
 | **B35.2 · Specify the five-second request** | Q15 approved 2026-12-03 | Confirm the meaning of **Done**, when the five seconds starts, and whether it shortens the remaining 30 s or grants extra time. Document concrete cases at 20 s, 3 s, with a partial stroke, and with two nearly simultaneous presses. Proposed starting point is to keep intro dismissal separate from line submission and start any room-wide change on an accepted server event. |
 | **B35.3 · Apply and verify the approved final window** | Released in `1cc3a98`. Physical iPhone pending | Use a single server deadline and an idempotent update tied to the round. Test invalid submissions, duplicate requests, already-confirmed lines, pending sectors, a finger still down at expiry, partial-line salvage and reconnect. Ensure all clients show the same deadline within normal clock/transport tolerance. |
 | **B36.1 · Decide Grand Prix recap content and placement** | Owner approved 2026-12-03 | Compare a short optional recap with the existing intermission and final table. Prototype the standings and points changes, one skip control and reduced-motion layout. Confirm whether the recap appears between rounds, only after the final race, or both. |
-| **B36.2 · Add and verify the approved recap** | Implemented, verification pending | Use the room's already-scored standings. A player's skip changes their own presentation. Host Next and the existing intermission deadline still advance the room, even with the recap open. Verify ties, DNF, reconnect, late views and one score per round. Check touch, keyboard and reduced motion on the final and intermission screens. |
+| **B36.2 · Add and verify the approved recap** | Released | Use the room's already-scored standings. A player's skip changes their own presentation. Host Next and the existing intermission deadline still advance the room, even with the recap open. Verify ties, DNF, reconnect, late views and one score per round. Check touch, keyboard and reduced motion on the final and intermission screens. |
 
 #### B34.1 — Measured phase baseline and approved readiness rule
 
@@ -531,6 +531,8 @@ The current intermission shows the next circuit, race podium, points earned, tot
 Prototype: show a **Race recap** section above the standings with the existing podium and one **Skip recap** button. The standings stay visible from the first Results frame. Their rows already show the earned points, total, and rank movement, including shared places and zero points for a DNF. Keep the current race result cards reachable for full classifications. Skipping clears the optional podium only for that device and round, then returns focus to the Results heading. A later round gets its own recap. Keep Next and the countdown independent of the recap. Use a short reveal once per recap and show it immediately with Reduce Motion. The section wraps in portrait. In short landscape, the podium is compact and the actions sit under the race cards so the standings remain readable.
 
 **Owner approved 2026-12-03.** Show the recap between rounds and after the final race. The final standings remain visible after Skip. B36.2 uses the room’s existing result messages and requires no server changes.
+
+**B36.2 released** in `5c72808`. The two-device browser test covered keyboard and touch Skip, host Next with the recap open, Reduce Motion and the landscape standings. The room tests covered deadline advancement and scoring once. A results-view fixture covered ties, DNF, reconnect and a late view. On a physical iPhone, verify both orientations, the visibility of the standings, and Skip on the intermission and final screens. [Pages and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47254070233).
 
 ## 7. Grand Prix integration strategy
 
@@ -906,7 +908,7 @@ release run. Watch `/stats` (step p95, behindMs, rooms) and logs for one week pe
 | B33 | Six-seat Gate B preparation and per-circuit verdict (§12) | L | B14.1, B26, B28b.1 | One-hour concurrent-room evidence and all Gate B criteria recorded. |
 | B34 | Private race phase readiness and transitions (§6.4) — B34.3 released, B34.4 iPhone pending | — | B19, B16 | Record physical-device checks |
 | B35 | Drawing guidance and possible final window (§6.4) — B35.1 and B35.3 released, iPhone pending | — | B15, Q15 for timing | Clear timer and server-consistent accepted deadlines |
-| B36 | Optional Grand Prix recap (§6.4) — implemented, verification pending | — | B23, B34.3 | Approved placement and preserved scoring and intermission timing |
+| B36 | Optional Grand Prix recap (§6.4) — released | — | B23, B34.3 | Approved placement and preserved scoring and intermission timing |
 
 Agents take turns on `main` (owner decision): one agent holds the turn, recorded at the top of `AI_HANDOFF.md`, and
 hands over with a handoff entry. A natural split by turn: simulation and server (B05, B08, B15–B18a) and client/assets
