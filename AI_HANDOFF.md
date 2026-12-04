@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-04 | B33.4 live four-seat validation | Matched Grand Canyon and Newport replay and telemetry |
+| none | 2026-12-04 | B33.4 compact four-seat live replay passed. Dense drawing cutoff and Canyon six seats remain open. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-04 — Codex — Grand Canyon live four-seat replay
+
+- On live `63c3e7d`, four SDK clients finished matched compact-stroke laps at 60 Hz with zero discarded clock time. Grand Canyon used 103.11 CPU ms/s versus Newport's 40.82. [Live results](docs/benchmarks/2026-12-03-grand-canyon-online.md#2026-12-04-live-result).
+- Two dense Canyon attempts failed the four-active-racer condition. One directly showed a connected seat sitting out in staging. The compact replay confirms the first countdown view loses time to synchronous processing. Investigate B35.3 before a six-seat Canyon trial.
+- Confirmed live revision, caps and empty rooms after cleanup. Physical iPhone Radio and concurrent-room capacity remain unverified.
 
 ### 2026-12-03 — Codex — Radio mic prompts and Grand Canyon server cost
 

@@ -35,3 +35,18 @@ DUEL_AUDIT_MATRIX=coastal-launch:4,canyon-south-rim:4,coastal-launch:6,canyon-so
 ## Target-service validation
 
 Repeat a four-seat Grand Canyon race in an approved quiet window and compare with a four-seat Newport run on the same deployed server. Capture the release revision, process CPU, step p95, elapsed time discarded and client snapshot gaps. Keep B33.4 open until that comparison runs. Canyon at six seats still needs its own capacity evidence and approval under B33. The local measurements do not establish capacity on Render Free.
+
+### 2026-12-04 live result
+
+Both matched one-lap races finished with four active SDK clients on Render revision `63c3e7d`, protocol 11, contract `db48b899227a361fa6f1c9804a91818f`. The runner used one room at a time from a Windows PC in a quiet window beginning just after midnight Pacific. It prevalidated and submitted every twelfth point of each practice stroke plus the endpoint (61 points on Canyon and 24 on Newport), then sent alternating Hop and Thrust commands. The first snapshot through Results sustained about 60 ticks per second, with zero clock time discarded in the sampled server windows.
+
+| Four active racers | Race wall time (s) | Process CPU (ms/s) | Mean step (ms) | Highest seat p99 gap (ms) | Highest gap (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Grand Canyon | 42.30 | 103.11 | 2.376 | 96.38 | 191.15 |
+| Newport Island | 22.58 | 40.82 | 0.226 | 67.73 | 94.81 |
+
+Process CPU spans the period from before Start through Results, including drawing and countdown. Canyon used about 69% of Render's reported 0.15 CPU limit. Its highest sampled partial-window step p95 was 21.306 ms (465 steps, about eight seconds into the race). Render's two completed windows reported p95s of 2.442 and 2.916 ms, both with zero discarded time. The SDK clients measure network arrival rather than browser rendering and made no Radio requests. This checks only the matched, isolated workloads. [Live samples and client summaries](results/2026-12-04-grand-canyon-live.jsonl).
+
+Two earlier attempts used the dense 721-point Canyon practice strokes. The first reached Results without four classified finishers. The second showed one connected driver marked sitting out in staging before the countdown, so it was stopped. All four dense strokes compiled locally. In the successful compact replay, the four clients sent their strokes within 10 ms of one another. Canyon's first published countdown had 3,663 ms remaining and its third accepted line had 761 ms remaining. Newport's corresponding values were 4,801 and 4,105 ms. The server compiles synchronously and bases the five-second deadline on the timestamp taken before compilation. These observations support contention between line compilation and deadline processing. The actual server receipt times of the dropped dense strokes were unavailable.
+
+**Verdict.** The short four-active-racer replay passed the race-clock check. Keep B33.4 open for dense drawings and Canyon at six. Investigate B35.3's cutoff under compilation load before expanding Canyon capacity. The live caps were rechecked after cleanup. The live service offers four seats on Canyon and six on Newport and Golden Gate.
