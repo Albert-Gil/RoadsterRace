@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-04 | B33.4 dense-race CPU profiling | Isolated load profiling and measured Canyon optimization |
+| none | 2026-12-04 | B33.4 optimized and dense four-seat replay completed. Shared stall and six-seat qualification pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-04 — Codex — Measured Canyon projection optimization and dense replay
+
+- `d584071` prunes ordered road bins. Mean Canyon fixed-step cost fell 58–63% across four and six cars. The capped Windows four-seat workload used 91.56 → 67.02 CPU ms/s.
+- Live dense four-seat testing finished at 59.94 Hz with 56 ms discarded clock time and one shared 350 ms snapshot gap. Both local capped six-seat runs completed. The first had a shared 297 ms gap, while the completed repeat had a 167 ms maximum. [Benchmark and traces](docs/benchmarks/2026-12-03-grand-canyon-online.md#four-dense-seats-on-render-after-ordered-bin-pruning).
+- Typecheck, builds, 54 focused tests, 38,824 exact projections, 30 legacy fixtures, [Pages and public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47303696404), and unsigned iOS CI passed. Target-service concurrent and six-seat capacity and physical device playback are pending. Investigate shared server stalls next.
 
 ### 2026-12-04 — Codex — Dense drawing cutoff verified
 

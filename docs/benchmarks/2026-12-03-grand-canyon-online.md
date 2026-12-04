@@ -76,4 +76,23 @@ Three alternating repetitions per case on the same Windows i7-11800H and Node 24
 node --experimental-transform-types tools/duel-audit/bench-seats.mjs --base <baseline-copy> --circuits coastal-launch,canyon-south-rim --seats 4,6 --start pack,varied --laps 1 --reps 3 --out projection-ab.jsonl
 ```
 
-The previous build completed a four-seat dense SDK race under the local Windows Job Object cap at 91.56 CPU ms/s and zero discarded time. Short spin calibrations at the selected hard-cap rate yielded 146.69 and 177.11 CPU ms/s. This is an approximate low-CPU test on the developer PC. The scheduler and hardware differ from Render's Linux service. Collect the matched candidate result before interpreting the local headroom change.
+The previous build completed a four-seat dense SDK race under the local Windows Job Object cap at 91.56 CPU ms/s and zero discarded time. Short spin calibrations at the selected hard-cap rate yielded 146.69 and 177.11 CPU ms/s. This is an approximate low-CPU test on the developer PC. The scheduler and hardware differ from Render's Linux service.
+
+The matched Windows tests used four or six SDK clients in one room, dense practice lines and one lap. The full room-workload CPU interval includes drawing and countdown.
+
+| Windows capped run | Process CPU (ms/s) | Mean step (ms) | Discarded clock (ms) | Largest update gap (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Previous release, four | 91.56 | 0.804 | 0 | 151.96 |
+| Ordered bins, four | 67.02 | 0.374 | 0 | 79.33 |
+| Ordered bins, six | 72.13 | 0.463 | 45 | 297.14 |
+| Ordered bins, six repeat | 65.09 | 0.452 | 0 | 167.47 |
+
+Both six-seat replays finished. The 297 ms gap in the first run affected all six clients at tick 339 and did not recur at that tick in the completed repeat. The transport workload sends abilities from received ticks, so exact physics equivalence is checked separately with fixed inputs and legacy fixtures. One additional local attempt was interrupted by the work session after staging and is excluded from the table.
+
+### Four dense seats on Render after ordered-bin pruning
+
+Release `d584071`, contract `c5dc55523c05208c251fcf0b23dddc54`, protocol 11. Four SDK seats completed a normal dense-line race in 54.41 s on the public service. The run averaged 59.94 Hz and used 81.37 process CPU ms/s from Start through Results. The highest sampled rolling step p95 was 1.535 ms. Render's completed window reported 1.097 ms across 3,194 steps. The previous dense attempt stopped at 1,093 ms of discarded simulation time. This replay completed with 56 ms discarded.
+
+A shared 348.58–349.85 ms snapshot gap occurred between ticks 969 and 972, around 16.45 s into the race. The next server sample included the 56 ms discarded time and a wall-clock step maximum of 199.799 ms. The telemetry locates the stall and leaves its cause open. CPU quota throttling, garbage collection and host scheduling have separate measurements to gather before attributing it. Client p99 gaps were 94.84–97.05 ms. The post-run health and stats check confirmed cleanup and a four-seat Canyon cap. [Raw samples](results/2026-12-04-b33-capped-and-live-replay.jsonl).
+
+**Verdict.** The optimization and full live four-racer finish are verified. B33.4 remains open for the shared stall, repeated target-service stability and six-seat qualification. The measured races used SDK clients. Device playback, concurrent load and a six-seat Render trial still need evidence. [Release checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47303696404).
