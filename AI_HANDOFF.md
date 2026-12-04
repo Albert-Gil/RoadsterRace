@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-04 | B33.4 peak CPU work | Profile dense Canyon and validate a measured reduction |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-04 — Codex — Grand Canyon catch-up transport
+
+- `eeac5af` batches writes only during multi-step catch-up. Three matched four-client bursts cut socket writes from 50 to 12 with identical ordered WebSocket bytes. The regression covers all due frames and the final frame before Results. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#websocket-catch-up-batching).
+- Typecheck, both builds, focused transport and stats checks, and the three Canyon handling fixtures passed locally. The [26-job release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577831), public Newport room smoke and [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577868) passed. Render reports this revision and four Canyon seats.
+- The Windows runner's automatic review interrupted longer checks over an unexpected external telemetry request. The full handling sweep, live dense Canyon replay and physical-device playability were not verified this turn. Run the matched four-seat replay from a runner without that egress before a Canyon six-seat trial.
 
 ### 2026-12-04 — Codex — Render stall attribution
 
