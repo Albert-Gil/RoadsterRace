@@ -36,11 +36,14 @@ export interface MachineSeat extends DriverSeat {
   preparesDrawing?: boolean;
   route?: CompiledRoute;
   samples?: DrawSample[];
+  validatingLine?: true;
   /** Highest ability sequence seen this round. */ lastSequence: number;
   /** Clock of the last accepted line upload (ms). */ lastUpload: number;
   /** Staging: this seat's device has loaded the circuit. */ loaded?: boolean;
   /** The last cut-off stroke sent before the drawing deadline (raw, completed at resolution). */ partial?: unknown;
 }
+export type CompiledLine = { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
+
 /** Server-side services the rules consult; pure functions of their inputs and the server's configuration. */
 export interface RoomContext<V extends Venue> {
   /** An offered circuit, or undefined. */ venue(id: unknown): V | undefined;
@@ -50,8 +53,8 @@ export interface RoomContext<V extends Venue> {
   complete(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false };
   /** The circuit's reference route, driven by a seat that sits out (its car is withdrawn at the start). */
   reference(venue: V): CompiledRoute;
-  /** Reads and compiles a submitted stroke on `venue`. */
-  compile(samples: unknown, venue: V): { ok: true; route: CompiledRoute; samples: DrawSample[] } | { ok: false; reason: 'line-unreadable' | 'line-invalid'; detail?: string };
+  /** Optional inline compiler for deterministic callers. The room server handles compileLine asynchronously. */
+  compile?(samples: unknown, venue: V): CompiledLine;
 }
 export type RoomCommand =
   | { type: 'join'; id: string; name: unknown; paint: unknown; versions?: Record<string, number>; preparesDrawing?: boolean }
@@ -63,6 +66,7 @@ export type RoomCommand =
   | { type: 'next'; by: string; round: unknown }
   | { type: 'remove'; by: string; id?: unknown; carRunning?: boolean }
   | { type: 'line'; by: string; round?: unknown; samples?: unknown; partial?: unknown }
+  | { type: 'line-compiled'; by: string; round: number; result: CompiledLine }
   | { type: 'press'; by: string; round?: unknown; sequence?: unknown }
   | { type: 'lobby'; by: string; round?: unknown }
   | { type: 'rematch'; by: string; round?: unknown; vote?: unknown }
@@ -84,6 +88,7 @@ export type RoomCommand =
 export type RoomEffect<V extends Venue = Venue> =
   | { type: 'publish' }
   | { type: 'fail'; to: string; reason: DuelReason; detail?: string }
+  | { type: 'compileLine'; by: string; round: number; venue: V; samples: unknown }
   | { type: 'lock' }
   | { type: 'unlock' }
   /** Build the race from the seats' routes (phase is `staging`), publish, send the first frame; the clock waits. */
@@ -254,15 +259,18 @@ export class RoomMachine<V extends Venue = Venue> {
         if (now > this.drawingDeadline + PARTIAL_GRACE_MS) return none();
         // A stroke cut off by the deadline is only kept for completion when the drawing phase resolves (B15).
         if (command.partial === true) { seat.partial = command.samples; return none(); }
-        if (this.finalDrawingUntil !== undefined && now >= this.drawingDeadline) return none();
+        if (seat.validatingLine || (this.finalDrawingUntil !== undefined && now >= this.drawingDeadline)) return none();
         if (now - seat.lastUpload < LINE_UPLOAD_INTERVAL_MS) return fail(command.by, 'line-too-soon');
         seat.lastUpload = now;
-        const result = this.context.compile(command.samples, this.venue);
-        if (!result.ok) return fail(command.by, result.reason, result.detail);
-        seat.route = result.route; seat.samples = result.samples; seat.ready = true;
-        if (this.finalDrawingWindow && this.finalDrawingUntil === undefined && now < this.drawingDeadline)
-          this.finalDrawingUntil = Math.min(this.drawingDeadline, now + FINAL_DRAWING_MS);
-        return this.seats.every(s => s.ready) ? this.resolveDrawing(now) : publish();
+        if (this.context.compile) return this.acceptLine(seat, this.context.compile(command.samples, this.venue), now);
+        seat.validatingLine = true;
+        return { effects: [{ type: 'compileLine', by: seat.id, round: this.round, venue: this.venue, samples: command.samples }] };
+      }
+      case 'line-compiled': {
+        const seat = this.seat(command.by);
+        if (this.phase !== 'drawing' || command.round !== this.round || !seat?.validatingLine || seat.ready) return none();
+        seat.validatingLine = undefined;
+        return this.acceptLine(seat, command.result, now);
       }
       case 'press': {
         // A command from an earlier round is dropped: that client already cleared it on the round change.
@@ -350,10 +358,22 @@ export class RoomMachine<V extends Venue = Venue> {
     }
   }
 
+  private acceptLine(seat: MachineSeat, result: CompiledLine, now: number): RoomOutcome<V> {
+    if (!result.ok) return fail(seat.id, result.reason, result.detail);
+    seat.route = result.route; seat.samples = result.samples; seat.ready = true;
+    if (this.finalDrawingWindow && this.finalDrawingUntil === undefined && now < this.drawingDeadline)
+      this.finalDrawingUntil = Math.min(this.drawingDeadline, now + FINAL_DRAWING_MS);
+    return this.seats.every(s => s.ready) ? this.resolveDrawing(now) : publish();
+  }
+
   private phaseTick(now: number): RoomOutcome<V> {
     if (this.preparation) return now >= this.preparation.until ? this.finishPreparation(now) : none();
     if (this.intermission() && !this.preparationFailed && now - this.resultsSince >= this.intermissionSeconds * 1000) return this.nextRace(now);
-    if (this.phase === 'drawing') return now >= this.drawingDeadline + PARTIAL_GRACE_MS ? this.resolveDrawing(now) : none();
+    if (this.phase === 'drawing') {
+      // The deadline closes receipt. A submission already in validation still counts for this round.
+      return now >= this.drawingDeadline + PARTIAL_GRACE_MS && !this.seats.some(s => s.validatingLine && !s.ready)
+        ? this.resolveDrawing(now) : none();
+    }
     return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
   }
   /** B17: after HOST_MIGRATION_MS the next connected seat takes the host role; true when it changed. */
@@ -434,6 +454,7 @@ export class RoomMachine<V extends Venue = Venue> {
     this.phase = 'drawing';
     this.drawingSince = now;
     this.finalDrawingUntil = undefined;
+    for (const seat of this.seats) seat.validatingLine = undefined;
   }
 
   private startDrawing(now: number): RoomOutcome<V> {
@@ -474,6 +495,7 @@ export class RoomMachine<V extends Venue = Venue> {
   }
   /** A seat that sits out this round: ready, on the reference route, its car withdrawn at the start. */
   private sitOut(seat: MachineSeat) {
+    seat.validatingLine = undefined;
     Object.assign(seat, { ready: true, sittingOut: true, route: this.context.reference(this.venue), samples: undefined, partial: undefined, vote: null, withdrawn: false, lastSequence: 0 });
   }
   private stagingDone() { return this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }

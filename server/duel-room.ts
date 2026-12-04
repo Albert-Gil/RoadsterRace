@@ -20,6 +20,7 @@ import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
 import { DRAWING_SECONDS, RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
+import { validateLine } from './line-compiler';
 import { addressFrom, joinLimiter } from './join-limiter';
 import { admits, capacitySettings, circuitWeight, maxSeatsFor } from './capacity';
 import { liveKitVoice, RoomVoice } from './voice';
@@ -95,6 +96,7 @@ export class DuelRoom extends Room {
   /** Admission reserves for the heaviest scheduled circuit; stats still show the actual circuit. */
   private admission?: { circuit: string; seats: number };
   private machine!: RoomMachine<TrackDefinition>;
+  private disposed = false;
   private voice?: RoomVoice;
   private race?: LocalRace;
   /** Accepted ability commands waiting for the step that evaluates them. */
@@ -145,10 +147,6 @@ export class DuelRoom extends Room {
         return result&&result.ok?{ok:true,route:result.route,samples:done!}:{ok:false};
       },
       reference: venue => referenceRoute(venue),
-      compile: (input, venue) => {
-        const samples=readStroke(input,venue); if(!samples) return {ok:false,reason:'line-unreadable'};
-        const result=compileRoute(samples,venue); return result.ok?{ok:true,route:result.route,samples}:{ok:false,reason:'line-invalid',detail:result.message};
-      },
     });
     this.machine.drawingSeconds = drawingSeconds;
     this.onMessage('sync', c => this.sync(c));
@@ -220,6 +218,15 @@ export class DuelRoom extends Room {
     this.voice?.phase(this.machine.visiblePhase);
     for (const effect of outcome.effects) switch (effect.type) {
       case 'publish': this.publish(); break;
+      case 'compileLine': {
+        const { by, round, venue } = effect;
+        const samples = readStroke(effect.samples, venue);
+        if (!samples) this.apply({ type: 'line-compiled', by, round, result: { ok: false, reason: 'line-unreadable' } });
+        else void validateLine(venue.id, samples).then(result => {
+          if (!this.disposed) this.apply({ type: 'line-compiled', by, round, result });
+        });
+        break;
+      }
       case 'fail': { const c=this.clientOf(effect.to); if(c) this.fail(c,effect.reason,effect.detail); break; }
       // B18a: joins are refused by the machine (room started or full), so a held seat can rejoin a started or full room.
       case 'lock': break;
@@ -437,5 +444,5 @@ export class DuelRoom extends Room {
     this.voice?.phase('closed');
     this.broadcast('error',duelError('server-updating')); void this.disconnect(4003);
   }
-  onDispose() { this.voice?.phase('closed'); if(this.drainTimer)clearTimeout(this.drainTimer); if(this.counted) this.uncount(); }
+  onDispose() { this.disposed = true; this.voice?.phase('closed'); if(this.drainTimer)clearTimeout(this.drainTimer); if(this.counted) this.uncount(); }
 }

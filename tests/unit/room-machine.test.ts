@@ -9,14 +9,14 @@ import type { DuelPhase } from '../../src/duels/protocol';
  */
 const switches: string[] = [];
 const venues: Record<string, Venue> = { a: { id: 'a', version: 1 }, b: { id: 'b', version: 2 } };
-function machine(options: { switchable?: boolean; maxSeats?: number | Record<string, number>; finalDrawingWindow?: boolean } = {}) {
+function machine(options: { switchable?: boolean; maxSeats?: number | Record<string, number>; finalDrawingWindow?: boolean; asyncValidation?: boolean } = {}) {
   const m = new RoomMachine<Venue>({ created: 100, venue: venues.a, laps: 2, physics: 7, compiler: 9, capacity: 4, finalDrawingWindow: options.finalDrawingWindow }, {
     venue: id => venues[id as string],
     canSwitchTo: (id, seats) => { switches.push(`${id}:${seats}`); return options.switchable ?? true; },
     maxSeats: id => (typeof options.maxSeats === 'number' ? options.maxSeats : options.maxSeats?.[id]) ?? 6,
     complete: samples => samples === 'part' ? { ok: true, route: { id: 'done' } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] } : { ok: false },
     reference: () => ({ id: 'reference' }) as unknown as CompiledRoute,
-    compile: samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
+    compile: options.asyncValidation ? undefined : samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
       : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
   });
   return m;
@@ -284,6 +284,44 @@ describe('RoomMachine (B08)', () => {
     m.apply({ type: 'rematch', by: 'h', round: 1, vote: 'same' }, 61_000); m.apply({ type: 'rematch', by: 'g', round: 1, vote: 'same' }, 61_000);
     expect(types(m.apply({ type: 'rematch', by: 'x', round: 1, vote: 'same' }, 61_000))).toEqual(['resetRace', 'startRace', 'withdrawCar']);
     expect(m.seats.map(s => s.withdrawn)).toEqual([false, false, true]);
+  });
+
+  it('opens the final window on acceptance and honors lines queued before the cutoff', () => {
+    const m = lobby(['h', 'g', 'x', 'y'], { finalDrawingWindow: true, asyncValidation: true });
+    m.apply({ type: 'start', by: 'h' }, 0);
+    const result = { ok: true as const, route: { id: 'compiled' } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] };
+    const submit = (by: string, at: number) => m.apply({ type: 'line', by, round: 1, samples: by }, at);
+    const compiled = (by: string, at: number, round = 1) => m.apply({ type: 'line-compiled', by, round, result }, at);
+
+    expect(types(submit('h', 1_000))).toEqual(['compileLine']);
+    expect(types(submit('h', 1_300))).toEqual([]);
+    expect(types(submit('g', 2_000))).toEqual(['compileLine']);
+    expect(m.view(5_000)).not.toHaveProperty('finalDrawing');
+    compiled('h', 6_000);
+    expect(m.view(6_000)).toMatchObject({ finalDrawing: true, deadline: { remainingMs: 5_000 } });
+    expect(types(submit('x', 10_999))).toEqual(['compileLine']);
+    expect(types(submit('y', 11_000))).toEqual([]);
+    m.apply({ type: 'line', by: 'y', round: 1, samples: 'part', partial: true }, 11_300);
+    expect(types(m.apply({ type: 'tick' }, 12_500))).toEqual([]);
+    expect(types(compiled('g', 13_000, 0))).toEqual([]);
+    compiled('g', 13_000);
+    expect(m.view(13_000)).toMatchObject({ finalDrawing: true, deadline: { remainingMs: 0 } });
+    expect(types(m.apply({ type: 'tick' }, 13_000))).toEqual([]);
+    compiled('x', 14_000);
+    expect(types(m.apply({ type: 'tick' }, 14_000))).toContain('startRace');
+    expect(m.view(14_000).drivers.map(seat => seat.sittingOut)).toEqual([false, false, false, false]);
+  });
+
+  it('clears a failed pending line and caps a delayed acceptance at the original deadline', () => {
+    const m = lobby(['h', 'g'], { finalDrawingWindow: true, asyncValidation: true });
+    m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'invalid' }, 23_000);
+    expect(types(m.apply({ type: 'line-compiled', by: 'h', round: 1, result: { ok: false, reason: 'line-invalid' } }, 25_000))).toEqual(['fail']);
+    expect(m.view(25_000)).not.toHaveProperty('finalDrawing');
+    expect(types(m.apply({ type: 'line', by: 'h', round: 1, samples: 'valid' }, 26_000))).toEqual(['compileLine']);
+    const result = { ok: true as const, route: {} as CompiledRoute, samples: [] };
+    m.apply({ type: 'line-compiled', by: 'h', round: 1, result }, 28_000);
+    expect(m.view(28_000)).toMatchObject({ finalDrawing: true, deadline: { remainingMs: 2_000 } });
   });
 
   it('B35.3 starts the final drawing window once and salvages an unfinished stroke at the cutoff', () => {
