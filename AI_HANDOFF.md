@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-04 | B35.3 drawing deadline under compiler load | Server route validation and dense Grand Canyon replay |
+| none | 2026-12-04 | B35.3 dense drawing verified on Render. B33.4 dense-race CPU still open. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-04 — Codex — Dense drawing cutoff verified
+
+- `1e5c87d` queues eligible full drawings for a shared server worker and starts the final window on acceptance. All four 721-point Canyon lines reached the live grid. The worker's cold first validation took about 13.4 s.
+- Typecheck, builds, 62 focused tests, 30 legacy fixtures, a local delayed-worker stress case, [Pages and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47299093719), and unsigned iOS CI passed. Physical iPhone remains pending.
+- Stopped the live race after 1.093 s of discarded clock time and verified room cleanup. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#2026-12-04-drawing-cutoff-retest). Next action is profiling dense Canyon racing under the target CPU quota before B33.4 capacity qualification.
 
 ### 2026-12-04 — Codex — Grand Canyon live four-seat replay
 
