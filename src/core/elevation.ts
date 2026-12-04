@@ -6,21 +6,33 @@ import { insideBarrier } from './barriers';
 import { nearbySegments, segmentGrid, type SegmentGrid } from './nearest';
 const branchCache=new WeakMap<HopShortcut,number[]>();
 function branchDistances(h:HopShortcut){let ds=branchCache.get(h);if(!ds){ds=cumulative(h.branch);branchCache.set(h,ds);}return ds;}
-type Segment = { a: Point; b: Point; from: number; to: number; branchId?: string; minX: number; maxX: number; minZ: number; maxZ: number };
+interface Bounds { minX: number; maxX: number; minZ: number; maxZ: number }
+type Segment = Bounds & { a: Point; b: Point; from: number; to: number; branchId?: string };
+type ProgressBin = Bounds & { segments: Segment[] };
 function roadSegment(a: Point, b: Point, from: number, to: number, branchId?: string): Segment {
   // Include the rounded end of the same lerp used by the projection.
   const endX = lerp(a.x, b.x, 1), endZ = lerp(a.z, b.z, 1);
   return { a, b, from, to, branchId, minX: Math.min(a.x, endX), maxX: Math.max(a.x, endX),
     minZ: Math.min(a.z, endZ), maxZ: Math.max(a.z, endZ) };
 }
-const segmentCache=new WeakMap<TrackDefinition,{all:Segment[];bins:Map<number,Segment[]>;grid:SegmentGrid}>();
+const segmentCache=new WeakMap<TrackDefinition,{all:Segment[];bins:Map<number,ProgressBin>;grid:SegmentGrid}>();
 const terrainBounds=new WeakMap<TrackDefinition,{min:number;max:number}>();
 function segments(track:TrackDefinition){
  let result=segmentCache.get(track);if(result)return result;
- const all:Segment[]=[],bins=new Map<number,Segment[]>();
+ const all:Segment[]=[],bins=new Map<number,ProgressBin>();
  for(let i=1;i<track.centerline.length;i++)all.push(roadSegment(track.centerline[i-1],track.centerline[i],track.distances[i-1],track.distances[i]));
  for(const h of track.hopShortcuts??[]){const ds=branchDistances(h),n=ds.at(-1)!;for(let i=1;i<h.branch.length;i++)all.push(roadSegment(h.branch[i-1],h.branch[i],lerp(h.entryProgress,h.exitProgress,ds[i-1]/n),lerp(h.entryProgress,h.exitProgress,ds[i]/n),h.id));}
- for(const segment of all)for(let i=Math.floor(segment.from/16);i<=Math.floor(segment.to/16);i++){const bin=bins.get(i)??[];bin.push(segment);bins.set(i,bin);}
+ for (const segment of all) for (let i = Math.floor(segment.from / 16); i <= Math.floor(segment.to / 16); i++) {
+   const bin = bins.get(i);
+   if (!bin) {
+     const { minX, maxX, minZ, maxZ } = segment;
+     bins.set(i, { minX, maxX, minZ, maxZ, segments: [segment] });
+   } else {
+     bin.segments.push(segment);
+     bin.minX = Math.min(bin.minX, segment.minX); bin.maxX = Math.max(bin.maxX, segment.maxX);
+     bin.minZ = Math.min(bin.minZ, segment.minZ); bin.maxZ = Math.max(bin.maxZ, segment.maxZ);
+   }
+ }
  result={all,bins,grid:segmentGrid(all.length,i=>[all[i].a,all[i].b])};segmentCache.set(track,result);return result;
 }
 export function sectionAt(track: TrackDefinition, progress: number): RoadSection | undefined {
@@ -70,11 +82,15 @@ function barrierBox(b:TrackBarrier){
 export function locateRoad(p: Point, track: TrackDefinition, previous?: number, window = 12) {
   const hint = previous ?? p.courseProgress;
   let best: {distance:number;progress:number;score:number;point:Point;branchId?:string} = { distance: Infinity, progress: 0, score: Infinity, point: track.centerline[0] };
+  let pruneScore = Infinity;
+  const canBeat = (bounds: Bounds) => {
+    // Horizontal distance alone can rule out a box because the progress penalty is nonnegative.
+    const limit = pruneScore + 1e-9;
+    return !(bounds.minX - p.x > limit || p.x - bounds.maxX > limit ||
+      bounds.minZ - p.z > limit || p.z - bounds.maxZ > limit);
+  };
   const consider = (segment: Segment) => {
-    // A segment's horizontal gap alone can rule it out because the progress penalty is nonnegative.
-    const limit = best.score + 1e-9;
-    if (segment.minX - p.x > limit || p.x - segment.maxX > limit ||
-        segment.minZ - p.z > limit || p.z - segment.maxZ > limit) return;
+    if (!canBeat(segment)) return;
     const { a, b, from, to, branchId } = segment;
     if(hint!==undefined){const middle=(from+to)/2,near=middle+Math.round((hint-middle)/track.length)*track.length;if(Math.abs(near-hint)>window+track.roadWidth*2+(to-from)/2)return;}
     const dx=b.x-a.x,dz=b.z-a.z,t=clamp(((p.x-a.x)*dx+(p.z-a.z)*dz)/(dx*dx+dz*dz||1),0,1);
@@ -82,11 +98,31 @@ export function locateRoad(p: Point, track: TrackDefinition, previous?: number, 
     let progress=lerp(from,to,t); if(hint!==undefined) progress+=Math.round((hint-progress)/track.length)*track.length;
     const delta=hint===undefined?0:Math.abs(progress-hint);
     const score=gap+Math.max(0,delta-window)*2;
-    if(score<best.score)best={distance:gap,progress,score,point,branchId};
+    if (score < best.score) {
+      best = { distance: gap, progress, score, point, branchId };
+      pruneScore = Math.min(pruneScore, score);
+    }
   };
   const cached=segments(track);
   if(hint===undefined){for(const i of nearbySegments(p,cached.grid))consider(cached.all[i]);}
-  else {const near=modulo(hint,track.length),span=window+track.roadWidth*2;for(const shift of [-track.length,0,track.length])for(let i=Math.floor((near-span+shift)/16);i<=Math.floor((near+span+shift)/16);i++)for(const s of cached.bins.get(i)??[])consider(s);}
+  else {
+    const near = modulo(hint, track.length), span = window + track.roadWidth * 2;
+    const middle = cached.bins.get(Math.floor(near / 16));
+    if (middle && span >= 0) {
+      // An eligible segment in the central bin gives an upper bound before scanning.
+      // Reset the winner so equal scores still follow the original scan order.
+      const initial = best;
+      consider(middle.segments[Math.floor(middle.segments.length / 2)]);
+      best = initial;
+    }
+    for (const shift of [-track.length, 0, track.length]) {
+      const first = Math.floor((near - span + shift) / 16), last = Math.floor((near + span + shift) / 16);
+      for (let i = first; i <= last; i++) {
+        const bin = cached.bins.get(i);
+        if (bin && canBeat(bin)) for (const segment of bin.segments) consider(segment);
+      }
+    }
+  }
   const section=sectionAt(track,best.progress);
   const branch=track.hopShortcuts?.find(h=>h.id===best.branchId);
   return {...best,section,height:(track.decks?deckPlanningHeight(p,track):undefined)??(branch?track.terrain?.branchHeights?.[branch.id]:undefined)??roadHeight(track,best.progress),supportWidth:branch?branch.width+2:section?roadSupportWidth(track,best.progress):0};

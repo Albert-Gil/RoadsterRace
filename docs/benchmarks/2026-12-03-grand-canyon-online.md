@@ -58,3 +58,22 @@ Two earlier attempts used the dense 721-point Canyon practice strokes. The first
 A local built-server replay also finished with four dense lines and zero discarded clock time. A separate local fixture delayed each worker validation by 2.4 s. All four raced and finished even though the last validation completed 2.57 s after the final window, beyond the normal 1.5 s partial-stroke grace. The delay was injected only in the test fixture. [Drawing and race samples](results/2026-12-04-b35-dense-line-replay.jsonl).
 
 **B33.4 remains open.** The live race was stopped at its predeclared 1 s discarded-clock limit. It had discarded 1.093 s of simulation time and reported an 87.697 ms step p95 across 649 steps. The process used about 140 ms per wall second in the race interval leading to the stop, near Render's reported 150 ms/s limit. Samples showed only the test room. Cleanup restored an empty service. Prioritize dense-run race CPU profiling under the target quota before another six-seat assessment. The test used SDK clients, so it provides no physical iPhone result. [Release checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47299093719).
+
+### 2026-12-04 projection profile and ordered-bin optimization
+
+A CPU profile on the previous release's dense Canyon workload put 79.7% of sampled fixed-step time in `locateRoad` and its callees. The optimization bounds whole ordered progress bins by their horizontal extents, then seeds the prune score with an eligible segment near the progress hint. The final winner still follows the original scoring and scan order. All 38,824 exact projection comparisons matched, including lap seams, authored branches, and unhinted positions.
+
+| Canyon seats and start | Mean step before → after (ms) | p95 before → after (ms) |
+| --- | ---: | ---: |
+| 4, pack | 0.547 → 0.205 | 0.787 → 0.318 |
+| 4, varied | 0.586 → 0.244 | 0.824 → 0.347 |
+| 6, pack | 0.814 → 0.319 | 1.157 → 0.480 |
+| 6, varied | 0.701 → 0.285 | 1.131 → 0.491 |
+
+Three alternating repetitions per case on the same Windows i7-11800H and Node 24.20.0. Each A/B pair matched the tick, contact, finisher and frame-byte counts. Newport means stayed within 0.007 ms. The runner's Git fields are inherited from the enclosing checkout. The source fingerprints distinguish the verified snapshots at `0a765737efd0f343` and `f0d4103b05c11704`. [A/B samples](results/2026-12-04-b33-projection-bins-ab.jsonl).
+
+```sh
+node --experimental-transform-types tools/duel-audit/bench-seats.mjs --base <baseline-copy> --circuits coastal-launch,canyon-south-rim --seats 4,6 --start pack,varied --laps 1 --reps 3 --out projection-ab.jsonl
+```
+
+The previous build completed a four-seat dense SDK race under the local Windows Job Object cap at 91.56 CPU ms/s and zero discarded time. Short spin calibrations at the selected hard-cap rate yielded 146.69 and 177.11 CPU ms/s. This is an approximate low-CPU test on the developer PC. The scheduler and hardware differ from Render's Linux service. Collect the matched candidate result before interpreting the local headroom change.
