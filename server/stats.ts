@@ -5,6 +5,7 @@
  * minute carries the same step numbers.
  */
 import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { StallMonitor } from './stall-monitor';
 
 export interface StepSummary { samples: number; meanMs: number; medianMs: number; p95Ms: number; maxMs: number }
 function summarise(values: number[]): StepSummary {
@@ -32,7 +33,12 @@ export class ServerStats {
   private lag = monitorEventLoopDelay({ resolution: 10 });
   private lagOn = false;
   readyMs?: number;
-  startLagMonitor() { if (process.env.DUEL_LAG_MONITOR !== '0') { this.lag.enable(); this.lagOn = true; } }
+  stallMonitor?: StallMonitor;
+  startLagMonitor() {
+    if (this.lagOn || process.env.DUEL_LAG_MONITOR === '0') return;
+    this.lag.enable(); this.lagOn = true;
+    this.stallMonitor = new StallMonitor(() => this.openRooms > 0, this.log);
+  }
   constructor(readonly startedAt = Date.now(), private log: (line: string) => void = line => console.log(line)) {}
 
   recordStep(circuit: string, ms: number) {
@@ -106,6 +112,7 @@ export class ServerStats {
         cpuTotalMs: +((process.cpuUsage().user + process.cpuUsage().system) / 1000).toFixed(1), monotonicMs: +performance.now().toFixed(1),
         cpuMsPerSecondLastHour: this.cpuMinutes.length ? Math.max(...this.cpuMinutes.map(m => m.msPerS)) : null,
         lagP99MsLastHour: this.cpuMinutes.length ? Math.max(...this.cpuMinutes.map(m => m.lagP99Ms)) : null, minutes: this.cpuMinutes.length },
+      ...(this.stallMonitor && { stallDiagnostics: this.stallMonitor.snapshot() }),
       tickBudgetMs: +(1000 / 60).toFixed(3) };
   }
 }

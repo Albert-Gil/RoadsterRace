@@ -96,3 +96,9 @@ Release `d584071`, contract `c5dc55523c05208c251fcf0b23dddc54`, protocol 11. Fou
 A shared 348.58–349.85 ms snapshot gap occurred between ticks 969 and 972, around 16.45 s into the race. The next server sample included the 56 ms discarded time and a wall-clock step maximum of 199.799 ms. The telemetry locates the stall and leaves its cause open. CPU quota throttling, garbage collection and host scheduling have separate measurements to gather before attributing it. Client p99 gaps were 94.84–97.05 ms. The post-run health and stats check confirmed cleanup and a four-seat Canyon cap. [Raw samples](results/2026-12-04-b33-capped-and-live-replay.jsonl).
 
 **Verdict.** The optimization and full live four-racer finish are verified. B33.4 remains open for the shared stall, repeated target-service stability and six-seat qualification. The measured races used SDK clients. Device playback, concurrent load and a six-seat Render trial still need evidence. [Release checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47303696404).
+
+### Shared-stall diagnostics
+
+Instrument the room to distinguish slow simulation work, delayed tick callbacks, and frame build or enqueue stalls. The server logs at most one record per kind per second and retains 16 emitted records. The live check matches the event's circuit and tick with snapshot gaps. Compare the main thread's CPU time with the step's wall time. Look for overlapping garbage collection and cgroup counter increases in the reported sampling window. Group counters cover the named interval and visible scope. A hidden ancestor can still impose a quota. Treat an absent counter or an empty window as missing evidence.
+
+`DUEL_LAG_MONITOR=0` disables the diagnostics for comparisons. The per-step thread CPU read measured 0.248 µs per call across 250,000 calls on the Windows PC. That isolates the CPU read and excludes observer and Linux sampling cost.

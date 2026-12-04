@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ServerStats } from '../../server/stats';
+import { parseCpuCounters } from '../../server/cgroup-cpu';
+import { cpuCounterDelta } from '../../server/stall-monitor';
 
 describe('room server stats', () => {
   it('summarises step times per circuit for the current minute and logs one line per circuit', () => {
@@ -61,5 +63,20 @@ describe('room server stats', () => {
     expect(stats.snapshot(1).readyMs).toBeNull();
     stats.readyMs = 4200;
     expect(stats.snapshot(1).readyMs).toBe(4200);
+  });
+});
+
+describe('stall CPU counters', () => {
+  it('reads Linux cgroup v2 bandwidth counters and local inherited throttling', () => {
+    const before = parseCpuCounters('usage_usec 8000\nnr_periods 10\nnr_throttled 3\nthrottled_usec 700\n', 'throttled_usec 900\n');
+    const after = parseCpuCounters('usage_usec 14000\nnr_periods 13\nnr_throttled 5\nthrottled_usec 900\n', 'throttled_usec 1200\n');
+    expect(cpuCounterDelta(before, after)).toEqual({
+      usageUsec: 6000, periods: 3, throttledPeriods: 2, throttledUsec: 200, localThrottledUsec: 300,
+    });
+  });
+
+  it('leaves unavailable and reset counters unknown', () => {
+    expect(cpuCounterDelta(parseCpuCounters('nr_throttled 5\n'), parseCpuCounters('nr_throttled 2\nusage_usec 600\n'))).toEqual({});
+    expect(cpuCounterDelta(null, parseCpuCounters('usage_usec 600\n'))).toEqual({});
   });
 });

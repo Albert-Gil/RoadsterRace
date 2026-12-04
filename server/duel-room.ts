@@ -327,18 +327,35 @@ export class DuelRoom extends Room {
     this.publish(); this.sendFrame();
   }
   /** Builds and broadcasts one frame; build and enqueue (serialise + per-client send) are timed separately (B02b). */
-  private sendFrame() { const frame=this.frame(), began=performance.now(); this.broadcast('frame',frame); stats.recordEnqueue(this.track.id,performance.now()-began); }
+  private sendFrame() {
+    const frame = this.frame(), began = performance.now();
+    this.broadcast('frame', frame);
+    const ended = performance.now();
+    stats.recordEnqueue(this.track.id, ended - began);
+    if (ended - began >= 50) stats.stallMonitor?.record({
+      kind: 'enqueue', circuit: this.track.id, tick: frame.tick, startedAt: began, endedAt: ended,
+    });
+  }
   private frame() {
     const began=performance.now(), race=this.race!;
     const order=race.standings().sort((a,b)=>Number(this.seats[a.player].withdrawn)-Number(this.seats[b.player].withdrawn));
     let rank=0, last:number|null=null;
     order.forEach((s,i)=>{if(this.seats[s.player].withdrawn) {s.rank=0; s.finished=false; s.finishTime=null;} else if(s.finished){const t=Math.round(s.finishTime!*100); if(t!==last)rank=i+1; s.rank=rank; last=t;} else s.rank=i+1;});
     const frame=packFrame({round:this.machine.round,tick:race.tick,countdown:this.countdown,cars:race.racers.map(r=>r.state),order,events:this.events});
-    stats.recordFrame(this.track.id,performance.now()-began);
+    const ended = performance.now();
+    stats.recordFrame(this.track.id, ended - began);
+    if (ended - began >= 50) stats.stallMonitor?.record({
+      kind: 'frame', circuit: this.track.id, tick: race.tick, startedAt: began, endedAt: ended,
+    });
     return frame;
   }
   private advance(dt:number) {
     const phase=this.machine.phase;
+    if (phase === 'racing' && this.race && dt >= 125 && stats.stallMonitor) {
+      const endedAt = performance.now();
+      stats.stallMonitor.record({ kind: 'tick-gap', circuit: this.track.id, tick: this.race.tick,
+        startedAt: endedAt - dt, endedAt, discardedMs: Math.max(0, Math.round(dt - 250)) });
+    }
     // Deadlines and host migration run on the machine's clock input in every phase (B15–B17).
     this.apply({type:'tick'});
     if(this.retire(Date.now())) return;
@@ -357,7 +374,16 @@ export class DuelRoom extends Room {
       if(this.countdown>0) {
         this.countdown--; if(!this.countdown) this.apply({type:'countdownEnded'});
       } else {
-        const began=performance.now(); this.race.step(); stats.recordStep(this.track.id,performance.now()-began); this.events.push(...this.race.drainEvents()); this.settleAbilities();
+        const monitor = stats.stallMonitor, began = performance.now(), cpu = monitor && process.threadCpuUsage();
+        this.race.step();
+        const ended = performance.now();
+        stats.recordStep(this.track.id, ended - began);
+        if (monitor && cpu && ended - began >= 50) {
+          const used = process.threadCpuUsage(cpu);
+          monitor.record({ kind: 'step', circuit: this.track.id, tick: this.race.tick, startedAt: began,
+            endedAt: ended, threadCpuMs: (used.user + used.system) / 1000 });
+        }
+        this.events.push(...this.race.drainEvents()); this.settleAbilities();
         if(this.race.time>15*60) this.seats.forEach((s,i)=>{if(!this.race!.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
         if(this.race.finished) {const finishes=this.race.standings().map(st=>({seat:this.seats[st.player].id,finishTime:st.finished&&!this.seats[st.player].withdrawn?st.finishTime:null}));const outcome=this.machine.apply({type:'raceFinished',finishes},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
       }
