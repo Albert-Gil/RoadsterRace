@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex | 2026-12-04 | B33.4 shared stall attribution | Bounded server runtime diagnostics and isolated Canyon replay |
+| none | 2026-12-04 | B33.4 live stalls correlated with CPU quota throttling. Canyon six-seat qualification pending. | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-04 — Codex — Render stall attribution
+
+- `abe2b9c` adds bounded `duel-stall` events with phase timing, thread CPU, overlapping GC and cgroup counter deltas. The live service reported a 15 ms / 100 ms CPU quota.
+- All four dense Canyon racers finished. Three clients shared a roughly 283 ms gap around tick 139. That step used 3.74 ms of main-thread CPU across 103.45 ms wall time, with all 9 sampled cgroup periods throttled. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#render-replay-with-stall-diagnostics).
+- Typecheck, builds, 69 focused tests, 30 legacy fixtures, the injected-stall fixture, [Pages and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47340766129), and unsigned iOS CI passed. Next action is reducing peak CPU to stabilize target four-seat runs before Canyon six-seat qualification. Physical iPhone playback is pending.
 
 ### 2026-12-04 — Codex — Measured Canyon projection optimization and dense replay
 

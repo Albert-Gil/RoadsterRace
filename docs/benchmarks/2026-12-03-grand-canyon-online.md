@@ -102,3 +102,20 @@ A shared 348.58–349.85 ms snapshot gap occurred between ticks 969 and 972, aro
 Instrument the room to distinguish slow simulation work, delayed tick callbacks, and frame build or enqueue stalls. The server logs at most one record per kind per second and retains 16 emitted records. The live check matches the event's circuit and tick with snapshot gaps. Compare the main thread's CPU time with the step's wall time. Look for overlapping garbage collection and cgroup counter increases in the reported sampling window. Group counters cover the named interval and visible scope. A hidden ancestor can still impose a quota. Treat an absent counter or an empty window as missing evidence.
 
 `DUEL_LAG_MONITOR=0` disables the diagnostics for comparisons. The per-step thread CPU read measured 0.248 µs per call across 250,000 calls on the Windows PC. That isolates the CPU read and excludes observer and Linux sampling cost.
+
+#### Render replay with stall diagnostics
+
+The live server on `abe2b9c` reported `cpu.max` of **15,000 µs per 100,000 µs period**, or **0.15 CPU**, for its visible process cgroup. All four dense-line SDK racers finished in 54.37 s at 59.94–59.95 Hz. The room discarded 49 ms of simulation time. The highest sampled rolling step p95 was 1.766 ms, and process CPU from Start through Results was 92.25 ms/s. Three clients' largest gaps occurred at ticks 138→141 (282.89–284.09 ms). The fourth's largest gap was 296.64 ms at ticks 162→165.
+
+| Nearby server record | Wall time (ms) | Main-thread CPU (ms) | Observed GC overlap (ms) | Throttled periods in the sampled window |
+| --- | ---: | ---: | ---: | ---: |
+| Step ending at tick 139 | 103.446 | 3.743 | 2.740 | 9/9 |
+| Tick gap at tick 143 | 204.564 | — | 3.562 | 10/10 |
+| Frame enqueue at tick 147 | 91.031 | — | 0 | 10/10 |
+| Step ending at tick 1152 | 92.769 | 1.010 | 0 | 4/5 |
+
+The tick 139 event falls inside the shared client gap. About 100 ms of its wall time elapsed off the main thread's CPU, with throttling in every sampled enforcement period. Nearby frame enqueue took 91 ms with no recorded GC overlap. Several other step records coincided with long GC wall times while the main thread used less than 1 ms of CPU. These observations identify quota throttling as a major contributor to stalls in this replay. The cgroup sample intervals bracket events but also contain other process work. Startup, scheduling and GC may overlap. The earlier 350 ms incident predates this instrumentation and remains unattributed at the individual-event level.
+
+All 12 captured events had at least one throttled period in their bracket. The rate-limited event stream contained no separate clock-loss record for the 49 ms. That total comes from the cumulative server stats. The room was empty after teardown. The six-player capacity question remains open. Prioritize reducing peak CPU use within the 15 ms enforcement budget and repeat the four-seat target replay before Canyon six-seat qualification. [Event and replay samples](results/2026-12-04-b33-stall-attribution.jsonl).
+
+The local forced-GC and 320 ms wait fixture verified that a `duel-stall` record associates step wall time (334.607 ms) with a much shorter observed GC (5.166 ms). It also recorded the following gap and 97 ms of discarded clock time. Parser and delta tests cover cgroup v2 counters and missing or reset data. [Release checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47340766129).
