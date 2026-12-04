@@ -540,8 +540,14 @@ describe('private duel transport and authority',()=>{
       for(let i=0;i<400&&room['view'].phase!=='racing';i++)room['advance'](1000/60);
       await delay(200);log.length=0;host.room.send('sync');await until(()=>log.includes('cooldowns'));
       expect(log).toEqual(['room:racing','ownLine','frame','cooldowns']);
+      // A catch-up still emits every due snapshot in order through the real WebSocket transport.
+      const tick=room['race']!.tick, before=host.frames.length;
+      room['accumulator']=0;room['advance'](199);
+      const due=Array.from({length:11},(_,i)=>tick+i+1).filter(t=>t%3===0);
+      await until(()=>host.frames.length>=before+due.length);
+      expect(host.frames.slice(before).map(f=>f.tick)).toEqual(due);
       // Jump the race clock past 15 minutes: both cars are unfinished, so both are withdrawn and the race ends.
-      room['race']!.tick=15*60*60+1;log.length=0;room['advance'](1000/60);
+      room['race']!.tick=15*60*60+1;log.length=0;room['advance'](199);
       await until(()=>host.view?.phase==='results');
       expect(room['seats'].every((s:{withdrawn:boolean})=>s.withdrawn)).toBe(true);
       const results=log.indexOf('room:results');expect(results).toBeGreaterThan(0);expect(log[results-1]).toBe('frame');

@@ -360,7 +360,8 @@ export class DuelRoom extends Room {
     this.apply({type:'tick'});
     if(this.retire(Date.now())) return;
     if(phase==='staging'||phase==='drawing'||this.machine.phase==='staging') return;
-    if(!this.race || (phase!=='countdown' && phase!=='racing')) {
+    const race = this.race;
+    if(!race || (phase!=='countdown' && phase!=='racing')) {
       // B26.1: a connected lobby with no Away seat still closes after 15 min idle.
       // An empty room, a live reservation, or an Away seat closes only through retire() (retainMs).
       const held=this.clients.length===0||this.machine.reserved.size>0||this.machine.seats.some(s=>s.away);
@@ -369,25 +370,31 @@ export class DuelRoom extends Room {
     }
     if(dt>250) stats.recordBehind(this.track.id,dt-250);
     this.accumulator+=Math.min(250,dt);
+    // A catch-up can emit several snapshots and replies in one callback. Flush each socket once,
+    // preserving every WebSocket message and its order. Leave normal ticks on the direct path.
+    if (this.accumulator >= 4 * tickMs) this.batchMessages(() => this.stepRace(race));
+    else this.stepRace(race);
+  }
+  private stepRace(race: LocalRace) {
     while(this.accumulator>=tickMs) {
       this.accumulator-=tickMs;
       if(this.countdown>0) {
         this.countdown--; if(!this.countdown) this.apply({type:'countdownEnded'});
       } else {
         const monitor = stats.stallMonitor, began = performance.now(), cpu = monitor && process.threadCpuUsage();
-        this.race.step();
+        race.step();
         const ended = performance.now();
         stats.recordStep(this.track.id, ended - began);
         if (monitor && cpu && ended - began >= 50) {
           const used = process.threadCpuUsage(cpu);
-          monitor.record({ kind: 'step', circuit: this.track.id, tick: this.race.tick, startedAt: began,
+          monitor.record({ kind: 'step', circuit: this.track.id, tick: race.tick, startedAt: began,
             endedAt: ended, threadCpuMs: (used.user + used.system) / 1000 });
         }
-        this.events.push(...this.race.drainEvents()); this.settleAbilities();
-        if(this.race.time>15*60) this.seats.forEach((s,i)=>{if(!this.race!.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
-        if(this.race.finished) {const finishes=this.race.standings().map(st=>({seat:this.seats[st.player].id,finishTime:st.finished&&!this.seats[st.player].withdrawn?st.finishTime:null}));const outcome=this.machine.apply({type:'raceFinished',finishes},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
+        this.events.push(...race.drainEvents()); this.settleAbilities();
+        if(race.time>15*60) this.seats.forEach((s,i)=>{if(!race.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
+        if(race.finished) {const finishes=race.standings().map(st=>({seat:this.seats[st.player].id,finishTime:st.finished&&!this.seats[st.player].withdrawn?st.finishTime:null}));const outcome=this.machine.apply({type:'raceFinished',finishes},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
       }
-      if((this.countdown||this.race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
+      if((this.countdown||race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
     }
   }
   /** Replies to commands the last step evaluated (in press order); each seat hears only its own. */
