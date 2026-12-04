@@ -1,0 +1,37 @@
+# B33.4 — Four-seat Grand Canyon incident and projection cost
+
+The owner reported a four-player Private Race on Grand Canyon around 11:15 p.m. Pacific on 2026-12-03. Newport Island was playable. Render has a matching four-seat Canyon room at 11:17–11:28 p.m. with no other active room in the affected minute summaries. The service reached its reported 0.15 CPU limit. It fell from 60 expected simulation steps per second to about 8–12 in the worst windows. This establishes a server-side stall. The production data lack a CPU profile, host throttling counters and device traces.
+
+| Minute ending (Pacific) | Process CPU (ms/s) | Steps | Step p95 (ms) | Clock time discarded (s) |
+| --- | ---: | ---: | ---: | ---: |
+| 11:19:04 p.m. | 147.09 | 480 | 94.38 | 43.800 |
+| 11:20:04 p.m. | 148.06 | 701 | 94.78 | 49.099 |
+| 11:21:05 p.m. | 137.23 | 3,067 | 87.61 | 9.282 |
+| 11:22:05 p.m. | 116.80 | 3,462 | 81.44 | 2.696 |
+| 11:23:05 p.m. | 11.65 | 287 | 0.80 | 0 |
+
+`behindMs` sums discarded elapsed time beyond the 250 ms per-callback cap for the log window. It is not a live queue depth. The Render one-minute CPU metric reached 0.150 CPU at 11:21 p.m. [Provider and app log excerpts](results/2026-12-03-grand-canyon-render.jsonl).
+
+## Same-machine before and after
+
+A Windows i7-11800H and Node 24.20.0 ran two repetitions per circuit, seat count and start. The Canyon CPU profile attributed 71.8% of fixed-step self time to elevated-road search code. The patch caches horizontal segment bounds and uses their minimum possible gap to skip candidates that cannot beat the current score. It preserves scoring, traversal and ties. All 38,824 sampled projections across registered circuits matched exactly, including hints at lap seams and authored branches.
+
+| Canyon seats and start | Mean step before → after (ms) | p95 before → after (ms) |
+| --- | ---: | ---: |
+| 4, pack | 0.727 → 0.542 | 1.093 → 0.794 |
+| 4, varied | 0.763 → 0.587 | 1.135 → 0.825 |
+| 6, pack | 1.109 → 0.804 | 1.701 → 1.136 |
+| 6, varied | 0.919 → 0.707 | 1.607 → 1.146 |
+
+Newport's mean changed by at most 0.003 ms. Every A/B pair matched its tick, contact, finisher and frame-byte counts. The bench result's Git fields belong to the enclosing checkout. The baseline and candidate are distinguished by source hashes `175b0d8aec3e9208` and `4ceb4cbed4ef4444`. The baseline elevation blob matches `main` at `58468f2`. [A/B output](results/2026-12-03-grand-canyon-projection-ab.jsonl).
+
+The production room path also passed two local 720-tick runs per circuit and seat count. Mean server step for Canyon went from 1.025–1.066 to 0.725–0.730 ms with four seats, and from 1.437–1.543 to 1.000–1.033 ms with six. All 16 runs had zero discarded clock time. They used loopback Colyseus SDK clients, practice lines, and Radio off. The local harness allowed six Canyon seats. [Room summary](results/2026-12-03-grand-canyon-room-steps.jsonl).
+
+```sh
+node --experimental-transform-types tools/duel-audit/bench-seats.mjs --base <baseline-copy> --circuits coastal-launch,canyon-south-rim --seats 4,6 --start pack,varied --laps 1 --reps 2 --out canyon-ab.jsonl
+DUEL_AUDIT_MATRIX=coastal-launch:4,canyon-south-rim:4,coastal-launch:6,canyon-south-rim:6 DUEL_AUDIT_REPS=2 VOICE_PROVIDER=off node tools/duel-audit/run-duel-profile.mjs
+```
+
+## Target-service validation
+
+Repeat a four-seat Grand Canyon race in an approved quiet window and compare with a four-seat Newport run on the same deployed server. Capture the release revision, process CPU, step p95, elapsed time discarded and client snapshot gaps. Keep B33.4 open until that comparison runs. Canyon at six seats still needs its own capacity evidence and approval under B33. The local measurements do not establish capacity on Render Free.
