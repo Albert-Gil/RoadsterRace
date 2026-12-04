@@ -129,3 +129,19 @@ Group WebSocket writes only when one callback has at least four simulation steps
 In a Windows transport A/B, the same four SDK clients submitted dense Canyon lines against both server bundles. Injected 199 ms timer deltas at fixed ticks through the ordinary room adapter. A Thrust request for seat zero in each injected interval exercised private messages. Counted the underlying Node socket write calls and hashed the concatenated WebSocket bytes per recipient. Three matched intervals covered 35 simulation steps, 11 snapshots per seat and identical ordered payloads. Socket write calls dropped **50 → 12 (76%)**. A focused SDK regression also covered every due snapshot through catch-up and the final frame before Results. These tests establish less catch-up transport work. They leave the effect on the initiating Render stall and four-seat playability open. [Matched socket samples](results/2026-12-04-b33-catchup-writes.jsonl).
 
 Released in `eeac5af`. The [26-job release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577831), public Newport room smoke and [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577868) passed. Render health returned this revision and contract `4665f7a8738c1604b8abb2c8b3f3fab0` at protocol 11. Canyon offers four seats. The live dense Canyon replay is pending. The Windows runner was interrupted on longer checks after automatic review blocked an unexpected external telemetry request. This prevents comparing production snapshot gaps or discarded clock time against the `abe2b9c` replay. Physical-device verification is also pending.
+
+#### Four-seat Render replay after batching
+
+One GitHub-hosted Linux runner sent four dense one-lap Canyon lines to production `eeac5af` at 06:12 PT. The runner verified the deployed revision, contract and protocol, checked for other rooms and capped the workload at four seats. All four drivers reached Results. The room was empty after teardown. [Replay run and full trace](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47351341623).
+
+| Metric | `abe2b9c` Windows SDK runner | `eeac5af` GitHub-hosted Linux SDK runner |
+| --- | ---: | ---: |
+| Finishers | 4/4 | 4/4 |
+| Discarded simulation time | 49 ms | 51 ms |
+| Client snapshot gap p99 across seats | 98.48–100.75 ms | 99.94–113.13 ms |
+| Largest shared snapshot gap | 282.89–284.09 ms across three clients | 389.87–390.45 ms across all four |
+| Process CPU from before Start through Results | 92.25 ms/s | 89.35 ms/s |
+
+All four clients also shared gaps of 296–297 ms (ticks 945–948) and 255–258 ms (ticks 2892–2895). The longest gap was at ticks 936–939, about 16 seconds into the race. The server logged a 154.265 ms tick callback gap at tick 938 and a 100.319 ms step at tick 939. That step used 2.847 ms of main-thread CPU with 1.875 ms of observed GC overlap. The visible 15 ms / 100 ms cgroup throttled in seven of eight sampled periods bracketing these events. The sample contains other process work, so it does not isolate the trigger for the quota spike.
+
+**Verdict.** Four dense racers completed, and large shared stalls persist on the released build. The single runs used different clients and network paths. The difference in gap size does not measure the effect of batching. The controlled local A/B still verifies fewer catch-up socket writes. A four-seat playability pass and a six-seat target trial remain open. Next, reproduce the four-seat workload on one Linux host with and without a 15 ms / 100 ms cgroup limit. Profile the CPU bursts by phase before changing scheduling or capacity. Physical-device checks remain pending. [Recorded measurements](results/2026-12-04-b33-catchup-render.jsonl).
