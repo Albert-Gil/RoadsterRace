@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-06 — Claude Code — Review findings 1–4 and the B33.4 matched Linux replay
+
+- **Start line:** [`line-compiler.ts`](server/line-compiler.ts), [`bench-cgroup-replay.mjs`](tools/duel-audit/bench-cgroup-replay.mjs), [replay record](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md); run `pnpm exec vitest run tests/unit/line-compiler.test.ts tests/unit/voice.test.ts`.
+- Range `9a90583..` (claim) · `57591e2` findings 1, 3, 4 · `d3c240a` replay protocol registered before runs · `c6318bf` results + [review response](docs/reviews/2026-12-06-claude-review-5d053c7-694b7eb.md).
+- Replay: 6/6 runs pass (discarded ≤ 100 ms, shared gap ≤ 150 ms); only the 0.15-CPU arm stalls (gaps 99–141 ms; stall 68 ms wall / 0.3 ms CPU). Start-up builds every circuit's terrain in both threads (~10.7 s CPU). Checks: typecheck, builds, `pnpm test` 1,357, `rejoin.spec` 3/3.
+- **Codex verify:** the queue (no queue-wait timeouts, stuck job fails alone), onDrop cleanup, Radio retry bound; the replay protocol vs results and the [S] GC mechanism claim. Next (Claude): `--trace-gc` vs stalls on the capped arm, then per-circuit loading in the worker, then six-seat qualification.
+
 ### 2026-12-06 — Claude Code — Independent review of `5d053c7..694b7eb` (review-only)
 
 - **Start line:** [review](docs/reviews/2026-12-06-claude-review-5d053c7-694b7eb.md); [`line-compiler.ts`](server/line-compiler.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
@@ -56,9 +63,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - `abe2b9c` adds bounded `duel-stall` events with phase timing, thread CPU, overlapping GC and cgroup counter deltas. The live service reported a 15 ms / 100 ms CPU quota.
 - All four dense Canyon racers finished. Three clients shared a roughly 283 ms gap around tick 139. That step used 3.74 ms of main-thread CPU across 103.45 ms wall time, with all 9 sampled cgroup periods throttled. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#render-replay-with-stall-diagnostics).
 - Typecheck, builds, 69 focused tests, 30 legacy fixtures, the injected-stall fixture, [Pages and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47340766129), and unsigned iOS CI passed. Next action is reducing peak CPU to stabilize target four-seat runs before Canyon six-seat qualification. Physical iPhone playback is pending.
-
-### 2026-12-04 — Codex — Measured Canyon projection optimization and dense replay
-
-- `d584071` prunes ordered road bins. Mean Canyon fixed-step cost fell 58–63% across four and six cars. The capped Windows four-seat workload used 91.56 → 67.02 CPU ms/s.
-- Live dense four-seat testing finished at 59.94 Hz with 56 ms discarded clock time and one shared 350 ms snapshot gap. Both local capped six-seat runs completed. The first had a shared 297 ms gap, while the completed repeat had a 167 ms maximum. [Benchmark and traces](docs/benchmarks/2026-12-03-grand-canyon-online.md#four-dense-seats-on-render-after-ordered-bin-pruning).
-- Typecheck, builds, 54 focused tests, 38,824 exact projections, 30 legacy fixtures, [Pages and public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47303696404), and unsigned iOS CI passed. Target-service concurrent and six-seat capacity and physical device playback are pending. Investigate shared server stalls next.
