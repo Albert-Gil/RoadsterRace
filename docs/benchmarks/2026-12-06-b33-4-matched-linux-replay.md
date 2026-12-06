@@ -51,7 +51,7 @@ signature: the profiled capped run's stall at tick 2532 took **68.2 ms of wall t
 the room was descheduled, not computing. Uncapped runs never exceeded 76 ms. [V] On this host the quota alone produces
 the stall shape but not the Render size (283–390 ms). [V for this host; the Render comparison is across hosts.]
 
-**Mechanism (supported, not yet proven) [S].** Average race CPU is far under the quota: the profiled run spent about
+**Mechanism (supported, not yet proven) [S] — superseded: the follow-up below found no GC before the stalls.** Average race CPU is far under the quota: the profiled run spent about
 0.5 s inclusive in `stepRace` over 55 s (≈ 9 ms/s). CFS throttles a whole period once 15 ms is used in it, so any
 burst above 15 ms within 100 ms (a major GC, a catch-up of several steps) stops the process for the rest of that
 period. The main thread spent 1.14 s in GC during the profiled run. Render's room uses roughly 1.3–2.8× this host's CPU
@@ -63,6 +63,54 @@ builds every circuit's terrain: about 5.7 s of main-thread CPU (Tahoe and Yosemi
 `projectToPolyline`) and 5.0 s in the worker. At 0.15 CPU that is over a minute of wall time after a deploy (10.7 s ÷ 0.15 ≈ 71 s), and it explains
 the 13.4 s first validation seen on Render. [V profile] This turn starts the worker at boot (review finding 1) so the
 cost leaves the drawing deadline; loading only the needed circuit in the worker would remove most of it.
+
+## Follow-up (same day): line worker, GC trace, six seats
+
+### Line worker loads only its circuit
+
+`1fdf962`. The worker used to import the whole circuit registry, building every circuit's terrain before its first
+line. It now loads one track module per circuit on demand. Cold first validation of a 721-point Canyon line, fresh
+worker each time, same host [V]:
+
+| Build | Uncapped | 0.15-CPU cap |
+| --- | ---: | ---: |
+| before (`7a14540`) | 1,106 / 1,059 / 1,183 ms | 10,096 / 9,995 / 10,506 ms |
+| after (`1fdf962`) | 138 / 163 / 182 ms | 1,704 / 1,703 / 1,807 ms |
+
+The 10 s capped cold start matches the ~13.4 s first validation seen on Render. The main thread still imports every
+circuit at boot (outside any room); that is unchanged.
+
+### GC against stalls (four seats, after `1fdf962`)
+
+Diagnostic runs, `--trace-gc`, same protocol (3 per arm, alternating). [Raw](results/2026-12-06-b33-4-gc-trace.jsonl).
+All six again pass the thresholds: discarded −4.3–15.1 ms; shared gap capped 98–135 ms, uncapped 67–69 ms.
+
+- Both arms ran the same number of main-thread collections (420–421 per run). Under the cap their logged pause times
+  rise (p99 86–89 ms vs 4–5 ms; total 0.8–2.6 s vs 0.16–0.18 s) because `--trace-gc` reports wall time, which includes
+  time the throttled process spent descheduled. Logged GC pauses under a quota are therefore not CPU cost. [V]
+- The only step stall ≥ 50 ms (capped r2, tick 1124, 56.6 ms wall, 0.32 ms thread CPU) had **no** collection in the
+  100 ms before it. [V] The GC mechanism proposed above is **not supported**.
+
+### Six seats on Grand Canyon (local preflight, not Gate B)
+
+Same protocol with six seats. [Raw](results/2026-12-06-b33-4-six-seat.jsonl).
+
+| Arm | Discarded | Largest shared gap | Server CPU | Throttled periods | Stall |
+| --- | ---: | ---: | ---: | ---: | --- |
+| capped r0 / r1 / r2 | −3.2 / −7.3 / 9.0 ms | **200.9 / 195.5 / 199.3 ms** (tick ~303–309) | 54.4–55.7 ms/s | 11–12 % | step at tick 301: 76–81 ms wall, 3.6–3.8 ms CPU; then a 195–200 ms tick gap |
+| uncapped r0 / r1 / r2 | −1.7 / 6.7 / −0.4 ms | 67.2 / 68.7 / 68.7 ms | 55.8–60.6 ms/s | — | none |
+
+- **Against the registered B33.4 thresholds, six-seat Canyon fails under the 0.15-CPU cap in 3/3 runs** (shared gap
+  > 150 ms) and passes uncapped. [V]
+- The capped stall is deterministic: the same tick in every run, a step that used 3.6–4.6 ms of main-thread CPU (normal
+  steps use about 0.5 ms), with only 0.3–5.6 ms Scavenges nearby. Turning off concurrent recompilation and parallel GC
+  (`--no-concurrent-recompilation --single-threaded-gc`, one run) left it in place (178.5 ms gap, step 71 ms wall /
+  4.6 ms CPU). [V] Offline replays of the same routes did not reproduce a heavy step at that tick; the workload presses
+  Hop/Thrust for all seats on a shared schedule, which the offline replay lacks. The cause of the heavy step is open. [S]
+- Gate B's own criteria (frame gap ≤ 250 ms, behind 0, CPU ≤ 60 ms/s of the 0.10 planning quota) pass on this host,
+  but this host needs 1.3–2.8× less CPU than Render for the same workload, so they are not evidence for Render. [V/H]
+- **Verdict:** Canyon stays at four seats. Gate B target-host qualification was not run: it needs Canyon allowed six
+  seats on a Render service and an owner-scheduled quiet-hour window (Q9).
 
 ## Not covered
 
