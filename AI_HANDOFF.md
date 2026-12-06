@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex | 2026-12-06 | TEAM-01 specialized engineering workflow and Hub pilot | tools/engineering-team/, native agent configs, docs/, AI_HANDOFF.md |
+| Claude Code | 2026-12-06 | Owner reassignment: takes over from Codex (TEAM-01 paused, unpublished work not on main). B33.4 contact trace at ticks 298–304; Codex review findings 1–4 | server/, src/core/, tools/duel-audit/, docs/benchmarks/, docs/reviews/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
