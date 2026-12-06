@@ -1,0 +1,48 @@
+# B33.4 · Proposal: a cheaper car-contact pack phase (2026-12-06)
+
+**Status: proposal for owner decision. Nothing here is implemented on `main`.** Context: the
+[matched replay](../../benchmarks/2026-12-06-b33-4-matched-linux-replay.md) shows six-seat Grand Canyon exceeding a
+150 ms shared snapshot gap under the 0.15-CPU quota even after the boot contact warm-up. The remaining gaps come
+from the seconds after the five-second ghost start, when the bunched pack resolves contacts every step.
+
+## Where the time goes [V, offline, warm code, six cars, Canyon, replay strokes]
+
+- 60 ticks just before the ghost start ends (240–300): median 17.3 ms. The 60 ticks after (300–360): median 36.5 ms.
+  Contacts roughly double the step cost while the pack is bunched.
+- In the pack window, inclusive shares of `stepRacersUsing`: road location 46 %, integration 35 %, pair visits 27 %,
+  `vehicleContact` 21 %, swept contact 11 % (shares overlap; they are inclusive).
+- Each contact pass separates every enabled car through a full barrier sweep (`separateBody` → `sweepVehicle`), even
+  when its correction is zero: 2 substeps × 4 passes × 6 cars = 48 sweeps per tick once contacts are on.
+- **Workload caveat.** The replay's six strokes are the same practice line at slightly different speeds
+  (`createPracticeSamples(track, 7 + seat × 0.15)`), so the cars share one path and stay overlapped: 8 pairs still
+  overlapped 7 s into the race. Real players draw different lines. This is a worst case for contacts.
+
+## Options, measured as uncommitted prototypes
+
+| Option | Rule change? | Pack window (60 ticks) | Whole race, six cars, all ten circuits |
+| --- | --- | ---: | ---: |
+| baseline | — | 36.5 ms | 12.5 s CPU |
+| **P1** skip the barrier sweep for a car whose contact correction is exactly zero | none intended | 36.4 ms | 11.1 s (−11 %) |
+| **P2** pairs still overlapping when the ghost start ends stay ghosted until they separate | yes | 30.6 ms (−16 %) | not measured |
+
+- **P1** produced identical car states (position, velocity, heading, finished, every 30 ticks) on all ten circuits
+  with six cars. It cannot be proven identical in every case: a zero-length sweep can still push a car that touches a
+  barrier by 2 mm. It would need the legacy fixtures (`pnpm test:legacy`) and a recorded decision that it is an
+  optimization, not a rule. It does not help the pack window, where corrections are non-zero.
+- **P2** removes the five-second "pop" where overlapped cars are shoved apart. Overlapped cars would instead pass
+  through each other until clear, like a recovering car today. With the replay's shared line, the 8 overlapped pairs
+  never separated in the measured window, so contact would effectively stay off for them. It changes race outcomes,
+  so it needs a `RULES.version` bump, new legacy baselines and a protocol/compatibility note.
+- **Not recommended:** fewer contact passes (changes every collision), or a longer ghost start (changes every race).
+
+## Recommendation
+
+1. **Before any rule change, make the qualification workload realistic:** rerun the six-seat Canyon capped replay with
+   varied lines (lateral offsets, as `bench-seats.mjs --start varied` already does offline). If six-seat Canyon passes
+   with varied lines, the bunched same-line case is a harness artefact and no rule change is needed for capacity.
+2. **Approve P1** as an optimization (no intended rule change), gated on the legacy fixtures and the ten-circuit state
+   comparison. It saves about 11 % of race CPU everywhere.
+3. **Decide on P2 only if (1) still fails.** It is a gameplay change (no five-second contact pop) and a compatibility
+   break.
+
+Owner decisions needed: (a) run step 1 first? (b) approve P1? (c) consider P2 at all?
