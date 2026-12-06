@@ -100,5 +100,6 @@ improves the capped runs (3 of 6 now within 150 ms; with the warm-up but before 
 stays at four seats as decided. [Raw](../../benchmarks/results/2026-12-06-b33-4-six-seat-contact-v2-same.jsonl) ·
 [raw lateral](../../benchmarks/results/2026-12-06-b33-4-six-seat-contact-v2-lateral.jsonl)
 
-**Release note:** protocol 12 needs the room server and the web client deployed together (Render and Pages); a client
-on protocol 11 is refused with the usual update message.
+**Release:** the Pages workflow deployed the room server and then the site from `0a08cf2` (run 47678170237, success);
+`/health` showed revision `0a08cf2`, protocol 12, Canyon at four seats. A client on protocol 11 is refused with the usual
+update message.

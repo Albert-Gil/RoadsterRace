@@ -36,7 +36,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 - **Start line:** [`stepping.ts`](src/core/stepping.ts) ghost pairs and P1, [`vehicle-contact.ts`](src/core/vehicle-contact.ts) `CONTACT_RULES.version`, [outcome](docs/plans/pending/b33-4-contact-pack-phase.md#outcome-2026-12-06); run `pnpm exec vitest run tests/unit/contact-ghost-clear.test.ts tests/unit/vehicle-contact.test.ts`.
 - Range `82d0d7f` (claim) · `73a4447`. Canyon stays four seats. P2 + P1 (multi-car only) as contact rules v2; `DUEL_PROTOCOL` 12; `RULES.version` unchanged; series record `contactRules` (older saves continue). Solo legacy 10/10 match `edd676c`; multi-car differs by design; Santa Monica duel reference regenerated.
-- Pack window −21 % offline; six-seat Canyon capped 3/6 within 150 ms (not qualified). Checks: typecheck, builds, `pnpm test` 1,361, `grand-prix.spec` 1/1. **Deploy note:** Render and Pages must ship protocol 12 together.
+- Pack window −21 % offline; six-seat Canyon capped 3/6 within 150 ms (not qualified). Checks: typecheck, builds, `pnpm test` 1,361, `grand-prix.spec` 1/1. **Deploy (corrected):** the Pages workflow deploys Render then Pages on push; run 47678170237 succeeded and `/health` showed `0a08cf2`, protocol 12.
 - **Codex verify:** ghost seeding before integration and forgetting separated pairs; P1 solo exclusion (Yosemite evidence); fixtures adjusted only where they encoded the old 5 s pop; series compatibility policy.
 
 ### 2026-12-06 — Claude Code — B33.4 step 1: six-seat Canyon with varied lines
