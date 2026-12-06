@@ -7,6 +7,7 @@ import { obstacleRectangle } from './hop-obstacles';
 import { buildTahoeTerrain,tahoeLand,TAHOE_CORNICES } from './tahoe-terrain';
 import { annotateRoad } from '../elevation';
 import {terrainElevation} from '../elevation';
+import { lazyTrack } from '../lazy-track';
 import {tahoeRoadsidePockets} from './tahoe-roadside';
 
 const loop = roundedCircuit([
@@ -44,6 +45,7 @@ export const snowyTahoeTrack: TrackDefinition = {
     {id:'east-granite',terrainAnchor:true,kind:'rock',baseHeight:4,height:3.5,footprint:obstacleRectangle(45,105,10,7)},
   ],
 };
+lazyTrack(snowyTahoeTrack,['terrain','barriers','centerline','start','hopShortcuts'],snowyTahoeTrack=>{
 snowyTahoeTrack.terrain=buildTahoeTerrain(snowyTahoeTrack);
 // Roadside pockets need the built terrain; the barrier list is then published as a new array (never edited in place).
 snowyTahoeTrack.barriers=[...snowyTahoeTrack.barriers,...tahoeRoadsidePockets.map(p=>{
@@ -53,3 +55,4 @@ snowyTahoeTrack.barriers=[...snowyTahoeTrack.barriers,...tahoeRoadsidePockets.ma
 snowyTahoeTrack.centerline=annotateRoad(centerline,snowyTahoeTrack);
 snowyTahoeTrack.start=snowyTahoeTrack.centerline[0];
 snowyTahoeTrack.hopShortcuts![0].branch=annotateRoad(branch.map(p=>({...p,courseProgress:progress(p)})),snowyTahoeTrack);
+});

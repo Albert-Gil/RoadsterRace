@@ -148,6 +148,24 @@ The warm-up removes the deterministic stall [V], but 2 of 3 runs still exceed 15
 contact-heavy pack phase (ticks 305–342, 0.8–2.7 ms CPU steps landing in throttled periods). **Six-seat Canyon still
 fails under 0.15 CPU; it stays at four seats.** [V]
 
+### Lazy circuit terrain (server start-up)
+
+`src/core/lazy-track.ts` defers Tahoe's and Yosemite's terrain build and the values derived from it (barriers,
+annotated centre line, start, jumps, Hop branch) until first read. Every circuit's track serialises to the identical
+JSON before and after (SHA-256 per circuit, all ten equal). [V]
+
+Measured directly from `/proc` (no profiler), built server from boot to `/health`, three runs each [V]:
+
+| Build | Main thread | Whole process (incl. line worker and contact warm-up) |
+| --- | ---: | ---: |
+| before (`8ccc523`) | 1,110–1,160 ms | 1,520–1,610 ms |
+| after | 760–820 ms | 1,090–1,200 ms |
+
+**Correction.** The start-up figures above that came from `--cpu-prof` runs (about 5.7 s main thread, 5.0 s worker,
+"≈ 71 s at 0.15 CPU") were inflated by the profiler's own sampling of these tight loops. Direct measurement gives
+about 1.6 s of start-up CPU before this change and 1.1 s after (about 10 s and 7.5 s of wall time at 0.15 CPU). The
+cold-worker timings were measured without the profiler and stand.
+
 ## Not covered
 
 One host and one network path (loopback); no Render-hardware arm; four seats only, so six-seat Canyon qualification is

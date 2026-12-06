@@ -3,6 +3,7 @@ import{roundedCircuit}from'../road-geometry';
 import{cumulative,distance,projectToPolyline,samplePolyline}from'../geometry';
 import{createStartFinish}from'../start-finish';
 import{annotateRoad,terrainElevation}from'../elevation';
+import { lazyTrack } from '../lazy-track';
 import{obstacleRectangle as edgeRectangle}from'./hop-obstacles';
 import{outcrop}from'./outcrop';
 import type{Point,TrackDefinition,TrackJump}from'../types';
@@ -49,7 +50,9 @@ export const yosemiteTrack:TrackDefinition={
  ],
 };
 yosemiteTrack.waterOpenings=[...yosemiteRivers(yosemiteTrack),...yosemiteLakes(yosemiteTrack)].map(r=>({id:r.id,footprint:r.footprint}));
+lazyTrack(yosemiteTrack,['terrain','jumps','centerline','start','hopShortcuts'],yosemiteTrack=>{
 yosemiteTrack.terrain=buildYosemiteTerrain(yosemiteTrack);
 for(const j of yosemiteTrack.jumps!){j.takeoffElevation=terrainElevation(j.from,yosemiteTrack);j.lipHeight=j.takeoffElevation;j.landingElevation=terrainElevation({x:j.from.x+j.forward.x*j.gap,z:j.from.z+j.forward.z*j.gap},yosemiteTrack);}
 yosemiteTrack.centerline=annotateRoad(centerline,yosemiteTrack);yosemiteTrack.start=yosemiteTrack.centerline[0];
 yosemiteTrack.hopShortcuts![0].branch=annotateRoad(branch.map(p=>({...p,courseProgress:progress(p)})),yosemiteTrack);
+});
