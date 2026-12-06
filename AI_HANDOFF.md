@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-06 — Claude Code — B33.4: per-circuit line worker, GC trace, six-seat Canyon preflight
+
+- **Start line:** [`line-compiler-worker.ts`](server/line-compiler-worker.ts), [replay record § Follow-up](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md#follow-up-same-day-line-worker-gc-trace-six-seats); run `pnpm exec vitest run tests/unit/line-compiler-worker.test.ts tests/unit/line-compiler.test.ts`.
+- Range `7a14540..` (claim) · `1fdf962` worker loads only its circuit (capped cold validation 10.0–10.5 s → 1.7–1.8 s) · `d5f477d` GC trace + six-seat runs + harness `--trace-gc/--arms/--node-flags`.
+- Findings: GC is not the stall cause (same GC count both arms; none before stalls). Six-seat Canyon fails the registered gap threshold under 0.15 CPU 3/3 (195–201 ms; deterministic 3.6–4.6 ms step at tick 301), passes uncapped → Canyon stays at four seats. Checks: typecheck, builds, `pnpm test` 1,358, `grand-prix.spec` 1/1.
+- **Codex verify:** loader coverage vs `circuits`, the cold-start table, the GC claim (trace-gc pauses are wall time under a quota), six-seat verdict. Open: cause of the tick-301 heavy step (suspect synchronized Hop/Thrust); Gate B target-host run needs owner scheduling (Q9) and a Render config allowing six seats on Canyon.
+
 ### 2026-12-06 — Claude Code — Review findings 1–4 and the B33.4 matched Linux replay
 
 - **Start line:** [`line-compiler.ts`](server/line-compiler.ts), [`bench-cgroup-replay.mjs`](tools/duel-audit/bench-cgroup-replay.mjs), [replay record](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md); run `pnpm exec vitest run tests/unit/line-compiler.test.ts tests/unit/voice.test.ts`.
@@ -57,9 +64,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - `eeac5af` batches writes only during multi-step catch-up. Three matched four-client bursts cut socket writes from 50 to 12 with identical ordered WebSocket bytes. The regression covers all due frames and the final frame before Results. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#websocket-catch-up-batching).
 - Typecheck, both builds, focused transport and stats checks, and the three Canyon handling fixtures passed locally. The [26-job release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577831), public Newport room smoke and [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577868) passed. Render reports this revision and four Canyon seats.
 - The Windows runner's automatic review interrupted longer checks over an unexpected external telemetry request. The full handling sweep, live dense Canyon replay and physical-device playability were not verified this turn. Run the matched four-seat replay from a runner without that egress before a Canyon six-seat trial.
-
-### 2026-12-04 — Codex — Render stall attribution
-
-- `abe2b9c` adds bounded `duel-stall` events with phase timing, thread CPU, overlapping GC and cgroup counter deltas. The live service reported a 15 ms / 100 ms CPU quota.
-- All four dense Canyon racers finished. Three clients shared a roughly 283 ms gap around tick 139. That step used 3.74 ms of main-thread CPU across 103.45 ms wall time, with all 9 sampled cgroup periods throttled. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#render-replay-with-stall-diagnostics).
-- Typecheck, builds, 69 focused tests, 30 legacy fixtures, the injected-stall fixture, [Pages and public room smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47340766129), and unsigned iOS CI passed. Next action is reducing peak CPU to stabilize target four-seat runs before Canyon six-seat qualification. Physical iPhone playback is pending.
