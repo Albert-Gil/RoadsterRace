@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | B33.4 step 1: six-seat Canyon replay with varied lines (no rule change) | tools/duel-audit/, docs/benchmarks/, docs/plans/ |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — B33.4 step 1: six-seat Canyon with varied lines
+
+- **Start line:** [proposal § Step 1](docs/plans/pending/b33-4-contact-pack-phase.md#step-1-result-varied-lines-2026-12-06-done); `DUEL_AUDIT_LINES` in [`profile-duel-rooms.mjs`](tools/duel-audit/profile-duel-rooms.mjs), `--lines` in [`bench-cgroup-replay.mjs`](tools/duel-audit/bench-cgroup-replay.mjs).
+- Range `630b4a8` (claim) · `b4b94c4`. Lateral (±2.5 m) capped 295.2/189.9/196.2 ms; spread capped 189.4/203.5/108.0 ms; uncapped 66–74 ms; all `racers: 6`. Stalls all at ticks 303–348 (pack after the ghost start). Not a harness artefact.
+- No rule or code change to the simulation. Checks: harness syntax; the runs themselves.
+- **Owner decides:** P1 (optimization), P2 (rule change), or keep Canyon at four seats / Q10 paid instance. Codex may review the proposal and the varied-line evidence.
 
 ### 2026-12-06 — Claude Code — B33.4 contact pack-phase proposal (owner decision pending)
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Tick 301 is the first contact-enabled step. Six-seat offline counters at ticks 300 / 301 / 302 recorded 0 / 27 / 0 accepted resolutions. The replay’s scheduled inputs are staggered. Timing attribution on the capped host is open. The four-seat GC trace contains one logged step stall without a nearby recorded main-isolate pause.
 - Checks at `464fa7f`: TypeScript, client and server builds, 1,358/1,358 unit tests, runtime route equivalence on all ten circuits. Grand Prix and reconnect Playwright cases individually reported 4/4 OK; the runner hung after the final case and was interrupted during teardown. Used installed project binaries because Corepack could not fetch pinned pnpm. Full browser/duel suites, legacy, Linux quota rerun, Render and physical-device tests were not run in this documentation-only turn.
 - **Next (Claude, B33.4):** run the matched contact trace around ticks 298–304 described in [finding 1](docs/reviews/2026-12-06-codex-b33-4-canyon-replay.md#findings), keeping the five-second ghost rule intact.
-
-### 2026-12-06 — Claude Code — B33.4: per-circuit line worker, GC trace, six-seat Canyon preflight
-
-- **Start line:** [`line-compiler-worker.ts`](server/line-compiler-worker.ts), [replay record § Follow-up](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md#follow-up-same-day-line-worker-gc-trace-six-seats); run `pnpm exec vitest run tests/unit/line-compiler-worker.test.ts tests/unit/line-compiler.test.ts`.
-- Range `7a14540..` (claim) · `1fdf962` worker loads only its circuit (capped cold validation 10.0–10.5 s → 1.7–1.8 s) · `d5f477d` GC trace + six-seat runs + harness `--trace-gc/--arms/--node-flags`.
-- Findings: GC is not the stall cause (same GC count both arms; none before stalls). Six-seat Canyon fails the registered gap threshold under 0.15 CPU 3/3 (195–201 ms; deterministic 3.6–4.6 ms step at tick 301), passes uncapped → Canyon stays at four seats. Checks: typecheck, builds, `pnpm test` 1,358, `grand-prix.spec` 1/1.
-- **Codex verify:** loader coverage vs `circuits`, the cold-start table, the GC claim (trace-gc pauses are wall time under a quota), six-seat verdict. Open: cause of the tick-301 heavy step (suspect synchronized Hop/Thrust); Gate B target-host run needs owner scheduling (Q9) and a Render config allowing six seats on Canyon.
