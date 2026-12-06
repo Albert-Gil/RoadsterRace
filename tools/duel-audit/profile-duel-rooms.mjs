@@ -31,6 +31,21 @@ const log = process.env.DUEL_CLIENT_LOG || "duel-clients.jsonl";
 const summaryLog = process.env.DUEL_SUMMARY_LOG || "duel-summary.jsonl", latency = process.env.DUEL_AUDIT_LATENCY || "local";
 const framed = bytes => bytes + 2 + (bytes >= 65536 ? 8 : bytes >= 126 ? 2 : 0);
 const q = (values, p) => { const s = [...values].sort((a, b) => a - b); return s.length ? +s[Math.min(s.length - 1, Math.floor(s.length * p))].toFixed(2) : null; };
+// B33.4 (2026-12-06): DUEL_AUDIT_LINES picks the strokes. same (default): one practice line at 7 + 0.15·seat s, so
+// the pack shares a path; spread: 7 + 0.75·seat s (bench-seats' spread); lateral: the 0.15 s speeds plus a sideways
+// offset of up to ±2.5 m per seat, kept only if it still compiles (otherwise that seat falls back to the same line).
+const lines = process.env.DUEL_AUDIT_LINES || "same";
+const { compileRoute } = await import("../../src/core/route.ts");
+function strokeFor(track, seat, n) {
+  const base = createPracticeSamples(track, 7 + seat * (lines === "spread" ? 0.75 : 0.15));
+  if (lines !== "lateral") return base;
+  const offset = n > 1 ? (seat / (n - 1) - 0.5) * 5 : 0;
+  const shifted = base.map((p, i) => {
+    const a = base[Math.max(0, i - 1)], b = base[Math.min(base.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    return { ...p, x: p.x - dz / l * offset, z: p.z + dx / l * offset };
+  });
+  return compileRoute(shifted, track).ok ? shifted : base;
+}
 async function prepare(circuit, n, topology) {
   const options = {
     protocol: health.protocol,
@@ -55,7 +70,7 @@ async function prepare(circuit, n, topology) {
     };
     traces.push(trace);
     room.connection.transport.ws.addEventListener("message", (e) => { const b = e.data.byteLength ?? e.data.length ?? 0; trace.wire.messages++; trace.wire.payload += b; trace.wire.framed += framed(b); });
-    const samples = createPracticeSamples(findCircuit(circuit).track, 7 + seat * .15).map((p) => [
+    const samples = strokeFor(findCircuit(circuit).track, seat, n).map((p) => [
       p.x,
       p.z,
       p.time

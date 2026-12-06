@@ -9,7 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const reps = Number(arg("reps", 3)), ticks = Number(arg("ticks", 3300)), seats = Number(arg("seats", 4));
 const circuit = arg("circuit", "canyon-south-rim"), quota = Number(arg("quota", 15000)), out = arg("out", "cgroup-replay.jsonl");
-const traceGc = process.argv.includes("--trace-gc"), nodeFlags = arg("node-flags", ""), only = arg("arms", "capped,uncapped").split(","), profileDir = arg("profile", ""), port = arg("port", "2701"), group = "/sys/fs/cgroup/cpu/rr-replay";
+const linesKind = arg("lines", "same"), traceGc = process.argv.includes("--trace-gc"), nodeFlags = arg("node-flags", ""), only = arg("arms", "capped,uncapped").split(","), profileDir = arg("profile", ""), port = arg("port", "2701"), group = "/sys/fs/cgroup/cpu/rr-replay";
 const serverCpu = arg("server-cpu", "0"), clientCpu = arg("client-cpu", "1"), root = new URL("../../", import.meta.url).pathname;
 const stat = () => Object.fromEntries(readFileSync(group + "/cpu.stat", "utf8").trim().split("\n").map(l => l.split(" ")).map(([k, v]) => [k, Number(v)]));
 const usage = () => Number(readFileSync(group.replace("/cpu/", "/cpuacct/") + "/cpuacct.usage", "utf8").trim());
@@ -40,7 +40,7 @@ async function arm(capped, rep) {
   const before = stat(), cpuBefore = usage(), began = performance.now();
   const clients = spawn("taskset", ["-c", clientCpu, "node", "--experimental-transform-types", "tools/duel-audit/profile-duel-rooms.mjs"], {
     cwd: root, stdio: ["ignore", "ignore", "inherit"],
-    env: { ...process.env, DUEL_AUDIT_PORT: port, DUEL_AUDIT_MATRIX: `${circuit}:${seats}`, DUEL_AUDIT_TICKS: String(ticks), DUEL_CLIENT_LOG: clientLog, DUEL_SUMMARY_LOG: summaryLog },
+    env: { ...process.env, DUEL_AUDIT_LINES: linesKind, DUEL_AUDIT_PORT: port, DUEL_AUDIT_MATRIX: `${circuit}:${seats}`, DUEL_AUDIT_TICKS: String(ticks), DUEL_CLIENT_LOG: clientLog, DUEL_SUMMARY_LOG: summaryLog },
   });
   const code = await new Promise(resolve => clients.on("exit", resolve));
   const wall = (performance.now() - began) / 1000, after = stat(), cpuMs = (usage() - cpuBefore) / 1e6;
@@ -56,7 +56,7 @@ async function arm(capped, rep) {
   const stalls = logs.filter(l => l.type === "duel-stall"), steps = logs.filter(l => l.type === "duel-steps" && l.circuit === circuit);
   const summary = JSON.parse(readFileSync(summaryLog, "utf8").trim().split("\n").at(-1));
   const periods = after.nr_periods - before.nr_periods, throttled = after.nr_throttled - before.nr_throttled;
-  return { tag, capped, rep, ok: true, circuit, seats, ticks, racers: Math.min(...traces.map(t => t.racers ?? 0)), wallSeconds: +wall.toFixed(1),
+  return { tag, capped, rep, ok: true, circuit, seats, lines: linesKind, ticks, racers: Math.min(...traces.map(t => t.racers ?? 0)), wallSeconds: +wall.toFixed(1),
     discardedMs: +Math.min(...discarded).toFixed(1), discardedMsPerClient: discarded.map(d => +d.toFixed(1)),
     sharedGapMs: +shared.toFixed(1), sharedGapTick: sharedTick, receiveGapMs: summary.receiveGapMs,
     serverCpuMsPerSecond: +(cpuMs / wall).toFixed(1), throttledShare: periods ? +(throttled / periods).toFixed(3) : null, periods, throttled,

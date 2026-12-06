@@ -45,4 +45,24 @@ from the seconds after the five-second ghost start, when the bunched pack resolv
 3. **Decide on P2 only if (1) still fails.** It is a gameplay change (no five-second contact pop) and a compatibility
    break.
 
-Owner decisions needed: (a) run step 1 first? (b) approve P1? (c) consider P2 at all?
+## Step 1 result: varied lines (2026-12-06, done)
+
+Same capped protocol (six seats, 3,300 ticks, contact warm-up on), with two new stroke sets in
+`profile-duel-rooms.mjs` (`DUEL_AUDIT_LINES`): **lateral** (the 0.15 s speeds plus ±2.5 m sideways offsets, all six
+compile) and **spread** (7 + 0.75·seat s). All runs recorded `racers: 6`. [V]
+[lateral](../../benchmarks/results/2026-12-06-b33-4-six-seat-lateral.jsonl) ·
+[spread](../../benchmarks/results/2026-12-06-b33-4-six-seat-spread.jsonl)
+
+| Lines | Capped largest shared gap (3 runs) | Uncapped (1 run) |
+| --- | --- | ---: |
+| same (earlier) | 200.9 / 195.5 / 199.3 ms | 67–69 ms |
+| lateral | **295.2 / 189.9 / 196.2 ms** | 66.4 ms |
+| spread | **189.4 / 203.5 / 108.0 ms** | 73.7 ms |
+
+Every capped stall still falls at ticks 303–348, the first second after the ghost start ends, with step stalls of
+87–95 ms wall at 0.9–3.7 ms CPU. Different lines do not separate a pack that starts together on the grid.
+**The failure is not a harness artefact: 5 of 6 varied-line capped runs exceed 150 ms.** [V]
+
+Owner decisions now: (b) approve P1 as an optimization (helps race CPU everywhere, not the pack window); (c) consider
+P2 (the only measured option that cuts the pack window, a rule change); or keep Canyon at four seats on Free and
+revisit capacity with a paid instance (Q10).
