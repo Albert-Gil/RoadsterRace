@@ -230,3 +230,65 @@ it('bounds backward settling after missed renders and still reaches the stopped 
   }
   expect(previous).toBeCloseTo(100.1, 1);
 });
+
+describe('your own car wide of its line in a bend (CI run #313)', () => {
+  // A car `lat` metres beside its line at `distance`, heading `dh` off the line.
+  const wide = (distance: number, lat: number, speed: number, time: number, dh = 0) => {
+    const p = sampleRoute(route, distance);
+    return car(distance, { position: { x: p.x + Math.cos(p.heading) * lat, z: p.z - Math.sin(p.heading) * lat }, heading: p.heading + dh, speed, time });
+  };
+  const sharpest = (() => {
+    let best = 0, turn = 0;
+    for (let d = 0; d < route.length - 10; d += 1) {
+      const t = Math.abs(Math.atan2(Math.sin(sampleRoute(route, d + 10).heading - sampleRoute(route, d).heading), Math.cos(sampleRoute(route, d + 10).heading - sampleRoute(route, d).heading)));
+      if (t > turn) { turn = t; best = d; }
+    }
+    return best;
+  })();
+  it('keeps the lead beside the same point of its line: the offset turns with the bend', () => {
+    for (const lat of [-6, 6]) {
+      const start = wide(sharpest, lat, 40, 5), d0 = routeDistanceNear(route, start.position, sharpest);
+      const lead = ownCarAhead(route, start, OWN_AHEAD_CAP_MS)!;
+      // Without the turn the lead drifted 5.5 m along the line here.
+      expect(Math.abs(routeDistanceNear(route, lead, d0) - (d0 + 40 * OWN_AHEAD_CAP_MS / 1000))).toBeLessThan(0.5);
+    }
+  });
+  it('never draws the car more than 0.5 m backwards along its line, through jitter, speed changes and long frames', () => {
+    let seed = 1;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    let worst = 0;
+    for (let trial = 0; trial < 150; trial++) {
+      // Room frames every 50 ms, arriving 75 ± 20 ms later; the car slows, surges, slides wide and is sometimes knocked back.
+      const frames: { sent: number; arrive: number; car: CarView }[] = [];
+      let s = 50 + rnd() * 1500, v = 10 + rnd() * 25, lat = (rnd() - 0.5) * 4, dh = 0;
+      for (let t = 0; t < 8000; t += 50) {
+        if (rnd() < 0.03) v = Math.max(2, v * (0.3 + rnd() * 0.5));
+        if (rnd() < 0.03) v = Math.min(45, v + 15);
+        v = Math.max(1.5, v + (rnd() - 0.5) * 2);
+        lat = Math.max(-7, Math.min(7, lat + (rnd() - 0.5) * 1.2));
+        dh = Math.max(-0.7, Math.min(0.7, dh + (rnd() - 0.5) * 0.15));
+        if (rnd() < 0.01) s -= rnd() * 3;
+        s += v * 0.05;
+        frames.push({ sent: t, arrive: t + 75 + (rnd() - 0.5) * 40, car: wide(s % route.length, lat, v, t / 1000, dh) });
+      }
+      const display = new OwnCarDisplay(route, track);
+      let now = 1000, previous: number | undefined;
+      while (now < 7800) {
+        now += rnd() < 0.05 ? 300 + rnd() * 400 : 40 + rnd() * 180;
+        const latest = frames.filter(f => f.arrive <= now).reduce((a, b) => (b.sent > a.sent ? b : a));
+        const old = frames.filter(f => f.sent <= now - 250).at(-1) ?? frames[0];
+        const pose = display.update(now, latest.car, Math.max(0, now - latest.sent + 45),
+          { x: old.car.position.x, z: old.car.position.z, y: 0, heading: old.car.heading });
+        const distance = routeDistanceNear(route, pose, previous);
+        if (previous !== undefined) {
+          let back = previous - distance;
+          if (back > route.length / 2) back -= route.length; else if (back < -route.length / 2) back += route.length;
+          worst = Math.max(worst, back);
+        }
+        previous = distance;
+      }
+    }
+    // Before the offset turned with the line this reached 2.6 m (seed 1); the browser bound is 1.5 m.
+    expect(worst).toBeLessThan(0.5);
+  });
+});

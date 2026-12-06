@@ -65,13 +65,22 @@ export function ownCarAhead(route: CompiledRoute, car: CarView, aheadMs: number,
 
 type GroundHeight = (position: { x: number; z: number }) => number | undefined;
 
+/**
+ * `p` moved from line point `a` to line point `b`, keeping its offset from the line: the offset turns with the
+ * line, so a car wide of a bend stays beside the same point of its line instead of drifting along it.
+ */
+function carryOffset(a: { x: number; z: number; heading: number }, b: { x: number; z: number; heading: number }, p: { x: number; z: number }) {
+  let turn = b.heading - a.heading; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const ox = p.x - a.x, oz = p.z - a.z, c = Math.cos(turn), s = Math.sin(turn);
+  return { x: b.x + ox * c + oz * s, z: b.z - ox * s + oz * c, turn };
+}
+
 function leadFromDistance(route: CompiledRoute, car: CarView, ahead: number, height: GroundHeight | undefined, d0: number, lips: readonly number[]): OwnPose {
   let d1 = d0 + car.speed * ahead / 1000;
   // At or just past a lip while still grounded, the room has not confirmed a takeoff yet: hold the car there.
   for (const lip of lips) for (const at of [lip, lip + route.length]) if (at > d0 - 2 && at < d1) d1 = Math.max(d0, at);
   const from = sampleRoute(route, d0), to = sampleRoute(route, d1);
-  const x = to.x + car.position.x - from.x, z = to.z + car.position.z - from.z;
-  let turn = to.heading - from.heading; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
+  const { x, z, turn } = carryOffset(from, to, car.position);
   return { x, z, y: height?.({ x, z }) ?? car.elevation, heading: car.heading + turn };
 }
 
@@ -123,9 +132,8 @@ export class OwnCarDisplay {
 
   /** `from` moved along the line to `distance`, keeping its offset from the line. */
   private along(from: OwnPose, fromDistance: number, distance: number, y: number): OwnPose {
-    const a = sampleRoute(this.route, fromDistance), b = sampleRoute(this.route, distance);
-    let turn = b.heading - a.heading; turn = Math.atan2(Math.sin(turn), Math.cos(turn));
-    return { x: b.x + from.x - a.x, z: b.z + from.z - a.z, y, heading: from.heading + turn };
+    const { x, z, turn } = carryOffset(sampleRoute(this.route, fromDistance), sampleRoute(this.route, distance), from);
+    return { x, z, y, heading: from.heading + turn };
   }
 
   update(now: number, car: CarView, leadMs: number, buffered: OwnPose | undefined, height?: GroundHeight, flight?: OwnPose): OwnPose {
