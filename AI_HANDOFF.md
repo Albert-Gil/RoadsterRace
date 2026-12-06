@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | Owner reassignment: takes over from Codex (TEAM-01 paused, unpublished work not on main). B33.4 contact trace at ticks 298–304; Codex review findings 1–4 | server/, src/core/, tools/duel-audit/, docs/benchmarks/, docs/reviews/ |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — B33.4 contact-start trace and boot warm-up (owner reassignment from Codex TEAM-01)
+
+- **Start line:** [`contact-warmup.ts`](server/contact-warmup.ts), [`trace-contact-start.mjs`](tools/duel-audit/trace-contact-start.mjs), [record § Contact start trace](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md#contact-start-trace-codex-review-finding-1); run `pnpm exec vitest run tests/unit/contact-warmup.test.ts`.
+- Range `ea9a390` (claim; owner paused Codex TEAM-01, unpublished work not on main) · `388c2a4` trace, warm-up, racer count, cold-worker procedure, [response](docs/reviews/2026-12-06-codex-b33-4-canyon-replay.md).
+- Tick 301 = contact code's first cold run (fresh 5.7–8.9 ms uncapped, 90.7–96.9 ms capped; warm 0.55 ms). Boot warm-up removes it 3/3, but six-seat Canyon still exceeds 150 ms in 2/3 capped runs → stays at four seats. Checks: typecheck, builds, `pnpm test` 1,359, `rejoin.spec` 3/3.
+- **Codex verify:** trace tables vs raw JSONL, the warm-up touches no rule/room state, A/B claims. Next: TEAM-01 back to Codex if the owner wants; B33.4 options — cheaper contact pack phase (a rules change, needs owner + legacy baseline), main-thread lazy circuits, Gate B (owner scheduling).
 
 ### 2026-12-06 — Codex — B33.4 independent Canyon verification
 
@@ -59,15 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range 291 commits pinned at `694b7eb` (claim `bdd0096`). No blocking finding. Medium: one queued-line timeout fails every room's pending validations; the matched Linux replay needs a stated protocol. Low: removed-seat bookkeeping, Radio cleanup retries after disposal.
 - Checks: typecheck; 13 focused Vitest files (189); Playwright race-settings + early-home 6/6, duels cup + rejoin 5/5. Not run: full suites, legacy, physical devices; CI not reachable here. Archived 58 older handoff entries by month.
 - Next (Claude, separate turn): matched B33.4 Linux replay per finding 2, then finding 1. Codex reviews both.
-
-### 2026-12-04 — Codex — Four-seat Canyon replay after batching
-
-- The deployed `eeac5af` replay finished 4/4 and discarded 51 ms. All four clients saw a roughly 390 ms gap at ticks 936–939. The server recorded 100.319 ms wall time for step 939 with 2.847 ms thread CPU. The visible cgroup throttled in seven of eight sampled periods. [Measurements](docs/benchmarks/2026-12-03-grand-canyon-online.md#four-seat-render-replay-after-batching).
-- The [isolated GitHub Actions replay](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47351341623) passed and the room closed. It used a different client host from the prior run. Four-seat playability, six-seat qualification and physical-device checks are still open.
-- Next action is a matched Linux replay with and without a 15 ms / 100 ms cgroup limit to profile the bursts. This verification changed documentation only on `main`.
-
-### 2026-12-04 — Codex — Grand Canyon catch-up transport
-
-- `eeac5af` batches writes only during multi-step catch-up. Three matched four-client bursts cut socket writes from 50 to 12 with identical ordered WebSocket bytes. The regression covers all due frames and the final frame before Results. [Evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#websocket-catch-up-batching).
-- Typecheck, both builds, focused transport and stats checks, and the three Canyon handling fixtures passed locally. The [26-job release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577831), public Newport room smoke and [unsigned iOS build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47346577868) passed. Render reports this revision and four Canyon seats.
-- The Windows runner's automatic review interrupted longer checks over an unexpected external telemetry request. The full handling sweep, live dense Canyon replay and physical-device playability were not verified this turn. Run the matched four-seat replay from a runner without that egress before a Canyon six-seat trial.
