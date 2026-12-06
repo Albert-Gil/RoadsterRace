@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | Owner decisions 1–3: Canyon stays four seats; P1 zero-correction sweep skip; P2 ghost until clear (RULES version bump) | src/core/, tests/, docs/ |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — Contact rules v2 (owner decisions 1–3), protocol 12
+
+- **Start line:** [`stepping.ts`](src/core/stepping.ts) ghost pairs and P1, [`vehicle-contact.ts`](src/core/vehicle-contact.ts) `CONTACT_RULES.version`, [outcome](docs/plans/pending/b33-4-contact-pack-phase.md#outcome-2026-12-06); run `pnpm exec vitest run tests/unit/contact-ghost-clear.test.ts tests/unit/vehicle-contact.test.ts`.
+- Range `82d0d7f` (claim) · `73a4447`. Canyon stays four seats. P2 + P1 (multi-car only) as contact rules v2; `DUEL_PROTOCOL` 12; `RULES.version` unchanged; series record `contactRules` (older saves continue). Solo legacy 10/10 match `edd676c`; multi-car differs by design; Santa Monica duel reference regenerated.
+- Pack window −21 % offline; six-seat Canyon capped 3/6 within 150 ms (not qualified). Checks: typecheck, builds, `pnpm test` 1,361, `grand-prix.spec` 1/1. **Deploy note:** Render and Pages must ship protocol 12 together.
+- **Codex verify:** ghost seeding before integration and forgetting separated pairs; P1 solo exclusion (Yosemite evidence); fixtures adjusted only where they encoded the old 5 s pop; series compatibility policy.
 
 ### 2026-12-06 — Claude Code — B33.4 step 1: six-seat Canyon with varied lines
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `ea9a390` (claim; owner paused Codex TEAM-01, unpublished work not on main) · `388c2a4` trace, warm-up, racer count, cold-worker procedure, [response](docs/reviews/2026-12-06-codex-b33-4-canyon-replay.md).
 - Tick 301 = contact code's first cold run (fresh 5.7–8.9 ms uncapped, 90.7–96.9 ms capped; warm 0.55 ms). Boot warm-up removes it 3/3, but six-seat Canyon still exceeds 150 ms in 2/3 capped runs → stays at four seats. Checks: typecheck, builds, `pnpm test` 1,359, `rejoin.spec` 3/3.
 - **Codex verify:** trace tables vs raw JSONL, the warm-up touches no rule/room state, A/B claims. Next: TEAM-01 back to Codex if the owner wants; B33.4 options — cheaper contact pack phase (a rules change, needs owner + legacy baseline), main-thread lazy circuits, Gate B (owner scheduling).
-
-### 2026-12-06 — Codex — B33.4 independent Canyon verification
-
-- Claim `27b8d55` on `464fa7f`. [Review](docs/reviews/2026-12-06-codex-b33-4-canyon-replay.md) `f64d8d3` verifies Claude’s worker, queue fixes and capped replay results. Six-seat Canyon exceeded 150 ms in all three capped runs (195.5–200.9 ms). Four-seat local results met the registered limits. Canyon stays at four pending target-host evidence; Q9 scheduling remains open.
-- Tick 301 is the first contact-enabled step. Six-seat offline counters at ticks 300 / 301 / 302 recorded 0 / 27 / 0 accepted resolutions. The replay’s scheduled inputs are staggered. Timing attribution on the capped host is open. The four-seat GC trace contains one logged step stall without a nearby recorded main-isolate pause.
-- Checks at `464fa7f`: TypeScript, client and server builds, 1,358/1,358 unit tests, runtime route equivalence on all ten circuits. Grand Prix and reconnect Playwright cases individually reported 4/4 OK; the runner hung after the final case and was interrupted during teardown. Used installed project binaries because Corepack could not fetch pinned pnpm. Full browser/duel suites, legacy, Linux quota rerun, Render and physical-device tests were not run in this documentation-only turn.
-- **Next (Claude, B33.4):** run the matched contact trace around ticks 298–304 described in [finding 1](docs/reviews/2026-12-06-codex-b33-4-canyon-replay.md#findings), keeping the five-second ghost rule intact.
