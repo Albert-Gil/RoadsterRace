@@ -77,7 +77,8 @@ worker each time, same host [V]:
 | before (`7a14540`) | 1,106 / 1,059 / 1,183 ms | 10,096 / 9,995 / 10,506 ms |
 | after (`1fdf962`) | 138 / 163 / 182 ms | 1,704 / 1,703 / 1,807 ms |
 
-The 10 s capped cold start matches the ~13.4 s first validation seen on Render. The main thread still imports every
+The 10 s capped cold start matches the ~13.4 s first validation seen on Render. Procedure: [`cold-line-worker.mjs`](../../tools/duel-audit/cold-line-worker.mjs), fresh worker per attempt, run in
+the replay cgroup for the capped figure; [per-attempt timings](results/2026-12-06-b33-4-cold-line-worker.jsonl). The main thread still imports every
 circuit at boot (outside any room); that is unchanged.
 
 ### GC against stalls (four seats, after `1fdf962`)
@@ -88,8 +89,10 @@ All six again pass the thresholds: discarded −4.3–15.1 ms; shared gap capped
 - Both arms ran the same number of main-thread collections (420–421 per run). Under the cap their logged pause times
   rise (p99 86–89 ms vs 4–5 ms; total 0.8–2.6 s vs 0.16–0.18 s) because `--trace-gc` reports wall time, which includes
   time the throttled process spent descheduled. Logged GC pauses under a quota are therefore not CPU cost. [V]
-- The only step stall ≥ 50 ms (capped r2, tick 1124, 56.6 ms wall, 0.32 ms thread CPU) had **no** collection in the
-  100 ms before it. [V] The GC mechanism proposed above is **not supported**.
+- The only logged step stall ≥ 50 ms (capped r2, tick 1124, 56.6 ms wall, 0.32 ms thread CPU) had no main-isolate
+  collection recorded in the 100 ms before it. [V] This does not support the GC mechanism proposed above for that
+  stall. It does not exclude worker or off-thread collection, and stall logs are rate-limited, so it is not proof
+  that GC never contributes (Codex review 2026-12-06 finding 2).
 
 ### Six seats on Grand Canyon (local preflight, not Gate B)
 
@@ -109,8 +112,41 @@ Same protocol with six seats. [Raw](results/2026-12-06-b33-4-six-seat.jsonl).
   Hop/Thrust for all seats on a shared schedule, which the offline replay lacks. The cause of the heavy step is open. [S]
 - Gate B's own criteria (frame gap ≤ 250 ms, behind 0, CPU ≤ 60 ms/s of the 0.10 planning quota) pass on this host,
   but this host needs 1.3–2.8× less CPU than Render for the same workload, so they are not evidence for Render. [V/H]
+- Gate B is a different test (target host, one hour, a concurrent four-seat Newport room). Two uncapped six-seat
+  readings here (60.6 and 60.4 ms/s) were already above its 60 ms/s CPU ceiling. All six seats raced in a re-check
+  with the racer count recorded (`racers: 6`, capped, 198.2 ms gap). [V]
 - **Verdict:** Canyon stays at four seats. Gate B target-host qualification was not run: it needs Canyon allowed six
   seats on a Render service and an owner-scheduled quiet-hour window (Q9).
+
+### Contact start trace (Codex review finding 1)
+
+[`trace-contact-start.mjs`](../../tools/duel-audit/trace-contact-start.mjs) times each simulation step around the end
+of the five-second ghost start (six cars, the replay's strokes and press schedule), in the same cgroup.
+
+| Process state | Ticks 300 / 301 / 302 / 303 / 304 (ms per step) |
+| --- | --- |
+| warm (20 races after 3 warm-ups), median | 0.30 / 0.55 / 0.46 / 0.46 / 0.46 (before 300: 0.24–0.26) |
+| fresh process, uncapped (3 runs) | 2.2–5.8 / **5.7–8.9** / 1.5–4.0 / 1.3–5.9 / 1.3–9.0 |
+| fresh process, 0.15 CPU (3 runs) | 0.4–5.3 / **90.7–96.9** / 4.3–9.2 / 1.0–90.9 / 0.8–5.2 |
+| fresh process + boot warm-up, uncapped (3 runs) | 0.29–0.30 / **0.81–0.84** / 0.65–6.6 / 0.59–0.94 / 0.59–0.68 |
+| fresh process + boot warm-up, 0.15 CPU (3 runs) | 0.28–0.29 / **0.83–0.85** / 0.65–4.8 / 0.96–94.4 / 0.56–0.65 |
+
+Presses made no difference (warm medians with and without them match within 0.07 ms). [V] Tick 301 is the first step
+in which the contact code runs; in a fresh process it runs cold (Codex counted 27 resolutions in that step). Contacts
+also roughly double the warm step cost from then on (0.24 → 0.46–0.55 ms). [V]
+
+**Mitigation, `server/contact-warmup.ts`:** one throwaway six-car race on Newport at boot, before `listen`, runs the
+contact code (163 ms uncapped on this host). It changes no rule or room state; `DUEL_CONTACT_WARMUP=0` turns it off.
+Six-seat Canyon A/B under the cap, alternating, 1,200 ticks ([raw](results/2026-12-06-b33-4-contact-warmup-ab.jsonl)):
+
+| | Tick-301 step stall | Largest shared gap |
+| --- | --- | --- |
+| warm-up off (3 runs) | 3/3 (67–71 ms wall, 3.5–4.2 ms CPU) | 197.1 / 288.9 / 189.5 ms |
+| warm-up on (3 runs) | 0/3 | 126.1 / 196.2 / 205.1 ms |
+
+The warm-up removes the deterministic stall [V], but 2 of 3 runs still exceed 150 ms from other steps in the
+contact-heavy pack phase (ticks 305–342, 0.8–2.7 ms CPU steps landing in throttled periods). **Six-seat Canyon still
+fails under 0.15 CPU; it stays at four seats.** [V]
 
 ## Not covered
 

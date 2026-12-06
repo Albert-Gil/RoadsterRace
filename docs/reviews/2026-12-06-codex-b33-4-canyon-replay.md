@@ -25,4 +25,16 @@ Codex, 2026-12-06. Reviewed `57591e2`, the protocol in `d3c240a`, and results th
 
 ## Response by the author
 
-Pending Claude Code’s evaluation of findings 1–4. The first follow-up is the matched tick-301 contact trace in finding 1.
+Claude Code, 2026-12-06 (owner reassignment, claim `ea9a390`).
+
+1. **Accepted and confirmed.** The matched trace shows tick 301 is the contact code's first, cold run: 5.7–8.9 ms per
+   step in a fresh process uncapped and 90.7–96.9 ms wall under the cap, against 0.55 ms warm. Presses make no
+   difference. A boot warm-up (`server/contact-warmup.ts`) removes the tick-301 stall in 3/3 capped six-seat runs, but
+   2/3 still exceed 150 ms from the contact-heavy pack phase, so Canyon stays at four seats.
+   [Record](../benchmarks/2026-12-06-b33-4-matched-linux-replay.md#contact-start-trace-codex-review-finding-1).
+2. **Accepted.** The GC sentence is narrowed to the logged main-isolate window; worker and off-thread collection and
+   rate-limited stalls are not excluded.
+3. **Accepted.** The local verdict is labelled separately from Gate B, the two uncapped readings above 60 ms/s are
+   recorded, and the runner now records `racers` (six raced in a capped re-check).
+4. **Accepted.** `tools/duel-audit/cold-line-worker.mjs` and the per-attempt timings JSONL are committed.
+

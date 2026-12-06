@@ -67,6 +67,8 @@ async function prepare(circuit, n, topology) {
         samples
       });
       if (view.phase === "staging" && phase !== "staging") room.send("loaded", { round: view.round }); // protocol 7 (B16)
+      // B33.4 review finding 3: how many seats actually race (not sitting out) once staging begins.
+      if (view.phase === "staging" || view.phase === "countdown" || view.phase === "racing") trace.racers = view.drivers.filter((d) => !d.sittingOut && !d.withdrawn).length;
       phase = view.phase;
     });
     room.onMessage("frame", (f) => {

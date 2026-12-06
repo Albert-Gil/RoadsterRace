@@ -6,6 +6,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { DuelRoom, duelTracks } from './duel-room';
 import { guardJoins } from './join-limiter';
 import { warmLineCompiler } from './line-compiler';
+import { warmContactCode } from './contact-warmup';
 import { stats } from './stats';
 import { CupService } from './cup/service';
 import { MemoryCupStore, type CupStore } from './cup/store';
@@ -72,6 +73,8 @@ const server = new Server({
   },
 });
 server.define('private_duel',DuelRoom);
+// Run the car-contact code once before any room can open (B33.4 contact trace; DUEL_CONTACT_WARMUP=0 turns it off for A/B runs).
+if (process.env.DUEL_CONTACT_WARMUP !== '0') console.log(JSON.stringify({ type: 'duel-contact-warmup', ...warmContactCode() }));
 await server.listen(Number(process.env.PORT || 2567),'0.0.0.0');
 // Load the line validation worker now, not inside the first room's drawing deadline (review 2026-12-06 finding 1).
 warmLineCompiler();

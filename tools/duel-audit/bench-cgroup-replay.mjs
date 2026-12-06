@@ -56,7 +56,7 @@ async function arm(capped, rep) {
   const stalls = logs.filter(l => l.type === "duel-stall"), steps = logs.filter(l => l.type === "duel-steps" && l.circuit === circuit);
   const summary = JSON.parse(readFileSync(summaryLog, "utf8").trim().split("\n").at(-1));
   const periods = after.nr_periods - before.nr_periods, throttled = after.nr_throttled - before.nr_throttled;
-  return { tag, capped, rep, ok: true, circuit, seats, ticks, wallSeconds: +wall.toFixed(1),
+  return { tag, capped, rep, ok: true, circuit, seats, ticks, racers: Math.min(...traces.map(t => t.racers ?? 0)), wallSeconds: +wall.toFixed(1),
     discardedMs: +Math.min(...discarded).toFixed(1), discardedMsPerClient: discarded.map(d => +d.toFixed(1)),
     sharedGapMs: +shared.toFixed(1), sharedGapTick: sharedTick, receiveGapMs: summary.receiveGapMs,
     serverCpuMsPerSecond: +(cpuMs / wall).toFixed(1), throttledShare: periods ? +(throttled / periods).toFixed(3) : null, periods, throttled,
