@@ -422,7 +422,12 @@ export class DuelRoom extends Room {
   async onDrop(c:Client) {
     const id = this.sid(c);
     this.voice?.leave(id);
-    if (!this.apply({type:'drop',id}).reconnect) return;
+    if (!this.apply({type:'drop',id}).reconnect) {
+      // Colyseus calls only onDrop for this close, so finish here: a removed seat's bookkeeping (review 2026-12-06 finding 3).
+      if (this.machine.removed.has(id)) this.onLeave(c, CloseCode.CONSENTED);
+      else { this.seatOf.delete(c.sessionId); queueMicrotask(()=>this.retire(Date.now())); }
+      return;
+    }
     const reservation = this.allowReconnection(c, this.reconnectSeconds);
     this.reconnections.set(id, reservation);
     try { await reservation; } catch { /* onLeave finalizes the seat */ }

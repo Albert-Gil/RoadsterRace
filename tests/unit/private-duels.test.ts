@@ -213,6 +213,8 @@ describe('private duel transport and authority',()=>{
       expect(guest.error?.reason).toBe('removed');
       expect(closed).toEqual([4002]);expect(dropped).toEqual([]);
       await expect(client.joinById(host.room.roomId,{...opts,seatId:id,seatKey:key})).rejects.toThrow('seat-freed');
+      // Review 2026-12-06 finding 3: the removed seat leaves no bookkeeping behind.
+      await until(()=>!(room as any).machine.removed.has(id)&&!room['keys'].has(id));
 
       const replacement=new Driver(await client.joinById(host.room.roomId,{...opts,name:'C'}));
       replacement.room.reconnection.enabled=false;

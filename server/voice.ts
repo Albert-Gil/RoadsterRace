@@ -177,7 +177,9 @@ export class RoomVoice {
 
   private async clean(window: Window) {
     let remaining = [...window.members.values()], wait = 500, cleared = false;
-    while (remaining.length) {
+    // After the room is gone, retry only until every grant this window issued has expired (review 2026-12-06 finding 4).
+    const until = this.now() + GRANT_SECONDS * 1000;
+    while (remaining.length && !(this.disposed && this.now() >= until)) {
       // Clear connected participants in one provider call before token revocation. A clear
       // failure must not block remove retries for unused or departed grants.
       if (!cleared) {

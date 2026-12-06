@@ -5,6 +5,7 @@ import { matchMaker, Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { DuelRoom, duelTracks } from './duel-room';
 import { guardJoins } from './join-limiter';
+import { warmLineCompiler } from './line-compiler';
 import { stats } from './stats';
 import { CupService } from './cup/service';
 import { MemoryCupStore, type CupStore } from './cup/store';
@@ -72,6 +73,8 @@ const server = new Server({
 });
 server.define('private_duel',DuelRoom);
 await server.listen(Number(process.env.PORT || 2567),'0.0.0.0');
+// Load the line validation worker now, not inside the first room's drawing deadline (review 2026-12-06 finding 1).
+warmLineCompiler();
 stats.readyMs = Date.now() - stats.startedAt;
 console.log(JSON.stringify({ type: 'duel-ready', readyMs: stats.readyMs }));
 // Repeated failed joins from one address (guessed room codes) are refused for a minute.

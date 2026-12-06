@@ -27,6 +27,23 @@ function fixture(wait?: (ms: number) => Promise<void>) {
   return { voice, provider, send, changed, generation: voice.offer!.generation };
 }
 
+describe('Radio cleanup after the room closes', () => {
+  it('stops retrying a failing provider once the room is gone and every grant has expired (review 2026-12-06 finding 4)', async () => {
+    let clock = 0;
+    const provider = { grant: vi.fn(() => ({ url: env.LIVEKIT_URL, token: 'g' })), mic: vi.fn(async () => true),
+      clear: vi.fn(async () => { throw new Error('down'); }), remove: vi.fn(async () => { throw new Error('down'); }) };
+    const wait = vi.fn(async (ms: number) => { clock += ms; });
+    const voice = new RoomVoice('GAME3', provider, vi.fn(), vi.fn(), wait, () => clock);
+    voice.phase('lobby'); voice.join('s1', voice.offer!.generation);
+    voice.phase('closed');
+    await vi.waitFor(() => expect(wait.mock.calls.length).toBeGreaterThan(0));
+    const settle = async () => { for (let i = 0; i < 50; i++) await Promise.resolve(); };
+    await settle(); const calls = provider.remove.mock.calls.length; await settle();
+    expect(provider.remove.mock.calls.length).toBe(calls); // the loop ended
+    expect(clock).toBeGreaterThanOrEqual(30_000); expect(clock).toBeLessThan(90_000);
+  });
+});
+
 describe('LiveKit voice adapter', () => {
   it('requires an explicit flag and a wire-safe project URL', () => {
     expect(liveKitVoice({ ...env, VOICE_PROVIDER: 'off' })).toBeUndefined();
