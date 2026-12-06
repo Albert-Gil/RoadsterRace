@@ -57,7 +57,7 @@ async function arm(capped, rep) {
     sharedGapMs: +shared.toFixed(1), sharedGapTick: sharedTick, receiveGapMs: summary.receiveGapMs,
     serverCpuMsPerSecond: +(cpuMs / wall).toFixed(1), throttledShare: periods ? +(throttled / periods).toFixed(3) : null, periods, throttled,
     behindMsLogged: steps.reduce((s, l) => s + (l.behindMs || 0), 0), stepP95MaxMs: Math.max(0, ...steps.map(l => l.p95 ?? 0)),
-    stalls: stalls.map(s => ({ kind: s.kind, tick: s.tick, wallMs: s.wallMs ?? s.durationMs, threadCpuMs: s.threadCpuMs })) };
+    stalls: stalls.map(({ type, ...s }) => s) };
 }
 
 for (let rep = 0; rep < reps; rep++) {

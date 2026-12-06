@@ -29,4 +29,42 @@ fixed except the server's CPU quota.
 
 ## Results
 
-Pending: filled in from the committed JSONL after the runs.
+Build `d3c240a` (protocol 11). [Raw runs](results/2026-12-06-b33-4-cgroup-replay.jsonl); the uncounted profiled pair is
+[here](results/2026-12-06-b33-4-cgroup-replay-profiled.jsonl).
+
+| Run | Discarded clock | Largest shared gap | Receive gap p99 | Server CPU | Throttled periods | Step stalls ≥ 50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| capped r0 | 10.3 ms | 131.5 ms (tick 2532) | 88.9 ms | 63.4 ms/s | 18.5 % | 1 (tick 2532) |
+| uncapped r0 | −3.8 ms | 76.1 ms | 64.9 ms | 50.5 ms/s | — | 0 |
+| uncapped r1 | −3.0 ms | 67.7 ms | 65.0 ms | 49.4 ms/s | — | 0 |
+| capped r1 | −3.8 ms | 99.6 ms | 77.8 ms | 55.7 ms/s | 16.7 % | 1 (tick 1130) |
+| capped r2 | 6.0 ms | 141.3 ms (tick 2136) | 84.5 ms | 59.4 ms/s | 17.2 % | 1 (tick 2521) |
+| uncapped r2 | 0.6 ms | 68.1 ms | 65.2 ms | 50.2 ms/s | — | 0 |
+
+Negative discarded values are clock noise between client and server timestamps (under 8 ms). CPU is the server
+process (main thread and line worker) over the whole client run, including drawing and staging.
+
+**Verdict against the registered thresholds: all six runs pass** (discarded ≤ 100 ms, shared gap ≤ 150 ms). [V]
+
+**What the quota changes.** Only capped runs show shared gaps above 99 ms and step stalls. Each stall has the Render
+signature: the profiled capped run's stall at tick 2532 took **68.2 ms of wall time with 0.31 ms of thread CPU**, so
+the room was descheduled, not computing. Uncapped runs never exceeded 76 ms. [V] On this host the quota alone produces
+the stall shape but not the Render size (283–390 ms). [V for this host; the Render comparison is across hosts.]
+
+**Mechanism (supported, not yet proven) [S].** Average race CPU is far under the quota: the profiled run spent about
+0.5 s inclusive in `stepRace` over 55 s (≈ 9 ms/s). CFS throttles a whole period once 15 ms is used in it, so any
+burst above 15 ms within 100 ms (a major GC, a catch-up of several steps) stops the process for the rest of that
+period. The main thread spent 1.14 s in GC during the profiled run. Render's room uses roughly 1.3–2.8× this host's CPU
+for the same workload (81–140 ms/s reported), which leaves less headroom in each period and lengthens throttling.
+Next check: `--trace-gc` timestamps against `duel-stall` records on the capped arm.
+
+**Cold start found.** Both the main thread and the line worker evaluate `src/content/circuits` at start-up, which
+builds every circuit's terrain: about 5.7 s of main-thread CPU (Tahoe and Yosemite terrain alone 5.6 s of
+`projectToPolyline`) and 5.0 s in the worker. At 0.15 CPU that is over a minute of wall time after a deploy (10.7 s ÷ 0.15 ≈ 71 s), and it explains
+the 13.4 s first validation seen on Render. [V profile] This turn starts the worker at boot (review finding 1) so the
+cost leaves the drawing deadline; loading only the needed circuit in the worker would remove most of it.
+
+## Not covered
+
+One host and one network path (loopback); no Render-hardware arm; four seats only, so six-seat Canyon qualification is
+still open; physical devices not involved.
