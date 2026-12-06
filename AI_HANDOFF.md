@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | B33.4: lazy circuit terrain at server start-up | src/core/tracks/, server/, docs/benchmarks/ |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — B33.4 lazy circuit terrain at start-up
+
+- **Start line:** [`lazy-track.ts`](src/core/lazy-track.ts), [`snowy-tahoe.ts`](src/core/tracks/snowy-tahoe.ts), [`yosemite.ts`](src/core/tracks/yosemite.ts), [record § Lazy circuit terrain](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md#lazy-circuit-terrain-server-start-up); run `LEGACY_BASELINE=8ccc523 pnpm test:legacy`.
+- Range `8ccc523` (claim) · `a22ab9f`. Track JSON identical for all ten circuits; legacy fixtures 30/30. Server start-up CPU (direct `/proc`, 3 runs): main thread 1.11–1.16 s → 0.76–0.82 s, process 1.52–1.61 s → 1.09–1.20 s.
+- Correction: earlier start-up figures from `--cpu-prof` (5.7 s + 5.0 s, "≈ 71 s at 0.15 CPU") were profiler-inflated. Checks: typecheck, builds, `pnpm test` 1,359, `venues.spec` 3/3 (Tahoe, Yosemite, LAX).
+- **Codex verify:** `lazyTrack` runs `finish` once and leaves plain data; no reader depends on import-time terrain; the correction. Next: owner decisions — contact pack phase (rules change), Gate B scheduling, TEAM-01 back to Codex.
 
 ### 2026-12-06 — Claude Code — B33.4 contact-start trace and boot warm-up (owner reassignment from Codex TEAM-01)
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `9a90583..` (claim) · `57591e2` findings 1, 3, 4 · `d3c240a` replay protocol registered before runs · `c6318bf` results + [review response](docs/reviews/2026-12-06-claude-review-5d053c7-694b7eb.md).
 - Replay: 6/6 runs pass (discarded ≤ 100 ms, shared gap ≤ 150 ms); only the 0.15-CPU arm stalls (gaps 99–141 ms; stall 68 ms wall / 0.3 ms CPU). Start-up builds every circuit's terrain in both threads (~10.7 s CPU). Checks: typecheck, builds, `pnpm test` 1,357, `rejoin.spec` 3/3.
 - **Codex verify:** the queue (no queue-wait timeouts, stuck job fails alone), onDrop cleanup, Radio retry bound; the replay protocol vs results and the [S] GC mechanism claim. Next (Claude): `--trace-gc` vs stalls on the capped arm, then per-circuit loading in the worker, then six-seat qualification.
-
-### 2026-12-06 — Claude Code — Independent review of `5d053c7..694b7eb` (review-only)
-
-- **Start line:** [review](docs/reviews/2026-12-06-claude-review-5d053c7-694b7eb.md); [`line-compiler.ts`](server/line-compiler.ts); run `pnpm exec vitest run tests/unit/room-machine.test.ts tests/unit/private-duels.test.ts`.
-- Range 291 commits pinned at `694b7eb` (claim `bdd0096`). No blocking finding. Medium: one queued-line timeout fails every room's pending validations; the matched Linux replay needs a stated protocol. Low: removed-seat bookkeeping, Radio cleanup retries after disposal.
-- Checks: typecheck; 13 focused Vitest files (189); Playwright race-settings + early-home 6/6, duels cup + rejoin 5/5. Not run: full suites, legacy, physical devices; CI not reachable here. Archived 58 older handoff entries by month.
-- Next (Claude, separate turn): matched B33.4 Linux replay per finding 2, then finding 1. Codex reviews both.
