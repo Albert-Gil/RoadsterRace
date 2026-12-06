@@ -76,6 +76,7 @@ const documentation: Record<string, Record<string, Unit>> = {
     friction: ['—', 'Car-to-car tangential friction coefficient'],
     passes: ['—', 'Contact resolution passes per substep'],
     ghostStartSeconds: ['s', 'Opening period without car-to-car contact (multi-car races)'],
+    version: ['—', 'Contact rules revision; 2 keeps pairs overlapping at the end of the ghost start ghosted until they separate'],
   },
   PACE_RANGE: { min: ['m/s', 'Slowest drawn target speed'], max: ['m/s', 'Fastest drawn target speed'] },
   PACE_FILTER: { gestureRadius: ['m', 'Exact half-window for measuring drawing speed'], compiledRadius: ['m', 'Half-window of the compiled pace filter'], sampleSpacing: ['m', 'Maximum spacing of retained timed samples before pace/geometry smoothing'], pauseRadius: ['m', 'Motion inside this radius is a resting finger, independent of event rate'] },

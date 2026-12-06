@@ -9,6 +9,8 @@ export interface ContactLog {
   lastImpact: Map<string, number>;
   lastScrape: Map<string, number>;
   count: number;
+  /** Pairs (`i:j`) that overlapped when the ghost start ended; they stay ghosted until they separate (contact rules v2). */
+  ghostPairs?: Set<string>;
 }
 export const createContactLog = (): ContactLog => ({ events: [], lastImpact: new Map(), lastScrape: new Map(), count: 0 });
 const boxes = (n: number) => ({ x: new Float64Array(n), z: new Float64Array(n) });
@@ -59,6 +61,19 @@ export function stepRacersUsing(mode: BroadPhase, racers: readonly RaceSimulatio
         if (r.state.recoveryWaiting) { r.state.recoveringUntil = now + dt; enabled[i] = false; }
       }
     });
+    // Contact rules v2: when contacts first apply, every pair already overlapping (positions at the end of the ghost start,
+    // before this substep moves them) skips resolution until a pass finds it apart, so a bunched grid is not shoved apart
+    // in one step.
+    if (contactsEnabled && racers.length > 1 && !log.ghostPairs) {
+      log.ghostPairs = new Set();
+      for (let i = 0; i < racers.length; i++) for (let j = i + 1; j < racers.length; j++)
+        if (enabled[i] && enabled[j] && vehicleContact(racers[i].state, racers[j].state, track)) log.ghostPairs.add(`${i}:${j}`);
+    }
+    // A ghosted pair is forgotten as soon as it no longer overlaps, wherever the cars are (the broad phase may not visit it).
+    if (contactsEnabled && log.ghostPairs?.size) for (const key of log.ghostPairs) {
+      const [i, j] = key.split(':').map(Number);
+      if (!vehicleContact(racers[i].state, racers[j].state, track)) log.ghostPairs.delete(key);
+    }
     const before = racers.map(r => ({ position: { ...r.state.position }, velocity: { ...r.state.velocity }, heading: r.state.heading, elevation: r.state.elevation, movement:r.state.movement }));
     const old = racers.map(r => r.integrate(dt, now));
     // A water failure can enter recovery during integration. Remove that car
@@ -71,6 +86,8 @@ export function stepRacersUsing(mode: BroadPhase, racers: readonly RaceSimulatio
       const deltas = bodies.map(() => ({ position: { x: 0, z: 0 }, velocity: { x: 0, z: 0 } }));
       const n = bodies.length;
       const visit = (i: number, j: number) => {
+        const ghost = log.ghostPairs?.size ? `${i}:${j}` : undefined;
+        if (ghost && log.ghostPairs!.has(ghost)) { if (vehicleContact(bodies[i], bodies[j], track)) return; log.ghostPairs!.delete(ghost); }
         const a = { ...bodies[i], position: { ...bodies[i].position }, velocity: { ...bodies[i].velocity } }, b = { ...bodies[j], position: { ...bodies[j].position }, velocity: { ...bodies[j].velocity } };
         if (counters) { if (pass === 0) counters.sweptTests++; counters.narrowTests++; }
         const sweep = pass === 0 ? sweptContact(before[i], a, before[j], b, track) : null;
@@ -113,7 +130,9 @@ export function stepRacersUsing(mode: BroadPhase, racers: readonly RaceSimulatio
       racers.forEach((r, i) => {
         if (!enabled[i]) return;
         r.state.velocity.x += deltas[i].velocity.x; r.state.velocity.z += deltas[i].velocity.z;
-        separateBody(r.state, deltas[i].position, track, r.allowedHopBarriers({ x: r.state.position.x + deltas[i].position.x, z: r.state.position.z + deltas[i].position.z }));
+        // P1 (B33.4, contact rules v2): in a multi-car race a car this pass did not move skips its barrier sweep. A solo
+        // car keeps it: that zero-length sweep can still nudge a car touching a barrier, and solo handling must not change.
+        if (racers.length === 1 || deltas[i].position.x !== 0 || deltas[i].position.z !== 0) separateBody(r.state, deltas[i].position, track, r.allowedHopBarriers({ x: r.state.position.x + deltas[i].position.x, z: r.state.position.z + deltas[i].position.z }));
         const speed = Math.hypot(r.state.velocity.x, r.state.velocity.z);
         if (speed > RULES.maxSpeed) { r.state.velocity.x *= RULES.maxSpeed / speed; r.state.velocity.z *= RULES.maxSpeed / speed; }
         r.state.speed = Math.hypot(r.state.velocity.x, r.state.velocity.z);

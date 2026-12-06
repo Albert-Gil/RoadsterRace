@@ -1,6 +1,6 @@
 # B33.4 · Proposal: a cheaper car-contact pack phase (2026-12-06)
 
-**Status: proposal for owner decision. Nothing here is implemented on `main`.** Context: the
+**Status: decided 2026-12-06 (owner): 1 Canyon stays at four seats; 2 P1 and 3 P2 implemented as contact rules v2, with an online-only version bump (see Outcome).** Context: the
 [matched replay](../../benchmarks/2026-12-06-b33-4-matched-linux-replay.md) shows six-seat Grand Canyon exceeding a
 150 ms shared snapshot gap under the 0.15-CPU quota even after the boot contact warm-up. The remaining gaps come
 from the seconds after the five-second ghost start, when the bunched pack resolves contacts every step.
@@ -66,3 +66,39 @@ Every capped stall still falls at ticks 303–348, the first second after the gh
 Owner decisions now: (b) approve P1 as an optimization (helps race CPU everywhere, not the pack window); (c) consider
 P2 (the only measured option that cuts the pack window, a rule change); or keep Canyon at four seats on Free and
 revisit capacity with a paid instance (Q10).
+
+## Outcome (2026-12-06)
+
+Owner decisions: (1) Grand Canyon stays at four seats on Free; (2) P1 and (3) P2 approved; versioning by the owner's
+choice of an **online-only bump**: `CONTACT_RULES.version` 2 and `DUEL_PROTOCOL` 12, `RULES.version` unchanged, so solo
+best laps, lap replays, ramp warnings and Speed Cup versions stay valid. Saved local series record `contactRules`;
+saves from before v2 have none and continue under the current rules, keeping players' progress.
+
+Implemented in `src/core/stepping.ts`:
+
+- **P2:** when contacts first apply, pairs already overlapping (positions at the end of the ghost start) are recorded
+  and skip resolution; each substep forgets any recorded pair that no longer overlaps, wherever the cars are.
+- **P1:** in multi-car races, a car whose contact correction is exactly zero skips its barrier sweep. **Solo keeps the
+  sweep:** with P1 applied to solo, the Yosemite solo fixture changed (finish 65.433 → 65.620 s) because a zero-length
+  sweep can nudge a car touching a barrier. Limited to multi-car, all ten solo legacy fixtures match `edd676c`
+  (`LEGACY_COUNTS=1`). [V] Multi-car fixtures differ by design.
+- Test fixtures that start after the ghost start now begin with no ghosted pairs; the activation test asserts the new
+  rule; the boot contact warm-up starts with no ghosted pairs so it still exercises resolution; the Santa Monica duel
+  reference race was regenerated (the only reference whose outcome changed).
+
+Measured [V]:
+
+| | Pack window (offline, 60 ticks) | Six-seat Canyon, 0.15 CPU, largest shared gap (3 runs) |
+| --- | ---: | --- |
+| before (same lines) | 36.5 ms | 200.9 / 195.5 / 199.3 ms |
+| contact v2, same lines | 28.9 ms (−21 %) | 110.0 / 150.8 / 137.3 ms |
+| before (lateral lines) | — | 295.2 / 189.9 / 196.2 ms |
+| contact v2, lateral lines | — | 189.2 / 538.7 / 127.1 ms |
+
+The 538.7 ms run is one off-CPU step (423 ms wall, 0.46 ms CPU) at tick 2440, far from the pack phase. Contact v2
+improves the capped runs (3 of 6 now within 150 ms; with the warm-up but before contact v2, 2 of 9: warm-up A/B 1/3, lateral 0/3, spread 1/3) but does not qualify six-seat Canyon, which
+stays at four seats as decided. [Raw](../../benchmarks/results/2026-12-06-b33-4-six-seat-contact-v2-same.jsonl) ·
+[raw lateral](../../benchmarks/results/2026-12-06-b33-4-six-seat-contact-v2-lateral.jsonl)
+
+**Release note:** protocol 12 needs the room server and the web client deployed together (Render and Pages); a client
+on protocol 11 is refused with the usual update message.

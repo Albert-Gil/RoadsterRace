@@ -149,6 +149,7 @@ Derived: level-ground manual hop peak 8.028 m and airtime 0.944 s. Santa Monica 
 
 | Key | Value | Unit | Meaning |
 |---|---:|---|---|
+| `version` | 2 | — | Contact rules revision; 2 keeps pairs overlapping at the end of the ghost start ghosted until they separate |
 | `restitution` | 0.1 | — | Car-to-car coefficient of restitution |
 | `friction` | 0.2 | — | Car-to-car tangential friction coefficient |
 | `passes` | 4 | — | Contact resolution passes per substep |

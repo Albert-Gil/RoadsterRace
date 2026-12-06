@@ -5,7 +5,7 @@ import { RaceSimulation } from '../../src/core/simulation';
 import { createContactLog, stepRacersUsing, type BroadPhase, type ContactCounters } from '../../src/core/stepping';
 import { RULES } from '../../src/core/rules';
 import { gridPose } from '../../src/core/local-race';
-import { sweptContact, vehicleContact, type ContactBody } from '../../src/core/vehicle-contact';
+import { CONTACT_RULES, sweptContact, vehicleContact, type ContactBody } from '../../src/core/vehicle-contact';
 import type { TrackDefinition } from '../../src/core/types';
 
 /**
@@ -31,6 +31,8 @@ function setup(circuit: string, n: number, start: 'pack' | 'spread') {
 /** Runs one scenario and returns everything a broad phase could disturb. */
 function trace(mode: BroadPhase, make: () => { track: TrackDefinition; racers: RaceSimulation[] }, ticks: number, t0 = 0, perTick?: (racers: RaceSimulation[], tick: number) => void) {
   const { track, racers } = make(), log = createContactLog(), c = counters(), frames: string[] = [];
+  // Fixtures that start after the ghost start begin with no ghosted pairs (contact rules v2 seeds them only at the end of it).
+  if (t0 >= CONTACT_RULES.ghostStartSeconds) log.ghostPairs = new Set();
   for (let tick = 0; tick < ticks && !racers.every(r => r.state.finished); tick++) {
     perTick?.(racers, tick);
     // Hop and thrust presses give airborne bodies, height gaps and ramps their share of contacts.
@@ -149,8 +151,9 @@ describe('car-pair broad phase (O6)', () => {
         made.racers[7].state.finished = true;
         return made;
       };
-      // Starts just before ghosting ends, so the first contacts appear at its expiry.
-      const reference = expectSame(make, 240, 5 - 6 * RULES.dt);
+      // Contact rules v2 ghosts a pile that already overlaps when the ghost start ends, so this pile is dropped in just
+      // after it (no ghosted pairs) to keep its many resolutions for the broad-phase comparison.
+      const reference = expectSame(make, 240, 5);
       expect(reference.counters.accepted).toBeGreaterThan(10);
       expect(reference.counters.occupancyTests).toBeGreaterThan(0);
     }, 120_000);

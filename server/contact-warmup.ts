@@ -13,6 +13,8 @@ export function warmContactCode(seats = 6, ticks = 360) {
   const route = compileRoute(createPracticeSamples(coastalTrack, 7), coastalTrack);
   if (!route.ok) return { ms: 0, contacts: 0 };
   const race = new LocalRace(Array.from({ length: seats }, () => route.route), coastalTrack, 1, 0);
+  // Contact rules v2 would ghost cars that overlap when the ghost start ends; this throwaway race must resolve them.
+  (race as unknown as { contacts: { ghostPairs?: Set<string> } }).contacts.ghostPairs = new Set();
   while (race.tick < ticks && !race.finished) { race.step(); race.drainEvents(); }
   return { ms: Math.round(performance.now() - began), contacts: race.contactCount };
 }

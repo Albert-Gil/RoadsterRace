@@ -6,7 +6,8 @@ import type { Standing } from '../core/local-race';
  * invite stamps (`RoomView.created`). 5: the host's `lobby` message on Results (back to the lobby to change circuit).
  * Frames are unchanged since 2. 11: the host may kick any other seat. The guest loses that seat and cannot reconnect.
  */
-export const DUEL_PROTOCOL = 11;
+/** 12 (2026-12-06): contact rules v2 (overlapping pairs stay ghosted until clear) — every online seat must match. */
+export const DUEL_PROTOCOL = 12;
 export const duelVenues = {
   'coastal-launch': 'Newport Island', 'golden-gate': 'Golden Gate', 'santa-monica': 'Santa Monica', 'san-diego-fleet': 'San Diego Fleet',
   'orbital-launchyard': 'Launchsite', 'canyon-south-rim': 'Grand Canyon', 'la-nights': 'LA Nights', 'snowy-tahoe': 'Snowy Tahoe',

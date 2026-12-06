@@ -15,6 +15,8 @@ function race() {
   // Contact-response fixtures begin after the opening ghost period.
   session.tick = Math.round(CONTACT_RULES.ghostStartSeconds / RULES.dt);
   session.racers.forEach(sim => { sim.state.tick = session.tick; sim.state.time = session.time; });
+  // The ghost start has ended with no overlapping pairs (contact rules v2).
+  (session as unknown as { contacts: { ghostPairs?: Set<string> } }).contacts.ghostPairs = new Set();
   return session;
 }
 describe('physical multiplayer contact', () => {
@@ -39,21 +41,24 @@ describe('physical multiplayer contact', () => {
     expect(session.contactCount).toBe(0);
     expect(session.drainEvents().filter(e => e.type === 'car-impact' || e.type === 'scrape')).toEqual([]);
   });
-  test('car contacts activate at exactly five seconds and resolve existing overlaps without awarding progress', () => {
+  test('contact rules v2: a pair overlapping when contacts begin stays ghosted until apart, then collides normally', () => {
     const session = race(); session.tick--;
+    (session as unknown as { contacts: { ghostPairs?: Set<string> } }).contacts.ghostPairs = undefined; // a real ghost start
     const setOverlap = () => session.racers.forEach((sim, i) => {
-      Object.assign(sim.state, body(i ? 2.4 : -2.4, 0, i ? -30 : 30, 0, i ? -Math.PI / 2 : Math.PI / 2), { speed: 30, acceleration: 0 }); sim.gridPending = false;
+      Object.assign(sim.state, body(i ? 1.2 : -1.2, 0, i ? -30 : 30, 0, i ? -Math.PI / 2 : Math.PI / 2), { speed: 30, acceleration: 0 }); sim.gridPending = false;
     });
     setOverlap(); session.step(); expect(session.contactCount).toBe(0);
     expect(session.ghostStartRemaining).toBe(0);
-    setOverlap(); const progress = session.racers.map(r => r.state.distance);
+    setOverlap(); session.step();
+    // Overlapping at the moment contacts begin: no resolution, no impact; the pair is ghosted.
+    expect(session.contactCount).toBe(0);
+    const ghosts = (session as unknown as { contacts: { ghostPairs: Set<string> } }).contacts.ghostPairs;
+    expect([...ghosts]).toEqual(['0:1']);
+    // Once apart the pair is forgotten; a later overlap collides as before.
+    session.racers.forEach((sim, i) => { Object.assign(sim.state, body(i ? 20 : -20, 0), { speed: 0 }); });
+    session.step(); expect(ghosts.size).toBe(0);
+    session.racers.forEach((sim, i) => { Object.assign(sim.state, body(i ? 2.4 : -2.4, 0, i ? -30 : 30, 0, i ? -Math.PI / 2 : Math.PI / 2), { speed: 30, acceleration: 0 }); });
     session.step(); expect(session.contactCount).toBe(1);
-    expect(session.drainEvents().some(e => e.type === 'car-impact' && e.time === 5)).toBe(true);
-    session.racers.forEach((sim, i) => {
-      expect(Number.isFinite(sim.state.position.x + sim.state.position.z + sim.state.speed)).toBe(true);
-      expect(sim.state.distance - progress[i]).toBeLessThanOrEqual(30 * RULES.dt + 1e-6);
-    });
-    expect(vehicleContact(session.racers[0].state, session.racers[1].state, track)?.depth ?? 0).toBeLessThan(0.01);
     const rematch = new LocalRace(session.routes, track, 1);
     expect(rematch.ghostStartRemaining).toBe(5);
     expect(new LocalRace([session.routes[0]], track, 1).ghostStartRemaining).toBe(0);

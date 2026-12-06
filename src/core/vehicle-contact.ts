@@ -5,7 +5,11 @@ import { terrainElevation } from './elevation';
 import { VEHICLE_DIMENSIONS } from './vehicle-size';
 
 export interface ContactBody { position: Point; velocity: Point; heading: number; elevation?: number; movement?:'grounded'|'airborne' }
-export const CONTACT_RULES = Object.freeze({ restitution: 0.1, friction: 0.2, passes: 4, ghostStartSeconds: 5 });
+/**
+ * `version` 2 (owner decision 2026-12-06, B33.4 P2): pairs still overlapping when the ghost start ends stay ghosted
+ * with each other until they separate. Saved series and the online protocol carry it; solo driving is unaffected.
+ */
+export const CONTACT_RULES = Object.freeze({ version: 2, restitution: 0.1, friction: 0.2, passes: 4, ghostStartSeconds: 5 });
 const dot = (a: Point, b: Point) => a.x * b.x + a.z * b.z;
 const sub = (a: Point, b: Point) => ({ x: a.x - b.x, z: a.z - b.z });
 function axis(body: ContactBody, track: TrackDefinition) {

@@ -1,4 +1,5 @@
 import { RULES } from './simulation';
+import { CONTACT_RULES } from './vehicle-contact';
 import { validateLapCount } from './race-options';
 import { COMPILER_VERSION } from './route';
 import { LOCAL_TOURNAMENT_POINTS, ONLINE_GP_POINTS, pointsFor } from './points';
@@ -13,7 +14,7 @@ export type PointsTable = 'local' | 'online';
 export interface SeriesFinish { seat: string; rank: number | null; finishTime: number | null }
 export interface SeriesRound { round: number; finishes: SeriesFinish[]; points: Record<string, number> }
 export interface SeriesState {
-  version: 2; rulesVersion: number; compilerVersion: number; seats: string[]; laps: number; table: PointsTable;
+  version: 2; rulesVersion: number; compilerVersion: number; /** Contact rules version. Saves from before v2 have none and continue under the current rules (owner choice, 2026-12-06: keep progress). */ contactRules?: number; seats: string[]; laps: number; table: PointsTable;
   rounds: TournamentRound[]; results: SeriesRound[];
   /** Carried through migration unchanged (e.g. a challenge or cup id the caller ties to the series). */
   identity?: string;
@@ -24,7 +25,7 @@ export function createSeries(rounds: TournamentRound[], seats: string[], laps: n
   if (new Set(seats).size !== seats.length || seats.length < 2 || seats.length > 8) throw new Error('A series needs two to eight distinct seats.');
   if (rounds.length < 1 || rounds.length > 12) throw new Error('Choose one to twelve races.');
   validateLapCount(laps);
-  return { version: 2, rulesVersion: RULES.version, compilerVersion: COMPILER_VERSION, seats: [...seats], laps, table, rounds: rounds.map(r => ({ ...r })), results: [], ...(identity ? { identity } : {}) };
+  return { version: 2, rulesVersion: RULES.version, compilerVersion: COMPILER_VERSION, contactRules: CONTACT_RULES.version, seats: [...seats], laps, table, rounds: rounds.map(r => ({ ...r })), results: [], ...(identity ? { identity } : {}) };
 }
 
 /** Commits round `round` once, in order: every seat exactly once; ranks follow finish times at displayed hundredths. */
@@ -57,12 +58,12 @@ export function seriesStandings(state: SeriesState) {
 /** Migrates a local v1 tournament: players become seats `p0`…, local points, results and ties unchanged. */
 export function fromTournamentV1(v1: TournamentState, identity?: string): SeriesState {
   const seats = Array.from({ length: v1.playerCount }, (_, i) => 'p' + i);
-  return { version: 2, rulesVersion: v1.rulesVersion, compilerVersion: v1.compilerVersion, seats, laps: v1.laps, table: 'local', rounds: v1.rounds.map(r => ({ ...r })),
+  return { version: 2, rulesVersion: v1.rulesVersion, compilerVersion: v1.compilerVersion, contactRules: CONTACT_RULES.version, seats, laps: v1.laps, table: 'local', rounds: v1.rounds.map(r => ({ ...r })),
     results: v1.results.map(r => ({ round: r.round, finishes: r.finishes.map(f => ({ seat: 'p' + f.player, rank: f.rank, finishTime: f.finishTime })), points: Object.fromEntries(r.points.map((p, i) => ['p' + i, p])) })),
     ...(identity ? { identity } : {}) };
 }
 
 /** A series can continue only under the same rules and compiler, with every scheduled circuit at its saved version. */
 export function seriesCompatible(state: SeriesState, trackVersion: (circuitId: string) => number | undefined) {
-  return state.rulesVersion === RULES.version && state.compilerVersion === COMPILER_VERSION && state.rounds.every(r => trackVersion(r.circuitId) === r.trackVersion);
+  return state.rulesVersion === RULES.version && state.compilerVersion === COMPILER_VERSION && (state.contactRules ?? CONTACT_RULES.version) === CONTACT_RULES.version && state.rounds.every(r => trackVersion(r.circuitId) === r.trackVersion);
 }
