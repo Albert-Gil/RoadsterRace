@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | Own-car backward snap after a long frame (CI run #313, latency 150±40) | src/duels/own-car.ts, tests/ |
+| none | 2026-12-06 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — Own-car backward snap in bends (CI run #313)
+
+- **Start line:** `carryOffset` in [`own-car.ts`](src/duels/own-car.ts); new tests at the end of [`own-car.test.ts`](tests/unit/own-car.test.ts).
+- Range `aaab17f` (claim) · `a52d429`. Cause (verified offline): moving a pose along its line kept the line offset in world axes, so a car wide of a bend drifted up to ~5 m along the line and snapped back when the display switched to the room's pose; long frames make it worse. The offset now turns with the line (lead pose and catch-up). Client display only; no rule, protocol or server change.
+- Seeded jitter/long-frame sequence: worst backward step 2.6 m → 0.25 m; lead 6 m wide in the sharpest Coastal bend: 5.2 m drift → < 0.5 m. Both new tests fail on the old code. Checks: typecheck, `vitest` 1,363, `latency.spec` (150±40) 1/1 locally (×4 incl. debug runs; #313 itself did not reproduce in the browser).
+- **Codex verify:** rotation sign against `heading = atan2(dx, dz)`; that the 1.5 m browser bound still holds on CI shards; whether this explains the owner's OI-3 jumpiness on bends.
 
 ### 2026-12-06 — Claude Code — Gate B runbook; protocol 12 confirmed live
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Measured offline (warm, six cars, Canyon): contacts double step cost (17.3 → 36.5 ms per 60 ticks). Prototype P1 (skip zero-correction barrier sweep) gave identical states on all ten circuits and −11 % race CPU but no pack gain; P2 (ghost until clear) −16 % pack cost, a rule change. The replay's six strokes share one line (worst case).
 - Recommendation: rerun six-seat Canyon with varied lines first; approve P1 as an optimization; consider P2 only if that fails.
 - **Owner decides** (a) varied-line rerun first, (b) P1, (c) P2. Codex may review the proposal and the earlier turns.
-
-### 2026-12-06 — Claude Code — B33.4 lazy circuit terrain at start-up
-
-- **Start line:** [`lazy-track.ts`](src/core/lazy-track.ts), [`snowy-tahoe.ts`](src/core/tracks/snowy-tahoe.ts), [`yosemite.ts`](src/core/tracks/yosemite.ts), [record § Lazy circuit terrain](docs/benchmarks/2026-12-06-b33-4-matched-linux-replay.md#lazy-circuit-terrain-server-start-up); run `LEGACY_BASELINE=8ccc523 pnpm test:legacy`.
-- Range `8ccc523` (claim) · `a22ab9f`. Track JSON identical for all ten circuits; legacy fixtures 30/30. Server start-up CPU (direct `/proc`, 3 runs): main thread 1.11–1.16 s → 0.76–0.82 s, process 1.52–1.61 s → 1.09–1.20 s.
-- Correction: earlier start-up figures from `--cpu-prof` (5.7 s + 5.0 s, "≈ 71 s at 0.15 CPU") were profiler-inflated. Checks: typecheck, builds, `pnpm test` 1,359, `venues.spec` 3/3 (Tahoe, Yosemite, LAX).
-- **Codex verify:** `lazyTrack` runs `finish` once and leaves plain data; no reader depends on import-time terrain; the correction. Next: owner decisions — contact pack phase (rules change), Gate B scheduling, TEAM-01 back to Codex.
