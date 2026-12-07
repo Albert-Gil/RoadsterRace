@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | Gate B results (owner run 2026-12-06) and verdict | docs/benchmarks/, docs/plans/, AI_HANDOFF.md |
+| none | 2026-12-06 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — Gate B verdict: neither circuit qualifies on Free; owner chose four seats
+
+- **Start line:** [Gate B results](docs/benchmarks/2026-12-06-gate-b-six-seat-render.md); raw data in `docs/benchmarks/results/2026-12-06-gate-b-*.jsonl`.
+- Range `d7f81f5` (claim) · this release. Owner ran the runbook as one script (80/80 room runs, no restart, no live players). CPU 48.6 ms/s passes; `behindMs` (up to 763 ms) and gaps > 250 ms (11–17 of 20 runs per room) fail on both; stalls are cgroup throttling (thread CPU ~1 ms in ~100 ms stalls).
+- Deviation (verified): `profile-duel-rooms.mjs` uses the first room's circuit for all rooms of a run, so the Golden Gate pair raced GG 6 + GG 4, not Newport 4. Docs-only turn.
+- **Owner decided Q10: four seats.** `DUEL_MAX_SEATS` removed on Render; public `/health` verified `maxSeats` 4 on all circuits. Docs updated (`PRIVATE_DUELS.md`, plan). **Next code:** fix the matrix parser with a test. **Codex verify:** the figures against the two result files; the throttling attribution.
 
 ### 2026-12-06 — Claude Code — Own-car backward snap in bends (CI run #313)
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `630b4a8` (claim) · `b4b94c4`. Lateral (±2.5 m) capped 295.2/189.9/196.2 ms; spread capped 189.4/203.5/108.0 ms; uncapped 66–74 ms; all `racers: 6`. Stalls all at ticks 303–348 (pack after the ghost start). Not a harness artefact.
 - No rule or code change to the simulation. Checks: harness syntax; the runs themselves.
 - **Owner decides:** P1 (optimization), P2 (rule change), or keep Canyon at four seats / Q10 paid instance. Codex may review the proposal and the varied-line evidence.
-
-### 2026-12-06 — Claude Code — B33.4 contact pack-phase proposal (owner decision pending)
-
-- **Start line:** [proposal](docs/plans/pending/b33-4-contact-pack-phase.md); [`stepping.ts`](src/core/stepping.ts) contact passes; no code change this turn.
-- Measured offline (warm, six cars, Canyon): contacts double step cost (17.3 → 36.5 ms per 60 ticks). Prototype P1 (skip zero-correction barrier sweep) gave identical states on all ten circuits and −11 % race CPU but no pack gain; P2 (ghost until clear) −16 % pack cost, a rule change. The replay's six strokes share one line (worst case).
-- Recommendation: rerun six-seat Canyon with varied lines first; approve P1 as an optimization; consider P2 only if that fails.
-- **Owner decides** (a) varied-line rerun first, (b) P1, (c) P2. Codex may review the proposal and the earlier turns.
