@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-06 | Room matrix per-room circuits; latency spec logs display state on a backward step | tools/duel-audit/profile-duel-rooms.mjs, tests/ |
+| none | 2026-12-06 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-06 — Claude Code — Per-room circuits in the audit matrix; backward-step diagnostics
+
+- **Start line:** [`room-matrix.mjs`](tools/duel-audit/room-matrix.mjs) and its use in [`profile-duel-rooms.mjs`](tools/duel-audit/profile-duel-rooms.mjs); the own-car check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
+- Range `623d0f9` (claim) · this release. `DUEL_AUDIT_MATRIX` rooms now keep their own circuit (Gate B raced Golden Gate twice); bad specs throw; the run log prints `golden-gate:6+coastal-launch:4`. Default workload unchanged. The latency spec records the own car's display state per frame and prints the frames around any backward step > 1.5 m before failing.
+- Checks: typecheck, `vitest` 1,366 (new `room-matrix.test.ts`), local mixed run `golden-gate:2+coastal-launch:2` (both circuits concurrent in `/stats`), `latency.spec` 1/1 with the display state confirmed in a temporary print. Tooling and tests only; nothing deployed changes.
+- **Codex verify:** `bench-cgroup-replay.mjs` (single-room specs) still parses; the spec's extra logging only runs on failure.
 
 ### 2026-12-06 — Claude Code — Gate B verdict: neither circuit qualifies on Free; owner chose four seats
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `82d0d7f` (claim) · `73a4447`. Canyon stays four seats. P2 + P1 (multi-car only) as contact rules v2; `DUEL_PROTOCOL` 12; `RULES.version` unchanged; series record `contactRules` (older saves continue). Solo legacy 10/10 match `edd676c`; multi-car differs by design; Santa Monica duel reference regenerated.
 - Pack window −21 % offline; six-seat Canyon capped 3/6 within 150 ms (not qualified). Checks: typecheck, builds, `pnpm test` 1,361, `grand-prix.spec` 1/1. **Deploy (corrected):** the Pages workflow deploys Render then Pages on push; run 47678170237 succeeded and `/health` showed `0a08cf2`, protocol 12.
 - **Codex verify:** ghost seeding before integration and forgetting separated pairs; P1 solo exclusion (Yosemite evidence); fixtures adjusted only where they encoded the old 5 s pop; series compatibility policy.
-
-### 2026-12-06 — Claude Code — B33.4 step 1: six-seat Canyon with varied lines
-
-- **Start line:** [proposal § Step 1](docs/plans/pending/b33-4-contact-pack-phase.md#step-1-result-varied-lines-2026-12-06-done); `DUEL_AUDIT_LINES` in [`profile-duel-rooms.mjs`](tools/duel-audit/profile-duel-rooms.mjs), `--lines` in [`bench-cgroup-replay.mjs`](tools/duel-audit/bench-cgroup-replay.mjs).
-- Range `630b4a8` (claim) · `b4b94c4`. Lateral (±2.5 m) capped 295.2/189.9/196.2 ms; spread capped 189.4/203.5/108.0 ms; uncapped 66–74 ms; all `racers: 6`. Stalls all at ticks 303–348 (pack after the ghost start). Not a harness artefact.
-- No rule or code change to the simulation. Checks: harness syntax; the runs themselves.
-- **Owner decides:** P1 (optimization), P2 (rule change), or keep Canyon at four seats / Q10 paid instance. Codex may review the proposal and the varied-line evidence.

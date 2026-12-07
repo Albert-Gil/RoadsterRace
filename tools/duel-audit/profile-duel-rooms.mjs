@@ -2,27 +2,17 @@
 import { Client } from "@colyseus/sdk";
 import "./register-source.mjs";
 import { appendFileSync } from "node:fs";
+import { parseRoomMatrix, runLabel } from "./room-matrix.mjs";
 import { setTimeout as sleep } from "node:timers/promises";
 const { findCircuit } = await import("../../src/content/circuits.ts");
 const { createPracticeSamples } = await import("../../src/core/route.ts");
 // DUEL_AUDIT_ORIGIN points the workload at a deployed service (B14 runbook); otherwise a local room service.
 const origin = process.env.DUEL_AUDIT_ORIGIN || "http://127.0.0.1:" + (process.env.DUEL_AUDIT_PORT || 2693);
 const health = await (await fetch(origin + "/health")).json();
-const matrix = [
-  ["coastal-launch", [2]],
-  ["coastal-launch", [3]],
-  ["coastal-launch", [4]],
-  ["golden-gate", [4]],
-  ["santa-monica", [4]],
-  ["coastal-launch", [2, 2]],
-  ["coastal-launch", [4, 4]]
-];
-// DUEL_AUDIT_MATRIX overrides the workload: comma-separated rooms per run, "+" joins rooms that race together,
-// e.g. "coastal-launch:2,coastal-launch:4,golden-gate:4,coastal-launch:4+coastal-launch:4" (circuit:seats).
-if (process.env.DUEL_AUDIT_MATRIX) matrix.splice(0, matrix.length, ...process.env.DUEL_AUDIT_MATRIX.split(",").map((run) => {
-  const rooms = run.split("+").map((room) => room.split(":"));
-  return [rooms[0][0], rooms.map(([, n]) => Number(n))];
-}));
+// DUEL_AUDIT_MATRIX overrides the workload (see room-matrix.mjs): comma-separated runs, "+" joins rooms that race
+// together, and each room keeps its own circuit, e.g. "coastal-launch:4,golden-gate:6+coastal-launch:4" (circuit:seats).
+const matrix = parseRoomMatrix(process.env.DUEL_AUDIT_MATRIX ||
+  "coastal-launch:2,coastal-launch:3,coastal-launch:4,golden-gate:4,santa-monica:4,coastal-launch:2+coastal-launch:2,coastal-launch:4+coastal-launch:4");
 const ticks = Number(process.env.DUEL_AUDIT_TICKS || 720);
 const log = process.env.DUEL_CLIENT_LOG || "duel-clients.jsonl";
 // B02b: one compact summary line per room (DUEL_SUMMARY_LOG), tagged by topology (solo | concurrent) and latency
@@ -154,12 +144,12 @@ async function prepare(circuit, n, topology) {
   };
 }
 for (let run = 0; run < Number(process.env.DUEL_AUDIT_REPS || 1); run++) {
-  for (const [circuit, counts] of matrix.slice(run % matrix.length).concat(matrix.slice(0, run % matrix.length))) {
+  for (const planned of matrix.slice(run % matrix.length).concat(matrix.slice(0, run % matrix.length))) {
     const rooms = [];
-    for (const n of counts) rooms.push(await prepare(circuit, n, counts.length > 1 ? "concurrent" : "solo"));
+    for (const { circuit, seats } of planned) rooms.push(await prepare(circuit, seats, planned.length > 1 ? "concurrent" : "solo"));
     const mark = await (await fetch(origin + "/stats")).json(); rooms.forEach((r) => { r.mark(mark); r.start(); });
     await Promise.all(rooms.map((r) => r.finish()));
     await sleep(150);
-    console.log(run + 1, circuit, counts.join("+"), ticks);
+    console.log(run + 1, runLabel(planned), ticks);
   }
 }

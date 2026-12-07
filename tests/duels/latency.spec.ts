@@ -95,7 +95,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     const motion = await host.evaluate(async () => {
       const w = window as any, game = w.__roadster, track = game.getTrack();
       const duel = w.__roadsterDuel, engine = game.getWorld().engine;
-      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number; speed: number; movement: string };
+      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number; speed: number; movement: string; display?: unknown };
       const samples: Sample[][] = [[], []];
       const start = performance.now();
       let rendered = -1;
@@ -120,7 +120,9 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
             }
           }
           samples[seat].push({ at: performance.now(), tick: duel.latest.tick, distance, visible: root.isEnabled(),
-            recovery: car.recoveryCount, speed: car.speed, movement: car.movement });
+            recovery: car.recoveryCount, speed: car.speed, movement: car.movement,
+            // Own car only: the display's mode, catch-up and route distances, for a failure report.
+            display: seat === duel.seatIndex ? duel.hooks?.ownShown?.()?.display : undefined });
         }
       }
       return { samples, length: track.length, own: duel.seatIndex };
@@ -136,7 +138,14 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       });
       expect(continuous.length).toBeGreaterThan(3);
       // Rival coast correction can gently move backwards, so apply the existing own-car bound there.
-      if (seat === motion.own) expect(continuous.filter(s => s.change < -1.5)).toEqual([]);
+      if (seat === motion.own) {
+        // On a backward step, print the frames around it with the display's state (CI run #313 had only the step).
+        for (const step of continuous.filter(s => s.change < -1.5)) {
+          const at = samples.findIndex(s => s.at === step.at);
+          console.log('own car moved backwards: ' + JSON.stringify(samples.slice(Math.max(0, at - 4), at + 2)));
+        }
+        expect(continuous.filter(s => s.change < -1.5)).toEqual([]);
+      }
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
     }
     await Promise.all([host, guest].map(p => expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 150000 })));
