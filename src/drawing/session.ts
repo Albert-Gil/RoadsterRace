@@ -1,5 +1,5 @@
 import { distance } from '../core/geometry';
-import { canStartDrawing } from '../core/start-finish';
+import { canStartDrawing, crossedFinish, trimDrawing } from '../core/start-finish';
 import { drawingSectors, drawnProgress, joinSectorTail, sectorAt, sectorSampleDuration, type DrawingSector } from '../core/drawing-sectors';
 import type { CompiledRoute, DrawSample, DrawingTrim, Point, RouteResult, TrackDefinition } from '../core/types';
 
@@ -142,7 +142,10 @@ export class DrawingSession {
     if (this.pointer !== pointerId) return null;
     if (point) this.add(point, inputTime); this.pointer = null; this.beforeTouch = undefined;
     const progress = this.sectorMode ? this.measure() : Infinity;
-    if (progress < this.track.length * SECTOR_LAP_SHARE) return { kind: 'sector', progress };
+    // A line that crossed the finish is compiled even when course progress under-counts it (a long shortcut, owner
+    // report 2026-12-08: a finished lap on some circuits never moved on).
+    // trimDrawing also closes a lift up to 40 m before the line; if that is not a lap after all, accept() continues.
+    if (progress < this.track.length * SECTOR_LAP_SHARE && !trimDrawing(this.samples, this.track).ok) return { kind: 'sector', progress };
     return { kind: 'compile', progress, request: this.request() };
   }
   request(): CompileRequest { return { session: this, turn: this.turn, revision: this.revision, venue: this.venue, samples: this.samples }; }
@@ -155,7 +158,8 @@ export class DrawingSession {
       return { kind: 'preview', route: result.route, trim: result.drawing };
     }
     // Phones: a line that has not yet reached the finish simply continues.
-    if (this.sectorMode && progress < this.track.length) return { kind: 'sector', progress };
+    // A line that crossed the finish shows the compiler's reason instead of silently waiting for more drawing.
+    if (this.sectorMode && progress < this.track.length && !crossedFinish(request.samples, this.track)) return { kind: 'sector', progress };
     return { kind: 'error', message: result.message, point: result.point, section: result.section, progress, sector: this.sectorMode && this.samples.length > 0 };
   }
   /** The sector a stroke end belongs to (after measure()). */

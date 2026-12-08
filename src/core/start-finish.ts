@@ -47,6 +47,23 @@ export function drawingStart(samples: DrawSample[], track: TrackDefinition) {
   }
   return null;
 }
+/**
+ * Whether a stroke has crossed the finish the way the compiler counts it (trimDrawing): a forward crossing of the
+ * gate, widened by `finishLateral`, after at least `minimumPhysicalLap` of travel. Phone sector drawing uses this so
+ * a line that reached the finish is always compiled, even where course progress under-counts a shortcut.
+ */
+export function crossedFinish(samples: readonly DrawSample[], track: TrackDefinition) {
+  const start = drawingStart(samples as DrawSample[], track);
+  if (!start) return false;
+  let before: Point = start.sample, travelled = 0;
+  for (let i = start.next; i < samples.length; i++) {
+    const p = samples[i];
+    travelled += distance(before, p);
+    if (travelled >= track.length * DRAWING_RULES.minimumPhysicalLap && crossing(before as DrawSample, p, track, GATE_RULES.finishLateral)) return true;
+    before = p;
+  }
+  return false;
+}
 export function trimDrawing(samples: DrawSample[], track: TrackDefinition) {
   const start = drawingStart(samples, track);
   if (!start) return { ok: false as const, message: 'Cross the start line in the direction of the arrows.', point: track.start };

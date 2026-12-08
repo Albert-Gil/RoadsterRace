@@ -118,3 +118,25 @@ describe('drawing rules stay independent of presentation', () => {
     expect(wide.zoom).toBe(5);
   });
 });
+
+describe('phone sectors: a line that reached the finish moves on (owner report 2026-12-08)', () => {
+  it('compiles a finished lap even where course progress under-counts a long shortcut (Launchsite utility-wing Hop)', () => {
+    const launchsite = findCircuit('orbital-launchyard').track, shortcut = createPracticeSamples(launchsite, 7, 'utility-wing-hop');
+    for (const sectors of [3, 4]) {
+      const phone = new DrawingSession(launchsite, sectors, 0, settings); phone.overview = false;
+      const end = stroke(phone, shortcut);
+      expect(end?.kind).toBe('compile');
+      if (end?.kind !== 'compile') continue;
+      expect(end.progress).toBeLessThan(launchsite.length * 0.9); // the under-count that used to keep the sector open
+      expect(phone.accept(end.request, compileRoute(end.request.samples, launchsite), end.progress).kind).toBe('preview');
+    }
+  });
+  it('shows the reason when a line that crossed the finish does not compile, instead of waiting for more drawing', () => {
+    const phone = new DrawingSession(track, 3, 0, settings); phone.overview = false;
+    const end = stroke(phone);
+    expect(end?.kind).toBe('compile');
+    if (end?.kind !== 'compile') return;
+    const outcome = phone.accept(end.request, { ok: false, message: 'Part of your line is missing. Draw one continuous lap.' }, track.length * 0.5);
+    expect(outcome.kind).toBe('error');
+  });
+});
