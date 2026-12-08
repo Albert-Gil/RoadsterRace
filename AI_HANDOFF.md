@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-06 | — | — |
+| Claude Code | 2026-12-08 | OI-8 four-seat pair results (owner run 2026-12-08); owner keeps current limits | docs/benchmarks/, docs/OPEN_ISSUES.md, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
