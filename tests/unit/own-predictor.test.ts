@@ -4,7 +4,7 @@ import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { RULES } from '../../src/core/rules';
 import { RaceSimulation, type RacerCheckpoint } from '../../src/core/simulation';
 import { createContactLog, stepRacers } from '../../src/core/stepping';
-import { OwnPredictor } from '../../src/duels/own-predictor';
+import { OwnPredictor, rivalBody } from '../../src/duels/own-predictor';
 import { runParity, SCENARIOS } from '../../tools/duel-audit/own-car-parity.ts';
 
 const track = findCircuit('coastal-launch').track;
@@ -105,5 +105,65 @@ describe('SYNC-01.3–01.5 owner prediction', () => {
       expect(r.travelErrorM.p95).toBeLessThanOrEqual(0.05);
       for (const press of r.responsesMs) expect(press.private!).toBeLessThanOrEqual(press.local! + 1000 / 60 + 1e-6);
     }
+  });
+});
+
+describe('SYNC-01.7 predicted contact with the nearest drawn rival', () => {
+  const checkpointAt = (tick: number) => { const p = pair(); run(p, 0, tick); return { p, checkpoint: JSON.parse(JSON.stringify(p.car.checkpoint())) as RacerCheckpoint }; };
+  /** Where the car would be at `tick` with no rival. */
+  const freeAt = (tick: number) => { const p = pair(); run(p, 0, tick); return { ...p.car.state.position, heading: p.car.state.heading, elevation: p.car.state.elevation }; };
+  const parked = (at: { x: number; z: number; heading: number; elevation: number }) => rivalBody({ speed: 0, movement: 'grounded' }, { x: at.x, z: at.z, y: at.elevation, heading: at.heading });
+
+  it('bumps a rival parked on its line instead of driving through it, and the room still wins', () => {
+    const base = 400, wall = freeAt(base + 40);
+    const predictor = new OwnPredictor(route, track, 1, 1);
+    predictor.accept({ round: 1, tick: base, ...checkpointAt(base) });
+    predictor.contactRival(parked(wall), base + 60);
+    predictor.pose(base + 60, 0);
+    expect(predictor.contacts).toBeGreaterThan(0);
+    // It stopped short of where it would have been: never more than half a car width into the rival.
+    expect(Math.hypot(predictor.state.position.x - wall.x, predictor.state.position.z - wall.z)).toBeGreaterThan(track.carWidth / 2);
+    const free = freeAt(base + 60);
+    expect(Math.hypot(predictor.state.position.x - free.x, predictor.state.position.z - free.z)).toBeGreaterThan(1);
+    // The room disagrees (no rival there): its checkpoint replaces the prediction once the rival is gone.
+    predictor.contactRival(undefined, base + 66);
+    predictor.accept({ round: 1, tick: base + 60, ...checkpointAt(base + 60) });
+    predictor.pose(base + 60, 1000);
+    expect(predictor.state.position).toEqual(checkpointAt(base + 60).p.car.state.position);
+    expect(predictor.disabled).toBe(false);
+  });
+
+  it('keeps the ghost start: no contact before 5 s, and a rival overlapping when contacts begin stays ghosted until apart', () => {
+    const early = new OwnPredictor(route, track, 1, 1);
+    early.accept({ round: 1, tick: 100, ...checkpointAt(100) });
+    early.contactRival(parked(freeAt(130)), 140);
+    early.pose(140, 0);
+    expect(early.contacts).toBe(0);
+    const start = 300 - 2, overlapping = freeAt(300);
+    const ghost = new OwnPredictor(route, track, 1, 1);
+    ghost.accept({ round: 1, tick: start, ...checkpointAt(start) });
+    ghost.contactRival(parked(overlapping), 302);
+    ghost.pose(302, 0);
+    expect(ghost.contacts).toBe(0);
+  });
+
+  it('does not give up on prediction while contacts explain the disagreement', () => {
+    // The room never saw this rival, so every checkpoint after the bump disagrees with the prediction by metres.
+    const base = 400, wall = freeAt(base + 20);
+    const predictor = new OwnPredictor(route, track, 1, 1);
+    predictor.accept({ round: 1, tick: base, ...checkpointAt(base) });
+    for (let k = 0; k <= 10; k++) {
+      predictor.contactRival(parked(wall), base + 30 + k * 3);
+      predictor.pose(base + 30 + k * 3, k * 50);
+      predictor.accept({ round: 1, tick: base + 24 + k * 3, ...checkpointAt(base + 24 + k * 3) });
+    }
+    expect(predictor.contacts).toBeGreaterThan(0);
+    expect(predictor.disabled).toBe(false);
+  });
+
+  it('gives a drawn rival its drawn direction at the room speed', () => {
+    const body = rivalBody({ speed: 20 }, { x: 3, z: 4, y: 0, heading: 0 }, { x: 0, z: 0 });
+    expect(body.velocity.x).toBeCloseTo(12, 9); expect(body.velocity.z).toBeCloseTo(16, 9);
+    expect(rivalBody({ speed: 10 }, { x: 0, z: 0, y: 0, heading: 0 }).velocity).toEqual({ x: 10, z: -0 });
   });
 });

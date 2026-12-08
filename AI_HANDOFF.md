@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — SYNC-01.7: predicted contact with the nearest drawn rival (opt-in)
+
+- **Start line:** `contactRival`, `meetRival` and `rivalBody` in [`own-predictor.ts`](src/duels/own-predictor.ts); `ownContact`, `nearestRival` and the rivals-first render pass in `main.ts`; [plan row](docs/plans/pending/online-prediction-refresh.md).
+- Range `d326ea8` · this release (claimed and released in one commit). Owner asked to proceed. Behind `?ownContact=1` (kept per browser; `?ownContact=0` off): your predicted car meets the nearest rival within 12 m where it is drawn, carried along its drawn motion to each predicted tick, with your half of the room's contact rules (half the overlap, shared impulse, barrier sweep, speed limit) and the ghost start. The rival never moves locally; room checkpoints still replace the prediction; the disagreement fallback stays quiet for 1 s around a predicted or room contact. Also removed the stale "Future: dynamic race camera" roadmap row.
+- Checks: typecheck, `vitest` 1,390 (4 new; the quiet-window test fails without its fix), duel `latency` with `DUEL_OWN_CONTACT=1` (1 predicted contact, no reversal), `private` 9/9 with defaults.
+- **Codex verify:** the drawn-rival time alignment (drawn pose vs room-time estimate) and the correction size after a contact the room did not see. **Owner:** race a friend on iPhone with and without `?ownContact=1`; say whether bumps feel better, then default on or drop.
+
 ### 2026-12-08 — Claude Code — Race camera: closest zoom 60 m (owner)
 
 - **Start line:** `RACE_CAMERA.minSpanM` in [`race-camera.ts`](src/presentation/race-camera.ts); saved zoom load in `main.ts`.
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `15182cc` (claim) · this release. Owner: on some circuits a lap finished at the right place never moved on. Cause (verified): phone sectors compiled only when course progress reached 90 %, and a compile failure below 100 % silently reopened the sector. Course progress under-counts some lines (Launchsite utility-wing Hop practice lap: 46 %), so a valid lap stayed open. Now a lift that the compiler's own finish rule closes (`trimDrawing`) is compiled, and a line that crossed the finish shows the compiler's reason instead of waiting.
 - Probe: every circuit × branch practice lap in 3 and 4 sectors reaches preview (before: Launchsite utility-wing stuck). Checks: typecheck, `vitest` 1,386 (2 new), browser `sector-drawing` 5/5.
 - **Codex verify:** a mid-lap lift near the gate still continues; desktop whole-lap drawing unchanged. Open question: `drawnProgress` itself under-counts that shortcut (sector boundaries only).
-
-### 2026-12-08 — Claude Code — Fix CI run #325: predicted own car stepped back on fallback
-
-- **Start line:** `target()`, `raw()` and `MAX_PREDICTION_TICKS` in [`own-predictor.ts`](src/duels/own-predictor.ts); callers in `main.ts` and `own-car-parity.ts`.
-- Range `04602e7` (claim) · this release. Run #325 (`09c04cb`, private-duels shard 1, `latency.spec`) saw a 2.5 m backward step with `predicting` true → false. Reproduced on one CPU: a predicted finish (1-lap race) and a 0.75 s horizon during slow frames both fell back to the trailing drawn pose. A finished prediction now holds at the line, the horizon is 2.5 s, and the prediction clock never runs backwards (0.5–2× real time).
-- Checks: typecheck, `vitest` 1,384, `latency.spec` 3/3 under `taskset -c 0` (failed 2/2 before), `private` + `grand-prix` 10/10; replay travel p95 ≤ 0.045 m, no reversals.
-- **Codex verify:** the clock bounds against the replay; fallback only at recovery and countdown.

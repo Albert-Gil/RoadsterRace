@@ -8,11 +8,11 @@ import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
 import { RemoteCarDisplay, sampleCarPose } from './duels/car-pose';
 import { OwnCarDisplay } from './duels/own-car';
-import { OwnPredictor, type OwnCheckpointMessage } from './duels/own-predictor';
+import { OwnPredictor, rivalBody, type OwnCheckpointMessage, type RivalBody } from './duels/own-predictor';
 import { RACE_CAMERA } from './presentation/race-camera';
 import { CoachCards } from './duels/coach';
 import type { Room } from '@colyseus/sdk';
-import { duelVenues, type RaceFrame, type RoomView } from './duels/protocol';
+import { duelVenues, type CarView, type RaceFrame, type RoomView } from './duels/protocol';
 import { rampAt, supported, groundHeight, FLIGHT_RULES } from './core/support';
 import { rampWarnings } from './core/ramp-warnings';
 import { resolveBallot, type BallotChoice } from './core/rematch-vote';
@@ -155,6 +155,10 @@ let ownBuffered:{x:number;z:number}|undefined;
 let ownDisplay:OwnCarDisplay|undefined;
 /** SYNC-01 owner prediction: on by default (owner decision 2026-12-08); `?ownPredict=0` turns it off for this browser, `?ownPredict=1` back on. */
 const predictOwn=(()=>{try{const flag=new URLSearchParams(location.search).get('ownPredict');if(flag==='0')localStorage.setItem('roadster.ownPredict','0');else if(flag==='1')localStorage.removeItem('roadster.ownPredict');return localStorage.getItem('roadster.ownPredict')!=='0';}catch{return true;}})();
+/** SYNC-01.7 trial: predicted contact with the nearest drawn rival. `?ownContact=1` turns it on for this browser, `?ownContact=0` off. */
+const ownContact=(()=>{try{const flag=new URLSearchParams(location.search).get('ownContact');if(flag==='1')localStorage.setItem('roadster.ownContact','1');else if(flag==='0')localStorage.removeItem('roadster.ownContact');return localStorage.getItem('roadster.ownContact')==='1';}catch{return false;}})();
+/** Each rival's drawn position last frame (SYNC-01.7 velocity). */
+const rivalPrevious:({x:number;z:number}|undefined)[]=[];
 let ownPredictor:OwnPredictor|undefined,ownCheckpoint:OwnCheckpointMessage|undefined,ownPredicting=false;
 /** CAM-03.6 / CAM-03.7: the race camera choice (Follow by default, owner Q-CAM-4) and the follow zoom, per device. */
 const RACE_CAMERA_KEY='roadster.raceCamera',RACE_ZOOM_KEY='roadster.raceZoom';
@@ -1274,7 +1278,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
         return built&&performance.now()-delayedSince>=duelSceneDelayMs;
       },
       abilityTiming: motionTrace?.mark,
-      ownShown(){const v=world.vehicles[duel?.seatIndex??0]?.root.position;return v?{x:v.x,z:v.z,buffered:ownBuffered,display:ownDisplay&&{...ownDisplay.state,...(predictOwn?{predicting:ownPredicting,predictionDisabled:!!ownPredictor?.disabled}:{})}}:undefined;},
+      ownShown(){const v=world.vehicles[duel?.seatIndex??0]?.root.position;return v?{x:v.x,z:v.z,buffered:ownBuffered,display:ownDisplay&&{...ownDisplay.state,...(predictOwn?{predicting:ownPredicting,predictionDisabled:!!ownPredictor?.disabled,predictedContacts:ownPredictor?.contacts??0}:{})}}:undefined;},
       home(){duel=undefined;resetDuelRace();lapCount=previous.laps;sessionOptions.mode=previous.mode;if(activeCircuit.id!==previous.circuit)loadCircuit(previous.circuit,false);goHome();},
     });
     duel.open(code,{reclaimed,rejoinOnly});
@@ -1282,7 +1286,14 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
   finally{openingDuel=false;}
 }
 /** Drops the previous online race's frames and own-car display (new drawing round, back to the lobby, or leaving). */
-function resetDuelRace(){remote=undefined;shown=undefined;playback.reset();rivalDisplays.length=0;ownDisplay=undefined;ownBuffered=undefined;ownPredictor=undefined;ownCheckpoint=undefined;}
+/** SYNC-01.7: the nearest racing rival within 12 m of your predicted car, as drawn now. */
+function nearestRival(at:{x:number;z:number},others:({state:CarView;pose:{x:number;z:number;y:number;heading:number}}|undefined)[],own:number){
+  let best:RivalBody|undefined,bestDistance=12;
+  others.forEach((o,i)=>{if(!o||i===own||o.state.finished||o.state.recoveryWaiting||o.state.time<o.state.recoveringUntil)return;
+    const d=Math.hypot(o.pose.x-at.x,o.pose.z-at.z);if(d<bestDistance){bestDistance=d;best=rivalBody(o.state,o.pose,rivalPrevious[i]);}});
+  return best;
+}
+function resetDuelRace(){remote=undefined;shown=undefined;playback.reset();rivalDisplays.length=0;rivalPrevious.length=0;ownDisplay=undefined;ownBuffered=undefined;ownPredictor=undefined;ownCheckpoint=undefined;}
 function loadDuelVenue(view:RoomView){
   if(activeCircuit.id!==view.circuit)loadCircuit(view.circuit,false);
   playerCount=view.drivers.length;lapCount=view.laps;world.setPlayers(playerCount);
@@ -1349,6 +1360,13 @@ try {
         const ownCar = latest.cars[own];
         const buffered = sample.to.cars[own] && sampleCarPose(sample, own);
         ownBuffered = buffered && { x: buffered.x, z: buffered.z };
+        // Rivals first, so your predicted car can meet the nearest one where it is drawn (SYNC-01.7).
+        const others = sample.to.cars.map((car, i) => {
+          if (i === own && ownCar && route) return undefined;
+          const display = rivalDisplays[i] ??= new RemoteCarDisplay();
+          const timeline = i === own ? sample : rivalSample;
+          return { state: timeline.to.cars[i] ?? car, pose: display.update(now, timeline, i) };
+        });
         shown = {
           ...sample.to,
           cars: sample.to.cars.map((car, i) => {
@@ -1366,7 +1384,12 @@ try {
                 if (ownCheckpoint) ownPredictor.accept(ownCheckpoint);
               }
               const roomBusy = latest.countdown > 0 || ownCar.finished || ownCar.recoveryWaiting || ownCar.time < ownCar.recoveringUntil;
-              const predicted = ownPredictor && !roomBusy ? ownPredictor.pose(ownPredictor.target(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now), now) : undefined;
+              let predicted: ReturnType<OwnPredictor['pose']>;
+              if (ownPredictor && !roomBusy) {
+                const target = ownPredictor.target(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now);
+                if (ownContact) ownPredictor.contactRival(nearestRival(ownPredictor.state.position, others, own), target);
+                predicted = ownPredictor.pose(target, now);
+              }
               ownPredicting = !!predicted;
               if (ownPredictor) for (const cue of ownPredictor.takeCues()) audio.cue(cue);
               const pose = predicted ?? fallback, p = predicted && ownPredictor!.state;
@@ -1374,14 +1397,12 @@ try {
                 sandAmount: p.sandAmount, slipAngle: p.slipAngle, steeringRate: p.steeringRate, acceleration: p.acceleration, thrustUntil: p.thrustUntil, hopCount: p.hopCount } : ownCar;
               return { ...state, position: { ...ownCar.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
             }
-            const display = rivalDisplays[i] ??= new RemoteCarDisplay();
-            const timeline = i === own ? sample : rivalSample;
-            const state = timeline.to.cars[i] ?? car;
-            const pose = display.update(now, timeline, i);
+            const { state, pose } = others[i]!;
             return { ...state, position: { ...state.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
           }),
         };
       }
+      if (shown) shown.cars.forEach((car, i) => { rivalPrevious[i] = i === own ? undefined : { x: car.position.x, z: car.position.z }; });
       updateVehicles(1);
       updateRaceCamera(!!latest?.cars[own]?.finished,i=>!!latest?.cars[i]?.finished);
       // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race
