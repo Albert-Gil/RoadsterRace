@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-08 | — | — |
+| Claude Code | 2026-12-08 | Dynamic race camera: CAM-01.1–CAM-05.2 (owner accepted Q-CAM-1…7) | src/presentation/, src/main.ts, src/app/, src/ui/, AGENTS.md, tests/, docs/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
