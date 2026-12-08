@@ -5,7 +5,7 @@ import { duelError, type DuelReason } from '../src/duels/errors';
 import { LocalRace } from '../src/core/local-race';
 import { compileRoute, COMPILER_VERSION, createPracticeSamples } from '../src/core/route';
 import { completeWithReference } from '../src/core/partial-line';
-import { RULES } from '../src/core/simulation';
+import { CHECKPOINT_VERSION, RULES } from '../src/core/simulation';
 import { coastalTrack } from '../src/core/track';
 import { goldenGateTrack } from '../src/core/tracks/golden-gate';
 import { santaMonicaTrack } from '../src/core/tracks/santa-monica';
@@ -46,7 +46,7 @@ const creations: number[] = [];
  */
 export const drain = { on: false };
 export const DRAIN_RACE_MS = 25_000;
-type Options = { drawingPreparation?: number; capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number; seatId?: string; seatKey?: string };
+type Options = { drawingPreparation?: number; capacity?: number; protocol: number; physics: number; compiler: number; circuit: DuelVenue; laps: number; name: string; paint: string; versions: Record<string,number>; since?: number; seatId?: string; seatKey?: string; ownCheckpoint?: number };
 
 /** The reference route per circuit (sit-out seats drive it, withdrawn at the start; B15). */
 const references = new Map<string, CompiledRoute>();
@@ -288,11 +288,14 @@ export class DuelRoom extends Room {
       this.run(outcome);
     }
     // A fresh key each time the seat is (re)attached; it is sent only to this client.
+    // SYNC-01: a client that predicts its own car opts in to an owner-only checkpoint with each frame.
+    if (o.ownCheckpoint===CHECKPOINT_VERSION) this.checkpointClients.add(c.sessionId); else this.checkpointClients.delete(c.sessionId);
     const id=this.sid(c), key=randomBytes(18).toString('base64url'); this.keys.set(id,key);
     c.send('seat',{id,key,created:this.machine.created});
   }
   /** B18a: the seat a client drives (its session id unless it rejoined an Away seat with that seat's key). */
   private seatOf=new Map<string,string>(); private keys=new Map<string,string>();
+  private checkpointClients=new Set<string>();
   private reconnections = new Map<string, ReturnType<Room['allowReconnection']>>();
   private sid(c: Client) { return this.seatOf.get(c.sessionId) ?? c.sessionId; }
   private voiceSeat(c: Client) { const id=this.sid(c); return this.machine.seat(id)?.connected ? id : undefined; }
@@ -327,7 +330,7 @@ export class DuelRoom extends Room {
     this.seats.forEach((seat,i)=>{if(seat.sittingOut){const car=this.race!.racers[i];car.clearCommands();car.state.finished=true;}});
     this.sentCooldowns.clear();
     this.countdown=180; this.accumulator=0; this.events=[];
-    this.publish(); this.sendFrame();
+    this.publish(); this.sendFrame(); this.sendCheckpoints();
   }
   /** Builds and broadcasts one frame; build and enqueue (serialise + per-client send) are timed separately (B02b). */
   private sendFrame() {
@@ -397,7 +400,7 @@ export class DuelRoom extends Room {
         if(race.time>15*60) this.seats.forEach((s,i)=>{if(!race.racers[i].state.finished)this.apply({type:'withdraw',id:s.id});});
         if(race.finished) {const finishes=race.standings().map(st=>({seat:this.seats[st.player].id,finishTime:st.finished&&!this.seats[st.player].withdrawn?st.finishTime:null}));const outcome=this.machine.apply({type:'raceFinished',finishes},Date.now());this.sendFrame();this.events=[];this.run(outcome);if(this.endAfterRace)this.endForUpdate();return;}
       }
-      if((this.countdown||race.tick)%3===0) { this.sendFrame(); this.events=[]; this.sendCooldowns(); }
+      if((this.countdown||race.tick)%3===0) { this.sendFrame(); this.sendCheckpoints(); this.events=[]; this.sendCooldowns(); }
     }
   }
   /** Replies to commands the last step evaluated (in press order); each seat hears only its own. */
@@ -409,6 +412,14 @@ export class DuelRoom extends Room {
       if(!outcome)return true;
       this.clientOf(a.seat.id)?.send('ability-result',{round:a.round,sequence:a.sequence,ability:a.ability,outcome,tick:this.race!.tick} satisfies AbilityResult);
       return false;
+    });
+  }
+  /** SYNC-01: each opted-in seat's own car checkpoint after the frame's tick, sent only to that seat. */
+  private sendCheckpoints() {
+    if(!this.race||!this.checkpointClients.size)return;
+    this.seats.forEach((seat,i)=>{
+      const client=this.clientOf(seat.id), racer=this.race!.racers[i];
+      if(client&&racer&&this.checkpointClients.has(client.sessionId)) client.send('own',{round:this.machine.round,tick:this.race!.tick,checkpoint:racer.checkpoint()});
     });
   }
   /** Each seat's own Thrust/Hop readiness, sent only to that seat and only when it changes (protocol 2). */
@@ -443,6 +454,7 @@ export class DuelRoom extends Room {
   }
   /** An explicit Home (consented) leaves for good; an expired reconnect window leaves the seat Away (B18a). */
   onLeave(c:Client,code?:number) {
+    this.checkpointClients.delete(c.sessionId);
     const consented=code===CloseCode.CONSENTED;
     const id=this.sid(c); this.seatOf.delete(c.sessionId);
     this.voice?.leave(id);

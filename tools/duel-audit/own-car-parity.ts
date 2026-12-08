@@ -22,6 +22,7 @@ import { sampleCarPose } from '../../src/duels/car-pose.ts';
 import { OwnCarDisplay, routeDistanceNear, type OwnPose } from '../../src/duels/own-car.ts';
 import { packFrame, unpackFrame, type RaceFrame } from '../../src/duels/protocol.ts';
 import type { CompiledRoute } from '../../src/core/types.ts';
+import { OwnPredictor, type OwnCheckpointMessage } from '../../src/duels/own-predictor.ts';
 
 const TICK_MS = 1000 / 60;
 /** Room countdown ticks simulated before the start (frames warm the playback clock, as in a real round). */
@@ -44,6 +45,8 @@ export interface ParityOptions {
   presses?: Press[];
   /** The own-car display to test (default: the shipped OwnCarDisplay). */
   display?: (route: CompiledRoute, track: ReturnType<typeof findCircuit>['track']) => Pick<OwnCarDisplay, 'update' | 'state'>;
+  /** SYNC-01 candidate: predict your own car from the room's owner checkpoints (one per frame); fall back to `display`. */
+  predict?: boolean;
 }
 export interface ParityFrame {
   t: number; dt: number; tick: number; bend: boolean; mode?: string;
@@ -98,14 +101,14 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
 
   // Room: presses arrive one way later and apply at the next step; replies return one way later.
   const room = new LocalRace(routes, track, 3, rotation);
-  const arrivals: { at: number; frame?: RaceFrame; reply?: number }[] = [];
+  const arrivals: { at: number; frame?: RaceFrame; reply?: number; own?: OwnCheckpointMessage; sequence?: number; applied?: number }[] = [];
   let lastArrival = 0;
-  const send = (sentAt: number, item: { frame?: RaceFrame; reply?: number }) => {
+  const send = (sentAt: number, item: Omit<(typeof arrivals)[number], 'at'>) => {
     lastArrival = Math.max(lastArrival, sentAt + delay()); // one ordered socket
     arrivals.push({ at: lastArrival, ...item });
   };
-  const roomPress = new Map<number, { ability: Press['ability']; sentAt: number }>();
-  for (const p of presses) roomPress.set(p.tick, { ability: p.ability, sentAt: at(p.tick - 1) - scenario.oneWayMs });
+  const roomPress = new Map<number, { ability: Press['ability']; sentAt: number; sequence: number }>();
+  presses.forEach((p, i) => roomPress.set(p.tick, { ability: p.ability, sentAt: at(p.tick - 1) - scenario.oneWayMs, sequence: i + 1 }));
   const pack = (countdown: number) => unpackFrame(JSON.parse(JSON.stringify(packFrame({ round: 1, tick: room.tick, countdown,
     cars: room.racers.map(r => r.state), order: room.standings(), events: [] }))));
   for (let c = COUNTDOWN; c > 0; c--) if (c % 3 === 0) send((COUNTDOWN - c) * TICK_MS, { frame: pack(c) });
@@ -115,14 +118,17 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
     const pressed = roomPress.get(k);
     if (pressed) { pressed.ability === 'hop' ? room.pressHop(own) : room.pressThrust(own); }
     room.step(); room.drainEvents();
-    if (pressed) replies.push(pressed.sentAt), send(at(k), { reply: pressed.sentAt });
-    if (k % 3 === 0) send(at(k), { frame: pack(0) });
+    if (pressed) replies.push(pressed.sentAt), send(at(k), { reply: pressed.sentAt, sequence: pressed.sequence, applied: k });
+    if (k % 3 === 0) { send(at(k), { frame: pack(0) }); if (options.predict) send(at(k), { own: { round: 1, tick: room.tick, checkpoint: JSON.parse(JSON.stringify(room.racers[own].checkpoint())) } }); }
   }
   arrivals.sort((a, b) => a.at - b.at);
 
   // Client: arrivals before each drawn frame, then the main.ts drawing path for your own car.
   const playback = new FramePlayback();
   const display = options.display ? options.display(route, track) : new OwnCarDisplay(route, track);
+  const predictor = options.predict ? new OwnPredictor(route, track, 3, 1) : undefined;
+  const driverPresses = [...roomPress.values()].sort((a, b) => a.sentAt - b.sentAt);
+  let pressed = 0;
   let oneWayMs = 0, next = 0, previous: { shown: OwnPose; local: OwnPose; d: number; t: number } | undefined;
   const frames: ParityFrame[] = [], modes: string[] = [];
   const end = at(ticks);
@@ -131,24 +137,34 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
       const item = arrivals[next++];
       if (item.frame) playback.push(item.frame, item.at);
       if (item.reply !== undefined) { const roundTrip = item.at - item.reply; oneWayMs = oneWayMs ? oneWayMs * 0.8 + roundTrip / 2 * 0.2 : roundTrip / 2; }
+      if (item.own) predictor?.accept(item.own);
+      if (item.sequence !== undefined) predictor?.confirm(item.sequence, true, item.applied!);
+    }
+    // The private driver's presses go to the predictor at the tick it is drawing (main.ts does the same on a press).
+    while (pressed < driverPresses.length && driverPresses[pressed].sentAt <= t) {
+      const p = driverPresses[pressed++], last = playback.latest;
+      if (predictor && last) predictor.press(p.ability, p.sequence, last.tick + playback.aheadOf(last, p.sentAt, oneWayMs) / TICK_MS);
     }
     const sample = playback.sample(t), latest = playback.latest;
     if (!sample || !latest || !playback.sampleRivals(sample)) continue;
     const ownCar = latest.cars[own];
     const buffered = sample.to.cars[own] && sampleCarPose(sample, own);
     const flight = playback.sampleFlight(own);
-    const shown = display.update(t, ownCar, playback.aheadOf(latest, t, oneWayMs), buffered, undefined, flight && sampleCarPose(flight, own));
+    const lead = playback.aheadOf(latest, t, oneWayMs);
+    const fallback = display.update(t, ownCar, lead, buffered, undefined, flight && sampleCarPose(flight, own));
+    const predicted = predictor && !latest.countdown ? predictor.pose(latest.tick + lead / TICK_MS, t) : undefined;
+    const shown = predicted ?? fallback;
     const localPose = localAt(t + scenario.oneWayMs), raceTick = t / TICK_MS - COUNTDOWN;
     const d = routeDistanceNear(route, shown, previous?.d);
     if (raceTick >= 30 && previous) {
       const shownStep = Math.hypot(shown.x - previous.shown.x, shown.z - previous.shown.z);
       const localStep = Math.hypot(localPose.x - previous.local.x, localPose.z - previous.local.z);
       const near = sampleRoute(route, routeDistanceNear(route, localPose, d));
-      frames.push({ t: round(t, 2), dt: round(t - previous.t, 2), tick: round(raceTick, 2), bend: Math.abs(near.curvature) > 0.01, mode: display.state.mode,
+      frames.push({ t: round(t, 2), dt: round(t - previous.t, 2), tick: round(raceTick, 2), bend: Math.abs(near.curvature) > 0.01, mode: predicted ? 'predict' : display.state.mode,
         local: localPose, shown, travelError: Math.abs(shownStep - localStep),
         positionError: Math.hypot(shown.x - localPose.x, shown.z - localPose.z),
         headingErrorDeg: Math.abs(angleDelta(localPose.heading, shown.heading)) * 180 / Math.PI });
-      modes.push(display.state.mode ?? 'none');
+      modes.push(predicted ? 'predict' : display.state.mode ?? 'none');
     }
     previous = { shown, local: localPose, d, t };
   }
@@ -207,6 +223,12 @@ export const SCENARIOS: [ParityScenario, ParityOptions][] = [
   [{ name: 'rtt-50ms', oneWayMs: 25 }, {}],
   [{ name: 'rtt-150ms-jitter-40', oneWayMs: 75, jitterMs: 20, seed: 7 }, {}],
   [{ name: 'rtt-250ms', oneWayMs: 125 }, {}],
+  // SYNC-01 candidate (owner prediction) on the same scenarios.
+  [{ name: 'predict-gate-aligned-0ms-one-car-no-press', oneWayMs: 0 }, { seats: 1, presses: [], predict: true }],
+  [{ name: 'predict-aligned-0ms', oneWayMs: 0 }, { predict: true }],
+  [{ name: 'predict-rtt-50ms', oneWayMs: 25 }, { predict: true }],
+  [{ name: 'predict-rtt-150ms-jitter-40', oneWayMs: 75, jitterMs: 20, seed: 7 }, { predict: true }],
+  [{ name: 'predict-rtt-250ms', oneWayMs: 125 }, { predict: true }],
 ];
 
 if (import.meta.url === `file://${process.argv[1]}`) {

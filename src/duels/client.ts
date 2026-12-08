@@ -1,4 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
+import { OWN_CHECKPOINT_VERSION, type OwnCheckpointMessage } from './own-predictor';
 import { DUEL_PROTOCOL, DRAWING_PREPARATION, duelVenues, offeredVenues, radioAvailableIn, unpackFrame, type AbilityOutcome, type AbilityResult, type Cooldowns, type WireFrame, type DuelVenue, type RoomView, type RaceFrame, type DrawingPacket, type RadioGrant, type RadioState } from './protocol';
 import { RULES } from '../core/simulation';
 import { COMPILER_VERSION } from '../core/route';
@@ -27,6 +28,11 @@ interface Hooks {
   lobby():void;
   home():void;
   radioMusic?(connected:boolean):void;
+  /** SYNC-01 trial: predict your own car. The room then sends `own` checkpoints, and presses and replies are reported. */
+  predictOwn?: boolean;
+  ownCheckpoint?(message:OwnCheckpointMessage):void;
+  ownPress?(ability:Ability,sequence:number,round:number):void;
+  ownResult?(result:AbilityResult):void;
   /** B35.4: the drawing clock's warning ticks while your line is not sent yet. */
   clockWarning?(final:boolean):void;
   /** The circuit's artwork URL for the paddock background. */
@@ -202,7 +208,7 @@ export class DuelClient {
         const client=new Client(duelEndpoint);
         // Joining from an invite link names the room it was made for (its creation stamp); a typed code does not.
         const link=new URL(location.href),since=code&&link.searchParams.get('duel')?.toUpperCase()===code?decodeSince(link.searchParams.get('since')):undefined;
-        const options={protocol:DUEL_PROTOCOL,drawingPreparation:DRAWING_PREPARATION,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{})};
+        const options={protocol:DUEL_PROTOCOL,drawingPreparation:DRAWING_PREPARATION,physics:RULES.version,compiler:COMPILER_VERSION,versions:this.hooks.versions,...this.hooks.driver,circuit,laps,...(since!==undefined?{since}:{}),...(this.hooks.predictOwn?{ownCheckpoint:OWN_CHECKPOINT_VERSION}:{})};
         const token=code && savedSeat(code), held=code?heldSeat(code):undefined;
         // A held seat belongs to a specific room instance. The code alone may now point to another race.
         const rejoin=async(seat:HeldSeat)=>{
@@ -267,6 +273,7 @@ export class DuelClient {
       const live=()=>!this.closed&&!this.gone&&this.room===room;
       room.onMessage('cooldowns',(c:Cooldowns)=>{if(live())this.cooldowns=c;});
       room.onMessage('ability-result',(r:AbilityResult)=>{if(live())this.settle(r);});
+      room.onMessage('own',(m:OwnCheckpointMessage)=>{if(live())this.hooks.ownCheckpoint?.(m);});
       room.onMessage('ownLine',(data:{samples:DrawingPacket;sequence:number})=>{if(!live())return;this.sequence=Math.max(this.sequence,data.sequence);this.hooks.ownLine(data.samples.map(([x,z,time])=>({x,z,time})));});
       room.onMessage('error',(error:DuelError)=>{
         if(!live())return;
@@ -492,6 +499,7 @@ export class DuelClient {
       this.hooks.abilityTiming('sent',at,data);
     }
     this.room.send('ability',command);
+    this.hooks.ownPress?.(ability,command.sequence,command.round);
     this.pending.push({round:command.round,sequence:command.sequence,ability,at,shown:this.hooks.ownShown?.()});
   }
   private log(entry:DuelClient['commandLog'][number]){this.commandLog.push(entry);if(this.commandLog.length>50)this.commandLog.shift();}
@@ -499,6 +507,7 @@ export class DuelClient {
   private settle(r:AbilityResult){
     const at=performance.now();
     this.hooks.abilityTiming?.('reply',at,{...r,seat:this.seatIndex});
+    this.hooks.ownResult?.(r);
     const i=this.pending.findIndex(p=>p.round===r.round&&p.sequence===r.sequence);
     if(i<0)return;
     const [p]=this.pending.splice(i,1),roundTrip=at-p.at;

@@ -88,3 +88,59 @@ At non-zero delay, SYNC-01.1 changes nothing: the lead never reaches exactly zer
   not by route distance.
 - Then reassess against the plan's decision point before SYNC-01.2–01.5. The Hop response gap (finding 4) is the
   case for predicting the owner's own physics.
+
+## SYNC-01.2–01.5 owner prediction (trial flag, same day)
+
+**What was built (verified by tests and the harness):**
+
+- **01.2 Owner checkpoint.** `RaceSimulation.checkpoint()` / `restore()` (`CHECKPOINT_VERSION` 1) carries:
+  - the full `RaceState`;
+  - queued presses;
+  - safe-distance, stuck, collision, progress, flight and recovery history;
+  - grid and lap-incident state.
+
+  Restored after a JSON round trip mid-flight (tick 250), mid-corner, under Thrust and after the second Hop, it
+  matches uninterrupted physics **bit-exactly through the finish** (`own-predictor.test.ts`). One message is about
+  770 bytes in MessagePack (993 bytes JSON). At one per frame (20 Hz) that is about 15 KB/s per opted-in seat; the
+  frames themselves are about 6 KB/s. SYNC-04.4 can reduce this rate if needed.
+- **01.3 Shared owner physics.**
+  - [`OwnPredictor`](../../src/duels/own-predictor.ts) steps your car with the shared 60 Hz rules beside a finished
+    stand-in, so it uses the multi-car rules without resolving contacts.
+  - It draws from the room's newest checkpoint at the lead's target tick, interpolating previous → current as the
+    local game does.
+  - The room opts a client in by the join option `ownCheckpoint` and sends `own` after each frame
+    (`server/duel-room.ts`). Older clients and servers fall back to the existing display.
+- **01.4 Predicted Hop and Thrust.**
+  - A press applies at the next predicted step and the sequenced command is sent once, as before.
+  - Each new checkpoint restores and replays outstanding presses once. A press the room confirms moves to the tick
+    it applied; one the room refuses is dropped.
+  - The client sends no duplicate commands. Abilities' sounds still come from room events.
+- **01.5 Boundaries.**
+  - The room's countdown, recovery and finish keep the existing display, and so does prediction more than 45 ticks
+    past the newest checkpoint.
+  - Corrections up to 3 m blend over about 80 ms; larger ones snap.
+  - The predictor resets on a round change, a rejoin or a new route.
+  - It turns itself off if six checkpoints in a row disagree by more than 0.5 m (for example, a line compiled
+    differently).
+- **Trial switch:** `?ownPredict=1` turns it on for that browser (`?ownPredict=0` turns it off); off by default.
+
+**Matched replay, candidate vs current** (raw: [`results/2026-12-08-sync-01-predict-parity.jsonl`](results/2026-12-08-sync-01-predict-parity.jsonl)):
+
+| Scenario | Travel p95, current → predicted | Reversals | Hop response, local / current / predicted (ms) |
+| --- | --- | --- | --- |
+| gate, aligned, one car | 0.058 → **0.002** m | 0 → 0 | — |
+| four cars, aligned 0 ms | 0.194 → **0.012** m | 20 → **0** | 33 / 33–50 / 17 |
+| four cars, 50 ms RTT | 0.198 → **0.013** m | 20 → **0** | 33 / 92 / 8 |
+| four cars, 150 ± 40 ms | 0.296 → **0.042** m | 19 → **0** | 33 / 192–208 / 8–25 |
+| four cars, 250 ms RTT | 0.200 → **0.048** m | 22 → **0** | 33 / 292 / 8 |
+
+- **Gates met in the replay:** SYNC-01.1's gate (zero switches, travel p95 ≤ 0.02 m) is met by the candidate.
+  Eligible Hops begin within one rendered frame of local. Findings 2 and 3 (bends and far-off-line reversals) no
+  longer apply on the candidate path.
+- **Remaining:**
+  - About 30 holds and a 1.3–2.7 m maximum step, where room contacts correct the prediction (truth wins).
+  - At 250 ms the position lags the ideal by about 2.6 m, because `aheadOf` caps the extra lead at 100 ms.
+- **Browser:** `latency.spec` with `DUEL_OWN_PREDICT=1` passed with prediction active on every press and no
+  backward step above 1.5 m.
+- **Not done:** SYNC-04.4 (cost and two-room profiling) and SYNC-04.5 (iPhone comparison, ten Hops and ten Thrusts
+  per variant, owner acceptance before any default change).

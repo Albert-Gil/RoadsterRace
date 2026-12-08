@@ -40,6 +40,13 @@ export function sampleSurface(position: Point, track: TrackDefinition, hint?: Po
   return { sandAmount, grip: lerp(profile.grip, profile.looseGrip, sandAmount), response: lerp(RULES.asphaltResponse, RULES.sandResponse, sandAmount), drag: profile.drag, surface: sandAmount > .25 ? profile.loose : profile.road };
 }
 
+/** SYNC-01.2: version of `RacerCheckpoint`; bump when its fields or their meaning change. */
+export const CHECKPOINT_VERSION = 1;
+export interface RacerCheckpoint {
+  v: number; state: RaceState; queuedThrust: boolean; queuedHop: boolean; lastSafeDistance: number; stuckTicks: number;
+  lastCollisionTick: number; collisionNearbyUntil: number; progressAnchor: number; invalidFlight: boolean;
+  lastRecoveryDistance: number | null; gridPending: boolean; lapIncidents: { barrierContacts: number; carContacts: number; recoveries: number };
+}
 export class RaceSimulation {
   readonly state: RaceState;
   readonly events: RaceEvent[] = [];
@@ -91,6 +98,31 @@ export class RaceSimulation {
   }
   clearCommands() { this.queuedThrust = false; this.queuedHop = false; }
   drainEvents() { return this.events.splice(0); }
+  /**
+   * SYNC-01.2: everything this car needs to resume its own simulation (an owner-only checkpoint). The broadcast car
+   * view is not enough: it lacks route distance, velocity, cooldowns, queued presses and the recovery and contact
+   * history below. Doubles survive JSON and MessagePack exactly (±Infinity only in MessagePack), so restoring is
+   * bit-exact; `surfaceHint` is only a search seed and is not part of the result. Outcomes and events are not carried:
+   * the room answers presses itself.
+   */
+  checkpoint(): RacerCheckpoint {
+    return { v: CHECKPOINT_VERSION, state: structuredClone(this.state), queuedThrust: this.queuedThrust, queuedHop: this.queuedHop,
+      lastSafeDistance: this.lastSafeDistance, stuckTicks: this.stuckTicks, lastCollisionTick: this.lastCollisionTick,
+      collisionNearbyUntil: this.collisionNearbyUntil, progressAnchor: this.progressAnchor, invalidFlight: this.invalidFlight,
+      lastRecoveryDistance: Number.isFinite(this.lastRecoveryDistance) ? this.lastRecoveryDistance : null, gridPending: this.gridPending,
+      lapIncidents: { ...this.lapIncidents } };
+  }
+  /** Restores a checkpoint taken from a simulation of the same route, circuit and laps. */
+  restore(c: RacerCheckpoint) {
+    if (c.v !== CHECKPOINT_VERSION) throw new Error('Unsupported car checkpoint.');
+    const state = structuredClone(c.state) as unknown as Record<string, unknown>, own = this.state as unknown as Record<string, unknown>;
+    for (const key of Object.keys(own)) if (!(key in state)) delete own[key];
+    Object.assign(own, state);
+    this.queuedThrust = c.queuedThrust; this.queuedHop = c.queuedHop; this.lastSafeDistance = c.lastSafeDistance; this.stuckTicks = c.stuckTicks;
+    this.lastCollisionTick = c.lastCollisionTick; this.collisionNearbyUntil = c.collisionNearbyUntil; this.progressAnchor = c.progressAnchor;
+    this.invalidFlight = c.invalidFlight; this.lastRecoveryDistance = c.lastRecoveryDistance ?? -Infinity; this.gridPending = c.gridPending;
+    this.lapIncidents = { ...c.lapIncidents }; this.outcomes = {}; this.events.length = 0; this.surfaceHint.segment = -1;
+  }
   /** A drawn hazard at or just ahead of this route distance, with its reset distance on the same lap. */
   private hazardAhead(distanceOnRoute: number) {
     const length = this.route.length, lap = Math.floor(distanceOnRoute / length) * length;

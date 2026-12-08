@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | SYNC-01.2–01.5 owner prediction behind a trial flag (checkpoint, predictor, predicted Hop/Thrust, lifecycle) | src/core/simulation.ts, src/duels/, server/duel-room.ts, src/main.ts, tools/, tests/, docs/ |
+| none | 2026-12-08 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — SYNC-01.2–01.5 owner prediction behind `?ownPredict=1`
+
+- **Start line:** [`own-predictor.ts`](src/duels/own-predictor.ts); `checkpoint()`/`restore()` in [`simulation.ts`](src/core/simulation.ts); `sendCheckpoints` in [`duel-room.ts`](server/duel-room.ts); trial wiring in `main.ts`/`duels/client.ts`; [record § SYNC-01](docs/benchmarks/2026-12-08-sync-04-3-parity-baseline.md).
+- Range `a9dc7ea` (claim) · this release. Bit-exact owner checkpoint (~770 B MessagePack) sent after each frame only to clients that join with `ownCheckpoint`; the client steps its own car with the shared rules, replays presses once per checkpoint, uses room truth for contacts/recovery/finish (blend ≤ 3 m), and disables itself on sustained mismatch. Off by default; no protocol bump (opt-in option, older clients/servers fall back). Server change redeploys Render via CI.
+- Replay: travel p95 0.19–0.30 → 0.012–0.048 m, reversals ~20 → 0, Hop 92/200/292 ms → 8–25 ms (local 33). Checks: typecheck, `vitest` 1,376, `latency.spec` with and without `DUEL_OWN_PREDICT=1`, `six-seats.spec`.
+- **Codex verify:** checkpoint field inventory against `RaceSimulation`; replay/confirm semantics against the room's `ability` handling (press applies at the step after arrival); fallback conditions. **Owner:** iPhone trial with `?ownPredict=1` (SYNC-04.5); SYNC-04.4 cost next.
+
 ### 2026-12-08 — Claude Code — B32.5 Speed Cup code; B35.4 timer and warning sound; B34.5 longer waits and transitions
 
 - **Start line:** `codeBanner` in [`cup/client.ts`](src/cup/client.ts); `clockWarning` and `INTRO_MS` in [`duels/client.ts`](src/duels/client.ts); `clock-tick`/`clock-final` in [`audio.ts`](src/presentation/audio.ts); `STAGING_MIN_MS`, `PREPARATION_MIN_MS`, `INTERMISSION_SECONDS` in [`room-machine.ts`](src/online/room-machine.ts); `waitingHero` and `FADE_MS` in [`paddock.ts`](src/duels/paddock.ts).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `46b97ec` (claim) · this release. Owner ran `fourseat.ps1` (48/48 room runs, no restart, no live players). San Diego Fleet × 2: 119 ms/s racing, `behindMs` up to 3.6 s/min, gaps to 0.9 s in every race; Canyon + Golden Gate: 89 ms/s, up to 0.7 s behind; Newport × 2: 52 ms/s, gaps in 14/16 races, cause not established (server or the PC's single client process). Stalls are cgroup throttling, as at Gate B.
 - **Owner decision:** keep `DUEL_CAPACITY` 9.2 and `DUEL_MAX_ROOMS` 2; record only. Docs-only turn.
 - **Codex verify:** the table against the two result files; whether a one-room four-seat run from the same PC is needed to separate client-side gaps.
-
-### 2026-12-06 — Claude Code — Per-room circuits in the audit matrix; backward-step diagnostics
-
-- **Start line:** [`room-matrix.mjs`](tools/duel-audit/room-matrix.mjs) and its use in [`profile-duel-rooms.mjs`](tools/duel-audit/profile-duel-rooms.mjs); the own-car check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
-- Range `623d0f9` (claim) · this release. `DUEL_AUDIT_MATRIX` rooms now keep their own circuit (Gate B raced Golden Gate twice); bad specs throw; the run log prints `golden-gate:6+coastal-launch:4`. Default workload unchanged. The latency spec records the own car's display state per frame and prints the frames around any backward step > 1.5 m before failing.
-- Checks: typecheck, `vitest` 1,366 (new `room-matrix.test.ts`), local mixed run `golden-gate:2+coastal-launch:2` (both circuits concurrent in `/stats`), `latency.spec` 1/1 with the display state confirmed in a temporary print. Tooling and tests only; nothing deployed changes.
-- **Codex verify:** `bench-cgroup-replay.mjs` (single-room specs) still parses; the spec's extra logging only runs on failure.
