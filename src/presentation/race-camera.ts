@@ -18,10 +18,10 @@ export interface CourseFrame {
 }
 export interface RacePose { center: Vec3; distance: number }
 
-/** Owner decisions Q-CAM-3 (2026-12-08): about 70 m across by default, pinch from 30 m to the whole course. */
+/** Owner decisions Q-CAM-3 (2026-12-08): about 70 m across by default, pinch to the whole course. Owner 2026-12-08: the closest view is 60 m across (was 30 m). */
 export const RACE_CAMERA = {
   defaultSpanM: 70,
-  minSpanM: 30,
+  minSpanM: 60,
   /** Seconds of travel the follow view looks ahead along the car's velocity (capped). */
   lookAheadS: 0.45, maxLookAheadM: 18,
   /** Shared view: room around every car (m), and the tightest it zooms. */

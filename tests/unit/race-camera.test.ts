@@ -45,8 +45,8 @@ describe('dynamic race camera (CAM-04.1)', () => {
     expect(smoothPose(start, { ...start, distance: 290 }, 16, true).distance).toBeCloseTo(300, 9);
     expect(smoothPose(start, { ...start, distance: 200 }, 16, true).distance).toBeLessThan(300);
   });
-  it('pinch zooms by the finger ratio within 30 m and the whole course', () => {
-    expect(pinchSpan(landscape, 70, 100, 200)).toBeCloseTo(35, 6);
+  it('pinch zooms by the finger ratio within 60 m and the whole course', () => {
+    expect(pinchSpan(landscape, 140, 100, 200)).toBeCloseTo(70, 6);
     expect(pinchSpan(landscape, 70, 100, 1000)).toBe(RACE_CAMERA.minSpanM);
     expect(pinchSpan(landscape, 70, 100, 1)).toBeCloseTo(spanForDistance(landscape, landscape.distance), 6);
     expect(clampSpan(landscape, distanceForSpan(landscape, 1))).toBe(RACE_CAMERA.minSpanM);

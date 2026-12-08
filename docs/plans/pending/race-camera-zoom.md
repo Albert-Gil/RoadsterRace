@@ -88,7 +88,7 @@ Frontier after approval: CAM-01.2 → CAM-04.1 → CAM-04.2 → then Phase C and
    motion-sickness-prone than a chase camera.
 2. **Q-CAM-2 When it follows:** from GO until your finish? Drawing, preview, countdown and Results keep the whole
    course. Recommended: yes.
-3. **Q-CAM-3 Zoom range:** default view about 70 m across around your car. Pinch from 30 m up to the whole course.
+3. **Q-CAM-3 Zoom range:** default view about 70 m across around your car. Pinch from 30 m up to the whole course. **Owner 2026-12-08:** closest view raised to 60 m (30 m zoomed in too far).
    Recommended: yes.
 4. **Q-CAM-4 Keep the old view:** add a Settings choice, Follow (default) or Whole course? Recommended: yes.
 5. **Q-CAM-5 Shared device:** drop finished cars from the framing and go back to the whole course when everyone has
@@ -108,7 +108,7 @@ Assumptions (correct now or they stand):
 | --- | --- | --- |
 | Q-CAM-1 Follow style | Elevated follow at the course angle, no rotation | Owner accepted the recommendation 2026-12-08 |
 | Q-CAM-2 When | From GO to your finish; drawing, preview, countdown, Results keep the course | Accepted |
-| Q-CAM-3 Zoom | Default 70 m across; pinch 30 m to the whole course | Accepted |
+| Q-CAM-3 Zoom | Default 70 m across; pinch 60 m (was 30 m) to the whole course | Accepted; minimum raised 2026-12-08 |
 | Q-CAM-4 Setting | Settings › Race camera: Follow (default) / Whole course, plus Reset race zoom | Accepted |
 | Q-CAM-5 Shared device | Finished cars leave the framing; whole course when all finished | Accepted |
 | Q-CAM-6 Desktop | Mouse wheel and +/- | Accepted |

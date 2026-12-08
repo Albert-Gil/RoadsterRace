@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — Race camera: closest zoom 60 m (owner)
+
+- **Start line:** `RACE_CAMERA.minSpanM` in [`race-camera.ts`](src/presentation/race-camera.ts); saved zoom load in `main.ts`.
+- Range `2b4f941` · this release (claimed and released in one commit). Owner: zoom works well but went in too far. Closest view 30 m → 60 m across (default 70 m unchanged); a saved zoom below 60 m loads as 60 m. AGENTS.md and the CAM plan updated.
+- Checks: typecheck, `vitest` 1,386, browser `race-camera` 3/3.
+- **Codex verify:** pinch, wheel and +/- all stop at 60 m. **Owner:** say if the 70 m default should also open wider.
+
 ### 2026-12-08 — Claude Code — RESP-01–RESP-10: menus and screens fit every iPhone size
 
 - **Start line:** [`tools/ui-audit/`](tools/ui-audit/) (`inspect.mjs` detector, `screens.mjs`, `responsive-audit.mjs`); RESP block at the end of [`style.css`](src/style.css); `standingsTable` in [`cup/client.ts`](src/cup/client.ts); [plan](docs/plans/pending/responsive-ui.md).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `04602e7` (claim) · this release. Run #325 (`09c04cb`, private-duels shard 1, `latency.spec`) saw a 2.5 m backward step with `predicting` true → false. Reproduced on one CPU: a predicted finish (1-lap race) and a 0.75 s horizon during slow frames both fell back to the trailing drawn pose. A finished prediction now holds at the line, the horizon is 2.5 s, and the prediction clock never runs backwards (0.5–2× real time).
 - Checks: typecheck, `vitest` 1,384, `latency.spec` 3/3 under `taskset -c 0` (failed 2/2 before), `private` + `grand-prix` 10/10; replay travel p95 ≤ 0.045 m, no reversals.
 - **Codex verify:** the clock bounds against the replay; fallback only at recovery and countdown.
-
-### 2026-12-08 — Claude Code — Dynamic race camera; SYNC-01.6/01.8; rival buffer 80 ms default; RESP plan and audit
-
-- **Start line:** [`race-camera.ts`](src/presentation/race-camera.ts), `setRaceCamera` in [`scene.ts`](src/presentation/scene.ts), `updateRaceCamera` and zoom input in `main.ts`, Settings › Race camera; `takeCues`/`heardFromRoom` in [`own-predictor.ts`](src/duels/own-predictor.ts); `predictionLead` in [`playback.ts`](src/duels/playback.ts); [responsive plan](docs/plans/pending/responsive-ui.md) and `tools/ui-audit/responsive-audit.mjs`.
-- Range `7df54f5` (claim) · this release. CAM: owner accepted Q-CAM-1…7; Follow default (one player, incl. online and Speed Cup Watch), shared view on one device, pinch/wheel/+−, zoom memory and Whole course setting; AGENTS.md racing exception; automated browsers default to Whole course. SYNC-01.6 ability sounds at the predicted press (room copy skipped once); SYNC-01.8 full round-trip prediction lead (250 ms: position p50 2.65 → 0.75 m); checkpoints every 3rd frame (local four-seat 47 → 96 kbps/seat); SYNC-02.1 adaptive 80 ms rival buffer default (`?duelRivalBuffer=100` control). SYNC-01.7 contact prediction proposed only.
-- Checks: typecheck, `vitest` 1,383, browser `race-camera` 3/3, `hop` 7/8 (the 8th needs ffmpeg for video, environment), `multiplayer` 6/6, duel `latency` (×2), `private` 9/9, `grand-prix` 1/1.
-- **Codex verify:** camera never reads race state; pinch never takes ability touches; cue de-duplication; rival default. **Owner:** iPhone check of camera (CAM-05.3); run `artifacts\sync044.ps1` (SYNC-04.4); RESP fixes next.

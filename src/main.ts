@@ -161,7 +161,7 @@ const RACE_CAMERA_KEY='roadster.raceCamera',RACE_ZOOM_KEY='roadster.raceZoom';
 // Automated browsers (navigator.webdriver) default to the whole course so specs written for the fixed camera keep
 // their framing; a stored choice wins (tests/browser/race-camera.spec.ts stores Follow).
 let raceCameraChoice:'follow'|'course'=(()=>{try{const saved=localStorage.getItem(RACE_CAMERA_KEY);return saved==='course'||saved==='follow'?saved:navigator.webdriver?'course':'follow';}catch{return 'follow';}})();
-let raceSpan=(()=>{try{const v=Number(localStorage.getItem(RACE_ZOOM_KEY));return Number.isFinite(v)&&v>0?v:RACE_CAMERA.defaultSpanM;}catch{return RACE_CAMERA.defaultSpanM;}})();
+let raceSpan=(()=>{try{const v=Number(localStorage.getItem(RACE_ZOOM_KEY));return Number.isFinite(v)&&v>0?Math.max(RACE_CAMERA.minSpanM,v):RACE_CAMERA.defaultSpanM;}catch{return RACE_CAMERA.defaultSpanM;}})();
 const followed={car:-1,x:0,z:0,vx:0,vz:0,at:0};
 function saveRaceCamera(){try{localStorage.setItem(RACE_CAMERA_KEY,raceCameraChoice);localStorage.setItem(RACE_ZOOM_KEY,String(Math.round(raceSpan*10)/10));}catch{/* The choice lasts for this visit. */}}
 /** Pinch, scroll and +/- zoom only while one player races with the Follow camera (owner Q-CAM-3, Q-CAM-6). */
