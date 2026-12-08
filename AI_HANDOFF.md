@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | OI-8 four-seat pair results (owner run 2026-12-08); owner keeps current limits | docs/benchmarks/, docs/OPEN_ISSUES.md, AI_HANDOFF.md |
+| none | 2026-12-08 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-08 — Claude Code — OI-8: two four-seat rooms on live Render; owner keeps current limits
+
+- **Start line:** [OI-8 results](docs/benchmarks/2026-12-08-oi8-four-seat-pairs-render.md); raw data `docs/benchmarks/results/2026-12-08-oi8-four-seat-pairs-*.jsonl`; [OI-8](docs/OPEN_ISSUES.md).
+- Range `46b97ec` (claim) · this release. Owner ran `fourseat.ps1` (48/48 room runs, no restart, no live players). San Diego Fleet × 2: 119 ms/s racing, `behindMs` up to 3.6 s/min, gaps to 0.9 s in every race; Canyon + Golden Gate: 89 ms/s, up to 0.7 s behind; Newport × 2: 52 ms/s, gaps in 14/16 races, cause not established (server or the PC's single client process). Stalls are cgroup throttling, as at Gate B.
+- **Owner decision:** keep `DUEL_CAPACITY` 9.2 and `DUEL_MAX_ROOMS` 2; record only. Docs-only turn.
+- **Codex verify:** the table against the two result files; whether a one-room four-seat run from the same PC is needed to separate client-side gaps.
 
 ### 2026-12-06 — Claude Code — Per-room circuits in the audit matrix; backward-step diagnostics
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `0f87c7a` (claim) · `3e2d234`. Runbook: one hour, Newport six + Newport four and Golden Gate six + Newport four, lateral lines, 60 s races, minute `/stats` recorder, stop rules, verdict rules; no Render environment change needed.
 - Deploy verified in the browser: run 47678170237 succeeded (deploy and public smoke); live `/health` revision `0a08cf2`, protocol 12, Canyon four seats.
 - Run #313 (`22a99cf`, private-duels shard 1, step 7 line 65) not analysed: GitHub logs need the owner signed in to the browser. Superseded by passing runs. Next: owner schedules Gate B; Codex review prompt pending with the owner.
-
-### 2026-12-06 — Claude Code — Contact rules v2 (owner decisions 1–3), protocol 12
-
-- **Start line:** [`stepping.ts`](src/core/stepping.ts) ghost pairs and P1, [`vehicle-contact.ts`](src/core/vehicle-contact.ts) `CONTACT_RULES.version`, [outcome](docs/plans/pending/b33-4-contact-pack-phase.md#outcome-2026-12-06); run `pnpm exec vitest run tests/unit/contact-ghost-clear.test.ts tests/unit/vehicle-contact.test.ts`.
-- Range `82d0d7f` (claim) · `73a4447`. Canyon stays four seats. P2 + P1 (multi-car only) as contact rules v2; `DUEL_PROTOCOL` 12; `RULES.version` unchanged; series record `contactRules` (older saves continue). Solo legacy 10/10 match `edd676c`; multi-car differs by design; Santa Monica duel reference regenerated.
-- Pack window −21 % offline; six-seat Canyon capped 3/6 within 150 ms (not qualified). Checks: typecheck, builds, `pnpm test` 1,361, `grand-prix.spec` 1/1. **Deploy (corrected):** the Pages workflow deploys Render then Pages on push; run 47678170237 succeeded and `/health` showed `0a08cf2`, protocol 12.
-- **Codex verify:** ghost seeding before integration and forgetting separated pairs; P1 solo exclusion (Yosemite evidence); fixtures adjusted only where they encoded the old 5 s pop; series compatibility policy.
