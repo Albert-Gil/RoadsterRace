@@ -155,8 +155,8 @@ let ownBuffered:{x:number;z:number}|undefined;
 let ownDisplay:OwnCarDisplay|undefined;
 /** SYNC-01 owner prediction: on by default (owner decision 2026-12-08); `?ownPredict=0` turns it off for this browser, `?ownPredict=1` back on. */
 const predictOwn=(()=>{try{const flag=new URLSearchParams(location.search).get('ownPredict');if(flag==='0')localStorage.setItem('roadster.ownPredict','0');else if(flag==='1')localStorage.removeItem('roadster.ownPredict');return localStorage.getItem('roadster.ownPredict')!=='0';}catch{return true;}})();
-/** SYNC-01.7 trial: predicted contact with the nearest drawn rival. `?ownContact=1` turns it on for this browser, `?ownContact=0` off. */
-const ownContact=(()=>{try{const flag=new URLSearchParams(location.search).get('ownContact');if(flag==='1')localStorage.setItem('roadster.ownContact','1');else if(flag==='0')localStorage.removeItem('roadster.ownContact');return localStorage.getItem('roadster.ownContact')==='1';}catch{return false;}})();
+/** SYNC-01.7: predicted contact with the nearest drawn rival, on by default (owner 2026-12-08); `?ownContact=0` turns it off for this browser, `?ownContact=1` back on. */
+const ownContact=predictOwn&&(()=>{try{const flag=new URLSearchParams(location.search).get('ownContact');if(flag==='0')localStorage.setItem('roadster.ownContact','0');else if(flag==='1')localStorage.removeItem('roadster.ownContact');return localStorage.getItem('roadster.ownContact')!=='0';}catch{return true;}})();
 /** Each rival's drawn position last frame (SYNC-01.7 velocity). */
 const rivalPrevious:({x:number;z:number}|undefined)[]=[];
 let ownPredictor:OwnPredictor|undefined,ownCheckpoint:OwnCheckpointMessage|undefined,ownPredicting=false;

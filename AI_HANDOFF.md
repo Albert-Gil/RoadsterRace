@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — SYNC-01.7 predicted rival contact on by default (owner)
+
+- **Start line:** `ownContact` in [`main.ts`](src/main.ts) (follows `predictOwn`).
+- Range `dd1d471` · this release (claimed and released in one commit). Owner decision: predicted contact with the nearest drawn rival is on wherever owner prediction is on; `?ownContact=0` turns it off per browser, `?ownContact=1` back on. `DUEL_OWN_CONTACT=0` runs the latency spec without it.
+- Checks: typecheck, duel `latency` with defaults (pass; no reversal).
+- **Codex verify:** as the previous entry. **Owner:** report any bump that jumps or pulls the car back.
+
 ### 2026-12-08 — Claude Code — SYNC-01.7: predicted contact with the nearest drawn rival (opt-in)
 
 - **Start line:** `contactRival`, `meetRival` and `rivalBody` in [`own-predictor.ts`](src/duels/own-predictor.ts); `ownContact`, `nearestRival` and the rivals-first render pass in `main.ts`; [plan row](docs/plans/pending/online-prediction-refresh.md).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `28584f8` (claim) · this release. Audit of 13 screens × iPhone SE/13/17 Pro/17 Pro Max, portrait and landscape: 55 findings on the small phone (split titles, wrapped buttons and circuit lengths, cup standings splitting words, small targets) → 0 of 104 checks, also with 20-character driver names. No word breaks mid-word (`overflow-wrap:break-word`); buttons and kickers stay on one line; circuit cards and challenge titles scale with their card; cup standings scroll sideways instead of clipping; room code drops under the title on narrow panels. New guards: browser `responsive.spec` (SE, 13) and duel `responsive.spec` (online screens).
 - Checks: typecheck, `vitest` 1,386, browser `responsive`, `race-settings`, `drawing-layout` pass; duel `responsive`, `cup` pass (`CUP-05` caught a clipped standings table, fixed). Local `presentation-polish` race tests are paused by a window blur in this sandbox; they fail the same way on `84b38ae`, which passed CI #327 (environment, not this change).
 - **Codex verify:** no clipped text (`overflow:hidden` on buttons only ellipsizes); landscape on small phones. **Owner:** RESP-11 check on a real iPhone 13/SE.
-
-### 2026-12-08 — Claude Code — Phone sector drawing: a finished lap now always moves on
-
-- **Start line:** `crossedFinish` in [`start-finish.ts`](src/core/start-finish.ts); `end()`/`accept()` in [`drawing/session.ts`](src/drawing/session.ts).
-- Range `15182cc` (claim) · this release. Owner: on some circuits a lap finished at the right place never moved on. Cause (verified): phone sectors compiled only when course progress reached 90 %, and a compile failure below 100 % silently reopened the sector. Course progress under-counts some lines (Launchsite utility-wing Hop practice lap: 46 %), so a valid lap stayed open. Now a lift that the compiler's own finish rule closes (`trimDrawing`) is compiled, and a line that crossed the finish shows the compiler's reason instead of waiting.
-- Probe: every circuit × branch practice lap in 3 and 4 sectors reaches preview (before: Launchsite utility-wing stuck). Checks: typecheck, `vitest` 1,386 (2 new), browser `sector-drawing` 5/5.
-- **Codex verify:** a mid-lap lift near the gate still continues; desktop whole-lap drawing unchanged. Open question: `drawnProgress` itself under-counts that shortcut (sector boundaries only).
