@@ -144,3 +144,9 @@ At non-zero delay, SYNC-01.1 changes nothing: the lead never reaches exactly zer
   backward step above 1.5 m.
 - **Not done:** SYNC-04.4 (cost and two-room profiling) and SYNC-04.5 (iPhone comparison, ten Hops and ten Thrusts
   per variant, owner acceptance before any default change).
+
+**Default on (owner decision, 2026-12-08).** Owner prediction is on by default; `?ownPredict=0` turns it off per browser.
+Checkpoints now go out every 2nd frame (10 Hz, `OWN_CHECKPOINT_FRAMES`, about 7.7 KB/s per seat). In the matched
+replay, every 1st, 2nd or 3rd frame measured the same: travel p95 0.013/0.040–0.042/0.048 m at 50/150 ± 40/250 ms,
+no reversals, and the same Hop response. SYNC-04.5's iPhone acceptance was waived by the owner's decision.
+SYNC-04.4 (cost on the live server) remains.

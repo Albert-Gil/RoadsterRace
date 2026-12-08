@@ -5,8 +5,10 @@ import { createContactLog, stepRacers } from '../core/stepping';
 import type { Ability, CompiledRoute, RaceState, TrackDefinition } from '../core/types';
 import type { OwnPose } from './own-car';
 
-/** SYNC-01: the join option a predicting client sends; the room then adds an owner-only checkpoint to each frame. */
+/** SYNC-01: the join option a predicting client sends; the room then adds an owner-only checkpoint every OWN_CHECKPOINT_FRAMES frames. */
 export const OWN_CHECKPOINT_VERSION = CHECKPOINT_VERSION;
+/** Room frames per owner checkpoint: every 2nd frame (10 Hz) measured the same as every frame in the matched replay, at half the bytes. */
+export const OWN_CHECKPOINT_FRAMES = 2;
 /** The room's owner-only message: this seat's checkpoint after `tick` steps of round `round`. */
 export interface OwnCheckpointMessage { round: number; tick: number; checkpoint: RacerCheckpoint }
 /** Prediction never runs further than this ahead of the newest checkpoint (ticks; 0.75 s): beyond it, fall back. */

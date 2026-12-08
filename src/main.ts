@@ -152,8 +152,8 @@ let remote:RaceFrame | undefined, shown:RaceFrame | undefined;
 let ownBuffered:{x:number;z:number}|undefined;
 /** Where your own car is drawn online (src/duels/own-car.ts); rebuilt for each new line. */
 let ownDisplay:OwnCarDisplay|undefined;
-/** SYNC-01 trial (off by default): `?ownPredict=1` turns owner prediction on for this browser, `?ownPredict=0` off. */
-const predictOwn=(()=>{try{const flag=new URLSearchParams(location.search).get('ownPredict');if(flag==='1')localStorage.setItem('roadster.ownPredict','1');else if(flag==='0')localStorage.removeItem('roadster.ownPredict');return localStorage.getItem('roadster.ownPredict')==='1';}catch{return false;}})();
+/** SYNC-01 owner prediction: on by default (owner decision 2026-12-08); `?ownPredict=0` turns it off for this browser, `?ownPredict=1` back on. */
+const predictOwn=(()=>{try{const flag=new URLSearchParams(location.search).get('ownPredict');if(flag==='0')localStorage.setItem('roadster.ownPredict','0');else if(flag==='1')localStorage.removeItem('roadster.ownPredict');return localStorage.getItem('roadster.ownPredict')!=='0';}catch{return true;}})();
 let ownPredictor:OwnPredictor|undefined,ownCheckpoint:OwnCheckpointMessage|undefined,ownPredicting=false;
 const duelQuery = new URLSearchParams(location.search);
 const shortRivalBuffer = duelQuery.get('duelRivalBuffer') === '80';
