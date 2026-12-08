@@ -20,12 +20,16 @@ export const RECONNECT_SECONDS = 30;
 export const LINE_UPLOAD_INTERVAL_MS = 800;
 /** Seconds staging waits for every connected device to load the circuit before the countdown starts anyway (B16). */
 export const STAGING_SECONDS = 10;
+/** B34.5 (owner 2026-12-08: waiting screens longer): staging shows at least this long even when everyone has loaded. */
+export const STAGING_MIN_MS = 4_000;
 /** Seconds each drawing phase lasts (owner decision Q6, changed from 45 to 30 on 2026-11-30; B15), and the grace after it for a cut-off stroke to arrive. */
 export const DRAWING_SECONDS = 30;
 const FINAL_DRAWING_MS = 5_000;
 const PREPARATION_MS = 10_000;
+/** B34.5: the circuit preparation before drawing shows at least this long even when every device is ready. */
+export const PREPARATION_MIN_MS = 3_000;
 /** B22: Results of a Grand Prix race wait this long (or for the host's Next) before the next race's drawing. */
-export const INTERMISSION_SECONDS = 20;
+export const INTERMISSION_SECONDS = 30;
 export const PARTIAL_GRACE_MS = 1500;
 /** A dropped host keeps the role this long; then the next connected seat takes it until the host returns (B17, plan 3.3). */
 export const HOST_MIGRATION_MS = 10_000;
@@ -118,7 +122,7 @@ export interface RoomInit<V extends Venue> { created: number; venue: V; laps: nu
 
 export class RoomMachine<V extends Venue = Venue> {
   phase: DuelPhase = 'lobby';
-  private preparation?: { attempt: number; venue: V; until: number; ready: Set<string>; start(now: number): RoomOutcome<V> };
+  private preparation?: { attempt: number; venue: V; since: number; until: number; ready: Set<string>; start(now: number): RoomOutcome<V> };
   private preparationAttempt = 0;
   private preparedRound = -1;
   private preparationFailed = false;
@@ -148,6 +152,8 @@ export class RoomMachine<V extends Venue = Venue> {
   drawingSeconds = DRAWING_SECONDS;
   /** Staging length in seconds (tests shorten it). */
   stagingSeconds = STAGING_SECONDS;
+  /** Minimum staging and preparation display in ms (B34.5; tests may shorten them). */
+  stagingMinMs = STAGING_MIN_MS; preparationMinMs = PREPARATION_MIN_MS;
   readonly created: number;
   private readonly physics: number;
   private readonly compiler: number;
@@ -306,7 +312,7 @@ export class RoomMachine<V extends Venue = Venue> {
         this.reserved.add(command.id); if (seat) seat.connected = false;
         this.preparation?.ready.delete(command.id);
         if (command.id === this.host) { this.hostDroppedAt = now; this.droppedHost = command.id; }
-        if (this.phase === 'staging' && this.stagingDone()) return { effects: [...this.toCountdown().effects], reconnect: true };
+        if (this.phase === 'staging' && this.stagingDone(now)) return { effects: [...this.toCountdown().effects], reconnect: true };
         return { effects: [{ type: 'publish' }], reconnect: true };
       }
       case 'reconnect': {
@@ -332,7 +338,7 @@ export class RoomMachine<V extends Venue = Venue> {
         if (this.preparation) return this.finishPreparation(now);
         // While drawing, an Away seat without a line sits out at once, so the others need not wait for the deadline.
         if (this.phase === 'drawing' && !seat.ready) { this.sitOut(seat); if (this.seats.every(s => s.ready)) return this.resolveDrawing(now); }
-        if (this.phase === 'staging' && this.stagingDone()) return this.toCountdown();
+        if (this.phase === 'staging' && this.stagingDone(now)) return this.toCountdown();
         if (this.phase === 'results') return this.checkVotes(now);
         return publish();
       }
@@ -345,7 +351,7 @@ export class RoomMachine<V extends Venue = Venue> {
         const seat = this.seat(command.by);
         if (!seat || this.phase !== 'staging' || command.round !== this.round || seat.loaded) return none();
         seat.loaded = true;
-        return this.stagingDone() ? this.toCountdown() : publish();
+        return this.stagingDone(now) ? this.toCountdown() : publish();
       }
       // Staging also rechecks eligibility on every tick, so a last pending seat that drops never holds the countdown (B16 review 1).
       case 'tick': {
@@ -367,14 +373,15 @@ export class RoomMachine<V extends Venue = Venue> {
   }
 
   private phaseTick(now: number): RoomOutcome<V> {
-    if (this.preparation) return now >= this.preparation.until ? this.finishPreparation(now) : none();
+    const prep = this.preparation;
+    if (prep) return now >= prep.until || (now >= prep.since + this.preparationMinMs && this.preparationReady(prep)) ? this.finishPreparation(now) : none();
     if (this.intermission() && !this.preparationFailed && now - this.resultsSince >= this.intermissionSeconds * 1000) return this.nextRace(now);
     if (this.phase === 'drawing') {
       // The deadline closes receipt. A submission already in validation still counts for this round.
       return now >= this.drawingDeadline + PARTIAL_GRACE_MS && !this.seats.some(s => s.validatingLine && !s.ready)
         ? this.resolveDrawing(now) : none();
     }
-    return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone()) ? this.toCountdown() : none();
+    return this.phase === 'staging' && (now - this.stagingSince >= this.stagingSeconds * 1000 || this.stagingDone(now)) ? this.toCountdown() : none();
   }
   /** B17: after HOST_MIGRATION_MS the next connected seat takes the host role; true when it changed. */
   private migrateHost(now: number) {
@@ -429,15 +436,14 @@ export class RoomMachine<V extends Venue = Venue> {
     this.preparationFailed = false;
     // Clients without the capability retain the existing drawing flow.
     if (this.seats.some(s => (s.connected || this.reserved.has(s.id)) && !s.preparesDrawing)) return start(now);
-    this.preparation = { attempt: ++this.preparationAttempt, venue, until: now + PREPARATION_MS, ready: new Set(), start };
+    this.preparation = { attempt: ++this.preparationAttempt, venue, since: now, until: now + PREPARATION_MS, ready: new Set(), start };
     return publish();
   }
 
   private finishPreparation(now: number): RoomOutcome<V> {
     const prep = this.preparation!;
     const ready = this.seats.filter(s => s.connected && prep.ready.has(s.id));
-    if (now < prep.until && (ready.length < MIN_SEATS ||
-      this.seats.some(s => (s.connected || this.reserved.has(s.id)) && !prep.ready.has(s.id)))) return publish();
+    if (now < prep.until && (now < prep.since + this.preparationMinMs || !this.preparationReady(prep))) return publish();
     this.preparation = undefined;
     if (ready.length < MIN_SEATS) {
       this.preparationFailed = true;
@@ -498,7 +504,11 @@ export class RoomMachine<V extends Venue = Venue> {
     seat.validatingLine = undefined;
     Object.assign(seat, { ready: true, sittingOut: true, route: this.context.reference(this.venue), samples: undefined, partial: undefined, vote: null, withdrawn: false, lastSequence: 0 });
   }
-  private stagingDone() { return this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }
+  private stagingDone(now: number) { return now - this.stagingSince >= this.stagingMinMs && this.seats.filter(s => s.connected && !s.withdrawn).every(s => s.loaded); }
+  private preparationReady(prep: NonNullable<typeof this.preparation>) {
+    return this.seats.filter(s => s.connected && prep.ready.has(s.id)).length >= MIN_SEATS &&
+      !this.seats.some(s => (s.connected || this.reserved.has(s.id)) && !prep.ready.has(s.id));
+  }
   private toCountdown(): RoomOutcome<V> { this.phase = 'countdown'; return { effects: [{ type: 'beginCountdown' }, { type: 'publish' }] }; }
 
   private leave(id: string, carRunning: boolean, now: number): RoomOutcome<V> {
@@ -524,7 +534,7 @@ export class RoomMachine<V extends Venue = Venue> {
     if (this.homeHost === seat.id) this.homeHost = undefined;
     if (this.preparation) return { effects: [...effects, ...this.finishPreparation(now).effects] };
     if (this.phase === 'drawing' && this.seats.every(s => s.ready)) { const next = this.resolveDrawing(now); return { effects: [...effects, ...next.effects] }; }
-    if (this.phase === 'staging' && this.stagingDone()) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
+    if (this.phase === 'staging' && this.stagingDone(now)) { const next = this.toCountdown(); return { effects: [...effects, ...next.effects] }; }
     if (this.phase === 'results') { const next = this.checkVotes(now); return { effects: [...effects, ...next.effects] }; }
     return { effects: [...effects, { type: 'publish' }] };
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRAWING_SECONDS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
+import { DRAWING_SECONDS, INTERMISSION_SECONDS, STAGING_MIN_MS, LINE_UPLOAD_INTERVAL_MS, RoomMachine, type RoomCommand, type Venue } from '../../src/online/room-machine';
 import type { CompiledRoute } from '../../src/core/types';
 import type { DuelPhase } from '../../src/duels/protocol';
 
@@ -19,6 +19,8 @@ function machine(options: { switchable?: boolean; maxSeats?: number | Record<str
     compile: options.asyncValidation ? undefined : samples => samples === 'unreadable' ? { ok: false, reason: 'line-unreadable' } : samples === 'invalid' ? { ok: false, reason: 'line-invalid', detail: 'crosses' }
       : { ok: true, route: { id: String(samples) } as unknown as CompiledRoute, samples: [{ x: 0, z: 0, time: 0 }] },
   });
+  // Most transitions are tested without the B34.5 minimum waiting screens; dedicated tests below cover them.
+  m.stagingMinMs = 0; m.preparationMinMs = 0;
   return m;
 }
 const versions = { a: 1, b: 2 };
@@ -477,7 +479,7 @@ describe('RoomMachine (B08)', () => {
     solo.apply({ type: 'drop', id: 'g' }, 200); solo.apply({ type: 'away', id: 'g', carRunning: false }, 30_200); expect(solo.phase).toBe('lobby');
   });
   it('B22: a Grand Prix freezes its roster by seat id, scores each race once (one row per roster seat) and moves on by deadline or Next', () => {
-    const m = lobby(['h', 'g', 'x']);
+    const m = lobby(['h', 'g', 'x']); m.intermissionSeconds = 20; // the timings below predate the 30 s intermission (B34.5)
     expect(m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['b'] }, 0).effects[0]).toMatchObject({ type: 'fail', reason: 'settings-invalid' });
     m.apply({ type: 'settings', by: 'h', circuit: 'a', laps: 1, grandPrix: ['b', 'a'] }, 0);
     expect(m.view(0).grandPrix).toMatchObject({ schedule: ['b', 'a'], scored: 0, roster: [] });
@@ -606,5 +608,24 @@ describe('B34.2 drawing preparation', () => {
     m.apply({ type: 'next', by: 'h', round: 1 }, 41_000);
     ready(m, 'h', 41_200); ready(m, 'g', 41_300);
     expect(m.view(41_300)).toMatchObject({ phase: 'drawing', circuit: 'b', round: 2, grandPrix: previous });
+  });
+});
+
+describe('B34.5 longer waiting screens', () => {
+  it('staging waits at least STAGING_MIN_MS even when every device has loaded, then the tick starts the countdown', () => {
+    const m = lobby(); m.stagingMinMs = STAGING_MIN_MS;
+    m.apply({ type: 'start', by: 'h' }, 0);
+    m.apply({ type: 'line', by: 'h', round: 1, samples: 'a' }, 100);
+    m.apply({ type: 'line', by: 'g', round: 1, samples: 'b' }, 200);
+    expect(m.phase).toBe('staging');
+    const since = 200;
+    m.apply({ type: 'loaded', by: 'h', round: 1 }, since + 50); m.apply({ type: 'loaded', by: 'g', round: 1 }, since + 60);
+    expect(m.phase).toBe('staging');
+    m.apply({ type: 'tick' }, since + STAGING_MIN_MS - 1); expect(m.phase).toBe('staging');
+    m.apply({ type: 'tick' }, since + STAGING_MIN_MS); expect(m.phase).toBe('countdown');
+  });
+  it('a Grand Prix intermission lasts INTERMISSION_SECONDS (30 s)', () => {
+    expect(INTERMISSION_SECONDS).toBe(30);
+    expect(STAGING_MIN_MS).toBeGreaterThanOrEqual(4_000);
   });
 });

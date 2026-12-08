@@ -32,6 +32,9 @@ export function synthCue(context: BaseAudioContext, destination: AudioNode, type
   else if (type === 'ui-select') tone(600, .06, 0, .06, 420);
   else if (type === 'ui-confirm') { tone(620, .12, 0, .07); tone(900, .12, .06, .06); }
   else if (type === 'ui-back') tone(420, .1, 0, .06, 260);
+  // B35.4: the drawing clock's last seconds. A short tick from 5 s, a brighter double tick for the final 3 s.
+  else if (type === 'clock-tick') tone(1180, .07, 0, .09, 1100);
+  else if (type === 'clock-final') { tone(1480, .08, 0, .12, 1400); tone(1480, .08, .11, .1, 1400); }
   else if (type === 'hop') { tone(105, 0.24, 0, 0.2, 490, 'triangle'); tone(740, 0.13, 0.035, 0.06, 230); }
   else if (type === 'takeoff') { tone(140, 0.22, 0, 0.12, 430, 'triangle'); }
   else if (type === 'landing') { tone(80, 0.14, 0, 0.36, 26, 'triangle'); tone(190, 0.07, 0, 0.07, 65); }

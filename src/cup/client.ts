@@ -38,6 +38,8 @@ export interface CountedRun {
   clearDraft(): Promise<void>;
 }
 const CUP_TITLE = 'Speed Cup';
+/** Invite text: the cup name and its code, so the code survives apps that drop the link. */
+const shareText = (cup: { name: string; id: string }) => `Join my Speed Cup "${cup.name}" in Roadster Race. Cup code ${cup.id}`;
 
 const TOKENS_KEY = 'roadster-cup-tokens-v1';
 type Tokens = Record<string, { player: string; token: string }>;
@@ -347,6 +349,27 @@ export class CupClient {
     return table;
   }
 
+  /**
+   * B32.5: the cup code, large and first on the cup's home, with Copy code and Share beside it, so a driver can read it
+   * out or send it without scrolling (the same treatment as the Private Race room code, B32.3).
+   */
+  private codeBanner(cup: CupView) {
+    const banner = el('div', '', 'cup-code');
+    const label = el('span', 'Cup code', 'cup-code-label'), code = el('strong', cup.id, 'cup-code-value');
+    code.setAttribute('aria-label', `Cup code ${cup.id.split('').join(' ')}`);
+    const actions = el('div', '', 'cup-code-actions');
+    actions.append(button('Copy code', async () => {
+      try { await navigator.clipboard.writeText(cup.id); this.status.textContent = `Cup code ${cup.id} copied.`; }
+      catch { this.status.textContent = `Cup code: ${cup.id}`; }
+    }));
+    const share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
+    if (!cup.closed && typeof share.share === 'function') actions.append(button('Share', async () => {
+      try { await share.share!({ title: 'Roadster Race Speed Cup', text: shareText(cup), url: location.href }); } catch { /* A dismissed share sheet needs no message. */ }
+    }, true));
+    banner.append(label, code, actions);
+    return banner;
+  }
+
   /** The cup's home: your three circuits (race, your time, watch others) and the standings. */
   private cupScreen() {
     const cup = this.cup!, me = this.tokens[cup.id]?.player, now = Date.now();
@@ -372,14 +395,14 @@ export class CupClient {
       li.append(row); list.append(li);
     });
     this.body.hidden = false;
-    this.body.append(this.columns(
+    this.body.append(this.codeBanner(cup), this.columns(
       [this.section(1, 'YOUR CIRCUITS', 'One counted run each', list)],
       [this.section(2, 'STANDINGS', cup.closed ? 'Final results' : 'Points per circuit', this.standingsTable(cup))],
     ));
     const link = location.href, share = navigator as Navigator & { share?: (data: ShareData) => Promise<void> };
     const buttons: HTMLButtonElement[] = [button('Refresh', () => void this.openCup(cup.id))];
     if (!cup.closed) buttons.push(button('Copy link', async () => { try { await navigator.clipboard.writeText(link); this.status.textContent = 'Cup link copied.'; } catch { this.status.textContent = link; } }));
-    if (typeof share.share === 'function' && !cup.closed) buttons.push(button('Share cup', async () => { try { await share.share!({ title: 'Roadster Race Speed Cup', text: `Join my Speed Cup: ${cup.name}`, url: link }); } catch { /* Dismissed. */ } }, true));
+    if (typeof share.share === 'function' && !cup.closed) buttons.push(button('Share cup', async () => { try { await share.share!({ title: 'Roadster Race Speed Cup', text: shareText(cup), url: link }); } catch { /* Dismissed. */ } }, true));
     this.footer(cup.name, detail, ...buttons);
   }
 

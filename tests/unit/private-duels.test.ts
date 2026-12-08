@@ -12,6 +12,8 @@ import { LocalRace } from '../../src/core/local-race';
 import { RULES } from '../../src/core/simulation';
 import { findCircuit } from '../../src/content/circuits';
 import { DUEL_PROTOCOL, offeredVenues, unpackFrame, type WireFrame, type RaceFrame, type RoomView } from '../../src/duels/protocol';
+// Room transitions here run without the B34.5 minimum waiting screens (covered in room-machine.test.ts).
+process.env.DUEL_TEST_SERVER ??= '1'; process.env.DUEL_WAIT_MIN_MS ??= '0';
 
 const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms));
 async function until(predicate:()=>unknown){

@@ -1118,15 +1118,16 @@ function restoreCupDrawing(samples:DrawSample[]){
   if(result.ok){showPreview(result.route,result.drawing);return;}
   showDrawingContinuation(true,'Your saved drawing is back. Touch the glowing end to continue.');
 }
-let cupDrawEnds=0,cupDrawTimer:number|undefined;
+let cupDrawEnds=0,cupDrawTimer:number|undefined,cupWarned=0;
 function stopCupDrawClock(){clearInterval(cupDrawTimer);cupDrawTimer=undefined;document.querySelector('.cup-draw-timer')?.remove();}
 function startCupDrawClock(seconds:number){
-  stopCupDrawClock();cupDrawEnds=performance.now()+seconds*1000;
+  stopCupDrawClock();cupDrawEnds=performance.now()+seconds*1000;cupWarned=0;
   const box=document.createElement('div');box.className='duel-deadline cup-draw-timer';box.setAttribute('role','timer');document.body.append(box);
   const tick=()=>{
     if(!cupRun||cupRun.locked){stopCupDrawClock();return;}
     const left=Math.max(0,cupDrawEnds-performance.now()),secondsLeft=Math.ceil(left/1000);
     box.hidden=phase!=='drawing'&&phase!=='preview';box.textContent=`${secondsLeft} s`;box.dataset.urgent=String(left<10_000);
+    if(!box.hidden&&secondsLeft>=1&&secondsLeft<=5&&secondsLeft!==cupWarned){cupWarned=secondsLeft;audio.cue(secondsLeft<=3?'clock-final':'clock-tick');}
     if(left<=0&&!cupRun.locking&&!box.hidden)expireCupDrawing();
   };
   tick();cupDrawTimer=window.setInterval(tick,250);
@@ -1181,6 +1182,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
     const { DuelClient }=await import('./duels/client');
     sessionOptions.mode='multiplayer';
     duel=new DuelClient({
+      clockWarning(final){audio.cue(final?'clock-final':'clock-tick');},
       driver:{...preferences.drivers[0],name:cleanDriverName(preferences.drivers[0].name,0)},
       finishes:[...paintFinishes,...rewardPaintFinishes].filter(p=>paintUnlocked(p.id,collection.state)),
       saveDriver(driver){Object.assign(preferences.drivers[0],driver);saveSettings();},

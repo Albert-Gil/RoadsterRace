@@ -82,8 +82,8 @@ function micIcon() {
   return icon;
 }
 const setText = (node: Element, text: string) => { if (node.textContent !== text) node.textContent = text; };
-/** Opacity fade of the paddock (ms); matches --motion-ms in the stylesheet's default. */
-export const FADE_MS = 180;
+/** Paddock fades (reveal of the scene, results artwork); 450 ms since B34.5 for calmer phase changes. */
+export const FADE_MS = 450;
 const PHASE_REQUEST_MS = 5000;
 /** A new room's distance unless the player picks another (Race Setup's default too). */
 export const DEFAULT_DUEL_LAPS = 2;
@@ -431,6 +431,7 @@ export class Paddock {
       }
     }
     if (screen.kind === 'loading') { this.body.hidden = false; this.body.append(el('p', screen.preparing ? 'Loading the circuit before drawing.' : 'Your circuit is loading. You join the race where it is.')); }
+    if (screen.kind === 'loading' || screen.kind === 'waiting') { this.body.hidden = false; this.body.append(waitingHero(screen)); }
     this.renderCoach(extras.coach);
     this.renderSettings(screen, extras);
     if (screen.kind === 'room') {
@@ -896,4 +897,24 @@ export class Paddock {
       : screen.waitingFor.length ? `Waiting for ${screen.waitingFor.join(', ')}.` : '';
     if (text !== this.announced) { this.announced = text; this.status.textContent = text; }
   }
+}
+
+/** B34.5: original short tips shown while a room waits (one per round, so the text does not change under the reader). */
+export const WAITING_TIPS = [
+  'Hop clears gaps and shortcuts. Press it just before the edge.',
+  'Thrust is a burst of speed. Save it for a long straight.',
+  'A smooth line is faster than a short one with sharp corners.',
+  'Cars pass through each other for the first five seconds.',
+  'The first line sent starts the final five seconds for everyone.',
+] as const;
+/** B34.5: the fuller loading and waiting screen: circuit, race number and laps, a moving stripe and a tip. */
+function waitingHero(screen: DuelScreen) {
+  const hero = el('div', '', 'waiting-hero');
+  if (screen.circuitName) hero.append(el('strong', screen.circuitName, 'waiting-circuit'));
+  const race = screen.grandPrix ? `Race ${screen.grandPrix.scored + 1} of ${screen.grandPrix.schedule.length}` : undefined;
+  const detail = [race, screen.laps ? lapsText(screen.laps) : undefined].filter(Boolean).join(' · ');
+  if (detail) hero.append(el('span', detail, 'waiting-detail'));
+  const stripe = el('span', '', 'waiting-stripe'); stripe.setAttribute('aria-hidden', 'true'); hero.append(stripe);
+  hero.append(el('p', WAITING_TIPS[Math.abs(screen.round ?? 0) % WAITING_TIPS.length], 'waiting-tip'));
+  return hero;
 }

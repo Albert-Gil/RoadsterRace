@@ -1,5 +1,5 @@
 /** Replace these roles with local recordings (including future ElevenLabs exports). */
-export type SoundCue = 'countdown' | 'start' | 'thrust' | 'hop' | 'drift' | 'lap' | 'finish' | 'ready' | 'collision' | 'car-impact' | 'scrape' | 'recovery' | 'takeoff' | 'landing' | 'splash' | 'ui-select' | 'ui-confirm' | 'ui-back';
+export type SoundCue = 'countdown' | 'start' | 'thrust' | 'hop' | 'drift' | 'lap' | 'finish' | 'ready' | 'collision' | 'car-impact' | 'scrape' | 'recovery' | 'takeoff' | 'landing' | 'splash' | 'ui-select' | 'ui-confirm' | 'ui-back' | 'clock-tick' | 'clock-final';
 export type SoundLoop = 'drive' | 'tire' | 'sand' | 'coast' | 'launchsite' | 'city' | 'pier' | 'canyon';
 export const soundLoops: readonly SoundLoop[] = ['drive', 'tire', 'sand', 'coast', 'launchsite', 'city', 'pier', 'canyon'];
 export type VenueAudio = 'coastal' | 'spaceport' | 'bay' | 'sunset' | 'canyon' | 'night-city' | 'alpine' | 'yosemite' | 'naval' | 'airport';

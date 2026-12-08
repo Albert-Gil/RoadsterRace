@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | B32.5 Speed Cup room code and share; B35.4 larger timer and low-time sound; B34.5 longer waiting screens and transitions | src/duels/, src/cup/, src/ui/, server/, tests/, docs/ |
+| none | 2026-12-08 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — B32.5 Speed Cup code; B35.4 timer and warning sound; B34.5 longer waits and transitions
+
+- **Start line:** `codeBanner` in [`cup/client.ts`](src/cup/client.ts); `clockWarning` and `INTRO_MS` in [`duels/client.ts`](src/duels/client.ts); `clock-tick`/`clock-final` in [`audio.ts`](src/presentation/audio.ts); `STAGING_MIN_MS`, `PREPARATION_MIN_MS`, `INTERMISSION_SECONDS` in [`room-machine.ts`](src/online/room-machine.ts); `waitingHero` and `FADE_MS` in [`paddock.ts`](src/duels/paddock.ts).
+- Range `eaacd6c` (claim) · this release. Cup code large at the top of the cup home with Copy code and Share. Drawing clock larger, pulses under 10 s, ticks each second from 5 s while unsent (Private Race and Speed Cup). Intro 4 s; preparation ≥ 3 s, staging ≥ 4 s; GP intermission 30 s; fades 450 ms, screen transitions 420 ms; waiting/loading screens show circuit, race, laps, stripe and a tip. Server timing change (room machine) redeploys Render via CI; protocol unchanged.
+- Checks: typecheck, `vitest` 1,371, browser `cup`, `screens`, `grand-prix`, `latency`, `private` 17/17 locally. Test servers may set `DUEL_WAIT_MIN_MS` (with `DUEL_TEST_SERVER=1`); unit room tests use 0.
+- **Codex verify:** minimum waits cannot stall staging or preparation (fallback deadlines unchanged); the tick sound never plays after your line is sent; iPhone checks for B32.5, B34.5, B35.4 pending.
+
 ### 2026-12-08 — Claude Code — SYNC-04.3 parity baseline; SYNC-01.1 zero-lead hold; owner checks
 
 - **Start line:** [record](docs/benchmarks/2026-12-08-sync-04-3-parity-baseline.md); harness [`own-car-parity.ts`](tools/duel-audit/own-car-parity.ts); `holdLead` in [`own-car.ts`](src/duels/own-car.ts); tests `own-car-parity.test.ts`, `own-car.test.ts`.
@@ -52,17 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `623d0f9` (claim) · this release. `DUEL_AUDIT_MATRIX` rooms now keep their own circuit (Gate B raced Golden Gate twice); bad specs throw; the run log prints `golden-gate:6+coastal-launch:4`. Default workload unchanged. The latency spec records the own car's display state per frame and prints the frames around any backward step > 1.5 m before failing.
 - Checks: typecheck, `vitest` 1,366 (new `room-matrix.test.ts`), local mixed run `golden-gate:2+coastal-launch:2` (both circuits concurrent in `/stats`), `latency.spec` 1/1 with the display state confirmed in a temporary print. Tooling and tests only; nothing deployed changes.
 - **Codex verify:** `bench-cgroup-replay.mjs` (single-room specs) still parses; the spec's extra logging only runs on failure.
-
-### 2026-12-06 — Claude Code — Gate B verdict: neither circuit qualifies on Free; owner chose four seats
-
-- **Start line:** [Gate B results](docs/benchmarks/2026-12-06-gate-b-six-seat-render.md); raw data in `docs/benchmarks/results/2026-12-06-gate-b-*.jsonl`.
-- Range `d7f81f5` (claim) · this release. Owner ran the runbook as one script (80/80 room runs, no restart, no live players). CPU 48.6 ms/s passes; `behindMs` (up to 763 ms) and gaps > 250 ms (11–17 of 20 runs per room) fail on both; stalls are cgroup throttling (thread CPU ~1 ms in ~100 ms stalls).
-- Deviation (verified): `profile-duel-rooms.mjs` uses the first room's circuit for all rooms of a run, so the Golden Gate pair raced GG 6 + GG 4, not Newport 4. Docs-only turn.
-- **Owner decided Q10: four seats.** `DUEL_MAX_SEATS` removed on Render; public `/health` verified `maxSeats` 4 on all circuits. Docs updated (`PRIVATE_DUELS.md`, plan). **Next code:** fix the matrix parser with a test. **Codex verify:** the figures against the two result files; the throttling attribution.
-
-### 2026-12-06 — Claude Code — Own-car backward snap in bends (CI run #313)
-
-- **Start line:** `carryOffset` in [`own-car.ts`](src/duels/own-car.ts); new tests at the end of [`own-car.test.ts`](tests/unit/own-car.test.ts).
-- Range `aaab17f` (claim) · `a52d429`. Cause (verified offline): moving a pose along its line kept the line offset in world axes, so a car wide of a bend drifted up to ~5 m along the line and snapped back when the display switched to the room's pose; long frames make it worse. The offset now turns with the line (lead pose and catch-up). Client display only; no rule, protocol or server change.
-- Seeded jitter/long-frame sequence: worst backward step 2.6 m → 0.25 m; lead 6 m wide in the sharpest Coastal bend: 5.2 m drift → < 0.5 m. Both new tests fail on the old code. Checks: typecheck, `vitest` 1,363, `latency.spec` (150±40) 1/1 locally (×4 incl. debug runs; #313 itself did not reproduce in the browser).
-- **Codex verify:** rotation sign against `heading = atan2(dx, dz)`; that the 1.5 m browser bound still holds on CI shards; whether this explains the owner's OI-3 jumpiness on bends.

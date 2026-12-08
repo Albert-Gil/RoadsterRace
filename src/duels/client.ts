@@ -27,6 +27,8 @@ interface Hooks {
   lobby():void;
   home():void;
   radioMusic?(connected:boolean):void;
+  /** B35.4: the drawing clock's warning ticks while your line is not sent yet. */
+  clockWarning?(final:boolean):void;
   /** The circuit's artwork URL for the paddock background. */
   circuitArt?(circuit:string):string|undefined;
   /** The 3D scene can draw the room's circuit (course and grid); until then a racing room shows Loading circuit. */
@@ -37,8 +39,8 @@ interface Hooks {
   abilityTiming?(stage:'press'|'sent'|'reply', at:number, data:{round:number;seat:number;ability:Ability;sequence:number;tick:number;outcome?:AbilityOutcome}):void;
   ownShown?():{x:number;z:number;buffered?:{x:number;z:number};display?:Record<string,unknown>}|undefined;
 }
-/** B19 4.2: the track intro before each drawing (skippable). */
-const INTRO_MS=2000;
+/** B19 4.2: the track intro before each drawing (skippable); 4 s since B34.5 (owner: longer waiting screens). */
+export const INTRO_MS=4000;
 export class DuelClient {
   private room?: Room;
   view?:RoomView;
@@ -394,6 +396,7 @@ export class DuelClient {
   private stopRoomTimers(){this.drawingClock?.box.remove();this.drawingClock=undefined;this.paddock.timeLeft();clearInterval(this.deadlineTicker);this.deadlineTicker=undefined;clearTimeout(this.introTimer);this.introTimer=undefined;}
   private deadlineEnds=0;private partialRound=-1;private deadlineTicker?:number;
   private drawingClock?:{box:HTMLElement;label:HTMLElement;value:HTMLElement};
+  private warnedSecond='';
   /** Planning markup is replaced between sectors and preview. Keep the same clock and deadline. */
   mountDrawingClock(guide:HTMLElement|null){
     if(guide&&this.drawingClock)guide.prepend(this.drawingClock.box);
@@ -428,6 +431,9 @@ export class DuelClient {
       }
       if(value.textContent!==text)value.textContent=text;
       box.toggleAttribute('data-urgent',left<10_000);
+      // One tick per second from 5 s while your line is not sent yet; the last 3 s sound brighter.
+      const mine=v.drivers.find(d=>d.id===this.ownId);
+      if(seconds>=1&&seconds<=5&&mine&&!mine.ready&&!this.waiting&&this.warnedSecond!==`${v.round}:${seconds}`){this.warnedSecond=`${v.round}:${seconds}`;this.hooks.clockWarning?.(seconds<=3);}
     }
     this.paddock.timeLeft(seconds);
     if(v.phase!=='drawing')return;

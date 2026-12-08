@@ -149,6 +149,9 @@ export class DuelRoom extends Room {
       reference: venue => referenceRoute(venue),
     });
     this.machine.drawingSeconds = drawingSeconds;
+    // Unit and browser suites may shorten the B34.5 minimum waiting screens (DUEL_TEST_SERVER only).
+    const testWait = Number(process.env.DUEL_WAIT_MIN_MS);
+    if (process.env.DUEL_TEST_SERVER === '1' && process.env.DUEL_WAIT_MIN_MS?.trim() && Number.isFinite(testWait) && testWait >= 0) this.machine.stagingMinMs = this.machine.preparationMinMs = testWait;
     this.onMessage('sync', c => this.sync(c));
     const provider=liveKitVoice();
     if(provider){

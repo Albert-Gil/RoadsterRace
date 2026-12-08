@@ -116,6 +116,10 @@ test('CUP-05–CUP-07: join by code and use the lobby on a phone', async ({ brow
     await expect(hostCup.getByRole('heading', { name: 'Phone Test Cup' })).toBeVisible();
     const invite = new URL(host.url()).searchParams.get('cup');
     expect(invite).toBeTruthy();
+    // B32.5: the cup code is large and visible on the cup's home without scrolling, next to Copy code.
+    await expect(hostCup.locator('.cup-code-value')).toHaveText(invite!);
+    await expect(hostCup.locator('.cup-code-value')).toBeInViewport({ ratio: 1 });
+    await expect(hostCup.getByRole('button', { name: 'Copy code' })).toBeInViewport({ ratio: 1 });
 
     const guest = await phone.newPage();
     await guest.goto('/');
@@ -151,6 +155,7 @@ test('CUP-05–CUP-07: join by code and use the lobby on a phone', async ({ brow
       await expect(standings.getByRole('columnheader', { name: 'Points' })).toBeVisible();
       await expect(cup.getByRole('button', { name: 'Refresh' })).toBeInViewport({ ratio: 1 });
       await expect(cup.getByRole('button', { name: 'Copy link' })).toBeInViewport({ ratio: 1 });
+      if (viewport.width < viewport.height) await expect(cup.locator('.cup-code-value')).toBeInViewport({ ratio: 1 });
       await expect.poll(() => panel.evaluate(root => [...root.querySelectorAll('.setup-scroll, .setup-footer, .setup-section, .cup-standings, .cup-circuit-actions')]
         .every(node => node.scrollWidth <= node.clientWidth + 1))).toBe(true);
     }

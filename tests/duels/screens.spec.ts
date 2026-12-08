@@ -88,7 +88,7 @@ test('B19: intro, waiting with time left, podium; transitions honour reduced mot
     await expect(wait.getByRole('heading', { name: 'Waiting for lines' })).toBeVisible({ timeout: 20000 });
     await expect(wait.locator('.paddock-time')).toHaveText(/^\d+ s left$/);
     await capture(host, 'waiting-portrait.png');
-    await draw(guest, true); // the guest's intro ends by itself after 2 s
+    await draw(guest, true); // the guest's intro ends by itself after 4 s
     await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 60000)));
     for (const p of [host, guest]) await expect(p.getByRole('dialog').getByRole('heading', { name: 'Race results' })).toBeVisible({ timeout: 240000 });
     await expect(host.locator('.podium .podium-step')).toHaveCount(2);
@@ -136,7 +136,7 @@ test('B19 review 1: a server update during the intro keeps its notice; no intro,
     await expect(host.getByRole('dialog').getByRole('button', { name: 'Skip' })).toBeVisible({ timeout: 15000 });
     await host.evaluate(() => (window as any).__roadsterDuel.room.send('test-update-close'));
     for (const p of [host, guest]) await expect(p.getByRole('dialog')).toContainText('restarting for an update', { timeout: 15000 });
-    await host.waitForTimeout(2500); // past the intro's 2 s timer
+    await host.waitForTimeout(4500); // past the intro's 4 s timer
     for (const p of [host, guest]) {
       await expect(p.getByRole('dialog')).toContainText('restarting for an update');
       await expect(p.locator('.duel-deadline')).toHaveCount(0);
