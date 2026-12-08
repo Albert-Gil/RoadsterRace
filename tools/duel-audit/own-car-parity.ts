@@ -145,7 +145,7 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
     // The private driver's presses go to the predictor at the tick it is drawing (main.ts does the same on a press).
     while (pressed < driverPresses.length && driverPresses[pressed].sentAt <= t) {
       const p = driverPresses[pressed++], last = playback.latest;
-      if (predictor && last) predictor.press(p.ability, p.sequence, last.tick + playback.predictionLead(last, p.sentAt, oneWayMs) / TICK_MS);
+      if (predictor && last) predictor.press(p.ability, p.sequence, predictor.target(last.tick + playback.predictionLead(last, p.sentAt, oneWayMs) / TICK_MS, p.sentAt));
     }
     const sample = playback.sample(t), latest = playback.latest;
     if (!sample || !latest || !playback.sampleRivals(sample)) continue;
@@ -154,7 +154,7 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
     const flight = playback.sampleFlight(own);
     const lead = playback.aheadOf(latest, t, oneWayMs);
     const fallback = display.update(t, ownCar, lead, buffered, undefined, flight && sampleCarPose(flight, own));
-    const predicted = predictor && !latest.countdown ? predictor.pose(latest.tick + playback.predictionLead(latest, t, oneWayMs) / TICK_MS, t) : undefined;
+    const predicted = predictor && !latest.countdown ? predictor.pose(predictor.target(latest.tick + playback.predictionLead(latest, t, oneWayMs) / TICK_MS, t), t) : undefined;
     const shown = predicted ?? fallback;
     const localPose = localAt(t + scenario.oneWayMs), raceTick = t / TICK_MS - COUNTDOWN;
     const d = routeDistanceNear(route, shown, previous?.d);

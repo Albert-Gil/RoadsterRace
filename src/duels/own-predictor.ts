@@ -14,8 +14,13 @@ export const OWN_CHECKPOINT_VERSION = CHECKPOINT_VERSION;
 export const OWN_CHECKPOINT_FRAMES = 3;
 /** The room's owner-only message: this seat's checkpoint after `tick` steps of round `round`. */
 export interface OwnCheckpointMessage { round: number; tick: number; checkpoint: RacerCheckpoint }
-/** Prediction never runs further than this ahead of the newest checkpoint (ticks; 0.75 s): beyond it, fall back. */
-export const MAX_PREDICTION_TICKS = 45;
+const TICK_MS = 1000 / 60;
+/**
+ * Prediction never runs further than this ahead of the newest checkpoint (ticks; 2.5 s): beyond it, fall back. The
+ * drawn fallback trails the prediction, so switching to it steps the car back; 0.75 s was reached during slow frames
+ * with a long measured round trip (CI run #325), so only a frozen connection falls back now.
+ */
+export const MAX_PREDICTION_TICKS = 150;
 /** Visible corrections up to this size (m) blend away; larger ones snap (a respawn or a big contact). */
 const BLEND_LIMIT_M = 3;
 const BLEND_TAU_MS = 80;
@@ -35,6 +40,9 @@ export class OwnPredictor {
   private log = createContactLog();
   private base?: { tick: number; checkpoint: RacerCheckpoint };
   private presses: Press[] = [];
+  /** Smoothed room-clock target (ticks) and when it was last read. */
+  private clockTick?: number;
+  private clockAt = 0;
   private tick = -1;
   private previous?: Pick<RaceState, 'position' | 'elevation' | 'heading'>;
   private dirty = false;
@@ -84,6 +92,22 @@ export class OwnPredictor {
     else { press.tick = tick; press.confirmed = true; }
     this.dirty = true;
   }
+  /**
+   * The tick to draw at `now`, smoothed from the measured `desired` one: it never runs backwards and moves at 0.5–2×
+   * real time, so a new round-trip measurement (which can shrink the lead by many ticks at once) slows the car briefly
+   * instead of pulling it back. A target more than 30 ticks ahead of the smoothed clock is taken at once (forwards only).
+   */
+  target(desired: number, now: number) {
+    if (this.clockTick === undefined || !(now > this.clockAt)) {
+      this.clockTick = Math.max(this.clockTick ?? -Infinity, desired);
+    } else {
+      const step = (now - this.clockAt) / TICK_MS, nominal = this.clockTick + step;
+      const next = desired - nominal > 30 ? desired : Math.min(nominal + step, Math.max(nominal - step * 0.5, desired));
+      this.clockTick = Math.max(this.clockTick, next);
+    }
+    this.clockAt = now;
+    return this.clockTick;
+  }
   /** SYNC-01.6: Hop/Thrust sounds the prediction started since the last call (play each once). */
   takeCues() { return this.cues.splice(0); }
   /**
@@ -129,8 +153,10 @@ export class OwnPredictor {
 
   private raw(target: number, end: number): OwnPose | undefined {
     const s = this.car.state;
-    if (s.finished || s.recoveryWaiting || s.time < s.recoveringUntil) return undefined;
-    const a = this.previous ?? s, alpha = Math.max(0, Math.min(1, target - (end - 1)));
+    // A predicted finish holds the car at the line until the room confirms it (the room's car stops there too);
+    // falling back here would step the car back to the trailing drawn display (CI run #325).
+    if (s.recoveryWaiting || s.time < s.recoveringUntil) return undefined;
+    const a = s.finished ? s : this.previous ?? s, alpha = Math.max(0, Math.min(1, target - (end - 1)));
     return { x: a.position.x + (s.position.x - a.position.x) * alpha, z: a.position.z + (s.position.z - a.position.z) * alpha,
       y: a.elevation + (s.elevation - a.elevation) * alpha, heading: a.heading + angleDelta(a.heading, s.heading) * alpha };
   }

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | Fix CI run #325 (latency spec: predicted car stepped back on fallback) | src/duels/own-predictor.ts, src/main.ts, tools/, tests/ |
+| none | 2026-12-08 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — Fix CI run #325: predicted own car stepped back on fallback
+
+- **Start line:** `target()`, `raw()` and `MAX_PREDICTION_TICKS` in [`own-predictor.ts`](src/duels/own-predictor.ts); callers in `main.ts` and `own-car-parity.ts`.
+- Range `04602e7` (claim) · this release. Run #325 (`09c04cb`, private-duels shard 1, `latency.spec`) saw a 2.5 m backward step with `predicting` true → false. Reproduced on one CPU: a predicted finish (1-lap race) and a 0.75 s horizon during slow frames both fell back to the trailing drawn pose. A finished prediction now holds at the line, the horizon is 2.5 s, and the prediction clock never runs backwards (0.5–2× real time).
+- Checks: typecheck, `vitest` 1,384, `latency.spec` 3/3 under `taskset -c 0` (failed 2/2 before), `private` + `grand-prix` 10/10; replay travel p95 ≤ 0.045 m, no reversals.
+- **Codex verify:** the clock bounds against the replay; fallback only at recovery and countdown.
+
 ### 2026-12-08 — Claude Code — Dynamic race camera; SYNC-01.6/01.8; rival buffer 80 ms default; RESP plan and audit
 
 - **Start line:** [`race-camera.ts`](src/presentation/race-camera.ts), `setRaceCamera` in [`scene.ts`](src/presentation/scene.ts), `updateRaceCamera` and zoom input in `main.ts`, Settings › Race camera; `takeCues`/`heardFromRoom` in [`own-predictor.ts`](src/duels/own-predictor.ts); `predictionLead` in [`playback.ts`](src/duels/playback.ts); [responsive plan](docs/plans/pending/responsive-ui.md) and `tools/ui-audit/responsive-audit.mjs`.
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `a9dc7ea` (claim) · this release. Bit-exact owner checkpoint (~770 B MessagePack) sent after each frame only to clients that join with `ownCheckpoint`; the client steps its own car with the shared rules, replays presses once per checkpoint, uses room truth for contacts/recovery/finish (blend ≤ 3 m), and disables itself on sustained mismatch. Off by default; no protocol bump (opt-in option, older clients/servers fall back). Server change redeploys Render via CI.
 - Replay: travel p95 0.19–0.30 → 0.012–0.048 m, reversals ~20 → 0, Hop 92/200/292 ms → 8–25 ms (local 33). Checks: typecheck, `vitest` 1,376, `latency.spec` with and without `DUEL_OWN_PREDICT=1`, `six-seats.spec`.
 - **Codex verify:** checkpoint field inventory against `RaceSimulation`; replay/confirm semantics against the room's `ability` handling (press applies at the step after arrival); fallback conditions. **Owner:** iPhone trial with `?ownPredict=1` (SYNC-04.5); SYNC-04.4 cost next.
-
-### 2026-12-08 — Claude Code — B32.5 Speed Cup code; B35.4 timer and warning sound; B34.5 longer waits and transitions
-
-- **Start line:** `codeBanner` in [`cup/client.ts`](src/cup/client.ts); `clockWarning` and `INTRO_MS` in [`duels/client.ts`](src/duels/client.ts); `clock-tick`/`clock-final` in [`audio.ts`](src/presentation/audio.ts); `STAGING_MIN_MS`, `PREPARATION_MIN_MS`, `INTERMISSION_SECONDS` in [`room-machine.ts`](src/online/room-machine.ts); `waitingHero` and `FADE_MS` in [`paddock.ts`](src/duels/paddock.ts).
-- Range `eaacd6c` (claim) · this release. Cup code large at the top of the cup home with Copy code and Share. Drawing clock larger, pulses under 10 s, ticks each second from 5 s while unsent (Private Race and Speed Cup). Intro 4 s; preparation ≥ 3 s, staging ≥ 4 s; GP intermission 30 s; fades 450 ms, screen transitions 420 ms; waiting/loading screens show circuit, race, laps, stripe and a tip. Server timing change (room machine) redeploys Render via CI; protocol unchanged.
-- Checks: typecheck, `vitest` 1,371, browser `cup`, `screens`, `grand-prix`, `latency`, `private` 17/17 locally. Test servers may set `DUEL_WAIT_MIN_MS` (with `DUEL_TEST_SERVER=1`); unit room tests use 0.
-- **Codex verify:** minimum waits cannot stall staging or preparation (fallback deadlines unchanged); the tick sound never plays after your line is sent; iPhone checks for B32.5, B34.5, B35.4 pending.

@@ -1251,7 +1251,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
     duel=new DuelClient({
       predictOwn,
       ownCheckpoint(message){ownCheckpoint=message;ownPredictor?.accept(message);},
-      ownPress(ability,sequence,round){const latest=playback.latest;if(ownPredictor&&latest&&!latest.countdown&&round===ownPredictor.round)ownPredictor.press(ability,sequence,latest.tick+playback.predictionLead(latest,performance.now(),duel?.oneWayMs??0)/(1000/60));},
+      ownPress(ability,sequence,round){const latest=playback.latest;if(ownPredictor&&latest&&!latest.countdown&&round===ownPredictor.round){const at=performance.now();ownPredictor.press(ability,sequence,ownPredictor.target(latest.tick+playback.predictionLead(latest,at,duel?.oneWayMs??0)/(1000/60),at));}},
       ownResult(r){if(ownPredictor&&r.round===ownPredictor.round)ownPredictor.confirm(r.sequence,r.outcome==='fired'||r.outcome==='recharging',r.tick);},
       clockWarning(final){audio.cue(final?'clock-final':'clock-tick');},
       driver:{...preferences.drivers[0],name:cleanDriverName(preferences.drivers[0].name,0)},
@@ -1366,7 +1366,7 @@ try {
                 if (ownCheckpoint) ownPredictor.accept(ownCheckpoint);
               }
               const roomBusy = latest.countdown > 0 || ownCar.finished || ownCar.recoveryWaiting || ownCar.time < ownCar.recoveringUntil;
-              const predicted = ownPredictor && !roomBusy ? ownPredictor.pose(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now) : undefined;
+              const predicted = ownPredictor && !roomBusy ? ownPredictor.pose(ownPredictor.target(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now), now) : undefined;
               ownPredicting = !!predicted;
               if (ownPredictor) for (const cue of ownPredictor.takeCues()) audio.cue(cue);
               const pose = predicted ?? fallback, p = predicted && ownPredictor!.state;

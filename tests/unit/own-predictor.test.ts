@@ -56,7 +56,7 @@ describe('SYNC-01.3–01.5 owner prediction', () => {
     predictor.pose(40, 0); expect(predictor.state.hopCount).toBe(1); // predicted at once
     predictor.confirm(1, false, 34); predictor.pose(40, 16);
     expect(predictor.state.hopCount).toBe(0); // the room refused it: the replay drops it
-    expect(predictor.usable(30 + 46)).toBe(false);
+    expect(predictor.usable(30 + 151)).toBe(false);
   });
   it('a Hop starts on the next predicted step and replays once at the tick the room applied it', () => {
     const predictor = new OwnPredictor(route, track, 1, 1);
@@ -85,6 +85,18 @@ describe('SYNC-01.3–01.5 owner prediction', () => {
     expect(predictor.heardFromRoom('hop')).toBe(true);
     expect(predictor.heardFromRoom('hop')).toBe(false);
     expect(predictor.heardFromRoom('thrust')).toBe(false);
+  });
+  it('the drawing clock never runs backwards when a new round-trip measurement shrinks the lead (CI run #325)', () => {
+    const predictor = new OwnPredictor(route, track, 1, 1);
+    let now = 0, last = predictor.target(100, now);
+    for (const desired of [102, 104, 84, 86, 88, 90, 150, 151]) {
+      now += 1000 / 60;
+      const t = predictor.target(desired, now);
+      expect(t).toBeGreaterThan(last);
+      if (desired === 84) expect(t - last).toBeCloseTo(0.5, 6); // slows to half speed instead of jumping back 20 ticks
+      last = t;
+    }
+    expect(last).toBeCloseTo(151, 6); // a jump of more than 30 ticks forward is taken at once
   });
   it('matched replay: driver response within one frame of local, no reversals, travel p95 within 5 cm at 0–250 ms', () => {
     for (const [scenario, options] of SCENARIOS.filter(([s]) => s.name.startsWith('predict-'))) {
