@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-08 | — | — |
+| Claude Code | 2026-12-08 | B32.5 Speed Cup room code and share; B35.4 larger timer and low-time sound; B34.5 longer waiting screens and transitions | src/duels/, src/cup/, src/ui/, server/, tests/, docs/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
