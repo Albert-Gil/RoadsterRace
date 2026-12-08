@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-08 | — | — |
+| Claude Code | 2026-12-08 | RESP-01–RESP-10 responsive menus and UI | src/style.css, src/ui/, src/presentation/, src/duels/, src/cup/, tools/ui-audit/, tests/, docs/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
