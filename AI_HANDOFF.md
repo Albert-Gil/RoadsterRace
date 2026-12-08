@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-08 | — | — |
+| Claude Code | 2026-12-08 | Fix CI run #325 (latency spec: predicted car stepped back on fallback) | src/duels/own-predictor.ts, src/main.ts, tools/, tests/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
