@@ -346,7 +346,9 @@ export class CupClient {
       tbody.append(tr);
     });
     table.append(thead, tbody);
-    return table;
+    // RESP-06: narrow screens scroll the table sideways inside its card instead of breaking names and times.
+    const scroll = el('div', '', 'cup-standings-scroll'); scroll.append(table);
+    return scroll;
   }
 
   /**
@@ -389,7 +391,10 @@ export class CupClient {
       const row = el('div', '', 'cup-circuit-actions');
       if (mine?.status === 'running') row.append(button('Record this run', () => void this.record(id), true));
       else if (draft && !cup.closed) row.append(button('Resume drawing', () => void this.resume(id), true), button('Draw again', () => void this.redraw(id)));
-      else if (!mine && !cup.closed) row.append(button(`Race ${this.circuitName(id)} (counts)`, () => this.confirmRace(id), true));
+      else if (!mine && !cup.closed) {
+        // RESP-06: the card already names the circuit; the button stays short enough for one line on a small phone.
+        const race = button('Race (counts)', () => this.confirmRace(id), true); race.setAttribute('aria-label', `Race ${this.circuitName(id)} (counts)`); row.append(race);
+      }
       if (mine?.status === 'done') for (const r of cup.runs.filter(r => r.circuit === id && r.player !== me && r.status === 'done'))
         row.append(button(`Watch ${this.playerName(r.player)}`, () => void this.watch(id, r.player)));
       li.append(row); list.append(li);

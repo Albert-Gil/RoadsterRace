@@ -37,7 +37,7 @@
 .mic-icon svg { width:100%; height:100%; }
 .mic-slash { display:none; }
 [data-mic="muted"] .mic-slash, [data-mic="off"] .mic-slash { display:inline; }
-.radio-driver > span { flex:1; overflow-wrap:anywhere; }
+.radio-driver > span { flex:1; overflow-wrap:break-word; }
 .duel-dialog .radio-driver input { width:clamp(80px,22vw,145px); padding:0; accent-color:var(--accent); }
 .duel-dialog .radio-status:empty { display:none; }
 .seat-card.radio-speaking { outline:2px solid #a8fac2; outline-offset:-2px; }
@@ -94,7 +94,7 @@
 .paddock .paddock-coach { display:grid; grid-template-columns:1fr auto; gap:4px 14px; align-items:center; padding:12px 14px; border:1px solid color-mix(in srgb, var(--accent) 55%, var(--raised-border)); border-radius:10px; background:rgb(12 18 26 / 88%); }
 .paddock .paddock-coach strong { grid-column:1; font:italic 700 20px/1.1 var(--font-display); text-transform:uppercase; }
 .paddock .paddock-coach p { grid-column:1; margin:0; color:var(--muted); }
-.paddock .paddock-coach .paddock-coach-dismiss { grid-column:2; grid-row:1 / span 2; min-height:40px; }
+.paddock .paddock-coach .paddock-coach-dismiss { grid-column:2; grid-row:1 / span 2; min-height:44px; }
 .cup-dialog .cup-code { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; margin:0 0 12px; padding:10px 14px; border:1px solid var(--accent); border-radius:10px; background:rgb(8 12 18 / 70%); }
 .cup-dialog .cup-code-label { color:var(--muted); font:700 11px/1.2 var(--font-body); letter-spacing:.12em; text-transform:uppercase; }
 .cup-dialog .cup-code-value { font:700 clamp(26px, 6vw, 36px) monospace; letter-spacing:.18em; user-select:all; }
@@ -107,7 +107,7 @@
 .cup-dialog .cup-circuit-status { grid-area:status; margin:0; color:var(--muted); font-weight:600; }
 .cup-dialog .cup-circuit-actions { grid-area:actions; display:flex; flex-wrap:wrap; gap:8px; }
 .cup-dialog .cup-circuit-actions:empty { display:none; }
-.cup-dialog .cup-circuit-actions > * { flex:1 1 140px; min-width:0; min-height:44px; white-space:normal; overflow-wrap:anywhere; }
+.cup-dialog .cup-circuit-actions > * { flex:1 1 140px; min-width:0; min-height:44px; white-space:normal; overflow-wrap:break-word; }
 .cup-dialog .cup-standings { width:100%; border-collapse:collapse; background:rgb(12 18 26 / 84%); border-radius:10px; overflow:hidden; font-variant-numeric:tabular-nums; }
 .cup-dialog .cup-standings :is(th, td) { padding:8px 10px; text-align:left; border-bottom:1px solid var(--raised-border); font-size:14px; }
 .cup-dialog .cup-standings th { color:var(--muted); font:700 11px/1.2 var(--font-body); letter-spacing:.1em; text-transform:uppercase; }
@@ -125,15 +125,15 @@
 @container race-setup (max-width: 480px) { .cup-dialog .paddock-panel[data-setup] .cup-circuit { grid-template-columns:96px 1fr; grid-template-areas:'art name' 'art status' 'actions actions'; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-art { width:96px; height:56px; } .cup-dialog .paddock-panel[data-setup] .cup-circuit-actions > * { flex:1 1 auto; } }
 .cup-dialog .paddock-panel[data-setup] .cup-standings { background:rgb(255 255 255 / 4.5%); }
 .cup-dialog .setup-columns > *, .cup-dialog .cup-circuit > * { min-width:0; }
-.cup-dialog .paddock-head :is(h2, .paddock-line), .cup-dialog .cup-circuit :is(strong, p) { overflow-wrap:anywhere; }
+.cup-dialog .paddock-head :is(h2, .paddock-line), .cup-dialog .cup-circuit :is(strong, p) { overflow-wrap:break-word; }
 .cup-dialog .cup-join { max-width:32rem; margin:0 0 16px; }
 .cup-dialog .cup-join .room-code-input { min-width:0; }
 .cup-dialog .cup-join button { min-height:44px; }
-.cup-dialog .cup-join-error { margin:6px 0 0; overflow-wrap:anywhere; }
+.cup-dialog .cup-join-error { margin:6px 0 0; overflow-wrap:break-word; }
 .cup-dialog .cup-join-error:empty { margin:0; }
 @container race-setup (max-width: 860px) {
   .cup-dialog .cup-standings { table-layout:fixed; }
-  .cup-dialog .cup-standings :is(th, td) { overflow-wrap:anywhere; }
+  .cup-dialog .cup-standings :is(th, td) { overflow-wrap:break-word; }
 }
 @container race-setup (max-width: 480px) {
   .cup-dialog .paddock-panel[data-setup] .setup-footer .setup-summary { display:none; }
@@ -178,7 +178,7 @@
   gap:3px 8px;
 }
 .paddock[data-screen="room"] .seat-car { width:min(100%, 176px); justify-self:center; }
-.paddock[data-screen="room"] .seat-name { overflow:visible; white-space:normal; overflow-wrap:anywhere; font-size:clamp(14px, 3vw, 18px); }
+.paddock[data-screen="room"] .seat-name { overflow:visible; white-space:normal; overflow-wrap:break-word; font-size:clamp(14px, 3vw, 18px); }
 .paddock .paddock-panel[data-room] .paddock-settings { padding:0; border:0; background:none; }
 .paddock .paddock-panel[data-room] .paddock-settings .circuit-options { grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); }
 .paddock .paddock-panel[data-room] .paddock-settings .circuit-visual { height:64px; }
@@ -262,7 +262,7 @@ button:disabled { cursor: default; }
 .eyebrow::before { content: ''; flex: none; width: 5px; height: 12px; background: var(--accent); transform: skewX(-18deg); }
 h1, h2 { margin: 6px 0 12px; font-family: var(--font-display); font-style: italic; font-weight: 700; line-height: .98; letter-spacing: .01em; text-transform: uppercase; }
 h1 { font-size: clamp(36px, 4.6vw, 64px); }
-h2 { font-size: clamp(28px, 3vw, 40px); overflow-wrap: anywhere; }
+h2 { font-size: clamp(28px, 3vw, 40px); overflow-wrap:break-word; }
 h1 em, h2 em { font-style: inherit; color: var(--highlight); }
 p { margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted); }
 kbd { font: 600 11px/1 var(--font-body); border: 1px solid var(--raised-border); border-radius: 4px; padding: 2px 4px; color: var(--text); }
@@ -374,7 +374,7 @@ p.resume-tour { color: #ffd15a; font-size: 12px; }
 .circuit-map-edge { fill: none; stroke: rgb(255 255 255 / 13%); stroke-width: 10; stroke-linejoin: round; }
 .circuit-map-line { fill: none; stroke: #c9d1d8; stroke-width: 3.5; stroke-linejoin: round; }
 .circuit-card[aria-pressed="true"] .circuit-map-line { stroke: var(--accent); }
-.circuit-card strong { display: block; font: italic 700 19px/1 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; }
+.circuit-card strong { display: block; font: italic 700 19px/1 var(--font-display); text-transform: uppercase; overflow-wrap:break-word; }
 @media (hover: hover) { .circuit-card[aria-pressed="false"]:hover { background: rgb(255 255 255 / 8%); } }
 .lap-options button { font: italic 700 21px/1 var(--font-display); }
 .cpu-opponents { margin: 6px 0 0; font-size: 12px; }
@@ -924,7 +924,7 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 .paddock .gp-standings { display:grid; gap:.25rem; list-style:none; margin:0; padding:0; font-variant-numeric:tabular-nums; }
 .paddock .gp-standing { display:grid; grid-template-columns:1.45em minmax(0,1fr) 2em 2.3em max-content; align-items:center; gap:.4rem; padding:.45rem .5rem; background:rgba(255,255,255,.08); border-radius:.35rem; }
 .paddock .gp-standing.gp-you { background:rgba(255,255,255,.15); }
-.paddock .gp-driver { overflow-wrap:anywhere; border-inline-start:3px solid var(--paint); padding-inline-start:.45rem; }
+.paddock .gp-driver { overflow-wrap:break-word; border-inline-start:3px solid var(--paint); padding-inline-start:.45rem; }
 .paddock .gp-movement, .paddock .gp-points { color:var(--muted); text-align:center; }
 .podium { display:flex; align-items:flex-end; justify-content:center; gap:.5rem; list-style:none; margin:0 0 .75rem; padding:0; }
 .podium-step { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:.15rem; min-width:0; flex:1 1 0; max-width:9rem; padding:.5rem .35rem; border-radius:.5rem .5rem 0 0; background:rgba(255,255,255,.08); text-align:center; }
@@ -963,3 +963,33 @@ button:focus-visible,summary:focus-visible { outline:2px solid var(--text); outl
 @keyframes waiting-stripe { from { transform:translateX(-100%); } to { transform:translateX(300%); } }
 .paddock .waiting-tip { margin:2px 0 0; color:var(--text); opacity:.85; font-size:15px; max-width:42ch; }
 @media (prefers-reduced-motion: reduce) { .paddock .waiting-stripe::after { animation:none; width:100%; opacity:.5; } }
+
+/* RESP-02 (docs/plans/pending/responsive-ui.md): text fits on every iPhone class without breaking words.
+   Words never split mid-word (overflow-wrap:break-word above breaks only a word wider than its whole line).
+   Short labels stay on one line; when space runs out they shrink with their container, never below 12 px. */
+.paddock .paddock-kicker, .eyebrow { white-space:nowrap; }
+.primary-button, .secondary-button, .segmented button, .paddock-coach-dismiss { white-space:nowrap; }
+.primary-button, .secondary-button { min-width:0; text-overflow:ellipsis; overflow:hidden; }
+h2 { text-wrap:balance; }
+/* Circuit cards: the name on one line, scaled to the card; the length keeps its number and unit together. */
+.circuit-card { container-type:inline-size; }
+.circuit-card strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(12px, 11cqi, 19px); }
+.circuit-card-meta > * { white-space:nowrap; }
+.circuit-card-meta { font-size:clamp(9px, 6.4cqi, 11px); letter-spacing:.06em; }
+/* Private room header: on a narrow panel the room code moves under the title instead of squeezing it. */
+@container race-setup (max-width: 520px) {
+  .paddock .paddock-panel[data-room] .paddock-head { grid-template-columns:minmax(0, 1fr); }
+  .paddock .paddock-panel[data-room] .paddock-code { grid-column:1; grid-row:auto; justify-self:start; margin-top:6px; }
+  .paddock .paddock-panel[data-room] .setup-footer .panel-actions > .primary-button { flex:1 1 100%; order:-1; }
+}
+/* Speed Cup standings: one line per cell; a narrow screen scrolls the table sideways inside its card. */
+.cup-dialog .cup-standings-scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:10px; }
+.cup-dialog .cup-standings :is(th, td) { white-space:nowrap; overflow-wrap:normal; }
+.cup-dialog .cup-circuit strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; overflow-wrap:normal; }
+/* RESP-07: Collection and Challenges headings stay on one line, scaled to their space. */
+.collection-heading { flex-wrap:wrap; }
+.collection-heading h2 { white-space:nowrap; font-size:clamp(24px, 8vw, 40px); }
+.challenge-card { container-type:inline-size; }
+.challenge-card h3 { white-space:nowrap; font-size:clamp(20px, 9cqi, 40px); }
+/* RESP-04: inside its scroller the standings table takes its natural width, so no cell is clipped. */
+.cup-dialog .cup-standings-scroll > .cup-standings { width:max-content; min-width:100%; table-layout:auto; overflow:visible; }

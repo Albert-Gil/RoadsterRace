@@ -1,7 +1,8 @@
 # Responsive menus and UI across iPhone sizes
 
 Status: owner request 2026-12-08. The interface looks right on an iPhone 18 Pro Max, but on smaller phones (an iPhone
-13, for example) some words break across two or more lines. Planned here, with task codes; RESP-01 first.
+13, for example) some words break across two or more lines. **RESP-01–RESP-10 implemented 2026-12-08**; RESP-11 (owner
+iPhone check) pending.
 
 ## Device matrix (CSS pixels, portrait × landscape)
 
@@ -49,9 +50,18 @@ Frontier: RESP-01, then RESP-02, then RESP-03…08 in parallel (each S/M), then 
 
 | Phase | Status |
 | --- | --- |
-| RESP-01 audit | **Tool added 2026-12-08** (`tools/ui-audit/responsive-audit.mjs`); first run on Home, Solo/Time Trial/Multiplayer setup, Collection, Settings. Private Race and Speed Cup screens need a room/cup server in the tool (next) |
-| RESP-02…08 fixes | Not started |
-| RESP-09…11 checks | Not started |
+| RESP-01 audit | **Done.** `tools/ui-audit/` (`inspect.mjs`, `screens.mjs`, `responsive-audit.mjs`) covers 13 screens, including Private Race (entry, lobby) and Speed Cup (create, cup home) with a local room and cup server, at 4 classes × 2 orientations. It detects words split mid-word directly. |
+| RESP-02 shared rules | **Done.** No mid-word breaks (`overflow-wrap:break-word` replaces every `anywhere`); one-line kickers, buttons and segmented options; circuit names scale with their card (container units); balanced headings. |
+| RESP-03 Home/Multiplayer, RESP-04 Race setup | **Done.** Circuit lengths keep number and unit together; names fit in one line at every class. |
+| RESP-05 Private Race | **Done.** On a narrow panel the room code moves under "Private room" (the title had split as PRIVA/TE); Start drawing gets a full row; Got it is 44 px tall. |
+| RESP-06 Speed Cup | **Done.** Standings scroll sideways inside their card with one-line cells; Race (counts) is a short label (accessible name keeps the circuit). |
+| RESP-07 Settings/Collection/Challenges | **Done.** "Earn your place." and challenge titles fit in one line, scaled. |
+| RESP-08 HUD and drawing | **Done** (no findings on the drawing screen or the race HUD at any class). |
+| RESP-09 long names | **Done.** 18-character names on every seat, menus, lobby, cup and HUD: no findings (`--long-names`). |
+| RESP-10 CI gate | **Done.** `tests/browser/responsive.spec.ts` (SE and iPhone 13, both orientations, menus and drawing) and `tests/duels/responsive.spec.ts` (online screens on the SE, portrait then turned to landscape). |
+| RESP-11 owner check | Pending: iPhone 13 and a Pro Max, both orientations. |
+
+Final local run: 104 screen × size × orientation checks, **0 findings**, 0 errors.
 
 ## RESP-01 first findings (2026-12-08, local dev build, Chromium at device sizes)
 

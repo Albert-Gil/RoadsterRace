@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | RESP-01–RESP-10 responsive menus and UI | src/style.css, src/ui/, src/presentation/, src/duels/, src/cup/, tools/ui-audit/, tests/, docs/ |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-08 — Claude Code — RESP-01–RESP-10: menus and screens fit every iPhone size
+
+- **Start line:** [`tools/ui-audit/`](tools/ui-audit/) (`inspect.mjs` detector, `screens.mjs`, `responsive-audit.mjs`); RESP block at the end of [`style.css`](src/style.css); `standingsTable` in [`cup/client.ts`](src/cup/client.ts); [plan](docs/plans/pending/responsive-ui.md).
+- Range `28584f8` (claim) · this release. Audit of 13 screens × iPhone SE/13/17 Pro/17 Pro Max, portrait and landscape: 55 findings on the small phone (split titles, wrapped buttons and circuit lengths, cup standings splitting words, small targets) → 0 of 104 checks, also with 20-character driver names. No word breaks mid-word (`overflow-wrap:break-word`); buttons and kickers stay on one line; circuit cards and challenge titles scale with their card; cup standings scroll sideways instead of clipping; room code drops under the title on narrow panels. New guards: browser `responsive.spec` (SE, 13) and duel `responsive.spec` (online screens).
+- Checks: typecheck, `vitest` 1,386, browser `responsive`, `race-settings`, `drawing-layout` pass; duel `responsive`, `cup` pass (`CUP-05` caught a clipped standings table, fixed). Local `presentation-polish` race tests are paused by a window blur in this sandbox; they fail the same way on `84b38ae`, which passed CI #327 (environment, not this change).
+- **Codex verify:** no clipped text (`overflow:hidden` on buttons only ellipsizes); landscape on small phones. **Owner:** RESP-11 check on a real iPhone 13/SE.
+
 ### 2026-12-08 — Claude Code — Phone sector drawing: a finished lap now always moves on
 
 - **Start line:** `crossedFinish` in [`start-finish.ts`](src/core/start-finish.ts); `end()`/`accept()` in [`drawing/session.ts`](src/drawing/session.ts).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `7df54f5` (claim) · this release. CAM: owner accepted Q-CAM-1…7; Follow default (one player, incl. online and Speed Cup Watch), shared view on one device, pinch/wheel/+−, zoom memory and Whole course setting; AGENTS.md racing exception; automated browsers default to Whole course. SYNC-01.6 ability sounds at the predicted press (room copy skipped once); SYNC-01.8 full round-trip prediction lead (250 ms: position p50 2.65 → 0.75 m); checkpoints every 3rd frame (local four-seat 47 → 96 kbps/seat); SYNC-02.1 adaptive 80 ms rival buffer default (`?duelRivalBuffer=100` control). SYNC-01.7 contact prediction proposed only.
 - Checks: typecheck, `vitest` 1,383, browser `race-camera` 3/3, `hop` 7/8 (the 8th needs ffmpeg for video, environment), `multiplayer` 6/6, duel `latency` (×2), `private` 9/9, `grand-prix` 1/1.
 - **Codex verify:** camera never reads race state; pinch never takes ability touches; cue de-duplication; rival default. **Owner:** iPhone check of camera (CAM-05.3); run `artifacts\sync044.ps1` (SYNC-04.4); RESP fixes next.
-
-### 2026-12-08 — Claude Code — Owner prediction on by default; CAM task breakdown
-
-- **Start line:** `predictOwn` in [`main.ts`](src/main.ts); `OWN_CHECKPOINT_FRAMES` in [`own-predictor.ts`](src/duels/own-predictor.ts) and `sendCheckpoints` in [`duel-room.ts`](server/duel-room.ts); [CAM breakdown](docs/plans/pending/race-camera-zoom.md#task-breakdown-2026-12-08).
-- Range `ece5a59` (claim) · this release. Owner decision: prediction default on (`?ownPredict=0` rollback per browser); checkpoints every 2nd frame (replay unchanged at 1/2/3 frames; ~7.7 KB/s per seat). Dynamic zoom/camera split into CAM-01.1…CAM-05.3 with owner questions Q-CAM-1…7 (approval gate; no camera code yet).
-- Checks: typecheck, `vitest` 1,376, browser `latency`, `private`, `grand-prix`, `rejoin`, `six-seats`, `screens` 19/19 with prediction on by default.
-- **Codex verify:** server CPU/bytes with every seat predicting (SYNC-04.4); the CAM breakdown's sizing and seams. **Owner:** answer Q-CAM-1…7.
