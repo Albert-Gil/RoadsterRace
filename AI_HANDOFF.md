@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-08 | — | — |
+| Claude Code | 2026-12-08 | SYNC-01.2–01.5 owner prediction behind a trial flag (checkpoint, predictor, predicted Hop/Thrust, lifecycle) | src/core/simulation.ts, src/duels/, server/duel-room.ts, src/main.ts, tools/, tests/, docs/ |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
