@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code | 2026-12-08 | SYNC-04.3 online-vs-local baseline, then SYNC-01.1; record owner checks (OI-3, B32.3, B34.4, B35) | tools/, tests/, src/duels/, docs/ |
+| none | 2026-12-08 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-08 — Claude Code — SYNC-04.3 parity baseline; SYNC-01.1 zero-lead hold; owner checks
+
+- **Start line:** [record](docs/benchmarks/2026-12-08-sync-04-3-parity-baseline.md); harness [`own-car-parity.ts`](tools/duel-audit/own-car-parity.ts); `holdLead` in [`own-car.ts`](src/duels/own-car.ts); tests `own-car-parity.test.ts`, `own-car.test.ts`.
+- Range `148952d` (claim) · this release. Same-input Newport replay, local vs private, paired by tick. SYNC-01.1: a grounded car on its lead stays there when the lead hits 0 (aligned replay: switches 6 → 0, holds 6 → 0, straights 0.009 m). Gate partly met: overall p95 0.058 m, as bends (0.076 m) come from lead extrapolation at car speed (SYNC-01.1b); cars ~10 m off their line reverse up to 1.4 m (SYNC-01.1c). Hop response private 92/200/292 ms vs local 33 ms at 50/150/250 ms RTT.
+- Owner 2026-12-08: OI-3 resolved, B32.3 accepted, B34.4 half (new B34.5), B35 accepted (new B35.4), new B32.5 Speed Cup room code. Checks: typecheck, `vitest` 1,369, `latency.spec` 1/1.
+- **Codex verify:** the tick pairing and press timing in the harness; that `holdLead` cannot keep the lead through countdown, recovery or the finish; the two open findings.
 
 ### 2026-12-08 — Claude Code — OI-8: two four-seat rooms on live Render; owner keeps current limits
 
@@ -59,10 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `aaab17f` (claim) · `a52d429`. Cause (verified offline): moving a pose along its line kept the line offset in world axes, so a car wide of a bend drifted up to ~5 m along the line and snapped back when the display switched to the room's pose; long frames make it worse. The offset now turns with the line (lead pose and catch-up). Client display only; no rule, protocol or server change.
 - Seeded jitter/long-frame sequence: worst backward step 2.6 m → 0.25 m; lead 6 m wide in the sharpest Coastal bend: 5.2 m drift → < 0.5 m. Both new tests fail on the old code. Checks: typecheck, `vitest` 1,363, `latency.spec` (150±40) 1/1 locally (×4 incl. debug runs; #313 itself did not reproduce in the browser).
 - **Codex verify:** rotation sign against `heading = atan2(dx, dz)`; that the 1.5 m browser bound still holds on CI shards; whether this explains the owner's OI-3 jumpiness on bends.
-
-### 2026-12-06 — Claude Code — Gate B runbook; protocol 12 confirmed live
-
-- **Start line:** [Gate B runbook](docs/plans/pending/private-multiplayer-2-evidence/b33-gate-b-runbook.md); no code change.
-- Range `0f87c7a` (claim) · `3e2d234`. Runbook: one hour, Newport six + Newport four and Golden Gate six + Newport four, lateral lines, 60 s races, minute `/stats` recorder, stop rules, verdict rules; no Render environment change needed.
-- Deploy verified in the browser: run 47678170237 succeeded (deploy and public smoke); live `/health` revision `0a08cf2`, protocol 12, Canyon four seats.
-- Run #313 (`22a99cf`, private-duels shard 1, step 7 line 65) not analysed: GitHub logs need the owner signed in to the browser. Superseded by passing runs. Next: owner schedules Gate B; Codex review prompt pending with the owner.

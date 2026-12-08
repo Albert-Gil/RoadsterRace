@@ -145,7 +145,11 @@ export class OwnCarDisplay {
     if (newPose || this.serverDistance === undefined) this.serverDistance = this.locate(car.position, this.serverDistance);
     this.serverCar = car;
     const recovering = car.recoveryWaiting || car.time < car.recoveringUntil;
-    const lead = leadMs > 0 && !car.finished && car.movement === 'grounded' && !recovering
+    // SYNC-01.1: when the lead reaches zero (a frame arriving exactly on time), a grounded car already on its lead stays
+    // there at the newest confirmed pose instead of dropping to the buffered pose for a frame. The countdown (never
+    // on the lead), flight, recovery and the finish keep their own paths.
+    const holdLead = leadMs === 0 && this.shown?.mode === 'lead' && !recovered;
+    const lead = (leadMs > 0 || holdLead) && !car.finished && car.movement === 'grounded' && !recovering
       ? leadFromDistance(this.route, car, Math.min(OWN_AHEAD_CAP_MS, leadMs), height, this.serverDistance, this.lips) : null;
     const latest: OwnPose = { x: car.position.x, z: car.position.z, y: car.elevation, heading: car.heading };
     const mode: Mode = lead ? 'lead' : car.movement === 'airborne' && !car.finished ? 'flight' : 'buffer';

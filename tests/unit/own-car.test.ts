@@ -292,3 +292,17 @@ describe('your own car wide of its line in a bend (CI run #313)', () => {
     expect(worst).toBeLessThan(0.5);
   });
 });
+
+describe('your own car when the lead reaches zero (SYNC-01.1)', () => {
+  it('stays on the lead at the newest confirmed pose, while a countdown (never on the lead) stays buffered', () => {
+    const display = new OwnCarDisplay(route, track), buffered = { x: 0, z: 0, y: 0, heading: 0 };
+    display.update(0, car(100, { speed: 0 }), 0, buffered);
+    expect(display.state.mode).toBe('buffer');
+    display.update(100, car(120), 50, buffered);
+    expect(display.state.mode).toBe('lead');
+    const newest = car(121.5), pose = display.update(117, newest, 0, buffered);
+    expect(display.state.mode).toBe('lead');
+    expect(Math.hypot(pose.x - newest.position.x, pose.z - newest.position.z)).toBeLessThan(3);
+    expect(Math.hypot(pose.x - buffered.x, pose.z - buffered.z)).toBeGreaterThan(50);
+  });
+});
