@@ -104,6 +104,14 @@ export class FramePlayback {
   aheadOf(frame: RaceFrame, now: number, oneWayMs = 0) {
     return frame.countdown ? 0 : Math.max(0, now - frame.tick * TICK_MS - this.arrivalOffset + Math.min(100, 2 * oneWayMs));
   }
+  /**
+   * Owner prediction's lead (ms past `frame`): the room's tick where a press sent now lands, with the full measured
+   * round trip. The drawn lead (`aheadOf`) caps the extra at 100 ms because it only extrapolates along the line; the
+   * prediction runs the real rules, so it may go further (capped at 400 ms for a stalled measurement).
+   */
+  predictionLead(frame: RaceFrame, now: number, oneWayMs = 0) {
+    return frame.countdown ? 0 : Math.max(0, now - frame.tick * TICK_MS - this.arrivalOffset + Math.min(400, 2 * oneWayMs));
+  }
 
   sample(now: number): PlaybackSample | undefined {
     const latest = this.latest;

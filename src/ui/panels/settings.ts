@@ -9,7 +9,7 @@ export interface RenderStats { scale: number; frameP50Ms: number | null; frameP9
 /** The last race's rendering on this device (B28b), kept across leaving a room or changing circuit. */
 export interface RaceGraphics extends RaceFrameSample { online: boolean; circuitName: string; cars: number; choice: GraphicsChoice; renderer: RendererChoice; /** When it was recorded (ISO time). */ at?: string }
 export interface GraphicsView { choice: GraphicsChoice; level: GraphicsLevel; renderer: RendererChoice; activeRenderer: RendererChoice; stats?: RenderStats; races?: { online?: RaceGraphics; local?: RaceGraphics } }
-export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string }
+export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string; /** CAM-03.7: the race camera (Follow by default). */ raceCamera?: 'follow' | 'course' }
 
 const graphicsName = (choice: GraphicsChoice) => choice === 'auto' ? 'Auto' : graphicsTiers[choice].label;
 const rendererNote = (renderer: RendererChoice, active: RendererChoice) => renderer === 'webgpu' && active !== 'webgpu' ? 'WebGPU unavailable here · using WebGL 2' : renderer === 'webgpu' ? 'Experimental. Changing the renderer reloads the game.' : 'Changing the renderer reloads the game.';
@@ -84,12 +84,16 @@ export function raceGraphicsNote(value?: RaceGraphics) {
   } else tier = `${tierName(race.level)} (fixed)`;
   return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}"><strong>Last ${race.online ? 'online' : 'local'} race</strong>${when} · ${what}. ${frames}${notCounted} Quality: ${tier}.</p>`;
 }
-export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId }: SettingsView) {
+export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId, raceCamera = 'follow' }: SettingsView) {
   return `<div class="settings-body">
     <div class="settings-head"><h2 id="settings-title">Settings</h2><div class="settings-nav"><button class="icon-button" data-action="close-settings" aria-label="Close settings">${closeIcon}</button>${menuHomeButton('settings-home')}</div></div>
     <div class="settings-grid">
       <div class="settings-column">
         <section class="setting-group" aria-labelledby="settings-audio"><h3 id="settings-audio" class="setting-label">Audio</h3>${soundToggle(soundOn, true)}<p class="setting-note">Engine, effects and menu music.</p></section>
+        <section class="setting-group" aria-labelledby="settings-camera"><h3 id="settings-camera" class="setting-label">Race camera</h3>
+          <div class="segmented race-camera-options" role="group" aria-label="Race camera">${([['follow', 'Follow'], ['course', 'Whole course']] as const).map(([option, name]) => `<button data-action="race-camera" data-camera="${option}" aria-pressed="${raceCamera === option}">${name}</button>`).join('')}</div>
+          <p class="setting-note">${raceCamera === 'follow' ? 'Follows your car while racing; with several players on one device it keeps every car in view. Pinch, scroll or press + and − to zoom.' : 'The whole course stays in view, as when drawing.'}</p>
+          <button class="setting-row" data-action="race-zoom-reset"><span class="setting-name">Reset race zoom</span></button></section>
         <section class="setting-group" aria-labelledby="settings-device"><h3 id="settings-device" class="setting-label">Device</h3><button class="setting-row" data-action="diagnostics">${deviceIcon}<span class="setting-name">Touch test</span>${chevronIcon}</button><p class="setting-note">Check that four players can press at once.</p><button class="setting-row" data-action="duel-tips"><span class="setting-name">Online race tips</span>${chevronIcon}</button><p class="setting-note" id="duel-tips-note">Show the Private Race tips again on your next room.</p></section>
       </div>
       <div class="settings-column">

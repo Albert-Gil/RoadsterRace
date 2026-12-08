@@ -73,6 +73,19 @@ describe('SYNC-01.3–01.5 owner prediction', () => {
     const truth = pair(); run(truth, 0, 250);
     expect(predictor.state.position).toEqual(truth.car.state.position);
   });
+  it('SYNC-01.6: a predicted Hop sounds once, replays stay silent, and the room\'s copy is skipped once', () => {
+    const predictor = new OwnPredictor(route, track, 1, 1);
+    predictor.accept({ round: 1, tick: 234, checkpoint: checkpointAt(234) });
+    predictor.press('hop', 3, 239);
+    predictor.pose(244, 0);
+    expect(predictor.takeCues()).toEqual(['hop']);
+    predictor.accept({ round: 1, tick: 237, checkpoint: checkpointAt(237) });
+    predictor.pose(246, 16);
+    expect(predictor.takeCues()).toEqual([]);
+    expect(predictor.heardFromRoom('hop')).toBe(true);
+    expect(predictor.heardFromRoom('hop')).toBe(false);
+    expect(predictor.heardFromRoom('thrust')).toBe(false);
+  });
   it('matched replay: driver response within one frame of local, no reversals, travel p95 within 5 cm at 0–250 ms', () => {
     for (const [scenario, options] of SCENARIOS.filter(([s]) => s.name.startsWith('predict-'))) {
       const r = runParity(scenario, options);

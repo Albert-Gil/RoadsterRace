@@ -7,8 +7,11 @@ import type { OwnPose } from './own-car';
 
 /** SYNC-01: the join option a predicting client sends; the room then adds an owner-only checkpoint every OWN_CHECKPOINT_FRAMES frames. */
 export const OWN_CHECKPOINT_VERSION = CHECKPOINT_VERSION;
-/** Room frames per owner checkpoint: every 2nd frame (10 Hz) measured the same as every frame in the matched replay, at half the bytes. */
-export const OWN_CHECKPOINT_FRAMES = 2;
+/**
+ * Room frames per owner checkpoint: every 3rd frame (about 6.7 Hz). The matched replay measured every 1st, 2nd and 3rd
+ * frame the same; a local four-seat run measured 47 → 121 kbps per seat with a checkpoint every 2nd frame (SYNC-04.4).
+ */
+export const OWN_CHECKPOINT_FRAMES = 3;
 /** The room's owner-only message: this seat's checkpoint after `tick` steps of round `round`. */
 export interface OwnCheckpointMessage { round: number; tick: number; checkpoint: RacerCheckpoint }
 /** Prediction never runs further than this ahead of the newest checkpoint (ticks; 0.75 s): beyond it, fall back. */
@@ -17,7 +20,7 @@ export const MAX_PREDICTION_TICKS = 45;
 const BLEND_LIMIT_M = 3;
 const BLEND_TAU_MS = 80;
 
-interface Press { ability: Ability; sequence: number; /** Step that applies it (the state after it is `tick`). */ tick: number; confirmed: boolean }
+interface Press { ability: Ability; sequence: number; /** Step that applies it (the state after it is `tick`). */ tick: number; confirmed: boolean; /** Its sound already played (once, whatever the replays). */ cued?: boolean }
 
 /**
  * SYNC-01.3–01.5: your own car simulated on this device with the shared 60 Hz rules, from the room's newest owner
@@ -38,6 +41,9 @@ export class OwnPredictor {
   /** Predicted positions by tick (recent), to notice a line this device compiled differently from the room. */
   private history = new Map<number, { x: number; z: number }>();
   private mismatches = 0;
+  /** SYNC-01.6: predicted Hop/Thrust sounds to play now, and those still waiting for the room's own event (ms). */
+  private cues: Ability[] = [];
+  private awaitingRoom: { ability: Ability; at: number }[] = [];
   /** Set when predictions keep disagreeing with the room by more than contacts explain: the caller falls back. */
   disabled = false;
   private offset?: { x: number; z: number; y: number; heading: number; at: number };
@@ -77,6 +83,19 @@ export class OwnPredictor {
     if (!applied) this.presses = this.presses.filter(p => p !== press);
     else { press.tick = tick; press.confirmed = true; }
     this.dirty = true;
+  }
+  /** SYNC-01.6: Hop/Thrust sounds the prediction started since the last call (play each once). */
+  takeCues() { return this.cues.splice(0); }
+  /**
+   * SYNC-01.6: the room's own Hop/Thrust event for this car arrived. True when its sound already played from the
+   * prediction (skip it); false when it did not (play it, e.g. a press made before prediction could draw).
+   */
+  heardFromRoom(ability: Ability, now = performance.now()) {
+    this.awaitingRoom = this.awaitingRoom.filter(c => now - c.at < 2000);
+    const i = this.awaitingRoom.findIndex(c => c.ability === ability);
+    if (i < 0) return false;
+    this.awaitingRoom.splice(i, 1);
+    return true;
   }
   /** Whether the prediction can draw the car at `target` (fractional ticks on the room's clock). */
   usable(target: number) {
@@ -137,7 +156,11 @@ export class OwnPredictor {
     const s = this.car.state;
     this.previous = { position: { ...s.position }, elevation: s.elevation, heading: s.heading };
     stepRacers(this.racers, this.track, this.tick * RULES.dt, this.log);
-    this.car.drainEvents(); this.car.takeOutcome('hop'); this.car.takeOutcome('thrust');
+    for (const event of this.car.drainEvents()) if (event.type === 'hop' || event.type === 'thrust') {
+      const press = this.presses.find(p => p.tick === next && p.ability === event.type && !p.cued);
+      if (press) { press.cued = true; this.cues.push(press.ability); this.awaitingRoom.push({ ability: press.ability, at: performance.now() }); }
+    }
+    this.car.takeOutcome('hop'); this.car.takeOutcome('thrust');
     this.tick = next;
     this.history.set(next, { x: s.position.x, z: s.position.z });
     if (this.history.size > 120) this.history.delete(this.history.keys().next().value!);

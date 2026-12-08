@@ -44,7 +44,9 @@ async function prepare(circuit, n, topology) {
     circuit,
     versions: health.tracks,
     laps: 3,
-    capacity: n
+    capacity: n,
+    // SYNC-04.4: clients opt in to owner checkpoints as the game does by default (DUEL_AUDIT_OWN_CHECKPOINT=0 to compare without).
+    ...(process.env.DUEL_AUDIT_OWN_CHECKPOINT === "0" ? {} : { ownCheckpoint: 1 })
   };
   const clients = [], traces = [], deadline = Date.now() + 12e4; let mark;
   for (let seat = 0; seat < n; seat++) {
@@ -107,6 +109,7 @@ async function prepare(circuit, n, topology) {
       });
     });
     room.onMessage("cooldowns", () => {});
+    room.onMessage("own", () => {});
     room.onMessage("error", console.error);
   }
   return {

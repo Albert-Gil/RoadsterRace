@@ -9,6 +9,7 @@ import { FramePlayback } from './duels/playback';
 import { RemoteCarDisplay, sampleCarPose } from './duels/car-pose';
 import { OwnCarDisplay } from './duels/own-car';
 import { OwnPredictor, type OwnCheckpointMessage } from './duels/own-predictor';
+import { RACE_CAMERA } from './presentation/race-camera';
 import { CoachCards } from './duels/coach';
 import type { Room } from '@colyseus/sdk';
 import { duelVenues, type RaceFrame, type RoomView } from './duels/protocol';
@@ -155,8 +156,41 @@ let ownDisplay:OwnCarDisplay|undefined;
 /** SYNC-01 owner prediction: on by default (owner decision 2026-12-08); `?ownPredict=0` turns it off for this browser, `?ownPredict=1` back on. */
 const predictOwn=(()=>{try{const flag=new URLSearchParams(location.search).get('ownPredict');if(flag==='0')localStorage.setItem('roadster.ownPredict','0');else if(flag==='1')localStorage.removeItem('roadster.ownPredict');return localStorage.getItem('roadster.ownPredict')!=='0';}catch{return true;}})();
 let ownPredictor:OwnPredictor|undefined,ownCheckpoint:OwnCheckpointMessage|undefined,ownPredicting=false;
+/** CAM-03.6 / CAM-03.7: the race camera choice (Follow by default, owner Q-CAM-4) and the follow zoom, per device. */
+const RACE_CAMERA_KEY='roadster.raceCamera',RACE_ZOOM_KEY='roadster.raceZoom';
+// Automated browsers (navigator.webdriver) default to the whole course so specs written for the fixed camera keep
+// their framing; a stored choice wins (tests/browser/race-camera.spec.ts stores Follow).
+let raceCameraChoice:'follow'|'course'=(()=>{try{const saved=localStorage.getItem(RACE_CAMERA_KEY);return saved==='course'||saved==='follow'?saved:navigator.webdriver?'course':'follow';}catch{return 'follow';}})();
+let raceSpan=(()=>{try{const v=Number(localStorage.getItem(RACE_ZOOM_KEY));return Number.isFinite(v)&&v>0?v:RACE_CAMERA.defaultSpanM;}catch{return RACE_CAMERA.defaultSpanM;}})();
+const followed={car:-1,x:0,z:0,vx:0,vz:0,at:0};
+function saveRaceCamera(){try{localStorage.setItem(RACE_CAMERA_KEY,raceCameraChoice);localStorage.setItem(RACE_ZOOM_KEY,String(Math.round(raceSpan*10)/10));}catch{/* The choice lasts for this visit. */}}
+/** Pinch, scroll and +/- zoom only while one player races with the Follow camera (owner Q-CAM-3, Q-CAM-6). */
+const raceZoomable=()=>phase==='racing'&&humans()===1&&raceCameraChoice==='follow';
+function setRaceSpan(span:number){const {min,max}=world.raceSpanLimits();raceSpan=Math.max(min,Math.min(max,span));}
+/**
+ * CAM-02 / CAM-03: aims the race camera from the drawn cars once per rendered frame. One player on the device: follow
+ * that player's car (online, the predicted car; a Speed Cup replay, the watched car). Several players: frame every
+ * car still racing. The finish, the Whole course choice and every other phase return to the fixed course view.
+ */
+function updateRaceCamera(ownFinished:boolean,finished:(i:number)=>boolean){
+  const now=performance.now(),dt=followed.at?Math.min(250,now-followed.at):16;followed.at=now;
+  if(raceCameraChoice==='course'||phase!=='racing'){world.setRaceCamera(null,dt);return;}
+  if(humans()===1){
+    const i=duel?Math.max(0,duel.seatIndex):0,car=world.vehicles[i]?.root.position;
+    if(!car||ownFinished){world.setRaceCamera(null,dt);followed.car=-1;return;}
+    const jump=Math.hypot(car.x-followed.x,car.z-followed.z);
+    if(followed.car!==i||jump>25||dt<=0){followed.vx=followed.vz=0;}
+    else{const k=1-Math.exp(-dt/150);followed.vx+=((car.x-followed.x)/(dt/1000)-followed.vx)*k;followed.vz+=((car.z-followed.z)/(dt/1000)-followed.vz)*k;}
+    followed.car=i;followed.x=car.x;followed.z=car.z;
+    world.setRaceCamera({mode:'follow',car:{x:car.x,y:car.y,z:car.z},velocity:{x:followed.vx,z:followed.vz},span:raceSpan},dt);
+    return;
+  }
+  const points=world.vehicles.slice(0,playerCount).filter((_,i)=>!finished(i)).map(v=>({x:v.root.position.x,y:v.root.position.y,z:v.root.position.z}));
+  world.setRaceCamera(points.length?{mode:'shared',points}:null,dt);
+}
 const duelQuery = new URLSearchParams(location.search);
-const shortRivalBuffer = duelQuery.get('duelRivalBuffer') === '80';
+// SYNC-02.1: the adaptive 80 ms rival buffer is the default since 2026-12-08 (owner: proceed); `?duelRivalBuffer=100` keeps the control.
+const shortRivalBuffer = duelQuery.get('duelRivalBuffer') !== '100';
 const playback = shortRivalBuffer ? FramePlayback.withShortRivalBuffer() : new FramePlayback();
 const motionTrace = duelQuery.has('motionTrace') ? createMotionTrace() : undefined;
 
@@ -373,7 +407,7 @@ const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = (() => {
   catch { return {}; }
 })();
 function saveRaceGraphics() { try { localStorage.setItem(RACE_GRAPHICS_KEY, JSON.stringify(raceGraphics)); } catch { /* Readings stay in memory only. */ } }
-const settingsView = () => ({ soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
+const settingsView = () => ({ raceCamera: raceCameraChoice, soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
 function refreshSettings(focus?: string) {
   const active = document.activeElement instanceof HTMLElement && settingsDialog.contains(document.activeElement) ? document.activeElement : null;
   settingsDialog.innerHTML = settingsPanel(settingsView());
@@ -856,6 +890,8 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'close-settings') closeSettings();
   if (action === 'sound') toggleSound();
   if (action === 'duel-tips') { CoachCards.reset(); const note = document.querySelector('#duel-tips-note'); if (note) note.textContent = 'Tips will show on your next Private Race.'; }
+  if (action === 'race-camera' && settingsDialog.open && (target!.dataset.camera === 'follow' || target!.dataset.camera === 'course')) { raceCameraChoice = target!.dataset.camera; saveRaceCamera(); refreshSettings(`[data-camera="${raceCameraChoice}"]`); return; }
+  if (action === 'race-zoom-reset' && settingsDialog.open) { raceSpan = RACE_CAMERA.defaultSpanM; saveRaceCamera(); refreshSettings('[data-action="race-zoom-reset"]'); showNotice('Race zoom reset.'); return; }
   if (action === 'graphics' && settingsDialog.open && isGraphicsChoice(target!.dataset.graphics)) { graphicsChoice = target!.dataset.graphics; graphicsPreference.choice = graphicsChoice; saveGraphicsPreference(graphicsPreference); world.setGraphics(graphicsChoice); refreshSettings(`[data-graphics="${graphicsChoice}"]`); }
   // A different backend needs a new engine: save and reload. Settings opens only on Home and race setup, so no race is lost.
   if (action === 'renderer' && settingsDialog.open && isRendererChoice(target!.dataset.renderer) && target!.dataset.renderer !== graphicsPreference.renderer) { graphicsPreference.renderer = target!.dataset.renderer; saveGraphicsPreference(graphicsPreference); const url = new URL(location.href); url.searchParams.delete('renderer'); location.replace(url); }
@@ -940,6 +976,33 @@ panel.addEventListener('change', event => {
 function appendSample(event: PointerEvent) {
   const point = world.groundPoint(event.clientX, event.clientY, drawing.last); if (point) drawing.add(point, event.timeStamp);
 }
+/**
+ * CAM-03.4 / CAM-03.5: pinch on the race canvas (two fingers), the mouse wheel and +/- zoom the Follow camera. Touches
+ * that start on Hop or Thrust belong to those controls (they never reach the canvas); a shared device has no pinch.
+ */
+const pinchPointers=new Map<number,{x:number;y:number}>();let pinchStart:{gap:number;span:number}|undefined;
+const pinchGap=()=>{const [a,b]=[...pinchPointers.values()];return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0;};
+canvas.addEventListener('pointerdown',e=>{
+  if(e.pointerType!=='touch'||!raceZoomable())return;
+  pinchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinchPointers.size===2){pinchStart={gap:pinchGap(),span:raceSpan};e.preventDefault();}
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!pinchPointers.has(e.pointerId))return;
+  pinchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinchStart&&pinchPointers.size===2&&raceZoomable()){const gap=pinchGap();if(gap>0&&pinchStart.gap>0)setRaceSpan(pinchStart.span*pinchStart.gap/gap);e.preventDefault();}
+});
+for(const type of ['pointerup','pointercancel'] as const)canvas.addEventListener(type,e=>{
+  if(!pinchPointers.delete(e.pointerId))return;
+  if(pinchStart&&pinchPointers.size<2){pinchStart=undefined;saveRaceCamera();}
+});
+canvas.addEventListener('wheel',e=>{if(!raceZoomable())return;e.preventDefault();setRaceSpan(raceSpan*Math.exp(Math.max(-200,Math.min(200,e.deltaY))*0.002));saveRaceCamera();},{passive:false});
+window.addEventListener('keydown',e=>{
+  if(!raceZoomable()||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
+  const zoomIn=e.code==='Equal'||e.code==='NumpadAdd',zoomOut=e.code==='Minus'||e.code==='NumpadSubtract';
+  if(!zoomIn&&!zoomOut)return;
+  e.preventDefault();setRaceSpan(raceSpan*(zoomIn?1/1.25:1.25));saveRaceCamera();
+});
 canvas.addEventListener('pointerdown', e => {
   if (phase !== 'drawing' || drawing.overview || drawing.drawing || cupRun?.locking || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (world.cameraMoving && !drawing.samples.length) { e.preventDefault(); return; }
@@ -1188,7 +1251,7 @@ async function openDuel({code='',reclaimed,returnCircuit=activeCircuit.id,rejoin
     duel=new DuelClient({
       predictOwn,
       ownCheckpoint(message){ownCheckpoint=message;ownPredictor?.accept(message);},
-      ownPress(ability,sequence,round){const latest=playback.latest;if(ownPredictor&&latest&&!latest.countdown&&round===ownPredictor.round)ownPredictor.press(ability,sequence,latest.tick+playback.aheadOf(latest,performance.now(),duel?.oneWayMs??0)/(1000/60));},
+      ownPress(ability,sequence,round){const latest=playback.latest;if(ownPredictor&&latest&&!latest.countdown&&round===ownPredictor.round)ownPredictor.press(ability,sequence,latest.tick+playback.predictionLead(latest,performance.now(),duel?.oneWayMs??0)/(1000/60));},
       ownResult(r){if(ownPredictor&&r.round===ownPredictor.round)ownPredictor.confirm(r.sequence,r.outcome==='fired'||r.outcome==='recharging',r.tick);},
       clockWarning(final){audio.cue(final?'clock-final':'clock-tick');},
       driver:{...preferences.drivers[0],name:cleanDriverName(preferences.drivers[0].name,0)},
@@ -1241,7 +1304,8 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
   const next=frame.countdown?'countdown':view.phase==='results'?'results':'racing';
   if(phase!==next){setPhase(next);if(next==='racing')audio.cue('start');}
   if(frame.countdown){const beat=Math.ceil(frame.countdown/60);countdownElement.dataset.lights=String(4-beat);document.querySelector('#countdown-value')!.textContent=String(beat);if(first||beat!==countdownBeat)audio.cue('countdown');countdownBeat=beat;}
-  if(!document.hidden){for(const e of frame.events){audio.cue(e.type,e.intensity);if(e.type==='landing'||e.type==='collision'||e.type==='car-impact')world.vehicles[e.player].impact(e.time,e.type==='landing');if(e.point&&(e.type==='landing'||e.type==='splash'))world.feedback(e.point,e.type==='splash');}
+  // SYNC-01.6: your own Hop/Thrust already sounded when the prediction applied the press; play the room's copy only otherwise.
+  if(!document.hidden){for(const e of frame.events){if(!((e.type==='hop'||e.type==='thrust')&&duel&&e.player===duel.seatIndex&&ownPredictor?.heardFromRoom(e.type)))audio.cue(e.type,e.intensity);if(e.type==='landing'||e.type==='collision'||e.type==='car-impact')world.vehicles[e.player].impact(e.time,e.type==='landing');if(e.point&&(e.type==='landing'||e.type==='splash'))world.feedback(e.point,e.type==='splash');}
     const s=frame.cars[duel!.seatIndex];if(s)audio.mix({active:next==='racing'&&!s.finished,speed:s.speed,slip:s.drifting?Math.abs(s.slipAngle):0,sand:s.sandAmount});}
   updateHud();
 }
@@ -1302,8 +1366,9 @@ try {
                 if (ownCheckpoint) ownPredictor.accept(ownCheckpoint);
               }
               const roomBusy = latest.countdown > 0 || ownCar.finished || ownCar.recoveryWaiting || ownCar.time < ownCar.recoveringUntil;
-              const predicted = ownPredictor && !roomBusy ? ownPredictor.pose(latest.tick + lead / (1000 / 60), now) : undefined;
+              const predicted = ownPredictor && !roomBusy ? ownPredictor.pose(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now) : undefined;
               ownPredicting = !!predicted;
+              if (ownPredictor) for (const cue of ownPredictor.takeCues()) audio.cue(cue);
               const pose = predicted ?? fallback, p = predicted && ownPredictor!.state;
               const state = p ? { ...ownCar, movement: p.movement, speed: p.speed, verticalVelocity: p.verticalVelocity, drifting: p.drifting, surface: p.surface,
                 sandAmount: p.sandAmount, slipAngle: p.slipAngle, steeringRate: p.steeringRate, acceleration: p.acceleration, thrustUntil: p.thrustUntil, hopCount: p.hopCount } : ownCar;
@@ -1318,6 +1383,7 @@ try {
         };
       }
       updateVehicles(1);
+      updateRaceCamera(!!latest?.cars[own]?.finished,i=>!!latest?.cars[i]?.finished);
       // A full-screen paddock hides the scene: skip drawing it until the paddock starts to fade out (the race
       // sample still counts the hidden time, B28b).
       if(!duel.covering){
@@ -1364,6 +1430,7 @@ try {
         if (event.type === 'finish' && playerCount > 1) showNotice(`${driverName(event.player)} finished · ${formatTime(event.time)}`);
       }
       updateVehicles(alpha); updateHud();
+      updateRaceCamera(session.racers[0].state.finished,i=>session.racers[i]?.state.finished??true);
       const human=session.racers[0].state;world.setGhost(sessionOptions.mode==='time-trial'&&preferences.ghost!==false&&activeGhost?replayPose(activeGhost,Math.max(0,human.time-human.lapStartedAt)):null);
       const moving = session.racers.map(racer => racer.state).filter(s => !s.finished);
       audio.mix({ active: true, speed: Math.max(0, ...moving.map(s => s.speed)), dirt:!!activeTrack.surface, snow:activeTrack.surface==='packed-snow', slip: Math.max(0, ...moving.map(s => s.drifting ? clamp(Math.abs(s.slipAngle) * 2, 0.1, 1) : 0)), sand: Math.max(0, ...moving.map(s => s.sandAmount)) });

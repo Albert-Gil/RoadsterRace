@@ -9,6 +9,7 @@ import { roadEdges } from '../core/road-geometry';
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine';
 import { createWebGLEngine, rendererName } from './engine';
 import { Camera } from '@babylonjs/core/Cameras/camera';
+import { RACE_CAMERA, followPose, poseOf, sharedPose, smoothPose, spanForDistance, type RacePose, type Vec3 } from './race-camera';
 import { FreeCamera } from '@babylonjs/core/Cameras/freeCamera';
 import { Color3, Color4 } from '@babylonjs/core/Maths/math.color';
 import { Vector2, Vector3, Matrix } from '@babylonjs/core/Maths/math.vector';
@@ -63,7 +64,7 @@ import { RULES } from '../core/simulation';
 import { planningHeight } from './planning-height';
 import { JumpFeedback } from './jump-feedback';
 
-interface CameraFrame{away:Vector3;right:Vector3;up:Vector3;cx:number;cy:number;rx:number;ry:number;tangent:number;aspect:number;distance:number;height:(p:Point)=>number}
+interface CameraFrame{away:Vector3;right:Vector3;up:Vector3;cx:number;cy:number;rx:number;ry:number;tangent:number;aspect:number;distance:number;center:Vector3;height:(p:Point)=>number}
 
 export type { RaceFrameSample } from './race-sampler';
 export class GameScene {
@@ -77,6 +78,43 @@ export class GameScene {
   /** True while the drawing camera glides between sectors; drawing input waits. */
   /** A finger that catches the moving continuation handle owns the camera until release. */
   holdDrawingView() { this.cameraTween = undefined; }
+  /** CAM-04.2: the dynamic race camera's smoothed pose while racing (undefined: the fixed course view). */
+  private racePose?:RacePose;
+  private readonly racePosition=new Vector3();private readonly raceTarget=new Vector3();
+  /** Spans the race camera may show (m): the minimum, and the whole course. */
+  raceSpanLimits(){const f=this.cameraFrame;return f?{min:Math.min(RACE_CAMERA.minSpanM,spanForDistance(f,f.distance)),max:spanForDistance(f,f.distance)}:{min:RACE_CAMERA.minSpanM,max:RACE_CAMERA.minSpanM};}
+  /** Whether the race camera currently differs from the fixed course view (tests and diagnostics). */
+  get raceCameraActive(){return !!this.racePose;}
+  /**
+   * CAM-03 / CAM-02: aim the race camera this frame. `follow` keeps one car (with a look-ahead) at `span` metres
+   * across; `shared` frames every point. null (or any phase other than racing) returns smoothly to the course view.
+   * Presentation only: it reads drawn positions and never touches race state.
+   */
+  setRaceCamera(goal:{mode:'follow';car:Vec3;velocity:{x:number;z:number};span:number}|{mode:'shared';points:readonly Vec3[]}|null,dtMs:number){
+    const f=this.cameraFrame;
+    if(!goal||!f||this.layoutMode!=='racing'){
+      if(this.racePose&&f&&this.layoutMode==='racing'){
+        // Glide back to the whole course (the finish, or Follow turned off) instead of cutting.
+        const fit=poseOf(f,{center:f.center,distance:f.distance});
+        this.cameraTween=this.reducedMotion.matches?undefined:{fromPos:this.camera.position.clone(),fromTarget:this.camera.getTarget().clone(),toPos:new Vector3(fit.position.x,fit.position.y,fit.position.z),toTarget:new Vector3(fit.target.x,fit.target.y,fit.target.z),distance:f.distance,start:performance.now(),duration:700};
+        if(!this.cameraTween)this.applyCameraFit(new Vector3(fit.position.x,fit.position.y,fit.position.z),new Vector3(fit.target.x,fit.target.y,fit.target.z),f.distance);
+      }
+      this.racePose=undefined;return;
+    }
+    this.cameraTween=undefined;
+    const goalPose=goal.mode==='follow'?followPose(f,goal.car,goal.velocity,goal.span):sharedPose(f,goal.points);
+    this.racePose=smoothPose(this.racePose??{center:{x:f.center.x,y:f.center.y,z:f.center.z},distance:f.distance},goalPose,dtMs,goal.mode==='shared');
+    this.applyRacePose();
+  }
+  private applyRacePose(){
+    const f=this.cameraFrame,pose=this.racePose;
+    if(!f||!pose||this.layoutMode!=='racing')return false;
+    const {position,target}=poseOf(f,pose);
+    this.camera.minZ=Math.max(1,pose.distance/100);this.camera.maxZ=Math.max(1000,f.distance+600);
+    this.racePosition.set(position.x,position.y,position.z);this.raceTarget.set(target.x,target.y,target.z);
+    this.camera.position.copyFrom(this.racePosition);this.camera.setTarget(this.raceTarget);
+    return true;
+  }
   get cameraMoving(){return !!this.cameraTween;}
   /** Sector-view glides started so far (diagnostics and tests: a slow frame can start and finish one unseen). */
   cameraGlides=0;
@@ -413,7 +451,7 @@ export class GameScene {
     const aspect = this.engine.getRenderWidth() / this.engine.getRenderHeight();
     const fitTerrain=!!this.track.terrain&&interactive,key=[w,h,left,rightInset,top,bottom,aspect].map(n=>n.toFixed(5)).join('/');
     const cached = interactive ? this.overviewFits.get(key) : undefined;
-    if(cached){this.cameraFrame=cached.frame;if(!this.applyDrawingFocus(false))this.applyCameraFit(cached.position,cached.target,cached.distance);return;}
+    if(cached){this.cameraFrame=cached.frame;if(!this.applyDrawingFocus(false)&&!this.applyRacePose())this.applyCameraFit(cached.position,cached.target,cached.distance);return;}
     const elevation = (this.scenery==='airport'?(w<h?laxFramingAppearance.portraitElevation:laxAppearance.cameraElevation):this.scenery==='naval'?(w<h?fleetCamera.portraitElevation:Math.min(w,h)<=500?fleetCamera.phoneElevation:fleetCamera.desktopElevation):Math.max(this.scenery==='yosemite'?yosemiteAppearance.cameraElevation:0,Math.min(w,h)<=500?sceneTuning.camera.compactElevationDegrees:sceneTuning.camera.elevationDegrees)) * Math.PI / 180;
     const tangent = Math.tan(this.camera.fov / 2);
     const paths = [this.track.centerline,...(this.track.jumps??[]).map(j=>j.branch),...(this.track.hopShortcuts??[]).map(j=>j.branch)];
@@ -471,13 +509,13 @@ export class GameScene {
     // Narrow portrait fits may place the camera beyond the old 1000 m far plane.
     // Keep the whole venue visible and retain depth precision at the road surface.
     const position=away.scale(cameraDistance).add(offset);
-    this.cameraFrame={away,right,up,cx,cy,rx,ry,tangent,aspect,distance:cameraDistance,height:(p:Point)=>this.track.decks?(deckPlanningHeight(p,this.track)??0):this.track.terrain?terrainElevation(p,this.track):planningHeight(p,this.track)};
+    this.cameraFrame={away,right,up,cx,cy,rx,ry,tangent,aspect,distance:cameraDistance,center:courseCenter,height:(p:Point)=>this.track.decks?(deckPlanningHeight(p,this.track)??0):this.track.terrain?terrainElevation(p,this.track):planningHeight(p,this.track)};
     if (interactive) {
       if (this.overviewFits.size >= 8) this.overviewFits.delete(this.overviewFits.keys().next().value!);
       this.overviewFits.set(key, { position, target: offset, distance: cameraDistance, frame: this.cameraFrame });
     }
     // Input/projection can run before the next rendered frame after a mode change.
-    if(!this.applyDrawingFocus(false))this.applyCameraFit(position,offset,cameraDistance);
+    if(!this.applyDrawingFocus(false)&&!this.applyRacePose())this.applyCameraFit(position,offset,cameraDistance);
   }
   /**
    * Phone sector drawing: the overview's own orientation, `zoom` times closer, positioned to show
@@ -525,6 +563,7 @@ export class GameScene {
   }
   setLayout(mode: string) {
     if (mode !== 'drawing') { this.drawingFocus = null; this.cameraTween = undefined; }
+    if (mode !== 'racing') this.racePose = undefined;
     this.layoutMode = mode;
     const menu=['welcome','setup','results'].includes(mode);
     this.scene.imageProcessingConfiguration.exposure = this.scenery==='night-city' ? (menu?nightAppearance.menuExposure:nightAppearance.gameExposure) : (menu ? 0.45 : 1.12);
