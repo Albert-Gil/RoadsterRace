@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — SYNC-04.4 Render cost recorded (owner run)
+
+- **Start line:** [record](docs/benchmarks/2026-12-09-sync-04-4-checkpoints-render.md); raw data in `docs/benchmarks/results/2026-12-09-sync-04-4-*`.
+- Range `cf6b55a` · this release (docs only; claimed and released in one commit). Owner ran `artifacts\sync044.ps1` on `cf6b55a` (48/48 room runs, no stops). Against OI-8 (same pairs, before checkpoints): race download per seat 47 → about 100 kbps; CPU while racing +5 / +4 / −1 ms/s (Newport, Canyon + Golden Gate, San Diego Fleet), whole window 65.8 → 67.6 ms/s; gaps and San Diego Fleet `behindMs` overload unchanged; all 322 stalls throttled. Plan, roadmap and OI-8 rows updated.
+- Checks: the comparison computed with the same script from both runs' summary and minute files.
+- **Codex verify:** the comparison table against the two raw files. **Owner:** OI-8 limits stand (no new decision needed); six seats not supported by this data.
+
 ### 2026-12-08 — Claude Code — SYNC-01.7 predicted rival contact on by default (owner)
 
 - **Start line:** `ownContact` in [`main.ts`](src/main.ts) (follows `predictOwn`).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `2b4f941` · this release (claimed and released in one commit). Owner: zoom works well but went in too far. Closest view 30 m → 60 m across (default 70 m unchanged); a saved zoom below 60 m loads as 60 m. AGENTS.md and the CAM plan updated.
 - Checks: typecheck, `vitest` 1,386, browser `race-camera` 3/3.
 - **Codex verify:** pinch, wheel and +/- all stop at 60 m. **Owner:** say if the 70 m default should also open wider.
-
-### 2026-12-08 — Claude Code — RESP-01–RESP-10: menus and screens fit every iPhone size
-
-- **Start line:** [`tools/ui-audit/`](tools/ui-audit/) (`inspect.mjs` detector, `screens.mjs`, `responsive-audit.mjs`); RESP block at the end of [`style.css`](src/style.css); `standingsTable` in [`cup/client.ts`](src/cup/client.ts); [plan](docs/plans/pending/responsive-ui.md).
-- Range `28584f8` (claim) · this release. Audit of 13 screens × iPhone SE/13/17 Pro/17 Pro Max, portrait and landscape: 55 findings on the small phone (split titles, wrapped buttons and circuit lengths, cup standings splitting words, small targets) → 0 of 104 checks, also with 20-character driver names. No word breaks mid-word (`overflow-wrap:break-word`); buttons and kickers stay on one line; circuit cards and challenge titles scale with their card; cup standings scroll sideways instead of clipping; room code drops under the title on narrow panels. New guards: browser `responsive.spec` (SE, 13) and duel `responsive.spec` (online screens).
-- Checks: typecheck, `vitest` 1,386, browser `responsive`, `race-settings`, `drawing-layout` pass; duel `responsive`, `cup` pass (`CUP-05` caught a clipped standings table, fixed). Local `presentation-polish` race tests are paused by a window blur in this sandbox; they fail the same way on `84b38ae`, which passed CI #327 (environment, not this change).
-- **Codex verify:** no clipped text (`overflow:hidden` on buttons only ellipsizes); landscape on small phones. **Owner:** RESP-11 check on a real iPhone 13/SE.
