@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — Fix CI run #333: latency check now allows a real room reversal
+
+- **Start line:** own-car backward check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
+- Range `a773b15` · this release (claimed and released in one commit). Run #333 (`a773b15`, private-duels shard 1) failed `latency 150 ms ± 40 ms`: the shown car stepped back about 4 m three times. The failure report shows the room's own car itself moving back along its route (`serverDistance` 209.6 → 200.8 m over ticks 651–738, about 6 m/s, grounded, no recovery, no predicted contact), and the prediction following it, so this was room physics, not a display fault, and unrelated to the zoom/ramp/Radio changes (Radio passed in #332; ramps are not on Newport). The check now fails only on a backward step the room's car did not make (its route distance fell by more than 0.5 m).
+- Checks: duel `latency` locally (pass). Deploy was skipped in #333, so the zoom and ramps go live with this push.
+- **Codex verify:** why the room car reversed for 1.5 s (contact push at low speed?) — open question, not covered by this fix.
+
 ### 2026-12-09 — Claude Code — Wider race zoom; built launch ramps on Yosemite and Grand Canyon crests (owner)
 
 - **Start line:** `defaultSpanFor` and `RACE_CAMERA` in [`race-camera.ts`](src/presentation/race-camera.ts), `raceZoom`/`raceSpan()` in `main.ts`; [`launch-ramp.ts`](src/presentation/launch-ramp.ts) used by `buildYosemite` and `buildCanyon`.
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `ecea5f6` · this release (docs only; claimed and released in one commit). Owner asked to plan the hybrid researched today: one deterministic C# simulation on phones and server, only lines and Hop/Thrust presses sent, local rewind/replay for late rival presses, server checksums/checkpoints as authority. 25 tasks in five phases (contracts and race corpus, C# core and cross-device determinism, bake-off against Photon Quantum, production netcode, transition) with sizes, verification and blockers; U4 row and roadmap updated. NET-01.1–01.3 need no Unity and can start in the web project.
 - Checks: docs only.
 - **Codex verify:** sizing and blockers; whether the corpus (NET-01.3) captures enough for contact parity. **Owner:** answer Q-NET-1–5.
-
-### 2026-12-09 — Claude Code — SYNC-04.4 Render cost recorded (owner run)
-
-- **Start line:** [record](docs/benchmarks/2026-12-09-sync-04-4-checkpoints-render.md); raw data in `docs/benchmarks/results/2026-12-09-sync-04-4-*`.
-- Range `cf6b55a` · this release (docs only; claimed and released in one commit). Owner ran `artifacts\sync044.ps1` on `cf6b55a` (48/48 room runs, no stops). Against OI-8 (same pairs, before checkpoints): race download per seat 47 → about 100 kbps; CPU while racing +5 / +4 / −1 ms/s (Newport, Canyon + Golden Gate, San Diego Fleet), whole window 65.8 → 67.6 ms/s; gaps and San Diego Fleet `behindMs` overload unchanged; all 322 stalls throttled. Plan, roadmap and OI-8 rows updated.
-- Checks: the comparison computed with the same script from both runs' summary and minute files.
-- **Codex verify:** the comparison table against the two raw files. **Owner:** OI-8 limits stand (no new decision needed); six seats not supported by this data.

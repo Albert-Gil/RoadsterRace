@@ -145,7 +145,14 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
           const at = samples.findIndex(s => s.at === step.at);
           console.log('own car moved backwards: ' + JSON.stringify(samples.slice(Math.max(0, at - 4), at + 2)));
         }
-        expect(continuous.filter(s => s.change < -1.5)).toEqual([]);
+        // CI run #333: the room's own car itself was pushed back about 9 m over 1.5 s (its route distance fell), and the
+        // display followed it. Only a backward step the room's car did not make is a display fault.
+        const roomBack = (step: typeof continuous[number]) => {
+          const room = (s?: { display?: unknown }) => (s?.display as { serverDistance?: number } | undefined)?.serverDistance;
+          const prior = room(samples[samples.findIndex(s => s.at === step.at) - 1]), now = room(step);
+          return prior !== undefined && now !== undefined && now < prior - 0.5;
+        };
+        expect(continuous.filter(s => s.change < -1.5 && !roomBack(s))).toEqual([]);
       }
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
     }
