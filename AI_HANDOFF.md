@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — Why the car went backwards in CI run #333 (offline replay)
+
+- **Start line:** [record](docs/benchmarks/2026-12-09-latency-reversal-replay.md); [`replay-latency-reversal.mjs`](tools/duel-audit/replay-latency-reversal.mjs).
+- Range `04196a4` · this release (tool and docs only; claimed and released in one commit). Replaying the latency spec's race in the room's `LocalRace` over 40 press timings: 20 show the host's line distance falling > 1.5 m at the coastal-launch hairpin, all with zero car contacts. Cause: after six back-to-back Thrusts the car enters the hairpin too fast and slides at 95–110° slip on sand for about 5 s; its nearest line point jumps across the hairpin and slides back. No presses or one Thrust: no slide (max 0.37 rad). Not netcode; the #333 test fix stands.
+- Checks: the replay tool (deterministic); no game code changed.
+- **Owner:** is a ~110° slide into the sand after repeated Thrusts into a hairpin the intended handling?
+
 ### 2026-12-09 — Claude Code — Fix CI run #335: predicted Hop may show before the room's snapshot
 
 - **Start line:** "shown in a rendered frame" check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `4a76619` · this release (claimed and released in one commit). Owner: after the host submitted, the other driver's time dropped to 5 s (B35.3's shared final window). Now the first line changes nothing; every driver keeps the full 30 s plus 5 s for loading (35 s shown), and the race still starts early once every line is in. The machine keeps the B35.3 capability (its unit tests unchanged) but the room server no longer enables it. Server bundle changed: CI redeploys Render. Docs: PRIVATE_DUELS, B35.3 row withdrawn.
 - Checks: typecheck, `vitest` private-duels 26/26 (rewritten: host submits, guest still has > 25 s and no `finalDrawing`), room-machine 38/38.
 - **Codex verify:** nothing else shortens the window (preparation, Away seats). **Owner:** a two-phone private race where one submits early.
-
-### 2026-12-09 — Claude Code — Fix CI run #333: latency check now allows a real room reversal
-
-- **Start line:** own-car backward check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
-- Range `a773b15` · this release (claimed and released in one commit). Run #333 (`a773b15`, private-duels shard 1) failed `latency 150 ms ± 40 ms`: the shown car stepped back about 4 m three times. The failure report shows the room's own car itself moving back along its route (`serverDistance` 209.6 → 200.8 m over ticks 651–738, about 6 m/s, grounded, no recovery, no predicted contact), and the prediction following it, so this was room physics, not a display fault, and unrelated to the zoom/ramp/Radio changes (Radio passed in #332; ramps are not on Newport). The check now fails only on a backward step the room's car did not make (its route distance fell by more than 0.5 m).
-- Checks: duel `latency` locally (pass). Deploy was skipped in #333, so the zoom and ramps go live with this push.
-- **Codex verify:** why the room car reversed for 1.5 s (contact push at low speed?) — open question, not covered by this fix.
