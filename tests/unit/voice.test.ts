@@ -86,7 +86,7 @@ describe('LiveKit voice adapter', () => {
   });
 });
 
-it('routes voice grants to authenticated seats and ignores guest moderation and post-lobby requests', async () => {
+it('routes voice grants to authenticated seats, ignores guest moderation and keeps Radio through the race', async () => {
   const http = createServer();
   const server = new Server({ transport: new WebSocketTransport({ server: http }), greet: false, gracefullyShutdown: false });
   const requests: { method: string; identity: string; permission?: { canPublish: boolean } }[] = [];
@@ -136,18 +136,11 @@ it('routes voice grants to authenticated seats and ignores guest moderation and 
     expect(requests.map(r => r.permission?.canPublish)).toEqual([true, false]);
     host.send('start');
     await vi.waitFor(() => expect(g.view?.phase).toBe('drawing'));
-    expect(g.view?.radio).toBeUndefined();
-    const drawingUpdates = g.updates;
-    guest.send('voice-join', { generation });
+    // Owner 2026-12-09: the same voice window stays open while drawing and racing; nothing is revoked.
+    expect(g.view?.radio?.generation).toBe(generation);
     guest.send('voice-mic', { generation, enabled: true });
-    guest.send('sync');
-    await vi.waitFor(() => expect(g.updates).toBeGreaterThan(drawingUpdates));
-    await vi.waitFor(() => expect(requests.some(r => r.method === 'DeleteRoom')).toBe(true));
-    await vi.waitFor(() => expect(requests.filter(r => r.method === 'RemoveParticipant')).toHaveLength(1));
-    expect(g.grants).toHaveLength(1);
-    expect(requests.map(r => r.method)).toEqual([
-      'UpdateParticipant', 'UpdateParticipant', 'DeleteRoom', 'RemoveParticipant',
-    ]);
+    await vi.waitFor(() => expect(requests.filter(r => r.permission?.canPublish === true)).toHaveLength(2));
+    expect(requests.some(r => r.method === 'DeleteRoom' || r.method === 'RemoveParticipant')).toBe(false);
   } finally {
     await Promise.allSettled(sockets.map(socket => socket.leave()));
     await server.gracefullyShutdown(false);
@@ -157,50 +150,23 @@ it('routes voice grants to authenticated seats and ignores guest moderation and 
 }, 15000);
 
 describe('room voice lifetime', () => {
-  it('opens a new listen-only window at results and resets it on returning to the lobby', async () => {
-    const { voice, provider, generation } = fixture();
-    const lobby = voice.join('host', generation)!;
-    for (const phase of ['drawing', 'staging', 'countdown', 'racing'] as const) {
-      voice.phase(phase);
-      expect(voice.offer).toBeUndefined();
-    }
-    voice.phase('results');
-    await vi.waitFor(() => expect(voice.offer).toBeDefined());
-    const results = voice.offer!.generation;
-    expect(results).not.toBe(generation);
-    expect(voice.join('host', generation)).toBeUndefined();
-    const postRace = voice.join('host', results)!;
-    expect(postRace.identity).not.toBe(lobby.identity);
-    expect(provider.mic).not.toHaveBeenCalled();
-    voice.phase('lobby');
-    expect(voice.offer).toBeUndefined();
-    await vi.waitFor(() => expect(voice.offer).toBeDefined());
-    expect(voice.offer!.generation).not.toBe(results);
-    expect(voice.join('host', results)).toBeUndefined();
-    expect(provider.remove.mock.calls.map(([, identity]) => identity)).toEqual([lobby.identity, postRace.identity]);
-  });
-
-  it('starts each lobby muted and discards stale grants and mic updates on the boundary', async () => {
+  it('keeps one window, its grants and mic choices through every phase until the room closes (owner 2026-12-09)', async () => {
     const { voice, provider, send, generation } = fixture();
     const host = voice.join('host', generation)!;
-    const neverConnected = voice.join('guest', generation)!;
-    expect(voice.join('host', generation)).toBe(host);
-    expect(provider.mic).not.toHaveBeenCalled();
-    let finish!: (answer: boolean) => void;
-    provider.mic.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
     voice.mic('host', generation, true);
-    voice.phase('drawing');
+    await vi.waitFor(() => expect(provider.mic).toHaveBeenCalledOnce());
+    for (const phase of ['preparing', 'drawing', 'staging', 'countdown', 'racing', 'results', 'lobby', 'drawing'] as const) {
+      voice.phase(phase);
+      expect(voice.offer?.generation).toBe(generation);
+      expect(voice.join('host', generation)?.identity).toBe(host.identity);
+    }
+    expect(provider.clear).not.toHaveBeenCalled();
+    expect(provider.remove).not.toHaveBeenCalled();
+    expect(send.mock.calls.filter(([, state]) => state.kind === 'closed')).toEqual([]);
+    voice.phase('closed');
     expect(voice.offer).toBeUndefined();
-    expect(voice.join('guest', generation)).toBeUndefined();
-    await vi.waitFor(() => expect(provider.clear).toHaveBeenCalledWith(expect.stringContaining('rr-GAME2-')));
-    expect(provider.remove.mock.calls.map(([, id]) => id)).toEqual([host.identity, neverConnected.identity]);
-    finish(true);
-    voice.phase('lobby');
-    await vi.waitFor(() => expect(voice.offer).toBeDefined());
-    expect(voice.offer!.generation).not.toBe(generation);
     expect(voice.join('host', generation)).toBeUndefined();
-    expect(voice.join('host', voice.offer!.generation)?.identity).not.toBe(host.identity);
-    expect(send.mock.calls.filter(([, state]) => state.kind === 'mic' && state.enabled)).toEqual([]);
+    await vi.waitFor(() => expect(provider.remove.mock.calls.map(([, id]) => id)).toEqual([host.identity]));
   });
 
   it('clears the provider room once, then still revokes unused and departed identities', async () => {
@@ -212,31 +178,27 @@ describe('room voice lifetime', () => {
     await vi.waitFor(() => expect(voice.join('guest', generation)?.identity).not.toBe(departed.identity));
     provider.remove.mockClear();
     provider.clear.mockClear();
-    voice.phase('drawing');
+    voice.phase('closed');
     await vi.waitFor(() => expect(provider.clear).toHaveBeenCalledOnce());
     await vi.waitFor(() => expect(provider.remove).toHaveBeenCalledTimes(2));
     expect(provider.remove.mock.calls.map(([, id]) => id).sort()).toEqual([connected.identity, unused.identity].sort());
     expect(provider.remove.mock.calls.map(([, id]) => id)).not.toContain(departed.identity);
   });
 
-  it('keeps later lobbies unavailable until failed cleanup is confirmed', async () => {
+  it('after a provider failure, reopens Radio only once cleanup is confirmed', async () => {
     let retry!: () => void;
     const wait = vi.fn(() => new Promise<void>(resolve => { retry = resolve; }));
     const { voice, provider, generation, changed } = fixture(wait);
     voice.join('host', generation);
     voice.join('guest', generation);
-    provider.clear.mockRejectedValueOnce(new Error('offline'));
-    provider.remove.mockRejectedValueOnce(new Error('offline'));
-    voice.phase('racing');
-    voice.phase('lobby');
+    // The guest's revocation fails: the window closes as unavailable; its cleanup also fails once.
+    provider.remove.mockRejectedValueOnce(new Error('offline')).mockRejectedValueOnce(new Error('offline'));
+    voice.leave('guest', generation);
     await vi.waitFor(() => expect(wait).toHaveBeenCalledWith(500));
     expect(voice.offer).toBeUndefined();
-    expect(changed).not.toHaveBeenCalled();
+    expect(changed).toHaveBeenCalledOnce();
     retry();
-    await vi.waitFor(() => expect(changed).toHaveBeenCalledOnce());
-    // First wave: clear fails, one remove fails and one succeeds; retry clears once then finishes removes.
-    expect(provider.clear.mock.calls.length).toBeGreaterThanOrEqual(1);
-    expect(provider.remove.mock.calls.length).toBeGreaterThanOrEqual(3);
+    await vi.waitFor(() => expect(changed).toHaveBeenCalledTimes(2));
     expect(voice.offer?.generation).not.toBe(generation);
     voice.phase('closed');
     voice.phase('lobby');

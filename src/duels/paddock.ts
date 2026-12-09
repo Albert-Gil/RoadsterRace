@@ -75,7 +75,7 @@ function button(label: string, action: () => void, primary = false) {
 }
 type MicStatus = 'muted' | 'on' | 'off';
 const MIC_LABEL: Record<MicStatus, string> = { muted: 'Muted', on: 'Mic on', off: 'Radio off' };
-function micIcon() {
+export function micIcon() {
   const icon = el('span', '', 'mic-icon');
   icon.setAttribute('aria-hidden', 'true');
   icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3"/><path class="mic-slash" d="m3 3 18 18"/></svg>';

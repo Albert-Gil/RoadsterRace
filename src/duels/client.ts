@@ -9,7 +9,7 @@ import { checkRoomCode, decodeSince, encodeSince } from './codes';
 import { describeDuelError, duelError, duelErrorAction, DuelFailure, mapConnectionFailure, type ConnectionAttempt, type DuelError } from './errors';
 import { judgeHealth, recheckWhileUpdating, RECHECK_WINDOW_MS, type HealthReply, type HealthVerdict } from './compatibility';
 import { newerBuildDeployed } from '../app/stale-build';
-import { DEFAULT_DUEL_LAPS, Paddock, type EntryForm } from './paddock';
+import { DEFAULT_DUEL_LAPS, micIcon, Paddock, type EntryForm } from './paddock';
 import { duelScreen, loadedToReport } from './screen';
 import { CoachCards } from './coach';
 import { cleanDriverName } from '../presentation/race-settings';
@@ -28,6 +28,8 @@ interface Hooks {
   lobby():void;
   home():void;
   radioMusic?(connected:boolean):void;
+  /** Another driver is talking on Radio: the game mix ducks under the voice (owner 2026-12-09: Radio during races). */
+  radioSpeaking?(others:boolean):void;
   /** SYNC-01 trial: predict your own car. The room then sends `own` checkpoints, and presses and replies are reported. */
   predictOwn?: boolean;
   ownCheckpoint?(message:OwnCheckpointMessage):void;
@@ -95,6 +97,8 @@ export class DuelClient {
     },view=>{
       this.paddock.setRadio(view);
       this.hooks.radioMusic?.(view?.state==='joined'||view?.state==='reconnecting');
+      this.hooks.radioSpeaking?.(!!view?.speakers.some(id=>id!==this.seatId));
+      this.renderRadioHud(view);
     },undefined,enabled=>{if(this.room&&this.seatId)storeHeldMic(this.room.roomId,this.seatId,enabled);});
     this.paddock=new Paddock(paint=>color.get(paint)??'#8a96a3',circuit=>hooks.circuitArt?.(circuit),{
       start:()=>this.room?.send('start'),
@@ -375,6 +379,26 @@ export class DuelClient {
   private offerRadio(){
     const view=this.view;
     this.radio.offer(view&&this.seatId&&!this.closed&&!this.gone&&!this.disconnected&&!this.radioPagePaused&&!document.hidden&&radioAvailableIn(view.phase)?view.radio?.generation:undefined);
+    this.renderRadioHud();
+  }
+  /** Radio's mic button while the paddock is away (drawing, staging, countdown, racing): owner 2026-12-09. */
+  private radioHudButton?:HTMLButtonElement;
+  private renderRadioHud(radio=this.radio.status){
+    const phase=this.view?.phase;
+    const show=!!radio&&(radio.state==='joined'||radio.state==='reconnecting')&&!this.closed&&!this.gone&&!!phase&&phase!=='lobby'&&phase!=='results';
+    if(!show){if(this.radioHudButton)this.radioHudButton.hidden=true;return;}
+    let b=this.radioHudButton;
+    if(!b){
+      b=this.radioHudButton=document.createElement('button');
+      b.type='button';b.className='radio-hud';b.append(micIcon());
+      b.addEventListener('click',()=>this.radio.toggleMic());
+      document.body.append(b);
+    }
+    const on=radio.mic==='on';
+    b.hidden=false;b.dataset.mic=on?'on':'muted';
+    b.dataset.speaking=String(radio.speakers.some(id=>id!==this.seatId));
+    b.setAttribute('aria-label',on?'Mute Radio mic':'Unmute Radio mic');b.setAttribute('aria-pressed',String(on));
+    b.disabled=radio.state!=='joined'||radio.mic==='starting';
   }
   /** Renders the paddock for the room's current state (src/duels/screen.ts decides, src/duels/paddock.ts draws). */
   private present(){
@@ -540,7 +564,7 @@ export class DuelClient {
   pause(){this.menu=true;this.present();}
   private resume(){this.menu=false;this.paddock.close(true);this.present();}
   leave(){
-    this.radio.leave();this.radio.offer();this.radioListeners.abort();
+    this.radio.leave();this.radio.offer();this.radioListeners.abort();this.radioHudButton?.remove();this.radioHudButton=undefined;
     this.closed=true;this.probes.abort();this.paddock.remove();storeSeat(null);if(this.room)storeHeld(this.room.roomId,null);
     // The floating deadline counter and the intro timer belong to the room (B19: none survive on the home screen).
     this.stopRoomTimers();

@@ -65,6 +65,8 @@ export function synthCue(context: BaseAudioContext, destination: AudioNode, type
 
 type Voice = { gain: GainNode; sources: AudioScheduledSourceNode[]; filter?: BiquadFilterNode; sample?: AudioBufferSourceNode; sampleGain?: GainNode };
 
+/** Game-mix gain while another driver talks on Radio (about −7 dB). */
+const VOICE_DUCK = 0.45;
 /** Reads race state. One bounded shared mix keeps four players from becoming four times louder. */
 export class GameAudio {
   private context?: AudioContext;
@@ -83,11 +85,18 @@ export class GameAudio {
   private menuMusic?: MenuMusic;
   private musicWanted = false;
   private radioMusic = false;
+  private voiceDucked = false;
+  private duck?: GainNode;
   muted = false;
   constructor(private assets: AudioAssets = audioAssets) {}
   setVenue(venue: VenueAudio) { this.ambience = venueLoop[venue]; }
   setMenuMusic(enabled: boolean) { this.musicWanted = enabled; this.menuMusic?.setEnabled(enabled && !this.muted); }
   setRadioMusic(enabled: boolean) { this.radioMusic = enabled; this.menuMusic?.setDucked(enabled); }
+  /** Radio during races (owner 2026-12-09): while another driver talks, the game mix drops about 7 dB, then recovers. */
+  setVoiceDuck(active: boolean) {
+    this.voiceDucked = active;
+    if (this.duck && this.context) this.duck.gain.setTargetAtTime(active ? VOICE_DUCK : 1, this.context.currentTime, active ? 0.05 : 0.35);
+  }
   unlock() {
     try {
       if (!this.context) {
@@ -98,7 +107,8 @@ export class GameAudio {
         this.effects = c.createGain(); this.effects.gain.value = audioMix.cue; this.effects.connect(this.master);
         const compressor = c.createDynamicsCompressor(); compressor.threshold.value = -14; compressor.knee.value = 12; compressor.ratio.value = 4;
         this.analyser = c.createAnalyser(); this.analyser.fftSize = 512;
-        this.master.connect(compressor).connect(this.analyser).connect(c.destination); this.noise = noiseBuffer(c);
+        this.duck = c.createGain(); this.duck.gain.value = this.voiceDucked ? VOICE_DUCK : 1;
+        this.master.connect(this.duck).connect(compressor).connect(this.analyser).connect(c.destination); this.noise = noiseBuffer(c);
         this.createVoices(); void this.loadAssets();
         if (this.assets.music) {
           this.menuMusic = new MenuMusic(c, this.master, this.assets.music, audioMix.music);

@@ -54,6 +54,17 @@ describe('Roadster Radio media adapter', () => {
     expect(room.localParticipant.publishTrack).not.toHaveBeenCalled();
   });
 
+  it('publishes a mono speech-quality mic with silence suppression and no redundancy (Radio during races)', async () => {
+    const { media, room, mic } = setup();
+    room.localParticipant.permissions.canPublish = true;
+    sdk.createTrack.mockResolvedValueOnce(mic);
+    expect(await media.captureMic()).toBe(true);
+    expect(sdk.createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ channelCount: 1 }));
+    expect(await media.publishMic()).toBe(true);
+    expect(room.localParticipant.publishTrack).toHaveBeenLastCalledWith(mic, expect.objectContaining({ audioPreset: { maxBitrate: 24_000 }, dtx: true, red: false, forceStereo: false }));
+    media.close();
+  });
+
   it('detaches playback synchronously on closure and ignores late provider tracks', () => {
     const { media, room } = setup();
     const append = vi.fn(), element = { pause: vi.fn(), remove: vi.fn() };

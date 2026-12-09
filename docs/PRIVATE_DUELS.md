@@ -72,23 +72,25 @@ A future Unity client can use the Colyseus C# SDK to consume the same messages. 
 
 ## Roadster Radio
 
-The room server offers Radio in the lobby and on Results. A visible client automatically joins a fresh
-`radio.generation` in listen-only mode. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
+The room server offers Radio for the whole life of an open room: lobby, drawing, racing and Results (owner
+2026-12-09; it was lobby and Results only). One `radio.generation` lasts until the room closes or the provider fails,
+so phase changes keep every connection and mic choice. A visible client automatically joins it in listen-only mode. `voice-join` takes `{generation, request}` and `voice-leave` takes `{generation}`. `voice-mic`
 takes `{generation, enabled, attempt}` for the sender only. The grant echoes `request`, and an enabled mic ack
 echoes `attempt`. `voice-mute` takes `{generation, target}` for the host, with `target` equal to a seat ID or `all`.
-Each new seat starts muted. After a successful unmute, the device remembers that seat's mic choice. On Results,
-back in the lobby, or after reconnecting, Radio restores the mic only when the browser reports permission is
+Each new seat starts muted. While the paddock is away (drawing, staging, countdown, racing), a round mic button in
+the top-right corner mutes and unmutes, with a ring while another driver talks; the game mix ducks about 7 dB under
+their voice. The mic publishes mono speech at up to 24 kbps with silence suppression and no redundancy, so voice stays
+small beside the race frames. After a successful unmute, the device remembers that seat's mic choice. After reconnecting, Radio restores the mic only when the browser reports permission is
 already granted. When the browser would ask, or cannot report permission, tap **Mic** to start capture.
 Safari users who want automatic restore can set **Microphone → Allow** for this website in Website Settings.
 Muting yourself or receiving a host mute clears the mic choice. Seat badges show each connected driver's mic state
-and highlight the current speaker. Leaving either voice phase, closing the room, or backgrounding the app stops
-local capture and playback.
+and highlight the current speaker. Closing the room or backgrounding the app stops local capture and playback.
 
 `VOICE_PROVIDER=livekit` enables the server adapter with `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET`.
 Keep the API key and secret server-side in Render. `/health.voice` reports only `livekit` or `off`. The owner approved
 public activation on 2026-12-02 (America/Los_Angeles). The public room service flag is `VOICE_PROVIDER=livekit`, and
 `https://roadster-race-duels.onrender.com/health` reported `voice: livekit` on revision `eb9fc7e` with `maxSeats` 4
-(rechecked 2026-12-02, America/Los_Angeles). When either voice phase ends, grant issuance stops before revocation
+(rechecked 2026-12-02, America/Los_Angeles). When the room closes, grant issuance stops before revocation
 begins. If LiveKit removal fails, the room continues without fresh Radio grants until cleanup succeeds.
 
 For the first B-voice check, run the two-browser smoke test from the repo in PowerShell 7. Playwright starts its

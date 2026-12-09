@@ -31,7 +31,7 @@ Online protocol: `DUEL_PROTOCOL` 11 (`src/duels/protocol.ts`). The host of a pri
 results (→ lobby on Back to lobby or Restart for another race; rules in `src/online/room-machine.ts`); full-state quantized frames every third tick; per-seat cooldown and ability-result messages; 30 s reconnect, then an Away seat its device rejoins with a per-seat key (B18a; `server/duel-room.ts` `heldBy`, `src/duels/seat.ts`).
 Grand Prix reserves admission capacity for its heaviest scheduled circuit. `/stats` reports the circuit the room is on.
 The server publishes the intermission deadline, per-race points, standings movement and frozen driver identities.
-Roadster Radio (`server/voice.ts`) issues listen-only grants in the lobby and Results; clients automatically join muted and opt in to speaking. Revocation retries run separately from the race. Production Radio stays off pending release evidence.
+Roadster Radio (`server/voice.ts`) issues listen-only grants for the whole open room, races included (owner 2026-12-09); clients automatically join muted and opt in to speaking. Revocation retries run separately from the race. Production Radio stays off pending release evidence.
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 
 Release: `.github/workflows/pages.yml` runs unit, browser, duel and per-circuit checks, deploys Pages, redeploys the

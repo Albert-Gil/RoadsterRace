@@ -87,7 +87,7 @@ const delay = (ms: number) => new Promise<void>(resolve => { setTimeout(resolve,
 
 /** A closed generation can never accept another request, even while its provider cleanup retries. */
 export class RoomVoice {
-  private allowedPhase?: 'lobby' | 'results';
+  private allowed = false;
   private disposed = false;
   private window?: Window;
   private cleaning = false;
@@ -101,9 +101,10 @@ export class RoomVoice {
   phase(phase: DuelPhase | 'closed') {
     if (this.disposed) return;
     if (phase === 'closed') this.disposed = true;
-    const allowedPhase = radioAvailableIn(phase) ? phase : undefined;
-    if (allowedPhase === this.allowedPhase) return;
-    this.allowedPhase = allowedPhase;
+    // One window for the whole open room (owner 2026-12-09): phase changes inside it keep every grant and mic.
+    const allowed = radioAvailableIn(phase);
+    if (allowed === this.allowed) return;
+    this.allowed = allowed;
     this.close();
     this.open();
   }
@@ -150,7 +151,7 @@ export class RoomVoice {
   private accept(generation: unknown) { return this.window?.id === generation ? this.window : undefined; }
 
   private open() {
-    if (!this.allowedPhase || this.cleaning || this.window) return;
+    if (!this.allowed || this.cleaning || this.window) return;
     const id = randomBytes(12).toString('hex');
     this.window = { id, room: `rr-${this.code}-${id}`, members: new Map() };
   }

@@ -83,11 +83,9 @@ test('Radio restores mic choices after returning to the tab, Results and the lob
     await micRestored(guest, host);
 
     await host.getByRole('button', { name: 'Start drawing', exact: true }).click();
-    await Promise.all([host, guest].map(async page => {
-      await expect(page.getByRole('heading', { name: 'Roadster Radio' })).toHaveCount(0);
-      expect(await micTracks(page)).not.toContain('live');
-      expect(await receiving(page)).toBe(false);
-    }));
+    // Owner 2026-12-09: Radio stays on while drawing and racing; the mic button moves to the top-right corner.
+    await Promise.all([host, guest].map(page => expect(page.locator('.radio-hud')).toBeVisible({ timeout: 30_000 })));
+    await talk(guest, host);
     if (staging) await Promise.all([host, guest].map(lockReferenceLine));
     else await Promise.all([draw(host, false), draw(guest, true)]);
     await Promise.all([host, guest].map(page =>

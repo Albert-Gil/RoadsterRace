@@ -36,8 +36,12 @@ export type DuelVenue = keyof typeof duelVenues;
 /** Optional protocol 11 capability, negotiated for every seat in the room. */
 export const DRAWING_PREPARATION = 1;
 export type DuelPhase = 'lobby' | 'preparing' | 'drawing' | 'staging' | 'countdown' | 'racing' | 'results';
-export function radioAvailableIn(phase: DuelPhase | 'closed'): phase is 'lobby' | 'results' {
-  return phase === 'lobby' || phase === 'results';
+/**
+ * Owner 2026-12-09 (replaces Q12's lobby-and-Results rule): Roadster Radio stays on in every phase of an open room,
+ * drawing and racing included, so one voice window lasts until the room closes.
+ */
+export function radioAvailableIn(phase: DuelPhase | 'closed'): phase is DuelPhase {
+  return phase !== 'closed';
 }
 export type Rematch = 'same' | 'redraw';
 export interface DriverSeat {

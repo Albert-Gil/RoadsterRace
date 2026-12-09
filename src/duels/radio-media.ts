@@ -1,6 +1,12 @@
 import { createLocalAudioTrack, Room, RoomEvent, Track, TrackEvent, type LocalAudioTrack, type RemoteAudioTrack, type RemoteParticipant } from 'livekit-client';
 import type { RadioMedia, RadioMediaEvents } from './radio';
 
+/**
+ * Radio now runs during races (owner 2026-12-09, lower quality allowed): mono speech at up to 24 kbps, nothing sent
+ * while silent (DTX), and no redundant copies (RED), so voice stays small beside the race frames.
+ */
+export const RADIO_PUBLISH = { audioPreset: { maxBitrate: 24_000 }, dtx: true, red: false, forceStereo: false } as const; // LiveKit's speech preset
+
 export function createRadioMedia(events: RadioMediaEvents): RadioMedia {
   const room = new Room({ webAudioMix: true });
   const playback = new Map<RemoteAudioTrack, { seat: string; element: HTMLMediaElement }>();
@@ -102,7 +108,7 @@ export function createRadioMedia(events: RadioMediaEvents): RadioMedia {
     },
     async captureMic() {
       const attempt = ++capture;
-      const track = await createLocalAudioTrack({ echoCancellation: true, noiseSuppression: true, autoGainControl: true });
+      const track = await createLocalAudioTrack({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 });
       if (closed || attempt !== capture) { track.stop(); return false; }
       mic = track;
       track.on(TrackEvent.Ended, () => { if (mic === track) events.micEnded(); });
@@ -111,7 +117,7 @@ export function createRadioMedia(events: RadioMediaEvents): RadioMedia {
     async publishMic() {
       const track = mic;
       if (!track || !await permitted(track) || closed || mic !== track) return false;
-      await room.localParticipant.publishTrack(track, { source: Track.Source.Microphone });
+      await room.localParticipant.publishTrack(track, { source: Track.Source.Microphone, ...RADIO_PUBLISH });
       if (closed || mic !== track) { unpublish(track); return false; }
       return true;
     },

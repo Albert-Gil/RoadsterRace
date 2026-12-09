@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — Roadster Radio on for the whole private room, races included (owner)
+
+- **Start line:** `radioAvailableIn` in [`protocol.ts`](src/duels/protocol.ts); `allowed` window in [`voice.ts`](server/voice.ts); `RADIO_PUBLISH` in [`radio-media.ts`](src/duels/radio-media.ts); `renderRadioHud` in [`client.ts`](src/duels/client.ts); `setVoiceDuck` in [`audio.ts`](src/presentation/audio.ts).
+- Range `22539e5` · this release (claimed and released in one commit). Owner: live voice the entire time, lower quality allowed. One voice window now lasts the whole open room (replaces Q12's lobby/Results), so phase changes keep connections and mic choices; mono speech at up to 24 kbps with DTX and no RED; a 44 px mic button top-right during drawing/staging/countdown/racing (ring while another driver talks); the game mix ducks about 7 dB under another driver's voice. Server bundle changed, so CI redeploys Render (live rooms end once). Docs: PRIVATE_DUELS, ARCHITECTURE, Q12 marked superseded.
+- Checks: typecheck, `vitest` 1,390 (voice tests rewritten for the persistent window; publish-options test), duel `radio-outage` fixture 2/2 with `ROADSTER_RADIO_OUTAGE_TEST=1` (new: Radio live through drawing and racing on a 375×667 guest; outage path now triggered by a failed revocation). `radio-live` (real LiveKit) updated expectations not run here.
+- **Codex verify:** no phase change closes the window; HUD never hides ability touches. **Owner:** two iPhones in a private race with Radio on: speech clarity over the engine, and whether game sound drops or moves to the earpiece when a mic is live (iOS audio session).
+
 ### 2026-12-09 — Claude Code — Unity networking plan: NET-01–NET-05 (inputs plus checkpoints)
 
 - **Start line:** [U4 networking breakdown](docs/plans/pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `dd1d471` · this release (claimed and released in one commit). Owner decision: predicted contact with the nearest drawn rival is on wherever owner prediction is on; `?ownContact=0` turns it off per browser, `?ownContact=1` back on. `DUEL_OWN_CONTACT=0` runs the latency spec without it.
 - Checks: typecheck, duel `latency` with defaults (pass; no reversal).
 - **Codex verify:** as the previous entry. **Owner:** report any bump that jumps or pulls the car back.
-
-### 2026-12-08 — Claude Code — SYNC-01.7: predicted contact with the nearest drawn rival (opt-in)
-
-- **Start line:** `contactRival`, `meetRival` and `rivalBody` in [`own-predictor.ts`](src/duels/own-predictor.ts); `ownContact`, `nearestRival` and the rivals-first render pass in `main.ts`; [plan row](docs/plans/pending/online-prediction-refresh.md).
-- Range `d326ea8` · this release (claimed and released in one commit). Owner asked to proceed. Behind `?ownContact=1` (kept per browser; `?ownContact=0` off): your predicted car meets the nearest rival within 12 m where it is drawn, carried along its drawn motion to each predicted tick, with your half of the room's contact rules (half the overlap, shared impulse, barrier sweep, speed limit) and the ghost start. The rival never moves locally; room checkpoints still replace the prediction; the disagreement fallback stays quiet for 1 s around a predicted or room contact. Also removed the stale "Future: dynamic race camera" roadmap row.
-- Checks: typecheck, `vitest` 1,390 (4 new; the quiet-window test fails without its fix), duel `latency` with `DUEL_OWN_CONTACT=1` (1 predicted contact, no reversal), `private` 9/9 with defaults.
-- **Codex verify:** the drawn-rival time alignment (drawn pose vs room-time estimate) and the correction size after a contact the room did not see. **Owner:** race a friend on iPhone with and without `?ownContact=1`; say whether bumps feel better, then default on or drop.

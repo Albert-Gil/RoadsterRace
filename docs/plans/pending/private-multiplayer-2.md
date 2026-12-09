@@ -282,7 +282,7 @@ Module boundaries:
                  any phase: idle 15 min outside a race → CLOSED; race > 15 min → remaining cars DNF
 ```
 
-Voice phases: **lobby and Results**, as approved in Q12 (§16). One predicate (`radioAvailableIn(phase)`) governs
+Voice phases: **every phase of an open room** (owner 2026-12-09, replacing Q12's lobby and Results, §16). One predicate (`radioAvailableIn(phase)`) governs
 grants and revocation. The same diagram
 already contains B27's host transition RESULTS → LOBBY ("host: back to lobby"), which B08 must keep.
 
@@ -961,7 +961,7 @@ in `docs/reviews/` before starting.
 | Q9 | Where to run the six-seat preflight and gate B load runs | **Decided 2026-11-30 (owner): (b) the live service at quiet hours** (live rooms can be refused or slowed during runs; announce/schedule runs, stop on live-player impact). Not chosen: (a) a temporary second Render Free service | B14 (Phase 2) |
 | Q10 | If no circuit passes gate B on Free | (a) keep four seats on Free (Q3 unchanged); (b) approve a paid instance for six seats (revisits Q3) | Only if gate B fails |
 | Q11 | OI-8 now: the default budget `DUEL_CAPACITY` 9.2 Newport-rooms is ≈ 1.5× the Free allowance on benchmark numbers | **Decided 2026-12-02 (owner, America/Los_Angeles): keep 9.2 and watch `/stats` `behindMs`.** Do not set `DUEL_CAPACITY=6`. No Render change. Baseline: `docs/benchmarks/2026-11-29-baseline.md` §4. The [online prediction plan](online-prediction-refresh.md): playback fixes implemented; SYNC-03 retains 20 Hz; SYNC-04 handset acceptance pending. | Decided; watching is ongoing |
-| Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results. New seats start muted. Restore the last mic choice for the same seat after the race or on foreground return. Host mute clears the saved unmute; drawing, racing and backgrounding stop capture. | B24/B25 (Phase 6) |
+| Q12 | Which phases allow Roadster Radio | **Owner follow-up after the iPhone test:** join automatically in the lobby and on Results. New seats start muted. Restore the last mic choice for the same seat after the race or on foreground return. Host mute clears the saved unmute; drawing, racing and backgrounding stop capture. **Superseded 2026-12-09 (owner): Radio stays on in every phase, races included; backgrounding still stops capture.** | B24/B25 (Phase 6) |
 | Q13 | Cutoff if the provider is unreachable at the boundary | **Decided 2026-12-01 (owner delegated):** official app stops capture and playback immediately; the race continues while the server retries removal. An already-connected modified client may stay connected until removal succeeds. Keep Radio off for that room until cleanup is confirmed. Token expiry alone does not end active media. | B24 (Phase 6) |
 | Q14 | Allow Auto graphics to step back **up** within a session (exception to the `AGENTS.md` rule) | Ask only if the B28b trace shows loading-caused drops that the two-window rule does not fix | After B28b |
 
