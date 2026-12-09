@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — Unity networking plan: NET-01–NET-05 (inputs plus checkpoints)
+
+- **Start line:** [U4 networking breakdown](docs/plans/pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
+- Range `ecea5f6` · this release (docs only; claimed and released in one commit). Owner asked to plan the hybrid researched today: one deterministic C# simulation on phones and server, only lines and Hop/Thrust presses sent, local rewind/replay for late rival presses, server checksums/checkpoints as authority. 25 tasks in five phases (contracts and race corpus, C# core and cross-device determinism, bake-off against Photon Quantum, production netcode, transition) with sizes, verification and blockers; U4 row and roadmap updated. NET-01.1–01.3 need no Unity and can start in the web project.
+- Checks: docs only.
+- **Codex verify:** sizing and blockers; whether the corpus (NET-01.3) captures enough for contact parity. **Owner:** answer Q-NET-1–5.
+
 ### 2026-12-09 — Claude Code — SYNC-04.4 Render cost recorded (owner run)
 
 - **Start line:** [record](docs/benchmarks/2026-12-09-sync-04-4-checkpoints-render.md); raw data in `docs/benchmarks/results/2026-12-09-sync-04-4-*`.
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `d326ea8` · this release (claimed and released in one commit). Owner asked to proceed. Behind `?ownContact=1` (kept per browser; `?ownContact=0` off): your predicted car meets the nearest rival within 12 m where it is drawn, carried along its drawn motion to each predicted tick, with your half of the room's contact rules (half the overlap, shared impulse, barrier sweep, speed limit) and the ghost start. The rival never moves locally; room checkpoints still replace the prediction; the disagreement fallback stays quiet for 1 s around a predicted or room contact. Also removed the stale "Future: dynamic race camera" roadmap row.
 - Checks: typecheck, `vitest` 1,390 (4 new; the quiet-window test fails without its fix), duel `latency` with `DUEL_OWN_CONTACT=1` (1 predicted contact, no reversal), `private` 9/9 with defaults.
 - **Codex verify:** the drawn-rival time alignment (drawn pose vs room-time estimate) and the correction size after a contact the room did not see. **Owner:** race a friend on iPhone with and without `?ownContact=1`; say whether bumps feel better, then default on or drop.
-
-### 2026-12-08 — Claude Code — Race camera: closest zoom 60 m (owner)
-
-- **Start line:** `RACE_CAMERA.minSpanM` in [`race-camera.ts`](src/presentation/race-camera.ts); saved zoom load in `main.ts`.
-- Range `2b4f941` · this release (claimed and released in one commit). Owner: zoom works well but went in too far. Closest view 30 m → 60 m across (default 70 m unchanged); a saved zoom below 60 m loads as 60 m. AGENTS.md and the CAM plan updated.
-- Checks: typecheck, `vitest` 1,386, browser `race-camera` 3/3.
-- **Codex verify:** pinch, wheel and +/- all stop at 60 m. **Owner:** say if the 70 m default should also open wider.

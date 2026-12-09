@@ -14,7 +14,7 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 | U1 Feasibility | Bounded Unity/C# scene on physical iPhone and iPad; evaluate URP, touch, camera, audio, build size, memory, thermals, frame pacing and build/signing access. | Owner approves engine configuration and measured device targets; no assumption that native automatically performs better. |
 | U2 Portable core | Port authoritative offline simulation, route compilation, 60 Hz timing, CPU drivers, collisions, Hop/Thrust, points and recovery; import track data/geometry and original licensed art. | Golden fixtures, cross-runtime tolerances and explicit version policy; compare against legacy tests. Do not substitute Unity rigid-body behavior without approval. |
 | U3 Native presentation | Drawing/sector input, multitouch ownership, camera, HUD, menus, Collection, challenges, audio, accessibility, safe areas and orientation; migrate approved UX and dynamic camera. | Feature parity across supported modes, physical phone/tablet checks. |
-| U4 Networking | Reuse or adapt Node/Colyseus authoritative backend, Neon Cup storage and LiveKit; prototype Unity transport, wire codecs, identity, reconnect, race/GP/Radio and version gates. | Cross-client staging races, reconnect, voice cutoff, capacity and security tests. No backend rewrite presumed necessary. |
+| U4 Networking | [NET breakdown](#u4-networking-breakdown-net-owner-2026-12-09): inputs-plus-checkpoints hybrid on one shared C# simulation, bake-off against Photon Quantum, then rooms, reconnect, validation, Cup/Radio reuse, hosting and transition. | Cross-client staging races, reconnect, voice cutoff, capacity and security tests. Owner 2026-12-09: the race-room server may move from Node/Colyseus to .NET if the NET-03 bake-off chooses it; Neon Cup storage and LiveKit are reused. |
 | U5 Apple beta | Native iOS/iPadOS builds, signing, privacy disclosures, app lifecycle, microphone permissions, save migration, TestFlight. | Device matrix, store-readiness and owner release approval. |
 | U6 Cutover | Replace playable web and Capacitor distributions; stop their deployment workflows, remove obsolete client code only after parity and rollback plan. | Preserve reference tag/commit, portable fixtures and shared server contracts; verify native live service and rollback; owner approves retirement. |
 | U7 Android | Export same Unity project; adapt input, safe areas, audio, permissions, graphics and packaging. | Physical Android matrix and release approval. |
@@ -26,3 +26,81 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 - No credentials/signing assets in git. Decide Mac/Xcode/CI access, Apple developer enrollment, supported OS/device floor, Android release timing, save/account migration, Unity version and license/budget before the relevant package.
 - Keep backend migration separate from client retirement; do not remove server dependencies that still use src/core or other shared modules.
 - [Current architecture](../../ARCHITECTURE.md), [current rules](../../CURRENT_RULES.md), [master roadmap](../PROGRESS.md), [mode consolidation](game-mode-consolidation.md), [camera proposal](race-camera-zoom.md).
+
+## U4 networking breakdown (NET, owner 2026-12-09)
+
+Owner asked for the inputs-plus-checkpoints design to be broken into tasks. No implementation, purchase or backend change is authorized until the approval gate below and the relevant U-package gates.
+
+**Target design.** One deterministic simulation library in pure C# (no UnityEngine) runs on every phone and on the server. Lines are sent before the race (as now); during the race only Hop/Thrust presses travel, stamped with their tick and relayed by the server. Every phone simulates all cars and rewinds/replays briefly when a rival's press arrives late. The server runs the same race, sends periodic checksums/checkpoints that correct any drift, and decides results. The current TypeScript prediction (SYNC-01) is this design for your own car; NET extends it to rivals.
+
+**Candidates for the bake-off:** A, a .NET room server built on the shared library (the target); B, Photon Quantum (the same design, managed, physics rewritten in Quantum's fixed-point framework); C, keep Colyseus and port only the client prediction to C#. C is the fallback, measured only if A and B both fail their gates.
+
+Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verification.
+
+### NET-01 · Contracts and evidence (can start now, in the web project)
+
+| Code | Task / deliverable | Size | Verification | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-01.1 | Decision record: target design, candidates A/B/C, what "pass" means for the bake-off (metrics below). | S | Owner approves the record. | none |
+| NET-01.2 | Wire contract v1 (docs + JSON fixtures): join, line upload, press `{seat, tick, ability, sequence}`, relay, checksum, checkpoint/resync, finish, version gate; input-delay and late-press rules. | S | Fixtures parse in TS tests; reviewed by Codex. | NET-01.1 |
+| NET-01.3 | Recorded race corpus from the current TypeScript server: lines, presses and a per-tick state hash for every circuit, 1–6 seats, with contacts, recoveries and Hops (tool in `tools/duel-audit/`). | M | Corpus replays bit-exactly in TS (`vitest`); committed under `fixtures/net/`. | none |
+
+### NET-02 · Deterministic C# core (part of U2)
+
+| Code | Task / deliverable | Size | Verification | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-02.1 | Pure C# library and .NET test project; builds and tests on Linux CI with no Unity. | S | CI job green. | U1 |
+| NET-02.2a | Port one car: route, 60 Hz physics, Hop/Thrust, recovery. | M | Single-car corpus races match the TS hashes tick by tick; first-divergence report tool. | NET-01.3, NET-02.1 |
+| NET-02.2b | Port multi-car stepping and contacts (contact rules v2, ghost start). | M | Multi-car corpus matches. | NET-02.2a |
+| NET-02.2c | Port race rules: laps, finish, standings, points, GP rounds. | M | Corpus results and standings match. | NET-02.2b |
+| NET-02.3 | Cross-device determinism probe: corpus on iPhone (IL2CPP ARM64), iPad and the Linux .NET server. Decide floats vs fixed-point by the rule in Q-NET-4. | M | Divergence report per device; owner decision recorded. | NET-02.2a, U1 |
+| NET-02.4 | State hash and compact checkpoint format per NET-01.2. | S | Round-trip and size tests (target under 1.5 KB per checkpoint). | NET-02.2b |
+
+### NET-03 · Prototypes and bake-off
+
+| Code | Task / deliverable | Size | Verification | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-03.1 | Prototype A server: .NET room with 2–6 seats, one circuit, press relay, authoritative race, checksums and checkpoints. | M | Headless bots finish races; server hashes match the corpus. | NET-02.2b, NET-02.4 |
+| NET-03.2 | Prototype A client in Unity: all cars simulated locally, presses applied at their tick, rewind/replay on late presses, smoothing of visible corrections. | M | Two iPhones race through the prototype server. | NET-03.1 |
+| NET-03.3 | Prototype B: Photon Quantum spike, one circuit with a simplified car on the free development tier; estimate the full physics rewrite. | M | Two iPhones race; written effort estimate. | U1 |
+| NET-03.4 | Bake-off at 50, 150 ± 40 and 250 ms round trip, 1 % loss and bunched packets: visible corrections (m), rival error against server truth, press-to-response time, data per seat, server CPU per room, drift incidents; owner feel test on two iPhones. | S | Benchmark record in `docs/benchmarks/`; **owner chooses A or B (gate)**. | NET-03.2, NET-03.3 |
+
+### NET-04 · Production netcode (path A shown; B replaces the server tasks with Photon configuration)
+
+| Code | Task / deliverable | Size | Verification | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-04.1 | Room lifecycle: create/join by code, seats, ready, drawing phase, Grand Prix rounds, results, same flows as today's private races. | M | Ported private-race scenarios pass against staging. | NET-03.4 |
+| NET-04.2 | Reconnect and late join from a checkpoint. | S | Reconnect matrix (as B26) 100/100 locally. | NET-04.1 |
+| NET-04.3 | Server validation: line compile check, press cooldowns, result authority. | S | Tampered-client tests rejected. | NET-04.1 |
+| NET-04.4 | Identity, version gates and Speed Cup on the existing Neon storage and HTTP APIs; decide whether Colyseus stays as lobby or retires. | M | Cup create/join/race/standings scenarios pass. | NET-04.1 |
+| NET-04.5 | Radio: reuse the LiveKit token service. | S | Voice join and cutoff tests. | NET-04.1 |
+| NET-04.6 | Hosting and capacity: deploy the .NET server, `/stats` parity, capacity run like `sync044.ps1`. | M | Target capacity met on the chosen plan (set at NET-03.4). | NET-04.1 |
+| NET-04.7 | Replays from line plus presses (optional). | S | A replay reproduces the race hash. | NET-04.1 |
+
+### NET-05 · Transition (with U5/U6)
+
+| Code | Task / deliverable | Size | Verification | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-05.1 | Dual stack: the web client stays on the Colyseus server and Unity uses the new one, separated by version gates (see Q-NET-2). | S | A web and a Unity client cannot join each other's rooms by mistake. | NET-04.1 |
+| NET-05.2 | Staging cross-device races and TestFlight online test. | S | Device matrix record. | NET-04.1–04.6, U5 |
+| NET-05.3 | Retire the Colyseus race rooms after cutover. | S | U6 rollback plan verified first. | U6 |
+
+### Owner questions (answer before NET-01.1 is approved)
+
+- **Q-NET-1 Direction:** adopt the inputs-plus-checkpoints hybrid as the target, with a bake-off against Photon Quantum before production work. *Recommended: yes.*
+- **Q-NET-2 Cross-play:** web and Unity players cannot race each other during the beta (separate servers, version-gated). *Recommended: yes, no cross-play until cutover.*
+- **Q-NET-3 Server runtime:** current .NET LTS on Linux. *Recommended: yes.*
+- **Q-NET-4 Floats vs fixed-point rule:** keep ordinary floats if checkpoint corrections caused by device differences stay under 1 cm at p99 across the corpus; otherwise switch the core to fixed-point. *Recommended: yes.*
+- **Q-NET-5 Start now:** do NET-01.1–01.3 in the current web project before U1, since they need no Unity. *Recommended: yes.*
+
+### Decision log
+
+| Date | Decision | Why |
+| --- | --- | --- |
+| 2026-12-09 | Owner asked to plan the inputs-plus-checkpoints hybrid for Unity (NET). | RoadsterRace's inputs are sparse (lines before the race, few presses), so sending inputs and simulating locally is cheaper and shows rivals exactly; checkpoints keep the server authoritative. |
+
+### Not yet specified
+
+- Unity version, device floor and Mac/CI access (U1 decisions) affect NET-02.1 and NET-02.3.
+- Photon pricing beyond the free development tier only matters if B wins.
+- Matchmaking beyond room codes (public queues) is out of scope until requested.
