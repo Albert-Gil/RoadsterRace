@@ -49,7 +49,7 @@ interface Press { ability: Ability; sequence: number; /** Step that applies it (
  * checkpoint, with your presses applied at the predicted tick and replayed once on each new checkpoint. The room
  * stays authoritative: rivals, contacts, recoveries, standings and the finish come from it, and its next checkpoint
  * replaces the prediction (small visible differences blend away). The car steps beside a finished stand-in so it uses
- * the multi-car rules (P1). SYNC-01.7 (on by default, `?ownContact=0` off): contact with the nearest drawn rival is resolved locally too.
+ * the multi-car rules (P1). SYNC-01.7 (off by default since 2026-12-09, `?ownContact=1` on): contact with the nearest drawn rival is resolved locally too.
  */
 export class OwnPredictor {
   private readonly car: RaceSimulation;

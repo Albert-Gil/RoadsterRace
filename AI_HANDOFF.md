@@ -32,6 +32,20 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — SYNC-01.7 predicted rival contact off by default again (owner)
+
+- **Start line:** `ownContact` in [`main.ts`](src/main.ts) (new opt-in key `roadster.ownContactTrial`).
+- Same release as the drawing-time entry below. Owner: "cars swap positions all of a sudden". Likely cause (not measured): your car is drawn ahead (prediction) while rivals are drawn behind (buffer + one-way delay), so the phone bumps a rival where it was, not where the room has it; the room's correction then snaps both cars. Contact prediction is now opt-in (`?ownContact=1`); own-car prediction itself stays on. `DUEL_OWN_CONTACT=1` runs the latency spec with it.
+- Checks: typecheck; `vitest` 1,395 before this flag change (flag only).
+- **Next:** a real fix needs rivals simulated at the same moment as your car (the NET inputs-plus-checkpoints design), not a tweak to SYNC-01.7.
+
+### 2026-12-09 — Claude Code — Private rooms: nobody's drawing time is cut short (owner)
+
+- **Start line:** `finalDrawingWindow:false` and `drawingSeconds + DRAWING_EXTRA_SECONDS` in [`duel-room.ts`](server/duel-room.ts); `DRAWING_EXTRA_SECONDS` in [`room-machine.ts`](src/online/room-machine.ts).
+- Range `4a76619` · this release (claimed and released in one commit). Owner: after the host submitted, the other driver's time dropped to 5 s (B35.3's shared final window). Now the first line changes nothing; every driver keeps the full 30 s plus 5 s for loading (35 s shown), and the race still starts early once every line is in. The machine keeps the B35.3 capability (its unit tests unchanged) but the room server no longer enables it. Server bundle changed: CI redeploys Render. Docs: PRIVATE_DUELS, B35.3 row withdrawn.
+- Checks: typecheck, `vitest` private-duels 26/26 (rewritten: host submits, guest still has > 25 s and no `finalDrawing`), room-machine 38/38.
+- **Codex verify:** nothing else shortens the window (preparation, Away seats). **Owner:** a two-phone private race where one submits early.
+
 ### 2026-12-09 — Claude Code — Fix CI run #333: latency check now allows a real room reversal
 
 - **Start line:** own-car backward check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
@@ -45,17 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `5524573` · this release (claimed and released in one commit). Zoom: half as much area again (default 70 → 86 m, closest 60 → 73 m, shared minimum 45 → 55 m); circuits over 500 m widen the default by √(length/500), capped at 1.25× (Yosemite ≈103 m, LA ≈104 m, LAX 107.5 m). The saved zoom is now a factor of each circuit's default (`roadster.raceZoomFactor`), so the new defaults reach everyone. Ramps: owner asked for bridges or ramps because players could not tell whether the river/gap crests need a Hop; chose visual-only built launch ramps (timber deck, black/yellow lip band, white chevrons, beam fascia) flush on the authoritative approach and ending at the real support edge on the three Yosemite creek crests and the Grand Canyon (South Rim) crossing. Bridges were not used because they would change support and the jump itself. No physics, compiler, track version or collision change; AGENTS.md canyon rule and camera rule updated.
 - Checks: typecheck, `vitest` 1,395 (new `launch-ramp` tests: lip at the support edge, flush within 0.18 m, inside the road width; camera span tests), browser `race-camera` 3/3; screenshots of both venues checked. `yosemite.spec`/`venue-expansion` time out here (sandbox blur pause and slow touch laps, also on Newport cases this change does not touch): left to CI.
 - **Codex verify:** the ramps never sit above a car's surface; zoom factor migration. **Owner:** iPhone check of the new default zoom on a long circuit and whether the ramps read as "no Hop needed".
-
-### 2026-12-09 — Claude Code — Roadster Radio on for the whole private room, races included (owner)
-
-- **Start line:** `radioAvailableIn` in [`protocol.ts`](src/duels/protocol.ts); `allowed` window in [`voice.ts`](server/voice.ts); `RADIO_PUBLISH` in [`radio-media.ts`](src/duels/radio-media.ts); `renderRadioHud` in [`client.ts`](src/duels/client.ts); `setVoiceDuck` in [`audio.ts`](src/presentation/audio.ts).
-- Range `22539e5` · this release (claimed and released in one commit). Owner: live voice the entire time, lower quality allowed. One voice window now lasts the whole open room (replaces Q12's lobby/Results), so phase changes keep connections and mic choices; mono speech at up to 24 kbps with DTX and no RED; a 44 px mic button top-right during drawing/staging/countdown/racing (ring while another driver talks); the game mix ducks about 7 dB under another driver's voice. Server bundle changed, so CI redeploys Render (live rooms end once). Docs: PRIVATE_DUELS, ARCHITECTURE, Q12 marked superseded.
-- Checks: typecheck, `vitest` 1,390 (voice tests rewritten for the persistent window; publish-options test), duel `radio-outage` fixture 2/2 with `ROADSTER_RADIO_OUTAGE_TEST=1` (new: Radio live through drawing and racing on a 375×667 guest; outage path now triggered by a failed revocation). `radio-live` (real LiveKit) updated expectations not run here.
-- **Codex verify:** no phase change closes the window; HUD never hides ability touches. **Owner:** two iPhones in a private race with Radio on: speech clarity over the engine, and whether game sound drops or moves to the earpiece when a mic is live (iOS audio session).
-
-### 2026-12-09 — Claude Code — Unity networking plan: NET-01–NET-05 (inputs plus checkpoints)
-
-- **Start line:** [U4 networking breakdown](docs/plans/pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
-- Range `ecea5f6` · this release (docs only; claimed and released in one commit). Owner asked to plan the hybrid researched today: one deterministic C# simulation on phones and server, only lines and Hop/Thrust presses sent, local rewind/replay for late rival presses, server checksums/checkpoints as authority. 25 tasks in five phases (contracts and race corpus, C# core and cross-device determinism, bake-off against Photon Quantum, production netcode, transition) with sizes, verification and blockers; U4 row and roadmap updated. NET-01.1–01.3 need no Unity and can start in the web project.
-- Checks: docs only.
-- **Codex verify:** sizing and blockers; whether the corpus (NET-01.3) captures enough for contact parity. **Owner:** answer Q-NET-1–5.

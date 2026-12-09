@@ -137,7 +137,7 @@ describe('private duel transport and authority',()=>{
       if(before===undefined)delete process.env.DUEL_EXTRA_VENUES; else process.env.DUEL_EXTRA_VENUES=before;
     }
   },90000);
-  it('publishes the shared final drawing cutoff and replies privately to ability commands',async()=>{
+  it('keeps each driver\'s full drawing time after the host submits, and replies privately to ability commands',async()=>{
     const track=findCircuit('coastal-launch').track;
     const options={name:'A',paint:'glacier',protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version},circuit:track.id,laps:1};
     const host=new Driver(await client.create('private_duel',options));
@@ -148,11 +148,11 @@ describe('private duel transport and authority',()=>{
       const samples=createPracticeSamples(track,7).map(p=>[p.x,p.z,p.time]);
       host.room.send('line',{round:1,samples});
       const pair = [host, guest];
-      await until(()=>pair.every(d=>d.view?.finalDrawing));
-      const remaining = pair.map(d => d.view!.deadline!.remainingMs);
-      expect(Math.min(...remaining)).toBeGreaterThan(0);
-      expect(Math.max(...remaining)).toBeLessThanOrEqual(5_000);
-      expect(Math.max(...remaining) - Math.min(...remaining)).toBeLessThanOrEqual(100);
+      // Owner 2026-12-09: the host's line no longer cuts the guest's time to five seconds.
+      await until(()=>host.view?.drivers.some(d=>d.ready)===true);
+      await delay(300);
+      expect(pair.some(d=>d.view?.finalDrawing)).toBe(false);
+      expect(guest.view!.deadline!.remainingMs).toBeGreaterThan(25_000);
       guest.room.send('line',{round:1,samples});
       await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       // A press during the countdown cannot apply.

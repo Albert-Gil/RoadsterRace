@@ -24,6 +24,8 @@ export const STAGING_SECONDS = 10;
 export const STAGING_MIN_MS = 4_000;
 /** Seconds each drawing phase lasts (owner decision Q6, changed from 45 to 30 on 2026-11-30; B15), and the grace after it for a cut-off stroke to arrive. */
 export const DRAWING_SECONDS = 30;
+/** Owner 2026-12-09: seconds added to every private-room drawing window (loading allowance); nobody's time is cut short. */
+export const DRAWING_EXTRA_SECONDS = 5;
 const FINAL_DRAWING_MS = 5_000;
 const PREPARATION_MS = 10_000;
 /** B34.5: the circuit preparation before drawing shows at least this long even when every device is ready. */

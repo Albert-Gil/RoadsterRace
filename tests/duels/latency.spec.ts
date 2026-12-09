@@ -20,8 +20,8 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
   })));
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage()));
   try {
-    // Owner prediction is on by default; DUEL_OWN_PREDICT=0 runs the host with the previous display, DUEL_OWN_CONTACT=0 without SYNC-01.7 contact.
-    await host.goto(`/?motionTrace${process.env.DUEL_OWN_PREDICT === '0' ? '&ownPredict=0' : ''}${process.env.DUEL_OWN_CONTACT === '0' ? '&ownContact=0' : ''}&duelRivalBuffer=100&duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`); // host: the 100 ms control (80 ms is the default)
+    // Owner prediction is on by default; DUEL_OWN_PREDICT=0 runs the host with the previous display, DUEL_OWN_CONTACT=1 with SYNC-01.7 contact (off by default).
+    await host.goto(`/?motionTrace${process.env.DUEL_OWN_PREDICT === '0' ? '&ownPredict=0' : ''}${process.env.DUEL_OWN_CONTACT === '1' ? '&ownContact=1' : ''}&duelRivalBuffer=100&duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`); // host: the 100 ms control (80 ms is the default)
     await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);

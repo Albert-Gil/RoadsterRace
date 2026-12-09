@@ -19,7 +19,7 @@ import { yosemiteTrack } from '../src/core/tracks/yosemite';
 import { laxTrack } from '../src/core/tracks/lax';
 import type { Ability, CompiledRoute, DrawSample, TrackDefinition } from '../src/core/types';
 import { MIN_SEATS, ONLINE_MAX_SEATS, serverMaxSeats } from '../src/core/seat-limits';
-import { DRAWING_SECONDS, RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
+import { DRAWING_EXTRA_SECONDS, DRAWING_SECONDS, RoomMachine, RECONNECT_SECONDS, type MachineSeat, type RoomCommand, type RoomOutcome } from '../src/online/room-machine';
 import { stats } from './stats';
 import { validateLine } from './line-compiler';
 import { addressFrom, joinLimiter } from './join-limiter';
@@ -139,7 +139,7 @@ export class DuelRoom extends Room {
     // Browser suites can extend the window to draw on software renderers. Normal rooms use the final window.
     const testDrawing = Number(process.env.DUEL_DRAWING_SECONDS);
     const drawingSeconds = process.env.DUEL_TEST_SERVER === '1' && Number.isInteger(testDrawing) && testDrawing > 0 ? testDrawing : DRAWING_SECONDS;
-    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity, finalDrawingWindow:drawingSeconds <= DRAWING_SECONDS }, {
+    this.machine = new RoomMachine<TrackDefinition>({ created:Math.floor(Date.now()/1000), venue:track, laps:options.laps, physics:RULES.version, compiler:COMPILER_VERSION, capacity, finalDrawingWindow:false }, {
       venue: id => duelTracks().get(id as DuelVenue),
       canSwitchTo: (id, seats) => !this.admission || admits(openRooms,{circuit:id,seats},capacitySettings(),this.admission),
       maxSeats: id => maxSeatsFor(String(id),capacitySettings(),serverMaxSeats(process.env.DUEL_MAX_SEATS)),
@@ -149,7 +149,9 @@ export class DuelRoom extends Room {
       },
       reference: venue => referenceRoute(venue),
     });
-    this.machine.drawingSeconds = drawingSeconds;
+    // Owner 2026-12-09: every driver keeps the full drawing time however early the others (host included) submit, plus
+    // DRAWING_EXTRA_SECONDS for a late-loading device; B35.3's shared five-second final cutoff is off.
+    this.machine.drawingSeconds = drawingSeconds + DRAWING_EXTRA_SECONDS;
     // Unit and browser suites may shorten the B34.5 minimum waiting screens (DUEL_TEST_SERVER only).
     const testWait = Number(process.env.DUEL_WAIT_MIN_MS);
     if (process.env.DUEL_TEST_SERVER === '1' && process.env.DUEL_WAIT_MIN_MS?.trim() && Number.isFinite(testWait) && testWait >= 0) this.machine.stagingMinMs = this.machine.preparationMinMs = testWait;
