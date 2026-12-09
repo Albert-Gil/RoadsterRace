@@ -14,6 +14,7 @@ import { canyonAppearance as art, venueDetail, type PresentationTheme } from './
 import { surfaceTexture } from './textures';
 import { buildCanyonLandscape, CANYON } from './canyon-landscape';
 import { canyonTrails, canyonBankGeometry, canyonShoulderGeometry, canyonRoadGeometry } from './canyon-earthwork';
+import { launchRampGeometry, LAUNCH_RAMP_STYLES } from './launch-ramp';
 
 /** Original layered sandstone, supported earthen trails and real unsupported crossing. */
 export function buildCanyon(scene:Scene,track:TrackDefinition,theme:PresentationTheme,materials:Map<string,StandardMaterial>){
@@ -37,6 +38,9 @@ export function buildCanyon(scene:Scene,track:TrackDefinition,theme:Presentation
  };
  // Earthen trails over broad, sloping hillsides; visible borders break up into the shoulder.
  const trails=canyonTrails(track),bankMaterial=mat('canyon-trail-rock','#ffffff',true);
+ // Owner 2026-12-09: a built launch ramp marks the automatic crest over the gap (no Hop needed); visual only.
+ const rampMaterial=mat('canyon-launch-ramp','#ffffff',true);
+ for(const j of track.jumps??[])if(j.kind==='crest'){const ramp=new Mesh(`canyon-launch-ramp-${j.id}`,scene);launchRampGeometry(j,track,LAUNCH_RAMP_STYLES.canyon).toVertexData().applyToMesh(ramp);ramp.material=rampMaterial;ramp.isPickable=false;ramp.receiveShadows=true;}
  bankMaterial.twoSidedLighting=true;bankMaterial.diffuseTexture=surfaceTexture(scene,'sandstone');
  const banks=new Mesh('canyon-eroded-trail-foundations',scene);canyonBankGeometry(trails).toVertexData().applyToMesh(banks);banks.material=bankMaterial;
  // Fine mineral beds remain legible on the much broader hillside faces, including Low.

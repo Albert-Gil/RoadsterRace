@@ -24,6 +24,7 @@ import{buildYosemiteRiverLife}from'./yosemite-river-life';
 import{yosemiteMeadowColor}from'./yosemite-surfaces';
 import { yosemiteRivers } from '../core/tracks/yosemite-terrain';
 import { sceneryWork } from './landscape/scenery-worker';
+import { launchRampGeometry, LAUNCH_RAMP_STYLES } from './launch-ramp';
 
 /** Terrain and footprints come from core; all dressing and animation remain cosmetic. */
 export function buildYosemite(scene:Scene,track:TrackDefinition,theme:PresentationTheme,materials:Map<string,StandardMaterial>){
@@ -69,6 +70,8 @@ export function buildYosemite(scene:Scene,track:TrackDefinition,theme:Presentati
  }
  const base=MeshBuilder.CreateGround('valley-loading-ground',{width:650,height:650},scene);base.position.y=-.1;base.material=meadow;base.metadata={dynamicScenery:true};
  const dressing=new Mesh('yosemite-ranger-dressing',scene);yosemiteDressing(track).toVertexData().applyToMesh(dressing);dressing.material=detail;dressing.isPickable=false;dressing.receiveShadows=true;dressing.metadata={protectedDressing:true};
+ // Owner 2026-12-09: a built timber launch ramp marks each automatic creek crest (no Hop needed); visual only.
+ for(const j of track.jumps??[])if(j.kind==='crest'){const ramp=new Mesh(`yosemite-launch-ramp-${j.id}`,scene);launchRampGeometry(j,track,LAUNCH_RAMP_STYLES.timber).toVertexData().applyToMesh(ramp);ramp.material=detail;ramp.isPickable=false;ramp.receiveShadows=true;}
  const riverLife=buildYosemiteRiverLife(scene,track,detail);
  const water=mat('water','#ffffff');water.reflectionTexture=scene.environmentTexture;water.specularColor.setAll(.4);water.specularPower=110;
  water.metadata={absoluteVertexColors:true};

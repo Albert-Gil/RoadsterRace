@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { RACE_CAMERA, clampSpan, distanceForSpan, followPose, pinchSpan, poseOf, sharedPose, smoothPose, spanForDistance, type CourseFrame } from '../../src/presentation/race-camera';
+import { RACE_CAMERA, clampSpan, defaultSpanFor, distanceForSpan, followPose, pinchSpan, poseOf, sharedPose, smoothPose, spanForDistance, type CourseFrame } from '../../src/presentation/race-camera';
 
 // A course camera looking down at 50 degrees from the south, with a usable rectangle like a phone in landscape.
 const angle = 50 * Math.PI / 180;
@@ -15,10 +15,10 @@ describe('dynamic race camera (CAM-04.1)', () => {
     expect(target.x).toBeCloseTo(right.x * sx + up.x * sy + f.center.x, 9);
     expect(position.y - target.y).toBeCloseTo(away.y * d, 9);
   });
-  it('follows one car at about 70 m across, looking ahead along its velocity, in both orientations', () => {
+  it('follows one car at the default span (86 m across), looking ahead along its velocity, in both orientations', () => {
     for (const f of [landscape, portrait]) {
       const pose = followPose(f, { x: 100, y: 0, z: 50 }, { x: 30, z: 0 }, RACE_CAMERA.defaultSpanM);
-      expect(spanForDistance(f, pose.distance)).toBeCloseTo(70, 6);
+      expect(spanForDistance(f, pose.distance)).toBeCloseTo(RACE_CAMERA.defaultSpanM, 6);
       expect(pose.center.x).toBeCloseTo(100 + RACE_CAMERA.lookAheadS * 30, 6);
       const fast = followPose(f, { x: 0, y: 0, z: 0 }, { x: 0, z: 200 }, 70);
       expect(fast.center.z).toBeCloseTo(RACE_CAMERA.maxLookAheadM, 6);
@@ -45,10 +45,17 @@ describe('dynamic race camera (CAM-04.1)', () => {
     expect(smoothPose(start, { ...start, distance: 290 }, 16, true).distance).toBeCloseTo(300, 9);
     expect(smoothPose(start, { ...start, distance: 200 }, 16, true).distance).toBeLessThan(300);
   });
-  it('pinch zooms by the finger ratio within 60 m and the whole course', () => {
-    expect(pinchSpan(landscape, 140, 100, 200)).toBeCloseTo(70, 6);
+  it('pinch zooms by the finger ratio within 73 m and the whole course', () => {
+    expect(pinchSpan(landscape, 180, 100, 200)).toBeCloseTo(90, 6);
     expect(pinchSpan(landscape, 70, 100, 1000)).toBe(RACE_CAMERA.minSpanM);
     expect(pinchSpan(landscape, 70, 100, 1)).toBeCloseTo(spanForDistance(landscape, landscape.distance), 6);
     expect(clampSpan(landscape, distanceForSpan(landscape, 1))).toBe(RACE_CAMERA.minSpanM);
+  });
+  it('opens half as much area again by default, and wider still on longer circuits (owner 2026-12-09)', () => {
+    expect((RACE_CAMERA.defaultSpanM / 70) ** 2).toBeGreaterThanOrEqual(1.5);
+    expect((RACE_CAMERA.minSpanM / 60) ** 2).toBeGreaterThanOrEqual(1.48);
+    expect(defaultSpanFor(351)).toBe(RACE_CAMERA.defaultSpanM); // Newport Island
+    expect(defaultSpanFor(717)).toBeCloseTo(86 * Math.sqrt(717 / 500), 6); // Capitan Yosemite, about 103 m
+    expect(defaultSpanFor(1313)).toBeCloseTo(86 * 1.25, 6); // LAX, capped
   });
 });

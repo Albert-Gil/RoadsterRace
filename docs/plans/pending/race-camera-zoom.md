@@ -88,7 +88,7 @@ Frontier after approval: CAM-01.2 → CAM-04.1 → CAM-04.2 → then Phase C and
    motion-sickness-prone than a chase camera.
 2. **Q-CAM-2 When it follows:** from GO until your finish? Drawing, preview, countdown and Results keep the whole
    course. Recommended: yes.
-3. **Q-CAM-3 Zoom range:** default view about 70 m across around your car. Pinch from 30 m up to the whole course. **Owner 2026-12-08:** closest view raised to 60 m (30 m zoomed in too far).
+3. **Q-CAM-3 Zoom range:** default view about 70 m across around your car. Pinch from 30 m up to the whole course. **Owner 2026-12-08:** closest view raised to 60 m (30 m zoomed in too far). **Owner 2026-12-09:** half as much area again: default 86 m, closest 73 m, shared-view minimum 55 m; circuits over 500 m widen the default with √(length/500), capped at 1.25× (107.5 m). The saved zoom is now a factor of each circuit's default (`roadster.raceZoomFactor`).
    Recommended: yes.
 4. **Q-CAM-4 Keep the old view:** add a Settings choice, Follow (default) or Whole course? Recommended: yes.
 5. **Q-CAM-5 Shared device:** drop finished cars from the framing and go back to the whole course when everyone has

@@ -32,6 +32,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-09 — Claude Code — Wider race zoom; built launch ramps on Yosemite and Grand Canyon crests (owner)
+
+- **Start line:** `defaultSpanFor` and `RACE_CAMERA` in [`race-camera.ts`](src/presentation/race-camera.ts), `raceZoom`/`raceSpan()` in `main.ts`; [`launch-ramp.ts`](src/presentation/launch-ramp.ts) used by `buildYosemite` and `buildCanyon`.
+- Range `5524573` · this release (claimed and released in one commit). Zoom: half as much area again (default 70 → 86 m, closest 60 → 73 m, shared minimum 45 → 55 m); circuits over 500 m widen the default by √(length/500), capped at 1.25× (Yosemite ≈103 m, LA ≈104 m, LAX 107.5 m). The saved zoom is now a factor of each circuit's default (`roadster.raceZoomFactor`), so the new defaults reach everyone. Ramps: owner asked for bridges or ramps because players could not tell whether the river/gap crests need a Hop; chose visual-only built launch ramps (timber deck, black/yellow lip band, white chevrons, beam fascia) flush on the authoritative approach and ending at the real support edge on the three Yosemite creek crests and the Grand Canyon (South Rim) crossing. Bridges were not used because they would change support and the jump itself. No physics, compiler, track version or collision change; AGENTS.md canyon rule and camera rule updated.
+- Checks: typecheck, `vitest` 1,395 (new `launch-ramp` tests: lip at the support edge, flush within 0.18 m, inside the road width; camera span tests), browser `race-camera` 3/3; screenshots of both venues checked. `yosemite.spec`/`venue-expansion` time out here (sandbox blur pause and slow touch laps, also on Newport cases this change does not touch): left to CI.
+- **Codex verify:** the ramps never sit above a car's surface; zoom factor migration. **Owner:** iPhone check of the new default zoom on a long circuit and whether the ramps read as "no Hop needed".
+
 ### 2026-12-09 — Claude Code — Roadster Radio on for the whole private room, races included (owner)
 
 - **Start line:** `radioAvailableIn` in [`protocol.ts`](src/duels/protocol.ts); `allowed` window in [`voice.ts`](server/voice.ts); `RADIO_PUBLISH` in [`radio-media.ts`](src/duels/radio-media.ts); `renderRadioHud` in [`client.ts`](src/duels/client.ts); `setVoiceDuck` in [`audio.ts`](src/presentation/audio.ts).
@@ -52,10 +59,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - Range `cf6b55a` · this release (docs only; claimed and released in one commit). Owner ran `artifacts\sync044.ps1` on `cf6b55a` (48/48 room runs, no stops). Against OI-8 (same pairs, before checkpoints): race download per seat 47 → about 100 kbps; CPU while racing +5 / +4 / −1 ms/s (Newport, Canyon + Golden Gate, San Diego Fleet), whole window 65.8 → 67.6 ms/s; gaps and San Diego Fleet `behindMs` overload unchanged; all 322 stalls throttled. Plan, roadmap and OI-8 rows updated.
 - Checks: the comparison computed with the same script from both runs' summary and minute files.
 - **Codex verify:** the comparison table against the two raw files. **Owner:** OI-8 limits stand (no new decision needed); six seats not supported by this data.
-
-### 2026-12-08 — Claude Code — SYNC-01.7 predicted rival contact on by default (owner)
-
-- **Start line:** `ownContact` in [`main.ts`](src/main.ts) (follows `predictOwn`).
-- Range `dd1d471` · this release (claimed and released in one commit). Owner decision: predicted contact with the nearest drawn rival is on wherever owner prediction is on; `?ownContact=0` turns it off per browser, `?ownContact=1` back on. `DUEL_OWN_CONTACT=0` runs the latency spec without it.
-- Checks: typecheck, duel `latency` with defaults (pass; no reversal).
-- **Codex verify:** as the previous entry. **Owner:** report any bump that jumps or pulls the car back.

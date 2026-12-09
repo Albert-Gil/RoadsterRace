@@ -25,12 +25,12 @@ test('Follow: one player is followed with the car in view; + and − zoom and ar
   await page.waitForFunction(() => (window as any).__roadster.getState().race.time > 3);
   expect(await active(page)).toBe(true);
   for (let i = 0; i < 5; i++) { expect(await inView(page, 1)).toBe(true); await page.waitForTimeout(400); }
-  const before = Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoom') ?? '70'));
+  const before = Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoomFactor') ?? '1'));
   await page.keyboard.press('Equal');
-  const after = Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoom')));
+  const after = Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoomFactor')));
   expect(after).toBeLessThan(before);
   await page.keyboard.press('Minus'); await page.keyboard.press('Minus');
-  expect(Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoom')))).toBeGreaterThan(after);
+  expect(Number(await page.evaluate(() => localStorage.getItem('roadster.raceZoomFactor')))).toBeGreaterThan(after);
 });
 
 test('Shared device: every racing car stays in view', async ({ page }) => {

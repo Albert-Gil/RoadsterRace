@@ -18,19 +18,31 @@ export interface CourseFrame {
 }
 export interface RacePose { center: Vec3; distance: number }
 
-/** Owner decisions Q-CAM-3 (2026-12-08): about 70 m across by default, pinch to the whole course. Owner 2026-12-08: the closest view is 60 m across (was 30 m). */
+/**
+ * Owner decisions Q-CAM-3 (2026-12-08): about 70 m across by default, pinch to the whole course; closest 60 m.
+ * Owner 2026-12-09: half as much area again (spans × √1.5: 86 m default, 73 m closest), and more on longer circuits
+ * (see defaultSpanFor).
+ */
 export const RACE_CAMERA = {
-  defaultSpanM: 70,
-  minSpanM: 60,
+  defaultSpanM: 86,
+  minSpanM: 73,
+  /** Circuits longer than this widen the default view with the square root of their length, up to `maxLengthScale`. */
+  referenceLengthM: 500, maxLengthScale: 1.25,
   /** Seconds of travel the follow view looks ahead along the car's velocity (capped). */
   lookAheadS: 0.45, maxLookAheadM: 18,
   /** Shared view: room around every car (m), and the tightest it zooms. */
-  sharedMarginM: 9, sharedMinSpanM: 45,
+  sharedMarginM: 9, sharedMinSpanM: 55,
   /** Smoothing time constants (ms): position, zoom. */
   centerTauMs: 160, zoomTauMs: 260,
   /** Shared view: zoom in only after the needed distance stays this far below the current one (hysteresis). */
   zoomInHysteresis: 0.88,
 } as const;
+
+/** The default follow span for a circuit of `lengthM` metres: 86 m up to 500 m, then up to 107.5 m (owner 2026-12-09). */
+export function defaultSpanFor(lengthM: number) {
+  const scale = Math.max(1, Math.min(RACE_CAMERA.maxLengthScale, Math.sqrt(Math.max(0, lengthM) / RACE_CAMERA.referenceLengthM)));
+  return RACE_CAMERA.defaultSpanM * scale;
+}
 
 const dot = (a: Vec3, b: Vec3) => a.x * b.x + a.y * b.y + a.z * b.z;
 

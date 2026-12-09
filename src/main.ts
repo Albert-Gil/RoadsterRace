@@ -9,7 +9,7 @@ import { FramePlayback } from './duels/playback';
 import { RemoteCarDisplay, sampleCarPose } from './duels/car-pose';
 import { OwnCarDisplay } from './duels/own-car';
 import { OwnPredictor, rivalBody, type OwnCheckpointMessage, type RivalBody } from './duels/own-predictor';
-import { RACE_CAMERA } from './presentation/race-camera';
+import { RACE_CAMERA, defaultSpanFor } from './presentation/race-camera';
 import { CoachCards } from './duels/coach';
 import type { Room } from '@colyseus/sdk';
 import { duelVenues, type CarView, type RaceFrame, type RoomView } from './duels/protocol';
@@ -161,16 +161,18 @@ const ownContact=predictOwn&&(()=>{try{const flag=new URLSearchParams(location.s
 const rivalPrevious:({x:number;z:number}|undefined)[]=[];
 let ownPredictor:OwnPredictor|undefined,ownCheckpoint:OwnCheckpointMessage|undefined,ownPredicting=false;
 /** CAM-03.6 / CAM-03.7: the race camera choice (Follow by default, owner Q-CAM-4) and the follow zoom, per device. */
-const RACE_CAMERA_KEY='roadster.raceCamera',RACE_ZOOM_KEY='roadster.raceZoom';
+/** The race zoom is kept as a factor of each circuit's default span (owner 2026-12-09); the older absolute `roadster.raceZoom` is ignored. */
+const RACE_CAMERA_KEY='roadster.raceCamera',RACE_ZOOM_KEY='roadster.raceZoomFactor';
 // Automated browsers (navigator.webdriver) default to the whole course so specs written for the fixed camera keep
 // their framing; a stored choice wins (tests/browser/race-camera.spec.ts stores Follow).
 let raceCameraChoice:'follow'|'course'=(()=>{try{const saved=localStorage.getItem(RACE_CAMERA_KEY);return saved==='course'||saved==='follow'?saved:navigator.webdriver?'course':'follow';}catch{return 'follow';}})();
-let raceSpan=(()=>{try{const v=Number(localStorage.getItem(RACE_ZOOM_KEY));return Number.isFinite(v)&&v>0?Math.max(RACE_CAMERA.minSpanM,v):RACE_CAMERA.defaultSpanM;}catch{return RACE_CAMERA.defaultSpanM;}})();
+let raceZoom=(()=>{try{const v=Number(localStorage.getItem(RACE_ZOOM_KEY));return Number.isFinite(v)&&v>0?v:1;}catch{return 1;}})();
+const raceSpan=()=>Math.max(RACE_CAMERA.minSpanM,raceZoom*defaultSpanFor(activeTrack.length));
 const followed={car:-1,x:0,z:0,vx:0,vz:0,at:0};
-function saveRaceCamera(){try{localStorage.setItem(RACE_CAMERA_KEY,raceCameraChoice);localStorage.setItem(RACE_ZOOM_KEY,String(Math.round(raceSpan*10)/10));}catch{/* The choice lasts for this visit. */}}
+function saveRaceCamera(){try{localStorage.setItem(RACE_CAMERA_KEY,raceCameraChoice);localStorage.setItem(RACE_ZOOM_KEY,String(Math.round(raceZoom*1000)/1000));}catch{/* The choice lasts for this visit. */}}
 /** Pinch, scroll and +/- zoom only while one player races with the Follow camera (owner Q-CAM-3, Q-CAM-6). */
 const raceZoomable=()=>phase==='racing'&&humans()===1&&raceCameraChoice==='follow';
-function setRaceSpan(span:number){const {min,max}=world.raceSpanLimits();raceSpan=Math.max(min,Math.min(max,span));}
+function setRaceSpan(span:number){const {min,max}=world.raceSpanLimits();raceZoom=Math.max(min,Math.min(max,span))/defaultSpanFor(activeTrack.length);}
 /**
  * CAM-02 / CAM-03: aims the race camera from the drawn cars once per rendered frame. One player on the device: follow
  * that player's car (online, the predicted car; a Speed Cup replay, the watched car). Several players: frame every
@@ -186,7 +188,7 @@ function updateRaceCamera(ownFinished:boolean,finished:(i:number)=>boolean){
     if(followed.car!==i||jump>25||dt<=0){followed.vx=followed.vz=0;}
     else{const k=1-Math.exp(-dt/150);followed.vx+=((car.x-followed.x)/(dt/1000)-followed.vx)*k;followed.vz+=((car.z-followed.z)/(dt/1000)-followed.vz)*k;}
     followed.car=i;followed.x=car.x;followed.z=car.z;
-    world.setRaceCamera({mode:'follow',car:{x:car.x,y:car.y,z:car.z},velocity:{x:followed.vx,z:followed.vz},span:raceSpan},dt);
+    world.setRaceCamera({mode:'follow',car:{x:car.x,y:car.y,z:car.z},velocity:{x:followed.vx,z:followed.vz},span:raceSpan()},dt);
     return;
   }
   const points=world.vehicles.slice(0,playerCount).filter((_,i)=>!finished(i)).map(v=>({x:v.root.position.x,y:v.root.position.y,z:v.root.position.z}));
@@ -895,7 +897,7 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'sound') toggleSound();
   if (action === 'duel-tips') { CoachCards.reset(); const note = document.querySelector('#duel-tips-note'); if (note) note.textContent = 'Tips will show on your next Private Race.'; }
   if (action === 'race-camera' && settingsDialog.open && (target!.dataset.camera === 'follow' || target!.dataset.camera === 'course')) { raceCameraChoice = target!.dataset.camera; saveRaceCamera(); refreshSettings(`[data-camera="${raceCameraChoice}"]`); return; }
-  if (action === 'race-zoom-reset' && settingsDialog.open) { raceSpan = RACE_CAMERA.defaultSpanM; saveRaceCamera(); refreshSettings('[data-action="race-zoom-reset"]'); showNotice('Race zoom reset.'); return; }
+  if (action === 'race-zoom-reset' && settingsDialog.open) { raceZoom = 1; saveRaceCamera(); refreshSettings('[data-action="race-zoom-reset"]'); showNotice('Race zoom reset.'); return; }
   if (action === 'graphics' && settingsDialog.open && isGraphicsChoice(target!.dataset.graphics)) { graphicsChoice = target!.dataset.graphics; graphicsPreference.choice = graphicsChoice; saveGraphicsPreference(graphicsPreference); world.setGraphics(graphicsChoice); refreshSettings(`[data-graphics="${graphicsChoice}"]`); }
   // A different backend needs a new engine: save and reload. Settings opens only on Home and race setup, so no race is lost.
   if (action === 'renderer' && settingsDialog.open && isRendererChoice(target!.dataset.renderer) && target!.dataset.renderer !== graphicsPreference.renderer) { graphicsPreference.renderer = target!.dataset.renderer; saveGraphicsPreference(graphicsPreference); const url = new URL(location.href); url.searchParams.delete('renderer'); location.replace(url); }
@@ -989,7 +991,7 @@ const pinchGap=()=>{const [a,b]=[...pinchPointers.values()];return a&&b?Math.hyp
 canvas.addEventListener('pointerdown',e=>{
   if(e.pointerType!=='touch'||!raceZoomable())return;
   pinchPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(pinchPointers.size===2){pinchStart={gap:pinchGap(),span:raceSpan};e.preventDefault();}
+  if(pinchPointers.size===2){pinchStart={gap:pinchGap(),span:raceSpan()};e.preventDefault();}
 });
 canvas.addEventListener('pointermove',e=>{
   if(!pinchPointers.has(e.pointerId))return;
@@ -1000,12 +1002,12 @@ for(const type of ['pointerup','pointercancel'] as const)canvas.addEventListener
   if(!pinchPointers.delete(e.pointerId))return;
   if(pinchStart&&pinchPointers.size<2){pinchStart=undefined;saveRaceCamera();}
 });
-canvas.addEventListener('wheel',e=>{if(!raceZoomable())return;e.preventDefault();setRaceSpan(raceSpan*Math.exp(Math.max(-200,Math.min(200,e.deltaY))*0.002));saveRaceCamera();},{passive:false});
+canvas.addEventListener('wheel',e=>{if(!raceZoomable())return;e.preventDefault();setRaceSpan(raceSpan()*Math.exp(Math.max(-200,Math.min(200,e.deltaY))*0.002));saveRaceCamera();},{passive:false});
 window.addEventListener('keydown',e=>{
   if(!raceZoomable()||e.altKey||e.ctrlKey||e.metaKey||e.target instanceof HTMLInputElement||e.target instanceof HTMLTextAreaElement)return;
   const zoomIn=e.code==='Equal'||e.code==='NumpadAdd',zoomOut=e.code==='Minus'||e.code==='NumpadSubtract';
   if(!zoomIn&&!zoomOut)return;
-  e.preventDefault();setRaceSpan(raceSpan*(zoomIn?1/1.25:1.25));saveRaceCamera();
+  e.preventDefault();setRaceSpan(raceSpan()*(zoomIn?1/1.25:1.25));saveRaceCamera();
 });
 canvas.addEventListener('pointerdown', e => {
   if (phase !== 'drawing' || drawing.overview || drawing.drawing || cupRun?.locking || (e.pointerType === 'mouse' && e.button !== 0)) return;
