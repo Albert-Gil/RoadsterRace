@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-10 | REV-01 independent review, including DOC-01 and the SYNC-01.1b/c handoff | `AI_HANDOFF.md`, `docs/reviews/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Reviewer) — REV-01 netcode and DOC-01
+
+- **Start line:** [REV-01 review](docs/reviews/2026-12-10-codex-rev-01.md). Range `7222724` (claim) · `fc3e344` (review) · this release. Reviewed `388c2a4..4da2261`, DOC-01 `bc8b666`, and fallback SYNC-01.1b/c `91214cb`.
+- **Completed:** answered both Codex verification requests, confirmed opt-in rival contact, and verified 57 DOC-01 moved lines and all five binding links. Matched parity reruns reproduced both fallback gate misses and identical prediction rows.
+- **Findings:** P1 predicted Hop visual state lags its mesh; P2 for the projected-step assertion and replay count, the two unmet SYNC-01.1b/c thresholds, and drawing-window documentation. Author responses and the SYNC acceptance decision remain open. Existing OI-2 browser work remains queued.
+- **Checks:** TypeScript and Vite build passed, 111 focused tests passed, 30/30 legacy fixtures matched `1d345f7`, parity and reversal replay ran. The 150 ± 40 ms browser latency assertion failed in both prediction modes. The fallback teardown timed out; full Vitest was stopped without a result. Pinned pnpm download was unavailable; used installed tooling. No full browser/duel matrix, Render, live Radio, or physical iPhone run.
+- **Next:** Netcode responds to the [REV-01 findings](docs/reviews/2026-12-10-codex-rev-01.md#findings), starting with the predicted Hop visual-state mismatch.
 
 ### 2026-12-10 — Claude Code (Netcode) — SYNC-01.1b/c fallback own-car lead
 
