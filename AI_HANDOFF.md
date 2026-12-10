@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | B33.4 owner disposition | `docs/plans/PROGRESS.md`, `docs/plans/pending/private-multiplayer-2.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — B33.4 owner disposition
+
+- **Commits:** `208d163` (claim), `5b316bb` (disposition), this release.
+- **Decision:** B33.4 failed on Render Free. Keep four seats per room, two concurrent rooms and the existing 9.2 capacity setting. Defer capacity optimization until new evidence warrants it or the Unity migration reaches this work. [Roadmap](docs/plans/PROGRESS.md#next-queue) · [measurements](docs/benchmarks/2026-12-03-grand-canyon-online.md#2026-12-10--b334-four-seat-grand-canyon-qualification).
+- **Checks:** Documentation diff and evidence links checked. [CI #345](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) verifies typecheck, unit, build, browser and Private Duels for the same product source. No duplicate runs for this documentation change. Physical iPhone checks remain pending.
+- **Unresolved:** Q10/Q11 remain in force under [OI-8](docs/OPEN_ISSUES.md).
+- **Next action:** B26.3 [official four-hour soak](docs/benchmarks/2026-12-03-b26-soak-windows.md#b263-verification-checklist-for-a-future-approval).
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — B33.4 four-seat Grand Canyon on Render
 
