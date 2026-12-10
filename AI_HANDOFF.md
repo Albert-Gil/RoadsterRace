@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | REV-01.2 GitHub Actions #344 Private Duels failure | Failing test and its fixtures, review and plan docs |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01.2 Private Duels CI fix
+
+- **Commits:** `5f6dc9c` (claim) · `3f8a7a3` ([correction](docs/reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work)) · this release.
+- **Finding:** [CI #344](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48605665322/job/149363763408) failed the owner Thrust marker assertion. It now checks visible provisional frames and the exact confirmed fixed-step interval separately.
+- **Checks:** Local typecheck, production build, the Chrome 150 ± 40 ms case and five synthetic timing checks passed. Playwright reported the case pass before local runner shutdown stalled. Reused #344's three passing unit shards on identical application and unit-test sources. [CI #345](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) in progress. Other browser cases, legacy replay and physical iPhone checks were not rerun locally.
+- **Unresolved:** [OI-2](docs/OPEN_ISSUES.md), SYNC-01.1b/c qualification and the owner's iPhone batch.
+- **Next:** B33.4 [four-seat Grand Canyon playability on Render](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01.1 Hop trace verified
 
