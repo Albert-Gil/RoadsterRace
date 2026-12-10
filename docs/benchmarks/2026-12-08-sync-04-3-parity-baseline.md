@@ -117,7 +117,7 @@ At non-zero delay, SYNC-01.1 changes nothing: the lead never reaches exactly zer
   - The client sends no duplicate commands. Abilities' sounds still come from room events.
 - **01.5 Boundaries.**
   - The room's countdown, recovery and finish keep the existing display, and so does prediction more than 45 ticks
-    past the newest checkpoint.
+    past the newest checkpoint (150 ticks, 2.5 s, since the CI run #325 fix the same day).
   - Corrections up to 3 m blend over about 80 ms; larger ones snap.
   - The predictor resets on a round change, a rejoin or a new route.
   - It turns itself off if six checkpoints in a row disagree by more than 0.5 m (for example, a line compiled

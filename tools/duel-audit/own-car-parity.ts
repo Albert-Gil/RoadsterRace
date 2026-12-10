@@ -9,7 +9,9 @@
  * simulation tick: at client time t the local game shows tick t − 1 tick; the private display aims at the room tick
  * where a press sent now lands, so its ideal is the local pose one nominal one-way time later (identical at 0 ms).
  * The metrics are per-frame travel error, position and heading error, holds, reversals, display mode switches and
- * press-to-first-rendered rise (Hop) or speed-up (Thrust) on the driver's clock.
+ * press-to-first-rendered rise (Hop) or speed-up (Thrust) on the driver's clock. SYNC-01.1b/c adds the local car's
+ * distance from its own line per frame and reversals measured in world space (the drawn step against the local car's
+ * motion), because far from the line a route distance is not well defined.
  *
  * CLI: node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/own-car-parity.ts [--frames out.jsonl]
  */
@@ -50,8 +52,10 @@ export interface ParityOptions {
   /** Room frames per owner checkpoint (default: the shipped OWN_CHECKPOINT_FRAMES). */
   checkpointEvery?: number;
 }
+/** A local car at least this far from its own line counts as off-line (SYNC-01.1c). */
+export const OFF_LINE_M = 3;
 export interface ParityFrame {
-  t: number; dt: number; tick: number; bend: boolean; mode?: string;
+  t: number; dt: number; tick: number; bend: boolean; offLineM: number; mode?: string;
   local: OwnPose; shown: OwnPose; travelError: number; positionError: number; headingErrorDeg: number;
 }
 /** Newport (coastal-launch), four cars, own seat 0: a straight start, bends, Hop, Thrust and a landing in 15 s. */
@@ -162,7 +166,8 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
       const shownStep = Math.hypot(shown.x - previous.shown.x, shown.z - previous.shown.z);
       const localStep = Math.hypot(localPose.x - previous.local.x, localPose.z - previous.local.z);
       const near = sampleRoute(route, routeDistanceNear(route, localPose, d));
-      frames.push({ t: round(t, 2), dt: round(t - previous.t, 2), tick: round(raceTick, 2), bend: Math.abs(near.curvature) > 0.01, mode: predicted ? 'predict' : display.state.mode,
+      frames.push({ t: round(t, 2), dt: round(t - previous.t, 2), tick: round(raceTick, 2), bend: Math.abs(near.curvature) > 0.01,
+        offLineM: round(Math.hypot(localPose.x - near.x, localPose.z - near.z), 2), mode: predicted ? 'predict' : display.state.mode,
         local: localPose, shown, travelError: Math.abs(shownStep - localStep),
         positionError: Math.hypot(shown.x - localPose.x, shown.z - localPose.z),
         headingErrorDeg: Math.abs(angleDelta(localPose.heading, shown.heading)) * 180 / Math.PI });
@@ -172,14 +177,20 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
   }
 
   // Holds and reversals of the drawn car while the local car moves.
-  let holds = 0, reversals = 0;
+  let holds = 0, reversals = 0, reversalsWorld = 0, offLineFrames = 0, offLineReversals = 0, offLineReversalsWorld = 0;
   for (let i = 1; i < frames.length; i++) {
     const a = frames[i - 1], b = frames[i];
     const localStep = Math.hypot(b.local.x - a.local.x, b.local.z - a.local.z);
     if (localStep < 0.05) continue;
     const da = routeDistanceNear(route, a.shown), db = routeDistanceNear(route, b.shown, da);
     let moved = db - da; if (moved < -route.length / 2) moved += route.length; if (moved > route.length / 2) moved -= route.length;
+    // World space: the drawn step along the local car's direction of motion.
+    const ux = (b.local.x - a.local.x) / localStep, uz = (b.local.z - a.local.z) / localStep;
+    const back = (b.shown.x - a.shown.x) * ux + (b.shown.z - a.shown.z) * uz < -0.05;
+    const off = b.offLineM >= OFF_LINE_M;
     if (moved < -0.05) reversals++; else if (moved < 0.25 * localStep) holds++;
+    if (back) reversalsWorld++;
+    if (off) { offLineFrames++; if (moved < -0.05) offLineReversals++; if (back) offLineReversalsWorld++; }
   }
   let switches = 0;
   for (let i = 1; i < modes.length; i++) if (modes[i] !== modes[i - 1]) switches++;
@@ -207,10 +218,13 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
   return {
     scenario: scenario.name, oneWayMs: scenario.oneWayMs, jitterMs: scenario.jitterMs ?? 0, fps, circuit, seats, own, ticks, frames: frames.length,
     travelErrorM: { p50: round(quantile(frames.map(f => f.travelError), 0.5)), p95: round(quantile(frames.map(f => f.travelError), 0.95)), max: round(Math.max(0, ...frames.map(f => f.travelError))) },
-    travelErrorP95M: { straight: round(quantile(pick(f => !f.bend), 0.95)), bend: round(quantile(pick(f => f.bend), 0.95)) },
+    travelErrorP95M: { straight: round(quantile(pick(f => !f.bend && f.offLineM < OFF_LINE_M), 0.95)), bend: round(quantile(pick(f => f.bend && f.offLineM < OFF_LINE_M), 0.95)),
+      offLine: round(quantile(pick(f => f.offLineM >= OFF_LINE_M), 0.95)) },
     positionErrorM: { p50: round(quantile(frames.map(f => f.positionError), 0.5)), p95: round(quantile(frames.map(f => f.positionError), 0.95)) },
     headingErrorDegP95: round(quantile(frames.map(f => f.headingErrorDeg), 0.95), 2),
-    holds, reversals, modeSwitches: switches, modeShare: Object.fromEntries([...new Set(modes)].map(m => [m, round(modes.filter(x => x === m).length / Math.max(1, modes.length), 3)])),
+    holds, reversals, reversalsWorld,
+    offLine: { frames: offLineFrames, reversals: offLineReversals, reversalsWorld: offLineReversalsWorld },
+    modeSwitches: switches, modeShare: Object.fromEntries([...new Set(modes)].map(m => [m, round(modes.filter(x => x === m).length / Math.max(1, modes.length), 3)])),
     measuredOneWayMs: round(oneWayMs, 1),
     responsesMs: presses.map(p => ({ tick: p.tick, ability: p.ability, local: response('local', p), private: response('shown', p) })),
     frameSamples: frames,
@@ -233,7 +247,8 @@ export const SCENARIOS: [ParityScenario, ParityOptions][] = [
   [{ name: 'predict-rtt-250ms', oneWayMs: 125 }, { predict: true }],
 ];
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// pathToFileURL: on Windows import.meta.url is file:///C:/..., which a plain `file://${argv[1]}` never matches.
+if (process.argv[1] && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1]).href) {
   const { writeFileSync } = await import('node:fs');
   const out = process.argv.includes('--frames') ? process.argv[process.argv.indexOf('--frames') + 1] : undefined;
   const lines: string[] = [];

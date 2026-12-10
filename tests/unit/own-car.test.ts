@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { findCircuit } from '../../src/content/circuits';
 import { compileRoute, createPracticeSamples, sampleRoute } from '../../src/core/route';
-import { ownCarAhead, routeDistanceNear, OWN_AHEAD_CAP_MS } from '../../src/duels/own-car';
+import { lineProgress, ownCarAhead, routeDistanceNear, OFF_LINE_BLEND_M, OFF_LINE_WORLD_M, OWN_AHEAD_CAP_MS } from '../../src/duels/own-car';
 import { RemoteCarDisplay } from '../../src/duels/car-pose';
 import { FramePlayback } from '../../src/duels/playback';
 import type { CarView, RaceFrame } from '../../src/duels/protocol';
@@ -167,7 +167,9 @@ it('absorbs an ordinary lateral and heading correction while keeping the car mov
   const next = car(100.48);
   next.position.x += 3 * Math.cos(next.heading);
   next.position.z -= 3 * Math.sin(next.heading);
-  next.heading += 0.7;
+  // Turned 0.7 rad while still travelling along the line (a slide): since SYNC-01.1b the lead follows the direction
+  // of travel, and a car truly heading 40° off its line advances more slowly along it.
+  next.heading += 0.7; next.slipAngle = 0.7;
   const after = display.update(16, next, 50, undefined);
   expect(Math.hypot(after.x - before.x, after.z - before.z)).toBeLessThan(1.1);
   expect(Math.abs(after.heading - before.heading)).toBeLessThan(0.25);
@@ -245,13 +247,67 @@ describe('your own car wide of its line in a bend (CI run #313)', () => {
     }
     return best;
   })();
-  it('keeps the lead beside the same point of its line: the offset turns with the bend', () => {
-    for (const lat of [-6, 6]) {
+  it('keeps the lead beside the same point of its line, advancing at its progress along the line (SYNC-01.1b)', () => {
+    for (const lat of [-1.5, 1.5]) {
       const start = wide(sharpest, lat, 40, 5), d0 = routeDistanceNear(route, start.position, sharpest);
       const lead = ownCarAhead(route, start, OWN_AHEAD_CAP_MS)!;
-      // Without the turn the lead drifted 5.5 m along the line here.
-      expect(Math.abs(routeDistanceNear(route, lead, d0) - (d0 + 40 * OWN_AHEAD_CAP_MS / 1000))).toBeLessThan(0.5);
+      // Without the turn the lead drifted 5.5 m along the line here; at car speed it overshot wide of the bend.
+      const { rate } = lineProgress(route, start, d0);
+      expect(Math.abs(routeDistanceNear(route, lead, d0) - (d0 + rate * OWN_AHEAD_CAP_MS / 1000))).toBeLessThan(0.1);
     }
+    // Wide of the bend the car covers less of its line than its speed, inside it more.
+    const progress = (lat: number) => { const c = wide(sharpest, lat, 40, 5); return lineProgress(route, c, routeDistanceNear(route, c.position, sharpest)).rate; };
+    const [inside, outside] = [progress(-1.5), progress(1.5)].sort((a, b) => b - a);
+    expect(inside).toBeGreaterThan(40.2); expect(outside).toBeLessThan(39.8);
+  });
+  it('on its line and aligned with it, a car progresses at exactly its speed; heading 40° off, at speed × cos 40°', () => {
+    const straight = (() => { for (let d = 0; d < route.length; d++) if (Math.abs(sampleRoute(route, d - 3).heading - sampleRoute(route, d + 3).heading) < 1e-4) return d; return 0; })();
+    expect(lineProgress(route, car(straight), straight).rate).toBeCloseTo(30, 6);
+    const turned = car(straight); turned.heading += 0.7;
+    expect(lineProgress(route, turned, straight).rate).toBeCloseTo(30 * Math.cos(0.7), 3);
+    turned.slipAngle = 0.7; // still travelling along the line
+    expect(lineProgress(route, turned, straight).rate).toBeCloseTo(30, 6);
+  });
+  it('far from its line, leads straight along its direction of travel, blending in without a step (SYNC-01.1c)', () => {
+    for (const lat of [-6, 6]) {
+      const start = wide(sharpest, lat, 40, 5, 0.3), lead = ownCarAhead(route, start, OWN_AHEAD_CAP_MS)!;
+      const reach = 40 * OWN_AHEAD_CAP_MS / 1000;
+      expect(Math.hypot(lead.x - (start.position.x + Math.sin(start.heading) * reach), lead.z - (start.position.z + Math.cos(start.heading) * reach))).toBeLessThan(1e-6);
+      expect(lead.heading).toBeCloseTo(start.heading, 9);
+    }
+    // Moving the car outwards 5 cm at a time through the blend never moves its lead by more than 0.25 m.
+    for (const sign of [-1, 1]) {
+      let previous: { x: number; z: number } | undefined, worst = 0;
+      for (let lat = OFF_LINE_BLEND_M - 0.5; lat <= OFF_LINE_WORLD_M + 0.5; lat += 0.05) {
+        const lead = ownCarAhead(route, wide(sharpest, sign * lat, 40, 5, 0.3), OWN_AHEAD_CAP_MS)!;
+        if (previous) worst = Math.max(worst, Math.hypot(lead.x - previous.x, lead.z - previous.z));
+        previous = lead;
+      }
+      expect(worst).toBeLessThan(0.25);
+    }
+  });
+  it('far from its line in the sharpest bend, the drawn car never steps back against its motion (SYNC-01.1c)', () => {
+    // The car runs 10 m wide of its line, turning more gently than the line; frames every 50 ms arrive 25 ms later and
+    // are drawn at 60 FPS. Before SYNC-01.1c the line-distance easing turned and slid the drawn car backwards.
+    const display = new OwnCarDisplay(route, track), start = sampleRoute(route, sharpest - 15);
+    let x = start.x + Math.cos(start.heading) * 10, z = start.z - Math.sin(start.heading) * 10, heading = start.heading;
+    const frames: CarView[] = [];
+    for (let i = 0; i < 40; i++) {
+      const c = car(sharpest, { position: { x, z }, heading, speed: 12, steeringRate: 0.6, time: i * 0.05 });
+      frames.push(c);
+      for (let k = 0; k < 3; k++) { heading += 0.6 / 60; x += Math.sin(heading) * 12 / 60; z += Math.cos(heading) * 12 / 60; }
+    }
+    let previous: { x: number; z: number } | undefined, worst = 0;
+    for (let now = 25; now < 40 * 50; now += 1000 / 60) {
+      const i = Math.min(frames.length - 1, Math.floor((now - 25) / 50)), latest = frames[i];
+      const pose = display.update(now, latest, now - i * 50, undefined);
+      if (previous) {
+        const motion = latest.heading, back = -((pose.x - previous.x) * Math.sin(motion) + (pose.z - previous.z) * Math.cos(motion));
+        worst = Math.max(worst, back);
+      }
+      previous = pose;
+    }
+    expect(worst).toBeLessThan(0.01); // 0.067 m without SYNC-01.1c
   });
   it('never draws the car more than 0.5 m backwards along its line, through jitter, speed changes and long frames', () => {
     let seed = 1;

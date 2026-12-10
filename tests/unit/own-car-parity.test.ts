@@ -11,8 +11,18 @@ describe('own car against the local game on the same inputs', () => {
     expect(r.modeShare).toEqual({ lead: 1 });
     expect([r.holds, r.reversals]).toEqual([0, 0]);
     expect(r.travelErrorP95M.straight).toBeLessThanOrEqual(0.02);
-    // Bends: the lead extrapolates at car speed, not route progress (recorded follow-up); keep the baseline from growing.
-    expect(r.travelErrorM.p95).toBeLessThanOrEqual(0.07);
+    // Bends: SYNC-01.1b leads at the car's progress along its line (0.076 m at car speed, 2026-12-10 record).
+    expect(r.travelErrorP95M.bend).toBeLessThanOrEqual(0.05);
+    expect(r.travelErrorM.p95).toBeLessThanOrEqual(0.04);
+  });
+  it('four cars, aligned: contacts push the car about 10 m off its line without drawing it backwards (SYNC-01.1c)', () => {
+    const [scenario, options] = SCENARIOS[1];
+    const r = runParity(scenario, options);
+    expect(r.offLine.frames).toBeGreaterThan(100);
+    // Before SYNC-01.1c: 20 reversals along the line, 19 against the local car's motion, all off the line.
+    expect(r.reversals).toBeLessThanOrEqual(2);
+    expect(r.reversalsWorld).toBeLessThanOrEqual(2);
+    expect(r.holds).toBeLessThanOrEqual(43);
   });
   it('runs the four-car Hop/Thrust scenarios with every press answered on both clocks', () => {
     for (const [scenario, options] of SCENARIOS.slice(1)) {
