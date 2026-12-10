@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-10 | REV-01 follow-up | `AI_HANDOFF.md`, `docs/reviews/2026-12-10-codex-rev-01-follow-up.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Reviewer) — REV-01 follow-up complete
+
+- **Commits:** `030b835` (claim) · `b03965c` ([round two](docs/reviews/2026-12-10-codex-rev-01-follow-up.md)) · this release.
+- **Verdict:** Predicted Hop visual inputs, the world-space 1.5 m assertion, replay counting and drawing deadline correction verified. Codex previously implemented some of the corrections. Round two records one P2 for the owner Hop trace’s tick attribution and duplicate appearance marker.
+- **Checks:** Local typecheck, 41 focused tests, 30/30 legacy fixtures against `a40b936` and the 40-scenario reversal sweep passed using installed tools. [CI #343](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48554720699) passed all 26 jobs. Render recovery and the public create/join smoke were verified. Full browser and forced-fallback suites were not rerun locally. The matched performance benchmark and physical iPhone checks were not repeated.
+- **Unresolved:** The round-two P2, the SYNC-01.1b/c qualification gates (0.048 m vs ≤0.040 m bend p95 and 1 vs 0 aligned reversals), [OI-2](docs/OPEN_ISSUES.md), and the owner’s physical iPhone batch.
+- **Next:** Owner to decide the disposition of the [round-two P2](docs/reviews/2026-12-10-codex-rev-01-follow-up.md#findings).
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — Render build unblocked
 
