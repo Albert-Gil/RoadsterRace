@@ -17,6 +17,8 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 **REV-01 / REV-01.1 · Closed 2026-12-10.** The follow-up accepted the original corrections. Netcode fixed and verified the remaining Hop trace and pre-confirmation visibility finding. [Review response and evidence](../reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work).
 
+**REV-01.2 · Fixed and verified locally 2026-12-10.** The owner Thrust assertion now uses the correct clock for each render opportunity. [CI finding and verification](../reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work).
+
 **Waiting on triggers (not queued):** B23.1 public Grand Prix, B33.2 seven/eight seats, B33.3 hosting expansion; they start only on owner approval or a measured §10 trigger. B33.1 six seats is closed for Free: Gate B failed on 2026-12-06 and the owner chose four seats (Q10); public `/health` reports `maxSeats` 4.
 
 **Implemented, acceptance open (Netcode):** [SYNC-01.1b/c fallback lead](pending/online-prediction-refresh.md#follow-ups-after-prediction-became-the-default-2026-12-08) improved both measures. Gate bend is 0.048 m against 0.040 m and the four-car aligned replay has one reversal against zero. SYNC-01.7 contact stays opt-in (`?ownContact=1`).

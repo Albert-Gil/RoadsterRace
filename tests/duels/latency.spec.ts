@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test } from '@playwright/test';
+import { RULES } from '../../src/core/rules';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
 import { leaveDuel, pickLaps } from './pick';
@@ -187,7 +188,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
         gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
       type Marker = { stage: string; ability: string; sequence?: number; at: number; seat: number; outcome?: string;
         round: number; tick?: number; sourceTick?: number; sampleTick?: number; roomTick?: number; serverTime?: number };
-      type Sample = { now: number; round: number; motion: { sourceTick: number }[] };
+      type Sample = { now: number; round: number; motion: { sourceTick: number; visible: boolean; thrust: number | null }[] };
       const frames: Sample[] = [...trace.abilitySamples, ...trace.samples];
       const markers: Marker[] = trace.events;
       if (page === host) {
@@ -207,27 +208,43 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
           m.ability === fired.ability && m.round === start!.round && m.serverTime === start!.serverTime);
         expect(end, `${label}: authoritative end`).toBeDefined();
         const first = start!.tick!, last = end!.tick!;
-        const ticks = frames.filter(s => s.round === start!.round).map(s => s.motion[0].sourceTick);
+        const roundFrames = frames.filter(s => s.round === start!.round);
+        const ticks = roundFrames.map(s => s.motion[0].sourceTick);
         expect(ticks.some(t => t < first) && ticks.some(t => t >= last), `${label}: rendered frames bracket the interval`).toBe(true);
-        if (page === host && predictOwn && fired.ability === 'hop') {
-          const rendered = markers.filter(m => m.seat === 0 && m.round === start!.round && m.ability === 'hop' &&
-            (m.stage === 'shown' || m.stage === 'rise'));
-          expect(rendered.map(m => m.stage)).toEqual(['shown', 'rise']);
-          const appearance = rendered[0];
+        const appearances = markers.filter(m => m.seat === 0 && m.round === start!.round && m.ability === fired.ability && m.stage === 'shown');
+        if (page === host && predictOwn) {
+          const press = markers.find(m => m.stage === 'press' && m.sequence === fired.sequence)!;
           const reply = markers.find(m => m.stage === 'reply' && m.sequence === fired.sequence)!;
-          expect(appearance.at).toBeLessThan(Math.min(start!.at, reply.at));
-          expect(appearance.sourceTick).toBe(Math.ceil(appearance.sampleTick!));
-          expect(appearance.sourceTick!).toBeGreaterThan(appearance.roomTick!);
+          if (fired.ability === 'hop') {
+            const rendered = markers.filter(m => m.seat === 0 && m.round === start!.round && m.ability === 'hop' &&
+              (m.stage === 'shown' || m.stage === 'rise'));
+            expect(rendered.map(m => m.stage)).toEqual(['shown', 'rise']);
+            const [appearance] = rendered;
+            expect(appearance.at).toBeLessThan(Math.min(start!.at, reply.at));
+            expect(appearance.sourceTick).toBe(Math.ceil(appearance.sampleTick!));
+            expect(appearance.sourceTick!).toBeGreaterThan(appearance.roomTick!);
+          } else {
+            // A reply can move a provisional burst, and the 20 Hz end snapshot can arrive after the burst expired.
+            // After the reply, use the exact fixed-step interval, starting with the state after the firing step.
+            const replyTick = reply.tick!;
+            const endTick = Math.min(last, replyTick - 1 + Math.round(RULES.thrustDuration / RULES.dt));
+            const activeStep = (tick: number) => tick >= replyTick && tick < endTick;
+            const preview = roundFrames.some(s => s.now >= press.at && s.now < reply.at &&
+              s.motion[0].visible && s.motion[0].thrust !== null);
+            const confirmed = roundFrames.some(s => s.now >= reply.at && s.motion[0].visible &&
+              activeStep(s.motion[0].sourceTick));
+            if (preview || confirmed) {
+              expect(appearances.some(m => m.at >= press.at && (m.at < reply.at
+                ? m.roomTick! >= first - 60 && m.roomTick! < last
+                : activeStep(m.sourceTick!))), `${label}: shown on a visible preview or confirmed step [${replyTick}, ${endTick})`).toBe(true);
+            } else console.log(`${label}: renderer skipped the confirmed burst [${replyTick}, ${endTick}) without a visible preview`);
+          }
+          continue;
         }
-        // A stalled browser can skip the entire authoritative interval. If it actually rendered any snapshot
-        // in that interval, the appearance marker is still mandatory, even at very low FPS.
-        // The host's own car is predicted (SYNC-01): its Hop/Thrust appears up to the prediction lead (capped at 400 ms,
-        // 24 ticks) before the room's snapshot, so the marker's source tick may precede `first` (CI run #335). Allow one
-        // second of lead for the host; the guest sees the host's car from the room and keeps the exact interval.
+        // Room-sourced displays use snapshot ticks for both the drawn pose and its markers.
         const earliest = page === host ? first - 60 : first;
         if (ticks.some(t => t >= first && t < last)) {
-          expect(markers.some(m => m.seat === 0 && m.round === start!.round && m.stage === 'shown' &&
-            m.ability === fired.ability && m.sourceTick! >= earliest && m.sourceTick! < last), `${label}: shown in a rendered frame`).toBe(true);
+          expect(appearances.some(m => m.sourceTick! >= earliest && m.sourceTick! < last), `${label}: shown in a rendered frame`).toBe(true);
         } else console.log(`${label}: renderer skipped snapshot ticks ${first}–${last - 1}`);
       }
     }
