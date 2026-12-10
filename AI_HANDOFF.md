@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-10 | DOC-01 slim AGENTS.md; record Q-NET-1–5; two Next-queue notes | `AI_HANDOFF.md`, `AGENTS.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/agents-md-slimming.md`, `docs/plans/pending/native-unity-migration.md`, `docs/LAX.md`, `docs/RECOVERY_ABILITIES.md`, `docs/GRAND_CANYON.md`, `docs/GRAND_CANYON_RETIREMENT.md`, `docs/FLEET_RULES.md` (new) |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
