@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | REV-01 follow-up and Pages run #341 (owner assigned) | `AI_HANDOFF.md`, `src/main.ts`, `src/duels/`, `tests/duels/`, `tests/unit/`, `tools/duel-audit/`, relevant docs and CI if needed |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01 response and Pages recovery
+
+- **Start line:** [REV-01 responses](docs/reviews/2026-12-10-codex-rev-01.md#response-by-the-author-of-the-reviewed-work). Range `1bd116f` (claim) · `a85283a` (netcode and tests) · `8ad1791` (CI) · this release.
+- **Completed:** Hop effects and trace fields use the predicted pose's flight clock. The latency assertion compares signed world-space travel and limits excess reverse travel. The drawing test checks the deadline across the first submission. The replay counts 20 reversal episodes across 15 of 40 runs.
+- **Pages:** [run #341](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48542606725) failed before the multiplayer tests because the Ubuntu 26.04 runner could not resolve Chromium's font packages. The job passed on rerun. Chromium jobs are pinned to Ubuntu 24.04. [Run #342](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48548521590) has 23 passing verification jobs at handoff. The final Private Duels shard and the Pages deployment are pending in that run.
+- **Checks:** Typecheck, build, 1,400 unit tests and 30/30 legacy fixtures passed locally with installed tooling. Both 150 ± 40 ms browser cases passed their assertions (prediction and forced fallback). Windows Playwright teardown timed out after each test. No physical iPhone run.
+- **Open:** SYNC-01.1b/c remains implemented with acceptance open for the 0.040 m gate bend and zero four-car aligned reversals. OI-2 remains queued.
+- **Next:** Independently verify the [REV-01 responses](docs/reviews/2026-12-10-codex-rev-01.md#response-by-the-author-of-the-reviewed-work).
 
 ### 2026-12-10 — ChatGPT/Codex (Reviewer) — REV-01 netcode and DOC-01
 
