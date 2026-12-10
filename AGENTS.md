@@ -56,6 +56,13 @@ The owner decides product questions, holds secrets and runs physical-device chec
 
 Turn usage: fetch `main`, edit only if GitHub shows this agent as holder, do one Next-queue item (or the published verification), push release to `none`, and write a short handoff entry with commit hashes, checks run/not run, unresolved OI/owner Q ids, and **one** next action with a command or doc link. The non-holder reviews in `docs/reviews/` (accept, adapt or decline in the response section). Product questions (Q10, Q11, Q14, camera zoom, public Radio, paid hosting) return to the owner.
 
+### Specialist roles
+
+Each turn is taken in one role: PM, Developer, Graphics, UX/UI, Netcode or Reviewer ([`docs/roles/`](docs/roles/README.md)).
+The role sets which files the turn may edit and which docs it reads first; it does not change the turn, claim, plan or
+check rules above. Any agent may hold any role; Codex is the default Reviewer. Read your role file and the docs it
+lists, and search the rest only when needed.
+
 ## Product and engineering rules
 
 - Long-term product direction (owner 2026-12-01): Unity native iPhone/iPad first, Android export second. Babylon/Vite and Capacitor are temporary test clients; retire them after verified native cutover, not before. No permanent playable web client. Follow the [native migration plan](docs/plans/pending/native-unity-migration.md); current prototype rules and release gates remain binding until explicitly superseded.

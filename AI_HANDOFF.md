@@ -32,6 +32,19 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-10 — Claude (chat, owner request) — Specialist roles and Claude Code guardrails
+
+- **Start line:** [`docs/roles/README.md`](docs/roles/README.md).
+- Added role files (PM, Developer, Graphics, UX/UI, Netcode, Reviewer) with file ownership and starter prompts for
+  Claude Code and Codex; `.claude/agents/` launchers plus `explore` and `test-runner` helpers; `.claude/settings.json`
+  deny rules and a PreToolUse hook that blocks push/release/publish/deploy; a "Specialist roles" paragraph in AGENTS.md;
+  Claude-only notes in CLAUDE.md. Process and docs only; no game, server, test or CI code changed.
+- Written into the owner's working copy, uncommitted; the owner commits and pushes. No turn was claimed.
+- Checks: hook tested on sample commands (blocks `git -C . push`, `git reset --hard`, `gh pr merge`; allows
+  `git status`, `pnpm test`); agent frontmatter parses as YAML; settings.json parses. Not run: a live Claude Code session
+  with the new agents.
+- **Next:** owner runs a PM planning session (`claude --agent pm`) to tag Next-queue items with roles.
+
 ### 2026-12-09 — Claude Code — Why the car went backwards in CI run #333 (offline replay)
 
 - **Start line:** [record](docs/benchmarks/2026-12-09-latency-reversal-replay.md); [`replay-latency-reversal.mjs`](tools/duel-audit/replay-latency-reversal.mjs).
