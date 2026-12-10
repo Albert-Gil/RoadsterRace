@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | REV-01 P2 Hop trace and visibility regression | Hop trace, duel tests, review and plan docs |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01.1 Hop trace verified
+
+- **Commits:** `d5145ad` (claim) · `249598a` ([fix and evidence](docs/reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work)) · this release.
+- **Checks:** Typecheck, production build, 1,400 unit tests, 30 legacy fixtures and the Chrome Private Duels latency case at 150 ± 40 ms passed locally with installed executables. The case recorded a visible lift before room confirmation and one marker of each kind. [CI #344](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48605665322) in progress at handoff. Other browser cases, benchmarks and physical iPhone checks were not rerun locally.
+- **Unresolved:** [OI-2](docs/OPEN_ISSUES.md), the SYNC-01.1b/c qualification gates and the owner's iPhone batch.
+- **Next:** B33.4 [four-seat Grand Canyon playability on Render](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-10 — ChatGPT/Codex (Reviewer) — REV-01 follow-up complete
 
