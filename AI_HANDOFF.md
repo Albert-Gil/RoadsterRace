@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-10 | SYNC-01.1b/c fallback own-car lead in bends and far off the line (option A, owner-approved) | `AI_HANDOFF.md`, `src/duels/own-car.ts`, `tools/duel-audit/own-car-parity.ts`, `tests/unit/own-car.test.ts`, `tests/unit/own-car-parity.test.ts`, `docs/PRIVATE_DUELS.md`, `docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md` (new) and its `results/` files, `docs/benchmarks/2026-12-08-sync-04-3-parity-baseline.md` (stale 45-tick note), `docs/plans/pending/online-prediction-refresh.md`, `docs/plans/PROGRESS.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,28 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — Claude Code (Netcode) — SYNC-01.1b/c fallback own-car lead
+
+- **Start line:** [record](docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md); [plan row](docs/plans/pending/online-prediction-refresh.md#follow-ups-after-prediction-became-the-default-2026-12-08).
+- Range `1d345f7` (claim) · `91214cb` (work) · this release. Owner chose option A (fix the fallback, not close against the evidence), with out-of-role edits to `tests/unit/own-car*.test.ts`, `docs/benchmarks/` and the plan/queue rows.
+- **What changed (client only, `src/duels/own-car.ts`):**
+  - The fallback lead moves at the car's progress along its line, not at its speed.
+  - From 2 to 4 m off the line it blends into a world-space lead along the direction of travel, and the easing there is anchored on the newest target.
+  - The prediction path is untouched: its harness rows are byte-identical. No server, protocol or rules change, so the push does not redeploy Render.
+- **Numbers (offline harness, before → after):**
+  - Four cars, aligned: travel p95 0.194 → 0.104 m, reversals 20 → 1 (world 19 → 1), maximum step 3.75 → 1.90 m (the rest is a landing).
+  - Gate: p95 0.058 → 0.035 m, straights 0.010 m.
+  - **Gate bend 0.048 m misses the 0.04 m target.** A yaw-rate variant reached 0.020 m but raised contact-race holds to 48; both are recorded.
+  - Four-car straight p95 rose 0.017 → 0.025 m.
+- **Harness:** off-line and world-space reversal metrics; the CLI now runs on Windows (`pathToFileURL`).
+- **Docs:** `PRIVATE_DUELS.md` now describes prediction as the default and when the fallback is drawn. Also fixed the stale "45 ticks" (now 150) note in the SYNC-04.3 record. Queue row 3 removed, rows renumbered.
+- Checks (via `corepack.cmd pnpm`; bare `pnpm` is not on PATH): typecheck ✓; `pnpm test` 1399/1399 ✓; build ✓; `test:legacy` 30/30 fixtures match HEAD ✓.
+  - Full duel suite: 29 passed, 3 skipped (not identified; probably the env-gated live specs). The two Newport private-room tests (2 and 4 devices) timed out once; the run lasted 3.5 h, apparently with the PC asleep. A rerun of just those two passed 2/2 in 3.8 min.
+  - `latency.spec` with `DUEL_OWN_PREDICT=0` (the fallback path) ✓.
+  - `pnpm duel:build` not run (no `server/` change).
+  - Physical iPhone: not run (the fallback only shows with prediction off or unavailable).
+- **Next:** REV-01 as Reviewer (Codex), [queue row 1](docs/plans/PROGRESS.md#next-queue); this range can be added to its review.
 
 ### 2026-12-10 — Claude Code (PM) — DOC-01 AGENTS.md slimmed; Q-NET-1–5 answered
 
