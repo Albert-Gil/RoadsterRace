@@ -1,9 +1,9 @@
 import './register-source.mjs';
 import { appendFileSync } from 'node:fs';
 import { Client } from '@colyseus/sdk';
-import { findCircuit } from '../../src/content/circuits.ts';
-import { compileRoute, createPracticeSamples } from '../../src/core/route.ts';
-import { unpackFrame } from '../../src/duels/protocol.ts';
+const { findCircuit } = await import('../../src/content/circuits.ts');
+const { compileRoute, createPracticeSamples } = await import('../../src/core/route.ts');
+const { unpackFrame } = await import('../../src/duels/protocol.ts');
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 const origin = 'https://roadster-race-duels.onrender.com';
 const revision = 'd871689fef650d82ca7d75f815b848f84f30d175';
@@ -198,7 +198,14 @@ function sharedGaps(traces) {
 
 async function qualify() {
   try {
-    health = await get('/health');
+    // A free instance may be asleep. Wait once on the read-only readiness check.
+    try {
+      health = await get('/health');
+    } catch {
+      const response = await fetch(origin + '/health', { signal: AbortSignal.timeout(50000) });
+      if (!response.ok) throw Error('/health returned HTTP ' + response.status);
+      health = await response.json();
+    }
     record({ type: 'health', revision: health.revision, contract: health.contract, protocol: health.protocol, maxSeats: health.maxSeatsByCircuit?.[circuit] });
     if (health.revision !== revision || !health.contract || health.protocol !== 12 || health.maxSeatsByCircuit?.[circuit] !== seatCount) throw Error('Unexpected live deployment');
     try {

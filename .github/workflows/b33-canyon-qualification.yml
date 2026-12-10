@@ -3,7 +3,9 @@ name: B33.4 one four-seat Render replay
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/b33-canyon-qualification.yml']
+    paths:
+      - '.github/workflows/b33-canyon-qualification.yml'
+      - 'tools/duel-audit/b33-canyon-qualification.mjs'
 
 permissions:
   contents: read
