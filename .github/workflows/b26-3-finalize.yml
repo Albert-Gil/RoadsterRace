@@ -1,0 +1,174 @@
+name: B26.3 archive and release
+on:
+  workflow_run:
+    workflows: [B26.3 official Linux soak]
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    if: ${{ github.event.workflow_run.head_sha == '01807378f8e84a77a2b6f42c5c58e5bdb04a25da' && github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      QUALIFIED_REVISION: 86c6b55d25df20558acebc45e7920d4c20653036
+      SOAK_RUN: ${{ github.event.workflow_run.id }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 3
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Archive verified data and prepare the acceptance record
+        run: |
+          test "$(git rev-parse HEAD^)" = 01807378f8e84a77a2b6f42c5c58e5bdb04a25da
+          grep -F '| ChatGPT/Codex (Netcode) | 2026-12-10 | B26.3 official four-hour Linux soak |' AI_HANDOFF.md
+          printf '%s\n' "$(git rev-parse HEAD)" > "$RUNNER_TEMP/b26-base"
+          evidence="$RUNNER_TEMP/evidence"
+          gh run download "$SOAK_RUN" --repo "$GITHUB_REPOSITORY" --name b26-3-linux-qualification --dir "$evidence"
+          (cd "$evidence" && sha256sum -c SHA256SUMS)
+          tar -czf docs/benchmarks/results/b26-3-official-linux.tar.gz -C "$evidence" .
+          node --input-type=module - "$evidence" <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const dir = process.argv[2];
+          const rows = (name) => readFileSync(dir + '/' + name, 'utf8').trim().split('\n').map(JSON.parse);
+          const run = rows('soak-runner.jsonl');
+          const telem = rows('soak-telemetry.jsonl');
+          const stats = telem.filter(row => row.kind === 'stats');
+          const resources = telem.filter(row => row.kind === 'server-resources');
+          const samples = run.filter(row => row.kind === 'sample');
+          const races = run.filter(row => row.kind === 'race' && row.ok);
+          const start = run[0], result = run.at(-1);
+          const first = samples[0], last = samples.at(-1);
+          assert.equal(start.kind, 'run');
+          assert.equal(start.revision, process.env.QUALIFIED_REVISION);
+          assert.equal(start.durationMs, 14_400_000);
+          assert.equal(start.circuit, 'coastal-launch');
+          assert.equal(start.seats, 2);
+          assert.equal(result.kind, 'summary');
+          assert.equal(result.samples, samples.length);
+          assert.equal(result.races, races.length);
+          assert.equal(result.raceErrors, run.filter(row => row.kind === 'race' && !row.ok).length);
+          assert.equal(resources.length, samples.length);
+          assert.equal(stats.length, samples.length);
+          assert.ok(resources.every(row => row.pid === start.pid));
+          assert.ok(samples.every(row => Number.isFinite(row.rssMb)));
+          assert.equal(first.openRooms, 0);
+          assert.equal(last.openRooms, 0);
+          assert.equal(result.ok, result.rssOk && result.handlesOk && result.timersOk && result.durationOk && result.raceErrors === 0);
+          const mib = bytes => (bytes / 1048576).toFixed(2);
+          const range = values => Math.min(...values) + '–' + Math.max(...values);
+          const quantile = (values, p) => values.toSorted((a, b) => a - b)[Math.ceil(values.length * p) - 1];
+          const slope = points => {
+            const x = points.map(row => row.elapsedMs / 3600000), y = points.map(row => row.rssMb);
+            const mx = x.reduce((a, b) => a + b, 0) / x.length, my = y.reduce((a, b) => a + b, 0) / y.length;
+            return x.reduce((n, v, i) => n + (v - mx) * (y[i] - my), 0) / x.reduce((n, v) => n + (v - mx) ** 2, 0);
+          };
+          assert.equal(+slope(samples).toFixed(3), result.rssSlopeMbPerHour);
+          const late = samples.filter(row => row.elapsedMs >= 3600000);
+          const lateSlope = slope(late);
+          assert.ok(Number.isFinite(lateSlope));
+          const bins = Array.from({ length: 8 }, (_, i) => {
+            const selected = resources.filter((_, j) => Math.min(7, Math.floor(samples[j].elapsedMs / 1800000)) === i);
+            return selected.length ? mib(Math.min(...selected.map(row => row.memory.heapUsed))) : 'n/a';
+          });
+          const countResources = row => Object.fromEntries([...new Set(row.resources)].map(key => [key, row.resources.filter(resource => resource === key).length]));
+          const resFirst = countResources(resources[0]), resLast = countResources(resources.at(-1));
+          const resourceGrowth = resources.at(-1).resources.length > resources[0].resources.length ||
+            (resLast.Timeout ?? 0) > (resFirst.Timeout ?? 0) || (resLast.Immediate ?? 0) > (resFirst.Immediate ?? 0);
+          const passed = result.ok && !resourceGrowth;
+          const verdict = passed ? 'passed' : 'failed';
+          const cold = result.rssSlopeMbPerHour;
+          const windows = stats.map(row => row.stats.stepsLastHour[start.circuit]).filter(Boolean);
+          assert.ok(windows.length);
+          const lastCpu = stats.at(-1).stats.process, firstCpu = stats[0].stats.process;
+          const runUrl = 'https://github.com/' + process.env.GITHUB_REPOSITORY + '/actions/runs/' + process.env.SOAK_RUN;
+          const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', dateStyle: 'short' }).format(new Date());
+          const attempt = {
+            verdict, passed, day, cold, late: +lateSlope.toFixed(3), hours: result.hours, races: result.races, errors: result.raceErrors,
+            fd: result.fd.delta, timerFd: result.timerFd.delta, resources: resources.at(-1).resources.length - resources[0].resources.length,
+          };
+          const report = [
+            '# B26.3 official four-hour Linux soak', '',
+            '**Disposition.** B26.3 ' + verdict + ' on the pinned main bundle. Official runner ' + (result.ok ? 'passed' : 'failed') + '. Idle Node resource counts ' + (resourceGrowth ? 'showed growth' : 'met the no-growth check') + '.', '',
+            'The dry run validated one monitored PID, collection at both idle endpoints and full telemetry. The qualification used a fresh Linux server, one two-seat Newport Island room in repeated single-lap races, Radio off and Cup in memory. [GitHub Actions run](' + runUrl + ') · [Raw archive, provenance and checksums](results/b26-3-official-linux.tar.gz).', '',
+            '- Source commit ' + start.revision + ', contract ' + start.contract + ', server bundle SHA-256 ' + start.bundleSha256 + '. Protocol ' + start.protocol + ', physics ' + start.physics + ', compiler ' + start.compiler + ', seat ceiling ' + start.maxSeats + ', Node ' + start.node + ', server PID ' + start.pid + '.',
+            '- Run ' + start.at + ' to ' + last.at + '. ' + (last.elapsedMs / 60000).toFixed(2) + ' minutes, ' + result.races + ' completed races, ' + result.raceErrors + ' race errors, ' + result.samples + ' samples. Race duration median/p95 ' + quantile(races.map(row => row.durationMs), 0.5) + '/' + quantile(races.map(row => row.durationMs), 0.95) + ' ms.',
+            '- RSS first/last ' + first.rssMb + '/' + last.rssMb + ' MiB, range ' + range(samples.map(row => row.rssMb)) + ' MiB. Whole-window OLS ' + cold + ' MiB/h (gate strictly below 5). Diagnostic OLS from minute 60 ' + lateSlope.toFixed(3) + ' MiB/h, late RSS ' + range(late.map(row => row.rssMb)) + ' MiB.',
+            '- Half-hour sampled JS heap-used minima in MiB, cold through final: ' + bins.join(', ') + '. Idle heap-used first/last ' + mib(resources[0].memory.heapUsed) + '/' + mib(resources.at(-1).memory.heapUsed) + ' MiB. Idle external first/last ' + mib(resources[0].memory.external) + '/' + mib(resources.at(-1).memory.external) + ' MiB, array buffers ' + mib(resources[0].memory.arrayBuffers) + '/' + mib(resources.at(-1).memory.arrayBuffers) + ' MiB.',
+            '- Both endpoints had zero rooms. File descriptors first/last ' + result.fd.first + '/' + result.fd.last + ' (official increase ≤2), timerfds ' + result.timerFd.first + '/' + result.timerFd.last + ', socket FDs ' + first.socketFdCount + '/' + last.socketFdCount + '. Node resource types at matching /stats responses: ' + JSON.stringify(resFirst) + ' → ' + JSON.stringify(resLast) + '.',
+            '- Peak completed-minute simulation step p95 ' + Math.max(...windows.map(row => row.p95Ms)) + ' ms, max step ' + Math.max(...windows.map(row => row.maxMs)) + ' ms, maximum rolling-hour discarded clock ' + Math.max(...windows.map(row => row.behindMs)) + ' ms. Process CPU over the sampled interval ' + ((lastCpu.cpuTotalMs - firstCpu.cpuTotalMs) * 1000 / (lastCpu.monotonicMs - firstCpu.monotonicMs)).toFixed(2) + ' ms/s.',
+            '', 'The diagnostic late RSS fit and sampled heap minima describe retention after the cold start. The documented whole-window fit controls formal RSS acceptance. The workload and process measurements characterize this Linux job. The [earlier Windows run](2026-12-03-b26-soak-windows.md) retains its separate failed RSS result.', '',
+          ].join('\n');
+          writeFileSync('docs/benchmarks/b26-3-official-linux.md', report);
+          const link = '[official Linux soak](../benchmarks/b26-3-official-linux.md)';
+          const replaceOnce = (file, pattern, replacement) => {
+            const before = readFileSync(file, 'utf8');
+            assert.match(before, pattern);
+            writeFileSync(file, before.replace(pattern, replacement));
+          };
+          const progress = 'docs/plans/PROGRESS.md';
+          if (passed) {
+            replaceOnce(progress, /^\| 2 \| B26\.3 \|.*\n/m, '');
+            replaceOnce(progress, /^\| ([3-5]) \|/gm, (_, n) => '| ' + (Number(n) - 1) + ' |');
+            replaceOnce(progress, /\*\*B33\.4 · Owner disposition/, '**B26.3 · Passed ' + day + '.** The ' + link + ' completed ' + result.races + ' races with zero errors. RSS slope ' + cold + ' MiB/h. Idle resource checks passed.\n\n**B33.4 · Owner disposition');
+          } else {
+            replaceOnce(progress, /^\| 2 \| B26\.3 \|.*$/m, '| 2 | B26.3 | ' + link + ' failed on the current protocol. RSS slope ' + cold + ' MiB/h, ' + result.raceErrors + ' race errors. See formal gates and idle resources in the evidence. | Owner disposition | A qualifying run passes, or the owner withdraws the gate with a recorded reason |');
+          }
+          const plan = 'docs/plans/pending/private-multiplayer-2.md';
+          replaceOnce(plan, /^\| B26\.3 \|.*$/m, '| B26.3 | B26 soak acceptance | Official Linux run ' + verdict + ' | [Pinned current-protocol run and raw evidence](../../benchmarks/b26-3-official-linux.md). ' + result.races + ' races, ' + result.raceErrors + ' race errors. Whole-window RSS ' + cold + ' MiB/h. [Earlier Windows evidence](../../benchmarks/2026-12-03-b26-soak-windows.md) remains recorded. |');
+          if (passed) {
+            replaceOnce(plan, /in progress \(B26\.3 acceptance only\)/, 'complete');
+            replaceOnce(plan, /Remaining: \[B26\.3 acceptance open\]\(\.\.\/\.\.\/benchmarks\/2026-12-03-b26-soak-windows\.md\)\./, '[B26.3 accepted](../../benchmarks/b26-3-official-linux.md).');
+          }
+          replaceOnce(plan, /B26\.3 Windows soak reviewed, acceptance open/, 'B26.3 official Linux soak ' + verdict + (passed ? '' : ', acceptance open'));
+          replaceOnce('docs/benchmarks/README.md', /\[Windows B26\.3 evidence\]\(2026-12-03-b26-soak-windows\.md\) reviewed\. Formal gate remains open\./, '[Official Linux result](b26-3-official-linux.md) and [Windows history](2026-12-03-b26-soak-windows.md).');
+          writeFileSync(process.env.RUNNER_TEMP + '/b26-result.json', JSON.stringify(attempt));
+          writeFileSync(process.env.GITHUB_STEP_SUMMARY, report);
+          JS
+      - name: Publish evidence and release the Netcode turn
+        run: |
+          base="$(cat "$RUNNER_TEMP/b26-base")"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$base"
+          git config user.name "ChatGPT/Codex (Netcode)"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/plans/PROGRESS.md docs/plans/pending/private-multiplayer-2.md docs/benchmarks
+          git diff --cached --check
+          git commit -m "B26.3: archive the official Linux soak and record its disposition"
+          export B26_EVIDENCE_COMMIT=$(git rev-parse --short HEAD)
+          git restore --source "$QUALIFIED_REVISION" --staged --worktree .github/workflows/pages.yml .github/workflows/ios.yml
+          git rm .github/workflows/b26-3-qualification.yml .github/workflows/b26-3-finalize.yml
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const r = JSON.parse(readFileSync(process.env.RUNNER_TEMP + '/b26-result.json', 'utf8'));
+          const path = 'AI_HANDOFF.md';
+          let source = readFileSync(path, 'utf8');
+          const holder = /^\| ChatGPT\/Codex \(Netcode\) \|.*B26\.3 official four-hour Linux soak.*$/m;
+          assert.match(source, holder);
+          source = source.replace(holder, '| none | — | — | — |');
+          const next = r.passed ? 'B33.5 [per-room audit matrix](docs/plans/PROGRESS.md#next-queue).' :
+            'Owner reviews [B26.3 Linux evidence](docs/benchmarks/b26-3-official-linux.md) and records the acceptance disposition.';
+          const entry = [
+            '### ' + r.day + ' — ChatGPT/Codex (Netcode) — B26.3 official Linux soak', '',
+            '- **Commits:** 86c6b55 (claim), 0180737 (run), ' + process.env.B26_EVIDENCE_COMMIT + ' (evidence), this release.',
+            '- **Result:** ' + r.verdict + '. ' + r.hours + ' h, ' + r.races + ' races, ' + r.errors + ' errors, RSS ' + r.cold + ' MiB/h. First-to-last FD/timerfd changes ' + r.fd + '/' + r.timerFd + '. [Measurements and raw evidence](docs/benchmarks/b26-3-official-linux.md).',
+            '- **Checks:** Dry-run provenance, official soak and telemetry checked. Server build ran on the pinned revision. [CI #345](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) covers typecheck, unit, build and browser/duel checks on the same product source. No duplicate full-suite run. Physical iPhone batch remains pending.',
+            '- **Unresolved:** OI-8 / Q10 / Q11 remain in force; ' + (r.passed ? 'B26.3 closed.' : 'B26.3 acceptance remains open.'),
+            '- **Next action:** ' + next, '',
+          ].join('\n');
+          writeFileSync(path, source.replace('## Entries\n', '## Entries\n\n' + entry));
+          JS
+          git add AI_HANDOFF.md
+          git diff --cached --check
+          git commit -m "Handoff: release Netcode after the B26.3 Linux soak"
+          git push origin HEAD:refs/heads/main
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$(git rev-parse HEAD)"
+          gh api "repos/$GITHUB_REPOSITORY/contents/AI_HANDOFF.md?ref=main" --jq .content | base64 -d | sed -n '8,11p' | grep -Fx '| none | — | — | — |'
