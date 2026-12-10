@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Netcode) | 2026-12-10 | B33.4 four-seat Grand Canyon Render qualification | `tools/duel-audit/`, `docs/benchmarks/`, B33.4 plan/status, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — B33.4 four-seat Grand Canyon on Render
+
+- **Commits:** `7501a80` (claim), `594c176` and `f92dee3` (temporary replay), `4999cba` ([evidence](docs/benchmarks/2026-12-03-grand-canyon-online.md#2026-12-10--b334-four-seat-grand-canyon-qualification) and replay cleanup), this release.
+- **Result:** Four connected cars, four 721-sample lines and four finishers on Render Free `d871689`. The 60.05 Hz race discarded 0 ms. The shared gap reached 339.38–340.50 ms during five of five throttled periods. Completed-minute excess lag p99 reached 78.47 ms. B33.4 failed playability. Teardown left no rooms.
+- **Checks:** [Production SDK replay](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48649011493), local stroke compilation and Render telemetry verified. The first workflow attempt stopped at source loading before contacting Render. The product tree matches [green release CI #345](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) for typecheck, unit, build and browser/duel checks. No separate local full-suite rerun. Physical iPhone verification remains pending.
+- **Unresolved:** B33.4. The existing [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 owner decisions apply.
+- **Next action:** Owner reviews the [B33.4 failure on Free](docs/benchmarks/2026-12-03-grand-canyon-online.md#2026-12-10--b334-four-seat-grand-canyon-qualification) and records its disposition in [the canonical queue](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01.2 Private Duels CI fix
 
