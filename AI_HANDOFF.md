@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-10 | DOC-01 slim AGENTS.md; record Q-NET-1–5; two Next-queue notes | `AI_HANDOFF.md`, `AGENTS.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/agents-md-slimming.md`, `docs/plans/pending/native-unity-migration.md`, `docs/LAX.md`, `docs/RECOVERY_ABILITIES.md`, `docs/GRAND_CANYON.md`, `docs/GRAND_CANYON_RETIREMENT.md`, `docs/FLEET_RULES.md` (new) |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — Claude Code (PM) — DOC-01 AGENTS.md slimmed; Q-NET-1–5 answered
+
+- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [DOC-01 plan](docs/plans/pending/agents-md-slimming.md).
+- Range `6af729a` (claim) · this release. Before the claim, `92c5410` committed the owner's `.claude/settings.json` change (Codex plugin enabled), pushed by the owner.
+- **DOC-01:** Fleet, LAX, recovery and Grand Canyon milestone rules moved word for word to `docs/FLEET_RULES.md` (new), `docs/LAX.md`, `docs/RECOVERY_ABILITIES.md`, `docs/GRAND_CANYON_RETIREMENT.md` and `docs/GRAND_CANYON.md`, each under "Binding rules (moved from AGENTS.md, 2026-12-10)". `AGENTS.md` now ends with a linked **Venue and milestone rules** index: 304 lines / 95,859 bytes → 241 / 73,708 (−23%). Script output: `moved lines checked: 57; problems: 0` (each removed line appears verbatim exactly once in a destination). Deviations are listed in the plan: visual passes 3–7 stay in `AGENTS.md`, Fleet headings are nested one level, and the LAX "retirement above" wording is now stale but was moved verbatim.
+- **Q-NET-1–5 (owner):** no cross-play, and the web game stays live on its own server until cutover. The other answers were "whatever is best", recorded as the recommendations ([decision log](docs/plans/pending/native-unity-migration.md#decision-log)). NET-01 is now "PM writes the NET-01.1–01.3 plan".
+- **Queue:** DOC-01 left the queue; its Reviewer confirmation is folded into REV-01 (now row 1). The iPhone batch is marked as not blocking agent rows. 8 rows.
+- Checks: link targets and anchors checked by search. **Not run: `pnpm test`.** pnpm isn't on PATH in this shell, and the fallback was blocked. No test reads the moved docs (checked 2026-12-10); owner may run `pnpm test` to close the DOC-01 gate.
+- **Next:** REV-01 as Reviewer (Codex), including the DOC-01 confirmation ([queue row 1](docs/plans/PROGRESS.md#next-queue)).
 
 ### 2026-12-10 — Claude Code (PM) — Next-queue refresh with roles; DOC-01 approved
 

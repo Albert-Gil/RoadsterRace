@@ -105,3 +105,9 @@ case in `tests/unit/circuits.test.ts`.
   projection/drawing pipeline compile with no hazards at 0 and ±4 m offsets.
 - Not run here: the complete Playwright suite and `test:pages` (GitHub Actions runs the
   smoke groups on push), and physical iPhone/iPad play.
+
+## Binding rules (moved from AGENTS.md, 2026-12-10)
+
+These rules were moved word for word from `AGENTS.md` (DOC-01) and remain binding for every agent.
+
+- 2026-11-07 (owner request): the original Grand Canyon (`grand-canyon`) is retired from the registry; its source and regression fixtures remain. South Rim keeps its stable `canyon-south-rim` ID and is displayed as **Grand Canyon**. `?circuit=grand-canyon`/saved preferences open it through a navigation-only alias; saved tournaments, records, ghosts and medals still validate exact physical IDs, so unfinished schedules containing the retired layout cannot resume and historical medals stay credited. Frontier Cup and Frontier Champion are three rounds: Grand Canyon → Capitan Yosemite → Snowy Tahoe. Ten active venues; LAX is the tenth. See docs/GRAND_CANYON_RETIREMENT.md.

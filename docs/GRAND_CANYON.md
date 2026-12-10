@@ -52,3 +52,9 @@ Run locally with `pnpm dev`, then open `http://localhost:5173/?circuit=grand-can
 ## Evidence
 
 See `GRAND_CANYON_VERIFICATION.md` for the final checks, captures and limitations. Physical iPhone/iPad Safari comfort, performance and audio remain pending hardware testing. Automated Chrome touch emulation is supplemental evidence.
+
+## Binding rules (moved from AGENTS.md, 2026-12-10)
+
+These rules were moved word for word from `AGENTS.md` (DOC-01) and remain binding for every agent.
+
+- Grand Canyon v2/v3 (`canyon-south-rim`): Juniper Saddle peels off the climbing west road and rejoins the eastbound straight at shallow angles. Its old 70–75° entry/exit kinks threw cars at race pace off the narrow branch support. v3 tops the west climb out in the hairpin (10.4 m at 169 m), so the trail's level top, its rock (64% along) and its merge are flush with the neighbouring road. A trail running beside a higher road is hidden under that road's rendered bank and leaves a hidden height step. Branch heights are linear in course progress (core/elevation.ts segments), so shape the main-road profile rather than the branch. The crest crossing and Redwall Traverse are unchanged.

@@ -87,6 +87,10 @@ Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verifi
 
 ### Owner questions (answer before NET-01.1 is approved)
 
+**Answered 2026-12-10 (owner):** Q-NET-2 yes: no cross-play; the web game stays live on its own Colyseus server until
+cutover. Q-NET-1, Q-NET-3, Q-NET-4 and Q-NET-5: "whatever is best", recorded as the recommendation (yes). Next:
+PM writes the NET-01.1–01.3 implementation plan (web project, no Unity) for owner approval.
+
 - **Q-NET-1 Direction:** adopt the inputs-plus-checkpoints hybrid as the target, with a bake-off against Photon Quantum before production work. *Recommended: yes.*
 - **Q-NET-2 Cross-play:** web and Unity players cannot race each other during the beta (separate servers, version-gated). *Recommended: yes, no cross-play until cutover.*
 - **Q-NET-3 Server runtime:** current .NET LTS on Linux. *Recommended: yes.*
@@ -97,6 +101,7 @@ Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verifi
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-10 | Q-NET-1–5 all yes: hybrid with a Photon Quantum bake-off; no cross-play (web stays live separately until cutover); .NET LTS on Linux; floats unless p99 corrections reach 1 cm; NET-01.1–01.3 start in the web project. | Owner chose no cross-play and deferred the rest to the recommendations. |
 | 2026-12-09 | Owner asked to plan the inputs-plus-checkpoints hybrid for Unity (NET). | RoadsterRace's inputs are sparse (lines before the race, few presses), so sending inputs and simulating locally is cheaper and shows rivals exactly; checkpoints keep the server authoritative. |
 
 ### Not yet specified

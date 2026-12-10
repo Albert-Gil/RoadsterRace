@@ -28,3 +28,12 @@ The circuit replacement/rename is a separate plan in `CIRCUIT_REPLACEMENT_PLAN.m
 - Generated rules were updated and source consistency passes. Whitespace check passes. Logs/screenshots are retained under ignored `artifacts/recovery-refill/`.
 
 Physical iPhone/iPad Safari verification remains pending hardware testing. The code is ready for local review; it has not been published.
+
+## Binding rules (moved from AGENTS.md, 2026-12-10)
+
+These rules were moved word for word from `AGENTS.md` (DOC-01) and remain binding for every agent.
+
+## Recovery abilities (rules 20)
+
+- Owner direction 2026-11-07: every car recovery refills both Hop and Thrust. This applies to water/unsupported falls, failed automatic/manual jumps, stuck barrier impacts and penalized drawn-hazard resets, for humans and CPU alike. End an active burst, clear queued commands and set both ready times to the end of the existing recovery hold/penalty. If occupancy postpones re-entry, abilities remain full but unavailable until safe release. Preserve race time, reset penalties, safe-position/section ownership, progress rules, collision incidents and cumulative ability counts. Ordinary cooldowns resume on the next activation. Pause freezes the fixed clock as before.
+- Physics/rules version 20 segregates incompatible records/ghosts and rejects old championship resumes through existing checks; compiler 20 and track versions stay unchanged. Keep ordinary preferences and historical medals. This supersedes older guidance about retaining ability cooldowns through recovery.
