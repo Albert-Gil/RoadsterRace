@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-10 | Next-queue planning refresh (REV-01, iPhone batch, B33.5) | `docs/plans/PROGRESS.md`, `docs/plans/pending/*.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,15 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-10 — Claude Code (PM) — Next-queue refresh with roles; DOC-01 approved
+
+- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue).
+- Range `fb50dbb` (claim) · this release. Queue cut from 14 rows to 9, each tagged with its role. Released rows closed and their remaining iPhone checks merged into one [iPhone batch](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). New: REV-01 (review `388c2a4..4da2261`), B33.5 (audit matrix circuit per room), DOC-01 ([slim AGENTS.md](docs/plans/pending/agents-md-slimming.md)). Corrected: six seats closed for Free (Q10 decided, four seats), B35.3 withdrawn, camera plan implemented. OPEN_ISSUES: OI-2 queued, OI-4 deferred, OI-8 decided.
+- **Owner decisions 2026-12-10:** the ~110° sand slide is intended; keep improving web netcode (SYNC-01.1b/c stay queued); B26.3 follow-up approved; `REV-`/`DOC-` prefixes; DOC-01 approved with a new `docs/FLEET_RULES.md` and word-for-word moves.
+- Checks: docs only; link targets and anchors checked by search. Not run: `pnpm test` (no code or generated docs changed).
+- Local `.claude/settings.json` has an uncommitted change (not mine, not in this commit).
+- **Next:** DOC-01 as PM (`claude --agent pm`, item DOC-01).
+
 ### 2026-12-10 — Claude (chat, owner request) — Specialist roles and Claude Code guardrails
 
 - **Start line:** [`docs/roles/README.md`](docs/roles/README.md).
@@ -39,7 +48,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   Claude Code and Codex; `.claude/agents/` launchers plus `explore` and `test-runner` helpers; `.claude/settings.json`
   deny rules and a PreToolUse hook that blocks push/release/publish/deploy; a "Specialist roles" paragraph in AGENTS.md;
   Claude-only notes in CLAUDE.md. Process and docs only; no game, server, test or CI code changed.
-- Written into the owner's working copy, uncommitted; the owner commits and pushes. No turn was claimed.
+- Committed and pushed by the owner as `4da2261`. No turn was claimed.
 - Checks: hook tested on sample commands (blocks `git -C . push`, `git reset --hard`, `gh pr merge`; allows
   `git status`, `pnpm test`); agent frontmatter parses as YAML; settings.json parses. Not run: a live Claude Code session
   with the new agents.
