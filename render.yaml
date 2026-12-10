@@ -5,7 +5,7 @@ services:
     plan: free
     region: oregon
     autoDeployTrigger: 'off'
-    buildCommand: corepack enable && pnpm install --frozen-lockfile && pnpm duel:build
+    buildCommand: corepack pnpm install --frozen-lockfile && corepack pnpm duel:build
     startCommand: node dist-server/index.js
     healthCheckPath: /health
     envVars:
