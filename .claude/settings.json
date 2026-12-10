@@ -18,9 +18,15 @@
       {
         "matcher": "Bash|PowerShell",
         "hooks": [
-          { "type": "command", "command": "node .claude/hooks/block-dangerous.mjs" }
+          {
+            "type": "command",
+            "command": "node .claude/hooks/block-dangerous.mjs"
+          }
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "codex@openai-codex": true
   }
 }
