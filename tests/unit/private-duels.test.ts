@@ -146,13 +146,16 @@ describe('private duel transport and authority',()=>{
       await until(()=>host.view?.drivers.length===2);
       host.room.send('start');await until(()=>guest.view?.phase==='drawing');
       const samples=createPracticeSamples(track,7).map(p=>[p.x,p.z,p.time]);
+      const before = guest.view!.deadline!.remainingMs, started = performance.now();
+      expect(before).toBeGreaterThan(34_000);
       host.room.send('line',{round:1,samples});
       const pair = [host, guest];
       // Owner 2026-12-09: the host's line no longer cuts the guest's time to five seconds.
-      await until(()=>host.view?.drivers.some(d=>d.ready)===true);
-      await delay(300);
+      await until(()=>pair.every(d=>d.view?.drivers.some(driver=>driver.ready)));
       expect(pair.some(d=>d.view?.finalDrawing)).toBe(false);
-      expect(guest.view!.deadline!.remainingMs).toBeGreaterThan(25_000);
+      const after = guest.view!.deadline!.remainingMs;
+      expect(after).toBeLessThanOrEqual(before);
+      expect(after).toBeGreaterThanOrEqual(before - (performance.now() - started) - 100);
       guest.room.send('line',{round:1,samples});
       await until(()=>host.view?.phase==='countdown'&&host.frame?.countdown);
       // A press during the countdown cannot apply.

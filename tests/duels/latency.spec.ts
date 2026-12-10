@@ -94,9 +94,12 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     // Sample both actual vehicle meshes. Mark recovery by the server count and visibility,
     // since a legitimate respawn can be shorter than 25 m.
     const motion = await host.evaluate(async () => {
-      const w = window as any, game = w.__roadster, track = game.getTrack();
+      const w = window as any, game = w.__roadster;
       const duel = w.__roadsterDuel, engine = game.getWorld().engine;
-      type Sample = { at: number; tick: number; distance: number; visible: boolean; recovery: number; speed: number; movement: string; display?: unknown };
+      type Sample = {
+        at: number; tick: number; meshX: number; meshZ: number; roomX: number; roomZ: number;
+        travelHeading: number; visible: boolean; recovery: number; display?: unknown;
+      };
       const samples: Sample[][] = [[], []];
       const start = performance.now();
       let rendered = -1;
@@ -106,53 +109,35 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
         rendered = engine.frameId;
         for (let seat = 0; seat < samples.length; seat++) {
           const car = duel.latest.cars[seat], root = game.getWorld().vehicles[seat].root;
-          let distance = 0, nearest = Infinity;
-          for (let i = 0; i < track.centerline.length; i++) {
-            const j = (i + 1) % track.centerline.length;
-            const a = track.centerline[i], b = track.centerline[j];
-            const dx = b.x - a.x, dz = b.z - a.z;
-            const fraction = Math.max(0, Math.min(1, ((root.position.x - a.x) * dx + (root.position.z - a.z) * dz) /
-              (dx * dx + dz * dz || 1)));
-            const gap = (a.x + dx * fraction - root.position.x) ** 2 + (a.z + dz * fraction - root.position.z) ** 2;
-            if (gap < nearest) {
-              nearest = gap;
-              const end = j === 0 ? track.length : track.distances[j];
-              distance = track.distances[i] + fraction * (end - track.distances[i]);
-            }
-          }
-          samples[seat].push({ at: performance.now(), tick: duel.latest.tick, distance, visible: root.isEnabled(),
-            recovery: car.recoveryCount, speed: car.speed, movement: car.movement,
-            // Own car only: the display's mode, catch-up and route distances, for a failure report.
+          samples[seat].push({ at: performance.now(), tick: duel.latest.tick, meshX: root.position.x, meshZ: root.position.z,
+            roomX: car.position.x, roomZ: car.position.z, travelHeading: car.heading - (car.slipAngle ?? 0),
+            visible: root.isEnabled(), recovery: car.recoveryCount,
             display: seat === duel.seatIndex ? duel.hooks?.ownShown?.()?.display : undefined });
         }
       }
-      return { samples, length: track.length, own: duel.seatIndex };
+      return { samples, own: duel.seatIndex };
     });
     for (const [seat, samples] of motion.samples.entries()) {
       const continuous = samples.slice(1).flatMap((sample, i) => {
         const prior = samples[i];
         if (!prior.visible || !sample.visible || prior.recovery !== sample.recovery) return [];
-        let change = sample.distance - prior.distance;
-        if (change < -motion.length / 2) change += motion.length;
-        if (change > motion.length / 2) change -= motion.length;
-        return [{ ...sample, dt: sample.at - prior.at, change }];
+        // A nearest-route point can switch sides in a hairpin. Measure both displacements
+        // along the same world-space axis, the room car's direction at the start of the step.
+        const x = Math.sin(prior.travelHeading), z = Math.cos(prior.travelHeading);
+        const shownTravel = (sample.meshX - prior.meshX) * x + (sample.meshZ - prior.meshZ) * z;
+        const roomTravel = (sample.roomX - prior.roomX) * x + (sample.roomZ - prior.roomZ) * z;
+        const extraBackward = Math.min(0, roomTravel) - shownTravel;
+        return [{ ...sample, dt: sample.at - prior.at, shownTravel, roomTravel, extraBackward }];
       });
       expect(continuous.length).toBeGreaterThan(3);
       // Rival coast correction can gently move backwards, so apply the existing own-car bound there.
       if (seat === motion.own) {
-        // On a backward step, print the frames around it with the display's state (CI run #313 had only the step).
-        for (const step of continuous.filter(s => s.change < -1.5)) {
+        const unexpected = continuous.filter(s => s.extraBackward > 1.5);
+        for (const step of unexpected) {
           const at = samples.findIndex(s => s.at === step.at);
-          console.log('own car moved backwards: ' + JSON.stringify(samples.slice(Math.max(0, at - 4), at + 2)));
+          console.log('own car moved backwards: ' + JSON.stringify({ step, nearby: samples.slice(Math.max(0, at - 2), at + 2) }));
         }
-        // CI run #333: the room's own car itself was pushed back about 9 m over 1.5 s (its route distance fell), and the
-        // display followed it. Only a backward step the room's car did not make is a display fault.
-        const roomBack = (step: typeof continuous[number]) => {
-          const room = (s?: { display?: unknown }) => (s?.display as { serverDistance?: number } | undefined)?.serverDistance;
-          const prior = room(samples[samples.findIndex(s => s.at === step.at) - 1]), now = room(step);
-          return prior !== undefined && now !== undefined && now < prior - 0.5;
-        };
-        expect(continuous.filter(s => s.change < -1.5 && !roomBack(s))).toEqual([]);
+        expect(unexpected).toEqual([]);
       }
       console.log(`seat ${seat}, ${continuous.length} visible render steps, longest interval ${Math.round(Math.max(...continuous.map(s => s.dt)))} ms`);
     }

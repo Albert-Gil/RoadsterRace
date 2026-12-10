@@ -22,6 +22,7 @@ if (!compiled.ok) throw Error(compiled.message);
 const route = compiled.route, pts = route.points.map(p => ({ x: p.x, z: p.z })), dists = cumulative(pts);
 const sweep = Number(args.sweep ?? 40);
 let found = 0;
+const affected = new Set();
 for (let k = 0; k < sweep; k++) {
   // Press ticks: first pair at 90 ± jitter after the start; six Thrusts from 2 s later, 24 ticks apart (± jitter).
   const jitter = t => t + Math.round(((k * 7919 + t * 104729) % 25) - 12);
@@ -44,10 +45,11 @@ for (let k = 0; k < sweep; k++) {
       const fall = h[j].d - h[i].d;
       if (fall > 1.5 && h[i].rec === h[j].rec && !h[i].fin && h[j].d < track.length - 20) {
         found++;
+        affected.add(k);
         console.log(JSON.stringify({ sweep: k, seat, from: h[j].tick, to: h[i].tick, fromD: +h[j].d.toFixed(2), toD: +h[i].d.toFixed(2), speed: +h[i].speed.toFixed(2), contacts: [h[j].contacts, h[i].contacts], presses: [...presses.keys()] }));
         i += 90; j = i; if (i >= h.length) break;
       }
     }
   }
 }
-console.log(`reversals over 1.5 m: ${found} in ${sweep} replays`);
+console.log(`reversals over 1.5 m: ${found} episodes across ${affected.size} of ${sweep} replays`);

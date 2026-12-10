@@ -8,7 +8,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 | Order | ID | Work | Role | Exit gate |
 | --- | --- | --- | --- | --- |
-| 1 | REV-01 | Independent review of `388c2a4..4da2261`, netcode first (drawing time, CI #335 60-tick allowance, SYNC-01.7 opt-in, CI #333 replay); then the [DOC-01](pending/agents-md-slimming.md) move (this PM release commit): confirm nothing binding was dropped from `AGENTS.md` | Reviewer | Review in `docs/reviews/` with author responses; the two 2026-12-09 "Codex verify" requests answered; DOC-01 confirmed or gaps listed |
+| 1 | REV-01 | [Verify the netcode follow-up](../reviews/2026-12-10-codex-rev-01.md#response-by-the-author-of-the-reviewed-work) | Reviewer | Recheck predicted Hop effects and the revised world-space latency assertion |
 | 2 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent rows and does not block rows 3–7 | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Pass/fail recorded per ID in the batch checklist |
 | 3 | B33.4 | [Four-seat Grand Canyon playability on Render](pending/private-multiplayer-2.md) | Netcode | One live four-seat dense Canyon race within the plan's gap and lag limits, active car IDs recorded at race start |
 | 4 | B26.3 | [Soak acceptance](../benchmarks/2026-12-03-b26-soak-windows.md): follow-up checklist **approved (owner 2026-12-10)**; rerun on the current protocol and runner | Netcode | RSS fit passes, or the gate is withdrawn with a recorded reason |
@@ -18,7 +18,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 **Waiting on triggers (not queued):** B23.1 public Grand Prix, B33.2 seven/eight seats, B33.3 hosting expansion; they start only on owner approval or a measured §10 trigger. B33.1 six seats is closed for Free: Gate B failed on 2026-12-06 and the owner chose four seats (Q10); public `/health` reports `maxSeats` 4.
 
-**Closed 2026-12-10 (Netcode):** SYNC-01.1b/c fallback own-car lead in bends and far off the line ([record](../benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md); gate bend target 0.04 m missed at 0.048 m, recorded). SYNC-01.7 contact stays opt-in (`?ownContact=1`).
+**Implemented, acceptance open (Netcode):** [SYNC-01.1b/c fallback lead](pending/online-prediction-refresh.md#follow-ups-after-prediction-became-the-default-2026-12-08) improved both measures. Gate bend is 0.048 m against 0.040 m and the four-car aligned replay has one reversal against zero. SYNC-01.7 contact stays opt-in (`?ownContact=1`).
 
 **Closed in the 2026-12-10 refresh** (evidence stays in the linked plans): Radio release B24.1, B25.1–B25.4 ([evidence](../benchmarks/2026-12-01-b-voice-staging.md#b253-public-activation)); Speed Cup CUP-01–CUP-04; [responsive UI](pending/responsive-ui.md) RESP-01–RESP-10; [race camera](pending/race-camera-zoom.md); [B34–B36](pending/private-multiplayer-2.md#64-private-race-phase-flow-drawing-guidance-and-grand-prix-recap) (B35.3 withdrawn on the server 2026-12-09: every driver keeps 30 s + 5 s); OI-3 device checks (passed 2026-12-02). Their remaining iPhone checks are in the batch row. B29/B30 adaptive graphics and commercial development moved to the very long-term list (B29/B30 stay conditional on the low-resolution evidence; Q14 only if triggered).
 

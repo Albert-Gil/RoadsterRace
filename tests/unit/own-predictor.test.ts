@@ -4,7 +4,7 @@ import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { RULES } from '../../src/core/rules';
 import { RaceSimulation, type RacerCheckpoint } from '../../src/core/simulation';
 import { createContactLog, stepRacers } from '../../src/core/stepping';
-import { OwnPredictor, rivalBody } from '../../src/duels/own-predictor';
+import { OwnPredictor, predictedCarView, rivalBody } from '../../src/duels/own-predictor';
 import { runParity, SCENARIOS } from '../../tools/duel-audit/own-car-parity.ts';
 
 const track = findCircuit('coastal-launch').track;
@@ -46,6 +46,19 @@ describe('SYNC-01.2 owner checkpoint', () => {
 
 describe('SYNC-01.3–01.5 owner prediction', () => {
   const checkpointAt = (tick: number) => { const p = pair(); run(p, 0, tick); return JSON.parse(JSON.stringify(p.car.checkpoint())) as RacerCheckpoint; };
+  it('starts the rendered Hop effect with the predicted lift before the room confirms it', () => {
+    const checkpoint = checkpointAt(90);
+    const predictor = new OwnPredictor(route, track, 1, 1);
+    expect(predictor.accept({ round: 1, tick: 90, checkpoint })).toBe(true);
+    expect(predictor.press('hop', 1, 90)).toBe(true);
+    const pose = predictor.pose(92, 1500);
+    expect(pose?.y).toBeGreaterThan(checkpoint.state.elevation);
+    expect(checkpoint.state.flightOrigin).toBeNull();
+    const view = predictedCarView(checkpoint.state, predictor.state);
+    expect(view).toMatchObject({ movement: 'airborne', flightOrigin: 'hop', hopCount: 1 });
+    expect(view.time - view.flightStartedAt).toBeCloseTo(2 * RULES.dt);
+    expect(view.recoveryCount).toBe(checkpoint.state.recoveryCount);
+  });
   it('ignores other rounds, older checkpoints and duplicate presses; drops a press the room refused', () => {
     const predictor = new OwnPredictor(route, track, 1, 2);
     expect(predictor.accept({ round: 1, tick: 30, checkpoint: checkpointAt(30) })).toBe(false);

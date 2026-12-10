@@ -8,7 +8,7 @@ import { checkRoomCode } from './duels/codes';
 import { FramePlayback } from './duels/playback';
 import { RemoteCarDisplay, sampleCarPose } from './duels/car-pose';
 import { OwnCarDisplay } from './duels/own-car';
-import { OwnPredictor, rivalBody, type OwnCheckpointMessage, type RivalBody } from './duels/own-predictor';
+import { OwnPredictor, predictedCarView, rivalBody, type OwnCheckpointMessage, type RivalBody } from './duels/own-predictor';
 import { RACE_CAMERA, defaultSpanFor } from './presentation/race-camera';
 import { CoachCards } from './duels/coach';
 import type { Room } from '@colyseus/sdk';
@@ -1400,8 +1400,7 @@ try {
               ownPredicting = !!predicted;
               if (ownPredictor) for (const cue of ownPredictor.takeCues()) audio.cue(cue);
               const pose = predicted ?? fallback, p = predicted && ownPredictor!.state;
-              const state = p ? { ...ownCar, movement: p.movement, speed: p.speed, verticalVelocity: p.verticalVelocity, drifting: p.drifting, surface: p.surface,
-                sandAmount: p.sandAmount, slipAngle: p.slipAngle, steeringRate: p.steeringRate, acceleration: p.acceleration, thrustUntil: p.thrustUntil, hopCount: p.hopCount } : ownCar;
+              const state = p ? predictedCarView(ownCar, p) : ownCar;
               return { ...state, position: { ...ownCar.position, x: pose.x, z: pose.z }, elevation: pose.y, heading: pose.heading };
             }
             const { state, pose } = others[i]!;

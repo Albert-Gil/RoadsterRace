@@ -5,6 +5,15 @@ import { createContactLog, stepRacers } from '../core/stepping';
 import { CONTACT_RULES, contactImpulse, separateBody, vehicleContact } from '../core/vehicle-contact';
 import type { Ability, CompiledRoute, RaceState, TrackDefinition } from '../core/types';
 import type { OwnPose } from './own-car';
+import type { CarView } from './protocol';
+
+/** One clock for the own-car mesh, body effects and motion trace. The room frame still drives the HUD. */
+export function predictedCarView(room: CarView, predicted: Readonly<RaceState>): CarView {
+  const { time, movement, flightOrigin, flightStartedAt, speed, verticalVelocity, drifting, surface,
+    sandAmount, slipAngle, steeringRate, acceleration, thrustUntil, hopCount } = predicted;
+  return { ...room, time, movement, flightOrigin, flightStartedAt, speed, verticalVelocity, drifting, surface,
+    sandAmount, slipAngle, steeringRate, acceleration, thrustUntil, hopCount };
+}
 
 /** SYNC-01: the join option a predicting client sends; the room then adds an owner-only checkpoint every OWN_CHECKPOINT_FRAMES frames. */
 export const OWN_CHECKPOINT_VERSION = CHECKPOINT_VERSION;

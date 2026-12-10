@@ -14,8 +14,8 @@ race in the room's own `LocalRace`: both seats on the coastal-launch centreline 
 
 ## Results
 
-- 20 of 40 replays show the host's distance along its own line falling by more than 1.5 m within 1.5 s, always around
-  165–210 m (the hairpin) and always with **zero car contacts**.
+- Across 40 replays, 15 contain one or more reversals, for 20 episodes in total. The host's distance along its own
+  line falls by more than 1.5 m within 1.5 s around 165-210 m (the hairpin), with **zero car contacts** in the episodes.
 - One replay traced tick by tick: after the six Thrusts the car reaches the hairpin too fast, slides with a slip angle
   of 1.6–1.9 rad (about 95–110°) on sand for about 5 s at 6–14 m/s. While it slides across the inside of the hairpin,
   its nearest point on its own line jumps to the far side of the hairpin (170 → 208 m) and then slides back along it,
@@ -31,7 +31,7 @@ race in the room's own `LocalRace`: both seats on the coastal-launch centreline 
 
 ## What this means
 
-- The CI #333 test fix (a backward step counts only if the room's car did not make it) is the right one: the room's car
-  really did slide backwards along its line.
+- The replay establishes a reversal in the room car's projected line distance. The browser check measures the mesh
+  and room displacements along the same world-space axis and bounds any extra backward travel in the display.
 - No netcode change is needed. Whether a roughly 110° slide into the sand after repeated Thrusts into a hairpin is the
   intended handling is a game-design question for the owner (handling rules unchanged here).
