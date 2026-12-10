@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | Render production build recovery after Pages #342 | `AI_HANDOFF.md`, `render.yaml`, `docs/PRIVATE_DUELS.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-10 — ChatGPT/Codex (Netcode) — Render build unblocked
+
+- **Commits:** `aff6338` (claim) · `d871689` (build command and runbook) · this release.
+- **Cause and fix:** The 14:14 CET production build failed at `corepack enable` with `EROFS` for `/usr/bin/pnpm`. The existing auto-syncing Blueprint now invokes the pinned package manager directly with `corepack pnpm` for install and build.
+- **Evidence:** Local server build passed. Render used pnpm 11.25.0, built and marked deploy `dep-dcdad20m7kps73b29rp0` live at `d871689`. [Pages #342](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48548521590) verified the live server contract, published the REV-01 client and passed its public create/join smoke test. No physical iPhone run. The intervening commit changes build config and documentation; [#343](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48554720699) runs the full matrix again.
+- **Next:** Independently verify the [REV-01 responses](docs/reviews/2026-12-10-codex-rev-01.md#response-by-the-author-of-the-reviewed-work).
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — REV-01 response and Pages recovery
 
