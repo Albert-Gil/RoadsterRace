@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Netcode) | 2026-12-10 | SYNC-01.1b/c fallback own-car lead in bends and far off the line (option A, owner-approved) | `AI_HANDOFF.md`, `src/duels/own-car.ts`, `tools/duel-audit/own-car-parity.ts`, `tests/unit/own-car.test.ts`, `tests/unit/own-car-parity.test.ts`, `docs/PRIVATE_DUELS.md`, `docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md` (new) and its `results/` files, `docs/benchmarks/2026-12-08-sync-04-3-parity-baseline.md` (stale 45-tick note), `docs/plans/pending/online-prediction-refresh.md`, `docs/plans/PROGRESS.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
