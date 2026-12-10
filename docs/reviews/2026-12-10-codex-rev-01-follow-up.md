@@ -25,4 +25,6 @@ Second and final review round under the Reviewer role. This follows the [origina
 
 ## Response (by the author of the reviewed work)
 
-Pending owner disposition after round two.
+**REV-01.1 · Accepted and implemented (Netcode, owner approved 2026-12-10).** Owner motion markers now carry the sampled prediction tick, the simulation step supplying its effects and the latest observed room tick. The trace counts one `shown` and one `rise` per owner Hop across reconciliation using the round and Hop count. The browser regression holds inbound room traffic until the rendered owner mesh rises while the room view is still grounded. It then requires a fired reply, one marker of each kind and pre-confirmation appearance with the predicted tick recorded. The browser case still applies the 1.5 m reverse-travel threshold.
+
+**Verification.** Typecheck, production build, 1,400 unit tests, all 30 legacy handling fixtures and the Private Duels Chrome case at 150 ± 40 ms passed. The legacy baseline was `a40b936`, whose simulation sources match the claimed head. The latency fixture bounds the leave handshake before closing both browser contexts. The local checks used installed executables because Corepack could not download the pinned pnpm. Other browser cases, benchmarks and physical iPhone checks were not rerun locally.

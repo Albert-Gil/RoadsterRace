@@ -124,6 +124,10 @@ A deterministic replay shows the stopped own-car pose could correct back by 3 m 
 
 ## Follow-ups after prediction became the default (2026-12-08)
 
+### REV-01.1 · Attribute and deduplicate owner Hop trace markers
+
+Owner approved 2026-12-10. Record the sampled prediction tick alongside the latest room tick. Track the owner's rendered Hop by its round and activation count so reconciliation can correct the flight clock without adding markers. Hold room messages in the browser regression until it observes a rendered lift, then verify one `shown` and one `rise` through confirmation. Run the standard checks, legacy handling fixtures and Private Duels latency case. [Review response and evidence](../../reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work).
+
 | Task | Status | Work and exit gate |
 | --- | --- | --- |
 | **SYNC-01.6 · Ability sounds at the press** | **Implemented 2026-12-08** | Hop/Thrust play when the prediction applies the press (once per press, whatever the replays); the room's copy for your own car is skipped once. Unit test in `own-predictor.test.ts`. |

@@ -219,6 +219,7 @@ function createMotionTrace() {
     if (events.length > 512) events.shift();
   };
   let lastMotion: { x:number; z:number; y:number; speed:number|null; hop:number|null; thrust:number|null; visible:boolean; lifted:boolean; accelerated:boolean; recovery:number }[] = [];
+  let ownerHop: { round: number; count: number; lifted: boolean } | undefined;
   let cursor = 0, previous: RaceFrame | undefined, lastAt = 0;
   const save = document.createElement('button');
   save.textContent = 'Save motion trace';
@@ -245,6 +246,7 @@ function createMotionTrace() {
     const dt = prior?.round === frame.round ? now - lastAt : 0;
     const steps: (number|null)[] = [];
     const rivals = playback.rivalTiming();
+    const roomTick = playback.latest?.tick;
     const motion = frame.cars.map((car, seat) => {
       const root = world.vehicles[seat].root;
       const { x, y, z } = root.position;
@@ -256,18 +258,22 @@ function createMotionTrace() {
       steps.push(step);
       const hop = car.movement === 'airborne' && car.flightOrigin === 'hop' ? car.flightStartedAt : null;
       const thrust = !car.finished && car.time < car.thrustUntil ? car.thrustUntil : null;
-      const sourceTick = seat === own ? ownTick : rivalTick;
-      const data = { round: frame.round, seat, sampleTick: seat === own ? frame.tick : rivals.tick, sourceTick };
-      if (visible && hop !== null && before?.hop !== hop)
+      const sourceTick = seat === own ? Math.ceil(ownTick) : rivalTick;
+      const data = { round: frame.round, seat, sampleTick: seat === own ? ownTick : rivals.tick, sourceTick, roomTick };
+      // Reconciliation can move flightStartedAt for the same Hop or briefly show a grounded pose.
+      const tracedHop = seat === own && ownerHop?.round === frame.round && ownerHop.count === car.hopCount ? ownerHop : undefined;
+      const sameHop = seat === own ? !!tracedHop : before?.hop === hop;
+      let lifted = hop !== null && (seat === own ? tracedHop?.lifted === true : sameHop && before?.lifted === true);
+      if (visible && hop !== null && !sameHop)
         mark('shown', now, { ...data, ability: 'hop', flightStartedAt: hop });
       if (visible && thrust !== null && before?.thrust !== thrust)
         mark('shown', now, { ...data, ability: 'thrust', thrustUntil: thrust });
-      let lifted = hop !== null && before?.hop === hop && before.lifted;
       let accelerated = thrust !== null && before?.thrust === thrust && before.accelerated;
       if (visible && before && hop !== null && !lifted && y > before.y + 0.001) {
         lifted = true;
         mark('rise', now, { ...data, ability: 'hop', flightStartedAt: hop, dy: y-before.y });
       }
+      if (visible && seat === own && hop !== null) ownerHop = { round: frame.round, count: car.hopCount, lifted };
       if (visible && speed !== null && before?.speed != null && thrust !== null && !accelerated && speed > before.speed + 0.05) {
         accelerated = true;
         mark('speed-increase', now, { ...data, ability: 'thrust', thrustUntil: thrust, deltaSpeed: speed-before.speed });
@@ -275,7 +281,7 @@ function createMotionTrace() {
       return { x, y, z, speed, hop, thrust, visible, lifted, accelerated, sourceTick, recovery:car.recoveryCount };
     });
     lastMotion = motion;
-    const entry = { now, dt: dt || null, round: frame.round, tick: playback.latest?.tick,
+    const entry = { now, dt: dt || null, round: frame.round, tick: roomTick,
       own, steps, motion, ...playback.timing(now), rivals };
     if (now <= captureUntil || active.size || captureNext) capture(entry);
     captureNext = false;
@@ -288,6 +294,7 @@ function createMotionTrace() {
     reset() {
       previous = undefined;
       lastMotion = [];
+      ownerHop = undefined;
       cursor = lastAt = samples.length = events.length = 0;
       captureUntil = -Infinity;
       captureNext = false;
@@ -1363,6 +1370,7 @@ try {
       const own = duel.seatIndex;
       const oneWayMs = duel.oneWayMs;
       const rivalSample = sample && playback.sampleRivals(sample);
+      let ownTick = route && latest?.cars[own] ? latest.tick : sample?.to.tick;
       if (sample && rivalSample && latest) {
         const ownCar = latest.cars[own];
         const buffered = sample.to.cars[own] && sampleCarPose(sample, own);
@@ -1396,6 +1404,7 @@ try {
                 const target = ownPredictor.target(latest.tick + playback.predictionLead(latest, now, oneWayMs) / (1000 / 60), now);
                 if (ownContact) ownPredictor.contactRival(nearestRival(ownPredictor.state.position, others, own), target);
                 predicted = ownPredictor.pose(target, now);
+                if (predicted) ownTick = target;
               }
               ownPredicting = !!predicted;
               if (ownPredictor) for (const cue of ownPredictor.takeCues()) audio.cue(cue);
@@ -1415,8 +1424,8 @@ try {
       // sample still counts the hidden time, B28b).
       if(!duel.covering){
         world.render(now/1000,false);
-        if(shown && sample && rivalSample && latest && !latest.countdown)
-          motionTrace?.sample(performance.now(),shown,own,route && latest.cars[own] ? latest.tick : sample.to.tick,rivalSample.to.tick);
+        if(shown && ownTick !== undefined && rivalSample && latest && !latest.countdown)
+          motionTrace?.sample(performance.now(),shown,own,ownTick,rivalSample.to.tick);
       }else world.renderSkipped(now/1000);return;
     }
     if (phase === 'racing' && elapsed > 0.5 && !testClock) pauseRace('render-delay');

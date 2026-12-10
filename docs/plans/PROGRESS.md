@@ -8,13 +8,14 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 | Order | ID | Work | Role | Exit gate |
 | --- | --- | --- | --- | --- |
-| 1 | REV-01 | [Verify the netcode follow-up](../reviews/2026-12-10-codex-rev-01.md#response-by-the-author-of-the-reviewed-work) | Reviewer | Recheck predicted Hop effects and the revised world-space latency assertion |
-| 2 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent rows and does not block rows 3–7 | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Pass/fail recorded per ID in the batch checklist |
-| 3 | B33.4 | [Four-seat Grand Canyon playability on Render](pending/private-multiplayer-2.md) | Netcode | One live four-seat dense Canyon race within the plan's gap and lag limits, active car IDs recorded at race start |
-| 4 | B26.3 | [Soak acceptance](../benchmarks/2026-12-03-b26-soak-windows.md): follow-up checklist **approved (owner 2026-12-10)**; rerun on the current protocol and runner | Netcode | RSS fit passes, or the gate is withdrawn with a recorded reason |
-| 5 | B33.5 | Room-audit matrix: each room uses its own circuit (Gate B 2026-12-06 deviation) | Netcode | Unit test plus a matrix run showing the configured circuit per room |
-| 6 | OI-2 | [Local-only browser failures](../OPEN_ISSUES.md) | Developer (a `car-effects-budget` fix goes to Graphics) | Fixed, or closed with CI/owner-PC evidence |
-| 7 | NET-01 | [Unity networking](pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09) (inputs plus checkpoints). Q-NET-1–5 answered 2026-12-10; PM writes the NET-01.1–01.3 plan (web project, no Unity) | PM, then Netcode | NET-01.1–01.3 implementation plan approved by the owner |
+| 1 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent queue | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Pass/fail recorded per ID in the batch checklist |
+| 2 | B33.4 | [Four-seat Grand Canyon playability on Render](pending/private-multiplayer-2.md) | Netcode | One live four-seat dense Canyon race within the plan's gap and lag limits, active car IDs recorded at race start |
+| 3 | B26.3 | [Soak acceptance](../benchmarks/2026-12-03-b26-soak-windows.md): follow-up checklist **approved (owner 2026-12-10)**; rerun on the current protocol and runner | Netcode | RSS fit passes, or the gate is withdrawn with a recorded reason |
+| 4 | B33.5 | Room-audit matrix: each room uses its own circuit (Gate B 2026-12-06 deviation) | Netcode | Unit test plus a matrix run showing the configured circuit per room |
+| 5 | OI-2 | [Local-only browser failures](../OPEN_ISSUES.md) | Developer (a `car-effects-budget` fix goes to Graphics) | Fixed, or closed with CI/owner-PC evidence |
+| 6 | NET-01 | [Unity networking](pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09) (inputs plus checkpoints). Q-NET-1–5 answered 2026-12-10; PM writes the NET-01.1–01.3 plan (web project, no Unity) | PM, then Netcode | NET-01.1–01.3 implementation plan approved by the owner |
+
+**REV-01 / REV-01.1 · Closed 2026-12-10.** The follow-up accepted the original corrections. Netcode fixed and verified the remaining Hop trace and pre-confirmation visibility finding. [Review response and evidence](../reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work).
 
 **Waiting on triggers (not queued):** B23.1 public Grand Prix, B33.2 seven/eight seats, B33.3 hosting expansion; they start only on owner approval or a measured §10 trigger. B33.1 six seats is closed for Free: Gate B failed on 2026-12-06 and the owner chose four seats (Q10); public `/health` reports `maxSeats` 4.
 
@@ -37,7 +38,7 @@ The 2026-12-03 playtest notes map to the tasks above. The first lobby changes ar
 | [Private Multiplayer 2.0](pending/private-multiplayer-2.md) | Foundations, lifecycle, GP and Radio implemented; validation, rollout, B32.3 phone verification and B29/B30 remain. §14 is the detailed B-ticket ledger; do not duplicate it here. |
 | [Online prediction and server refresh](pending/online-prediction-refresh.md) | Client playback fixes implemented at 20 Hz. Rival handset acceptance is pending. The proposed driver-parity sequence starts with SYNC-04.3 and SYNC-01.1. |
 | [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4). CUP-01–CUP-04 implemented 2026-12-02 (Speed Cup name, word-plus-digit codes, drawing recovery, 30 s drawing limit). [Owner checks](pending/paddock-circuits-cup-owner-steps.md). |
-| [DOC-01 · Slim AGENTS.md](pending/agents-md-slimming.md) | Implemented 2026-12-10 (`AGENTS.md` 95,859 → 73,708 bytes); Reviewer confirmation in REV-01, then archive. |
+| [DOC-01 · Slim AGENTS.md](pending/agents-md-slimming.md) | Implemented 2026-12-10 (`AGENTS.md` 95,859 → 73,708 bytes); [Reviewer confirmation](../reviews/2026-12-10-codex-rev-01.md#checks) recorded, archive pending. |
 | [Dynamic camera](pending/race-camera-zoom.md) | Implemented 2026-12-08; owner iPhone check CAM-05.3 in the iPhone batch. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
 | [Commercial development](pending/commercial-development.md) | Exploratory. |

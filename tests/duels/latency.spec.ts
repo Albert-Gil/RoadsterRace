@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { setTimeout as delay } from 'node:timers/promises';
 import { expect, test } from '@playwright/test';
 import { waitForPhase } from '../browser/ui';
 import { draw } from './draw';
@@ -21,7 +22,17 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
   const [host, guest] = await Promise.all(contexts.map(c => c.newPage()));
   try {
     // Owner prediction is on by default; DUEL_OWN_PREDICT=0 runs the host with the previous display, DUEL_OWN_CONTACT=1 with SYNC-01.7 contact (off by default).
-    await host.goto(`/?motionTrace${process.env.DUEL_OWN_PREDICT === '0' ? '&ownPredict=0' : ''}${process.env.DUEL_OWN_CONTACT === '1' ? '&ownContact=1' : ''}&duelRivalBuffer=100&duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`); // host: the 100 ms control (80 ms is the default)
+    const predictOwn = process.env.DUEL_OWN_PREDICT !== '0';
+    let holdRoomMessages = false;
+    const deferred: (() => void)[] = [];
+    if (predictOwn) await host.routeWebSocket(url => url.port === String(proxy.port), socket => {
+      const room = socket.connectToServer();
+      room.onMessage(message => {
+        if (holdRoomMessages) deferred.push(() => socket.send(message));
+        else socket.send(message);
+      });
+    });
+    await host.goto(`/?motionTrace${predictOwn ? '' : '&ownPredict=0'}${process.env.DUEL_OWN_CONTACT === '1' ? '&ownContact=1' : ''}&duelRivalBuffer=100&duelServer=${encodeURIComponent('http://127.0.0.1:' + proxy.port)}`); // host: the 100 ms control (80 ms is the default)
     await host.getByRole('button', { name: 'Multiplayer' }).click();
     await host.getByRole('button', { name: 'Private Race' }).click();
     await pickLaps(host, 1);
@@ -56,13 +67,32 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
     expect(await starting.jsonValue()).toEqual({ pending: true });
     await starting.dispose();
     await Promise.all([host, guest].map(p => waitForPhase(p, 'racing', 30000)));
-    // Press Hop and Thrust together: each command gets exactly one private outcome (no player-facing toast).
+    // Each command gets exactly one private outcome (no player-facing toast).
     await host.waitForTimeout(1500);
-    await host.locator('#hop-button').click(); await host.locator('#thrust-button').click();
+    holdRoomMessages = predictOwn;
+    try {
+      const beforeHop = predictOwn ? await host.evaluate(() => {
+        const w = window as any, world = w.__roadster.getWorld();
+        return { y: world.vehicles[w.__roadsterDuel.seatIndex].root.position.y, frame: world.engine.frameId };
+      }) : undefined;
+      await host.locator('#hop-button').click();
+      if (beforeHop) await expect.poll(() => host.evaluate(before => {
+        const w = window as any, world = w.__roadster.getWorld();
+        const duel = w.__roadsterDuel, seat = duel.seatIndex;
+        const room = duel.latest.cars[seat], root = world.vehicles[seat].root;
+        return world.engine.frameId > before.frame && root.isEnabled() && root.position.y > before.y + 0.001 &&
+          room.movement === 'grounded' && room.hopCount === 0 && duel.commandLog.length === 0;
+      }, beforeHop), { message: 'owner mesh lifts before any room Hop confirmation', timeout: 3000, intervals: [25, 50] }).toBe(true);
+    } finally {
+      holdRoomMessages = false;
+      for (const send of deferred.splice(0)) send();
+    }
+    await host.locator('#thrust-button').click();
     const log = () => host.evaluate(() => (window as any).__roadsterDuel.commandLog as { ability: string; outcome: string; sequence: number }[]);
     await expect.poll(async () => (await log()).length, { timeout: 4000 + rtt * 4 }).toBeGreaterThanOrEqual(2);
     const outcomes = await log();
     expect(outcomes.map(o => o.ability).sort()).toEqual(['hop', 'thrust']);
+    if (predictOwn) expect(outcomes.find(o => o.ability === 'hop')?.outcome).toBe('fired');
     expect(new Set(outcomes.map(o => o.sequence)).size).toBe(outcomes.length);
     for (const o of outcomes) expect(['fired', 'recharging', 'too-late', 'unavailable']).toContain(o.outcome);
     expect(await guest.evaluate(() => (window as any).__roadsterDuel.commandLog.length)).toBe(0);
@@ -156,7 +186,7 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       expect(moving).toMatchObject({ dt: expect.any(Number), ageMs: expect.any(Number),
         gapMs: expect.any(Number), bufferMs: expect.any(Number), steps: [expect.any(Number), expect.any(Number)] });
       type Marker = { stage: string; ability: string; sequence?: number; at: number; seat: number; outcome?: string;
-        round: number; tick?: number; sourceTick?: number; serverTime?: number };
+        round: number; tick?: number; sourceTick?: number; sampleTick?: number; roomTick?: number; serverTime?: number };
       type Sample = { now: number; round: number; motion: { sourceTick: number }[] };
       const frames: Sample[] = [...trace.abilitySamples, ...trace.samples];
       const markers: Marker[] = trace.events;
@@ -179,10 +209,20 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
         const first = start!.tick!, last = end!.tick!;
         const ticks = frames.filter(s => s.round === start!.round).map(s => s.motion[0].sourceTick);
         expect(ticks.some(t => t < first) && ticks.some(t => t >= last), `${label}: rendered frames bracket the interval`).toBe(true);
+        if (page === host && predictOwn && fired.ability === 'hop') {
+          const rendered = markers.filter(m => m.seat === 0 && m.round === start!.round && m.ability === 'hop' &&
+            (m.stage === 'shown' || m.stage === 'rise'));
+          expect(rendered.map(m => m.stage)).toEqual(['shown', 'rise']);
+          const appearance = rendered[0];
+          const reply = markers.find(m => m.stage === 'reply' && m.sequence === fired.sequence)!;
+          expect(appearance.at).toBeLessThan(Math.min(start!.at, reply.at));
+          expect(appearance.sourceTick).toBe(Math.ceil(appearance.sampleTick!));
+          expect(appearance.sourceTick!).toBeGreaterThan(appearance.roomTick!);
+        }
         // A stalled browser can skip the entire authoritative interval. If it actually rendered any snapshot
         // in that interval, the appearance marker is still mandatory, even at very low FPS.
         // The host's own car is predicted (SYNC-01): its Hop/Thrust appears up to the prediction lead (capped at 400 ms,
-        // 24 ticks) before the room's snapshot, so the marker's room tick may precede `first` (CI run #335). Allow one
+        // 24 ticks) before the room's snapshot, so the marker's source tick may precede `first` (CI run #335). Allow one
         // second of lead for the host; the guest sees the host's car from the room and keeps the exact interval.
         const earliest = page === host ? first - 60 : first;
         if (ticks.some(t => t >= first && t < last)) {
@@ -192,7 +232,8 @@ for (const [rtt, jitter] of scenarios) test(`latency ${rtt} ms ± ${jitter} ms: 
       }
     }
   } finally {
-    await Promise.all([host, guest].map(leaveDuel));
+    // Close both contexts even if the delayed socket never completes its leave handshake.
+    await Promise.race([Promise.all([host, guest].map(leaveDuel)), delay(3000, undefined, { ref: false })]);
     await Promise.allSettled(contexts.map(c => c.close()));
     await proxy.close();
   }
