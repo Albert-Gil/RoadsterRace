@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-10 | B26.3 official four-hour Linux soak | `AI_HANDOFF.md`, `docs/plans/`, `docs/benchmarks/`, temporary qualification workflow |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 official Linux soak
+
+- **Commits:** `86c6b55` (claim), `0180737` (run), `958ea7b` (evidence), this release.
+- **Result:** B26.3 failed the idle Node resource gate. The official runner passed: 240.25 min, 491 races, 0 errors and 1.217 MiB/h RSS growth (limit <5 MiB/h). Idle Timeout count rose from 2 to 3 on the first subsequent sample and stayed at 3 for the remaining 164 samples. File descriptors went from 31 to 30 and timerfds stayed at 0. [Measurements and raw evidence](docs/benchmarks/b26-3-official-linux.md).
+- **Checks:** Dry run, pinned Linux build and official soak completed. Verified every archived checksum and independently recalculated RSS slopes and resource counts. The [finalizer](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48694534960) published the evidence but its token lacked permission to push workflow changes. Recovered the release from the evidence commit and restored the pre-soak workflow configuration. [CI #345](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) covers the same product source. The product suite and soak were not repeated. Physical iPhone checks remain pending.
+- **Unresolved:** B26.3 acceptance remains open. OI-8 and Q10/Q11 remain in force.
+- **Next action:** Owner reviews [the Linux evidence](docs/benchmarks/b26-3-official-linux.md) and records the B26.3 acceptance disposition in the [queue](docs/plans/PROGRESS.md#next-queue).
+
 
 ### 2026-12-10 — ChatGPT/Codex (Netcode) — B33.4 owner disposition
 

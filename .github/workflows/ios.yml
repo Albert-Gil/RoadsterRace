@@ -9,9 +9,6 @@ on:
     paths-ignore:
       - AI_HANDOFF.md
       - 'docs/**'
-      - .github/workflows/pages.yml
-      - .github/workflows/ios.yml
-      - '.github/workflows/b26-3-*.yml'
   pull_request:
     branches: [main]
   workflow_dispatch:
