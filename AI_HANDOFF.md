@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-11 | B26.3 owner disposition | AI_HANDOFF.md, B26.3 benchmark and plan, Next queue |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 owner disposition
+
+- **Commits.** `268cc66` (claim), `d2feeaa` (decision), this release.
+- **Result.** Albert accepted attribution to Colyseus’ bounded 1 s presence timer and withdrew the unmet idle Node resource gate. B26.3 is closed by owner disposition. The official qualification remains failed. [Decision and archived evidence](docs/benchmarks/b26-3-official-linux.md).
+- **Checks.** Verified the disposition commit touches only the three canonical documentation files. Reused the preceding investigation’s passing typecheck, 1,400 tests, web build, duel build and linked browser evidence. Fresh suites and the four-hour soak were skipped for this documentation-only disposition. Physical iPhone checks remain pending.
+- **Unresolved.** [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 remain in force.
+- **Next action.** Claim a separate Netcode turn for [B33.5 in the Next queue](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 resource lifecycle investigation
 
