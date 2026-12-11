@@ -1,6 +1,6 @@
 # B26.3 official four-hour Linux soak
 
-**Disposition.** The official B26.3 qualification failed the idle Node resource comparison. The official runner passed. The follow-up attributed the extra resource to bounded Colyseus bookkeeping and formal acceptance remains open.
+**Owner disposition, 2026-12-11.** Albert accepted the lifecycle investigation and withdrew the unmet idle Node resource gate for B26.3. B26.3 is closed by owner disposition. The official qualification remains failed against the original criteria, and the original run and raw archive below remain the qualification record. The official runner passed.
 
 The dry run validated one monitored PID, collection at both idle endpoints and full telemetry. The qualification used a fresh Linux server, one two-seat Newport Island room in repeated single-lap races, Radio off and Cup in memory. [GitHub Actions run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48657004460) · [Raw archive, provenance and checksums](results/b26-3-official-linux.tar.gz).
 
@@ -29,4 +29,4 @@ The two startup timers kept the same IDs within each process. They were the Coly
 
 **Interpretation.** The third timer is bounded retention from presence bookkeeping. Cold and just-closed rooms were sampled at different points in its lifecycle. The official Linux archive contains counts, while the creation stacks and return to baseline were measured on Windows with the matching bundle. The evidence supports keeping the production code as shipped.
 
-**Next action.** Owner decides whether to retain the formal gate and authorize a new four-hour Linux run. If retained, first dry-run matched, quiescent endpoints with the same request setup and fixed settling interval at both ends (start with 3 s without room activity, verified by the probe). Preserve the immediate post-close sample for attribution. Apply the existing duration, RSS, race-error, handle and no-timer-growth gates to the qualifying run. Repeating the original timing adds little evidence about this resource.
+**Reason for withdrawing the gate.** The cold endpoint preceded room activity, while the final endpoint sampled immediately after a room closed. The 2 → 3 difference captured Colyseus’ bounded, coalesced 1 s presence timer. The matching-bundle Windows probes returned to two timers after the pending write drained and identified no application-level leak. The owner accepted this attribution with the Linux evidence limitation above and closed the task without another four-hour run or a production change. The original duration, RSS, race-error and other resource criteria remain recorded.
