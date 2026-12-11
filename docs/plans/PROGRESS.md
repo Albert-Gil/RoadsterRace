@@ -9,7 +9,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 | Order | ID | Work | Role | Exit gate |
 | --- | --- | --- | --- | --- |
 | 1 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent queue | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Pass/fail recorded per ID in the batch checklist |
-| 2 | B26.3 | [Soak acceptance](../benchmarks/2026-12-03-b26-soak-windows.md): follow-up checklist **approved (owner 2026-12-10)**; rerun on the current protocol and runner | Netcode | RSS fit passes, or the gate is withdrawn with a recorded reason |
+| 2 | B26.3 | [official Linux soak](../benchmarks/b26-3-official-linux.md) failed on the current protocol. RSS slope 1.217 MiB/h, 0 race errors. See formal gates and idle resources in the evidence. | Owner disposition | A qualifying run passes, or the owner withdraws the gate with a recorded reason |
 | 3 | B33.5 | Room-audit matrix: each room uses its own circuit (Gate B 2026-12-06 deviation) | Netcode | Unit test plus a matrix run showing the configured circuit per room |
 | 4 | OI-2 | [Local-only browser failures](../OPEN_ISSUES.md) | Developer (a `car-effects-budget` fix goes to Graphics) | Fixed, or closed with CI/owner-PC evidence |
 | 5 | NET-01 | [Unity networking](pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09) (inputs plus checkpoints). Q-NET-1–5 answered 2026-12-10; PM writes the NET-01.1–01.3 plan (web project, no Unity) | PM, then Netcode | NET-01.1–01.3 implementation plan approved by the owner |
