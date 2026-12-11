@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Graphics) | 2026-12-11 | OI-2 Launchsite effects-budget checks | AI_HANDOFF.md, effects-budget browser spec, OI-2 and Next queue |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Graphics) — OI-2 Launchsite effects budget
+
+- **Commits.** `96095e2` (claim), `ad36776` (effects test and issue closure), this release.
+- **Result.** Launchsite's original Time Trial case paused at 1.35 s and failed the dust assertion. Solo Race paused at 1.08 s and timed out at 180 s before the 1.2 s sampling point. The effects spec now uses the development real-speed clock and collects 10 distinct rendered frames after enabling the stress effects.
+- **Checks.** Windows Chrome 159 / SwiftShader, fixed Medium at 844 × 390. Launchsite peaked at 47/90 and 73/150 draw calls for one and four cars. Newport Island control results were 59/90 and 85/150. All 40 sampled frames met the dust counts, all 20 Time Trial frames showed the ghost, and there were zero page errors. The five Developer checks also passed. Reused the B33.5 typecheck, 1,400 unit tests and web/duel builds on identical inputs. The change is confined to browser tests and documentation. The full browser suite and physical iPhone checks were skipped.
+- **Unresolved.** Owner iPhone checks and [OI-8](docs/OPEN_ISSUES.md) remain pending. OI-2 is closed.
+- **Next action.** The PM drafts the [NET-01.1–01.3 plan](docs/plans/PROGRESS.md#next-queue) for owner approval.
 
 ### 2026-12-11 — ChatGPT/Codex (Developer) — OI-2 browser test line endings
 
