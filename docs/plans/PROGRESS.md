@@ -9,7 +9,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 | Order | ID | Work | Role | Exit gate |
 | --- | --- | --- | --- | --- |
 | 1 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent queue | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Pass/fail recorded per ID in the batch checklist |
-| 2 | OI-2 | [Local-only browser failures](../OPEN_ISSUES.md) | Developer (a `car-effects-budget` fix goes to Graphics) | Fixed, or closed with CI/owner-PC evidence |
+| 2 | OI-2 | [Launchsite effects-budget browser cases](../OPEN_ISSUES.md). The mode and perspective checks passed in the Developer turn. | Graphics | Both Launchsite cases pass with the existing draw-call and effects assertions |
 | 3 | NET-01 | [Unity networking](pending/native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09) (inputs plus checkpoints). Q-NET-1–5 answered 2026-12-10; PM writes the NET-01.1–01.3 plan (web project, no Unity) | PM, then Netcode | NET-01.1–01.3 implementation plan approved by the owner |
 
 **REV-01 / REV-01.1 · Closed 2026-12-10.** The follow-up accepted the original corrections. Netcode fixed and verified the remaining Hop trace and pre-confirmation visibility finding. [Review response and evidence](../reviews/2026-12-10-codex-rev-01-follow-up.md#response-by-the-author-of-the-reviewed-work).

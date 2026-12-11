@@ -1,6 +1,6 @@
 import { circuits } from '../../src/content/circuits';
 import { expect,test } from '@playwright/test';
-import { waitForPhase } from './ui';
+import { RACE_SPEED, REAL_SPEED, waitForPhase } from './ui';
 const state=(page:any)=>page.evaluate(()=>(window as any).__roadster.getState());
 async function plan(page:any){await page.evaluate(()=>(window as any).__roadster.usePracticeLine());await page.getByRole('button',{name:'Race this line',exact:true}).click();}
 async function finish(page:any){
@@ -14,7 +14,7 @@ async function finish(page:any){
 
 test('Solo Race has three CPU cars, one human control and a deterministic rematch',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('/?circuit=santa-monica');await page.getByRole('button',{name:'Solo Race',exact:true}).click();
+  await page.goto(`/${REAL_SPEED}&circuit=santa-monica`);await page.getByRole('button',{name:'Solo Race',exact:true}).click();
   await expect(page.getByRole('button',{name:'Normal',exact:true})).toHaveAttribute('aria-pressed','true');
   await page.getByRole('button',{name:'1 lap',exact:true}).click();await page.getByRole('button',{name:'Draw racing line'}).click();await plan(page);
   await waitForPhase(page, 'racing');
@@ -31,7 +31,7 @@ test('Solo Race has three CPU cars, one human control and a deterministic rematc
 });
 
 test('Time Trial stores lap replay, reloads it and keeps the ghost outside the car simulation',async({page})=>{
-  await page.goto('/');await page.getByRole('button',{name:'Time Trial',exact:true}).click();
+  await page.goto('/?'+RACE_SPEED);await page.getByRole('button',{name:'Time Trial',exact:true}).click();
   await expect(page.getByRole('button',{name:'Tournament',exact:true})).toHaveCount(0);
   await page.getByRole('button',{name:'2 laps',exact:true}).click();await page.getByRole('button',{name:'Draw racing line'}).click();await plan(page);await finish(page);
   const completed=await state(page);expect(completed.players.length).toBe(1);expect(completed.personalBestLap).toBe(Math.min(...completed.race.lapTimes));
@@ -51,7 +51,7 @@ test('solo Full Tour scores all registered venues and resumes controller types a
   test.setTimeout(Math.max(540000,circuits.length*70000));
   // A recorded session seed makes collision-heavy tour regressions reproducible.
   await page.addInitScript(()=>{Math.random=()=>92/0x7fffffff;});
-  await page.goto('/');await page.getByRole('button',{name:'Solo Race',exact:true}).click();
+  await page.goto('/?'+RACE_SPEED);await page.getByRole('button',{name:'Solo Race',exact:true}).click();
   await page.getByRole('button',{name:'Hard',exact:true}).click();await page.getByRole('button',{name:'1 lap',exact:true}).click();
   await page.getByRole('button',{name:'Tournament',exact:true}).click();await page.getByRole('button',{name:'Start tournament',exact:true}).click();
   for(let round=0;round<circuits.length;round++){
@@ -67,6 +67,6 @@ test('solo Full Tour scores all registered venues and resumes controller types a
 
 test('storage-disabled time trial still retains its best lap in memory',async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(window,'indexedDB',{get(){throw new Error('unavailable');}}));
-  await page.goto('/');await page.getByRole('button',{name:'Time Trial',exact:true}).click();await page.getByRole('button',{name:'1 lap',exact:true}).click();await page.getByRole('button',{name:'Draw racing line'}).click();await plan(page);await finish(page);
+  await page.goto('/?'+RACE_SPEED);await page.getByRole('button',{name:'Time Trial',exact:true}).click();await page.getByRole('button',{name:'1 lap',exact:true}).click();await page.getByRole('button',{name:'Draw racing line'}).click();await plan(page);await finish(page);
   expect((await state(page)).personalBestLap).toBeGreaterThan(0);
 });

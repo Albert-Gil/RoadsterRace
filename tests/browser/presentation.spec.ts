@@ -8,8 +8,21 @@ test('perspective shows real depth while drawing and countdown keep the same pro
   await page.goto('/'); await page.waitForFunction(() => (window as any).__roadster?.getGraphics().renderReady);
   await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
   const geometry = await page.evaluate(() => {
-    const game = (window as any).__roadster, width = (z: number) => { const a = game.project({ x: 0, z }), b = game.project({ x: 5, z }); return Math.hypot(a.x - b.x, a.y - b.y); };
-    return { nearWidth: width(-30), farWidth: width(30), start: game.project(game.getTrack().start), ground: game.project({ x: -10, y: 0, z: -6 }), roof: game.project({ x: -10, y: 5, z: -6 }), graphics: game.getGraphics() };
+    const game = (window as any).__roadster;
+    const camera = game.getWorld().camera;
+    const target = camera.getTarget();
+    const towardCamera = camera.position.subtract(target);
+    const horizontalDistance = Math.hypot(towardCamera.x, towardCamera.z);
+    const sideX = 5 * towardCamera.z / horizontalDistance;
+    const sideZ = -5 * towardCamera.x / horizontalDistance;
+    // Measure equal segments perpendicular to the view at two distances along the camera axis.
+    const width = (depth: number) => {
+      const { x, y, z } = target.add(towardCamera.scale(depth));
+      const a = game.project({ x, y, z });
+      const b = game.project({ x: x + sideX, y, z: z + sideZ });
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+    return { nearWidth: width(0.1), farWidth: width(-0.1), start: game.project(game.getTrack().start), ground: game.project({ x: -10, y: 0, z: -6 }), roof: game.project({ x: -10, y: 5, z: -6 }), graphics: game.getGraphics() };
   });
   expect(geometry.nearWidth).toBeGreaterThan(geometry.farWidth * 1.1);
   expect(Math.abs(geometry.roof.y - geometry.ground.y)).toBeGreaterThan(5);
