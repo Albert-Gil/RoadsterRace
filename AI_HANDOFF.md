@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-11 | B26.3 resource lifecycle investigation | AI_HANDOFF.md, B26.3 evidence and plan, duel audit and targeted lifecycle tests |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 resource lifecycle investigation
+
+- **Commits:** `5fd53e6` (claim), `add9114` (benchmark and plans), this release.
+- **Result.** The third Node `Timeout` was Colyseus' 1 s presence-stats one-shot. The matching server bundle reproduced it after three races and five lobby closures. Once drained, the count returned to the same two startup timers. The original Linux result stays failed and acceptance remains open. [Attribution and limitations](docs/benchmarks/b26-3-official-linux.md#b263-resource-lifecycle-follow-up--2026-12-11).
+- **Checks.** Verified all six archive checksums. Passed `pnpm typecheck`, `pnpm test` (1,400 tests), `pnpm build` and `pnpm duel:build`. Reused [browser and Private Duels CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) on identical product, test and configuration files. Fresh browser runs and the four-hour soak were skipped in this documentation-only turn. Physical iPhone checks remain pending.
+- **Unresolved.** B26.3 acceptance awaits owner disposition. [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 remain in force.
+- **Next action.** Owner decides whether to authorize a new qualifying Linux run with matched quiescent endpoints. [B26.3 queue](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 official Linux soak
 
