@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-11 | OI-2 local browser failures | AI_HANDOFF.md, OI-2 and Next queue, affected Developer-owned code and checks |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Developer) — OI-2 mode and perspective checks
+
+- **Commits.** `55513d6` (claim), `77b0e78` (test corrections), this release.
+- **Result.** The perspective test measured depth on world Z while the course camera faces a different direction. The test now compares equal segments along the view axis. The mode specs use the existing development test clock to keep fixed-step races moving through slow render frames.
+- **Checks.** Windows Chrome with SwiftShader passed all five targeted tests, including the ten-round Full Tour, in 6 minutes. Reused the B33.5 typecheck, 1,400 unit tests and web/duel builds on identical inputs. Fresh unrelated suites and physical iPhone checks were skipped.
+- **Unresolved.** Both Launchsite effects-budget cases reproduced at a paused race. [OI-2 and reproduction details](docs/OPEN_ISSUES.md).
+- **Next action.** Graphics takes [OI-2 in the Next queue](docs/plans/PROGRESS.md#next-queue) and verifies both Launchsite effects-budget cases.
 
 ### 2026-12-11 — ChatGPT/Codex (Netcode) — B33.5 room-audit circuit matrix
 
