@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-11 | B33.5 room-audit circuit matrix | AI_HANDOFF.md, room audit and tests, B33.5 evidence and plan, Next queue |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Netcode) — B33.5 room-audit circuit matrix
+
+- **Commits.** `aa6c4e7` (claim), `b7cbfc8` (verification), this release.
+- **Result.** Verified and closed B33.5. In one local concurrent run on the existing `31e9b24` implementation, two seats raced at Golden Gate and two at Newport Island. All four clients reached tick 120 and server stats recorded 122 fixed steps per circuit. [Evidence](docs/benchmarks/2026-12-06-gate-b-six-seat-render.md#b335-room-audit-circuit-verification--2026-12-11).
+- **Checks.** Passed typecheck, 1,400 unit tests (including three matrix parser tests), web build, duel build and the local two-room matrix. Local commands invoked the locked workspace binaries directly because Corepack could not reach npm. Reused the passing [browser and Private Duels CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/48619264945) on identical product, test and configuration files. Fresh browser runs and hosted capacity qualification were skipped. Physical iPhone checks remain pending.
+- **Unresolved.** [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 remain in force.
+- **Next action.** The Developer takes [OI-2 in the Next queue](docs/plans/PROGRESS.md#next-queue) for the local-only browser failures.
 
 ### 2026-12-11 — ChatGPT/Codex (Netcode) — B26.3 owner disposition
 
