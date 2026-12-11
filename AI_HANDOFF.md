@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-11 | OI-2 browser test line endings | AI_HANDOFF.md, OI-2 mode and perspective specs |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,12 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-11 — ChatGPT/Codex (Developer) — OI-2 browser test line endings
+
+- **Commits.** `356654a` (claim), `dd482f9` (line endings), this release.
+- **Result and checks.** Restored LF in the two test files. All test text matches the preceding successful browser run after line-ending normalization. Reused the checks from that turn.
+- **Unresolved and next action.** Graphics takes the two Launchsite cases in [OI-2](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-11 — ChatGPT/Codex (Developer) — OI-2 mode and perspective checks
 
