@@ -5,7 +5,7 @@ Golden Gate (owner approval 2026-12-03, before qualification); this run measures
 stays at four seats (owner decision 2026-12-06) and is not part of this run. The owner runs these steps, or
 explicitly authorizes an agent with verified access. Live rooms may be refused or slowed while it runs.
 
-**Outcome 2026-12-06:** [results](../../../benchmarks/2026-12-06-gate-b-six-seat-render.md); neither circuit qualifies on Free. The owner then returned every circuit to four seats. The run's matrix gave every room the first room's circuit; fixed afterwards ([`room-matrix.mjs`](../../../tools/duel-audit/room-matrix.mjs)), so a re-run now races the specified companion room.
+**Outcome 2026-12-06:** [results](../../../benchmarks/2026-12-06-gate-b-six-seat-render.md); neither circuit qualifies on Free. The owner then returned every circuit to four seats. The original matrix assigned the first circuit to every room. [B33.5 verified the correction](../../../benchmarks/2026-12-06-gate-b-six-seat-render.md#b335-room-audit-circuit-verification--2026-12-11) in a concurrent Golden Gate and Newport Island run.
 
 **Criteria (plan §12), one hour of repeated races, each circuit's six-seat room racing beside a four-seat Newport room:**
 

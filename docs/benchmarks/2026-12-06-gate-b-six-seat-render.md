@@ -83,7 +83,19 @@ and four seats on all seven circuits (revision `d7f81f5`). The options were:
 
 ## Follow-ups (not done this turn)
 
-- Fix the matrix parser so each room in a run keeps its own circuit (`circuit:seats` per room), with a unit test.
-  Then a Golden Gate re-run, if one is wanted, can use the specified Newport companion.
+- B33.5 verified the matrix correction. [Local unit and mixed-circuit race evidence](#b335-room-audit-circuit-verification--2026-12-11).
 - Have `gateb.ps1` ignore known-harmless stderr lines. The SDK's `onMessage() not registered for type 'seat'`
   appeared 400 times; it caused no stop.
+
+## B33.5 room-audit circuit verification — 2026-12-11
+
+[`31e9b24`](https://github.com/Albert-Gil/RoadsterRace/commit/31e9b24) passes each parsed room's circuit to the room create/join options and uses the same circuit to generate that room's driving lines. The three parser tests passed, including the original six-seat Golden Gate plus four-seat Newport configuration. The live-server check used two seats per room, the minimum for a race.
+
+Ran one local repetition of `DUEL_AUDIT_MATRIX=golden-gate:2+coastal-launch:2` with `DUEL_AUDIT_TICKS=120` using `node --experimental-transform-types tools/duel-audit/profile-duel-rooms.mjs` on [`aa6c4e7`](https://github.com/Albert-Gil/RoadsterRace/commit/aa6c4e7). The built server reported contract `10836fc1f810b7da1857d4e1b5199124`, protocol 12, physics 22 and compiler 21. Radio was off and Cup was in memory.
+
+| Circuit (version) | Seats racing | Client frames per seat | Last client tick per seat | Server steps |
+| --- | ---: | ---: | ---: | ---: |
+| Golden Gate (`golden-gate` v8) | 2 | 40 / 40 | 120 / 120 | 122 |
+| Newport Island (`coastal-launch` v8) | 2 | 40 / 40 | 120 / 120 | 122 |
+
+The clients received race frames for both distinct room IDs over the same 1.884 s interval. One server `/stats` sample showed one room and two seats per circuit, with 122 Golden Gate steps and 119 Newport steps already recorded. After both rooms closed, `/stats` showed zero open rooms and 122 steps per circuit. B33.5 is verified. The historical Gate B qualification above retains its original result.
