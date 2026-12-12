@@ -109,6 +109,8 @@ Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 done 2026-12-1
 
 Every row that adds a fixture set under `fixtures/reference/` (U0.3, U0.4, U0.5, U0.7) regenerates the manifest (`node tools/reference-manifest.mjs`) and keeps `tests/unit/reference-manifest.test.ts` green. U0.9 waits for a free row.
 
+Riders (owner Q42 A, Q44 A, 2026-12-12): U0.5 also adds `Claude outputs/` to `.gitignore`; the first Developer row that edits `src/` also fixes OI-4 (comment-only, `pnpm test:legacy` matches HEAD). See [PROGRESS](../PROGRESS.md#next-queue).
+
 ## Out of scope
 
 No C# simulation port (U2/NET-02), no online play (U4), no store, signing or TestFlight (U5), no new graphics or UX/UI

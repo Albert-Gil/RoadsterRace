@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Record owner Q42–Q44 A (OI-4 and `.gitignore` folded into the next Developer `src/` row; Q23/Q24 retired) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Planning check; owner Q42–Q44
+
+- **Commits:** `954a176` (claim), this commit (records the answers and releases the turn).
+- **Completed:** Planning check: no handoff entries or reviews since the last refresh (`7585253`); queue order unchanged. Owner **Q42 A**: OI-4 is a rider on the first Developer row that edits `src/` (comment only; stays deferred if it would change a server contract or version). **Q43 A**: Q23 and Q24 are retired IDs that were never used; they are no longer carried as unresolved. **Q44 A**: U0.5 also adds `Claude outputs/` (the local bundle folder) to `.gitignore`. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12) and [OPEN_ISSUES](docs/OPEN_ISSUES.md).
+- **Assumed:** Developer owns `.gitignore` (repository/app build config); `docs/roles/README.md` does not name it.
+- **Checks:** docs only; relative links in edited files resolve. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch and U0.10; OI-8 decided (Q11); OI-4 scheduled as a rider.
+- **Next action:** PM (Claude Code) writes U1.1, ADR-0012 and the Unity role files (`claude --agent pm`, [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility)).
 
 ### 2026-12-12 — Claude Code (PM) — Queue refresh after U0.2 (Q39–Q41)
 
