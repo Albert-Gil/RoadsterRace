@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Queue refresh after NET-01.2.5; archive NET-01 plan (owner Q36 A, Q37 A) | `docs/plans/PROGRESS.md`, `docs/plans/pending/net-01-contracts.md` → `docs/plans/archive/`, `docs/plans/pending/native-unity-migration.md`, `docs/plans/pending/unity-u0-u1-delivery.md`; links only (Q37 A): `docs/adr/0011-*.md`, `docs/NET_PROTOCOL_V1.md`, `docs/reviews/2026-12-12-codex-net-01-2.md`; `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,6 +32,15 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-12 — Claude Code (PM) — NET-01 archived; queue refresh (Q36–Q38)
+
+- **Commits:** `b833b30` (claim), `9fa58be` (archive, links, queue), this release.
+- **Completed:** Queue review: only new entry since the last PM session is NET-01.2.5 (`9d67324`); no new reviews. Owner **Q36 A**: no further Codex check of NET-01.2.5 (Q26 stands). **Q37 A**: [NET-01 plan](docs/plans/archive/net-01-contracts.md) moved to `archive/`; its links fixed in ADR-0011, `NET_PROTOCOL_V1.md`, the NET-01.2 review, both Unity plans, PROGRESS and the older entries in this file (links only). **Q38 A**: U0.7 save schema reference added. Next queue: 1 iPhone batch · 2 U0.2 · 3 U1.1 · 4 U0.5 · 5 U0.4 · 6 U0.8 · 7 U0.7. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Flag (not PM-owned):** several `AGENTS.md` product lines still say rules/compiler 18 (code: rules 22, compiler 21). U0.10 (owner web performance baseline) has no dependency and can run alongside the iPhone batch.
+- **Checks:** docs only; relative links in all edited files resolve (script, 0 missing). `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; Q23/Q24 have no recorded content and stay unpublished; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** Developer (Claude Code) does U0.2 reference manifest (`claude --agent developer`, [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline)).
+
 ### 2026-12-12 — Claude Code (Netcode) — NET-01.2.5 finish-boundary and ability fixes
 
 - **Commits:** `fe7e1e4` (claim), `9d67324` (fix, fixtures, tests, spec, review response), this release (plan row, OI-9 closed, handoff).
@@ -40,7 +49,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Checks run:** `pnpm typecheck`; focused net suites 167/167 (all 46 corpus races bit-exact); `pnpm test` 1,567/1,567 (141 files); `pnpm build`; `pnpm test:legacy` 30/30. **Not run:** Private Duels browser suites and `pnpm duel:build` (no room code touched); physical Safari, C#/device parity and NET-03.4 remain pending.
 - **Not done:** PROGRESS Next queue row 2 still lists NET-01.2.5 and links OI-9 (PM-owned); the PM archives the NET-01 plan. Q23/Q24 remain unpublished.
 - **Unresolved:** iPhone batch; OI-8 decided (Q11); OI-4 deferred.
-- **Next action:** PM (Claude Code) archives the [NET-01 plan](docs/plans/pending/net-01-contracts.md) and removes NET-01.2.5 from the [Next queue](docs/plans/PROGRESS.md#next-queue), then Developer takes U0.2 (`claude --agent developer`).
+- **Next action:** PM (Claude Code) archives the [NET-01 plan](docs/plans/archive/net-01-contracts.md) and removes NET-01.2.5 from the [Next queue](docs/plans/PROGRESS.md#next-queue), then Developer takes U0.2 (`claude --agent developer`).
 
 ### 2026-12-12 — Claude Code (PM) — U0.1 U0/U1 delivery plan approved
 
@@ -50,12 +59,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Not done:** `game-mode-consolidation.md` UX-08.1 not yet marked as absorbed by U0.8 (outside this claim; do it with U0.8). Q23/Q24 remain unpublished.
 - **Checks:** docs only; relative links and anchors in the three edited plans checked by script (0 problems). `pnpm typecheck/test/build` not run (no code changed).
 - **Unresolved:** OI-9 (NET-01.2.5); iPhone batch; OI-8 decided (Q11); OI-4 deferred.
-- **Next action:** Netcode (Claude Code) does NET-01.2.5 (`claude --agent netcode`, [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks)).
+- **Next action:** Netcode (Claude Code) does NET-01.2.5 (`claude --agent netcode`, [NET-01 plan](docs/plans/archive/net-01-contracts.md#tasks)).
 
 ### 2026-12-12 — Claude Code (PM) — NET-01.2.4 recorded; Q26 queues NET-01.2.5
 
 - **Commits:** `af79174` (claim), `a8ea2d2` (plans), this release.
-- **Completed:** Recorded Codex's [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md) (`6f2de49`): R2.1–R2.5 pass; new P1 (checkpoint replay hangs after an early client finish) and P2 (ability missing from the consistency check). Owner **Q26**: one targeted Netcode fix, **NET-01.2.5**, after U0.1, no Codex recheck. Next queue: 1 iPhone batch · 2 **U0.1** · 3 **NET-01.2.5**. P1 tracked as [OI-9](docs/OPEN_ISSUES.md). Updated [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Completed:** Recorded Codex's [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md) (`6f2de49`): R2.1–R2.5 pass; new P1 (checkpoint replay hangs after an early client finish) and P2 (ability missing from the consistency check). Owner **Q26**: one targeted Netcode fix, **NET-01.2.5**, after U0.1, no Codex recheck. Next queue: 1 iPhone batch · 2 **U0.1** · 3 **NET-01.2.5**. P1 tracked as [OI-9](docs/OPEN_ISSUES.md). Updated [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [NET-01 plan](docs/plans/archive/net-01-contracts.md#tasks) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
 - **Not done:** NET-01 plan stays in `pending/` until NET-01.2.5 (then the PM archives it). Q23 and Q24 remain unpublished.
 - **Checks:** docs only; new relative links in the four edited files checked by script (0 missing). `pnpm typecheck/test/build` not run (no code changed).
 - **Unresolved:** OI-9 (NET-01.2.5); iPhone batch; OI-8 decided (Q11); OI-4 deferred.
@@ -72,7 +81,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 ### 2026-12-12 — Claude Code (PM) — NET-01.2 settled (Q25 B); U0.1 next
 
 - **Commits:** `19b6661` (claim), `fe3f3d7` (plans), this release.
-- **Completed:** Owner settled NET-01.2 as corrected by NET-01.2.3 (**Q25 B**). Next queue: 1 iPhone batch · 2 **U0.1** (PM, U0/U1 delivery plan) · 3 **NET-01.2.4** (Codex, non-blocking check of NET-01.2.3 against R2.1–R2.5; a new P1 returns to the owner, no automatic fix round). Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Completed:** Owner settled NET-01.2 as corrected by NET-01.2.3 (**Q25 B**). Next queue: 1 iPhone batch · 2 **U0.1** (PM, U0/U1 delivery plan) · 3 **NET-01.2.4** (Codex, non-blocking check of NET-01.2.3 against R2.1–R2.5; a new P1 returns to the owner, no automatic fix round). Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [NET-01 plan](docs/plans/archive/net-01-contracts.md#tasks) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
 - **Not done:** NET-01 plan not archived: NET-01.2.4 is still open, and moving it would break links in ADR-0011, `NET_PROTOCOL_V1.md`, the review and this file (not PM-owned). Archive after NET-01.2.4. Q23, Q24 and B35.5 remain unpublished; Q25 was used to avoid any reuse.
 - **Checks:** docs only; relative links and anchors in the three edited plans checked by script (0 problems). `pnpm typecheck/test/build` not run (no code changed).
 - **Unresolved:** iPhone batch; [OI-8](docs/OPEN_ISSUES.md) decided (Q11); OI-4 deferred.
@@ -109,12 +118,12 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deviations from the approved plan:** no `acks` on `checksum` (deferral is sufficient; the cursor is in `checkpoint`/`welcome`); `surface` and `drifting` are not exact fields (they flip on sub-cm drift).
 - **Not changed:** live web protocol 12, `server/`, `src/` and Render; no redeploy.
 - **Checks:** `pnpm typecheck` pass; net tests (3 files, 123 tests) pass; `pnpm test` 141 files / 1,523 tests pass; `pnpm build` pass; `pnpm test:legacy` 30/30 match HEAD. Not run: duel browser suites and `pnpm duel:build` (no room/client code changed); loss/jitter bake-off, C#/device parity and physical devices (NET-02/NET-03.4).
-- **Next action:** NET-01.2.2, Codex re-review of `f27cd81` against the response section ([plan](docs/plans/pending/net-01-contracts.md#tasks)). The PM updates the Next queue row after the re-review.
+- **Next action:** NET-01.2.2, Codex re-review of `f27cd81` against the response section ([plan](docs/plans/archive/net-01-contracts.md#tasks)). The PM updates the Next queue row after the re-review.
 
 ### 2026-12-12 — Claude Code (PM) — Queue refresh after the NET-01.2 review
 
 - **Commits:** `a8a319e` (claim), `b77761a` (queue refresh), this release.
-- **Completed:** NET-01.2 round 2 is queued as **NET-01.2.1** (Netcode answers findings 1–7 of [review](docs/reviews/2026-12-12-codex-net-01-2.md) `009d1b6` and fixes the accepted ones) and **NET-01.2.2** (Codex re-review), with roles, files and exit gates in the [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks). Next queue row 2 and the Active plans row no longer say the review is pending. Queue order unchanged: iPhone batch · NET-01.2.1/NET-01.2.2 · U0.1.
+- **Completed:** NET-01.2 round 2 is queued as **NET-01.2.1** (Netcode answers findings 1–7 of [review](docs/reviews/2026-12-12-codex-net-01-2.md) `009d1b6` and fixes the accepted ones) and **NET-01.2.2** (Codex re-review), with roles, files and exit gates in the [NET-01 plan](docs/plans/archive/net-01-contracts.md#tasks). Next queue row 2 and the Active plans row no longer say the review is pending. Queue order unchanged: iPhone batch · NET-01.2.1/NET-01.2.2 · U0.1.
 - **Not done:** B35.5, Q23 and Q24, named in the claim, have no source in the repo, the review or the handoff. No ID or question was written; those numbers stay unpublished until the owner supplies their content.
 - **Checks:** docs only, two plan files and this file. Relative links and anchors in them checked by script. `pnpm typecheck/test/build` not run (no code changed).
 - **Unresolved:** content of B35.5, Q23 and Q24; iPhone batch; [OI-8](docs/OPEN_ISSUES.md); Q10/Q11 in force.
@@ -166,7 +175,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-12 — Claude Code (PM) — NET-01.1 ADR-0011
 
-- **Start line:** [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks), item NET-01.1.
+- **Start line:** [NET-01 plan](docs/plans/archive/net-01-contracts.md#tasks), item NET-01.1.
 - **Commits.** Owner commits the claim and this release (files written from a cloud session; no git access here).
 - **Completed:** [ADR-0011](docs/adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) accepted: inputs-plus-checkpoints target, candidates A/B/C, Q-NET-7 thresholds (every row must pass; Feel is the owner's call), Q-NET-4 float rule, no cross-play. ADR index, NET-01 plan and Next queue updated (NET-01.1 closed, rows renumbered).
 - **Owner decisions:** Q-NET-9 yes (A wins if A and B both pass, unless the owner prefers B on feel); Q-NET-10 yes (ADR-0011 supersedes no ADR; the NET-03.4 ADR supersedes 0001/0002 for Unity only). Also accepted: if C is measured and fails, work returns to the owner with numbers; .NET version pinned at NET-02.1; corpus re-recorded after any rules/compiler/track version change.
@@ -175,14 +184,14 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-12 — Claude Code (PM) — Queue refresh: NET-01 plan, GFX-01, UX-14
 
-- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [NET-01 plan](docs/plans/pending/net-01-contracts.md).
+- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [NET-01 plan](docs/plans/archive/net-01-contracts.md).
 - **Commits.** `d0b23ac` (claim), this release (plans, archive moves and release in one commit).
 - **Owner decisions:** NET-01.1–01.3 plan approved; Q-NET-6 A, Q-NET-7 bake-off thresholds, Q-NET-8 A (corpus ≤ 5 MB); Q16 A (SYNC-01.1b/c accepted at 0.048 m / one reversal); Q17 `GFX-` prefix; Q18 A (web-only GFX/UX work records reusable art and layout choices for Unity U3); Q19 all four screens, one per turn (UX-14.1–14.4); Q20 preferred agent per role (Claude Code: PM, netcode, backend, C#; ChatGPT/Codex: graphics, UX/UI; each reviews the other).
 - **Queue (7 rows):** iPhone batch · NET-01.1 ADR (PM) · GFX-01 [Newport visual pass](docs/plans/pending/newport-visual-pass.md) · UX-14.1 Home · SYNC-01.1d close-out · NET-01.2 wire contract · NET-01.3 corpus.
 - **Tidy:** archived `agents-md-slimming.md` (DOC-01) and `b33-4-contact-pack-phase.md`, fixing their links; compressed the closed-item paragraphs; moved entries from 2026-12-09 and earlier to the [December archive](docs/handoff-archive/2026-12.md) with links rebased; fixed the AGENTS.md anchor in the Turn note.
 - **Checks:** docs only. Relative links and anchors in every touched file checked by script; two broken links remain in older archive entries (`server/duel-room.ts`, `#cup-03-speed-cup-name`), pre-existing and untouched. No test reads these files; `pnpm typecheck/test/build` not run (no code or generated docs changed).
 - **Unresolved:** iPhone batch; [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 stay in force.
-- **Next action:** PM drafts ADR-0011 for [NET-01.1](docs/plans/pending/net-01-contracts.md#tasks) (`claude --agent pm`, item NET-01.1).
+- **Next action:** PM drafts ADR-0011 for [NET-01.1](docs/plans/archive/net-01-contracts.md#tasks) (`claude --agent pm`, item NET-01.1).
 
 ### 2026-12-11 — ChatGPT/Codex (Graphics) — OI-2 Launchsite effects budget
 
