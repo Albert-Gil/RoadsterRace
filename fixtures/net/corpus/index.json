@@ -1,0 +1,1638 @@
+{
+  "stateHash": 1,
+  "races": 46,
+  "totalBytes": 3651779,
+  "coverage": {
+    "contacts": 405,
+    "recoveries": 111,
+    "hazardCrashes": 25,
+    "hops": 686,
+    "thrusts": 1117
+  },
+  "list": [
+    {
+      "id": "canyon-south-rim-1p-1l",
+      "file": "canyon-south-rim-1p-1l.json.gz",
+      "bytes": 54692,
+      "circuit": "canyon-south-rim",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2516,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 8,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          41.918481136516284
+        ]
+      }
+    },
+    {
+      "id": "canyon-south-rim-2p-1l",
+      "file": "canyon-south-rim-2p-1l.json.gz",
+      "bytes": 89971,
+      "circuit": "canyon-south-rim",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3085,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 8,
+        "thrusts": 17,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          41.85195692721168,
+          51.40070744475263
+        ]
+      }
+    },
+    {
+      "id": "canyon-south-rim-4p-1l",
+      "file": "canyon-south-rim-4p-1l.json.gz",
+      "bytes": 150562,
+      "circuit": "canyon-south-rim",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2987,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 6,
+        "recoveries": 6,
+        "hazardCrashes": 2,
+        "hops": 18,
+        "thrusts": 36,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          40.57148971654319,
+          49.76977217944897,
+          48.687123748829904,
+          45.41788698911833
+        ]
+      }
+    },
+    {
+      "id": "canyon-south-rim-6p-1l",
+      "file": "canyon-south-rim-6p-1l.json.gz",
+      "bytes": 216240,
+      "circuit": "canyon-south-rim",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3441,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 33,
+        "recoveries": 8,
+        "hazardCrashes": 1,
+        "hops": 29,
+        "thrusts": 53,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          44.11690676514083,
+          57.33965025053195,
+          38.323537508874395,
+          43.61726865525816,
+          45.04264380428845,
+          49.679277434658594
+        ]
+      }
+    },
+    {
+      "id": "capitan-yosemite-1p-1l",
+      "file": "capitan-yosemite-1p-1l.json.gz",
+      "bytes": 50950,
+      "circuit": "capitan-yosemite",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2465,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 4,
+        "thrusts": 6,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          41.07833815103608
+        ]
+      }
+    },
+    {
+      "id": "capitan-yosemite-2p-1l",
+      "file": "capitan-yosemite-2p-1l.json.gz",
+      "bytes": 79972,
+      "circuit": "capitan-yosemite",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3010,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 10,
+        "thrusts": 16,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          32.07551059939356,
+          50.15824996662068
+        ]
+      }
+    },
+    {
+      "id": "capitan-yosemite-4p-1l",
+      "file": "capitan-yosemite-4p-1l.json.gz",
+      "bytes": 139813,
+      "circuit": "capitan-yosemite",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 3352,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 6,
+        "recoveries": 5,
+        "hazardCrashes": 1,
+        "hops": 20,
+        "thrusts": 34,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          41.32708973281535,
+          55.85951936566759,
+          34.44428595509674,
+          42.96179287415909
+        ]
+      }
+    },
+    {
+      "id": "capitan-yosemite-6p-1l",
+      "file": "capitan-yosemite-6p-1l.json.gz",
+      "bytes": 192231,
+      "circuit": "capitan-yosemite",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3023,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 32,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 26,
+        "thrusts": 45,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          35.092047114526494,
+          50.38104537861216,
+          33.95741920969407,
+          38.08543843759698,
+          31.764959538051237,
+          37.34968245267742
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-1p-1l",
+      "file": "coastal-launch-1p-1l.json.gz",
+      "bytes": 20643,
+      "circuit": "coastal-launch",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1246,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 4,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.764117914527173
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-2p-1l-hazard",
+      "file": "coastal-launch-2p-1l-hazard.json.gz",
+      "bytes": 27627,
+      "circuit": "coastal-launch",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1413,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 1,
+        "hops": 6,
+        "thrusts": 8,
+        "hazardRoutes": 1,
+        "finishTimes": [
+          20.46113109245256,
+          23.53636522575146
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-2p-1l",
+      "file": "coastal-launch-2p-1l.json.gz",
+      "bytes": 26288,
+      "circuit": "coastal-launch",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1382,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 6,
+        "thrusts": 8,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.446108088225618,
+          23.02510317287977
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-3p-1l",
+      "file": "coastal-launch-3p-1l.json.gz",
+      "bytes": 30450,
+      "circuit": "coastal-launch",
+      "seats": 3,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1372,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 9,
+        "thrusts": 12,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.574950567584583,
+          20.04166684703168,
+          22.85875703648023
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-4p-1l",
+      "file": "coastal-launch-4p-1l.json.gz",
+      "bytes": 37514,
+      "circuit": "coastal-launch",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 1630,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 4,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 14,
+        "thrusts": 19,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.46063602773482,
+          27.16346855744912,
+          25.4743721725649,
+          24.486746886994634
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-4p-2l",
+      "file": "coastal-launch-4p-2l.json.gz",
+      "bytes": 48706,
+      "circuit": "coastal-launch",
+      "seats": 4,
+      "laps": 2,
+      "gridRotation": 2,
+      "ticks": 2683,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 12,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 23,
+        "thrusts": 34,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          44.71582324406796,
+          42.89439637876166,
+          43.94843919159872,
+          43.00651024216134
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-5p-1l",
+      "file": "coastal-launch-5p-1l.json.gz",
+      "bytes": 40740,
+      "circuit": "coastal-launch",
+      "seats": 5,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1618,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 11,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 14,
+        "thrusts": 22,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.778719171851346,
+          18.24059045751737,
+          18.94096185806714,
+          26.042442800156692,
+          26.964211565530753
+        ]
+      }
+    },
+    {
+      "id": "coastal-launch-6p-1l",
+      "file": "coastal-launch-6p-1l.json.gz",
+      "bytes": 44259,
+      "circuit": "coastal-launch",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1547,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 15,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 18,
+        "thrusts": 27,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          20.41206959237108,
+          18.314052977335322,
+          25.778446468044017,
+          24.363354983973256,
+          25.643238329831785,
+          24.958381288933065
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-1p-1l",
+      "file": "golden-gate-1p-1l.json.gz",
+      "bytes": 26792,
+      "circuit": "golden-gate",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2022,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 6,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          33.683431653984925
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-2p-1l",
+      "file": "golden-gate-2p-1l.json.gz",
+      "bytes": 40464,
+      "circuit": "golden-gate",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2607,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 9,
+        "thrusts": 14,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          43.441766923111174,
+          34.31971059804804
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-3p-1l",
+      "file": "golden-gate-3p-1l.json.gz",
+      "bytes": 48122,
+      "circuit": "golden-gate",
+      "seats": 3,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2691,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 3,
+        "hazardCrashes": 0,
+        "hops": 15,
+        "thrusts": 22,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          43.15843029211688,
+          32.05284511754503,
+          44.8380914696385
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-4p-1l",
+      "file": "golden-gate-4p-1l.json.gz",
+      "bytes": 54579,
+      "circuit": "golden-gate",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2691,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 9,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 19,
+        "thrusts": 31,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          35.28204690642315,
+          42.376315162629325,
+          44.8380914696385,
+          36.725084367348735
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-5p-1l",
+      "file": "golden-gate-5p-1l.json.gz",
+      "bytes": 59443,
+      "circuit": "golden-gate",
+      "seats": 5,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2575,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 5,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 21,
+        "thrusts": 33,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          42.90009267962352,
+          32.71085592778897,
+          34.14211781144434,
+          29.357354010845146,
+          31.482117394380268
+        ]
+      }
+    },
+    {
+      "id": "golden-gate-6p-1l",
+      "file": "golden-gate-6p-1l.json.gz",
+      "bytes": 74360,
+      "circuit": "golden-gate",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3423,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 16,
+        "recoveries": 4,
+        "hazardCrashes": 1,
+        "hops": 26,
+        "thrusts": 43,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          35.196332052783916,
+          32.131371998990254,
+          57.033600454091896,
+          29.35158058688285,
+          31.349053045851548,
+          32.21388564519899
+        ]
+      }
+    },
+    {
+      "id": "la-nights-1p-1l",
+      "file": "la-nights-1p-1l.json.gz",
+      "bytes": 39695,
+      "circuit": "la-nights",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2803,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 6,
+        "thrusts": 9,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          46.70234683078557
+        ]
+      }
+    },
+    {
+      "id": "la-nights-2p-1l",
+      "file": "la-nights-2p-1l.json.gz",
+      "bytes": 51096,
+      "circuit": "la-nights",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2790,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 12,
+        "thrusts": 17,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          46.49674108179165,
+          45.883270971110555
+        ]
+      }
+    },
+    {
+      "id": "la-nights-4p-1l",
+      "file": "la-nights-4p-1l.json.gz",
+      "bytes": 76431,
+      "circuit": "la-nights",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2925,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 13,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 21,
+        "thrusts": 33,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          46.48478842007201,
+          48.73811780721368,
+          40.52494019090981,
+          37.73906345324873
+        ]
+      }
+    },
+    {
+      "id": "la-nights-6p-1l",
+      "file": "la-nights-6p-1l.json.gz",
+      "bytes": 104836,
+      "circuit": "la-nights",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3089,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 42,
+        "recoveries": 4,
+        "hazardCrashes": 1,
+        "hops": 32,
+        "thrusts": 51,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          45.633181270461364,
+          51.4829153295411,
+          38.85167344722332,
+          37.52055173389913,
+          44.392478077287606,
+          43.291305706751366
+        ]
+      }
+    },
+    {
+      "id": "lax-1p-1l",
+      "file": "lax-1p-1l.json.gz",
+      "bytes": 66490,
+      "circuit": "lax",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3384,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 7,
+        "thrusts": 11,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          56.393623336522154
+        ]
+      }
+    },
+    {
+      "id": "lax-2p-1l",
+      "file": "lax-2p-1l.json.gz",
+      "bytes": 107561,
+      "circuit": "lax",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 4059,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 13,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 15,
+        "thrusts": 25,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          60.89325095223146,
+          67.64223636999468
+        ]
+      }
+    },
+    {
+      "id": "lax-4p-1l",
+      "file": "lax-4p-1l.json.gz",
+      "bytes": 180144,
+      "circuit": "lax",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 4219,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 18,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 32,
+        "thrusts": 50,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          61.14225180550878,
+          70.30987741065867,
+          58.393608800787064,
+          57.39218859456956
+        ]
+      }
+    },
+    {
+      "id": "lax-6p-1l",
+      "file": "lax-6p-1l.json.gz",
+      "bytes": 251292,
+      "circuit": "lax",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 4217,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 67,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 47,
+        "thrusts": 74,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          62.07309420429615,
+          70.2740736373008,
+          61.718405983665775,
+          60.15652952117842,
+          59.670211146827874,
+          61.04612828846896
+        ]
+      }
+    },
+    {
+      "id": "orbital-launchyard-1p-1l",
+      "file": "orbital-launchyard-1p-1l.json.gz",
+      "bytes": 26295,
+      "circuit": "orbital-launchyard",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1555,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 5,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          25.901789281721623
+        ]
+      }
+    },
+    {
+      "id": "orbital-launchyard-2p-1l",
+      "file": "orbital-launchyard-2p-1l.json.gz",
+      "bytes": 41675,
+      "circuit": "orbital-launchyard",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2433,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 7,
+        "thrusts": 12,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          25.963369310028067,
+          40.548894809272184
+        ]
+      }
+    },
+    {
+      "id": "orbital-launchyard-4p-1l",
+      "file": "orbital-launchyard-4p-1l.json.gz",
+      "bytes": 56015,
+      "circuit": "orbital-launchyard",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2435,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 17,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 17,
+        "thrusts": 27,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          31.33738647542542,
+          40.56876091635753,
+          33.3340042616528,
+          32.42355147216215
+        ]
+      }
+    },
+    {
+      "id": "orbital-launchyard-6p-1l",
+      "file": "orbital-launchyard-6p-1l.json.gz",
+      "bytes": 69664,
+      "circuit": "orbital-launchyard",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2662,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 20,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 23,
+        "thrusts": 36,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          29.631326831985685,
+          44.350629740356915,
+          26.75577794252024,
+          27.52522375802555,
+          30.783452835538416,
+          30.06738533903813
+        ]
+      }
+    },
+    {
+      "id": "san-diego-fleet-1p-1l",
+      "file": "san-diego-fleet-1p-1l.json.gz",
+      "bytes": 40802,
+      "circuit": "san-diego-fleet",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2182,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 6,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          36.3626781344971
+        ]
+      }
+    },
+    {
+      "id": "san-diego-fleet-2p-1l",
+      "file": "san-diego-fleet-2p-1l.json.gz",
+      "bytes": 66412,
+      "circuit": "san-diego-fleet",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2432,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 3,
+        "hazardCrashes": 1,
+        "hops": 8,
+        "thrusts": 14,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          36.36671052394497,
+          40.53054452899348
+        ]
+      }
+    },
+    {
+      "id": "san-diego-fleet-4p-1l",
+      "file": "san-diego-fleet-4p-1l.json.gz",
+      "bytes": 106570,
+      "circuit": "san-diego-fleet",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2433,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 4,
+        "recoveries": 4,
+        "hazardCrashes": 1,
+        "hops": 16,
+        "thrusts": 31,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          35.64072697313298,
+          40.537976945332616,
+          39.43031891485249,
+          38.28791239922575
+        ]
+      }
+    },
+    {
+      "id": "san-diego-fleet-6p-1l",
+      "file": "san-diego-fleet-6p-1l.json.gz",
+      "bytes": 148844,
+      "circuit": "san-diego-fleet",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2641,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 20,
+        "recoveries": 5,
+        "hazardCrashes": 1,
+        "hops": 22,
+        "thrusts": 44,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          35.79667109573759,
+          42.98230617222837,
+          44.01314832228248,
+          40.75599828242487,
+          38.122955463318014,
+          35.928364313436234
+        ]
+      }
+    },
+    {
+      "id": "santa-monica-1p-1l",
+      "file": "santa-monica-1p-1l.json.gz",
+      "bytes": 42322,
+      "circuit": "santa-monica",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2935,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 5,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 9,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          48.90019175860597
+        ]
+      }
+    },
+    {
+      "id": "santa-monica-2p-1l",
+      "file": "santa-monica-2p-1l.json.gz",
+      "bytes": 51976,
+      "circuit": "santa-monica",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2420,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 3,
+        "hazardCrashes": 0,
+        "hops": 9,
+        "thrusts": 15,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          40.32515055535006,
+          38.803285128293005
+        ]
+      }
+    },
+    {
+      "id": "santa-monica-4p-1l",
+      "file": "santa-monica-4p-1l.json.gz",
+      "bytes": 87982,
+      "circuit": "santa-monica",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 3185,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 8,
+        "recoveries": 7,
+        "hazardCrashes": 0,
+        "hops": 20,
+        "thrusts": 31,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          40.30778504560184,
+          33.5966590067224,
+          53.07118344993317,
+          36.45114611750861
+        ]
+      }
+    },
+    {
+      "id": "santa-monica-6p-1l",
+      "file": "santa-monica-6p-1l.json.gz",
+      "bytes": 110106,
+      "circuit": "santa-monica",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2574,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 11,
+        "recoveries": 7,
+        "hazardCrashes": 0,
+        "hops": 26,
+        "thrusts": 42,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          40.35206312414239,
+          33.076402475509084,
+          32.44751434040435,
+          42.892669840730846,
+          40.72772785653215,
+          33.9667973798024
+        ]
+      }
+    },
+    {
+      "id": "snowy-tahoe-1p-1l",
+      "file": "snowy-tahoe-1p-1l.json.gz",
+      "bytes": 38608,
+      "circuit": "snowy-tahoe",
+      "seats": 1,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1685,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 5,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          28.069315795703453
+        ]
+      }
+    },
+    {
+      "id": "snowy-tahoe-2p-1l",
+      "file": "snowy-tahoe-2p-1l.json.gz",
+      "bytes": 65594,
+      "circuit": "snowy-tahoe",
+      "seats": 2,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2370,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 8,
+        "thrusts": 13,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          28.119847706393216,
+          39.49599779175685
+        ]
+      }
+    },
+    {
+      "id": "snowy-tahoe-4p-1l",
+      "file": "snowy-tahoe-4p-1l.json.gz",
+      "bytes": 110898,
+      "circuit": "snowy-tahoe",
+      "seats": 4,
+      "laps": 1,
+      "gridRotation": 1,
+      "ticks": 2364,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 8,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 14,
+        "thrusts": 24,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          25.665505798262977,
+          39.399701151214835,
+          27.591091314625334,
+          26.99169309985293
+        ]
+      }
+    },
+    {
+      "id": "snowy-tahoe-6p-1l",
+      "file": "snowy-tahoe-6p-1l.json.gz",
+      "bytes": 156053,
+      "circuit": "snowy-tahoe",
+      "seats": 6,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2325,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 2,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        }
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 12,
+        "recoveries": 2,
+        "hazardCrashes": 1,
+        "hops": 21,
+        "thrusts": 35,
+        "hazardRoutes": 0,
+        "finishTimes": [
+          26.82214095351939,
+          38.73966773934463,
+          27.02078727893973,
+          27.703419423768672,
+          30.40816196990672,
+          32.56294250440355
+        ]
+      }
+    }
+  ]
+}

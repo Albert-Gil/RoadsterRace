@@ -103,9 +103,48 @@ An accepted press takes effect at the **effective tick** `E = max(tick, S)`. The
 
 ## 8. State hash and snapshot (`stateHash` 1)
 
-The hash and snapshot formats are defined with the recorded corpus (NET-01.3), which is their test: the C# port must
-reproduce the corpus hashes tick by tick (ADR-0011 §6). Until NET-01.3 lands, `hash` is a 16-character lowercase hex
-string (64 bits) and `state` is an object; their exact contents are specified in this section by NET-01.3.
+The recorded corpus (NET-01.3, [`fixtures/net/corpus/`](../fixtures/net/corpus/index.json)) is the test of this section:
+the C# port must reproduce its hashes tick by tick (ADR-0011 §6). Reference implementation:
+[`tools/duel-audit/net-corpus.ts`](../tools/duel-audit/net-corpus.ts) (`stateHash`, `raceSnapshot`).
+
+**Hash.** FNV-1a 64 (offset basis `0xcbf29ce484222325`, prime `0x100000001b3`) over the byte encoding below, written as
+16 lowercase hex characters. Each value is a one-byte tag and a payload:
+
+| Tag | Value | Payload |
+| --- | --- | --- |
+| 0 | null, or an absent optional field | none |
+| 1 | number | IEEE 754 float64 bits, little-endian. Every NaN is the canonical `0x7ff8000000000000`; `-0` and ±Infinity keep their own bits |
+| 2 / 3 | false / true | none |
+| 4 | string | UTF-8 byte count (u32 little-endian), then the bytes |
+| 5 | array | item count (u32 LE), then each item |
+| 6 | object | key count (u32 LE), then each key (as a string) and value, keys sorted by UTF-16 code unit; keys whose value is `undefined` are left out |
+
+**Order.** The race tick; the contact log (`count`; `lastImpact` and `lastScrape` as arrays of `[pairKey, time]`
+sorted by key; `ghostPairs` as a sorted array of keys, or null); the number of cars (u32 LE, no tag); then, for each car
+in seat order:
+
+1. The 40 `RaceState` fields in this order: `tick`, `time`, `distance`, `speed`, `lap`, `lapTimes`, `lapStartedAt`,
+   `thrustUntil`, `thrustReadyAt`, `hopReadyAt`, `hopCount`, `flightOrigin`, `flightStartedAt`, `position`, `elevation`,
+   `verticalVelocity`, `movement`, `activeJump`, `velocity`, `heading`, `steeringRate`, `acceleration`, `desiredSpeed`,
+   `slipAngle`, `lineError`, `drifting`, `driftCount`, `sandAmount`, `surface`, `supportSectionId`, `supportSurfaceId`,
+   `intendedLandingSurfaceId`, `checkpoint`, `thrustCount`, `finished`, `finishTime`, `collisionCount`, `recoveryCount`,
+   `recoveringUntil`, `recoveryWaiting` (`position` and `velocity` are objects, `lapTimes` an array).
+2. The car checkpoint fields (`RacerCheckpoint`, `CHECKPOINT_VERSION` 1): `queuedThrust`, `queuedHop`, `lastSafeDistance`,
+   `stuckTicks`, `lastCollisionTick`, `collisionNearbyUntil`, `progressAnchor`, `invalidFlight`, `lastRecoveryDistance`
+   (null while no recovery has happened), `gridPending`.
+3. `lapIncidents.barrierContacts`, `lapIncidents.carContacts`, `lapIncidents.recoveries`.
+
+A new `RaceState` field fails the corpus test until it is added here, to the reference list, and `stateHash` is bumped.
+
+**Snapshot (`checkpoint.state`).** `{ tick, contacts: { count, lastImpact, lastScrape, ghostPairs }, cars: RacerCheckpoint[] }`
+as JSON, with `-0`, `Infinity`, `-Infinity` and `NaN` written as those strings. It is for resync and first-divergence
+reports; the hash is the authority.
+
+**Corpus.** 46 one-file races (gzipped JSON): every registered circuit at 1, 2, 4 and 6 seats, 3 and 5 seats on Newport
+Island and Golden Gate, one 2-lap race and one line cut through a barrier. Each file holds the versions, drawn lines,
+presses (`{ tick, seat, ability }`, applied before step `tick`), the hash before the first step and after every step,
+and a snapshot every 300 ticks. `index.json` lists them with their coverage counts. Re-record after any rules,
+compiler, contact, checkpoint or track version change (ADR-0011 consequences).
 
 ## 9. Fixtures
 
