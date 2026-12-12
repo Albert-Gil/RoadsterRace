@@ -11,8 +11,9 @@ describe('own car against the local game on the same inputs', () => {
     expect(r.modeShare).toEqual({ lead: 1 });
     expect([r.holds, r.reversals]).toEqual([0, 0]);
     expect(r.travelErrorP95M.straight).toBeLessThanOrEqual(0.02);
-    // Bends: SYNC-01.1b leads at the car's progress along its line (0.076 m at car speed, 2026-12-10 record).
-    expect(r.travelErrorP95M.bend).toBeLessThanOrEqual(0.05);
+    // Bends: SYNC-01.1b leads at the car's progress along its line (0.076 -> 0.048 m, 2026-12-10 record). The owner
+    // accepted 0.048 m (Q16 A, 2026-12-12; SYNC-01.1d). The harness rounds metrics to 3 decimals.
+    expect(r.travelErrorP95M.bend).toBeLessThanOrEqual(0.048);
     expect(r.travelErrorM.p95).toBeLessThanOrEqual(0.04);
   });
   it('four cars, aligned: contacts push the car about 10 m off its line without drawing it backwards (SYNC-01.1c)', () => {
@@ -20,8 +21,9 @@ describe('own car against the local game on the same inputs', () => {
     const r = runParity(scenario, options);
     expect(r.offLine.frames).toBeGreaterThan(100);
     // Before SYNC-01.1c: 20 reversals along the line, 19 against the local car's motion, all off the line.
-    expect(r.reversals).toBeLessThanOrEqual(2);
-    expect(r.reversalsWorld).toBeLessThanOrEqual(2);
+    // After: one of each, a room correction after contact, accepted by the owner (Q16 A, 2026-12-12; SYNC-01.1d).
+    expect(r.reversals).toBeLessThanOrEqual(1);
+    expect(r.reversalsWorld).toBeLessThanOrEqual(1);
     expect(r.holds).toBeLessThanOrEqual(43);
   });
   it('runs the four-car Hop/Thrust scenarios with every press answered on both clocks', () => {

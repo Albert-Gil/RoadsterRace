@@ -83,6 +83,10 @@ Fallback display, before → after. Travel error is in metres. "Off-line" is the
 | Prediction path | identical | ✓ |
 | Four-car straight p95, aligned | (not a gate) | 0.017 → 0.025 m: a mild rise within the contact race |
 
+**Accepted 2026-12-12 (owner Q16 A)** at the measured values: gate bend p95 0.048 m and at most one aligned
+reversal (line and world). SYNC-01.1d tightened [`own-car-parity.test.ts`](../../tests/unit/own-car-parity.test.ts)
+to these bounds (from 0.050 m and two reversals); the harness rounds metrics to 3 decimals.
+
 ## Alternatives measured and not kept
 
 Each was run on the gate, four-car aligned and 250 ms scenarios:
