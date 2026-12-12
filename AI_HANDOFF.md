@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-12 | NET-01.2.5: fix P1 (OI-9) and P2 of the [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md#findings) | `tools/duel-audit/net-trace.ts`, `fixtures/net/**`, `tests/unit/net-*.test.ts`, `docs/NET_PROTOCOL_V1.md`, NET-01.2.4 review response, `docs/plans/pending/net-01-contracts.md` (NET-01.2.5 row), `docs/OPEN_ISSUES.md` (OI-9), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (Netcode) — NET-01.2.5 finish-boundary and ability fixes
+
+- **Commits:** `fe7e1e4` (claim), `9d67324` (fix, fixtures, tests, spec, review response), this release (plan row, OI-9 closed, handoff).
+- **Completed:** Both [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md#response-by-the-author-of-the-reviewed-work) findings Accepted (owner Q26). P1: a settled replay that cannot advance (all cars finished before the boundary) returns no settled state, so the client counts a full resync and adopts. [Section 7](docs/NET_PROTOCOL_V1.md#7-checksums-checkpoints-and-resync) "Settled state unavailable"; traces 24 (scheduled checkpoint) and 25 (resync reply), whose `finish-stall` control throws instead of hanging. P2: the consistency check compares tick and ability ([7.1](docs/NET_PROTOCOL_V1.md#71-adopting-a-checkpoint) check 5); trace 26 (live relabelled checkpoint, rejected) and its `ability-compare` control (adopted, client differs on 121 ticks), plus Codex's probe as a unit test. OI-9 row deleted per the `OPEN_ISSUES.md` rule.
+- **Unchanged:** message fields, `stateHash` 1, the 1 cm rule, Q-NET-4, Q-NET-7, ADR-0011, the corpus. Reference model and spec only: no `server/`, `src/duels/` or `src/online/` change, so no Render redeploy.
+- **Checks run:** `pnpm typecheck`; focused net suites 167/167 (all 46 corpus races bit-exact); `pnpm test` 1,567/1,567 (141 files); `pnpm build`; `pnpm test:legacy` 30/30. **Not run:** Private Duels browser suites and `pnpm duel:build` (no room code touched); physical Safari, C#/device parity and NET-03.4 remain pending.
+- **Not done:** PROGRESS Next queue row 2 still lists NET-01.2.5 and links OI-9 (PM-owned); the PM archives the NET-01 plan. Q23/Q24 remain unpublished.
+- **Unresolved:** iPhone batch; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** PM (Claude Code) archives the [NET-01 plan](docs/plans/pending/net-01-contracts.md) and removes NET-01.2.5 from the [Next queue](docs/plans/PROGRESS.md#next-queue), then Developer takes U0.2 (`claude --agent developer`).
 
 ### 2026-12-12 — Claude Code (PM) — U0.1 U0/U1 delivery plan approved
 
