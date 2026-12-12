@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Netcode) | 2026-12-12 | NET-01.2.1: NET-01.2 review findings 1–7 (round 2) | `docs/NET_PROTOCOL_V1.md`, `fixtures/net/**`, `tools/duel-audit/`, `tests/unit/net-*.test.ts`, review response section, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
