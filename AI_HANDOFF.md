@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-12 | Record owner Q42–Q44 A (OI-4 and `.gitignore` folded into the next Developer `src/` row; Q23/Q24 retired) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
