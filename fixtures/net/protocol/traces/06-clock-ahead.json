@@ -1,5 +1,5 @@
 {
-  "name": "the client clock jumps 20 ticks ahead; its next press is too early and cancelled, it re-estimates from a new pong, slows down, and later presses land on time",
+  "name": "the client clock jumps 20 ticks ahead; its next press is too early and cancelled, it re-estimates from a new pong, holds until real time catches up, and later presses land on time",
   "corpus": "coastal-launch-2p-1l",
   "ticks": 500,
   "clients": [
@@ -40,7 +40,7 @@
         "sequence": 1,
         "ability": "thrust",
         "stamped": 260,
-        "tick": 252,
+        "tick": 245,
         "outcome": "too-early"
       },
       {

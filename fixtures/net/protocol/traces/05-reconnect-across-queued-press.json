@@ -1,9 +1,9 @@
 {
-  "name": "a Hop accepted early (received at 300 for 305) is lost with its relay when the connection drops; the cold rejoin bootstrap carries it as pending and the client fires it at 305",
+  "name": "a Hop accepted early (received at 299 for 304) is lost with its relay when the connection drops; the cold rejoin bootstrap carries it as pending and the client fires it at 304",
   "corpus": "coastal-launch-2p-1l",
   "ticks": 420,
   "timing": {
-    "marginTicks": 6
+    "marginTicks": 5
   },
   "clients": [
     {
@@ -12,7 +12,7 @@
       "down": 3,
       "presses": [
         {
-          "tick": 305,
+          "tick": 304,
           "ability": "hop"
         }
       ],
@@ -34,8 +34,8 @@
         "seat": 0,
         "sequence": 1,
         "ability": "hop",
-        "stamped": 305,
-        "tick": 305,
+        "stamped": 304,
+        "tick": 304,
         "outcome": "fired"
       }
     ],

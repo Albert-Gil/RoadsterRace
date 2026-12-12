@@ -3,44 +3,80 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../src/core/rules';
 import { createRace, raceSnapshot, type CorpusRace } from '../../tools/duel-audit/net-corpus';
-import { classifyDrift, clientTarget, DRAFT_TIMING, runTrace, stepsThisFrame, type ClientStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
+import { classifyDrift, clientTarget, DRAFT_TIMING, paceSteps, runTrace, SNAP_TICKS, type Bootstrap, type ClientStats,
+  type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
 
-// NET-01.2.1: message traces for docs/NET_PROTOCOL_V1.md sections 6 and 7, played by a reference server and one client per
-// seat over a deterministic network (delays in whole ticks) with the real LocalRace on every side. Each trace states the
-// server's verdicts and the client lifecycle counters; its controls switch one rule off to show the trace depends on it.
+// NET-01.2.1 / NET-01.2.3: message traces for docs/NET_PROTOCOL_V1.md sections 6 and 7, played by a reference server and one
+// client per seat over a deterministic network (delays in whole ticks, one ordered channel per connection and direction)
+// with the real LocalRace on every side. Each trace states the server's verdicts and the client lifecycle counters; its
+// controls switch one rule off and state the failure that follows.
 const dir = new URL('../../fixtures/net/protocol/traces/', import.meta.url);
 const corpus = (id: string) => JSON.parse(gunzipSync(readFileSync(new URL(`../../fixtures/net/corpus/${id}.json.gz`, import.meta.url))).toString('utf8')) as CorpusRace;
-type Expect = { results?: unknown[]; recoveries?: number[]; clients?: (Partial<ClientStats> & { seat: number })[]; diverges?: boolean };
-interface Trace { name: string; corpus: string; ticks: number; timing?: TraceSpec['timing']; clients: TraceClient[]; expect: Expect; controls?: { ablate: TraceSpec['ablate']; expect: Expect }[] }
+type Expect = {
+  results?: unknown[]; recoveries?: number[]; clients?: (Partial<ClientStats> & { seat: number })[]; server?: Partial<ServerStats>;
+  bootstraps?: Partial<Bootstrap>[]; agreement?: { diverged: number }[]; appliedOrder?: boolean[]; diverges?: boolean; stillDiffers?: boolean;
+};
+interface Trace { name: string; corpus: string; ticks: number; timing?: TraceSpec['timing']; arrival?: TraceSpec['arrival']; clients: TraceClient[];
+  expect: Expect; controls?: { ablate: TraceSpec['ablate']; expect: Expect }[] }
 const traces = readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Trace);
 
-const play = (trace: Trace, ablate?: TraceSpec['ablate']) => {
+const play = (trace: Trace, ablate?: TraceSpec['ablate'], extra: Partial<TraceSpec> = {}) => {
   const race = corpus(trace.corpus);
   return runTrace({ lines: race.lines, circuit: race.circuit, laps: race.laps, gridRotation: race.gridRotation, countdown: 60,
-    ticks: trace.ticks, timing: trace.timing, clients: trace.clients, ablate });
+    ticks: trace.ticks, timing: trace.timing, arrival: trace.arrival, clients: trace.clients, ablate, ...extra });
 };
-const check = (out: ReturnType<typeof runTrace>, e: Expect) => {
+type Out = ReturnType<typeof runTrace>;
+const check = (out: Out, e: Expect) => {
   if (e.results) expect(out.results).toEqual(e.results);
   if (e.recoveries) expect(out.recoveries).toEqual(e.recoveries);
   for (const c of e.clients ?? []) expect(out.stats.find(s => s.seat === c.seat)).toMatchObject(c);
+  if (e.server) expect(out.server).toMatchObject(e.server);
+  if (e.bootstraps) expect(out.bootstraps).toMatchObject(e.bootstraps);
+  if (e.appliedOrder) expect(out.appliedOrder.map(a => a.matches)).toEqual(e.appliedOrder);
+  if (e.stillDiffers) expect(out.agreement.some(a => a.differing > 0), 'a client never converges').toBe(true);
+};
+
+/** The contract every run must keep, whatever its network: checked independently of hash agreement. */
+const invariants = (out: Out, trace: Trace) => {
+  for (const [i, a] of out.agreement.entries()) {
+    expect(a.compared, `client ${i} compared ticks`).toBeGreaterThan(100);
+    expect(a.differing, `client ${i} differing ticks`).toBe(0);
+    expect(a.diverged, `client ${i} ticks it showed differently before a correction`).toBe(trace.expect.agreement?.[i].diverged ?? 0);
+    expect(out.stats[i].fullResyncs, `client ${i} full resyncs`).toBe(0);
+    expect(out.stats[i].belowFloor, `client ${i} rewinds below its floor`).toBe(0);
+    // Section 6.2: every client applies the server's presses at the same ticks in the same order.
+    expect(out.appliedOrder[i].matches, `client ${i} application order`).toBe(true);
+  }
+  // Sequences: judged in increasing order per seat (a resent press is the only duplicate), and on each connection a client
+  // continues from welcome.lastSequence + 1 without gaps (section 7.2).
+  const resends = trace.clients.some(c => c.resend?.length);
+  for (const seat of trace.clients.map(c => c.seat)) {
+    const judged = out.judged.filter(j => j.seat === seat && j.outcome !== 'duplicate').map(j => j.sequence);
+    expect(judged, `seat ${seat} judged sequences`).toEqual([...judged].sort((a, b) => a - b));
+    expect(new Set(judged).size).toBe(judged.length);
+  }
+  if (!resends) expect(out.results.filter(r => r.outcome === 'duplicate')).toEqual([]);
+  out.sentSequences.forEach((sent, i) => {
+    for (const epoch of new Set(sent.map(s => s.epoch))) {
+      const seqs = sent.filter(s => s.epoch === epoch).map(s => s.sequence);
+      seqs.forEach((q, k) => k && expect(q, `client ${i} epoch ${epoch} sequences`).toBe(seqs[k - 1] + 1));
+      const boot = out.bootstraps.filter(b => b.seat === trace.clients[i].seat && b.epoch === epoch).at(-1);
+      if (boot) expect(seqs[0], `client ${i} first sequence after rejoin`).toBe(boot.welcomeLastSequence + 1);
+    }
+  });
 };
 
 describe('native protocol message traces', () => {
   it.each(traces.map(t => [t.name, t] as const))('%s', (_name, trace) => {
     const out = play(trace);
     check(out, trace.expect);
-    // Every client ends on the server's history at every tick both hold, with no full resync.
-    for (const [i, a] of out.agreement.entries()) {
-      expect(a.compared, `client ${i} compared ticks`).toBeGreaterThan(100);
-      expect(a.differing, `client ${i} differing ticks`).toBe(0);
-      expect(out.stats[i].fullResyncs).toBe(0);
-    }
+    invariants(out, trace);
     for (const control of trace.controls ?? []) {
       const ablated = play(trace, control.ablate);
       check(ablated, control.expect);
-      if (control.expect.diverges) expect(ablated.agreement.some(a => a.differing > 0), `without ${control.ablate} a client diverges`).toBe(true);
+      if (control.expect.diverges) expect(ablated.agreement.some(a => a.diverged > 0), `without ${control.ablate} a client diverges`).toBe(true);
     }
-  }, 120_000);
+  }, 180_000);
 });
 
 describe('client clock (section 6.1)', () => {
@@ -57,13 +93,39 @@ describe('client clock (section 6.1)', () => {
     const queued = { ...pong(1000, 5, 5, 0), receivedMs: (1000 + 30) * dtMs, tick: 15 };
     expect(clientTarget([queued, pong(1010, 5, 5, 10)], 1050 * dtMs, 2)).toBe(57);
   });
-  it('steps one per frame on target, catches up at two, slows to half speed when ahead and snaps beyond 30 ticks', () => {
-    expect(stepsThisFrame(100, 101, 0)).toBe(1);
-    expect(stepsThisFrame(100, 105, 0)).toBe(2);
-    expect(stepsThisFrame(100, 140, 0)).toBe(40);
-    expect([stepsThisFrame(100, 100, 0), stepsThisFrame(100, 100, 1)]).toEqual([1, 0]);
-    expect(stepsThisFrame(110, 100, 0)).toBe(0);
-    expect(stepsThisFrame(140, 100, 0)).toBe(0);
+  it('waits at or ahead of the target, catches up at twice real time, and snaps beyond 30 ticks', () => {
+    expect(paceSteps(100, 100, 1, 0).steps).toBe(0);
+    expect(paceSteps(110, 100, 1, 0).steps).toBe(0);
+    expect(paceSteps(140, 100, 1, 0).steps).toBe(0);
+    expect(paceSteps(100, 101, 1, 0).steps).toBe(1);
+    expect(paceSteps(100, 110, 1, 0).steps).toBe(2);
+    expect(paceSteps(100, 100 + SNAP_TICKS + 1, 1, 0).steps).toBe(SNAP_TICKS + 1);
+  });
+  // A target that advances with real time from 20 ticks behind, sampled at different frame rates.
+  const pace = (frameTicks: number[], behind = 20) => {
+    let tick = 0, credit = 0, t = 0;
+    const at: { t: number; tick: number; target: number }[] = [];
+    for (const f of frameTicks) {
+      t += f;
+      const target = Math.floor(behind + t + 1e-9);
+      const r = paceSteps(tick, target, f, credit);
+      tick += r.steps; credit = r.credit;
+      at.push({ t, tick, target });
+    }
+    return at;
+  };
+  it('paces the same at 30, 60, 120 Hz and uneven frames: never past the target, caught up after the same time', () => {
+    const seconds = 2, runs = [[2], [1], [0.5], [0.5, 1.5, 1, 0.25, 0.75]].map(cycle => {
+      const frames: number[] = [];
+      for (let t = 0; t < seconds * 60;) for (const f of cycle) { frames.push(f); t += f; }
+      return pace(frames);
+    });
+    for (const run of runs) {
+      expect(run.every(p => p.tick <= p.target)).toBe(true);
+      const caught = run.find(p => p.tick === p.target)!.t;
+      expect(caught).toBeGreaterThanOrEqual(19.5); expect(caught).toBeLessThanOrEqual(21);
+      expect(run.filter(p => p.t >= 22).every(p => p.tick === p.target)).toBe(true);
+    }
   });
 });
 

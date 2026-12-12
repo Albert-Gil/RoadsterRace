@@ -51,10 +51,11 @@
         "clients": [
           {
             "seat": 0,
-            "fullResyncs": 1
+            "cancelled": 0
           }
         ],
-        "diverges": true
+        "diverges": true,
+        "stillDiffers": true
       }
     }
   ]
