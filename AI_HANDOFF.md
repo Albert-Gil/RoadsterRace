@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-12 | NET-01.2.1: NET-01.2 review findings 1–7 (round 2) | `docs/NET_PROTOCOL_V1.md`, `fixtures/net/**`, `tools/duel-audit/`, `tests/unit/net-*.test.ts`, review response section, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (Netcode) — NET-01.2.1 review round 2
+
+- **Commits:** `aead9c2` (claim), `f27cd81` (answers and fixes), this release.
+- **Completed:** All seven findings of the [NET-01.2 review](docs/reviews/2026-12-12-codex-net-01-2.md#response-by-the-author-of-the-reviewed-work) are answered: 1 and 5 Adapted, 2, 3, 4, 6 and 7 Accepted. [`NET_PROTOCOL_V1.md`](docs/NET_PROTOCOL_V1.md) gains:
+  - tick numbering (§1.1);
+  - ping/pong client clock and lead, with timing in `start.timing` as unqualified draft values (§6.1);
+  - the press lifecycle and `not-racing` (§6.2);
+  - settled-checksum comparison and the drift policy (§7);
+  - the reconnect bootstrap (§7.2).
+
+  New reference server and client: `tools/duel-audit/net-trace.ts`, with 8 traces in `fixtures/net/protocol/traces/` and controls showing each rule is needed. A legal Launchsite Hop lane is covered: a press retimed past the takeoff window misses the lane on every device. The checkpoint fixture is now a real corpus snapshot, validated and restored bit-exactly. The corpus and `stateHash` 1 are unchanged (no re-record).
+- **Owner decision:** full resync = an exact-field difference or a position difference over 1 cm; smaller differences are numeric corrections (Q-NET-4/Q-NET-7 interpretation, confirmed 2026-12-12).
+- **Deviations from the approved plan:** no `acks` on `checksum` (deferral is sufficient; the cursor is in `checkpoint`/`welcome`); `surface` and `drifting` are not exact fields (they flip on sub-cm drift).
+- **Not changed:** live web protocol 12, `server/`, `src/` and Render; no redeploy.
+- **Checks:** `pnpm typecheck` pass; net tests (3 files, 123 tests) pass; `pnpm test` 141 files / 1,523 tests pass; `pnpm build` pass; `pnpm test:legacy` 30/30 match HEAD. Not run: duel browser suites and `pnpm duel:build` (no room/client code changed); loss/jitter bake-off, C#/device parity and physical devices (NET-02/NET-03.4).
+- **Next action:** NET-01.2.2, Codex re-review of `f27cd81` against the response section ([plan](docs/plans/pending/net-01-contracts.md#tasks)). The PM updates the Next queue row after the re-review.
 
 ### 2026-12-12 — Claude Code (PM) — Queue refresh after the NET-01.2 review
 
