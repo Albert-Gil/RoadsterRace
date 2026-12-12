@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-12 | Correct handoff punctuation for NET-01 review | AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,14 +32,21 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
-### 2026-12-12 ? ChatGPT/Codex (Reviewer) ? NET-01.2 and NET-01.3 review
+### 2026-12-12 - ChatGPT/Codex (Reviewer) - NET-01 review handoff encoding
 
-- **Commits:** `19a44d4` (published claim), `009d1b6` ([review](docs/reviews/2026-12-12-codex-net-01-2.md)), this release.
+- **Commits:** `b26c638` (published correction claim), this release.
+- **Completed and checks:** corrected punctuation damaged by PowerShell's stdin encoding in the preceding handoff; review `009d1b6` is unchanged. Diff checked; reused the preceding passing typecheck, 1,491 tests, build, 91 focused tests and 30 legacy fixtures. No source changes or fresh browser/device run.
+- **Unresolved:** author responses to findings 1-7; iPhone batch, [OI-8](docs/OPEN_ISSUES.md), Q10/Q11.
+- **Next action:** Netcode responds to findings 1-7 in the [review](docs/reviews/2026-12-12-codex-net-01-2.md#response-by-the-author-of-the-reviewed-work).
+
+### 2026-12-12 — ChatGPT/Codex (Reviewer) — NET-01.2 and NET-01.3 review
+
+- **Commits:** `19a44d4` (published claim), `009d1b6` ([review](docs/reviews/2026-12-12-codex-net-01-2.md)), `985333f` (release).
 - **Verdict:** NET-01.2 changes requested: four P1 and three P2 findings covering clock/press retiming, speculative checksums, rejected-input reconciliation, reconnect input state, float tolerance, tick boundaries and the placeholder checkpoint fixture. NET-01.3's TypeScript replay and section-8 encoding verified; native timing/feel remains unqualified. Source, tests, fixtures, plans and assets unchanged.
 - **Checks:** pnpm 11.25.0 typecheck, build, 1,491 unit tests (140 files), 91 focused protocol/corpus tests and 30/30 legacy fixtures against HEAD passed. Independent BigInt FNV matched 128 byte vectors; independent tagged encoding matched 138 stored hashes. All 46 tick-300 checkpoints restored and replayed through tick 330 without divergence. The review contains a reproduced Hop/checksum/tick-boundary probe.
 - **Not run:** fresh browser/duel suites, duel server build, network-loss bake-off, C#/IL2CPP/device parity or performance benchmarks. No Render deployment. Physical iPhone/iPad and Safari verification remain pending.
-- **Unresolved:** author responses to findings 1?7; the iPhone batch; [OI-8](docs/OPEN_ISSUES.md); Q10/Q11 remain in force. The review identifies the Q-NET-4/Q-NET-7 policy interaction without changing either owner decision.
-- **Next action:** Netcode evaluates and responds to findings 1?7 in the [review response section](docs/reviews/2026-12-12-codex-net-01-2.md#response-by-the-author-of-the-reviewed-work), starting with press timing and speculative-checksum handling.
+- **Unresolved:** author responses to findings 1–7; the iPhone batch; [OI-8](docs/OPEN_ISSUES.md); Q10/Q11 remain in force. The review identifies the Q-NET-4/Q-NET-7 policy interaction without changing either owner decision.
+- **Next action:** Netcode evaluates and responds to findings 1–7 in the [review response section](docs/reviews/2026-12-12-codex-net-01-2.md#response-by-the-author-of-the-reviewed-work), starting with press timing and speculative-checksum handling.
 
 ### 2026-12-12 — Claude Code (Netcode) — SYNC-01.1d, NET-01.2, NET-01.3
 
