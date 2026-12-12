@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-12 | NET-01.2.2 | `docs/reviews/`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Codex (Reviewer) — NET-01.2.2 round 2
+
+- **Commits:** `e147161` claim, `0523837` [review and probes](docs/reviews/2026-12-12-codex-net-01-2.md#round-2) of `f27cd81` at `66575e6`, this release.
+- **Verdict:** Changes requested (2 P1, 3 P2). Unsettled input can inflate full resyncs. Rejoin can admit stale input and reuse sequences. Corpus and stateHash 1 unchanged. No new OI or Q-NET-4/Q-NET-7 conflict.
+- **Checks:** pnpm 11.25.0 typecheck, focused 123, full 1,523, build and legacy 30/30 passed. Independent failures reproduced. Browser/duel suites, duel build, hardware, port and network qualification not run (review only).
+- **Next action:** NET-01.2.2 — Owner decides disposition of [R2.1–R2.5](docs/reviews/2026-12-12-codex-net-01-2.md#round-2) at the two-round limit.
 
 ### 2026-12-12 — Claude Code (Netcode) — NET-01.2.1 review round 2
 
