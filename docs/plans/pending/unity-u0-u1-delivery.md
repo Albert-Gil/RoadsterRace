@@ -53,7 +53,7 @@ U1.1–U1.3 can run alongside U0 once Q28–Q33 are answered; U1.4 needs U0.3 an
 
 | ID | Role | Deliverable | Files the role may touch | Exit gate | Size | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| U1.1 | PM | ADR-0012 Unity project configuration: pinned Unity version and licence (Q30), URP, IL2CPP ARM64, Input System touch, minimum iOS (Q31), repository layout (Q32), Force Text serialization, ignored `Library/`/`Temp/`/`Builds/`, binary asset policy (Git LFS only if a file exceeds what plain git handles), build path (Q28). Plus the Unity role definition text (Q33) | `docs/adr/0012-*.md`, `docs/adr/README.md`; role files only as Q33 authorizes | Owner accepts the ADR and the role | S | Q28–Q33 |
+| U1.1 | PM | ADR-0012 Unity project configuration: pinned Unity version and licence (Q30), URP, IL2CPP ARM64, Input System touch, minimum iOS (Q31), repository layout (Q32), Force Text serialization, ignored `Library/`/`Temp/`/`Builds/`, binary asset policy (Git LFS only if a file exceeds what plain git handles), build path (Q28). Plus the Unity role definition text (Q33) | `docs/adr/0012-*.md`, `docs/adr/README.md`; role files only as Q33 authorizes | Done 2026-12-12 (`73f0e51`). Owner accepted [ADR-0012](../../adr/0012-unity-ios-baseline.md) and the [Unity role](../../roles/unity.md) | S | Q28–Q33 |
 | U1.2 | Unity (Q33) | Project skeleton and CI: empty URP project in `unity/`, a pure C# assembly with no UnityEngine reference (the future NET-02 library), and a workflow that builds an unsigned iOS app on a hosted Mac like `.github/workflows/ios.yml`; licence only through GitHub secrets the owner adds | `unity/**`, `.github/workflows/unity-ios.yml` (new), `.gitignore` | CI green; owner installs the unsigned build on iPhone with Sideloadly; Reviewer confirms no secrets or licence files in git | M | U1.1 |
 | U1.3 | Unity | Device diagnostics in the skeleton: in-app capture of frame times, memory, thermal state, cold launch time, exported to a file the owner can share, matching U0.10's fields | `unity/**` | Export works on iPhone and iPad | S | U1.2 |
 | U1.4 | Unity | Bounded feasibility scene, Newport Island: road, gate, barriers and parcels from the U0.5 JSON; the roadster model; one and four cars replaying recorded positions from a U0.3 fixture (rendering only, no C# simulation yet); fixed whole-course camera fit in the safe area; Thrust and Hop pads at their sizes with independent touch ownership; drawing capture that writes U0.4 trace format; engine, thrust and Hop sounds | `unity/**` | Runs on iPhone and iPad in both orientations; a captured trace compiles in the TypeScript compiler (U0.4 test harness) with the same timestamps; multitouch: two simultaneous pads plus drawing never cross-assign | M | U1.3, U0.3, U0.5 |
@@ -99,15 +99,15 @@ Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 done 2026-12-1
 | --- | --- | --- | --- |
 | 1 | iPhone batch | Owner | Runs alongside |
 | 2 | U0.10 | Owner | Own row since 2026-12-12 (Q46 B), so the web baseline does not wait for the batch; U1.7 needs it |
-| 3 | U1.1 | PM | Needs only Q28–Q33; unblocks the Mac/CI path early |
-| 4 | DOC-02 | PM | Stale version figures in `AGENTS.md` (Q39 A); not a U0 task |
+| 3 | DOC-02 | PM | Stale version figures in `AGENTS.md` (Q39 A); not a U0 task |
+| 4 | U1.2 | Unity | U1.1 accepted. Follow [ADR-0012](../../adr/0012-unity-ios-baseline.md) for the hosted preflight and Mac fallback (Q45 A) |
 | 5 | U0.5 | Developer | Needed by U0.4 round-trip and U1.4 |
 | 6 | U0.4 | Developer | Compiler fixtures |
 | 7 | U0.3 | Developer | Needed by U1.4; unblocked by U0.2 |
 | 8 | U0.6 | Graphics | No dependency; ChatGPT/Codex takes it when its seat is free (Q41 A) |
 | 9 | U0.8 | PM | Parity matrix for owner review |
 
-Every row that adds a fixture set under `fixtures/reference/` (U0.3, U0.4, U0.5, U0.7) regenerates the manifest (`node tools/reference-manifest.mjs`) and keeps `tests/unit/reference-manifest.test.ts` green. U1.2 (Unity) goes in directly after DOC-02 once the owner accepts U1.1; the owner adds the Unity Personal licence as GitHub secrets before its CI runs (Q45 A). U0.7 and U0.9 wait for a free row (Q45 A).
+Every row that adds a fixture set under `fixtures/reference/` (U0.3, U0.4, U0.5, U0.7) regenerates the manifest (`node tools/reference-manifest.mjs`) and keeps `tests/unit/reference-manifest.test.ts` green. U1.2 follows DOC-02 (Q45 A). Owner confirmed Personal eligibility and Mac access. Hosted activation remains blocked pending a supported method. Only the owner provisions supported credentials via GitHub Secrets. The fallback Mac does not waive CI. U0.7 and U0.9 wait for a free row (Q45 A).
 
 Riders (owner Q42 A, Q44 A, 2026-12-12): U0.5 also adds `Claude outputs/` to `.gitignore`; the first Developer row that edits `src/` also fixes OI-4 (comment-only, `pnpm test:legacy` matches HEAD). See [PROGRESS](../PROGRESS.md#next-queue).
 

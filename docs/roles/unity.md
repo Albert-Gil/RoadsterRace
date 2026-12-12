@@ -1,6 +1,6 @@
 # Role: Unity
 
-Defined under Q33 A. Activation awaits owner acceptance of U1.1. Claude Code is preferred for C# and diagnostics.
+Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred for C# and diagnostics.
 
 ## Start
 

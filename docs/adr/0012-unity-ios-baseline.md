@@ -1,6 +1,6 @@
 # ADR-0012 — Unity baseline for the iOS feasibility build
 
-**Proposed 2026-12-12 · U1.1 · awaiting owner acceptance with the [Unity role](../roles/unity.md).**
+**Accepted by owner 2026-12-12 · U1.1 · together with the [Unity role](../roles/unity.md).**
 [Delivery plan](../plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) · Q28–Q33 A, Q45 A.
 
 ## Context
@@ -41,8 +41,8 @@ Defer Addressables and remote delivery until measured need.
 **U1.1 — Personal eligibility.** The [Editor terms §§1, 2.5](https://unity.com/legal/editor-terms-of-service/software)
 checked 2026-12-12 cap Personal at USD 200,000 Total Finances over the latest 12 months. For an individual making
 their own game count amounts generated in connection with Unity use. For an entity count aggregate gross revenue
-and funding. Third-party services use client finances. Observe tier consistency. Owner confirms applicable eligibility
-privately and retains evidence before use. No financial records in Git. Unity Build Server excludes Personal.
+and funding. Third-party services use client finances. Observe tier consistency. Owner confirmed eligibility on 2026-12-12.
+Retain evidence privately and recheck as finances change. No financial records in Git. Unity Build Server excludes Personal.
 
 **U1.2 — hosted preflight.** Q28's preferred route is blocked pending a supported unattended Personal activation
 and return method. The [6.3 activation guide](https://docs.unity.com/en-us/engine/6000.3/manual/get-started/install-and-upgrade/licenses-and-activation/license-activation-methods)
@@ -74,12 +74,12 @@ Owner signs locally with Sideloadly and a free Apple ID (seven-day refresh), ins
 Reviewer checks history, logs and artifacts for licence or secret leakage. Require green CI plus both checks.
 
 **U1.2 — fallback.** If hosted activation remains unavailable, use Q28 B on an owner-controlled Mac with Hub,
-the same Editor/module and Xcode. Mac access is unconfirmed. A local success leaves CI open. If no Mac is available
+the same Editor/module and Xcode. Owner confirmed Mac access on 2026-12-12. Toolchain compatibility remains untested. A local success leaves CI open. If no Mac is available
 or CI cannot be completed, report the exact failed gate to the owner. A split local export/hosted compile would
 need owner approval and a safe transfer path for generated sources. Never silently substitute it or waive CI.
 
 ## Consequences
 
-Q45 keeps DOC-02 next, then U1.2 after U1.1 acceptance, ahead of U0.5. Approval permits skeleton work.
+Q45 places U1.2 between DOC-02 and U0.5. Approval permits skeleton work.
 Hosted activation, available disk, real compilation and physical launch remain separate evidence requirements.
 No native performance claim, gameplay port, signing service or web retirement follows from this decision.
