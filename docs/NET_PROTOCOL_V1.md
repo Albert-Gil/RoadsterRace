@@ -1,6 +1,7 @@
 # Native room protocol v1 (Unity stack)
 
-Status: **draft, round 2** (NET-01.2.1, 2026-12-12, answering the [round-1 review](reviews/2026-12-12-codex-net-01-2.md); Codex re-review NET-01.2.2 pending). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
+Status: **draft, round 2 corrected** (NET-01.2.3, 2026-12-12: the owner-authorized corrections for the [round-2 findings](reviews/2026-12-12-codex-net-01-2.md#round-2)
+R2.1–R2.5, after NET-01.2.1 answered round 1; owner disposition pending). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Plan: [NET-01](plans/pending/net-01-contracts.md#tasks). Fixtures: [`fixtures/net/protocol/`](../fixtures/net/protocol/),
 checked by [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts).
 
@@ -38,6 +39,9 @@ without the Hop) is compared only after that relay (section 7), so it matches. T
 ## 2. Transport and envelope
 
 - One WebSocket per device, UTF-8 JSON text frames. A binary encoding may come later under a new protocol version.
+- A **connection** is one WebSocket. Messages are ordered within a connection and direction, never across connections:
+  after a reconnect, anything still arriving on the old connection belongs to it alone and is ignored by both sides
+  (section 7.2).
 - Every message is one JSON object with three envelope fields, then its own fields:
 
 | Field | Type | Meaning |
@@ -72,7 +76,7 @@ so the client can say which side needs updating.
 | `line` | `round`, `seat`, `samples` | `samples` is `[x, z, ms][]` exactly as drawn (counted lap only, as in `DrawingPacket` today). The server compiles it with the shared compiler; an invalid line gets `reject` `bad-line` and the seat may resend. |
 | `press` | `round`, `seat`, `tick`, `ability` (`"hop"` or `"thrust"`), `sequence` | `tick` is the tick at which the client applied the press locally (before that step, section 1.1). `sequence` starts at 1 each round and increases by 1 per press of that seat; after a reconnect it continues from `welcome.lastSequence + 1`. Section 6 says how the server judges it. |
 | `ping` | `id`, `clientMs` | Clock sample (section 6.1). `clientMs` is the client's monotonic clock in milliseconds, echoed back. |
-| `resync` | `round`, `tick` | Sent when a settled checksum disagrees (section 7) or a relay is older than the history kept. Answered by `checkpoint`. |
+| `resync` | `round`, `tick` | Sent when a settled checksum disagrees (section 7), a relay is older than the history kept or than the last adopted checkpoint, or a checkpoint fails verification (section 7.1). Answered by a `checkpoint` with `reason` `"resync"`. |
 | `leave` | — | Releases the seat. |
 
 `seat` in `line` and `press` must equal the seat the session was given; otherwise `reject` `not-your-seat` (the
@@ -84,20 +88,21 @@ message is ignored, the connection stays).
 | --- | --- | --- |
 | `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. |
 | `reject` | `reason`, optional `server` (version set), optional `detail` | Reasons: `namespace`, `version-mismatch`, `room-full`, `room-not-found`, `invite-expired`, `bad-message`, `bad-line`, `not-your-seat`. |
-| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every line, as uploaded; each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6). Also re-sent in a reconnect bootstrap. |
+| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every line, as uploaded; each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
 | `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` is the server's next tick to simulate (negative during the countdown, 0 at its end), `fraction` the elapsed part of that tick, 0 to below 1. |
 | `relay` | `round`, `seat`, `ability`, `sequence`, `tick` | Sent to **every** seat, the presser included, once the server has accepted a press. `tick` is the effective tick (section 6), which may differ from the stamped tick. |
 | `press-result` | `round`, `sequence`, `ability`, `outcome`, `tick` | To the presser only. Decided on receipt (the press never reaches a step and the client cancels it, section 6.2): `too-late`, `too-early`, `duplicate`, `not-racing`; `tick` is then the server's next tick at receipt, never an instruction to fire. Decided at the effective step, after the `relay`: `fired`, `recharging`, `unavailable`; `tick` is the effective tick. |
 | `checksum` | `round`, `tick`, `hash` | Hash (section 8) of `H[tick]`, for every tick that is a multiple of `checksumEvery`. |
-| `checkpoint` | `round`, `tick`, `hash`, `state`, `acks` (`{ seat, sequence }[]`), `pending` (`{ seat, ability, sequence, tick }[]`) | `state` is `H[tick]` (section 8). `acks` is every seat's last judged sequence; `pending` lists the accepted presses with effective tick `>= tick` in server order (already relayed). Every `checkpointEvery` ticks, in reply to `resync`, and in a reconnect bootstrap. |
+| `checkpoint` | `round`, `reason` (`"scheduled"`, `"resync"` or `"bootstrap"`), `tick`, `hash`, `state`, `acks` (`{ seat, sequence }[]`), `pending` (`{ seat, ability, sequence, tick }[]`) | `state` is `H[tick]` (section 8). `acks` is every seat's last judged sequence, one entry per seat; `pending` lists the accepted presses with effective tick `>= tick`, in application order (tick, then section 6.2 order), each with `sequence <=` its seat's ack and at most one per seat and ability. `reason` says why it was sent: every `checkpointEvery` ticks, in reply to `resync`, or as a reconnect bootstrap. The client verifies it before use (section 7.1). |
 | `finish` | `round`, `tick`, `standings` (`{ seat, rank, finishMs, progressCm }[]`) | Results decided by the server; `finishMs` is `null` for a car that did not finish. Ties share a rank. |
 
 ## 6. Press timing
 
-Let `S` be the server's next tick to simulate when a `press` arrives (an accepted press at `S` acts in step `S`). The
-server checks, in order:
+Let `S` be the server's next tick to simulate when a `press` arrives (an accepted press at `S` acts in step `S`); during
+the countdown `S` is 0. The server checks, in order:
 
-1. `round` is the current round and the room is racing; otherwise `not-racing`.
+1. `round` is the current round, which has started (`start` sent; the countdown counts) and not finished; otherwise
+   `not-racing`. A client leads the server (section 6.1), so a press for tick 0 can arrive before the countdown ends.
 2. `sequence > lastSequence` for that seat in this round; otherwise `duplicate`. Presses are never reordered: a press
    that arrives after a higher sequence counts as a duplicate. A rejected press still advances `lastSequence`
    (as the web room does), so a client never reuses a sequence.
@@ -112,7 +117,21 @@ An accepted press takes effect at the **effective tick** `E = max(tick, S)`. The
 also 50 and 250 ms) can tune them without a protocol version. The draft values are `lateTicks` 60 (1 s, the web room's
 `ABILITY_WINDOW_TICKS`), `earlyTicks` 6, `checksumEvery` 30, `checkpointEvery` 300 and `marginTicks` 2. They are
 **unqualified** until the bake-off measures retiming, corrections and the Q-NET-7 metrics with them, including a legal
-Hop lane, stale delivery and a client clock running ahead. A client must keep its margin below `earlyTicks`.
+Hop lane, stale delivery and a client clock running ahead. `marginTicks` must stay strictly below `earlyTicks`: a press
+stamped `marginTicks` ahead must still be legal when it arrives a tick sooner than the clock sample implied.
+
+**Server tick boundary.** At each boundary the server handles everything that arrived since the last one in this order:
+
+1. `join`s: a reconnect fences the seat's old connection (section 7.2);
+2. it drops every message from a fenced connection;
+3. it judges the batch's presses, seat by seat (each connection's own order kept), and relays the accepted ones;
+4. it sends each reconnect's bootstrap (section 7.2);
+5. it answers `ping` and `resync`; a `resync` reply is a checkpoint at this boundary;
+6. once racing, it applies the presses due at this tick in section 6.2 order, steps, answers `fired`/`recharging`/`unavailable`,
+   and sends the `checksum` and scheduled `checkpoint` for the new tick.
+
+Judging the whole batch before building any checkpoint, and applying in one shared order, makes the result independent of
+which connection's packet the server read first (trace [`15`](../fixtures/net/protocol/traces/15-reversed-arrival-simultaneous-abilities.json)).
 
 ### 6.1 Client clock and lead
 
@@ -120,17 +139,31 @@ The pressing client applies its own press at once (no input delay: the response 
 Q-NET-7) and the server should then apply it at the same tick. So the client simulates ahead of the server by the
 upstream delay plus a margin:
 
-- It sends `ping` during the countdown (at least three) and about every 30 ticks while racing, and keeps the last
-  eight `pong` samples, measured on its own monotonic clock.
+- On each connection it sends a `ping` every 6 ticks until three `pong`s have arrived on that connection, then about
+  every 30 ticks, and keeps the last eight samples, measured on its own monotonic clock. A new round's first pings go
+  out with the countdown; a reconnect's with its `join`.
+- **Startup.** It simulates nothing, and so presses nothing, before it holds the race state (`start` at tick 0, or a
+  verified bootstrap) and three pongs from its current connection. It needs no knowledge of the server's time beyond
+  its pongs: the target below crosses 0 about `upstream + marginTicks` ticks before the countdown ends, and the client
+  starts stepping then, so its tick 0 press reaches the server in time for step 0 whatever the up/down split
+  (trace [`16`](../fixtures/net/protocol/traces/16-first-press-asymmetric-delays.json)).
 - Its **target tick** at client time `now` is `tick + fraction + (now - clientMs) / dt + marginTicks`, rounded down,
   from the sample with the smallest round trip. That is the server's tick when the ping arrived plus the time since
   the ping left: server tick + upstream delay + margin, whatever the up/down split. A press stamped then reaches the
   server about `marginTicks - 1` ticks before its stamped tick, so `E` equals the stamped tick unless jitter exceeds the
   margin; a press delayed more is retimed later and the client reconciles (section 6.2).
-- Each rendered frame it steps toward the target: one step when on target, two when behind, every other frame when
-  ahead (at most half speed), all at once when more than 30 ticks behind, and none when more than 30 ticks ahead.
-- On `too-early` or `too-late` it sends a fresh `ping` and drops older samples once the answer arrives, so a clock that
-  jumped (an app resume) re-estimates. Trace [`06-clock-ahead`](../fixtures/net/protocol/traces/06-clock-ahead.json).
+- **Pacing**, independent of the render rate: whenever it runs (any frame rate, uneven frames), it steps until its tick
+  equals the target, at most twice the client time elapsed since the last time (a carried fractional credit keeps 30,
+  60 and 120 Hz identical), and all at once when more than 30 ticks behind. At or ahead of the target it does not step:
+  real time catches up. It never steps past the target.
+- **Corrections.** On `too-early` or `too-late`, and when a `relay` places an own press later than its stamp, it sends a
+  fresh `ping` and drops older samples once the answer arrives, so a clock that jumped (an app resume) or an upstream
+  delay that grew re-estimates instead of waiting for the eight samples to age out. A re-estimate never stops a live
+  client. Traces [`06-clock-ahead`](../fixtures/net/protocol/traces/06-clock-ahead.json) and
+  [`20-clock-discontinuities`](../fixtures/net/protocol/traces/20-clock-discontinuities.json).
+- The target estimates the upstream delay of its best sample; it is exact for stable delays and lags a changing one
+  until a newer sample wins. The ping intervals, the three samples, the eight kept, the 30-tick snap and the double-speed
+  catch-up are draft values like `start.timing`, unqualified until NET-03.4.
 
 Retiming is a real game effect, not only a correction to hide: on Launchsite a Hop pressed at tick 463, three ticks
 before the end of its 431–466 takeoff window, reaches the server seven ticks late and fires at 469; every device then
@@ -144,13 +177,14 @@ Each own press is keyed by round, seat and sequence and is **pending** until its
 
 | Answer | Client action |
 | --- | --- |
-| `relay` for the pending sequence | Replace the speculative press at its stamped tick `t` with an authoritative one at `E`. If `E != t`, rewind to `min(t, E)` and replay. The press is now **settled (accepted)**. |
+| `relay` for the pending sequence | Replace the speculative press at the tick `t` where it sits (its stamped tick, or a checkpoint's tick after section 7.1 moved it) with an authoritative one at `E`. If `E != t`, rewind to `min(t, E)` and replay. The press is now **settled (accepted)**. |
 | `press-result` `too-late`, `too-early`, `duplicate` or `not-racing` for the pending sequence | Remove the speculative press, rewind to `t` and replay without it (its cooldown goes with it). **Settled (rejected).** |
 | Any answer for a sequence already settled, and `fired`, `recharging`, `unavailable` | Ignored for the input history: the replayed step decides the same outcome. A `duplicate` therefore never cancels an accepted press. |
 | `relay` for a rival | Add it at `E`; if already simulated past `E`, rewind to `E` and replay; if `E` is older than the history kept (at least `lateTicks` plus the round trip), send `resync`. |
 
-Several presses on the same tick (Hop and Thrust, or several seats) apply in seat order, then ability order; their
-relays may arrive in any order. Traces [`03-rejected-hop`](../fixtures/net/protocol/traces/03-rejected-hop.json) and
+Several presses on the same tick (Hop and Thrust, or several seats) apply in seat order, then `hop` before `thrust`, on
+the server and on every client; their relays may arrive in any order. No rewind ever goes below the client's last
+adopted checkpoint (section 7.1); a relay that would need one asks for `resync` instead. Traces [`03-rejected-hop`](../fixtures/net/protocol/traces/03-rejected-hop.json) and
 [`04-simultaneous-abilities`](../fixtures/net/protocol/traces/04-simultaneous-abilities.json).
 
 ## 7. Checksums, checkpoints and resync
@@ -158,11 +192,22 @@ relays may arrive in any order. Traces [`03-rejected-hop`](../fixtures/net/proto
 - **Settled comparison.** The server's hash of `H[k]` covers only presses it had received, while the client's history
   also holds its own speculative presses. A client therefore compares a `checksum` for tick `k` only once it has
   simulated tick `k` and every own press stamped at or before `k` is settled; until then it holds the checksum. That is
-  sufficient on one ordered WebSocket: a press with `E <= k` was relayed before the server stepped `k`, so its relay
-  precedes the checksum. Rewinds and replays caused by relays and rejections are ordinary **reconciliation**; they are
-  never counted or implemented as a resync.
-- **Mismatch.** A settled checksum that differs means drift. The client sends `resync` and keeps running; the server
-  answers with a `checkpoint` for its next boundary. The client compares the checkpoint with its own `H[tick]`:
+  sufficient on one ordered connection: a press that can change `H[k]` has `E < k`, so the server accepted it before
+  stepping `k - 1` and its relay precedes the checksum (waiting for presses at `k` too is conservative). Rewinds and
+  replays caused by relays and rejections are ordinary **reconciliation**; they are never counted or implemented as a
+  resync.
+- **Mismatch.** A settled checksum that differs means drift. The client sends `resync` (one at a time: no other until a
+  checkpoint with `reason` `"resync"` arrives) and keeps running; the server answers with a checkpoint at its next
+  boundary, `B`.
+- **Every checkpoint is reconciled the same way**, whatever its `reason`, once verified (section 7.1). The client
+  compares it with its **settled** `H[B]`: its own history replayed without any unsettled own press. When the
+  checkpoint arrives, every press the server judged before `B` is already settled on that connection (its relay or
+  rejection came first), and every unjudged one can only take effect at `B` or later, so this is exactly the state the
+  server simulated. Equal hashes: nothing to correct. Different: the client classifies the difference and adopts the
+  checkpoint. A scheduled checkpoint that arrives while a request is outstanding is therefore one more comparison, not
+  the reply: the request stays open until its own reply, which then compares equal, so one drift counts once
+  (traces [`09`](../fixtures/net/protocol/traces/09-settled-correction-excludes-speculation.json) and
+  [`10`](../fixtures/net/protocol/traces/10-scheduled-checkpoint-during-correction.json)).
   - **Exact fields** (any difference is a **full resync**): race tick, contact count and ghost pairs; per car `tick`,
     `lap`, the number of `lapTimes`, `thrustUntil`, `thrustReadyAt`, `hopReadyAt`, `hopCount`, `flightOrigin`,
     `movement`, `activeJump`, `supportSectionId`, `checkpoint`, `thrustCount`, `finished`, whether `finishTime` is
@@ -172,36 +217,65 @@ relays may arrive in any order. Traces [`03-rejected-hop`](../fixtures/net/proto
     matches and every car's position (x, z, elevation) is within **1 cm**, it is a **numeric correction**: the
     Q-NET-4 float rule allows these, and the bake-off reports their size at p99. Otherwise it is a **full resync**.
     Only full resyncs count against Q-NET-7's zero per 100 races (owner confirmation 2026-12-12).
-  - Either way the client adopts the checkpoint (section 7.1) and blends the visible car over a few frames.
-- **Scheduled checkpoints** every `checkpointEvery` ticks need no comparison of their own (the checksum for the same
-  tick covers it); a client may use them to trim its history.
+  - Adopting (section 7.1) blends the visible car over a few frames.
 - The **corpus hash stays exact**: the C# port must reproduce every recorded hash bit for bit (ADR-0011 §6). Only the
   online drift policy above has a tolerance.
 
-Reference: `classifyDrift` in [`tools/duel-audit/net-trace.ts`](../tools/duel-audit/net-trace.ts).
+Reference: `classifyDrift`, `verifyCheckpoint`, `clientTarget` and `paceSteps` in [`tools/duel-audit/net-trace.ts`](../tools/duel-audit/net-trace.ts).
 
 ### 7.1 Adopting a checkpoint
 
-Restore `H[tick]` from `state`; drop authoritative presses at `tick` or later and add those in `pending`; keep own
-pending (unsettled) presses as speculation; replay to the current tick. A checkpoint whose `state` does not hash to its
-`hash` is discarded and `resync` sent again.
+**Verify first, then mutate.** Before anything live changes, the client checks, and discards the checkpoint and sends
+`resync` again (once per outstanding request) if any check fails:
+
+1. Envelope and fields (sections 2 and 5), `round` the current round, `reason` known, `tick` not below its floor (an
+   older one is stale and ignored), `state.tick == tick`.
+2. Snapshot: one car per seat of the room, each `v` equal to the car checkpoint version (`CHECKPOINT_VERSION`, 1) and no
+   queued press in any car (`queuedHop` and `queuedThrust` false: presses at `tick` or later are in `pending`).
+3. Cursors and pending: exactly one ack per seat; every pending entry at `tick` or later, with `sequence` from 1 to its
+   seat's ack, at most one per seat and ability, in application order.
+4. Integrity: the state restored into **scratch** race state hashes (section 8) to `hash`.
+5. Consistency with the connection (not for a bootstrap, which starts from nothing): no ack lower than an earlier
+   checkpoint's or than a sequence already relayed or settled for that seat; every own unsettled press with
+   `sequence <=` its ack, and every relayed press with `E >= tick`, appears in `pending` at the same tick.
+
+**Adopt.** Restore `H[tick]` from the verified state; drop authoritative presses at `tick` or later and add those in
+`pending`; move each own unsettled press stamped before `tick` to `tick` (it was not judged before the boundary, so it
+cannot take effect earlier); discard the history before `tick`, which becomes the **floor** no rewind goes below; drop
+held checksums older than `tick`; replay to the current tick. A corrupted bootstrap therefore never becomes live state:
+trace [`17-corrupted-bootstrap`](../fixtures/net/protocol/traces/17-corrupted-bootstrap.json) and the `invalid/checkpoint-*`
+fixtures.
 
 ### 7.2 Reconnect
 
 A dropped connection never pauses the room. Presses made while disconnected are not sent. To rejoin, the client
 sends `join` with `seatId` and `seatKey`. The server then:
 
-1. Fences the old connection: it closes it and ignores anything still arriving on it. Only one connection per seat.
-2. Sends, in this order and built at one tick boundary (after judging the presses received, before applying those due
-   at that tick): `welcome` with `round` and `lastSequence`, the current round's `start` (lines, laps, grid rotation and
-   timing), and a `checkpoint` for that tick, whose `pending` holds every accepted press not yet applied. Every relay
-   and checksum after it on the new connection is for later presses and ticks.
+1. Fences the old connection at the boundary where the `join` arrives, before judging anything else in that batch: it
+   closes it and ignores anything still arriving on it, presses included. Only one connection per seat. Each connection
+   keeps its own order, so a packet delayed on the old socket can neither hold up the `join` nor act after it
+   (trace [`11`](../fixtures/net/protocol/traces/11-old-socket-press-fenced.json)).
+2. Sends, in this order and built at that one tick boundary (section 6, step 4: after judging every press received,
+   before applying those due at that tick): `welcome` with `round` and `lastSequence`, the current round's `start`
+   (lines, laps, grid rotation and timing), and a `checkpoint` with `reason` `"bootstrap"` for that tick, whose
+   `pending` holds every accepted press not yet applied, including one due at that very tick and one accepted in the
+   same batch (traces [`13`](../fixtures/net/protocol/traces/13-join-and-rival-press-same-boundary.json),
+   [`14`](../fixtures/net/protocol/traces/14-press-due-at-join-boundary.json)). Presses accepted in that batch are
+   not relayed to the new connection: they are in `pending`. Every relay and checksum after it on the new connection
+   is for later presses and ticks.
 
-The client discards its unsettled presses (each was either accepted, and is in the snapshot or in `pending`, or was
-lost), continues sequences from `lastSequence + 1`, compiles the lines, adopts the checkpoint as in 7.1 with an empty
-history, pings to set its target and resumes. Trace [`05-reconnect-across-queued-press`](../fixtures/net/protocol/traces/05-reconnect-across-queued-press.json):
-a Hop received at tick 300 for 305 loses its relay with the connection; the bootstrap at 303 carries it as pending and
-the rejoined client fires it at 305.
+The client is in an explicit **bootstrap** state from `join` until it has `welcome`, `start`, a verified checkpoint and
+three pongs on the new connection; nothing it receives on the old connection counts, a bootstrap at tick 0 is handled
+like any other (trace [`18`](../fixtures/net/protocol/traces/18-reconnect-at-tick-zero.json)), and a bad one is discarded
+and asked for again. It discards its unsettled presses (each was either accepted, and is in the snapshot or in
+`pending`, or was lost or fenced), sends **no press** until the bootstrap is complete, then continues sequences from
+`lastSequence + 1`: the server judged nothing of this seat after `welcome`, so the next press can never be a duplicate
+(trace [`12`](../fixtures/net/protocol/traces/12-rejoin-sequence-continuity.json)). A sequence sent on the old
+connection but never judged may be used again: the old connection is fenced. Presses the player makes while not
+bootstrapped are not sent. Trace [`05-reconnect-across-queued-press`](../fixtures/net/protocol/traces/05-reconnect-across-queued-press.json):
+a Hop received at tick 299 for 304 loses its relay with the connection; the bootstrap at 303 carries it as pending and
+the rejoined client fires it at 304. Traces 19, 22 and 23 repeat drops, drop during a correction and deliver old-connection
+packets late in both directions.
 
 ## 8. State hash and snapshot (`stateHash` 1)
 
@@ -253,23 +327,33 @@ compiler, contact, checkpoint or track version change (ADR-0011 consequences).
 - `fixtures/net/protocol/valid/*.json`: one example of each message. `valid/checkpoint.json` is the corpus snapshot of
   `capitan-yosemite-2p-1l` at tick 2100 (two cars, one airborne, a contact entry) with its recorded hash and seat 0's
   Thrust pending at 2100.
-- `invalid/*.json`: messages the server must reject, each with the expected reason, including checkpoints with an empty
-  or incomplete snapshot, mismatched ticks or no `pending`.
+- `invalid/*.json`: messages the receiver must reject, each with the expected reason and, for checkpoints and `start`,
+  the failing check (`detail`). The server rejects client messages with `reject`; a `checkpoint` goes from server to
+  client, so the **client** discards a bad one and sends `resync` (section 7.1). Checkpoint cases: empty or incomplete
+  snapshot, a bad number, mismatched ticks, no `pending`, no `reason`, car checkpoint version 2, a queued Hop, empty or
+  duplicate acks, a pending press beyond its seat's ack, two pending presses of one ability, and an altered state that
+  keeps the original hash (caught only by the scratch restore). `start` with `marginTicks` equal to `earlyTicks`.
 - `press-cases.json`: press-timing cases (server tick, last sequence, waiting presses, the press, the expected outcome
   and effective tick) for the section 6 judge.
 - `traces/*.json`: message traces. Each names a corpus race, the ticks to play and each seat's client (upstream and
-  downstream delay in ticks, scripted presses at client ticks, optional per-press delay, disconnect or clock jump). It
-  also lists the server verdicts, server recoveries and client counters it expects. `controls` switch off one rule
-  (checksum deferral, rejection cancellation, bootstrap `pending`) and state the failure that follows.
+  downstream delay in ticks, scripted presses at client ticks, and optionally: a per-press delay, a window of upstream
+  or downstream delay, one or more disconnects, a clock jump, a one-off float glitch, a corrupted n-th checkpoint, a
+  resent press), and optionally the server's arrival order. It lists the server verdicts, server recoveries, client
+  counters, server fencing counts and bootstrap contents it expects. `controls` switch off one rule (checksum
+  deferral, rejection cancellation, bootstrap `pending`, settled comparison, per-connection order, the bootstrap
+  input gate, the batch boundary, the shared application order, checkpoint verification, the startup lead) and state
+  the failure that follows. Traces 09–23 are the round-2 regressions and their interactions.
 
 [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts) validates every fixture against the field
 tables above (the checkpoint snapshot field by field, with the section 8 types), checks that JSON round-trips them
 unchanged, runs the press cases through the reference judge, and decodes, restores and hashes the checkpoint, then
 replays 60 ticks against the recording. [`tests/unit/net-trace.test.ts`](../tests/unit/net-trace.test.ts) plays each
 trace through [`tools/duel-audit/net-trace.ts`](../tools/duel-audit/net-trace.ts): a reference server and one client per
-seat running the real `LocalRace`, over one ordered channel per direction. Every client must end on the server's hash
-at every tick both hold, with no full resync. It is a specification check with exact tick delays and no loss, not a
-latency or correction measurement; those belong to the NET-03.4 bake-off.
+seat running the real `LocalRace`, over one ordered channel per connection and direction. Every client must end on the
+server's hash at every tick from its last adopted checkpoint, with no full resync and no rewind below that floor, apply
+the same presses in the same order as the server (checked separately from the hash, which independent press flags can
+hide), and keep sequences increasing per seat and continuous per connection. It is a specification check with exact
+tick delays and no loss, not a latency or correction measurement; those belong to the NET-03.4 bake-off.
 
 ## 10. Not in v1
 
