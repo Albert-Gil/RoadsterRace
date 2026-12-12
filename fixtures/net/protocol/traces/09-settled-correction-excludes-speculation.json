@@ -1,0 +1,82 @@
+{
+  "name": "R2.1: a 1e-12 m/s float glitch is corrected while an own Hop stamped 13 is still unjudged (the resync went out in a 20-tick upstream spike, the Hop behind it on the same socket); the correction compares the settled state, so it is one numeric correction, and the Hop retimed to 24 never rewinds below the adopted checkpoint",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "timing": {
+    "checksumEvery": 2
+  },
+  "clients": [
+    {
+      "seat": 0,
+      "up": 8,
+      "down": 2,
+      "presses": [
+        {
+          "tick": 13,
+          "ability": "hop"
+        }
+      ],
+      "drift": {
+        "tick": 1,
+        "speed": 1e-12
+      },
+      "upWindow": {
+        "from": 2,
+        "to": 4,
+        "up": 20
+      }
+    },
+    {
+      "seat": 1,
+      "up": 2,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 13,
+        "tick": 24,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "retimed": 1,
+        "numericCorrections": 1,
+        "fullResyncs": 0,
+        "resyncRequests": 1,
+        "resyncReplies": 1,
+        "belowFloor": 0
+      }
+    ],
+    "agreement": [
+      {
+        "diverged": 21
+      },
+      {
+        "diverged": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "settled-compare",
+      "expect": {
+        "clients": [
+          {
+            "seat": 0,
+            "numericCorrections": 1,
+            "fullResyncs": 1,
+            "resyncRequests": 2
+          }
+        ]
+      }
+    }
+  ]
+}

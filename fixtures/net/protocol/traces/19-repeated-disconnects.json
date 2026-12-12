@@ -1,0 +1,184 @@
+{
+  "name": "Adversarial: four drops (one during a bootstrap), presses before, between and after; sequences continue on each connection and every client ends on the server's history",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 3,
+      "down": 3,
+      "presses": [
+        {
+          "tick": 100,
+          "ability": "hop"
+        },
+        {
+          "tick": 160,
+          "ability": "thrust"
+        },
+        {
+          "tick": 230,
+          "ability": "hop"
+        },
+        {
+          "tick": 256,
+          "ability": "thrust"
+        },
+        {
+          "tick": 330,
+          "ability": "hop"
+        },
+        {
+          "tick": 400,
+          "ability": "thrust"
+        }
+      ],
+      "disconnect": [
+        {
+          "from": 150,
+          "to": 152
+        },
+        {
+          "from": 250,
+          "to": 251
+        },
+        {
+          "from": 300,
+          "to": 310
+        },
+        {
+          "from": 311,
+          "to": 312
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "up": 2,
+      "down": 6,
+      "presses": [
+        {
+          "tick": 150,
+          "ability": "hop"
+        },
+        {
+          "tick": 300,
+          "ability": "hop"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 100,
+        "tick": 100,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 150,
+        "tick": 150,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 160,
+        "tick": 176,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 3,
+        "ability": "hop",
+        "stamped": 230,
+        "tick": 230,
+        "outcome": "recharging"
+      },
+      {
+        "seat": 0,
+        "sequence": 4,
+        "ability": "thrust",
+        "stamped": 256,
+        "tick": 274,
+        "outcome": "recharging"
+      },
+      {
+        "seat": 1,
+        "sequence": 2,
+        "ability": "hop",
+        "stamped": 300,
+        "tick": 300,
+        "outcome": "recharging"
+      },
+      {
+        "seat": 0,
+        "sequence": 5,
+        "ability": "hop",
+        "stamped": 330,
+        "tick": 341,
+        "outcome": "recharging"
+      },
+      {
+        "seat": 0,
+        "sequence": 6,
+        "ability": "thrust",
+        "stamped": 400,
+        "tick": 400,
+        "outcome": "recharging"
+      }
+    ],
+    "bootstraps": [
+      {
+        "seat": 0,
+        "epoch": 2,
+        "tick": 155,
+        "welcomeLastSequence": 1,
+        "pending": []
+      },
+      {
+        "seat": 0,
+        "epoch": 3,
+        "tick": 254,
+        "welcomeLastSequence": 3,
+        "pending": []
+      },
+      {
+        "seat": 0,
+        "epoch": 4,
+        "tick": 313,
+        "welcomeLastSequence": 4,
+        "pending": []
+      },
+      {
+        "seat": 0,
+        "epoch": 5,
+        "tick": 315,
+        "welcomeLastSequence": 4,
+        "pending": []
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "reconnects": 4,
+        "pressesSent": 6
+      }
+    ],
+    "agreement": [
+      {
+        "diverged": 4
+      },
+      {
+        "diverged": 0
+      }
+    ]
+  }
+}

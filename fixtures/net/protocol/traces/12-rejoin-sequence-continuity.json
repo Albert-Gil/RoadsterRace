@@ -1,0 +1,99 @@
+{
+  "name": "R2.2: after a rejoin at 300 the client presses nothing until its bootstrap and three fresh pongs; Hops at 305 and 315 then use sequences 1 and 2 on the new connection (no duplicate)",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 3,
+      "down": 3,
+      "presses": [
+        {
+          "tick": 305,
+          "ability": "hop"
+        },
+        {
+          "tick": 315,
+          "ability": "hop"
+        }
+      ],
+      "disconnect": {
+        "from": 298,
+        "to": 300
+      }
+    },
+    {
+      "seat": 1,
+      "up": 2,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 305,
+        "tick": 323,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "hop",
+        "stamped": 315,
+        "tick": 328,
+        "outcome": "recharging"
+      }
+    ],
+    "bootstraps": [
+      {
+        "seat": 0,
+        "epoch": 2,
+        "tick": 303,
+        "welcomeLastSequence": 0,
+        "pending": []
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "cancelled": 0,
+        "missedPresses": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "input-gate",
+      "expect": {
+        "results": [
+          {
+            "seat": 0,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 305,
+            "tick": 305,
+            "outcome": "fired"
+          },
+          {
+            "seat": 0,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 315,
+            "tick": 314,
+            "outcome": "duplicate"
+          }
+        ],
+        "clients": [
+          {
+            "seat": 0,
+            "cancelled": 1
+          }
+        ]
+      }
+    }
+  ]
+}

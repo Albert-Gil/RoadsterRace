@@ -3,13 +3,13 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../src/core/rules';
 import { createRace, raceSnapshot, type CorpusRace } from '../../tools/duel-audit/net-corpus';
-import { classifyDrift, clientTarget, DRAFT_TIMING, paceSteps, runTrace, SNAP_TICKS, type Bootstrap, type ClientStats,
-  type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
+import { classifyDrift, clientTarget, DRAFT_TIMING, MIN_PONGS, paceSteps, runTrace, SNAP_TICKS, timingProblems, type Bootstrap, type ClientStats,
+  type CorruptKind, type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
 
 // NET-01.2.1 / NET-01.2.3: message traces for docs/NET_PROTOCOL_V1.md sections 6 and 7, played by a reference server and one
 // client per seat over a deterministic network (delays in whole ticks, one ordered channel per connection and direction)
 // with the real LocalRace on every side. Each trace states the server's verdicts and the client lifecycle counters; its
-// controls switch one rule off and state the failure that follows.
+// controls switch one rule off and state the failure that follows. Traces 09-23 are the NET-01.2.2 round-2 regressions.
 const dir = new URL('../../fixtures/net/protocol/traces/', import.meta.url);
 const corpus = (id: string) => JSON.parse(gunzipSync(readFileSync(new URL(`../../fixtures/net/corpus/${id}.json.gz`, import.meta.url))).toString('utf8')) as CorpusRace;
 type Expect = {
@@ -19,6 +19,10 @@ type Expect = {
 interface Trace { name: string; corpus: string; ticks: number; timing?: TraceSpec['timing']; arrival?: TraceSpec['arrival']; clients: TraceClient[];
   expect: Expect; controls?: { ablate: TraceSpec['ablate']; expect: Expect }[] }
 const traces = readdirSync(dir).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as Trace);
+const byName = (prefix: string) => {
+  const file = readdirSync(dir).find(f => f.startsWith(prefix))!;
+  return JSON.parse(readFileSync(new URL(file, dir), 'utf8')) as Trace;
+};
 
 const play = (trace: Trace, ablate?: TraceSpec['ablate'], extra: Partial<TraceSpec> = {}) => {
   const race = corpus(trace.corpus);
@@ -77,6 +81,68 @@ describe('native protocol message traces', () => {
       if (control.expect.diverges) expect(ablated.agreement.some(a => a.diverged > 0), `without ${control.ablate} a client diverges`).toBe(true);
     }
   }, 180_000);
+});
+
+describe('round-2 regressions and interactions (NET-01.2.2 R2.1-R2.5)', () => {
+  it('R2.1: an unjudged own press does not change how a correction is classified', () => {
+    const withHop = play(byName('09-')), trace = byName('09-');
+    const noHop = play({ ...trace, clients: [{ ...trace.clients[0], presses: [] }, trace.clients[1]] });
+    const counts = (o: Out) => ({ full: o.stats[0].fullResyncs, numeric: o.stats[0].numericCorrections, requests: o.stats[0].resyncRequests });
+    expect(counts(withHop)).toEqual(counts(noHop));
+    expect(counts(withHop)).toEqual({ full: 0, numeric: 1, requests: 1 });
+    // The negative control is the round-2 failure: one full resync plus one numeric correction, a second request.
+    expect(counts(play(trace, 'settled-compare'))).toEqual({ full: 1, numeric: 1, requests: 2 });
+  }, 120_000);
+  it('R2.3: a same-boundary rejoin gives the same bootstrap and results in either arrival order', () => {
+    for (const prefix of ['13-', '14-']) {
+      const trace = byName(prefix);
+      const [a, b] = [play(trace), play(trace, undefined, { arrival: 'seat-descending' })];
+      expect(b.bootstraps).toEqual(a.bootstraps);
+      expect(b.results).toEqual(a.results);
+      expect(b.applied).toEqual(a.applied);
+      expect(b.agreement).toEqual(a.agreement);
+    }
+  }, 120_000);
+  it('R2.3: reversed arrival changes nothing on the server when it judges and applies in the shared order', () => {
+    const trace = byName('15-');
+    const normal = play({ ...trace, arrival: undefined }), reversed = play(trace);
+    expect(reversed.results).toEqual(normal.results);
+    expect(reversed.applied).toEqual(normal.applied);
+    // Independent queue flags hide a wrong order from the state hash: the order assertion, not hash agreement, catches it.
+    const ablated = play(trace, 'arrival-order');
+    expect(ablated.agreement.every(a => a.differing === 0 && a.diverged === 0)).toBe(true);
+    expect(ablated.appliedOrder.map(a => a.matches)).toEqual([false, false]);
+  }, 120_000);
+  it.each<CorruptKind>(['state', 'hash', 'car-version', 'queued-hop', 'acks-missing', 'pending-beyond-ack', 'tick'])(
+    'R2.5: a %s-corrupted bootstrap is discarded before it touches live state and the retry bootstraps the client', kind => {
+      const trace = byName('17-');
+      const clean = play({ ...trace, clients: [{ ...trace.clients[0], corrupt: undefined }, trace.clients[1]] });
+      const out = play({ ...trace, clients: [{ ...trace.clients[0], corrupt: [{ nth: 2, kind }] }, trace.clients[1]] });
+      expect(out.results).toEqual(clean.results);
+      expect(out.stats[0]).toMatchObject({ checkpointsRejected: 1, resyncRequests: 1, resyncReplies: 1, numericCorrections: 0, fullResyncs: 0 });
+      expect(out.agreement[0]).toMatchObject({ differing: 0, diverged: 0 });
+      invariants(out, trace);
+    }, 120_000);
+  it('R2.5: a corrupted scheduled checkpoint is rejected while live; the reply agrees and nothing is corrected', () => {
+    const trace: Trace = { ...byName('01-'), corpus: 'coastal-launch-2p-1l', clients: [{ seat: 0, up: 3, down: 3, presses: [{ tick: 304, ability: 'hop' }], corrupt: [{ nth: 1, kind: 'state' }] },
+      { seat: 1, up: 2, down: 6, presses: [] }], expect: {} };
+    const out = play({ ...trace, ticks: 420 });
+    expect(out.stats[0]).toMatchObject({ checkpointsRejected: 1, resyncRequests: 1, resyncReplies: 1, numericCorrections: 0, fullResyncs: 0 });
+    invariants(out, { ...trace, ticks: 420 });
+  }, 120_000);
+  it('R2.4: the trace rejects a margin that is not below earlyTicks (the round-2 trace 05 used 6 = 6)', () => {
+    expect(timingProblems({ ...DRAFT_TIMING, marginTicks: 6 })).toContain('marginTicks must be below earlyTicks');
+    expect(timingProblems(DRAFT_TIMING)).toEqual([]);
+    expect(() => play({ ...byName('05-'), timing: { marginTicks: 6 } })).toThrow(/marginTicks/);
+  });
+  it('R2.4: from its own pongs alone, each client starts its lead in the countdown and is upstream + margin ahead at tick 0', () => {
+    for (const [up, down] of [[8, 2], [2, 8], [5, 5]]) {
+      const out = play({ ...byName('01-'), ticks: 0, clients: [{ seat: 0, up, down, presses: [] }, { seat: 1, up: down, down: up, presses: [] }] });
+      expect(out.clients[0].race.tick).toBe(up + DRAFT_TIMING.marginTicks);
+      expect(out.clients[1].race.tick).toBe(down + DRAFT_TIMING.marginTicks);
+      for (const s of out.stats) expect(s.pingsSent).toBeGreaterThanOrEqual(MIN_PONGS);
+    }
+  });
 });
 
 describe('client clock (section 6.1)', () => {
