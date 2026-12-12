@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-12 | U0.2 reference manifest (owner approved the plan; no `package.json` script) | `tools/reference-manifest.ts`, `tools/reference-manifest.mjs`, `fixtures/reference/manifest.json`, `tests/unit/reference-manifest.test.ts`; status rows in `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`; `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
