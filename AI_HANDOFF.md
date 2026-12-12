@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-12 | NET-01.2.4 | `docs/reviews/`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Codex (Reviewer) — NET-01.2.4 independent check
+
+- **Commits** `344567c` (claim), `6f2de49` ([review](docs/reviews/2026-12-12-codex-net-01-2-4.md)), this release.
+- **Verdict** Changes requested. The R2.1–R2.5 probes and regression controls pass. A new P1 shows that a verified checkpoint can hang reconciliation after the client finishes early. A P2 covers a checkpoint changing a previously relayed ability. Q25 B keeps NET-01.2 settled and U0.1 and NET-02 unblocked. ADR-0011, Q-NET-4, Q-NET-7, the 1 cm rule, `stateHash` 1 and the corpus are unchanged.
+- **Checks** `pnpm typecheck`, `pnpm test` (1,563/1,563), `pnpm build`, `pnpm test:legacy` (30/30), focused suite (163/163), all 46 corpus replays and independent probes. Latest implementation release `b6d7009` had a green unsigned iOS workflow and Pages #354 was in progress when checked. No local browser, Private Duels or duel build rerun. Physical Safari, C#/device parity and NET-03.4 remain pending.
+- **Unresolved** [Owner question on the new P1](docs/reviews/2026-12-12-codex-net-01-2-4.md#findings). Existing iPhone batch remains pending (Q11, OI-8); OI-4 remains deferred.
+- **Next action** PM (Claude Code) writes U0.1, the [U0/U1 delivery plan](docs/plans/pending/native-unity-migration.md#migration-packages-and-gates), as queued.
 
 ### 2026-12-12 — Claude Code (PM) — NET-01.2 settled (Q25 B); U0.1 next
 
