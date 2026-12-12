@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Netcode) | 2026-12-12 | SYNC-01.1d, NET-01.2, NET-01.3 (owner waived one item per turn for this session; one commit per item) | `tests/unit/own-car-parity.test.ts`, `docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md`, `docs/NET_PROTOCOL_V1.md`, `fixtures/net/**`, `tools/duel-audit/record-net-corpus.mjs`, `tests/unit/net-protocol.test.ts`, `tests/unit/net-corpus.test.ts`; status rows in `docs/plans/PROGRESS.md`, `docs/plans/pending/online-prediction-refresh.md`, `docs/plans/pending/net-01-contracts.md` (owner-approved) |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
