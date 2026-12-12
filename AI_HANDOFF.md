@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Q21a A (web defect fixes only) and Q22 A (queue U0/U1 planning) | `docs/plans/**`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Q21a web defect fixes; Q22 U0/U1 planning queued
+
+- **Commits.** `285cedf` (claim), this release. A stale local claim `c6363bf` (made on `af93431` before ChatGPT’s `4bd54b1` landed) was never pushed; the owner kept it on branch `stale-pm-claim-c6363bf` and reset `main`.
+- **Owner decisions:** Q21a A, a failed physical check on existing graphics or UX/UI gets a defect or regression fix in the web client, never a redesign (replaces the “recorded for Unity, no web fix” wording from `c3e4e39`; the rest of the Unity-only decision stands). Q22 A, the PM plans U0/U1.
+- **Queue (5 rows):** iPhone batch · SYNC-01.1d · NET-01.2 · NET-01.3 · **U0.1** [U0/U1 delivery plan](docs/plans/pending/native-unity-migration.md#migration-packages-and-gates) (PM). Decision log updated in the [Unity plan](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Checks:** docs only; two plan files and this file. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; [OI-8](docs/OPEN_ISSUES.md), Q10/Q11 in force.
+- **Next action:** Claude Code as Netcode takes [SYNC-01.1d](docs/plans/PROGRESS.md#next-queue) (`claude --agent netcode`, item SYNC-01.1d).
 
 ### 2026-12-12 — ChatGPT (PM) — Owner decision: Unity-only graphics and UX/UI
 
