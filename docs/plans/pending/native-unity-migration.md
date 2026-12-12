@@ -8,7 +8,7 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 
 ## Migration packages and gates
 
-U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, proposed 2026-12-12).
+U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, approved 2026-12-12).
 
 | Package | Deliverable | Exit gate |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan
 
 | Date | Decision | Why |
 | --- | --- | --- |
-| 2026-12-12 (Q27) | Q27 A: the PM writes U0.1 in the same session as the queue review; draft [U0/U1 delivery plan](unity-u0-u1-delivery.md) with owner questions Q28–Q35. | The PM item was the next agent row and needed no new evidence. |
+| 2026-12-12 (Q27–Q35) | Q27 A: U0.1 written in the queue-review session. [U0/U1 delivery plan](unity-u0-u1-delivery.md) approved with Q28–Q35 all A: GitHub-hosted macOS builds; Apple Developer Program at U5; Unity 6 LTS Personal; reference devices iPhone 15 and iPad Air on iOS 26, floor at U5; project in `unity/`; Unity role by the PM in U1.1; web saves documented only; ORG/Valor deferred. | No spending in U0/U1; one repository and one turn system; device floor needs U1 numbers first. |
 | 2026-12-12 (Q26) | Q26: NET-01.2.4 found a new P1 (checkpoint replay hangs after an early client finish) and a P2 (ability missing from the consistency check); one targeted Netcode fix, NET-01.2.5, after U0.1, with no Codex recheck. | The fix is small in the TypeScript reference and cheapest before a C# receiver is written from the spec; the probe and its negative control are the evidence. |
 | 2026-12-12 (Q25) | Q25 B: NET-01.2 settled as corrected by NET-01.2.3 after the two-round review limit; Codex checks it once (NET-01.2.4), not blocking U0.1 or NET-02. U0.1 moves ahead of that check. | Both review rounds found real P1 defects, so one more independent look is cheap insurance; NET-02 waits on U1 anyway. |
 | 2026-12-12 (Q21a, Q22) | Q21a A: a failed physical check on existing graphics or UX/UI gets a defect or regression fix in the web client, never a redesign. Q22 A: the PM writes the U0/U1 delivery plan (U0.1, queued after NET-01.3). | Keep the web client working until cutover without duplicating presentation work; start the Unity gates that all presentation work now waits on. |
@@ -117,6 +117,6 @@ The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan
 
 ### Not yet specified
 
-- Unity version, device floor and Mac/CI access (U1 decisions) affect NET-02.1 and NET-02.3.
+- Unity version (Q30: Unity 6 LTS, exact pin in ADR-0012) and Mac/CI access (Q28: GitHub-hosted macOS) affect NET-02.1 and NET-02.3; the device floor is set at U5 (Q31).
 - Photon pricing beyond the free development tier only matters if B wins.
 - Matchmaking beyond room codes (public queues) is out of scope until requested.

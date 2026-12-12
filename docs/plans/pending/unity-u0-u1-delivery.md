@@ -1,6 +1,6 @@
 # U0.1 · Unity U0/U1 delivery plan (reference baseline and feasibility)
 
-Status: **proposed (PM draft 2026-12-12, owner Q27 A)**; awaits owner approval and answers to Q28–Q35.
+Status: **approved (owner 2026-12-12)**: plan written under Q27 A; Q28–Q35 all answered A (see [owner decisions](#owner-decisions-2026-12-12)). Reference devices: iPhone 15 and iPad Air, both on iOS 26.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), packages U0 and U1.
 Related: [NET-01 plan](net-01-contracts.md) (wire contract, race corpus), [UX-08.1 mode-parity matrix](game-mode-consolidation.md)
 (absorbed by U0.8 below), [iOS test app](../../IOS_APP.md).
@@ -63,7 +63,20 @@ U1.1–U1.3 can run alongside U0 once Q28–Q33 are answered; U1.4 needs U0.3 an
 | U1.8 | Reviewer | Independent check of U1.1–U1.7: configuration, CI hygiene, measurement method and claims | `docs/reviews/` | Verdict recorded and answered | S | U1.7 |
 | U1.9 | PM + Owner | U1 gate: PM summarizes measured targets (frame time, memory, thermal, size) and the proposed configuration; **owner approves engine configuration and device targets**. Then the PM queues NET-02.1 and writes the U2 plan (U2.1) | this plan, the Unity plan, `PROGRESS.md` | Owner approval recorded in the decision log | S | U1.8 |
 
-## Owner questions (answer before approval; recommendations marked)
+## Owner decisions (2026-12-12)
+
+All eight questions answered with the recommended option A. Spending in U0/U1: none.
+
+- **Q28 A** builds on GitHub-hosted macOS runners, Unity licence in GitHub secrets; own Mac only as the U1.2 fallback.
+- **Q29 A** Apple Developer Program at U5; free Apple ID 7-day sideloads until then.
+- **Q30 A** current Unity 6 LTS, pinned exactly in ADR-0012, Unity Personal.
+- **Q31 A** reference devices **iPhone 15** and **iPad Air** (iOS 26; record the exact iPad Air generation and iOS build in U0.10); device/iOS floor set at U5.
+- **Q32 A** Unity project in this repository under `unity/`.
+- **Q33 A** new Unity role; the PM writes `docs/roles/unity.md`, its row in `docs/roles/README.md` and `.claude/agents/unity.md` in U1.1.
+- **Q34 A** U0.7 documents web saves only; transfer decided at U5.
+- **Q35 A** ORG and Valor stay outside U0, deferred (UX-09, UX-10).
+
+### Questions as asked
 
 | Q | Question | Options |
 | --- | --- | --- |
@@ -78,7 +91,7 @@ U1.1–U1.3 can run alongside U0 once Q28–Q33 are answered; U1.4 needs U0.3 an
 
 Spending under the recommended answers: none in U0/U1.
 
-## Proposed Next queue after approval
+## Next queue (adopted 2026-12-12)
 
 Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 stays where Q26 put it.
 
