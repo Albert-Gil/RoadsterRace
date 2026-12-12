@@ -1,0 +1,18 @@
+{
+  "expect": "bad-message",
+  "message": {
+    "ns": "rr-native",
+    "v": 1,
+    "t": "finish",
+    "round": 1,
+    "tick": 2710,
+    "standings": [
+      {
+        "seat": 0,
+        "rank": 0,
+        "finishMs": 1,
+        "progressCm": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "finish",
+  "round": 1,
+  "tick": 2710,
+  "standings": [
+    {
+      "seat": 1,
+      "rank": 1,
+      "finishMs": 45150,
+      "progressCm": 70280
+    },
+    {
+      "seat": 0,
+      "rank": 2,
+      "finishMs": null,
+      "progressCm": 69511
+    }
+  ]
+}

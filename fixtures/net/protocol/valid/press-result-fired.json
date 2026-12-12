@@ -1,0 +1,10 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "press-result",
+  "round": 1,
+  "sequence": 3,
+  "ability": "hop",
+  "outcome": "fired",
+  "tick": 414
+}

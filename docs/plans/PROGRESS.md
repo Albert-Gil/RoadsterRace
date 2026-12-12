@@ -9,7 +9,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 | Order | ID | Work | Role | Preferred agent | Exit gate |
 | --- | --- | --- | --- | --- | --- |
 | 1 | — | [iPhone batch](pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10): B25.4, B32.3, B34.4/B34.5, B35.1/B35.4, B36, CUP-05–CUP-07, UX-13, RESP-11, CAM-05.3, SYNC-04.5, two-phone early submit. Runs alongside the agent queue. A failed graphics or UX/UI check gets a defect or regression fix in the web client, never a redesign (owner Q21a A, 2026-12-12); improvements are recorded for Unity | Owner (fixes: UX/UI for B32.3, RESP, CUP, UX-13; Developer for CAM; Netcode for B25, B34–B36, SYNC) | Owner | Pass/fail recorded per ID in the batch checklist |
-| 2 | NET-01.2 | [Wire contract v1](pending/net-01-contracts.md#tasks): protocol doc and JSON fixtures | Netcode | Claude Code (Codex reviews) | Fixtures parse in Vitest; typecheck/test/build; Codex review |
+| 2 | NET-01.2 | [Wire contract v1](pending/net-01-contracts.md#tasks): protocol doc and JSON fixtures. **Implemented 2026-12-12** ([doc](../NET_PROTOCOL_V1.md)); waiting for the Codex review | Netcode | Claude Code (Codex reviews) | Fixtures parse in Vitest; typecheck/test/build; Codex review |
 | 3 | NET-01.3 | [Recorded race corpus](pending/net-01-contracts.md#tasks) with per-tick state hashes | Netcode | Claude Code | Bit-exact TS replay; `test:legacy` matches HEAD; ≤ 5 MB |
 | 4 | U0.1 | [U0/U1 delivery plan](pending/native-unity-migration.md#migration-packages-and-gates): reference baseline and feasibility tasks with IDs, plus the owner decisions they need (Mac/Xcode and CI access, Apple developer enrollment, Unity version and licence/budget, device floor) | PM | Claude Code | Owner approves the plan and answers its decisions |
 
@@ -38,7 +38,7 @@ The 2026-12-03 playtest notes map to the tasks above. The first lobby changes ar
 | [Private Multiplayer 2.0](pending/private-multiplayer-2.md) | Foundations, lifecycle, GP and Radio implemented; validation, rollout, B32.3 phone verification and B29/B30 remain. §14 is the detailed B-ticket ledger; do not duplicate it here. |
 | [Online prediction and server refresh](pending/online-prediction-refresh.md) | Client playback fixes implemented at 20 Hz. Rival handset acceptance is pending. SYNC-01.1b/c accepted 2026-12-12 (Q16 A) and closed by SYNC-01.1d. |
 | [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4). CUP-01–CUP-04 implemented 2026-12-02 (Speed Cup name, word-plus-digit codes, drawing recovery, 30 s drawing limit). [Owner checks](pending/paddock-circuits-cup-owner-steps.md). |
-| [NET-01 · Unity networking contracts](pending/net-01-contracts.md) | Approved 2026-12-12; NET-01.1 done ([ADR-0011](../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md)); NET-01.2 wire contract next (Netcode). |
+| [NET-01 · Unity networking contracts](pending/net-01-contracts.md) | Approved 2026-12-12; NET-01.1 done ([ADR-0011](../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md)); NET-01.2 implemented 2026-12-12, Codex review pending. |
 | [GFX-01 · Newport Island visual pass](pending/newport-visual-pass.md) | Deferred until after U6; Unity only. |
 | [Dynamic camera](pending/race-camera-zoom.md) | Implemented 2026-12-08; owner iPhone check CAM-05.3 in the iPhone batch. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |

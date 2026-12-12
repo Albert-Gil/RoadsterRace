@@ -1,0 +1,21 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "welcome",
+  "seat": 1,
+  "seatId": "s-2f9c",
+  "seatKey": "k-example-not-a-secret",
+  "room": "harbor42",
+  "host": 0,
+  "versions": {
+    "protocol": 1,
+    "rules": 22,
+    "compiler": 21,
+    "contact": 2,
+    "track": {
+      "id": "coastal-launch",
+      "version": 8
+    },
+    "stateHash": 1
+  }
+}

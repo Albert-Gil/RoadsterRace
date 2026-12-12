@@ -1,0 +1,386 @@
+[
+  {
+    "name": "on time: applies at the stamped tick when it is the next server tick",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "late within the window: applies at the server tick",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 560,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "exactly 60 ticks late is still accepted",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 540,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "61 ticks late is too late",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 539,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "too-late",
+      "tick": 600
+    }
+  },
+  {
+    "name": "up to 6 ticks early applies at the stamped tick",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 606,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 606
+    }
+  },
+  {
+    "name": "7 ticks early is too early",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 607,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "too-early",
+      "tick": 600
+    }
+  },
+  {
+    "name": "repeated sequence is a duplicate",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 4
+    },
+    "expect": {
+      "outcome": "duplicate",
+      "tick": 600
+    }
+  },
+  {
+    "name": "older sequence arriving late is a duplicate, never reordered",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 7,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 590,
+      "ability": "thrust",
+      "sequence": 6
+    },
+    "expect": {
+      "outcome": "duplicate",
+      "tick": 600
+    }
+  },
+  {
+    "name": "sequence may skip numbers (earlier presses lost)",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 9
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "same ability already waiting is a duplicate",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [
+      {
+        "seat": 1,
+        "ability": "hop"
+      }
+    ],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "duplicate",
+      "tick": 600
+    }
+  },
+  {
+    "name": "other ability waiting does not block",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [
+      {
+        "seat": 1,
+        "ability": "thrust"
+      }
+    ],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "another seat waiting with the same ability does not block",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [
+      {
+        "seat": 2,
+        "ability": "hop"
+      }
+    ],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "accepted",
+      "tick": 600
+    }
+  },
+  {
+    "name": "earlier round is unavailable",
+    "round": 2,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "unavailable",
+      "tick": 600
+    }
+  },
+  {
+    "name": "not racing is unavailable",
+    "round": 1,
+    "racing": false,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "unavailable",
+      "tick": 600
+    }
+  },
+  {
+    "name": "another seat is rejected",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 2,
+      "tick": 600,
+      "ability": "hop",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "not-your-seat",
+      "tick": 600
+    }
+  },
+  {
+    "name": "a too-late press still uses up its sequence",
+    "round": 1,
+    "racing": true,
+    "sessionSeat": 1,
+    "serverTick": 600,
+    "lastSequence": 4,
+    "waiting": [],
+    "press": {
+      "ns": "rr-native",
+      "v": 1,
+      "t": "press",
+      "round": 1,
+      "seat": 1,
+      "tick": 500,
+      "ability": "thrust",
+      "sequence": 5
+    },
+    "expect": {
+      "outcome": "too-late",
+      "tick": 600,
+      "lastSequence": 5
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "checkpoint",
+  "round": 1,
+  "tick": 900,
+  "hash": "9f3a0c51d2e47b68",
+  "state": {
+    "tick": 900,
+    "cars": []
+  }
+}

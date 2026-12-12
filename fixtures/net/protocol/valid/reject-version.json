@@ -1,0 +1,17 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "reject",
+  "reason": "version-mismatch",
+  "server": {
+    "protocol": 1,
+    "rules": 23,
+    "compiler": 21,
+    "contact": 2,
+    "track": {
+      "id": "coastal-launch",
+      "version": 8
+    },
+    "stateHash": 1
+  }
+}

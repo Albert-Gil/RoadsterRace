@@ -2,7 +2,7 @@
 
 Status: **approved (owner 2026-12-12)**. Parent: [U4 networking breakdown](native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
 Owner answers: Q-NET-1–5 (2026-12-10, [decision log](native-unity-migration.md#decision-log)); Q-NET-6–10 (2026-12-12, below).
-Progress: **NET-01.1 done 2026-12-12** — [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) accepted. NET-01.2 next.
+Progress: **NET-01.1 done 2026-12-12** — [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) accepted. **NET-01.2 implemented 2026-12-12** — [`NET_PROTOCOL_V1.md`](../../NET_PROTOCOL_V1.md) and fixtures pass in Vitest; Codex review pending.
 
 ## Goal
 
