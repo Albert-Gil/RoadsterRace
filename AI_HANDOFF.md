@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — |
+| Claude Code (Unity) | 2026-12-13 | U1.2 Unity project skeleton, Mac build script and unsigned iOS workflow ([ADR-0012](docs/adr/0012-unity-ios-baseline.md)) | `unity/**`, `.github/workflows/unity-ios.yml` (new), `.gitignore` (Unity lines only, if needed), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
