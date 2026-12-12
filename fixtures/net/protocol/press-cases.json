@@ -291,7 +291,7 @@
     }
   },
   {
-    "name": "earlier round is unavailable",
+    "name": "earlier round is not racing",
     "round": 2,
     "racing": true,
     "sessionSeat": 1,
@@ -309,12 +309,12 @@
       "sequence": 5
     },
     "expect": {
-      "outcome": "unavailable",
+      "outcome": "not-racing",
       "tick": 600
     }
   },
   {
-    "name": "not racing is unavailable",
+    "name": "a press outside the race is not racing",
     "round": 1,
     "racing": false,
     "sessionSeat": 1,
@@ -332,7 +332,7 @@
       "sequence": 5
     },
     "expect": {
-      "outcome": "unavailable",
+      "outcome": "not-racing",
       "tick": 600
     }
   },

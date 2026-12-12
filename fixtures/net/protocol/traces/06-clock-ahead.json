@@ -1,0 +1,72 @@
+{
+  "name": "the client clock jumps 20 ticks ahead; its next press is too early and cancelled, it re-estimates from a new pong, slows down, and later presses land on time",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 500,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": [
+        {
+          "tick": 260,
+          "ability": "thrust"
+        },
+        {
+          "tick": 300,
+          "ability": "hop"
+        },
+        {
+          "tick": 420,
+          "ability": "thrust"
+        }
+      ],
+      "clockJump": {
+        "at": 240,
+        "ticks": 20
+      }
+    },
+    {
+      "seat": 1,
+      "up": 4,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "thrust",
+        "stamped": 260,
+        "tick": 252,
+        "outcome": "too-early"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "hop",
+        "stamped": 300,
+        "tick": 300,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 3,
+        "ability": "thrust",
+        "stamped": 420,
+        "tick": 420,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "cancelled": 1,
+        "checksumMismatches": 0,
+        "fullResyncs": 0
+      }
+    ]
+  }
+}

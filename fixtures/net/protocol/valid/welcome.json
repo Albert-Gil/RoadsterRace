@@ -7,6 +7,8 @@
   "seatKey": "k-example-not-a-secret",
   "room": "harbor42",
   "host": 0,
+  "round": 1,
+  "lastSequence": 7,
   "versions": {
     "protocol": 1,
     "rules": 22,

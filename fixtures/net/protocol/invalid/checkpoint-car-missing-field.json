@@ -1,0 +1,176 @@
+{
+  "expect": "bad-message",
+  "message": {
+    "ns": "rr-native",
+    "v": 1,
+    "t": "checkpoint",
+    "round": 1,
+    "tick": 2100,
+    "hash": "7f6ab562a1176687",
+    "state": {
+      "tick": 2100,
+      "contacts": {
+        "count": 1,
+        "lastImpact": [
+          [
+            "0:1",
+            9.558333333333334
+          ]
+        ],
+        "lastScrape": [],
+        "ghostPairs": []
+      },
+      "cars": [
+        {
+          "v": 1,
+          "state": {
+            "tick": 1925,
+            "time": 32.08333333333333,
+            "distance": 715.6050649576268,
+            "speed": 19.317858935329227,
+            "lap": 1,
+            "lapTimes": [
+              32.07551059939356
+            ],
+            "lapStartedAt": 32.07551059939356,
+            "thrustUntil": 30.7,
+            "thrustReadyAt": 35,
+            "hopReadyAt": 35,
+            "hopCount": 4,
+            "flightOrigin": null,
+            "flightStartedAt": 28,
+            "position": {
+              "x": -49.795371481711776,
+              "z": -68.8656412160014,
+              "y": 0,
+              "courseProgress": 716.7519560283138
+            },
+            "elevation": 0,
+            "verticalVelocity": 0,
+            "movement": "grounded",
+            "activeJump": null,
+            "velocity": {
+              "x": 19.315014037150743,
+              "z": -0.33152162817677644
+            },
+            "heading": -4.60456168121413,
+            "steeringRate": 0.4588484384621789,
+            "acceleration": 1.8435648797645627,
+            "desiredSpeed": 20.454723944517372,
+            "slipAngle": 0.09066505026933935,
+            "lineError": 1.134358783998593,
+            "drifting": false,
+            "driftCount": 8,
+            "sandAmount": 0,
+            "surface": "packed-dirt",
+            "checkpoint": 9,
+            "thrustCount": 6,
+            "finished": true,
+            "finishTime": 32.07551059939356,
+            "collisionCount": 1,
+            "recoveryCount": 0,
+            "recoveringUntil": -1,
+            "recoveryWaiting": false
+          },
+          "queuedThrust": false,
+          "queuedHop": false,
+          "lastSafeDistance": 712.7283904912372,
+          "stuckTicks": 0,
+          "lastCollisionTick": -1000,
+          "collisionNearbyUntil": 12.666666666666666,
+          "progressAnchor": 715.7561075443333,
+          "invalidFlight": false,
+          "lastRecoveryDistance": null,
+          "gridPending": false,
+          "lapIncidents": {
+            "barrierContacts": 0,
+            "carContacts": 0,
+            "recoveries": 0
+          }
+        },
+        {
+          "v": 1,
+          "state": {
+            "tick": 2100,
+            "time": 35,
+            "distance": 479.5006347670162,
+            "speed": 30.963856859975017,
+            "lap": 1,
+            "lapTimes": [],
+            "lapStartedAt": 0,
+            "thrustUntil": 34.650000000000006,
+            "thrustReadyAt": 38.95,
+            "hopReadyAt": 41.38333333333333,
+            "hopCount": 5,
+            "flightOrigin": "hop",
+            "flightStartedAt": 34.38333333333333,
+            "position": {
+              "x": -43.68430803621551,
+              "z": 76.10034066586749,
+              "y": 0,
+              "courseProgress": 483.6979994718798
+            },
+            "elevation": 7.276666666666633,
+            "verticalVelocity": -10.400000000000032,
+            "movement": "airborne",
+            "activeJump": null,
+            "velocity": {
+              "x": -19.547705130259693,
+              "z": -24.01348903815189
+            },
+            "steeringRate": 0,
+            "acceleration": 0,
+            "desiredSpeed": 19.521157255613463,
+            "slipAngle": 0,
+            "lineError": 0.036669160293512394,
+            "drifting": false,
+            "driftCount": 4,
+            "sandAmount": 0,
+            "surface": "packed-dirt",
+            "checkpoint": 6,
+            "thrustCount": 7,
+            "finished": false,
+            "finishTime": null,
+            "collisionCount": 3,
+            "recoveryCount": 1,
+            "recoveringUntil": 31.866666666666667,
+            "recoveryWaiting": false
+          },
+          "queuedThrust": false,
+          "queuedHop": false,
+          "lastSafeDistance": 443.11614226618957,
+          "stuckTicks": 0,
+          "lastCollisionTick": 1703,
+          "collisionNearbyUntil": 31.5,
+          "progressAnchor": 479.5006347670162,
+          "invalidFlight": false,
+          "lastRecoveryDistance": 539.6938548674055,
+          "gridPending": false,
+          "lapIncidents": {
+            "barrierContacts": 55,
+            "carContacts": 8,
+            "recoveries": 1
+          }
+        }
+      ]
+    },
+    "acks": [
+      {
+        "seat": 0,
+        "sequence": 11
+      },
+      {
+        "seat": 1,
+        "sequence": 12
+      }
+    ],
+    "pending": [
+      {
+        "seat": 0,
+        "ability": "thrust",
+        "sequence": 11,
+        "tick": 2100
+      }
+    ]
+  }
+}

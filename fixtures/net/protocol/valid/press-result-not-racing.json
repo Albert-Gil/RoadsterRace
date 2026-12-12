@@ -1,0 +1,10 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "press-result",
+  "round": 2,
+  "sequence": 1,
+  "ability": "thrust",
+  "outcome": "not-racing",
+  "tick": 0
+}

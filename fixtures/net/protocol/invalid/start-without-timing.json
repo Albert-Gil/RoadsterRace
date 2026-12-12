@@ -1,0 +1,55 @@
+{
+  "expect": "bad-message",
+  "message": {
+    "ns": "rr-native",
+    "v": 1,
+    "t": "start",
+    "round": 1,
+    "circuit": "coastal-launch",
+    "laps": 2,
+    "countdownTicks": 180,
+    "gridRotation": 0,
+    "lines": [
+      {
+        "seat": 0,
+        "samples": [
+          [
+            -12.5,
+            40,
+            0
+          ],
+          [
+            -12.4,
+            52.1,
+            410
+          ],
+          [
+            -11.9,
+            64.3,
+            820
+          ]
+        ]
+      },
+      {
+        "seat": 1,
+        "samples": [
+          [
+            -12.5,
+            40,
+            0
+          ],
+          [
+            -12.4,
+            52.1,
+            410
+          ],
+          [
+            -11.9,
+            64.3,
+            820
+          ]
+        ]
+      }
+    ]
+  }
+}

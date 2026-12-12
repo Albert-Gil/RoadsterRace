@@ -182,6 +182,34 @@ export function stateHash(race: LocalRace): string {
 export const encodeSnapshot = (value: unknown): unknown => JSON.parse(JSON.stringify(value, (_k, v) =>
   typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? (Object.is(v, -0) ? '-0' : String(v)) : v));
 
+/** Inverse of encodeSnapshot: the strings "-0", "Infinity", "-Infinity" and "NaN" become those numbers again. */
+export const decodeSnapshot = <T = RaceSnapshot>(value: unknown): T => JSON.parse(JSON.stringify(value), (_k, v) =>
+  v === '-0' ? -0 : v === 'Infinity' ? Infinity : v === '-Infinity' ? -Infinity : v === 'NaN' ? NaN : v) as T;
+
+export type RaceSnapshot = ReturnType<typeof raceSnapshot>;
+
+/**
+ * Puts a decoded snapshot into a race built from the same lines, circuit, laps and grid rotation: race tick, contact
+ * log and every car. Pending events are dropped. Restoring then stepping is bit-exact with the original race.
+ */
+export function restoreSnapshot(race: LocalRace, snapshot: RaceSnapshot) {
+  if (snapshot.cars.length !== race.racers.length) throw new Error(`snapshot has ${snapshot.cars.length} cars, race has ${race.racers.length}`);
+  race.tick = snapshot.tick;
+  const contacts = contactsOf(race), c = snapshot.contacts;
+  contacts.events.length = 0; contacts.count = c.count;
+  contacts.lastImpact = new Map(c.lastImpact); contacts.lastScrape = new Map(c.lastScrape);
+  if (c.ghostPairs) contacts.ghostPairs = new Set(c.ghostPairs); else delete contacts.ghostPairs;
+  snapshot.cars.forEach((car, i) => race.racers[i].restore(car));
+  race.drainEvents();
+}
+
+/** A fresh race for a line set (the compiled routes may be shared between races of the same line set). */
+export const createRace = (circuit: string, laps: number, gridRotation: number, lines: DrawSample[][] | CompiledRoute[]) => {
+  const track = findCircuit(circuit).track;
+  const routes = lines.map(l => Array.isArray(l) ? compile(l, track) : l);
+  return new LocalRace(routes, track, laps, gridRotation);
+};
+
 // ---------------------------------------------------------------------------------------------------------------
 
 /** Runs a race from its inputs, calling `onTick` with the hash before the first step and after every step. */

@@ -1,0 +1,73 @@
+{
+  "name": "Hop and Thrust on the same tick, and a rival Hop on that tick, all fire at their stamped tick",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 400,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": [
+        {
+          "tick": 239,
+          "ability": "hop"
+        },
+        {
+          "tick": 239,
+          "ability": "thrust"
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "up": 4,
+      "down": 6,
+      "presses": [
+        {
+          "tick": 239,
+          "ability": "hop"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "fullResyncs": 0,
+        "checksumMismatches": 0
+      },
+      {
+        "seat": 1,
+        "fullResyncs": 0,
+        "checksumMismatches": 0
+      }
+    ]
+  }
+}

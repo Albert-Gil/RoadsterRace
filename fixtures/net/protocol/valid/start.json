@@ -7,6 +7,13 @@
   "laps": 2,
   "countdownTicks": 180,
   "gridRotation": 0,
+  "timing": {
+    "lateTicks": 60,
+    "earlyTicks": 6,
+    "checksumEvery": 30,
+    "checkpointEvery": 300,
+    "marginTicks": 2
+  },
   "lines": [
     {
       "seat": 0,

@@ -1,0 +1,61 @@
+{
+  "name": "a locally fired Hop arrives too late; the rejection removes it and the client replays from its tick",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 400,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": [
+        {
+          "tick": 200,
+          "ability": "hop"
+        }
+      ],
+      "upFor": {
+        "1": 75
+      }
+    },
+    {
+      "seat": 1,
+      "up": 4,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 200,
+        "tick": 269,
+        "outcome": "too-late"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "cancelled": 1,
+        "checksumMismatches": 0,
+        "fullResyncs": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "cancellation",
+      "expect": {
+        "clients": [
+          {
+            "seat": 0,
+            "fullResyncs": 1
+          }
+        ],
+        "diverges": true
+      }
+    }
+  ]
+}
