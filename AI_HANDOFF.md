@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | DOC-02 (current version figures in AGENTS.md); Q50 A, Q51, Q52 A; OI-3 row removal | `AGENTS.md` (version figures only), `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
