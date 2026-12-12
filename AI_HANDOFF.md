@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Record NET-01.2.4 and Q26; queue NET-01.2.5 | `docs/plans/PROGRESS.md`, `docs/plans/pending/net-01-contracts.md`, `docs/plans/pending/native-unity-migration.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — NET-01.2.4 recorded; Q26 queues NET-01.2.5
+
+- **Commits:** `af79174` (claim), `a8ea2d2` (plans), this release.
+- **Completed:** Recorded Codex's [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md) (`6f2de49`): R2.1–R2.5 pass; new P1 (checkpoint replay hangs after an early client finish) and P2 (ability missing from the consistency check). Owner **Q26**: one targeted Netcode fix, **NET-01.2.5**, after U0.1, no Codex recheck. Next queue: 1 iPhone batch · 2 **U0.1** · 3 **NET-01.2.5**. P1 tracked as [OI-9](docs/OPEN_ISSUES.md). Updated [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Not done:** NET-01 plan stays in `pending/` until NET-01.2.5 (then the PM archives it). Q23 and Q24 remain unpublished.
+- **Checks:** docs only; new relative links in the four edited files checked by script (0 missing). `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** OI-9 (NET-01.2.5); iPhone batch; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** PM (Claude Code) writes the U0/U1 delivery plan, item U0.1 (`claude --agent pm`, [Unity plan](docs/plans/pending/native-unity-migration.md#migration-packages-and-gates)).
 
 ### 2026-12-12 — Codex (Reviewer) — NET-01.2.4 independent check
 
