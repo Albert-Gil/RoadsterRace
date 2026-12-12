@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Planning: Q47 A (split U1.2 → U1.2 + U1.2.1), Q48 A | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Planning check; owner Q47–Q48 (U1.2 split)
+
+- **Commits:** `d587c7b` (claim), `b60c2f0` (plans), this commit (entry, release).
+- **Completed:** Planning check since Q45–Q46: only U1.1 (Codex, `73f0e51`, accepted `e729471`); no new reviews or OI. Owner **Q47 A**: [U1.2](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) closes on the skeleton, the workflow file, an unsigned build from the owner's Mac (Q28 B fallback), owner Sideloadly install and launch, and the Reviewer secrets/licence check; green hosted CI becomes **U1.2.1** on the waiting list until a supported unattended Personal activation exists. U1.3, U1.4 and U1.6 depend on U1.2, not U1.2.1. **Q48 A**: DOC-02 runs in its own PM session. Queue order unchanged (1 iPhone batch · 2 U0.10 · 3 DOC-02 · 4 U1.2 · 5 U0.5 · 6 U0.4 · 7 U0.3 · 8 U0.6 · 9 U0.8). Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue) and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12).
+- **Not done:** [ADR-0012](docs/adr/0012-unity-ios-baseline.md) still says "Require green CI plus both checks" for U1.2; under Q47 A that CI requirement applies to U1.2.1. Not edited (outside this claim); the U1.2 Unity turn should read it that way, or a later PM turn adds a one-line note.
+- **Checks:** docs only; edits applied by exact-match script, links reuse existing anchors. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2.1 waits on a supported Unity Personal activation; OI-8 decided (Q11); OI-4 rider on the first Developer row that edits `src/`.
+- **Next action:** PM (Claude Code) does **DOC-02** in a new session (`claude --agent pm`, [Next queue](docs/plans/PROGRESS.md#next-queue) row 3).
 
 ### 2026-12-12 — Codex (PM) — U1.1 accepted, Q45 A applied
 
