@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { createRace, decodeSnapshot, encodeSnapshot, raceSnapshot, restoreSnapshot, stateHash, STATE_FIELDS, type CorpusRace } from '../../tools/duel-audit/net-corpus';
-import { judgePress, type JudgeContext, type PressMessage } from '../../tools/duel-audit/net-trace';
+import { checkpointShapeProblem, judgePress, timingProblems, verifyCheckpoint, type JudgeContext, type PressMessage, type Timing } from '../../tools/duel-audit/net-trace';
 
 // NET-01.2: the native room protocol v1 contract (docs/NET_PROTOCOL_V1.md). The validator and the press judge below are
 // a reference for the fixtures, not game code: the live web room keeps Colyseus protocol 12. The judge is shared with the
@@ -10,6 +10,13 @@ import { judgePress, type JudgeContext, type PressMessage } from '../../tools/du
 const dir = new URL('../../fixtures/net/protocol/', import.meta.url);
 const load = (path: string) => JSON.parse(readFileSync(new URL(path, dir), 'utf8')) as unknown;
 const files = (sub: string) => readdirSync(new URL(`${sub}/`, dir)).filter(f => f.endsWith('.json')).sort();
+
+// The checkpoint fixtures are snapshots of this corpus race; a receiver restores them into a race of the same lines.
+const yosemite = JSON.parse(gunzipSync(readFileSync(new URL('../../fixtures/net/corpus/capitan-yosemite-2p-1l.json.gz', import.meta.url))).toString('utf8')) as CorpusRace;
+const receiverProblem = (message: unknown) => {
+  const verified = verifyCheckpoint(message, createRace(yosemite.circuit, yosemite.laps, yosemite.gridRotation, yosemite.lines), yosemite.lines.length);
+  return 'problem' in verified ? { reason: 'bad-message', detail: verified.problem } : null;
+};
 
 type Check = (value: unknown) => boolean;
 const int: Check = v => Number.isSafeInteger(v) && (v as number) >= 0;
@@ -67,27 +74,30 @@ const messages: Record<string, { fields: Record<string, Check>; optional?: Recor
   'press-result': { fields: { round: pos, sequence: pos, ability, tick: int,
     outcome: oneOf('fired', 'recharging', 'unavailable', 'too-late', 'too-early', 'duplicate', 'not-racing') } },
   checksum: { fields: { round: pos, tick: int, hash: hex64 } },
-  checkpoint: { fields: { round: pos, tick: int, hash: hex64, state: snapshot, acks: list(obj({ seat: int, sequence: int })),
+  checkpoint: { fields: { round: pos, reason: oneOf('scheduled', 'resync', 'bootstrap'), tick: int, hash: hex64, state: snapshot, acks: list(obj({ seat: int, sequence: int })),
     pending: list(obj({ seat: int, ability, sequence: pos, tick: int })) } },
   finish: { fields: { round: pos, tick: int, standings: list(obj({ seat: int, rank: pos, finishMs: nullable(int), progressCm: int }), 1) } },
 };
 
-/** The server's first answer to a message: null when it is well formed, else the reject reason. */
-function validate(message: unknown): string | null {
-  if (typeof message !== 'object' || message === null) return 'bad-message';
+/**
+ * The receiver's first check of a message, without any race state: null when it is well formed, else the reason and a
+ * detail. The server applies it to client messages and answers `reject`; the client applies it to server messages and
+ * discards a bad one (a bad checkpoint is discarded and `resync` sent again, section 7.1).
+ */
+function check(message: unknown): { reason: string; detail: string } | null {
+  if (typeof message !== 'object' || message === null) return { reason: 'bad-message', detail: 'not an object' };
   const m = message as Record<string, unknown>;
-  if (m.ns !== 'rr-native') return 'namespace';
-  if (m.v !== 1) return 'version-mismatch';
+  if (m.ns !== 'rr-native') return { reason: 'namespace', detail: 'ns' };
+  if (m.v !== 1) return { reason: 'version-mismatch', detail: 'v' };
   const spec = typeof m.t === 'string' ? messages[m.t] : undefined;
-  if (!spec) return 'bad-message';
-  if (!obj(spec.fields, spec.optional)(m)) return 'bad-message';
-  // Section 7.1: the snapshot is the state at the message's tick, and pending presses are not yet applied.
-  if (m.t === 'checkpoint') {
-    const tick = m.tick as number;
-    if ((m.state as { tick: number }).tick !== tick || (m.pending as { tick: number }[]).some(p => p.tick < tick)) return 'bad-message';
-  }
+  if (!spec) return { reason: 'bad-message', detail: 'type' };
+  if (!obj(spec.fields, spec.optional)(m)) return { reason: 'bad-message', detail: 'fields' };
+  // Section 6: the margin stays below the early window. Section 7.1: the checkpoint's own invariants.
+  if (m.t === 'start' && timingProblems(m.timing as Timing).length) return { reason: 'bad-message', detail: 'timing' };
+  if (m.t === 'checkpoint') { const problem = checkpointShapeProblem(m); if (problem) return { reason: 'bad-message', detail: problem }; }
   return null;
 }
+const validate = (message: unknown) => check(message)?.reason ?? null;
 
 interface PressCase extends JudgeContext {
   name: string; press: PressMessage; expect: { outcome: string; tick: number; lastSequence?: number };
@@ -105,8 +115,11 @@ describe('native room protocol v1 fixtures', () => {
     expect(JSON.stringify(message, null, 2) + '\n').toBe(text.replace(/\r\n/g, '\n'));
   });
   it.each(files('invalid'))('invalid/%s is rejected with its expected reason', file => {
-    const { expect: reason, message } = load(`invalid/${file}`) as { expect: string; message: unknown };
-    expect(validate(message)).toBe(reason);
+    const { expect: reason, detail, message } = load(`invalid/${file}`) as { expect: string; detail?: string; message: unknown };
+    // A checkpoint is verified completely by the client: message checks, then a scratch restore that must hash to `hash`.
+    const found = check(message) ?? ((message as { t: string }).t === 'checkpoint' ? receiverProblem(message) : null);
+    expect(found?.reason ?? null).toBe(reason);
+    if (detail) expect(found?.detail).toBe(detail);
   });
   it('rejects every web protocol join (separate namespaces, no cross-play)', () => {
     expect(validate({ t: 'join', protocol: 12 })).toBe('namespace');
@@ -144,6 +157,18 @@ describe('checkpoint snapshot contract (section 8)', () => {
       race.step(); race.drainEvents();
       expect(stateHash(race), `tick ${race.tick}`).toBe(recorded(race.tick));
     }
+  });
+  it('verifies in scratch state: the valid checkpoint passes, and verification never touches a live race', () => {
+    expect(receiverProblem(message)).toBeNull();
+    const live = restored(), before = stateHash(live);
+    const altered = load('invalid/checkpoint-altered-state.json') as { message: unknown };
+    const scratch = createRace(corpus.circuit, corpus.laps, corpus.gridRotation, corpus.lines);
+    expect(verifyCheckpoint(altered.message, scratch, 2)).toEqual({ problem: 'hash' });
+    expect(stateHash(live)).toBe(before);
+  });
+  it('rejects a checkpoint for a different number of seats than the room has', () => {
+    expect(checkpointShapeProblem(message, 3)).toBe('car count');
+    expect(checkpointShapeProblem(message, 2)).toBeNull();
   });
   it('detects an altered hash or state', () => {
     expect(stateHash(restored())).not.toBe('0000000000000000');

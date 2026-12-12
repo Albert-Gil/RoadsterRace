@@ -1,10 +1,12 @@
 {
   "expect": "bad-message",
+  "detail": "state tick",
   "message": {
     "ns": "rr-native",
     "v": 1,
     "t": "checkpoint",
     "round": 1,
+    "reason": "scheduled",
     "tick": 2130,
     "hash": "7f6ab562a1176687",
     "state": {
