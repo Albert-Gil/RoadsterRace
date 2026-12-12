@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-12 | SYNC-01.1d, NET-01.2, NET-01.3 (owner waived one item per turn for this session; one commit per item) | `tests/unit/own-car-parity.test.ts`, `docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md`, `docs/NET_PROTOCOL_V1.md`, `fixtures/net/**`, `tools/duel-audit/record-net-corpus.mjs`, `tests/unit/net-protocol.test.ts`, `tests/unit/net-corpus.test.ts`; status rows in `docs/plans/PROGRESS.md`, `docs/plans/pending/online-prediction-refresh.md`, `docs/plans/pending/net-01-contracts.md` (owner-approved) |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (Netcode) — SYNC-01.1d, NET-01.2, NET-01.3
+
+- **Commits:** `4e13fb8` (claim), `357b1ab` SYNC-01.1d, `371d296` NET-01.2, `de35f86` NET-01.3, this release.
+- **Owner waiver:** the owner allowed three queue items in one turn (one commit each), and status-only edits outside Netcode files (`tests/unit/own-car-parity.test.ts`, the benchmark record, plan/PROGRESS rows).
+- **SYNC-01.1d done:** the parity test is held to the accepted values (gate bend p95 ≤ 0.048 m, at most one aligned reversal on the line and in the world), and the [record](docs/benchmarks/2026-12-10-sync-01-1bc-fallback-lead.md) is marked accepted (Q16 A). The harness rounds to 3 decimals, so the bound applies to the rounded 0.048.
+- **NET-01.2 implemented, review pending:** [`NET_PROTOCOL_V1.md`](docs/NET_PROTOCOL_V1.md) defines the `rr-native` namespace, the version gate (protocol, rules, compiler, contact, track, stateHash), the messages, and press timing: 0-tick input delay, a 60-tick late window, a 6-tick early cap, effective tick `max(stamped, server)`, and no reordering. Also checksums every 30 ticks and checkpoints every 300. The timing values are my proposals for Codex to challenge. `fixtures/net/protocol/` holds 16 valid and 9 invalid messages plus 16 press cases; `tests/unit/net-protocol.test.ts` (43 tests) carries a reference judge. v1 leaves out rematch votes, lobby circuit changes, Grand Prix and Radio. Live protocol 12 is unchanged.
+- **NET-01.3 done:** [`tools/duel-audit/net-corpus.ts`](tools/duel-audit/net-corpus.ts) (library) and `record-net-corpus.mjs` (CLI) record 46 races to `fixtures/net/corpus/`: 3.48 MB with 405 contacts, 111 recoveries, 25 hazard crashes and 686 Hops. The hash is FNV-1a 64 over tagged float64 bits, specified in [section 8](docs/NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1). `tests/unit/net-corpus.test.ts` replays all of them bit-exactly in about 45 s, which lengthens `pnpm test` by that much. A negative check catches a press moved by one tick, a sample moved by 1e-9 m and an altered stored hash. 46 races rather than the planned 45: the barrier-cut line is its own race. `src/core` is unchanged.
+- **Checks:** `pnpm typecheck`, `pnpm test` (140 files, 1491 tests), `pnpm build` and `pnpm test:legacy` (30 fixtures match HEAD) all pass on the final tree. `pnpm test` ran in full after SYNC-01.1d (1400 tests) and on the final tree. The NET-01.2 commit was checked with typecheck and its own test, and is covered by the final full run. Duel browser suites and `pnpm duel:build` were not run: no `server/`, `src/duels` or `src/online` changes. **No Render redeploy:** the server bundle is unchanged.
+- **Unresolved:** the iPhone batch; [OI-8](docs/OPEN_ISSUES.md); Q10/Q11 remain in force. Re-record the corpus after any rules, compiler, contact, checkpoint or track version change (the command is in `record-net-corpus.mjs`).
+- **Next action:** Codex (Reviewer) reviews NET-01.2 (and optionally NET-01.3) in `docs/reviews/` ([Next queue](docs/plans/PROGRESS.md#next-queue) row 2).
 
 ### 2026-12-12 — Claude Code (PM) — Q21a web defect fixes; Q22 U0/U1 planning queued
 
