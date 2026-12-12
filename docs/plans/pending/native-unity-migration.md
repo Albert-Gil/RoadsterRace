@@ -8,6 +8,8 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 
 ## Migration packages and gates
 
+U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, proposed 2026-12-12).
+
 | Package | Deliverable | Exit gate |
 | --- | --- | --- |
 | U0 Reference baseline | Freeze a versioned reference release, game rules, fixtures, input traces, track/asset contracts, room wire protocol and save schemas. Inventory every mode and UX feature; resolve ORG/Valor if relevant. | Reproducible baseline and approved parity matrix. |
@@ -104,7 +106,8 @@ The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan
 
 | Date | Decision | Why |
 | --- | --- | --- |
-| 2026-12-12 (latest) | Q26: NET-01.2.4 found a new P1 (checkpoint replay hangs after an early client finish) and a P2 (ability missing from the consistency check); one targeted Netcode fix, NET-01.2.5, after U0.1, with no Codex recheck. | The fix is small in the TypeScript reference and cheapest before a C# receiver is written from the spec; the probe and its negative control are the evidence. |
+| 2026-12-12 (Q27) | Q27 A: the PM writes U0.1 in the same session as the queue review; draft [U0/U1 delivery plan](unity-u0-u1-delivery.md) with owner questions Q28–Q35. | The PM item was the next agent row and needed no new evidence. |
+| 2026-12-12 (Q26) | Q26: NET-01.2.4 found a new P1 (checkpoint replay hangs after an early client finish) and a P2 (ability missing from the consistency check); one targeted Netcode fix, NET-01.2.5, after U0.1, with no Codex recheck. | The fix is small in the TypeScript reference and cheapest before a C# receiver is written from the spec; the probe and its negative control are the evidence. |
 | 2026-12-12 (Q25) | Q25 B: NET-01.2 settled as corrected by NET-01.2.3 after the two-round review limit; Codex checks it once (NET-01.2.4), not blocking U0.1 or NET-02. U0.1 moves ahead of that check. | Both review rounds found real P1 defects, so one more independent look is cheap insurance; NET-02 waits on U1 anyway. |
 | 2026-12-12 (Q21a, Q22) | Q21a A: a failed physical check on existing graphics or UX/UI gets a defect or regression fix in the web client, never a redesign. Q22 A: the PM writes the U0/U1 delivery plan (U0.1, queued after NET-01.3). | Keep the web client working until cutover without duplicating presentation work; start the Unity gates that all presentation work now waits on. |
 | 2026-12-12 (later) | Supersede Q18 A: all new graphics and UX/UI improvements after U6, under Unity only. Existing presentation migrates for parity; GFX-01 and UX-14.1–14.4 deferred. | Owner wants to avoid duplicate development in the temporary web engine. |

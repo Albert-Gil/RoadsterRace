@@ -1,0 +1,99 @@
+# U0.1 · Unity U0/U1 delivery plan (reference baseline and feasibility)
+
+Status: **proposed (PM draft 2026-12-12, owner Q27 A)**; awaits owner approval and answers to Q28–Q35.
+Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), packages U0 and U1.
+Related: [NET-01 plan](net-01-contracts.md) (wire contract, race corpus), [UX-08.1 mode-parity matrix](game-mode-consolidation.md)
+(absorbed by U0.8 below), [iOS test app](../../IOS_APP.md).
+
+## Goal
+
+- **U0** freezes what the Unity game must reproduce: one tagged reference commit, a version manifest, golden fixtures
+  for drawing, offline races and tracks, documented save and service contracts, an asset inventory, a parity matrix
+  and measured web performance on the owner's devices. Nothing in U0 changes rules, compiler, track versions,
+  `src/core` behaviour, the live room protocol or saved formats.
+- **U1** answers "can we build and run it well on iPhone and iPad?" with a bounded Unity scene and measured device
+  numbers, ending with the owner approving the engine configuration and device targets. No gameplay port (that is
+  U2/NET-02), no store work (U5).
+
+## Current reference state (inventory 2026-12-12, at `141724a`)
+
+| Contract | Current value / location |
+| --- | --- |
+| Rules / compiler / CPU controller | `RULES.version` 22 (`src/core/rules.ts`), `COMPILER_VERSION` 21 (`src/core/route.ts`), `COMPUTER_VERSION` 4 (`src/core/computer.ts`), `CONTACT_RULES.version` 2 |
+| Tracks (10 registered, `src/content/circuits.ts`) | coastal-launch 8, orbital-launchyard 12, golden-gate 8, santa-monica 5, canyon-south-rim 3, la-nights 5, snowy-tahoe 6, capitan-yosemite 5, san-diego-fleet 6, lax 6 (`TrackDefinition` in `src/core/types.ts`) |
+| Protocols | Web Colyseus `DUEL_PROTOCOL` 12 (not ported: no cross-play, Q-NET-2); native [`NET_PROTOCOL_V1`](../../NET_PROTOCOL_V1.md) `v` 1, `stateHash` 1 |
+| Existing fixtures | `fixtures/net/protocol/**` (valid, invalid, 23 traces), `fixtures/net/corpus/` (46 room races). `pnpm test:legacy` compares against a git revision, not stored fixtures |
+| Saves | localStorage `roadster-race.{preferences,tournament,progression,challenges,graphics}.v1`, `roadster-race-graphics-v3`, `roadster-cup-tokens-v1`, `roadster-duel-coach-v1`, seat keys, loose `roadster.*` keys; IndexedDB `roadster-race-laps` v1; series schema v2, tournament v1 |
+| Tags | none yet |
+| Parity matrix / feature inventory | none yet (UX-08.1 planned it "for Unity U0") |
+
+## U0 tasks — reference baseline
+
+Sizes as in the NET breakdown: S ≤ 1 focused session, M ≤ 2–3. Files listed are what the role may touch for that row
+(approving this plan grants them). Fixture budget: all new `fixtures/reference/**` ≤ 5 MB in git, gzipped like the
+NET corpus (same rule as Q-NET-8).
+
+| ID | Role | Deliverable | Files the role may touch | Exit gate | Size | Blocked by |
+| --- | --- | --- | --- | --- | --- | --- |
+| U0.2 | Developer | Reference manifest: a tool writes `fixtures/reference/manifest.json` with every version above, circuit IDs/versions, save keys and versions, both protocol versions, `stateHash`, and content hashes of the fixture sets; a test fails when code and manifest disagree | `tools/reference-manifest.mjs`, `fixtures/reference/manifest.json`, `tests/unit/reference-manifest.test.ts` | Test green and fails on a deliberately bumped version (negative control); `pnpm typecheck`, `pnpm test`, `pnpm build` | S | none |
+| U0.3 | Developer | Offline race fixtures: Solo Race vs CPU (each difficulty, fixed seeds), multiplayer local races (2–4 cars, contact ghosting), Time Trial and one tournament (points, ties, series commit) on all 10 circuits, with recoveries, hazards, Hops, ramps and crests. Per-tick `stateHash` 1, results and standings. Extends the NET corpus to the CPU controller and championship rules it does not cover | `tools/record-reference-races.mjs`, `fixtures/reference/races/**`, `tests/unit/reference-races.test.ts` | Replays bit-exactly in Vitest; `pnpm test:legacy` matches HEAD; coverage table in the fixture index; budget kept | M | U0.2 |
+| U0.4 | Developer | Drawing input traces → compiler fixtures: raw timestamped pointer samples (lead-in, overshoot, lift before the line, pauses and resting finger, sector-drawing joins, wrong-way, incomplete, off-road, Hop-lane and jump traversals) with the expected compiled route, pace, hazards and validation result, on every circuit | `tools/record-drawing-traces.mjs`, `fixtures/reference/drawing/**`, `tests/unit/reference-drawing.test.ts` | Compiler v21 reproduces every fixture exactly; each rejection case has its expected error; budget kept | M | U0.2 |
+| U0.5 | Developer | Track contract export: per-circuit versioned JSON (geometry, road edges, sections and height/width profiles, heightfields for Tahoe/Yosemite, barriers and parcels with kinds and heights, Hop lanes, jumps/crests, water openings, gate rules, `phoneDrawingSectors`) plus a JSON Schema | `tools/export-tracks.mjs`, `fixtures/reference/tracks/**`, `tests/unit/reference-tracks.test.ts` | Round-trip: loading the JSON into TypeScript gives tracks equal to the registered ones (deep-equal and identical compiled fixtures from U0.4); schema validates all 10 | M | U0.2 |
+| U0.6 | Graphics | Asset inventory: every shipped model, baked prop file, environment, texture, key art, card, sound and music file with its role, source location, licence and Unity plan (import as is, re-bake, or regenerate). Lists the procedural generators (landscape, scenery workers) that exist only as TypeScript code | `docs/unity/ASSET_INVENTORY.md` (new), `docs/ASSET_RIGHTS.md` (corrections only) | Every file under `public/assets/` and every bake output is listed with a licence; Reviewer spot-checks 10 entries | S | none |
+| U0.7 | Developer | Save schema reference: each localStorage key and IndexedDB store with version, fields and an example fixture; marks preferences vs progress vs records vs online identity | `docs/unity/SAVE_SCHEMAS.md` (new), `fixtures/reference/saves/**`, `tests/unit/reference-saves.test.ts` | Example fixtures load through the current readers in Vitest; migration scope follows Q34 | S | U0.2 |
+| U0.8 | PM | Feature inventory and parity matrix (absorbs UX-08.1): every mode (Solo, Multiplayer, Time Trial, Tutorial, Challenges, Collection, tournaments and cups, Private Race, Grand Prix, Speed Cup, Radio), screen, setting, accessibility and device feature, with a column: U3 parity, U4 online, drop, or after U6 (GFX-01, UX-14 stay after U6) | `docs/unity/PARITY_MATRIX.md` (new), this plan | Owner approves every "drop" and "after U6" row | M | none |
+| U0.9 | Netcode | Reused service contracts: Speed Cup HTTP API and tokens (Neon), LiveKit Radio token service, `/health` and `/stats`, with endpoints, payloads, versions and example fixtures that NET-04.4–04.6 will call from Unity | `docs/unity/SERVICE_CONTRACTS.md` (new), `fixtures/reference/services/**`, `tests/unit/reference-services.test.ts` | Fixtures validated against the current server handlers in Vitest; no live service or secret touched | S | none |
+| U0.10 | Owner (Developer for tooling) | Web performance reference on the owner's iPhone and iPad (Q31): frame time p50/p95/p99, memory, thermal state after 10 minutes of racing, load time and app size, for the Capacitor app on Newport Island and one heavy venue (Tahoe or Yosemite), Auto and Medium tiers. Developer adds a metrics export only if the existing diagnostics cannot produce these | `docs/benchmarks/` (new record); Developer: `src/app/**` export only if needed | Record committed with device model, iOS version and build; this is the U1 comparison baseline | S | Q31 |
+| U0.11 | Reviewer | Independent check of U0.2–U0.10: completeness against the manifest, fixture determinism with negative controls, round-trip claims, inventory spot checks | `docs/reviews/` | Verdict recorded; findings answered by the authoring roles | S | U0.2–U0.10 |
+| U0.12 | PM + Owner | U0 gate: owner approves the parity matrix and baseline; the owner creates annotated tag `ref-u0` on the verified commit (agents cannot push tags); the PM records it here and in the [Unity plan](native-unity-migration.md#decision-log) | this plan, the Unity plan, `PROGRESS.md` | Tag visible on GitHub; manifest hashes match the tagged commit | S | U0.11 |
+
+## U1 tasks — feasibility
+
+U1.1–U1.3 can run alongside U0 once Q28–Q33 are answered; U1.4 needs U0.3 and U0.5.
+
+| ID | Role | Deliverable | Files the role may touch | Exit gate | Size | Blocked by |
+| --- | --- | --- | --- | --- | --- | --- |
+| U1.1 | PM | ADR-0012 Unity project configuration: pinned Unity version and licence (Q30), URP, IL2CPP ARM64, Input System touch, minimum iOS (Q31), repository layout (Q32), Force Text serialization, ignored `Library/`/`Temp/`/`Builds/`, binary asset policy (Git LFS only if a file exceeds what plain git handles), build path (Q28). Plus the Unity role definition text (Q33) | `docs/adr/0012-*.md`, `docs/adr/README.md`; role files only as Q33 authorizes | Owner accepts the ADR and the role | S | Q28–Q33 |
+| U1.2 | Unity (Q33) | Project skeleton and CI: empty URP project in `unity/`, a pure C# assembly with no UnityEngine reference (the future NET-02 library), and a workflow that builds an unsigned iOS app on a hosted Mac like `.github/workflows/ios.yml`; licence only through GitHub secrets the owner adds | `unity/**`, `.github/workflows/unity-ios.yml` (new), `.gitignore` | CI green; owner installs the unsigned build on iPhone with Sideloadly; Reviewer confirms no secrets or licence files in git | M | U1.1 |
+| U1.3 | Unity | Device diagnostics in the skeleton: in-app capture of frame times, memory, thermal state, cold launch time, exported to a file the owner can share, matching U0.10's fields | `unity/**` | Export works on iPhone and iPad | S | U1.2 |
+| U1.4 | Unity | Bounded feasibility scene, Newport Island: road, gate, barriers and parcels from the U0.5 JSON; the roadster model; one and four cars replaying recorded positions from a U0.3 fixture (rendering only, no C# simulation yet); fixed whole-course camera fit in the safe area; Thrust and Hop pads at their sizes with independent touch ownership; drawing capture that writes U0.4 trace format; engine, thrust and Hop sounds | `unity/**` | Runs on iPhone and iPad in both orientations; a captured trace compiles in the TypeScript compiler (U0.4 test harness) with the same timestamps; multitouch: two simultaneous pads plus drawing never cross-assign | M | U1.3, U0.3, U0.5 |
+| U1.5 | Graphics | URP mobile configuration for the U1.4 scene: shadows, resolution scale, MSAA, road/car/water materials, batching; a first mapping of Low/Medium/High tiers; screenshots against the web reference at the same camera | `unity/**` (render settings, materials, shaders) | Scene draw calls and frame times recorded per tier on device; visual comparison attached; no new art direction (after U6 rule) | M | U1.4 |
+| U1.6 | Netcode | Early float-determinism smoke probe: the math operations the simulation uses (sqrt, trig, atan2, fused paths) run in the pure C# assembly under IL2CPP ARM64 on iPhone/iPad and under .NET on Linux CI; bit comparison report. Informs Q-NET-4 early; NET-02.3 remains the real test | `unity/**` (test assembly), CI job in the U1.2 workflow | Report in `docs/benchmarks/`; any mismatch flagged to the owner before NET-02 starts | S | U1.2 |
+| U1.7 | Owner | Device measurement run of U1.4/U1.5 on the U0.10 devices with the same procedure: frame pacing, memory, thermals after 10 minutes, app size, cold launch, touch-to-ink latency (slow-motion video or in-app timestamps) | `docs/benchmarks/` (record via the PM or Unity role) | Record committed beside the U0.10 web numbers | S | U1.5, U0.10 |
+| U1.8 | Reviewer | Independent check of U1.1–U1.7: configuration, CI hygiene, measurement method and claims | `docs/reviews/` | Verdict recorded and answered | S | U1.7 |
+| U1.9 | PM + Owner | U1 gate: PM summarizes measured targets (frame time, memory, thermal, size) and the proposed configuration; **owner approves engine configuration and device targets**. Then the PM queues NET-02.1 and writes the U2 plan (U2.1) | this plan, the Unity plan, `PROGRESS.md` | Owner approval recorded in the decision log | S | U1.8 |
+
+## Owner questions (answer before approval; recommendations marked)
+
+| Q | Question | Options |
+| --- | --- | --- |
+| Q28 | How are iOS builds made? | **A (recommended):** GitHub-hosted macOS runners, as the current `ios.yml` does, with the Unity licence in GitHub secrets; a Mac of your own optional for debugging. **B:** your own Mac (which?). **C:** Unity Build Automation (paid credits). Unity's CI licence activation for Personal is confirmed in U1.2; if it fails, U1.2 falls back to B |
+| Q29 | Apple Developer Program ($99/year)? | **A (recommended):** enroll at U5 for TestFlight; keep free Apple ID 7-day sideloads through U1–U4 as today. **B:** enroll now |
+| Q30 | Unity version and licence? | **A (recommended):** the current Unity 6 LTS release at U1.2, pinned exactly, on Unity Personal (no cost; confirm Personal eligibility terms at U1.1). **B:** Unity Pro (paid seat) |
+| Q31 | Which devices are the test and reference devices? | Tell the PM your iPhone and iPad models and iOS versions. **A (recommended):** these two define U0.10/U1.7 targets; the supported device and iOS floor is set at U5. **B:** set a floor now |
+| Q32 | Where does the Unity project live? | **A (recommended):** this repository under `unity/`, so one `main`, one turn and one review flow cover web and native. **B:** a separate repository (needs its own handoff and claim rules) |
+| Q33 | Unity role? | **A (recommended):** a new Unity role owning `unity/**` and the Unity CI workflow; the PM writes `docs/roles/unity.md`, its row in `docs/roles/README.md` and `.claude/agents/unity.md` in U1.1 (files the PM does not own today). Preferred agents follow Q20: Claude Code for C#, architecture and diagnostics; Codex for URP and visual work (U1.5). **B:** you or another agent write the role |
+| Q34 | Web saves in the native app? | **A (recommended):** U0.7 documents them only; the migration decision stays in U5 (records and tours would be version-invalidated anyway). **B:** plan a transfer of collection/medals now |
+| Q35 | ORG and Valor (UX-09, UX-10)? | **A (recommended):** outside U0; they stay deferred until you identify them. **B:** identify them now so U0.8 maps them |
+
+Spending under the recommended answers: none in U0/U1.
+
+## Proposed Next queue after approval
+
+Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 stays where Q26 put it.
+
+| Order | ID | Role | Why here |
+| --- | --- | --- | --- |
+| 1 | iPhone batch | Owner | Unchanged, runs alongside |
+| 2 | NET-01.2.5 | Netcode | Q26: right after U0.1 |
+| 3 | U0.2 | Developer | Unblocks U0.3, U0.4, U0.5, U0.7 |
+| 4 | U1.1 | PM | Needs only Q28–Q33; unblocks the Mac/CI path early |
+| 5 | U0.5 | Developer | Needed by U0.4 round-trip and U1.4 |
+| 6 | U0.4 | Developer | Compiler fixtures |
+| 7 | U0.8 | PM | Parity matrix for owner review |
+
+## Out of scope
+
+No C# simulation port (U2/NET-02), no online play (U4), no store, signing or TestFlight (U5), no new graphics or UX/UI
+design (after U6), no change to web gameplay, rules, compiler, tracks, saves or the live room service. Web-only
+throwaway: none; U0 tools and fixtures stay as the cross-runtime reference after cutover.
