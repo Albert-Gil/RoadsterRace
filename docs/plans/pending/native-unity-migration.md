@@ -39,6 +39,8 @@ Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verifi
 
 ### NET-01 · Contracts and evidence (can start now, in the web project)
 
+Implementation plan: [net-01-contracts.md](net-01-contracts.md) (approved 2026-12-12).
+
 | Code | Task / deliverable | Size | Verification | Blocked by |
 | --- | --- | --- | --- | --- |
 | NET-01.1 | Decision record: target design, candidates A/B/C, what "pass" means for the bake-off (metrics below). | S | Owner approves the record. | none |
@@ -89,7 +91,7 @@ Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verifi
 
 **Answered 2026-12-10 (owner):** Q-NET-2 yes: no cross-play; the web game stays live on its own Colyseus server until
 cutover. Q-NET-1, Q-NET-3, Q-NET-4 and Q-NET-5: "whatever is best", recorded as the recommendation (yes). Next:
-PM writes the NET-01.1–01.3 implementation plan (web project, no Unity) for owner approval.
+The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan](net-01-contracts.md) (Q-NET-6–8 answered there).
 
 - **Q-NET-1 Direction:** adopt the inputs-plus-checkpoints hybrid as the target, with a bake-off against Photon Quantum before production work. *Recommended: yes.*
 - **Q-NET-2 Cross-play:** web and Unity players cannot race each other during the beta (separate servers, version-gated). *Recommended: yes, no cross-play until cutover.*
@@ -101,6 +103,7 @@ PM writes the NET-01.1–01.3 implementation plan (web project, no Unity) for ow
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-12 | NET-01 plan approved. Q-NET-6 A (Netcode may edit `fixtures/net/**`, `tools/duel-audit/`, `tests/unit/net-*.test.ts`), Q-NET-7 bake-off thresholds as drafted, Q-NET-8 A (corpus ≤ 5 MB). Q20: preferred agents are Claude Code for architecture, C#, netcode and backend work, and ChatGPT/Codex for graphics, rendering, art direction and UX/UI; each reviews the other. The split carries into the Unity packages (U1–U4); any agent may still take a free seat. | Owner accepted the PM recommendations and a proposed division of agent strengths. |
 | 2026-12-10 | Q-NET-1–5 all yes: hybrid with a Photon Quantum bake-off; no cross-play (web stays live separately until cutover); .NET LTS on Linux; floats unless p99 corrections reach 1 cm; NET-01.1–01.3 start in the web project. | Owner chose no cross-play and deferred the rest to the recommendations. |
 | 2026-12-09 | Owner asked to plan the inputs-plus-checkpoints hybrid for Unity (NET). | RoadsterRace's inputs are sparse (lines before the race, few presses), so sending inputs and simulating locally is cheaper and shows rivals exactly; checkpoints keep the server authoritative. |
 

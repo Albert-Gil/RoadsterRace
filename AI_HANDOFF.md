@@ -7,9 +7,9 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Queue refresh: NET-01 plan, GFX-01, UX-14, Q16/Q17/Q18, Q-NET-6–8 | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
+| none | — | — | — |
 
-Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
+Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
 ## Entry template
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Queue refresh: NET-01 plan, GFX-01, UX-14
+
+- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [NET-01 plan](docs/plans/pending/net-01-contracts.md).
+- **Commits.** `d0b23ac` (claim), this release (plans, archive moves and release in one commit).
+- **Owner decisions:** NET-01.1–01.3 plan approved; Q-NET-6 A, Q-NET-7 bake-off thresholds, Q-NET-8 A (corpus ≤ 5 MB); Q16 A (SYNC-01.1b/c accepted at 0.048 m / one reversal); Q17 `GFX-` prefix; Q18 A (web-only GFX/UX work records reusable art and layout choices for Unity U3); Q19 all four screens, one per turn (UX-14.1–14.4); Q20 preferred agent per role (Claude Code: PM, netcode, backend, C#; ChatGPT/Codex: graphics, UX/UI; each reviews the other).
+- **Queue (7 rows):** iPhone batch · NET-01.1 ADR (PM) · GFX-01 [Newport visual pass](docs/plans/pending/newport-visual-pass.md) · UX-14.1 Home · SYNC-01.1d close-out · NET-01.2 wire contract · NET-01.3 corpus.
+- **Tidy:** archived `agents-md-slimming.md` (DOC-01) and `b33-4-contact-pack-phase.md`, fixing their links; compressed the closed-item paragraphs; moved entries from 2026-12-09 and earlier to the [December archive](docs/handoff-archive/2026-12.md) with links rebased; fixed the AGENTS.md anchor in the Turn note.
+- **Checks:** docs only. Relative links and anchors in every touched file checked by script; two broken links remain in older archive entries (`server/duel-room.ts`, `#cup-03-speed-cup-name`), pre-existing and untouched. No test reads these files; `pnpm typecheck/test/build` not run (no code or generated docs changed).
+- **Unresolved:** iPhone batch; [OI-8](docs/OPEN_ISSUES.md) and Q10/Q11 stay in force.
+- **Next action:** PM drafts ADR-0011 for [NET-01.1](docs/plans/pending/net-01-contracts.md#tasks) (`claude --agent pm`, item NET-01.1).
 
 ### 2026-12-11 — ChatGPT/Codex (Graphics) — OI-2 Launchsite effects budget
 
@@ -174,7 +185,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-10 — Claude Code (PM) — DOC-01 AGENTS.md slimmed; Q-NET-1–5 answered
 
-- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [DOC-01 plan](docs/plans/pending/agents-md-slimming.md).
+- **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [DOC-01 plan](docs/plans/archive/agents-md-slimming.md).
 - Range `6af729a` (claim) · this release. Before the claim, `92c5410` committed the owner's `.claude/settings.json` change (Codex plugin enabled), pushed by the owner.
 - **DOC-01:** Fleet, LAX, recovery and Grand Canyon milestone rules moved word for word to `docs/FLEET_RULES.md` (new), `docs/LAX.md`, `docs/RECOVERY_ABILITIES.md`, `docs/GRAND_CANYON_RETIREMENT.md` and `docs/GRAND_CANYON.md`, each under "Binding rules (moved from AGENTS.md, 2026-12-10)". `AGENTS.md` now ends with a linked **Venue and milestone rules** index: 304 lines / 95,859 bytes → 241 / 73,708 (−23%). Script output: `moved lines checked: 57; problems: 0` (each removed line appears verbatim exactly once in a destination). Deviations are listed in the plan: visual passes 3–7 stay in `AGENTS.md`, Fleet headings are nested one level, and the LAX "retirement above" wording is now stale but was moved verbatim.
 - **Q-NET-1–5 (owner):** no cross-play, and the web game stays live on its own server until cutover. The other answers were "whatever is best", recorded as the recommendations ([decision log](docs/plans/pending/native-unity-migration.md#decision-log)). NET-01 is now "PM writes the NET-01.1–01.3 plan".
@@ -185,7 +196,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 ### 2026-12-10 — Claude Code (PM) — Next-queue refresh with roles; DOC-01 approved
 
 - **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue).
-- Range `fb50dbb` (claim) · this release. Queue cut from 14 rows to 9, each tagged with its role. Released rows closed and their remaining iPhone checks merged into one [iPhone batch](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). New: REV-01 (review `388c2a4..4da2261`), B33.5 (audit matrix circuit per room), DOC-01 ([slim AGENTS.md](docs/plans/pending/agents-md-slimming.md)). Corrected: six seats closed for Free (Q10 decided, four seats), B35.3 withdrawn, camera plan implemented. OPEN_ISSUES: OI-2 queued, OI-4 deferred, OI-8 decided.
+- Range `fb50dbb` (claim) · this release. Queue cut from 14 rows to 9, each tagged with its role. Released rows closed and their remaining iPhone checks merged into one [iPhone batch](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). New: REV-01 (review `388c2a4..4da2261`), B33.5 (audit matrix circuit per room), DOC-01 ([slim AGENTS.md](docs/plans/archive/agents-md-slimming.md)). Corrected: six seats closed for Free (Q10 decided, four seats), B35.3 withdrawn, camera plan implemented. OPEN_ISSUES: OI-2 queued, OI-4 deferred, OI-8 decided.
 - **Owner decisions 2026-12-10:** the ~110° sand slide is intended; keep improving web netcode (SYNC-01.1b/c stay queued); B26.3 follow-up approved; `REV-`/`DOC-` prefixes; DOC-01 approved with a new `docs/FLEET_RULES.md` and word-for-word moves.
 - Checks: docs only; link targets and anchors checked by search. Not run: `pnpm test` (no code or generated docs changed).
 - Local `.claude/settings.json` has an uncommitted change (not mine, not in this commit).
@@ -203,31 +214,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   `git status`, `pnpm test`); agent frontmatter parses as YAML; settings.json parses. Not run: a live Claude Code session
   with the new agents.
 - **Next:** owner runs a PM planning session (`claude --agent pm`) to tag Next-queue items with roles.
-
-### 2026-12-09 — Claude Code — Why the car went backwards in CI run #333 (offline replay)
-
-- **Start line:** [record](docs/benchmarks/2026-12-09-latency-reversal-replay.md); [`replay-latency-reversal.mjs`](tools/duel-audit/replay-latency-reversal.mjs).
-- Range `04196a4` · this release (tool and docs only; claimed and released in one commit). Replaying the latency spec's race in the room's `LocalRace` over 40 press timings: 20 show the host's line distance falling > 1.5 m at the coastal-launch hairpin, all with zero car contacts. Cause: after six back-to-back Thrusts the car enters the hairpin too fast and slides at 95–110° slip on sand for about 5 s; its nearest line point jumps across the hairpin and slides back. No presses or one Thrust: no slide (max 0.37 rad). Not netcode; the #333 test fix stands.
-- Checks: the replay tool (deterministic); no game code changed.
-- **Owner:** is a ~110° slide into the sand after repeated Thrusts into a hairpin the intended handling?
-
-### 2026-12-09 — Claude Code — Fix CI run #335: predicted Hop may show before the room's snapshot
-
-- **Start line:** "shown in a rendered frame" check in [`latency.spec.ts`](tests/duels/latency.spec.ts).
-- Range `1be0935` · this release (claimed and released in one commit). Run #335 (private-duels shard 1, runner at 4.1 frames/s) failed `host hop: shown in a rendered frame`. The host's own car is predicted, so its Hop appears up to the prediction lead (≤ 400 ms) before the room's snapshot; the marker's room tick can then precede the authoritative interval. The host now accepts a marker from 60 ticks before the interval; the guest keeps the exact interval. Not related to the drawing-time or contact changes. Deploy was skipped, so those go live with this push.
-- Checks: duel `latency` locally (pass).
-- **Codex verify:** the 60-tick allowance cannot match an earlier press of the same ability.
-
-### 2026-12-09 — Claude Code — SYNC-01.7 predicted rival contact off by default again (owner)
-
-- **Start line:** `ownContact` in [`main.ts`](src/main.ts) (new opt-in key `roadster.ownContactTrial`).
-- Same release as the drawing-time entry below. Owner: "cars swap positions all of a sudden". Likely cause (not measured): your car is drawn ahead (prediction) while rivals are drawn behind (buffer + one-way delay), so the phone bumps a rival where it was, not where the room has it; the room's correction then snaps both cars. Contact prediction is now opt-in (`?ownContact=1`); own-car prediction itself stays on. `DUEL_OWN_CONTACT=1` runs the latency spec with it.
-- Checks: typecheck; `vitest` 1,395 before this flag change (flag only).
-- **Next:** a real fix needs rivals simulated at the same moment as your car (the NET inputs-plus-checkpoints design), not a tweak to SYNC-01.7.
-
-### 2026-12-09 — Claude Code — Private rooms: nobody's drawing time is cut short (owner)
-
-- **Start line:** `finalDrawingWindow:false` and `drawingSeconds + DRAWING_EXTRA_SECONDS` in [`duel-room.ts`](server/duel-room.ts); `DRAWING_EXTRA_SECONDS` in [`room-machine.ts`](src/online/room-machine.ts).
-- Range `4a76619` · this release (claimed and released in one commit). Owner: after the host submitted, the other driver's time dropped to 5 s (B35.3's shared final window). Now the first line changes nothing; every driver keeps the full 30 s plus 5 s for loading (35 s shown), and the race still starts early once every line is in. The machine keeps the B35.3 capability (its unit tests unchanged) but the room server no longer enables it. Server bundle changed: CI redeploys Render. Docs: PRIVATE_DUELS, B35.3 row withdrawn.
-- Checks: typecheck, `vitest` private-duels 26/26 (rewritten: host submits, guest still has > 25 s and no `finalDrawing`), room-machine 38/38.
-- **Codex verify:** nothing else shortens the window (preparation, Away seats). **Owner:** a two-phone private race where one submits early.

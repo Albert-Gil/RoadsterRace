@@ -1,0 +1,47 @@
+# NET-01 · Unity networking contracts and evidence (web project, no Unity)
+
+Status: **approved (owner 2026-12-12)**. Parent: [U4 networking breakdown](native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
+Owner answers: Q-NET-1–5 (2026-12-10, [decision log](native-unity-migration.md#decision-log)); Q-NET-6–8 (2026-12-12, below).
+
+## Goal
+
+Produce the three Unity-independent inputs that the C# port (NET-02) and the bake-off (NET-03) need: an approved
+decision record, a versioned wire contract with fixtures, and a recorded race corpus that the TypeScript simulation
+replays bit-exactly. Nothing here changes the live Colyseus protocol, the room server on Render, `src/core`, rules,
+compiler or track versions.
+
+## Tasks
+
+| ID | Role | Deliverable | Files the role may touch | Exit gate | Blocked by |
+| --- | --- | --- | --- | --- | --- |
+| NET-01.1 | PM | ADR-0011: inputs-plus-checkpoints target design; candidates A (.NET room server on the shared library), B (Photon Quantum) and C (keep Colyseus, port only client prediction; measured only if A and B both fail); the bake-off metrics and pass thresholds below; the Q-NET-4 floats/fixed-point rule; no cross-play (Q-NET-2). | `docs/adr/0011-*.md`, `docs/adr/README.md`, this plan | Owner approves the ADR | none |
+| NET-01.2 | Netcode | `docs/NET_PROTOCOL_V1.md` and JSON fixtures: join, line upload, press `{seat, tick, ability, sequence}`, relay, checksum, checkpoint/resync, finish and version gate. Specify input delay, the late-press window, duplicate and out-of-order sequences. Its own version namespace, so a web client can never join a Unity room. | `docs/NET_PROTOCOL_V1.md`, `fixtures/net/protocol/**`, `tests/unit/net-protocol.test.ts` (Q-NET-6) | Fixtures parse and round-trip in Vitest; `pnpm typecheck`, `pnpm test`, `pnpm build`; Codex review in `docs/reviews/` | NET-01.1 |
+| NET-01.3 | Netcode | Recorder `tools/duel-audit/record-net-corpus.mjs` driving the current TypeScript room simulation with scripted lines and presses. Saves lines, presses, a per-tick state hash (float64 bits) and a full state snapshot every 300 ticks for first-divergence reports. The hash is computed in the tool; `src/core` is not changed. Coverage: all ten registered circuits at 1, 2, 4 and 6 seats, plus 3 and 5 seats on two circuits; at least one race with contacts, a recovery, a Hop and a hazard crash. | `tools/duel-audit/record-net-corpus.mjs`, `fixtures/net/corpus/**`, `tests/unit/net-corpus.test.ts` (Q-NET-6) | Corpus replays bit-exactly in Vitest; `pnpm test:legacy` matches HEAD; corpus ≤ 5 MB in git (Q-NET-8); typecheck/test/build | none (queued after NET-01.2) |
+
+## Bake-off pass thresholds (Q-NET-7, approved 2026-12-12; recorded in ADR-0011)
+
+Measured at 150 ± 40 ms round trip with 1 % loss (NET-03.4 also reports 50 and 250 ms):
+
+| Metric | Pass |
+| --- | --- |
+| Visible correction | p95 ≤ 0.04 m |
+| Rival position error against server truth | p95 ≤ 0.25 m |
+| Own-car press-to-response | ≤ 1 rendered frame |
+| Data per seat | ≤ 2 KB/s |
+| Server CPU | At least two four-seat rooms on the chosen plan |
+| Drift | 0 full resyncs per 100 races |
+| Feel | Owner passes it on two iPhones |
+
+## Owner decisions (2026-12-12)
+
+- **Q-NET-6 A:** Netcode has a standing exception for `fixtures/net/**`, `tools/duel-audit/` and `tests/unit/net-*.test.ts`
+  for NET-01.2 and NET-01.3 (instead of splitting each into Netcode and Developer turns).
+- **Q-NET-7:** the thresholds above, as drafted by the PM.
+- **Q-NET-8 A:** the committed corpus stays at most 5 MB in total, compressed if needed.
+- **Q20:** preferred agents: Claude Code for PM and Netcode items; Codex reviews NET-01.2 (see the
+  [Next queue](../PROGRESS.md#next-queue)).
+
+## Out of scope
+
+Unity, C#, the .NET server, Photon, and any change to the live room protocol or Render configuration (NET-02 onward,
+after U1).
