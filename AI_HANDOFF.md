@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Queue refresh after U0.2 (owner Q39–Q41 A): close U0.2, add U0.3, U0.6, DOC-02, U0.10 owner check | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/native-unity-migration.md`, `docs/plans/pending/paddock-circuits-cup-owner-steps.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Queue refresh after U0.2 (Q39–Q41)
+
+- **Commits:** `dce97d2` (claim), `cfc13d0` (queue, plans, batch checklist), this release.
+- **Completed:** Queue review: only new entry since the last PM session is U0.2 (`0dbbc54`); no new reviews. U0.2 closed. Owner **Q39 A**: new **DOC-02**, a PM turn correcting only the stale current-version figures in `AGENTS.md` (rules 22, compiler 21 per the manifest; dated history kept). **Q40 A**: U0.10 web baseline (iPhone 15 and iPad Air) added to the [iPhone batch](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). **Q41 A**: U0.6 asset inventory queued for Graphics (ChatGPT/Codex). U0.3 added (needed by U1.4). Fixture rows (U0.3, U0.4, U0.5, U0.7) must regenerate the manifest. Next queue: 1 iPhone batch + U0.10 · 2 U1.1 · 3 DOC-02 · 4 U0.5 · 5 U0.4 · 6 U0.3 · 7 U0.6 · 8 U0.8 · 9 U0.7; U0.9 waits. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue), the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log). Also fixed the batch checklist's stale "row 3" pointer.
+- **Checks:** docs only; relative links in all edited files resolve (script, 0 missing). `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch and U0.10; Q23/Q24 have no recorded content and stay unpublished; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** PM (Claude Code) writes U1.1, ADR-0012 and the Unity role files (`claude --agent pm`, [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility)).
 
 ### 2026-12-12 — Claude Code (Developer) — U0.2 reference manifest
 
