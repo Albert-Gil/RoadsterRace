@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Queue refresh after the NET-01.2 review (B35.5 ID, NET-01.2 round 2, Q23/Q24) | `docs/plans/**`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Queue refresh after the NET-01.2 review
+
+- **Commits:** `a8a319e` (claim), `b77761a` (queue refresh), this release.
+- **Completed:** NET-01.2 round 2 is queued as **NET-01.2.1** (Netcode answers findings 1–7 of [review](docs/reviews/2026-12-12-codex-net-01-2.md) `009d1b6` and fixes the accepted ones) and **NET-01.2.2** (Codex re-review), with roles, files and exit gates in the [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks). Next queue row 2 and the Active plans row no longer say the review is pending. Queue order unchanged: iPhone batch · NET-01.2.1/NET-01.2.2 · U0.1.
+- **Not done:** B35.5, Q23 and Q24, named in the claim, have no source in the repo, the review or the handoff. No ID or question was written; those numbers stay unpublished until the owner supplies their content.
+- **Checks:** docs only, two plan files and this file. Relative links and anchors in them checked by script. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** content of B35.5, Q23 and Q24; iPhone batch; [OI-8](docs/OPEN_ISSUES.md); Q10/Q11 in force.
+- **Next action:** Netcode (Claude Code) claims and answers NET-01.2 findings 1-7 (`claude --agent netcode`, item NET-01.2.1, [response section](docs/reviews/2026-12-12-codex-net-01-2.md#response-by-the-author-of-the-reviewed-work)).
 
 ### 2026-12-12 - ChatGPT/Codex (Reviewer) - NET-01 review handoff encoding
 
