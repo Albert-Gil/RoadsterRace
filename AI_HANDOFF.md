@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| ChatGPT (PM) | 2026-12-12 | Record owner decision: Unity-only graphics and UX/UI | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/newport-visual-pass.md`, `docs/plans/pending/game-mode-consolidation.md`, `docs/plans/pending/native-unity-migration.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
