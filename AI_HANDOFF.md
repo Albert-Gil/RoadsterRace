@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | DOC-02 (current version figures in AGENTS.md); Q50 A, Q51, Q52 A; OI-3 row removal | `AGENTS.md` (version figures only), `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — DOC-02: AGENTS.md current version figures
+
+- **Commits:** `c6b0239` (claim), this commit (DOC-02, PROGRESS, entry, release).
+- **Completed:** DOC-02. Against [`fixtures/reference/manifest.json`](fixtures/reference/manifest.json) (rules 22, compiler 21, computer 4; `src/core/computer.ts` `COMPUTER_VERSION = 4`), three current-version claims in `AGENTS.md` were stale and now match: line 115 "Current handling uses rules v18" → v22; line 150 "Current physics is v18 and compiler v18" → v22 / v21; line 199 "COMPUTER_VERSION (currently 2)" → 4. Diff is numbers only (word diff: `v18→v22` ×2, `v18→v21`, `2→4`). Kept as history: line 162 "(compiler v18, rules v18)" (owner **Q52 A**), lines 121, 122, 126, 135, 141, 173, 177, 179, 187, 206, 208, 214 and every venue "vN" bullet; lines 228, 231, 240 already matched. Grep used: `rules v?N`, `compiler v?N`, `physics v?N`, `COMPUTER_VERSION`, `currently N`, `current…vN`. Owner **Q50 A** (a planning check with nothing new changes no files, no claim/commit/release) and **Q51** (keep the OI-8 row) recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue). Queue now 8 rows: 1 iPhone batch · 2 U0.10 · 3 U1.2 · 4 U0.5 · 5 U0.4 · 6 U0.3 · 7 U0.6 · 8 U0.8.
+- **Not done:** the approved OI-3 row deletion. Its gate (no live links to the row) failed: [`docs/benchmarks/README.md`](docs/benchmarks/README.md) line 25 still cites "pending, `OPEN_ISSUES.md` OI-3" for the PC frame-time benchmark, and [owner steps](docs/plans/pending/paddock-circuits-cup-owner-steps.md) still list OI-3.1–OI-3.4 with no queue row. Both files were outside this claim. Also stale and outside the claim: the queue copy in the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12) still shows DOC-02 as row 3.
+- **Proposed (owner questions):** **Q53** OI-3 cleanup: delete the row, point the benchmarks README at OI-3.3 in the owner-steps plan, and either keep OI-3.1–OI-3.4 as owner tasks or close them as superseded by the iPhone batch. **Q54** replace the U0/U1 plan's queue copy with a link to PROGRESS (one tracker).
+- **Checks:** docs only; word diff confirmed numbers-only; new relative links checked. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2.1 waits on a supported Unity Personal activation; OI-4 rider on the first Developer row that edits `src/`; Q53, Q54.
+- **Next action:** Unity (Claude Code) does **U1.2** (`claude --agent unity`, [Next queue](docs/plans/PROGRESS.md#next-queue) row 3); Q53/Q54 go to the next planning check.
 
 ### 2026-12-13 — Claude Code (PM) — Planning check; owner Q49 (ADR-0012 note)
 
