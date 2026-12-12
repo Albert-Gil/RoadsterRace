@@ -2,7 +2,7 @@
 
 Status: **approved (owner 2026-12-12)**: plan written under Q27 A; Q28–Q35 all answered A (see [owner decisions](#owner-decisions-2026-12-12)). Reference devices: iPhone 15 and iPad Air, both on iOS 26.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), packages U0 and U1.
-Related: [NET-01 plan](net-01-contracts.md) (wire contract, race corpus), [UX-08.1 mode-parity matrix](game-mode-consolidation.md)
+Related: [NET-01 plan](../archive/net-01-contracts.md) (wire contract, race corpus), [UX-08.1 mode-parity matrix](game-mode-consolidation.md)
 (absorbed by U0.8 below), [iOS test app](../../IOS_APP.md).
 
 ## Goal
@@ -93,17 +93,17 @@ Spending under the recommended answers: none in U0/U1.
 
 ## Next queue (adopted 2026-12-12)
 
-Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 stays where Q26 put it.
+Kept short; later U0 rows join as earlier ones finish. NET-01.2.5 done 2026-12-12 (`9d67324`); U0.7 added (Q38 A).
 
 | Order | ID | Role | Why here |
 | --- | --- | --- | --- |
 | 1 | iPhone batch | Owner | Unchanged, runs alongside |
-| 2 | NET-01.2.5 | Netcode | Q26: right after U0.1 |
-| 3 | U0.2 | Developer | Unblocks U0.3, U0.4, U0.5, U0.7 |
-| 4 | U1.1 | PM | Needs only Q28–Q33; unblocks the Mac/CI path early |
-| 5 | U0.5 | Developer | Needed by U0.4 round-trip and U1.4 |
-| 6 | U0.4 | Developer | Compiler fixtures |
-| 7 | U0.8 | PM | Parity matrix for owner review |
+| 2 | U0.2 | Developer | Unblocks U0.3, U0.4, U0.5, U0.7 |
+| 3 | U1.1 | PM | Needs only Q28–Q33; unblocks the Mac/CI path early |
+| 4 | U0.5 | Developer | Needed by U0.4 round-trip and U1.4 |
+| 5 | U0.4 | Developer | Compiler fixtures |
+| 6 | U0.8 | PM | Parity matrix for owner review |
+| 7 | U0.7 | Developer | Small; needs only U0.2 (Q38 A) |
 
 ## Out of scope
 

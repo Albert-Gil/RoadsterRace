@@ -2,7 +2,7 @@
 
 Status: **draft, round 2 corrected** (NET-01.2.3, 2026-12-12: the owner-authorized corrections for the [round-2 findings](reviews/2026-12-12-codex-net-01-2.md#round-2)
 R2.1–R2.5, after NET-01.2.1 answered round 1; owner disposition pending). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
-Plan: [NET-01](plans/pending/net-01-contracts.md#tasks). Fixtures: [`fixtures/net/protocol/`](../fixtures/net/protocol/),
+Plan: [NET-01](plans/archive/net-01-contracts.md#tasks). Fixtures: [`fixtures/net/protocol/`](../fixtures/net/protocol/),
 checked by [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts).
 
 This is the wire contract between the native (Unity) client and its room server. It is **not** the live web protocol:

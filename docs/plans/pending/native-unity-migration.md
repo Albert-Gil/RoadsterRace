@@ -42,7 +42,7 @@ Sizes: S ≤ 1 focused session, M ≤ 2–3 sessions. Each task lists its verifi
 
 ### NET-01 · Contracts and evidence (can start now, in the web project)
 
-Implementation plan: [net-01-contracts.md](net-01-contracts.md) (approved 2026-12-12).
+Implementation plan: [net-01-contracts.md](../archive/net-01-contracts.md) (approved 2026-12-12).
 
 | Code | Task / deliverable | Size | Verification | Blocked by |
 | --- | --- | --- | --- | --- |
@@ -94,7 +94,7 @@ Implementation plan: [net-01-contracts.md](net-01-contracts.md) (approved 2026-1
 
 **Answered 2026-12-10 (owner):** Q-NET-2 yes: no cross-play; the web game stays live on its own Colyseus server until
 cutover. Q-NET-1, Q-NET-3, Q-NET-4 and Q-NET-5: "whatever is best", recorded as the recommendation (yes). Next:
-The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan](net-01-contracts.md) (Q-NET-6–8 answered there).
+The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan](../archive/net-01-contracts.md) (Q-NET-6–8 answered there).
 
 - **Q-NET-1 Direction:** adopt the inputs-plus-checkpoints hybrid as the target, with a bake-off against Photon Quantum before production work. *Recommended: yes.*
 - **Q-NET-2 Cross-play:** web and Unity players cannot race each other during the beta (separate servers, version-gated). *Recommended: yes, no cross-play until cutover.*
@@ -106,6 +106,7 @@ The NET-01.1–01.3 implementation plan was approved on 2026-12-12: [NET-01 plan
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-12 (Q36–Q38) | Q36 A: no further Codex check of NET-01.2.5 (`9d67324`); Q26 stands. Q37 A: the [NET-01 plan](../archive/net-01-contracts.md) is archived and the PM fixes its links in ADR-0011, `NET_PROTOCOL_V1.md` and the NET-01.2 review (links only). Q38 A: U0.7 save schema reference joins the Next queue as row 7. | Spec and reference only, each fix has a regression trace with a negative control, and NET-02 is reviewed by Codex anyway; U0.7 is small and needs only U0.2. |
 | 2026-12-12 (Q27–Q35) | Q27 A: U0.1 written in the queue-review session. [U0/U1 delivery plan](unity-u0-u1-delivery.md) approved with Q28–Q35 all A: GitHub-hosted macOS builds; Apple Developer Program at U5; Unity 6 LTS Personal; reference devices iPhone 15 and iPad Air on iOS 26, floor at U5; project in `unity/`; Unity role by the PM in U1.1; web saves documented only; ORG/Valor deferred. | No spending in U0/U1; one repository and one turn system; device floor needs U1 numbers first. |
 | 2026-12-12 (Q26) | Q26: NET-01.2.4 found a new P1 (checkpoint replay hangs after an early client finish) and a P2 (ability missing from the consistency check); one targeted Netcode fix, NET-01.2.5, after U0.1, with no Codex recheck. | The fix is small in the TypeScript reference and cheapest before a C# receiver is written from the spec; the probe and its negative control are the evidence. |
 | 2026-12-12 (Q25) | Q25 B: NET-01.2 settled as corrected by NET-01.2.3 after the two-round review limit; Codex checks it once (NET-01.2.4), not blocking U0.1 or NET-02. U0.1 moves ahead of that check. | Both review rounds found real P1 defects, so one more independent look is cheap insurance; NET-02 waits on U1 anyway. |
