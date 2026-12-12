@@ -15,7 +15,7 @@ The owner reported OI-3 passed on 2026-12-02 (America/Los_Angeles). That report 
 
 ## iPhone batch (2026-12-10)
 
-One physical-iPhone session for every released item still waiting on a device check ([Next queue](../PROGRESS.md#next-queue) row 1). Use the live Pages build and the public room server; record pass/fail, build, iPhone model and orientation for each ID. A failure goes to the role in brackets as a new Next-queue item.
+One physical-iPhone session for every released item still waiting on a device check ([Next queue](../PROGRESS.md#next-queue) row 1). Use the live Pages build and the public room server; record pass/fail, build, iPhone model and orientation for each ID. A failure goes to the role in brackets as a new Next-queue item. The [U0.10](unity-u0-u1-delivery.md#u0-tasks--reference-baseline) web performance baseline (iPhone 15 and iPad Air) left this batch on 2026-12-12 (owner Q46 B) and is its own owner row ([Next queue](../PROGRESS.md#next-queue) row 2), so it can be recorded before the rest of the batch.
 
 | ID | Check | Fix role | Result |
 | --- | --- | --- | --- |
@@ -29,4 +29,3 @@ One physical-iPhone session for every released item still waiting on a device ch
 | RESP-11 | Menus and screens fit without clipping on your iPhone, both orientations ([plan](responsive-ui.md)) | UX/UI | pending |
 | CAM-05.3 | Race camera: Follow default, pinch and +/- zoom, Settings › Whole course ([plan](race-camera-zoom.md)) | Developer | pending |
 | SYNC-04.5 | Own car and rivals look smooth online with prediction on (`?ownPredict=0` to compare) ([plan](online-prediction-refresh.md)) | Netcode | pending |
-| U0.10 | Web performance baseline on iPhone 15 **and** iPad Air (Q31, Q40 A): Capacitor app, Newport Island and Tahoe or Yosemite, Auto and Medium tiers; frame time p50/p95/p99, memory, thermal state after 10 minutes racing, load time, app size; record device model, iOS version and build ([plan](unity-u0-u1-delivery.md#u0-tasks--reference-baseline)) | Developer (metrics export only if the existing diagnostics cannot produce these) | pending |

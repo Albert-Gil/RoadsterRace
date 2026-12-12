@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | Record owner Q45 A (queue U1.2 after DOC-02 once U1.1 is accepted; U0.7 waits) and Q46 B (U0.10 gets its own owner row) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/paddock-circuits-cup-owner-steps.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — Planning check; owner Q45–Q46
+
+- **Commits:** `8a3b634` (claim), this commit (records the answers and releases the turn).
+- **Completed:** Planning check: no handoff entries or reviews since `c13422e`. Owner **Q45 A**: [U1.2](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) (Unity, Claude Code) goes in directly after DOC-02 once the owner accepts U1.1; the owner adds the Unity Personal licence as GitHub secrets before its CI runs; U0.7 joins U0.9 on the waiting list. **Q46 B**: U0.10 web performance baseline leaves the [iPhone batch](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10) and is its own owner row (row 2). Next queue: 1 iPhone batch · 2 U0.10 · 3 U1.1 · 4 DOC-02 · 5 U0.5 · 6 U0.4 · 7 U0.3 · 8 U0.6 · 9 U0.8. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue) and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12).
+- **Not done:** the Unity plan's decision log was not claimed this turn; Q45–Q46 are recorded in PROGRESS and the U0/U1 plan only.
+- **Checks:** docs only; relative links in edited files resolve. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; OI-8 decided (Q11); OI-4 scheduled as a rider.
+- **Next action:** PM (Claude Code) writes U1.1, ADR-0012 and the Unity role files (`claude --agent pm`, [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility)).
 
 ### 2026-12-12 — Claude Code (PM) — Planning check; owner Q42–Q44
 
