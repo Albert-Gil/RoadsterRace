@@ -1,0 +1,58 @@
+{
+  "name": "NET-01.2.5 P1 (OI-9): the client's cars all finish at tick 1216 after a drift, the server's at 1218; the scheduled checkpoint at 1218 has no settled state on the client, which counts one full resync and adopts instead of replaying a finished race forever",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 1258,
+  "timing": {
+    "checksumEvery": 1217,
+    "checkpointEvery": 1218
+  },
+  "clients": [
+    {
+      "seat": 0,
+      "up": 3,
+      "down": 4,
+      "presses": [],
+      "drift": {
+        "tick": 1158,
+        "car": 1,
+        "speed": 0.8
+      }
+    },
+    {
+      "seat": 1,
+      "up": 3,
+      "down": 4,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [],
+    "clients": [
+      {
+        "seat": 0,
+        "fullResyncs": 1,
+        "numericCorrections": 0,
+        "checkpointsCompared": 1,
+        "resyncRequests": 0,
+        "resyncReplies": 0
+      }
+    ],
+    "agreement": [
+      {
+        "diverged": 58
+      },
+      {
+        "diverged": 0
+      }
+    ],
+    "minCompared": 1
+  },
+  "controls": [
+    {
+      "ablate": "finish-stall",
+      "expect": {
+        "throws": "settled replay cannot advance past 1216"
+      }
+    }
+  ]
+}

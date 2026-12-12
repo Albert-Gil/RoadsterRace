@@ -214,7 +214,8 @@ export function verifyCheckpoint(m: unknown, scratch: LocalRace, seats?: number)
 // ---------------------------------------------------------------------------------------------------------------
 // The trace: one server and one client per seat over a deterministic network.
 
-export type CorruptKind = 'state' | 'hash' | 'car-version' | 'queued-hop' | 'acks-missing' | 'pending-beyond-ack' | 'tick';
+/** pending-ability swaps the ability of the first pending press (same seat, sequence and tick; the hash stays valid). */
+export type CorruptKind = 'state' | 'hash' | 'car-version' | 'queued-hop' | 'acks-missing' | 'pending-beyond-ack' | 'tick' | 'pending-ability';
 export interface TraceClient {
   seat: number; up: number; down: number;
   /** Presses at the client's own race tick (applied before that step), as the player would make them. */
@@ -237,7 +238,7 @@ export interface TraceClient {
   corrupt?: { nth: number; kind: CorruptKind }[];
 }
 export type Ablation = 'deferral' | 'cancellation' | 'pending' | 'epoch-fifo' | 'input-gate' | 'boundary' | 'arrival-order' | 'settled-compare'
-  | 'checkpoint-validation' | 'lead';
+  | 'checkpoint-validation' | 'lead' | 'finish-stall' | 'ability-compare';
 export interface TraceSpec {
   lines: DrawSample[][]; circuit: string; laps: number; gridRotation: number; ticks: number; countdown?: number; timing?: Partial<Timing>; clients: TraceClient[];
   /** The server receives each tick's messages grouped by seat in descending seat order (FIFO within a connection kept). */
@@ -247,7 +248,9 @@ export interface TraceSpec {
    * epoch-fifo (one FIFO per direction shared by every connection), input-gate (a rejoining client presses before its
    * bootstrap), boundary (bootstrap built when the join arrives, before the batch is judged), arrival-order (judge and
    * apply in arrival order), settled-compare (compare a correction with speculative history and keep pre-checkpoint
-   * history), checkpoint-validation (adopt without verifying), lead (no client step before the server's tick 0).
+   * history), checkpoint-validation (adopt without verifying), lead (no client step before the server's tick 0),
+   * finish-stall (the settled replay keeps stepping a finished race; it throws instead of hanging), ability-compare (the
+   * consistency check compares a pending press's tick but not its ability).
    */
   ablate?: Ablation;
 }
@@ -360,7 +363,9 @@ class ClientSim {
   /**
    * Section 7: the settled state at `tick`: the client's history replayed with confirmed inputs only, from just before
    * its earliest unconfirmed input. Every press the server had judged by then is confirmed on this connection (its relay
-   * or rejection precedes the checkpoint), so this is what the server simulated.
+   * or rejection precedes the checkpoint), so this is what the server simulated. `null` when there is none: no history
+   * at the base, or the replay cannot reach `tick` because every car of this race finished before it (section 7,
+   * "Settled state unavailable"); the caller then counts a full resync and adopts.
    */
   settled(tick: number): { snapshot: RaceSnapshot; hash: string } | null {
     let base = Math.min(tick, this.race.tick);
@@ -369,9 +374,15 @@ class ClientSim {
     if (!saved) return null;
     if (base === tick) return saved;
     restoreSnapshot(this.scratch, saved.snapshot);
+    let stalled = 0;
     while (this.scratch.tick < tick) {
       for (const e of this.inputs.get(this.scratch.tick) ?? []) if (e.confirmed) e.ability === 'hop' ? this.scratch.pressHop(e.seat) : this.scratch.pressThrust(e.seat);
+      const before = this.scratch.tick;
       this.scratch.step(); this.scratch.drainEvents();
+      if (this.scratch.tick > before) continue;
+      // The old loop waited here forever (NET-01.2.4 P1); the control fails fast instead of hanging the test.
+      if (this.spec.ablate !== 'finish-stall') return null;
+      if (++stalled > 1000) throw new Error(`settled replay cannot advance past ${before}`);
     }
     return { snapshot: raceSnapshot(this.scratch), hash: stateHash(this.scratch) };
   }
@@ -393,16 +404,24 @@ class ClientSim {
   /** Section 6.2/7.1 consistency of a verified checkpoint with what this connection has already settled. */
   inconsistency(msg: CheckpointMessage, own: number): string | null {
     const acks = new Map(msg.acks.map(a => [a.seat, a.sequence]));
-    const pending = new Map(msg.pending.map(p => [`${p.seat}#${p.sequence}`, p.tick]));
+    // The full command: tick and ability (the state hash excludes pending input, so nothing else catches a swap).
+    const ability = (a: Ability) => (this.spec.ablate === 'ability-compare' ? 'any' : a);
+    const pending = new Map(msg.pending.map(p => [`${p.seat}#${p.sequence}`, `${p.tick}:${ability(p.ability)}`]));
     for (let s = 0; s < this.seats; s++) {
       if (acks.get(s)! < this.lastAcks[s]) return `seat ${s} cursor went back`;
       if (acks.get(s)! < this.relayedUpTo[s]) return `seat ${s} cursor behind a relay`;
     }
     for (const seq of [...this.accepted.keys(), ...this.rejected]) if (seq > acks.get(own)!) return 'own settled press beyond cursor';
-    for (const [seq] of this.pendingOwn) if (seq <= acks.get(own)! && !pending.has(`${own}#${seq}`)) return 'judged own press neither settled nor pending';
+    for (const [seq, p] of this.pendingOwn) if (seq <= acks.get(own)!) {
+      const entry = pending.get(`${own}#${seq}`);
+      if (!entry) return 'judged own press neither settled nor pending';
+      if (!entry.endsWith(`:${ability(p.ability)}`)) return 'own press pending with another ability';
+    }
     for (const [k, list] of this.inputs) for (const e of list) {
       if (!e.confirmed || k < msg.tick) continue;
-      if (pending.get(`${e.seat}#${e.sequence}`) !== k) return 'relayed press missing from pending';
+      const entry = pending.get(`${e.seat}#${e.sequence}`);
+      if (entry === `${k}:${ability(e.ability)}`) continue;
+      return entry?.startsWith(`${k}:`) ? 'relayed press pending with another ability' : 'relayed press missing from pending';
     }
     for (const p of msg.pending) {
       if (p.seat === own && this.rejected.has(p.sequence)) return 'rejected press pending';
@@ -457,6 +476,7 @@ export function runTrace(spec: TraceSpec) {
     if (kind === 'acks-missing') m.acks = [];
     if (kind === 'pending-beyond-ack') m.pending = [...m.pending, { seat: 0, ability: 'thrust', sequence: 999, tick: m.tick + 1000 }];
     if (kind === 'tick') m.state.tick = m.tick + 1;
+    if (kind === 'pending-ability') m.pending = m.pending.map((p, k) => (k ? p : { ...p, ability: p.ability === 'hop' ? 'thrust' : 'hop' }));
     return m;
   };
   const toClient = (i: number, msg: Msg) => {

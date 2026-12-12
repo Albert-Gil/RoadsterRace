@@ -2,19 +2,24 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { RULES } from '../../src/core/rules';
-import { createRace, raceSnapshot, type CorpusRace } from '../../tools/duel-audit/net-corpus';
-import { classifyDrift, clientTarget, DRAFT_TIMING, MIN_PONGS, paceSteps, runTrace, SNAP_TICKS, timingProblems, type Bootstrap, type ClientStats,
-  type CorruptKind, type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
+import { createRace, encodeSnapshot, raceSnapshot, stateHash, type CorpusRace } from '../../tools/duel-audit/net-corpus';
+import { classifyDrift, clientTarget, DRAFT_TIMING, MIN_PONGS, paceSteps, runTrace, SNAP_TICKS, timingProblems, verifyCheckpoint, type Bootstrap, type ClientStats,
+  type CheckpointMessage, type CorruptKind, type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
 
 // NET-01.2.1 / NET-01.2.3: message traces for docs/NET_PROTOCOL_V1.md sections 6 and 7, played by a reference server and one
 // client per seat over a deterministic network (delays in whole ticks, one ordered channel per connection and direction)
 // with the real LocalRace on every side. Each trace states the server's verdicts and the client lifecycle counters; its
-// controls switch one rule off and state the failure that follows. Traces 09-23 are the NET-01.2.2 round-2 regressions.
+// controls switch one rule off and state the failure that follows. Traces 09-23 are the NET-01.2.2 round-2 regressions;
+// 24-26 are the NET-01.2.5 fixes of the NET-01.2.4 check (an early finish before a checkpoint, a swapped pending ability).
 const dir = new URL('../../fixtures/net/protocol/traces/', import.meta.url);
 const corpus = (id: string) => JSON.parse(gunzipSync(readFileSync(new URL(`../../fixtures/net/corpus/${id}.json.gz`, import.meta.url))).toString('utf8')) as CorpusRace;
 type Expect = {
   results?: unknown[]; recoveries?: number[]; clients?: (Partial<ClientStats> & { seat: number })[]; server?: Partial<ServerStats>;
   bootstraps?: Partial<Bootstrap>[]; agreement?: { diverged: number }[]; appliedOrder?: boolean[]; diverges?: boolean; stillDiffers?: boolean;
+  /** Fewest ticks each client compares with the server (default 101); a race that ends at the adopted checkpoint has 1. */
+  minCompared?: number;
+  /** A control that must fail fast with this message instead of hanging (finish-stall). */
+  throws?: string;
 };
 interface Trace { name: string; corpus: string; ticks: number; timing?: TraceSpec['timing']; arrival?: TraceSpec['arrival']; clients: TraceClient[];
   expect: Expect; controls?: { ablate: TraceSpec['ablate']; expect: Expect }[] }
@@ -43,10 +48,12 @@ const check = (out: Out, e: Expect) => {
 /** The contract every run must keep, whatever its network: checked independently of hash agreement. */
 const invariants = (out: Out, trace: Trace) => {
   for (const [i, a] of out.agreement.entries()) {
-    expect(a.compared, `client ${i} compared ticks`).toBeGreaterThan(100);
+    expect(a.compared, `client ${i} compared ticks`).toBeGreaterThanOrEqual(trace.expect.minCompared ?? 101);
     expect(a.differing, `client ${i} differing ticks`).toBe(0);
     expect(a.diverged, `client ${i} ticks it showed differently before a correction`).toBe(trace.expect.agreement?.[i].diverged ?? 0);
-    expect(out.stats[i].fullResyncs, `client ${i} full resyncs`).toBe(0);
+    // Zero unless the trace states otherwise: a race that already differs in an exact field (24, 25) resyncs fully once.
+    const fullResyncs = trace.expect.clients?.find(c => c.seat === trace.clients[i].seat)?.fullResyncs ?? 0;
+    expect(out.stats[i].fullResyncs, `client ${i} full resyncs`).toBe(fullResyncs);
     expect(out.stats[i].belowFloor, `client ${i} rewinds below its floor`).toBe(0);
     // Section 6.2: every client applies the server's presses at the same ticks in the same order.
     expect(out.appliedOrder[i].matches, `client ${i} application order`).toBe(true);
@@ -76,6 +83,7 @@ describe('native protocol message traces', () => {
     check(out, trace.expect);
     invariants(out, trace);
     for (const control of trace.controls ?? []) {
+      if (control.expect.throws) { expect(() => play(trace, control.ablate)).toThrow(control.expect.throws); continue; }
       const ablated = play(trace, control.ablate);
       check(ablated, control.expect);
       if (control.expect.diverges) expect(ablated.agreement.some(a => a.diverged > 0), `without ${control.ablate} a client diverges`).toBe(true);
@@ -143,6 +151,24 @@ describe('round-2 regressions and interactions (NET-01.2.2 R2.1-R2.5)', () => {
       for (const s of out.stats) expect(s.pingsSent).toBeGreaterThanOrEqual(MIN_PONGS);
     }
   });
+});
+
+describe('NET-01.2.4 check findings (NET-01.2.5)', () => {
+  it('P2: a verified checkpoint that relabels a relayed Hop as Thrust is inconsistent with the connection', () => {
+    // The reviewer's probe: the hash is valid (pending input is outside it), so only the consistency check can catch it.
+    const trace = byName('01-'), race = corpus('coastal-launch-2p-1l');
+    const client = play({ ...trace, corpus: 'coastal-launch-2p-1l', clients: [{ seat: 0, up: 3, down: 4, presses: [] }, { seat: 1, up: 3, down: 4, presses: [] }] },
+      undefined, { ticks: 0 }).clients[0];
+    const server = createRace(race.circuit, race.laps, race.gridRotation, race.lines);
+    while (server.tick < 303) server.step();
+    const checkpoint: CheckpointMessage = { t: 'checkpoint', round: 1, reason: 'scheduled', tick: 303, hash: stateHash(server), state: encodeSnapshot(raceSnapshot(server)),
+      acks: [{ seat: 0, sequence: 0 }, { seat: 1, sequence: 1 }], pending: [{ seat: 1, sequence: 1, tick: 304, ability: 'thrust' }] };
+    client.add(304, { seat: 1, sequence: 1, ability: 'hop', confirmed: true });
+    client.relayedUpTo[1] = 1;
+    expect('snapshot' in verifyCheckpoint(checkpoint, client.scratch, 2)).toBe(true);
+    expect(client.inconsistency(checkpoint, 0)).toBe('relayed press pending with another ability');
+    expect(client.inconsistency({ ...checkpoint, pending: [{ ...checkpoint.pending[0], ability: 'hop' }] }, 0)).toBeNull();
+  }, 120_000);
 });
 
 describe('client clock (section 6.1)', () => {

@@ -218,6 +218,12 @@ adopted checkpoint (section 7.1); a relay that would need one asks for `resync` 
     Q-NET-4 float rule allows these, and the bake-off reports their size at p99. Otherwise it is a **full resync**.
     Only full resyncs count against Q-NET-7's zero per 100 races (owner confirmation 2026-12-12).
   - Adopting (section 7.1) blends the visible car over a few frames.
+  - **Settled state unavailable.** The replay to `B` stops as soon as a step does not advance the tick: every car of
+    the client's race finished before `B`, so its race cannot reach the boundary. There is then no settled `H[B]`; the
+    client counts a **full resync** (its race tick already differs, an exact field) and adopts the verified checkpoint.
+    This applies to scheduled checkpoints and resync replies alike; a receiver must never wait for a finished race to
+    reach `B` (traces [`24`](../fixtures/net/protocol/traces/24-early-finish-scheduled-checkpoint.json) and
+    [`25`](../fixtures/net/protocol/traces/25-early-finish-resync-reply.json); NET-01.2.5, OI-9).
 - The **corpus hash stays exact**: the C# port must reproduce every recorded hash bit for bit (ADR-0011 §6). Only the
   online drift policy above has a tolerance.
 
@@ -237,7 +243,10 @@ Reference: `classifyDrift`, `verifyCheckpoint`, `clientTarget` and `paceSteps` i
 4. Integrity: the state restored into **scratch** race state hashes (section 8) to `hash`.
 5. Consistency with the connection (not for a bootstrap, which starts from nothing): no ack lower than an earlier
    checkpoint's or than a sequence already relayed or settled for that seat; every own unsettled press with
-   `sequence <=` its ack, and every relayed press with `E >= tick`, appears in `pending` at the same tick.
+   `sequence <=` its ack, and every relayed press with `E >= tick`, appears in `pending` at the same tick **with the
+   same ability**. The full command is compared: the hash excludes pending input, so nothing else catches a checkpoint
+   that relabels a relayed Hop as Thrust (trace
+   [`26`](../fixtures/net/protocol/traces/26-relayed-ability-mismatch.json); NET-01.2.5).
 
 **Adopt.** Restore `H[tick]` from the verified state; drop authoritative presses at `tick` or later and add those in
 `pending`; move each own unsettled press stamped before `tick` to `tick` (it was not judged before the boundary, so it
@@ -341,8 +350,11 @@ compiler, contact, checkpoint or track version change (ADR-0011 consequences).
   resent press), and optionally the server's arrival order. It lists the server verdicts, server recoveries, client
   counters, server fencing counts and bootstrap contents it expects. `controls` switch off one rule (checksum
   deferral, rejection cancellation, bootstrap `pending`, settled comparison, per-connection order, the bootstrap
-  input gate, the batch boundary, the shared application order, checkpoint verification, the startup lead) and state
-  the failure that follows. Traces 09–23 are the round-2 regressions and their interactions.
+  input gate, the batch boundary, the shared application order, checkpoint verification, the startup lead, the stop
+  of a settled replay at a finished race, the ability comparison) and state the failure that follows. Traces 09–23 are
+  the round-2 regressions and their interactions. Traces 24–26 are the NET-01.2.5 regressions: an early client finish
+  before a scheduled checkpoint (24) or a resync reply (25), one full resync each, whose control must fail fast rather
+  than hang; and a live checkpoint relabelling a relayed Hop (26), rejected, whose control adopts it and diverges.
 
 [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts) validates every fixture against the field
 tables above (the checkpoint snapshot field by field, with the section 8 types), checks that JSON round-trips them
@@ -350,7 +362,7 @@ unchanged, runs the press cases through the reference judge, and decodes, restor
 replays 60 ticks against the recording. [`tests/unit/net-trace.test.ts`](../tests/unit/net-trace.test.ts) plays each
 trace through [`tools/duel-audit/net-trace.ts`](../tools/duel-audit/net-trace.ts): a reference server and one client per
 seat running the real `LocalRace`, over one ordered channel per connection and direction. Every client must end on the
-server's hash at every tick from its last adopted checkpoint, with no full resync and no rewind below that floor, apply
+server's hash at every tick from its last adopted checkpoint, with no full resync (traces 24–25 state their one) and no rewind below that floor, apply
 the same presses in the same order as the server (checked separately from the hash, which independent press flags can
 hide), and keep sequences increasing per seat and continuous per connection. It is a specification check with exact
 tick delays and no loss, not a latency or correction measurement; those belong to the NET-03.4 bake-off.
