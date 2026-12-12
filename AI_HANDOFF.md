@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (PM) | 2026-12-12 | U1.1 owner acceptance and Q45 queue | docs/adr/, docs/roles/, docs/plans/, AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Codex (PM) — U1.1 accepted, Q45 A applied
+
+- Commits: `43b961e` claim, `e729471` acceptance and queue, this entry releases. Owner approved [ADR-0012](docs/adr/0012-unity-ios-baseline.md) and [Unity role](docs/roles/unity.md) from `73f0e51`, confirmed Q30 eligibility and Q28 fallback Mac access.
+- U1.2 (Unity, Claude Code) follows DOC-02 before U0.5. Hosted Personal activation remains blocked, Mac toolchain untested. Local build cannot waive CI, owner install/launch or Reviewer checks. No new OI.
+- Verified six published docs and queue order. Reused U1.1 typecheck, 1,576 tests and build on unchanged application. Pages and Capacitor CI passed on `73f0e51`. No rerun, legacy, browser, duel, Unity or hardware checks for status-only changes.
+- Next: **DOC-02** (PM), [Next queue](docs/plans/PROGRESS.md#next-queue). Compare current version figures in AGENTS.md with fixtures/reference/manifest.json, numbers only, preserve history and present diff for owner review.
 
 ### 2026-12-12 — Codex (PM) — U1.1 proposed, owner acceptance pending
 
