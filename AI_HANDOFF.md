@@ -32,6 +32,15 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-12 — Claude Code (PM) — NET-01.1 ADR-0011
+
+- **Start line:** [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks), item NET-01.1.
+- **Commits.** Owner commits the claim and this release (files written from a cloud session; no git access here).
+- **Completed:** [ADR-0011](docs/adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) accepted: inputs-plus-checkpoints target, candidates A/B/C, Q-NET-7 thresholds (every row must pass; Feel is the owner's call), Q-NET-4 float rule, no cross-play. ADR index, NET-01 plan and Next queue updated (NET-01.1 closed, rows renumbered).
+- **Owner decisions:** Q-NET-9 yes (A wins if A and B both pass, unless the owner prefers B on feel); Q-NET-10 yes (ADR-0011 supersedes no ADR; the NET-03.4 ADR supersedes 0001/0002 for Unity only). Also accepted: if C is measured and fails, work returns to the owner with numbers; .NET version pinned at NET-02.1; corpus re-recorded after any rules/compiler/track version change.
+- **Checks:** docs only; relative links in the touched files checked by script. `pnpm typecheck/test/build` not run (no code changed).
+- **Next action:** next agent item is GFX-01 (Graphics) per the [Next queue](docs/plans/PROGRESS.md#next-queue); NET-01.2 (Netcode) follows SYNC-01.1d.
+
 ### 2026-12-12 — Claude Code (PM) — Queue refresh: NET-01 plan, GFX-01, UX-14
 
 - **Start line:** [Next queue](docs/plans/PROGRESS.md#next-queue); [NET-01 plan](docs/plans/pending/net-01-contracts.md).

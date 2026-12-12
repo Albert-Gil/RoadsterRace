@@ -1,7 +1,8 @@
 # NET-01 · Unity networking contracts and evidence (web project, no Unity)
 
 Status: **approved (owner 2026-12-12)**. Parent: [U4 networking breakdown](native-unity-migration.md#u4-networking-breakdown-net-owner-2026-12-09).
-Owner answers: Q-NET-1–5 (2026-12-10, [decision log](native-unity-migration.md#decision-log)); Q-NET-6–8 (2026-12-12, below).
+Owner answers: Q-NET-1–5 (2026-12-10, [decision log](native-unity-migration.md#decision-log)); Q-NET-6–10 (2026-12-12, below).
+Progress: **NET-01.1 done 2026-12-12** — [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) accepted. NET-01.2 next.
 
 ## Goal
 
@@ -38,6 +39,8 @@ Measured at 150 ± 40 ms round trip with 1 % loss (NET-03.4 also reports 50 and 
   for NET-01.2 and NET-01.3 (instead of splitting each into Netcode and Developer turns).
 - **Q-NET-7:** the thresholds above, as drafted by the PM.
 - **Q-NET-8 A:** the committed corpus stays at most 5 MB in total, compressed if needed.
+- **Q-NET-9 yes:** if A and B both pass the bake-off, A is chosen unless the owner prefers B on feel.
+- **Q-NET-10 yes:** ADR-0011 supersedes no existing ADR; the NET-03.4 record adds an ADR that supersedes 0001 and 0002 for the Unity stack only.
 - **Q20:** preferred agents: Claude Code for PM and Netcode items; Codex reviews NET-01.2 (see the
   [Next queue](../PROGRESS.md#next-queue)).
 
