@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-12 | U0.2 reference manifest (owner approved the plan; no `package.json` script) | `tools/reference-manifest.ts`, `tools/reference-manifest.mjs`, `fixtures/reference/manifest.json`, `tests/unit/reference-manifest.test.ts`; status rows in `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`; `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (Developer) — U0.2 reference manifest
+
+- **Commits:** `7fa2dee` (claim), `0dbbc54` (manifest tool, fixture, test), this release (plan and PROGRESS status, handoff).
+- **Completed:** [U0.2](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline). [`fixtures/reference/manifest.json`](fixtures/reference/manifest.json) records rules 22, compiler 21, CPU 4, contact 2, checkpoint 1; 10 circuits with versions and 9 URL aliases; duel protocol 12, cup 1, native net `v` 1 / `stateHash` 1; series 2, tournament 1, lap record 1, progression 1, challenges 1, preferences 1, cup 1; 14 localStorage keys, 1 sessionStorage key and IndexedDB `roadster-race-laps` v1, each tagged preferences/progress/records/online identity/device; one SHA-256 per fixture set (`fixtures/net/*`, later `fixtures/reference/*`), text hashed with LF. Regenerate with `node tools/reference-manifest.mjs` (no `package.json` script, owner choice); it refuses to write while a storage key is unlisted.
+- **Test:** [`tests/unit/reference-manifest.test.ts`](tests/unit/reference-manifest.test.ts) (9 tests) fails, naming the field, when code and manifest disagree, and when a `roadster…` literal appears in a storage file without an entry. Live negative controls: `RULES.version` 23 → `versions.rules: manifest 22, code 23`; an unlisted `'roadster-probe-v1'` in `stale-build.ts` → reported; both reverted.
+- **Notes for later rows:** inline save versions and keys (for example in `src/main.ts`, `duels/seat.ts`) are checked against source text, so moving them means updating `tools/reference-manifest.ts`. New fixture sets under `fixtures/reference/` (U0.3–U0.5, U0.7) join the manifest automatically; their rows must regenerate it.
+- **Checks run:** `pnpm typecheck`; `pnpm test` 1,576/1,576 (142 files); `pnpm build`. **Not run:** `pnpm test:legacy` and browser suites (no `src/` change).
+- **Not done:** removing U0.2 from the PROGRESS Next queue table is left to the PM.
+- **Unresolved:** iPhone batch; Q23/Q24 unpublished; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** PM (Claude Code) takes U1.1 ADR-0012 (`claude --agent pm`, [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility)); the owner asked for U0.5, U0.4 and U0.7 next, each in its own Developer session (`claude --agent developer`).
 
 ### 2026-12-12 — Claude Code (PM) — NET-01 archived; queue refresh (Q36–Q38)
 

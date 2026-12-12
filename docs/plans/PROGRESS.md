@@ -49,7 +49,7 @@ The 2026-12-03 playtest notes map to the tasks above. The first lobby changes ar
 | [Private Multiplayer 2.0](pending/private-multiplayer-2.md) | Foundations, lifecycle, GP and Radio implemented; validation, rollout, B32.3 phone verification and B29/B30 remain. §14 is the detailed B-ticket ledger; do not duplicate it here. |
 | [Online prediction and server refresh](pending/online-prediction-refresh.md) | Client playback fixes implemented at 20 Hz. Rival handset acceptance is pending. SYNC-01.1b/c accepted 2026-12-12 (Q16 A) and closed by SYNC-01.1d. |
 | [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4). CUP-01–CUP-04 implemented 2026-12-02 (Speed Cup name, word-plus-digit codes, drawing recovery, 30 s drawing limit). [Owner checks](pending/paddock-circuits-cup-owner-steps.md). |
-| [U0.1 · Unity U0/U1 delivery](pending/unity-u0-u1-delivery.md) | Approved 2026-12-12 (Q28–Q35 A); U0.1 done; U0.2–U0.12 and U1.1–U1.9 open. Absorbs UX-08.1 as U0.8. |
+| [U0.1 · Unity U0/U1 delivery](pending/unity-u0-u1-delivery.md) | Approved 2026-12-12 (Q28–Q35 A); U0.1 done; U0.2 done 2026-12-12 (`0dbbc54`, [manifest](../../fixtures/reference/manifest.json)); U0.3–U0.12 and U1.1–U1.9 open. Absorbs UX-08.1 as U0.8. |
 | [GFX-01 · Newport Island visual pass](pending/newport-visual-pass.md) | Deferred until after U6; Unity only. |
 | [Dynamic camera](pending/race-camera-zoom.md) | Implemented 2026-12-08; owner iPhone check CAM-05.3 in the iPhone batch. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
