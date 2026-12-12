@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-12 | Queue refresh: NET-01 plan, GFX-01, UX-14, Q16/Q17/Q18, Q-NET-6–8 | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
