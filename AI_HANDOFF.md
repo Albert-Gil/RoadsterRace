@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-12 | U0.1 — U0/U1 delivery plan (owner Q27 A) | `docs/plans/pending/unity-u0-u1-delivery.md` (new), `docs/plans/PROGRESS.md`, `docs/plans/pending/native-unity-migration.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (PM) — U0.1 U0/U1 delivery plan approved
+
+- **Commits:** `141724a` (claim), `e298094` (plan draft), `bf5e4c6` (owner answers, queue), this release.
+- **Completed:** Queue review found nothing to close (no entries or reviews since the last PM entry). Owner **Q27 A**: U0.1 written in the same session. [U0/U1 delivery plan](docs/plans/pending/unity-u0-u1-delivery.md) approved with **Q28–Q35 all A**: GitHub-hosted macOS builds, Apple Developer Program at U5, Unity 6 LTS Personal, reference devices iPhone 15 and iPad Air on iOS 26 (floor at U5), project in `unity/`, Unity role written by the PM in U1.1, web saves documented only, ORG/Valor deferred. Tasks U0.2–U0.12 and U1.1–U1.9 have roles, files and exit gates. Next queue: 1 iPhone batch · 2 NET-01.2.5 · 3 U0.2 · 4 U1.1 · 5 U0.5 · 6 U0.4 · 7 U0.8. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue) and the Unity plan's [decision log](docs/plans/pending/native-unity-migration.md#decision-log).
+- **Findings (verified by inventory):** current versions are rules 22, compiler 21, COMPUTER_VERSION 4, ten circuits; several `AGENTS.md` product lines still say rules/compiler 18 (not PM-owned; flag only). No git tags exist yet; `ref-u0` is created by the owner at U0.12.
+- **Not done:** `game-mode-consolidation.md` UX-08.1 not yet marked as absorbed by U0.8 (outside this claim; do it with U0.8). Q23/Q24 remain unpublished.
+- **Checks:** docs only; relative links and anchors in the three edited plans checked by script (0 problems). `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** OI-9 (NET-01.2.5); iPhone batch; OI-8 decided (Q11); OI-4 deferred.
+- **Next action:** Netcode (Claude Code) does NET-01.2.5 (`claude --agent netcode`, [NET-01 plan](docs/plans/pending/net-01-contracts.md#tasks)).
 
 ### 2026-12-12 — Claude Code (PM) — NET-01.2.4 recorded; Q26 queues NET-01.2.5
 
