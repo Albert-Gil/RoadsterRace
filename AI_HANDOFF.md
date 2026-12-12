@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Netcode) | 2026-12-12 | NET-01.2.5: fix P1 (OI-9) and P2 of the [NET-01.2.4 check](docs/reviews/2026-12-12-codex-net-01-2-4.md#findings) | `tools/duel-audit/net-trace.ts`, `fixtures/net/**`, `tests/unit/net-*.test.ts`, `docs/NET_PROTOCOL_V1.md`, NET-01.2.4 review response, `docs/plans/pending/net-01-contracts.md` (NET-01.2.5 row), `docs/OPEN_ISSUES.md` (OI-9), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
