@@ -16,3 +16,4 @@ that supersedes the old one (mark the old one Superseded). Plan: `../plans/pendi
 | [0009](0009-seats-survive-drops-for-the-room-s-life.md) | Seats survive drops for the room's life | Accepted (owner Q7; planned, Phase 3) |
 | [0010](0010-stay-on-render-free-larger-rooms-only-on-light-circuits.md) | Stay on Render Free; larger rooms only on light circuits | Accepted (owner Q3) |
 | [0011](0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md) | Unity online races send inputs plus checkpoints; .NET server vs Photon Quantum bake-off | Accepted (owner Q-NET-1–10); bake-off at NET-03.4 |
+| [0012](0012-unity-ios-baseline.md) | Unity baseline for the iOS feasibility build | Proposed (U1.1, owner acceptance pending) |
