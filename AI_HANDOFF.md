@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (PM) | 2026-12-12 | U1.1 | docs/adr/, docs/roles/, .claude/agents/, docs/plans/, AGENTS.md, AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Codex (PM) — U1.1 proposed, owner acceptance pending
+
+- Commits: `ca4a0b0` claim, `73f0e51` [ADR-0012](docs/adr/0012-unity-ios-baseline.md), [Unity role](docs/roles/unity.md), roster and [Claude launcher](.claude/agents/unity.md). This entry releases the turn. U1.1 scope only.
+- Owner gate: accept ADR and role together. Q30 eligibility requires private confirmation. Q28/Q45 hosted activation blocked pending supported Personal activation/return on fresh VMs. Hub required, no transferable secret established. Confirm fallback Mac availability. Local success cannot waive green CI, iPhone launch or Reviewer hygiene check. No new OI.
+- Checks: pinned pnpm typecheck, test 1,576/1,576 and build passed locally at `78156d8` (same app/tests). Checked relative links, launcher fields and five published files. Capacitor iOS CI passed, Pages in progress at last check. No legacy/browser/duel runs (docs and agent only), Claude launch, Unity build or hardware checks. Local Git could not fetch here, fast-forward via GitHub against exact heads.
+- Next: **DOC-02** (PM), [Next queue](docs/plans/PROGRESS.md#next-queue), current version numbers only against `fixtures/reference/manifest.json`. Q45 A places U1.2 (Unity, Claude Code) immediately after DOC-02 once U1.1 is accepted, before U0.5.
 
 ### 2026-12-12 — Claude Code (PM) — Planning check; owner Q45–Q46
 
