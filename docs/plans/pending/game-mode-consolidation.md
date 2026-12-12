@@ -88,22 +88,22 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 #### UX-14 — Screen redesigns (owner 2026-12-12)
 
-**Status:** approved 2026-12-12. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Owner Q19: "maybe all of
-them", so each screen is its own task and turn, in this order; the owner may reorder or drop any before it starts.
-Only the next one sits in the [Next queue](../PROGRESS.md#next-queue).
+**Status:** deferred until after U6 native cutover (owner 2026-12-12, supersedes Q18 A). Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. None is in the active [Next queue](../PROGRESS.md#next-queue).
 
 | ID | Screen | Status |
 | --- | --- | --- |
-| UX-14.1 | Home (key art, mode buttons, Settings gear) | queued |
-| UX-14.2 | Race setup (numbered sections, circuit cards) | proposed |
-| UX-14.3 | Results (single race and tournament) | proposed |
-| UX-14.4 | Online lobbies (Private Race and Speed Cup) | proposed |
+| UX-14.1 | Home (key art, mode buttons, Settings gear) | deferred, Unity only |
+| UX-14.2 | Race setup (numbered sections, circuit cards) | deferred, Unity only |
+| UX-14.3 | Results (single race and tournament) | deferred, Unity only |
+| UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred, Unity only |
 
-**Each task:** first a short layout spec in this section (layout, states, 44+ px targets, Home placement), approved by
+**After U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. Preserve the existing screen flows during U3 parity. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
+
+**Historical web task:** first a short layout spec in this section (layout, states, 44+ px targets, Home placement), approved by
 the owner before code. May touch `src/ui/**`, `src/style.css` and the `tests/browser` UI specs. Existing binding rules
 stay: Home reachable exactly once, minimal circuit cards, no zoom, 16 px form text, the Home key-art rules, tournament
 exit safeguards.
 
-**Exit gate:** screenshots at 667 × 320, 844 × 390 and 390 × 844; browser UI specs pass; `pnpm typecheck`, `pnpm test`,
-`pnpm build`; physical iPhone check added to the iPhone batch as pending. Unity reuse (owner Q18 A): write the layout
+**Historical web exit gate:** screenshots at 667 × 320, 844 × 390 and 390 × 844; browser UI specs pass; `pnpm typecheck`, `pnpm test`,
+`pnpm build`; physical iPhone check added to the iPhone batch as pending. Original Unity reuse proposal (superseded Q18 A): write the layout
 spec so the U3 native screens can follow it; the DOM implementation is discarded at cutover.
