@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-12 | NET-01.2.3: owner-authorized correction of NET-01.2.2 findings R2.1–R2.5 | `docs/NET_PROTOCOL_V1.md`, `fixtures/net/**`, `tools/duel-audit/`, `tests/unit/net-*.test.ts`, review response section, NET-01.2.3 row in `docs/plans/pending/net-01-contracts.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — Claude Code (Netcode) — NET-01.2.3 round-2 corrections (owner disposition)
+
+- **Commits:** `ed564b7` claim; `4be6a4b` reference model; `a809361` regression traces 09–23; `b577e81` checkpoint verification fixtures; `c78f1d1` [`NET_PROTOCOL_V1.md`](docs/NET_PROTOCOL_V1.md); `527ae67` [round-2 response](docs/reviews/2026-12-12-codex-net-01-2.md#response-round-2-by-the-author) and the NET-01.2.3 plan row; this release.
+- **Completed:** R2.1, R2.2, R2.3, R2.5 Accepted; R2.4 Adapted (hold when ahead instead of half speed; re-estimate after a late retime). Settled checkpoint reconciliation with an authoritative floor and `checkpoint.reason`; per-connection order and fencing at the join boundary; explicit bootstrap state, no press before a verified bootstrap and three fresh pongs; server boundary order and seat-then-ability application everywhere; client lead and render-independent pacing from its own pongs; `marginTicks < earlyTicks`; checkpoints verified in scratch state before adoption. Every probe from the review is a trace with a negative control that reproduces the reviewed failure.
+- **Not changed:** Q-NET-4, Q-NET-7, ADR-0011, the 1 cm full-resync rule, `stateHash` 1, the corpus, live web protocol 12, `src/`, `server/`, Render.
+- **Checks:** `pnpm typecheck` pass; net tests (3 files, 163 tests) pass; `pnpm test` 141 files / 1,563 tests pass; `pnpm build` pass; `pnpm test:legacy` 30/30 match HEAD; all 46 corpus races bit-exact. Not run: browser and duel suites, `pnpm duel:build` (no room or client code changed); C#/device parity and the NET-03.4 loss/jitter bake-off.
+- **Notes:** the round-2 review commit is `523837f` (written `0523837` in the entry below). PROGRESS Next-queue row 2 still names NET-01.2.1/NET-01.2.2; the PM updates it after the owner's disposition.
+- **Next action:** Owner — final disposition of NET-01.2 on the [round-2 response](docs/reviews/2026-12-12-codex-net-01-2.md#response-round-2-by-the-author) (settle it, or request another review). No third review was started.
 
 ### 2026-12-12 — Codex (Reviewer) — NET-01.2.2 round 2
 
