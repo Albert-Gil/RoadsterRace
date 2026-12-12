@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT (PM) | 2026-12-12 | Record owner decision: Unity-only graphics and UX/UI | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/newport-visual-pass.md`, `docs/plans/pending/game-mode-consolidation.md`, `docs/plans/pending/native-unity-migration.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-12 — ChatGPT (PM) — Owner decision: Unity-only graphics and UX/UI
+
+- **Commits:** `6e9f694` (claim), `c3e4e39` (plan updates), this release.
+- **Decision:** Supersede Q18 A. Defer all new graphics and UX/UI improvements until after U6 native cutover; implement in Unity only. Existing presentation migrates for parity. GFX-01 and UX-14.1–14.4 retain their IDs and historical requirements; native scope and gates need approval before work. Record device findings without starting web redesigns. Escalate critical parity or maintenance blockers to the owner.
+- **Checks:** Verified the four changed files are canonical planning documents and their published statuses agree. No code, tests, CI or assets changed; typecheck/test/build and browser suites not rerun. Physical-device checks remain pending.
+- **Unresolved:** iPhone batch, OI-8, and native migration gates. Q16 and Q20 unchanged.
+- **Next action:** Claude Code as Netcode specialist takes [SYNC-01.1d](docs/plans/PROGRESS.md#next-queue), then NET-01.2 and NET-01.3 in separate turns.
 
 ### 2026-12-12 — Claude Code (PM) — NET-01.1 ADR-0011
 
