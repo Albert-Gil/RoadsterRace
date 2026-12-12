@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Planning: Q49 A (ADR-0012 note: U1.2 gate per Q47 A) | `docs/adr/0012-unity-ios-baseline.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Planning check; owner Q49 (ADR-0012 note)
+
+- **Commits:** `2911572` (claim), this commit (ADR note, PROGRESS, entry, release).
+- **Completed:** Planning check since `7f6244e`: no new handoff entries, reviews or OI; queue unchanged (9 rows; rows 1–2 are owner checks). Owner **Q49 A**: dated note under the gate line of [ADR-0012](docs/adr/0012-unity-ios-baseline.md) saying that under Q47 A the U1.2 gate is the Mac build, owner install and Reviewer check, and green hosted CI stays required for U1.2.1; original wording kept. Recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue). This closes the "Not done" item of the previous entry.
+- **Checks:** docs only; relative link checked. `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2.1 waits on a supported Unity Personal activation; OI-4 rider on the first Developer row that edits `src/`.
+- **Next action:** PM (Claude Code) does **DOC-02** in a new session (`claude --agent pm`, [Next queue](docs/plans/PROGRESS.md#next-queue) row 3).
 
 ### 2026-12-13 — Claude Code (PM) — Planning check; owner Q47–Q48 (U1.2 split)
 

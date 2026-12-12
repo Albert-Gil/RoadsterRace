@@ -73,6 +73,10 @@ or distribution identity. Zip only Payload/<app>.app as an unsigned IPA. Record 
 Owner signs locally with Sideloadly and a free Apple ID (seven-day refresh), installs and launches on iPhone.
 Reviewer checks history, logs and artifacts for licence or secret leakage. Require green CI plus both checks.
 
+> **Note (owner Q47 A, 2026-12-13; added under Q49 A):** for U1.2 the gate is the build from the owner's Mac, the
+> owner's install and launch, and the Reviewer check; green hosted CI is tracked separately as U1.2.1 and stays
+> required there. The wording above is kept as written.
+
 **U1.2 — fallback.** If hosted activation remains unavailable, use Q28 B on an owner-controlled Mac with Hub,
 the same Editor/module and Xcode. Owner confirmed Mac access on 2026-12-12. Toolchain compatibility remains untested. A local success leaves CI open. If no Mac is available
 or CI cannot be completed, report the exact failed gate to the owner. A split local export/hosted compile would
