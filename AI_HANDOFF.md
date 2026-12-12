@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-12 | Queue refresh after NET-01.2.5; archive NET-01 plan (owner Q36 A, Q37 A) | `docs/plans/PROGRESS.md`, `docs/plans/pending/net-01-contracts.md` → `docs/plans/archive/`, `docs/plans/pending/native-unity-migration.md`, `docs/plans/pending/unity-u0-u1-delivery.md`; links only (Q37 A): `docs/adr/0011-*.md`, `docs/NET_PROTOCOL_V1.md`, `docs/reviews/2026-12-12-codex-net-01-2.md`; `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
