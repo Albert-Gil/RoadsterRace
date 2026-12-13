@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.5 track contract export (owner-approved plan: plain JSON + base64 heights, in-test schema validator) | `tools/track-contract.ts`, `tools/export-tracks.mjs`, `fixtures/reference/tracks/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-tracks.test.ts`, `tests/unit/reference-manifest.test.ts`, `.gitignore`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,30 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.5 track contract export
+
+- `1a088ef` claim, `0d5c127` [track contract](fixtures/reference/tracks/README.md), this release. Owner-approved plan:
+  plain JSON with base64 float32 heightfields (decision 1 A), in-test schema validator (2 A), CRLF test fix left out (3 B).
+- `tools/export-tracks.mjs` + `tools/track-contract.ts` write one file per circuit (`track` = registered
+  `TrackDefinition`, `phoneDrawingSectors`, derived road/branch edges) and `index.json` (versions, `GATE_RULES`);
+  hand-written `track.schema.json` (draft 2020-12). Manifest regenerated (`fixtures/reference/tracks`, 13 files).
+  Rider Q44 A done (`.gitignore`). No `src/` change, so OI-4 stays with the next Developer row that edits `src/`.
+- Findings (verified): Santa Monica has five `-0` values (written as `-0`, read back exactly); Tahoe/Yosemite points
+  carry `sectionId: undefined` (omitted); several tracks share objects (`start` is `centerline[0]`, Fleet decks and
+  barrier footprints), which core only uses as cache keys. Size 2.38 MB raw, 0.70 MB gzipped, above my 1.5 MB estimate
+  (derived edges 0.53 MB, indentation 0.36 MB); leaves 2.6 MB of the 5 MB budget, so U0.3/U0.4 should gzip.
+- `tests/unit/reference-tracks.test.ts` (40 tests): files current; exact round trip on all 10 (Object.is, heights
+  byte-equal); practice samples, compiled routes and 900-tick two-car `stateHash` identical on original vs loaded
+  track; schema validates all 10 and the index. Negative controls: schema (missing, wrong type, extra, bad enum),
+  comparator, exporter (NaN, Infinity, Map, undefined), heights length, car-width change alters the hashes, and a
+  hand-edited file fails three tests. Barrier/heightfield edits do not change the 15 s race (line stays on the road),
+  so the exact round trip is the primary check.
+- Checks (Windows): `pnpm typecheck`, `pnpm test` (144 files pass, 1 skipped; 1,617 pass, 19 skipped, 0 fail; the
+  CRLF workflow failure did not reproduce this run), `pnpm build`. Not run: `pnpm test:legacy`, browser, duel (no
+  `src/` change).
+- Open: U1.2 Mac build and install (owner A), U1.2.1 (Q47 A), OI-4. No review requested beyond U0.11.
+- Next: PM refreshes the Next queue (remove U0.5); then Developer takes [U0.4](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline).
 
 ### 2026-12-13 — Claude Code (Unity) — U1.2 Windows verification and Mac gate steps
 
