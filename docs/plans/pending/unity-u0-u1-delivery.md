@@ -154,7 +154,11 @@ the independent check of the matrix is part of U0.11.
 
 ## Owner decision and open question (2026-12-13, Q79–Q80)
 
-Q79 A: U0.6 closes on its inventory; the Reviewer's 10-entry spot-check is part of U0.11. **Q80 open:** the repository
+**Q80 answered 2026-12-13:** the owner holds an ElevenLabs licence for the 21 recordings; the terms are not in the
+repository. Remaining: before U5 the owner confirms the plan covers native distribution, and a Graphics turn records the
+plan name and date in `docs/ASSET_RIGHTS.md` (option A, as put below). The text below is the original question.
+
+Q79 A: U0.6 closes on its inventory; the Reviewer's 10-entry spot-check is part of U0.11. **Q80 (was open):** the repository
 has no verified licence or account terms for the 21 owner-supplied recordings (`public/audio/*.mp3`). Options put to
 the owner: (A) the owner states their source and terms, and a later Graphics turn records them in
 `docs/ASSET_RIGHTS.md` and the inventory; (B) settle before U5 (App Store distribution); (C) replace them with CC0 or

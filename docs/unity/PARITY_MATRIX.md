@@ -40,14 +40,14 @@ It is an inventory, not a code audit.
 | PAR-002 | Multiplayer on one device, 2–4 humans, sequential drawing, shared race, counterclockwise seats | `race-setup.ts`; `ballot.ts`; [AGENTS](../../AGENTS.md) seat rule | U3 | NET corpus; device |
 | PAR-003 | Time Trial: one car, fastest-lap ranking, best-lap ghost toggle | `race-setup.ts`; `lap-ghost.ts`; `lap-storage.ts` | U3 | U0.3 (three Time Trials); U0.7 |
 | PAR-004 | Tutorial: one guided lap on Newport Island, coach cards, Thrust then Hop prompts that freeze the race, no saves | `src/app/tutorial.ts`; `ui/panels/tutorial.ts`; [TUTORIAL](../TUTORIAL.md) | U3 | `tests/unit/tutorial.test.ts` replays; device |
-| PAR-005 | Curated challenges: Fleet Explorer, Alpine Precision, Frontier Champion | `src/core/challenges.ts`; `ui/panels/challenges.ts`; [CHALLENGES](../CHALLENGES.md) | U3 | U0.3 (Fleet, Tahoe Time Trials); U0.7 |
+| PAR-005 | Curated challenges: Fleet Explorer, Alpine Precision, Frontier Champion | `src/core/challenges.ts`; `ui/panels/challenges.ts`; [CHALLENGES](../CHALLENGES.md) | U3 | `tests/unit/challenges.test.ts` (Fleet paired crossings, Alpine clean laps, Frontier shared-title and eligibility rules); U0.7 (stamp storage). Frontier Cup is three rounds, one lap each, Hard (`src/core/challenges.ts`); the four-round wording in older rules is superseded by the Grand Canyon retirement rule. The three stored U0.3 Time Trials are Newport Island, Tahoe and Canyon South Rim, not Fleet |
 | PAR-006 | Collection: three medals per venue, cosmetic unlocks at 3/5/8/15/24/30, badges, locked previews | `src/core/progression.ts`; `ui/panels/collection.ts`; [PROGRESSION](../PROGRESSION.md) | U3 | U0.7 |
 | PAR-007 | Tournaments in Solo and Multiplayer: 10/6/4/0 points, tie sharing, one commit per round, save and resume, discard and exit prompts | `tournament-storage.ts`; `ui/panels/tournament.ts`; `src/core/tournament*` | U3 | U0.3 (four-round tour, 12 championship cases); U0.7 |
 | PAR-008 | Cup presets Pacific, Frontier, Fleet (saved identity and round order, badge on completion) | `progression.ts`; [PROGRESSION](../PROGRESSION.md) | U3 | U0.3; U0.7 |
 | PAR-009 | Private Race: room by code, lobby, seats, ready, drawing, race, results, rematch vote, reconnect | `src/duels/*`; `server/duel-room.ts`; [PRIVATE_DUELS](../PRIVATE_DUELS.md) | U4 | NET corpus, [`NET_PROTOCOL_V1`](../NET_PROTOCOL_V1.md); web `DUEL_PROTOCOL` 12 is not ported (Q-NET-2, no cross-play) |
 | PAR-010 | Grand Prix: multi-round private race with standings and a skippable recap | `src/duels/screen.ts`; `paddock.ts`; [PRIVATE_DUELS](../PRIVATE_DUELS.md) | U4 | NET corpus |
-| PAR-011 | Speed Cup / Weekend Cup: async cup by code, up to 16 players, 3 circuits, deadlines of 1/3/7 days, 15/30/60 s drawing | `src/cup/*`; `server/cup/*` | U4 | U0.9 (planned) |
-| PAR-012 | Roadster Radio: LiveKit voice in Private Race rooms, mic and mute toggles, mic permission | `src/duels/radio.ts`, `radio-media.ts`; `server/voice.ts` | U4 | U0.9 (planned); device |
+| PAR-011 | Speed Cup / Weekend Cup: async cup by code, up to 16 players, 3 circuits, deadlines of 1/3/7 days, 15/30/60 s drawing | `src/cup/*`; `server/cup/*` | U4 | [SERVICE_CONTRACTS](SERVICE_CONTRACTS.md) (U0.9 done, `f3d7534`) |
+| PAR-012 | Roadster Radio: LiveKit voice in Private Race rooms, mic and mute toggles, mic permission | `src/duels/radio.ts`, `radio-media.ts`; `server/voice.ts` | U4 | [SERVICE_CONTRACTS](SERVICE_CONTRACTS.md) (U0.9 done: grant JWT, admin calls, room messages; no HTTP route); device |
 | PAR-013 | Rejoin your race: Home entry that restores a held seat | `welcome.ts`; `src/duels/seat.ts` | U4 | NET corpus; device |
 
 ## 2. Screens and flows
@@ -91,7 +91,7 @@ Keys are web storage names; their fields belong to U0.7 (`docs/unity/SAVE_SCHEMA
 | PAR-055 | Computer difficulty and player count are session choices, not saved | `race-setup.ts`; `sessionOptions` | U3 | |
 | PAR-056 | Tournament save (`roadster-race.tournament.v1`), collection (`roadster-race.progression.v1`), challenge stamps (`roadster-race.challenges.v1`), lap records and ghost replays (IndexedDB `roadster-race-laps`) | `*-storage.ts` | U3 (transfer from web saves decided at U5, Q34 A) | U0.7 |
 | PAR-057 | Online identity and coaching keys: duel seat and held seat, duel coach, cup tokens | `src/duels/seat.ts`, `coach.ts`; `src/cup/client.ts` | U4 | U0.7; U0.9 |
-| PAR-058 | Version gating: saves, records and tours carry rules, compiler, CPU and track versions; incompatible ones are rejected with names, paints and laps kept | [AGENTS](../../AGENTS.md); manifest | U3 | manifest, U0.7 |
+| PAR-058 | Version gating: saves, records and tours carry rules, compiler, CPU and track versions; incompatible ones are rejected with names, paints and laps kept | [AGENTS](../../AGENTS.md); manifest | U3 | manifest, U0.7. Gating differs by save (U0.11a F5, [SAVE_SCHEMAS](SAVE_SCHEMAS.md)): Solo tours need rules, compiler and `COMPUTER_VERSION`; Multiplayer tours need rules and compiler; Time Trial lap keys depend on track, rules and compiler; ordinary preferences keep their own format-version checks. A tour save that omits a controller is accepted and takes the default for its seat; an explicit wrong controller is rejected |
 
 ## 4. Input, drawing and accessibility
 
@@ -167,7 +167,7 @@ binding venue rules are in the docs linked from its "Venue and milestone rules" 
 | PAR-121 | Launchsite (`orbital-launchyard`; alias `launchsite`) | Service lane, hairpin wing and rocket-yard Hop lanes; rockets, ships | U3 |
 | PAR-122 | Golden Gate (`golden-gate`) | Road-width suspension bridge, supported city blocks, Hop lane | U3 |
 | PAR-123 | Santa Monica (`santa-monica`) | Automatic timber ramp across a water gap, pier rides, bulkhead landing | U3 |
-| PAR-124 | Grand Canyon (`canyon-south-rim`; alias `grand-canyon`) | Packed dirt at 80% grip, natural-crest crossing, hidden Hop trail | U3 |
+| PAR-124 | Grand Canyon (`canyon-south-rim`; alias `grand-canyon`) | Packed dirt at an absolute 38.4 m/s² lateral grip (rules v22; about 85% of the current 45 m/s² asphalt, [CURRENT_RULES](../CURRENT_RULES.md), `src/core/surfaces.ts`), natural-crest crossing, hidden Hop trail | U3 |
 | PAR-125 | LA nights (`la-nights`) | Authored channel jump, backlot Hop lane, towers | U3 |
 | PAR-126 | Snowy Tahoe (`snowy-tahoe`) | Snow surface, three main-road takeoffs, forestry Hop trail, heightfield | U3 |
 | PAR-127 | Capitan Yosemite (`capitan-yosemite`) | Creek crest, fallen-cedar Hop trail, water and canoes, heightfield | U3 |
@@ -188,7 +188,7 @@ verify)* come from the source inventory and have not been exercised in the runni
 | Drawing | One human, sectors or whole circuit | Sequential per seat with handoff vote | One human | One human, coach card, Example line | Simultaneous per device, 30 s limit | 15, 30 or 60 s limit |
 | Race | Three CPU, 5 s contact ghost | 2–4 cars, 5 s ghost | One car, no ghost period | One car, prompts freeze the race | Server rooms, up to four seats | Asynchronous runs |
 | Results | Restart, Draw new lines, Home | Same | Lap time, best lap, ghost | Lap time, Solo Race, Try again, Home | Results, rematch vote, recap (Grand Prix) | Standings by circuit places |
-| Progression | Medals Finish, Clean, Rival | Medals Finish, Clean (Rival is Solo only) | Finish and Clean medals; lap records | None | *(to verify)* medals for live humans | *(to verify)* |
+| Progression | Medals Finish, Clean, Rival | Medals Finish, Clean (Rival is Solo only) | Finish and Clean medals; lap records | None | None: online races award no local medals, records or challenge stamps ([PRIVATE_DUELS](../PRIVATE_DUELS.md#binding-rules-moved-from-agentsmd-2026-12-13)) | Counted runs go through the Time Trial path and emit local medal evidence (U0.11a F3, from `src/main.ts`; author check pending). Watching a run must not submit a lap or award anything; the shared lap-event branch can still submit a watched clean lap as live, so the watch path is flagged for an author check before it becomes a native requirement |
 | Resume and rejoin | Tournament save | Tournament save | Records persist | None | Held seat and rejoin (30 s reconnect) | Cup token |
 
 What looks shared today and could become one component after U6 (this is UX-07 and UX-08.2 territory, not new work

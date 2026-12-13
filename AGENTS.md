@@ -11,9 +11,10 @@ These rules apply to every agent; the product rules below them still apply in fu
   turn, documentation and review turns included: fetch `main`, read the holder in the remote `AI_HANDOFF.md`, commit the
   claim alone on that exact head, publish it with a normal (non-force) push, and confirm on GitHub that you are the
   holder before editing or reviewing anything. If the push is rejected, fetch and reread the holder before retrying.
-  An agent that cannot publish its own claim (Claude Code hands commits to the owner as bundles) gives the owner the
-  claim bundle first and waits until GitHub shows it. Release the same way: push the release commit and confirm the
-  holder reads `none`.
+  Claude Code may run exactly `git push origin main` (TOOL-02, owner 2026-12-13); any agent that cannot publish its own
+  claim gives the owner the claim bundle first and waits until GitHub shows it. A push to `main` deploys GitHub Pages
+  (and Render for `server/` changes): push only after the item's checks pass and say in the handoff what it deploys.
+  Release the same way: push the release commit and confirm the holder reads `none`.
 - **Where things live:** plans and status in [`docs/plans/`](docs/plans/PROGRESS.md) (one plan per file, `pending/` →
   `archive/`); current architecture in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); decisions in
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
