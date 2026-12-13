@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.11a.1: U0.11a findings 1, 5 (save schema) and 3 (check) | `tools/reference-races.ts`, `tests/unit/reference-races.test.ts`, `docs/unity/SAVE_SCHEMAS.md`, `docs/reviews/2026-12-13-codex-u0-11a.md` (response), `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
