@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Planning: CUP-08, Q107–Q109, queue tidy | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/paddock-circuits-cup.md`, `docs/unity/PARITY_MATRIX.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — CUP-08 queued; U5.1 recorded (Q107–Q109)
+
+- **Commits.** `51de8de` claim (on GitHub), and this release commit, both published with the single push form that
+  TOOL-02 allows. **Deploys:** GitHub Pages only (documentation change; no `src/` or `server/` change, Render untouched).
+- **Planning.** Read the Turn table (`none`), the U0.11a.1 entry (the only one since the last PM entry) and the Next
+  queue; there were no new files in `docs/reviews/`. Owner answered Q107 A, Q108 A, Q109 yes.
+- **Queue (4 rows).** iPhone batch, U0.10, U1.2 (owner rows); new **CUP-08** (Developer): a watched Speed Cup run must
+  award no lap evidence ([plan](docs/plans/pending/paddock-circuits-cup.md#cup-08--watched-speed-cup-runs-award-no-lap-evidence-queued-2026-12-13-q107-a),
+  exit gate in the row). U0.11a.1 is closed (its status was already correct in the U0/U1 plan).
+- **Recorded.** [Parity matrix](docs/unity/PARITY_MATRIX.md) F3 text now says the watch-path bug is confirmed and fixed by
+  CUP-08, with Unity porting the intended rule. **U5.1** (owner: confirm the ElevenLabs plan covers native distribution)
+  is in the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decision-and-open-question-2026-12-13-q79q80),
+  not queued until U5 is near.
+- **Unresolved.** U0.10 (owner, next per Q109); U0.11b and U0.12 wait on it; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Checks.** Documentation only: no code checks run. Searched `tests/` for tests that read the planning docs: none.
+- **Next action.** Developer takes CUP-08: `claude --agent developer`, "Take CUP-08 per docs/plans/PROGRESS.md". The
+  owner can start U0.10 in parallel.
 
 ### 2026-12-13 — Claude Code (Developer) — U0.11a.1: U0.11a findings 1 and 5 fixed, finding 3 checked
 

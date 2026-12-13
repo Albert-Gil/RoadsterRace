@@ -277,3 +277,6 @@ Rework the lobby for narrow iPhone portrait screens: eliminate clipped content a
 
 #### CUP-07 — Verify Speed Cup and shared Home navigation
 The Speed Cup browser case covers first-screen Join, malformed and missing codes, a valid typed code, standings layout in both orientations and Home returning to the game menu. The UX-13 browser case checks Home in race setup, Settings, Collection, Challenges and Tutorial. Check Speed Cup on a physical iPhone and record the device and result.
+
+#### CUP-08 — Watched Speed Cup runs award no lap evidence (queued 2026-12-13, Q107 A)
+Role: Developer. Found in U0.11a.1 finding 3: while `cupReplay` is set (`src/main.ts`, `watch`), lap evidence is recorded as `source: 'live'`, so a watched clean lap gives the viewer that circuit's `clean` medal (`progression.ts`). Fix: skip the evidence, or mark it `ghost`, while `cupReplay` is set. Files: `src/main.ts` and the progression or challenges unit test. Exit gate: a unit test shows a watched clean lap awards no medal and a control shows the viewer's own counted run still does; `pnpm typecheck`, `pnpm test`, `pnpm build`; `pnpm test:legacy` against HEAD (no race result changes); the Speed Cup browser case if it covers the watch path. A push deploys GitHub Pages only (no `server/` change).

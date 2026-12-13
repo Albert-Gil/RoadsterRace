@@ -156,7 +156,7 @@ the independent check of the matrix is part of U0.11.
 
 **Q80 answered 2026-12-13:** the owner holds an ElevenLabs licence for the 21 recordings; the terms are not in the
 repository. Remaining: before U5 the owner confirms the plan covers native distribution, and a Graphics turn records the
-plan name and date in `docs/ASSET_RIGHTS.md` (option A, as put below). The text below is the original question.
+plan name and date in `docs/ASSET_RIGHTS.md` (option A, as put below). **Q108 A (2026-12-13): tracked as task U5.1** (Owner, before U5 starts): confirm the ElevenLabs plan covers distribution in a native app and tell the PM the plan name and date; Graphics then records them in `docs/ASSET_RIGHTS.md`. Not queued until U5 is near. The text below is the original question.
 
 Q79 A: U0.6 closes on its inventory; the Reviewer's 10-entry spot-check is part of U0.11. **Q80 (was open):** the repository
 has no verified licence or account terms for the 21 owner-supplied recordings (`public/audio/*.mp3`). Options put to
