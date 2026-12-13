@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Graphics) | 2026-12-13 | U0.6 asset inventory | `docs/unity/ASSET_INVENTORY.md`, `docs/ASSET_RIGHTS.md` (corrections only), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Graphics) — U0.6 asset inventory
+
+- **Commits:** `d73d037` claim, `fc313ae` [inventory](docs/unity/ASSET_INVENTORY.md), this release. Q41 A, no dependencies. Graphics documentation only.
+- **Verified:** Node compared 98 file rows with disk and the production catalog, checked 40 packed model keys, ten light frames, generator paths and links. `pnpm bake:production` exported 12 parts plus catalog without rewriting rails. `pnpm typecheck`, `pnpm test` (1,707 passed, 19 skipped), `pnpm build` and diff checks passed.
+- **Open:** All 21 MP3s have owner-supplied provenance but unverified licence terms. Local masters unconfirmed. U0.11 independent ten-entry check pending. No new OI or Q. PM owns queue status.
+- **Routing:** Searched advertised skills, plugin catalog, connectors and MCP resources/templates. Unity skills advertised, no Unity MCP tool exposed. U0.6 specifies repo search only, so no skill read or applied. Used plugin discovery, Git fetch/push, gh version, rg, PowerShell, Node and pnpm. Sandbox blocked FETCH_HEAD writes, approved Git access worked. No delegates, deploy, Unity, browser/screenshots, duel, legacy, device or performance runs (no runtime or visual change).
+- **Next:** [DOC-03](docs/plans/PROGRESS.md#next-queue) — Claude Code PM, Opus High recommended, `claude --agent pm` to propose the move list and sizes.
 
 ### 2026-12-13 — ChatGPT/Codex (PM) — TOOL-01.6 persistent Codex specialists
 
