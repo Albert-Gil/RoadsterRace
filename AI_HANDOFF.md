@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | Reconcile iPhone 16 Pro Max in U0/U1; queue Reviewer row; Q110–Q114 | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/adr/0012-unity-ios-baseline.md`, `docs/unity/PARITY_MATRIX.md`, `unity/README.md`, `docs/benchmarks/README.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
