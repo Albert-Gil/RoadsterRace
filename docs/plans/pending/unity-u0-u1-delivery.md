@@ -115,6 +115,7 @@ Standing rules for the U0/U1 rows:
   `tests/unit/reference-manifest.test.ts` (Q59 A). Its plan estimates the gzipped size first and stops for the owner
   above about 1.1 MB, leaving room for U0.7 (Q60 A).
   **Done 2026-12-13:** [race fixtures](../../../fixtures/reference/races/README.md), 0.6 MB committed (27 races, lean set: `normal` on all ten circuits, `easy` and `hard` on the five with a ramp, crest, deck or Hop lane; the full 10 × 3 matrix was estimated at about 0.8 MB and not recorded), leaving about 0.7 MB of the 5 MB budget for U0.7; riders OI-4 and OI-11 (c) fixed; the `arrayContaining` list now names `drawing` and `races`.
+- U0.7 done 2026-12-13: [save schema reference](../../unity/SAVE_SCHEMAS.md) and [save examples](../../../fixtures/reference/saves/README.md), 24 KB committed (about 0.68 MB of the 5 MB budget left). Owner answers for its plan: Q-A A, the five readers that cannot be imported (four inline in `src/main.ts`, `loadTokens` in `src/cup/client.ts`) are documented only, with their source text pinned in `tests/unit/reference-saves.test.ts`; Q-B A, the lap record example is synthetic; Q-C yes, the `arrayContaining` list also names `saves`. No `src/` change.
 - U0.8 recorded the U0.4 drawing-copy findings OI-11 (a) and (b) as "fix in Unity" rows PAR-071 and PAR-072 (Q58 A); the OI-11 row is deleted (Q90–Q97).
 - U0.11 includes U0.6's 10-entry inventory spot-check (Q79 A), as it does the independent checks of U0.3 and U0.4.
 

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.7 save schema reference (Q-A A document-only inline readers, Q-B A synthetic lap example, Q-C yes) | `docs/unity/SAVE_SCHEMAS.md`, `fixtures/reference/saves/**`, `tests/unit/reference-saves.test.ts`, `tests/unit/reference-manifest.test.ts` (one line), `fixtures/reference/manifest.json`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,28 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.7 save schema reference
+
+- **Commits:** `2eda63d` (claim, on GitHub), `ab10e78` U0.7 work, this commit (PROGRESS, plan note, entry, release).
+- **Completed:** [`docs/unity/SAVE_SCHEMAS.md`](docs/unity/SAVE_SCHEMAS.md) documents all 16 web saves in the
+  manifest (14 localStorage keys, one sessionStorage key, the `roadster-race-laps` IndexedDB store): fields, versions,
+  category, reader with file and line, behaviour on invalid or old data. [`fixtures/reference/saves/`](fixtures/reference/saves/README.md)
+  holds 17 files (24 KB) of examples; `tests/unit/reference-saves.test.ts` loads every one through the current reader
+  (tournament: Solo Pacific Cup series v2 round trip, legacy v1 migration, older-rules rejection). Owner plan answers:
+  Q-A A (the five readers inline in `src/main.ts` or private in `src/cup/client.ts` are documented only, source pinned),
+  Q-B A (synthetic four-frame lap record), Q-C yes (manifest regenerated; `reference-manifest` test expects `saves`).
+  No `src/` change. U0.7 is off the [Next queue](docs/plans/PROGRESS.md#next-queue) (five rows).
+- **Findings:** `roadster-race-graphics-v3` is readable through the exported `readRaceGraphics`, so only five readers are
+  document-only, not six. All tokens and seat keys in the fixtures are fake. (verified)
+- **Negative controls:** an older `rulesVersion` in the tournament fixture, a wrong expected zoom, a missing coach
+  fixture and a changed pinned source string each failed the test; all restored.
+- **Unresolved:** Q80; iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4; TOOL-01.6.1.
+  U0.7's independent check is part of U0.11.
+- **Checks:** `pnpm typecheck` pass; `pnpm test` pass (147 files, 1,725 passed, 19 skipped); `pnpm build` pass;
+  relative links in the two new docs resolve. Not run: `test:legacy`, browser, duel, devices (no `src/` change).
+- **Next action:** Reviewer (ChatGPT/Codex) takes **TOOL-01.6.1** ([Next queue](docs/plans/PROGRESS.md#next-queue) row 4),
+  per [the plan](docs/plans/pending/ai-tool-routing.md#tool-016--persistent-codex-specialists).
 
 ### 2026-12-13 — Claude Code (PM) — U0.8 closed: D1–D7 answered (Q90–Q97 A)
 
