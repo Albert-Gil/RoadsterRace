@@ -5,6 +5,8 @@ name: Unity iOS (unsigned, U1.2.1)
 # on purpose after recording the runner. Never add licence files, passwords, Hub sessions or signing material
 # to this repository or its logs; only the owner provisions a supported credential in GitHub Secrets.
 # Until U1.2.1, the unsigned build comes from the owner's Mac: unity/Tools/build-ios-mac.sh (see unity/README.md).
+# Before any credential exists, U1.2.1 must also enforce trust outside this editable file (for example a protected
+# environment limited to main); the ref checks below are not enough on their own (review 2026-12-13 U1.2, finding 2).
 on:
   workflow_dispatch:
 
@@ -22,6 +24,15 @@ jobs:
     runs-on: macos-26
     timeout-minutes: 120
     steps:
+      # Actions expressions compare strings case-insensitively, so the job filter alone also admits refs/heads/Main.
+      # This exact, case-sensitive check runs before checkout or any repository code.
+      - name: Require refs/heads/main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::manual runs only from refs/heads/main"
+            exit 1
+          fi
+
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
