@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-13 | U1.2 round 2 regression coverage | `tests/unit/unity-ios-build-script.test.ts`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Developer) — U1.2 output regression coverage
+
+- `2db51f5` claim, `197bcaf` tests for `7af59d3`, this release. Added marker checks for successful SDK,
+  Xcode and Unity output, blocked directory and diagnostic log setup, and failed zip output.
+- Windows targeted Vitest 1 pass, 19 platform skips. Typecheck and build passed after dependency copy.
+  Full local suite running at handoff. [Linux CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49060285995)
+  queued behind prior run. No local browser, duel, legacy, Mac, Unity or device checks.
+- Open: U1.2 owner Mac build and deferred install/launch (owner A), U1.2.1 (Q47 A). No additional review requested.
+- Next: Unity verifies all 20 tests on Linux/macOS before [Mac build preflight](unity/README.md).
 
 ### 2026-12-13 — ChatGPT/Codex (Unity) — U1.2 round 2 corrections
 
