@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Developer) | 2026-12-13 | U0.10: repair the reference-save fixture blocking GitHub Pages | `fixtures/reference/saves/localStorage/roadster-u010-benchmark.json`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Codex (Developer) — U0.10: restore the Pages release gate
+
+- Claim `98ac498`. Fix `ebccef8` adds the missing benchmark save fixture, loads it through the production reader, and refreshes the manifest inventory and [save schema](docs/unity/SAVE_SCHEMAS.md). The push triggers GitHub Pages and the unsigned Capacitor iOS build.
+- The [failed Pages run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49139981956) found the missing fixture. In a separate job, Ubuntu received a Microsoft package-feed HTTP 403 while installing Chromium dependencies.
+- Local typecheck, production build and diff checks passed. The full unit run passed 1,750 tests and skipped 19. All three failures were in the fixture inventory before regeneration. The reference-manifest, reference-save and benchmark rerun passed all 37 tests after regeneration. Checks used the installed tools because Corepack could not reach npm. Browser and duel checks are covered by the fresh Pages run.
+- U0.10 physical-device measurements remain pending under Q31. Next verify that the new Pages run completes both deploy and public smoke.
 
 ### 2026-12-13 — Claude Code (Developer) — U0.10: iOS-app benchmark export (iPhone 16 Pro Max)
 
