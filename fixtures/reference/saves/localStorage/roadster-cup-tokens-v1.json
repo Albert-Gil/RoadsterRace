@@ -1,0 +1,20 @@
+{
+  "reader": "loadTokens (private, src/cup/client.ts)",
+  "examples": [
+    {
+      "name": "one cup joined",
+      "raw": "{\"K7QP2M\":{\"player\":\"fake-player-id\",\"token\":\"fake-cup-token\"}}",
+      "expected": {
+        "K7QP2M": {
+          "player": "fake-player-id",
+          "token": "fake-cup-token"
+        }
+      }
+    },
+    {
+      "name": "damaged entry",
+      "raw": "not json",
+      "expected": {}
+    }
+  ]
+}

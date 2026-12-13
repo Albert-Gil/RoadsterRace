@@ -1,0 +1,12 @@
+{
+  "reader": "staleBuildRecovery({ storage }).failed() (src/app/stale-build.ts)",
+  "examples": [
+    {
+      "name": "reloaded at this epoch time (ms, plain string); no second reload for 60 s",
+      "raw": "1765630000000",
+      "expected": {
+        "quietUntil": 1765630060000
+      }
+    }
+  ]
+}

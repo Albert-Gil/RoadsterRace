@@ -25,7 +25,7 @@ describe('reference manifest (U0.2)', () => {
     expect(new Set(current.circuits.map(c => c.id)).size).toBe(10);
     expect(Object.values(current.circuitAliases).every(id => current.circuits.some(c => c.id === id))).toBe(true);
     expect(current.saves.indexedDB.map(d => d.database)).toEqual(['roadster-race-laps']);
-    expect(Object.keys(current.fixtures)).toEqual(expect.arrayContaining(['fixtures/net/corpus', 'fixtures/net/protocol', 'fixtures/reference/drawing', 'fixtures/reference/races', 'fixtures/reference/tracks']));
+    expect(Object.keys(current.fixtures)).toEqual(expect.arrayContaining(['fixtures/net/corpus', 'fixtures/net/protocol', 'fixtures/reference/drawing', 'fixtures/reference/races', 'fixtures/reference/saves', 'fixtures/reference/tracks']));
   });
 });
 
