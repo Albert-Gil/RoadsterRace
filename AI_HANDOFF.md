@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.11a.1: U0.11a findings 1, 5 (save schema) and 3 (check) | `tools/reference-races.ts`, `tests/unit/reference-races.test.ts`, `docs/unity/SAVE_SCHEMAS.md`, `docs/reviews/2026-12-13-codex-u0-11a.md` (response), `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,28 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.11a.1: U0.11a findings 1 and 5 fixed, finding 3 checked
+
+- **Commits.** `9f2d3e0` claim, `cdfaba6` F1 (replay from the stored header), `45a2cab` F5/F3 and records, and this
+  release commit, all published with `git push origin main` (TOOL-02). **Deploys:** GitHub Pages only. Nothing in `src/`
+  or `server/` changed, so the site is functionally unchanged and Render does not redeploy.
+- **F1 fixed.** `tools/reference-races.ts`: `scenarioFromRace` reads the stored inputs; `compareReference` checks the
+  header (inputs and versions) before the outputs (`compareOutputs`). The test replays from the stored header, checks every
+  stored input against `referenceScenarios()`, and adds controls that mutate the **stored** seed (fails replay and header
+  check) and a stored rules version. Fixture bytes unchanged; manifest not regenerated.
+- **F5 fixed.** [`SAVE_SCHEMAS.md`](docs/unity/SAVE_SCHEMAS.md): the omitted-controller rule and a per-save version-gate list.
+- **F3 checked (read-only), confirmed.** Watching a Speed Cup run (`watch`, `src/main.ts:1156`) keeps lap evidence as
+  `source: 'live'` (`:1456`, no `cupReplay` guard), so a watched clean lap gives the **viewer** that circuit's `clean`
+  medal (`progression.ts:33–35`). Details in the [review response](docs/reviews/2026-12-13-codex-u0-11a.md#response-by-the-authors-of-the-reviewed-work).
+- **Proposed (not done):** a new Developer item to skip, or mark as `ghost`, lap evidence while `cupReplay` is set, with a
+  test. The PM gives it an ID.
+- **Checks run:** reference-races suite (42 tests); `pnpm typecheck`, `pnpm test` (148 files passed, 1 skipped; 1,742 tests
+  passed, 19 skipped), `pnpm build`, `git diff --check`. **Not run:** `pnpm test:legacy`, browser and duel suites (no
+  `src/` change). The test-runner helper was stopped before it reported, so I ran the checks directly.
+- **Unresolved.** U0.10; U1.2 owner Mac build; TOOL-01.4; U1.2.1; the F3 fix (no ID yet).
+- **Next action.** PM: give the F3 watch-path fix an ID and queue it ([review response](docs/reviews/2026-12-13-codex-u0-11a.md#response-by-the-authors-of-the-reviewed-work));
+  the owner rows (iPhone batch, U0.10, U1.2) are unchanged.
 
 ### 2026-12-13 — Claude Code (PM) — U0.11a answered; TOOL-02 push permission; Q80 answered (Q102–Q106)
 
