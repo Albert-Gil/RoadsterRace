@@ -10,6 +10,16 @@ manifest. See the [approved scope](../plans/pending/unity-u0-u1-delivery.md#u0-t
 anything is decided at U5. Records and tournaments are tied to rules and circuit versions, so a version change in Unity
 invalidates them anyway, just as it does on the web.
 
+**Version gates differ by save (U0.11a finding 5).** There is no single gate shared by every save:
+
+- **Saved championship** (`roadster-race.tournament.v1`): the series must match the current rules, compiler and contact
+  rules and every round's circuit version. A Solo Race tour also needs `computerVersion` equal to `COMPUTER_VERSION` (4);
+  a Multiplayer tour has no CPU version and is not affected by a CPU change.
+- **Time Trial records and ghosts**: the lap key is `trackId:trackVersion:rulesVersion:compilerVersion` (`lapRecordKey`).
+  The CPU version and contact rules are not part of it, so a CPU-only change keeps every record.
+- **Preferences, collection and challenge stamps**: only their own payload format version (or none) is checked. Rules,
+  compiler, CPU and circuit versions never invalidate them.
+
 - **Categories.** **Preferences**: player choices, kept across rule changes. **Progress**: collection, challenge
   stamps and a saved championship. **Records**: Time Trial fastest laps and ghosts. **Online identity**: server-issued
   tokens for rejoining a room or a cup. These are secrets of the device: never log, sync or export them. **Device**:
@@ -92,7 +102,7 @@ kept its `.v1` name so legacy saves upgrade in place; the stored `state` is the 
 | Field | Type | Rule on read |
 | --- | --- | --- |
 | `state` | `SeriesState` (`src/core/series.ts:16`) or legacy `TournamentState` v1 (`src/core/tournament.ts:9`) | See below. |
-| `drivers` | array of `{ name, paint, badge?, controller? }` | One per seat. `paint` must be a known finish and `controller` must equal `human` for every seat in Multiplayer, or `human` for seat 0 and `computer` for seats 1–3 in Solo Race; otherwise the save is rejected. Names are cleaned. |
+| `drivers` | array of `{ name, paint, badge?, controller? }` | One per seat. `paint` must be a known finish. `controller` is optional: when omitted, the reader supplies the seat's controller (`controllerFor`, `src/core/session.ts`: `human` for every seat in Multiplayer, `human` for seat 0 and `computer` for seats 1–3 in Solo Race) and accepts the save; when present it must equal that value, otherwise the save is rejected (`src/presentation/tournament-storage.ts:52`). The restored driver always carries the supplied controller. Names are cleaned. |
 | `options` | `{ mode, difficulty, seed }`, optional | `mode` `solo-race` or `multiplayer`, `difficulty` `easy`/`normal`/`hard`, integer `seed`. Missing means `{ multiplayer, normal, 1 }`. Solo Race needs exactly four seats. |
 | `computerVersion` | integer | Solo Race only: must equal `COMPUTER_VERSION` (4), else rejected. |
 | `cupId`, `cupVersion` | string, `1` | Kept only when the rounds are exactly that cup's circuits (`CUPS`, `src/core/progression.ts:7`). |
