@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.5 track contract export (owner-approved plan: plain JSON + base64 heights, in-test schema validator) | `tools/track-contract.ts`, `tools/export-tracks.mjs`, `fixtures/reference/tracks/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-tracks.test.ts`, `tests/unit/reference-manifest.test.ts`, `.gitignore`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
