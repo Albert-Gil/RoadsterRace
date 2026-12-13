@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const WORKFLOW = readFileSync(resolve(__dirname, '../../.github/workflows/unity-ios.yml'), 'utf8');
+// Normalize line endings: a Windows checkout with core.autocrlf=true gives CRLF (OI-10).
+const WORKFLOW = readFileSync(resolve(__dirname, '../../.github/workflows/unity-ios.yml'), 'utf8').replace(/\r\n/g, '\n');
 const GUARD_NAME = '- name: Require refs/heads/main';
 
 function guardScript(): string {
