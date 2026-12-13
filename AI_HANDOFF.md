@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.7 save schema reference (Q-A A document-only inline readers, Q-B A synthetic lap example, Q-C yes) | `docs/unity/SAVE_SCHEMAS.md`, `fixtures/reference/saves/**`, `tests/unit/reference-saves.test.ts`, `tests/unit/reference-manifest.test.ts` (one line), `fixtures/reference/manifest.json`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
