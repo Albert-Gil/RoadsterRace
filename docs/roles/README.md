@@ -73,7 +73,8 @@ approval, implement only in the role's files, run the checks, write the handoff 
 1. **Weekly, PM (20–30 min):** review handoffs and reviews, propose the next 3–5 Next-queue items with role and exit
    gate, list owner questions. Owner approves or reorders.
 2. **Per item:** owner opens a session in the item's role → plan → owner approves → implement → checks → handoff →
-   commits (Claude Code hands them to the owner as bundles) → owner pushes.
+   commits → Claude Code pushes `main` with exactly `git push origin main` (TOOL-02); other agents hand commits to
+   the owner as bundles, and the owner pushes.
 3. **Review:** Codex Reviewer reviews the item's commit range in `docs/reviews/`. At most two review rounds; then the
    owner decides.
 

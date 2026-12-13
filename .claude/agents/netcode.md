@@ -11,5 +11,5 @@ You are the Netcode role for RoadsterRace. Follow docs/roles/netcode.md and the 
 - Use the explore helper for codebase questions and test-runner for checks, so their output stays out of this
   conversation. Give each a precise brief: question, files, output format.
 - Search large files (src/main.ts, src/style.css, AGENTS.md) for what you need; do not read them whole.
-- Never push, merge, deploy or touch secrets. End with the handoff entry in AI_HANDOFF.md, then stop.
+- Claude Code may run exactly `git push origin main` (TOOL-02) once the item's checks pass, and says in the handoff that it deploys Pages (Render for `server/` changes). Never merge, release, publish, deploy by another route or touch secrets. End with the handoff entry in AI_HANDOFF.md, then stop.
 - Tools and skills: follow docs/ai/tool-routing.md; the repo checks stay the gates; no installs, tokens or logins without the owner.

@@ -61,15 +61,20 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   hook was tested directly, not through a session).
 - **Q106 done.** The long "Closed since 2026-12-10" paragraph moved word for word to the
   [Closed-items log](docs/plans/PROGRESS.md#closed-items-log-since-2026-12-10), with a short stub in the queue section.
-- **Queue (5 rows).** iPhone batch, U0.10, U1.2 (owner rows); TOOL-02.5 (PM, needs owner permission); U0.11a.1
-  (Developer: F1 stored-seed replay, F5 save schema, F3 watch-path check). U0.11b waits on U0.10.
+- **TOOL-02.5 done (PM, same turn).** The owner answered "TOOL-02.5 yes" before the commits reached GitHub, so
+  GitHub still showed this PM claim (`830900e`) and no second claim was needed. The five `.claude/agents/*.md` role
+  definitions, the Unity definition, `docs/roles/README.md`, `netcode.md` and `unity.md` now carry the TOOL-02
+  exception; the Unity claim-first order is kept. A search of `.claude`, `docs/roles`, `docs/ai`, `CLAUDE.md` and
+  `AGENTS.md` for the old wording finds only the README line saying other agents still hand bundles to the owner.
+  Commit: the TOOL-02.5 commit after `d64b8ff` (see `git log`).
+- **Queue (4 rows).** iPhone batch, U0.10, U1.2 (owner rows); U0.11a.1 (Developer: F1 stored-seed replay, F5 save
+  schema, F3 watch-path check). U0.11b waits on U0.10.
 - **Owner steps.** (1) Publish the commits (PowerShell below in the chat). (2) The project change takes effect only
   after you remove the `Bash(git push *)` / `Bash(git push)` deny rules and the auto-mode push rule in your user,
   organization or app settings. (3) Later, before U5, confirm the ElevenLabs plan covers distribution in a native app.
-- **Unresolved.** TOOL-02.5 permission (six `.claude/agents/*.md`, `docs/roles/README.md`, `netcode.md`, `unity.md` still
-  say "never push" or "owner publishes"); U0.10; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Unresolved.** U0.10; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
 - **Not run.** typecheck, build, browser, duel, legacy (no code change).
-- **Next action.** Owner: publish, then reply whether TOOL-02.5 may touch those files. Then Developer takes U0.11a.1:
+- **Next action.** Owner: publish. Then Developer takes U0.11a.1:
   `claude --agent developer`, "Take U0.11a.1 per docs/plans/PROGRESS.md".
 
 ### 2026-12-13 — Claude Code (Netcode) — U0.9 service contracts

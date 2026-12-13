@@ -1,6 +1,6 @@
 # TOOL-02 · Claude Code may push `main`
 
-Status: **approved and implemented 2026-12-13** (Q102–Q106 session; owner choices below). Role: PM, one-off permission
+Status: **approved and implemented 2026-12-13 (TOOL-02.1–02.5 all done)** (Q102–Q106 session; owner choices below). Role: PM, one-off permission
 for the tooling files (as Q64 did for TOOL-01.2). Owner request: Netcode handoff of 2026-12-13.
 
 ## Why and what changes
@@ -30,7 +30,7 @@ only after the checks for its item have passed and says in the handoff what the 
 | TOOL-02.2 | Hook allows only the one push form; every other form stays blocked (24 cases tested: 4 allowed push forms, 14 blocked push forms, 6 other commands; listed in the handoff) | `.claude/hooks/block-dangerous.mjs` |
 | TOOL-02.3 | Project deny rules for `git push` replaced by deny rules for force, delete and tag forms, plus an allow rule for the one form (owner: no confirmation prompt) | `.claude/settings.json` |
 | TOOL-02.4 | Working agreement, `CLAUDE.md`, routing doc updated | `AGENTS.md`, `CLAUDE.md`, `docs/ai/tool-routing.md` |
-| TOOL-02.5 | Role files and agent definitions that still say "never push" or "owner publishes" updated | needs owner permission, see handoff |
+| TOOL-02.5 | Role files and agent definitions that still said "never push" or "owner publishes" updated (owner permission "TOOL-02.5 yes", 2026-12-13; a search for the old wording finds only the line that says other agents still hand bundles to the owner) | six `.claude/agents/*.md`, `docs/roles/README.md`, `netcode.md`, `unity.md` |
 
 ## Stays blocked
 

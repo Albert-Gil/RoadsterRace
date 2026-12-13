@@ -16,8 +16,8 @@ Owns Private Duels online play: room server, client sync and prediction, Radio, 
 ## Rules that matter most here
 
 - The room is authoritative. Online races use the same fixed-step simulation as local races.
-- A server bundle change redeploys Render through CI on push: say so in the handoff, because the owner's push is the
-  deploy.
+- A server bundle change redeploys Render through CI on push: say so in the handoff, because the push is the deploy
+  (the owner's, or Claude Code's own `git push origin main` under TOOL-02).
 - Never handle secrets, tokens, database URLs or deploy hooks; they live in Render and GitHub secrets only.
 - Latency and capacity claims need numbers (benchmarks or duel suites), before and after.
 

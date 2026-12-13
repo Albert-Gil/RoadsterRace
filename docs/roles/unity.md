@@ -36,5 +36,5 @@ Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred
 - Run pnpm typecheck, pnpm test and pnpm build plus applicable legacy, browser or duel gates.
   Record passed, failed, blocked and omitted checks explicitly. Never expose credentials or licences.
 - End with commit IDs, evidence, open issues and one next action in the handoff. Release to none on GitHub.
-  When using bundles, provide claim first and wait for remote confirmation, then provide work and release
-  for owner publication and verify the remote holder.
+  Claude Code may publish its own commits with `git push origin main` (TOOL-02). When using bundles, provide claim
+  first and wait for remote confirmation, then provide work and release for owner publication and verify the remote holder.
