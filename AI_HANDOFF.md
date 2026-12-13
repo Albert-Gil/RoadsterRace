@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.10 diagnostics export (iPhone 16 Pro Max baseline) | `src/app/benchmark.ts`, `src/main.ts`, `ios/App/App/SceneDelegate.swift`, `tests/unit/`; owner-permitted: `src/presentation/race-sampler.ts`, `src/ui/panels/settings.ts`, `docs/benchmarks/2026-12-13-u0-10-procedure.md`, U0.10 plan/queue status rows |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
