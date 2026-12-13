@@ -8,8 +8,8 @@ import { COMPILER_VERSION, createPracticeSamples } from '../../src/core/route';
 import { RULES } from '../../src/core/rules';
 import type { TrackDefinition } from '../../src/core/types';
 import {
-  compareReference, decodePositions, playRuleCase, playTournament, POSITION_EVERY_TICKS, REFERENCE_RACES_VERSION, referenceScenarios, RULE_CASES,
-  ruleCaseProblems, runReference, SIZE_LIMIT_BYTES, type ReferenceRace, type ReferenceScenario, type RuleOutcome, type TournamentRecord,
+  compareOutputs, compareReference, decodePositions, playRuleCase, playTournament, POSITION_EVERY_TICKS, REFERENCE_RACES_VERSION, referenceScenarios,
+  RULE_CASES, ruleCaseProblems, runReference, scenarioFromRace, SIZE_LIMIT_BYTES, type ReferenceRace, type ReferenceScenario, type RuleOutcome, type TournamentRecord,
 } from '../../tools/reference-races';
 import { contractToTrack, type TrackContract } from '../../tools/track-contract';
 
@@ -30,7 +30,9 @@ const stored = { version: 0, tournament: {} as TournamentRecord, ruleCases: [] a
 Object.assign(stored, JSON.parse(readFileSync(new URL(index.tournamentFile, dir), 'utf8')));
 const contractTrack = (id: string) => contractToTrack(JSON.parse(readFileSync(new URL(`../../fixtures/reference/tracks/${id}.json`, import.meta.url), 'utf8')) as TrackContract);
 const scenarioOf = (race: ReferenceRace): ReferenceScenario => referenceScenarios().find(s => s.id === race.id)!;
-const replayOn = (race: ReferenceRace, track: TrackDefinition) => compareReference(race, runReference(scenarioOf(race), track));
+// U0.11a finding 1: the replay runs from the race's own stored inputs, as a port would, and compares header and outputs.
+const replayOn = (race: ReferenceRace, track: TrackDefinition) => compareReference(race, runReference(scenarioFromRace(race), track));
+const sameInputs = (s: ReferenceScenario) => ({ ...s, positions: !!s.positions });
 const json = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 describe('U0.3 reference races: index', () => {
@@ -81,6 +83,14 @@ describe('U0.3 reference races: tick-exact replay', () => {
     }, 120_000);
   }
 
+  // Versions are checked by the replay itself: compareReference compares the stored header with the fresh run's.
+  test('every stored input equals the scenario the recorder defines', () => {
+    for (const entry of index.races) {
+      const race = raceOf(entry.file);
+      expect(sameInputs(scenarioFromRace(race)), entry.id).toEqual(sameInputs(scenarioOf(race)));
+    }
+  });
+
   test('the human line of a Solo Race is the NET corpus line of the same circuit', () => {
     for (const race of index.races.filter(r => r.kind === 'solo-race').map(r => raceOf(r.file))) {
       const corpus = JSON.parse(gunzipSync(readFileSync(new URL(`../../fixtures/net/corpus/${race.circuit}-1p-1l.json.gz`, import.meta.url))).toString('utf8')) as { lines: unknown[] };
@@ -127,7 +137,7 @@ describe('negative controls: a disagreement is reported', () => {
 
   test('a different seed changes the CPU plans', () => {
     const race = coastal(), scenario = { ...scenarioOf(race), seed: race.seed + 1 };
-    expect(compareReference(race, runReference(scenario))).toMatch(/route digests differ|state hash differs/);
+    expect(compareOutputs(race, runReference(scenario))).toMatch(/route digests differ|state hash differs/);
   });
 
   test('one flipped hash digit is found at its tick', () => {
@@ -138,16 +148,30 @@ describe('negative controls: a disagreement is reported', () => {
 
   test('a different difficulty changes the CPU plans', () => {
     const race = coastal();
-    expect(compareReference(race, runReference({ ...scenarioOf(race), difficulty: 'hard' }))).not.toBeNull();
+    expect(compareOutputs(race, runReference({ ...scenarioOf(race), difficulty: 'hard' }))).not.toBeNull();
   });
 
   test('grid rotation is recorded but changes none of these races (the CPU lanes never tie), so it is not a control', () => {
     // Rotation only orders cars whose gate anchors tie. The NET corpus records 4-seat races at rotations 1 and 2.
     for (const entry of index.races.filter(r => r.round !== null)) {
       const race = raceOf(entry.file), alternate = (race.gridRotation + 1) % 4;
-      expect(compareReference(race, runReference({ ...scenarioOf(race), gridRotation: alternate }))).toBeNull();
+      expect(compareOutputs(race, runReference({ ...scenarioOf(race), gridRotation: alternate }))).toBeNull();
     }
   }, 60_000);
+
+  // U0.11a finding 1: a stored input that disagrees with the recorder must fail, both in the replay from the stored header
+  // and in the header check against referenceScenarios(). The mutation is made to the stored race, never to the scenario.
+  test('a changed stored seed fails the replay and the header check', () => {
+    const race = { ...coastal(), seed: 123 };
+    expect(replayOn(race, findCircuit(race.circuit).track)).toMatch(/route digests differ|state hash differs/);
+    expect(sameInputs(scenarioFromRace(race))).not.toEqual(sameInputs(scenarioOf(race)));
+    expect(compareReference(race, runReference(scenarioOf(race)))).toBe('header differs: seed 123 expected, 777 actual');
+  });
+
+  test('a changed stored version is reported as a header difference', () => {
+    const race = coastal(), stale = { ...race, versions: { ...race.versions, rules: race.versions.rules - 1 } };
+    expect(compareReference(stale, runReference(scenarioFromRace(race)))).toMatch(/^header differs: versions/);
+  });
 
   test('a wrong hand expectation is reported by the rule checker', () => {
     const entry = RULE_CASES[0], outcomes = json(playRuleCase(entry.case));

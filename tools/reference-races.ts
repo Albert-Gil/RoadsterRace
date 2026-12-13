@@ -163,8 +163,33 @@ function computerStep(race: LocalRace, difficulty: Difficulty, presses: Referenc
   try { stepComputers(race, difficulty); } finally { delete target.pressThrust; delete target.pressHop; }
 }
 
-/** Compares a stored race with a fresh run: the first difference, or null. */
+/**
+ * The scenario a stored race was recorded from, read from its own header (U0.11a finding 1). A port replays from these
+ * stored inputs, never from a scenario looked up by ID; the test also checks every header against `referenceScenarios()`.
+ */
+export function scenarioFromRace(race: ReferenceRace): ReferenceScenario {
+  return { id: race.id, kind: race.kind, circuit: race.circuit, difficulty: race.difficulty, seed: race.seed, laps: race.laps, gridRotation: race.gridRotation,
+    lane: race.lane, positions: race.positions !== undefined, ...(race.round === undefined ? {} : { round: race.round }) };
+}
+
+const HEADER_FIELDS = ['id', 'kind', 'versions', 'circuit', 'difficulty', 'seed', 'laps', 'gridRotation', 'lane', 'round'] as const;
+
+/** The first stored input or version field that differs between two races, or null. */
+export function compareHeader(recorded: ReferenceRace, fresh: ReferenceRace): string | null {
+  for (const field of HEADER_FIELDS) {
+    const expected = JSON.stringify(recorded[field]), actual = JSON.stringify(fresh[field]);
+    if (expected !== actual) return `header differs: ${field} ${expected} expected, ${actual} actual`;
+  }
+  return null;
+}
+
+/** Compares a stored race with a fresh run: the first difference in the header (inputs and versions), then the outputs, or null. */
 export function compareReference(recorded: ReferenceRace, fresh: ReferenceRace): string | null {
+  return compareHeader(recorded, fresh) ?? compareOutputs(recorded, fresh);
+}
+
+/** Compares only the outputs (routes, hashes, presses, summary, positions): the first difference, or null. */
+export function compareOutputs(recorded: ReferenceRace, fresh: ReferenceRace): string | null {
   if (JSON.stringify(recorded.routes) !== JSON.stringify(fresh.routes)) return 'route digests differ';
   const expected = (tick: number) => recorded.hashes.slice(tick * 16, tick * 16 + 16), actual = (tick: number) => fresh.hashes.slice(tick * 16, tick * 16 + 16);
   const common = Math.min(recorded.ticks, fresh.ticks);
