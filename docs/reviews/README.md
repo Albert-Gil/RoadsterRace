@@ -19,3 +19,18 @@ Reviewer: <agent/person> · Date: <YYYY-MM-DD>
 
 Keep one file per review round; a later round is a new file that links the earlier one. Summarize accepted changes in
 the plan's decision log or an ADR; record significant disagreements in `AI_HANDOFF.md` so the owner can decide.
+
+## December 2026 reviews
+
+Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files are in this folder by date.
+
+| Review | Subject |
+| --- | --- |
+| [REV-01](2026-12-10-codex-rev-01.md), [follow-up](2026-12-10-codex-rev-01-follow-up.md) | Private Duels netcode and DOC-01 |
+| [NET-01.2 and NET-01.3](2026-12-12-codex-net-01-2.md), [NET-01.2.4](2026-12-12-codex-net-01-2-4.md) | Unity wire contract and reference corpus |
+| [DOC-02](2026-12-13-codex-doc-02.md) | `AGENTS.md` current version figures |
+| [DOC-03](2026-12-13-codex-doc-03.md) | `AGENTS.md` slimmed below 32 KiB |
+| [U1.2](2026-12-13-codex-u1-2.md) | Unity skeleton and unsigned iOS workflow (rounds 1–2) |
+| [TOOL-01.3](2026-12-13-codex-tool-01-3.md) | AI tooling discovery and routing |
+| [TOOL-01.6.1](2026-12-13-codex-tool-01-6-1.md) | Codex specialists and launcher; no findings |
+
