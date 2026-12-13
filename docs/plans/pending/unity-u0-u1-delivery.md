@@ -107,7 +107,9 @@ Standing rules for the U0/U1 rows:
   `tools/track-contract.ts`).
 - U1.3, U1.4 and U1.6 depend on U1.2, not on the hosted CI build U1.2.1 (Q47 A). Hosted activation stays blocked until
   a supported method exists; only the owner provisions credentials in GitHub Secrets.
-- Riders on Developer rows: OI-4 (comment-only, first row that edits `src/`, Q42 A) and OI-10 (U0.4, Q55 A); see
+- Riders on Developer rows: OI-4 (comment-only, first row that edits `src/`, Q42 A) and OI-10 (U0.4, Q55 A; done in
+  `1f9f3df`). U0.4 done 2026-12-13 (`1f9f3df`): [drawing fixtures](../../../fixtures/reference/drawing/README.md), 1.30 MB
+  committed, leaving about 1.3 MB of the budget for U0.3 and U0.7; see
   [PROGRESS](../PROGRESS.md#next-queue).
 
 ## Owner decisions (2026-12-13, Q53–Q57)

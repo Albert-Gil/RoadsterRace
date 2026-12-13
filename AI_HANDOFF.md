@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.4 drawing traces and compiler fixtures + OI-10 rider (owner-approved plan: session-level world traces 2A, hashed route points with full clean laps 1A, shared `tools/drawing-traces.ts` 3A) | `tools/record-drawing-traces.mjs`, `tools/drawing-traces.ts`, `fixtures/reference/drawing/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-drawing.test.ts`, `tests/unit/unity-ios-workflow.test.ts`, `docs/OPEN_ISSUES.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,38 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.4 drawing traces and compiler fixtures
+
+- **Commits:** `f9b38b8` claim, `1f9f3df` [drawing fixtures](fixtures/reference/drawing/README.md) + OI-10, this release.
+- **Completed:** owner-approved plan: session-level traces (2A), full route points for the clean lap and SHA-256 column
+  digests elsewhere (1A), shared `tools/drawing-traces.ts` (3A).
+  - `node tools/record-drawing-traces.mjs` writes 163 cases on all 10 circuits: the world points and timestamps the page
+    passes to `DrawingSession`, plus every expected step (begin-rejected, sector, compile: input digest, result, `accept()`).
+  - `tests/unit/reference-drawing.test.ts` replays each case on the registered track and on the U0.5 contract track
+    and requires bit-exact canonical equality. It also checks versions, sector settings and the `index.json` coverage table.
+  - Events are delta-coded whole-number columns (mm, 0.01 ms), so decoding is exact. That halves their size: 1.30 MB
+    committed, leaving about 1.3 MB of the 5 MB budget for U0.3 and U0.7 (tracks 2.38 MB). Manifest regenerated.
+  - OI-10: the workflow test normalizes CRLF. It failed on a temporary CRLF copy before the fix and passes on CRLF and
+    LF after it. Row deleted.
+- **Findings (verified):**
+  - No case reaches "Draw the way the big arrows…": backward laps report "Continue around…" or "Start in the glowing
+    box…". No existing test reaches it either.
+  - `lift-too-early` says "Part of your line is missing" where the gate sits on a curve (Launchsite, Santa Monica, Fleet).
+  - `route.ts:74` still says "12 metres behind" against the 30 m `GATE_RULES.leadIn`; the session refuses those
+    touches first.
+  - These are recorded in the fixture README, not fixed: they would need a `src/` change. Possible OI for the PM.
+- **Assumed:** the sectioned/terrain projection uses a top-down `drawingRay`, not the 42° camera ray. The trace
+  stores the projected point, so U1.4 capture must store what its own projection returns.
+- **Checks:** `pnpm typecheck` and `pnpm build` pass. Full `pnpm test` passed: 145 files, 1668 passed, 19 skipped,
+  0 failed. That run was before a type-only cast fix; afterwards the drawing, manifest and workflow tests were re-run
+  and pass. Recorder run twice gives byte-identical output. Two checks that the test catches changes, both failing as
+  intended: moving one sample by 1 mm (Golden Gate; registered and contract replays both fail) and a fake compiler
+  bump in `index.json`. Not run: `pnpm test:legacy` and the browser suites (no `src/` or flow change).
+- **Unresolved:** OI-4 still waits for a Developer row that edits `src/`. Optional: add `fixtures/reference/drawing`
+  to the `arrayContaining` list in `tests/unit/reference-manifest.test.ts`, which was outside this claim.
+- **Next action:** PM refresh closes row 4 ([Next queue](docs/plans/PROGRESS.md#next-queue)); then Developer takes
+  **U0.3** (`claude --agent developer`).
 
 ### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.5; owner Q53–Q57
 
