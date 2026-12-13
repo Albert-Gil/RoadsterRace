@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-13 | TOOL-01.3 discovery and independent review | docs/reviews/2026-12-13-codex-tool-01-3.md, AI_HANDOFF.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — TOOL-01.3 discovery and review
+
+- Commits: a587f9b claim, 8d82596 review of 2469eea, 39cef53 decision audit, this release.
+- [Findings and reproduction](docs/reviews/2026-12-13-codex-tool-01-3.md): Work Mode loaded 32,768/73,561 bytes, isolated trusted CLI read
+  the full text. F1–F3 await PM response. Q66–Q74 reviewed, no new owner decision. No tooling or game changes.
+- Checks on 2469eea: pinned pnpm typecheck, test (1,668 passed, 19 skipped), build passed. No browser, duel,
+  legacy or device runs for docs only. Local git transport unavailable, GitHub updates non-force with parent checks.
+- Next: Developer (Claude Code) read the full applicable rules and take [U0.3](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline)
+  offline fixtures including OI-4 and OI-11(c) under Q65. No tooling blocker.
 
 ### 2026-12-13 — Claude Code (PM) — TOOL-01.2 AI tooling implemented; owner Q72–Q74
 
