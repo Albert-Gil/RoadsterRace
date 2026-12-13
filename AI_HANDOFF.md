@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-13 | U0.11a independent check of U0.2–U0.8 | `docs/reviews/**`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — U0.11a review complete
+
+- **Commits.** `1bb1ffb` published claim, `46708ad` [review of U0.2–U0.8](docs/reviews/2026-12-13-codex-u0-11a.md), this commit releases the turn.
+- **Verdict.** Changes requested before U0.12. Two P1 findings cover race replay accepting a mismatched fixture seed and PAR-124 misstating current dirt grip. Three P2 findings cover online progression, challenge evidence and save compatibility. Author responses belong in the review.
+- **Verified.** All 73 reference files matched after regeneration in a scratch export. Checked 163 drawing traces, 27 races, 10 track round trips, 16 save examples by key/store, and the 10-entry asset sample. The review records deliberate mutations, author decisions and proof limits.
+- **Checks.** `pnpm typecheck`, `pnpm test` (147 files, 1,725 tests passed, 19 skipped), `pnpm build`, five targeted suites (157 tests), `pnpm test:legacy` against `cbe2714^` (30 cases), production bake and review links passed. Browser, duel, Unity and physical-device suites were outside this item. Plugin Management discovery and the approved Git/Node/pnpm route are recorded in the review.
+- **Unresolved.** Q80 remains open. U0.11b still depends on U0.9 and U0.10. U0.12 waits for both review parts and disposition of the findings.
+- **Next action.** Netcode takes [U0.9](docs/plans/PROGRESS.md#next-queue) in Claude Code CLI (`claude --agent netcode`), with Sonnet 5.5 and High effort recommended for the service contracts and handler fixtures.
 
 ### 2026-12-13 — Claude Code (PM) — TOOL-01.6.1 closed; U0.11 split; handoff archived (Q98–Q101 A)
 
