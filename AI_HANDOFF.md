@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | TOOL-01.1 AI tooling and skill routing proposal (research and plan only); record owner Q65 A (OI-4 and OI-11 (c) become U0.3 riders) | `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,34 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — TOOL-01.1 AI tooling plan approved; owner Q65–Q71
+
+- **Commits:** `9b98707` (claim), this commit (plan, queue, OI, entry, release).
+- **Completed:** planning check found no new entries or reviews since `98dec51`. Owner answered **Q65 A**: OI-4 and
+  OI-11 (c) become riders on U0.3 (no queued Developer row was sure to edit `src/`). **TOOL-01.1** written as
+  [`docs/plans/pending/ai-tool-routing.md`](docs/plans/pending/ai-tool-routing.md) and approved with **Q66–Q71 A**:
+  - Q66: TOOL-01.2 raises Codex's `project_doc_max_bytes`; DOC-03 (slim `AGENTS.md` below 32 KiB) waits for a PM proposal.
+  - Q67: primary Unity integration for both agents is Unity's official agent plugin with the Unity CLI and
+    `com.unity.pipeline`; CoplayDev/unity-mcp is the fallback; the AI Assistant MCP is not used.
+  - Q68: new TOOL-01.4 (Unity) adds `com.unity.pipeline` before U1.4.
+  - Q69: RoadsterRace sessions keep only `codex`, `unity`, `github`, `code-review` and the Unity skills; Codex's
+    deploy skills are turned off here. Q70: both Unity skill sources stay. Q71: no GitHub token.
+  - Queue: 1 iPhone batch · 2 U0.10 · 3 U1.2 (owner, then Reviewer) · 4 TOOL-01.2 · 5 U0.3 (+ OI-4, OI-11 (c)) · 6 U0.6
+    · 7 U0.8 · 8 U0.7 · 9 U0.9. Waiting: TOOL-01.3, TOOL-01.4, DOC-03.
+- **Findings (verified on this machine, 2026-12-13):** `AGENTS.md` is 73,454 bytes, but by default Codex reads only
+  the first 32 KiB of its instruction files, and `~/.codex/config.toml` does not raise that limit. So Codex has
+  probably been working without the later product rules; TOOL-01.3 will measure what it actually loads. Claude Code
+  loads 29 plugins synced from claude.ai, `unity@synced` among them; 38 Unity skills sit in `~/.agents/skills`.
+  External facts come from official docs and repositories linked in the plan; two research helpers did the web
+  searches, and the facts they could not confirm are marked *unconfirmed*.
+- **Checks:** docs only. 108 relative links and anchors in the four edited plan/issue files resolve (0 broken).
+  `pnpm typecheck/test/build` not run (no code changed). Nothing installed, configured or authenticated.
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build and install, then Reviewer; U1.2.1; OI-4 and OI-11 (c)
+  (U0.3); OI-11 (a)/(b) (U0.8); owner actions M2/M3 (Unity CLI, Codex Unity plugin) in the
+  [plan](docs/plans/pending/ai-tool-routing.md#owner-actions).
+- **Next action:** PM (Claude Code) does **TOOL-01.2** in a new session (`claude --agent pm`,
+  [Next queue](docs/plans/PROGRESS.md#next-queue) row 4).
 
 ### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.4; owner Q58–Q64; TOOL-01 queued
 

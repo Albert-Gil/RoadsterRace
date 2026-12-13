@@ -37,7 +37,7 @@ fixtures, and U0.5's plain JSON stays as approved (its decision 1 A): it uses 2.
 | ID | Role | Deliverable | Files the role may touch | Exit gate | Size | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U0.2 | Developer | Reference manifest: a tool writes `fixtures/reference/manifest.json` with every version above, circuit IDs/versions, save keys and versions, both protocol versions, `stateHash`, and content hashes of the fixture sets; a test fails when code and manifest disagree | `tools/reference-manifest.mjs`, `fixtures/reference/manifest.json`, `tests/unit/reference-manifest.test.ts` | Test green and fails on a deliberately bumped version (negative control); `pnpm typecheck`, `pnpm test`, `pnpm build` | S | none |
-| U0.3 | Developer | Offline race fixtures: Solo Race vs CPU (each difficulty, fixed seeds), multiplayer local races (2–4 cars, contact ghosting), Time Trial and one tournament (points, ties, series commit) on all 10 circuits, with recoveries, hazards, Hops, ramps and crests. Per-tick `stateHash` 1, results and standings. Extends the NET corpus to the CPU controller and championship rules it does not cover | `tools/record-reference-races.mjs`, `fixtures/reference/races/**`, `tests/unit/reference-races.test.ts`, `tests/unit/reference-manifest.test.ts` (one-line rider, Q59 A) | Replays bit-exactly in Vitest; `pnpm test:legacy` matches HEAD; coverage table in the fixture index; budget kept; the plan carries a gzipped size estimate and stops for the owner above about 1.1 MB (Q60 A) | M | U0.2 |
+| U0.3 | Developer | Offline race fixtures: Solo Race vs CPU (each difficulty, fixed seeds), multiplayer local races (2–4 cars, contact ghosting), Time Trial and one tournament (points, ties, series commit) on all 10 circuits, with recoveries, hazards, Hops, ramps and crests. Per-tick `stateHash` 1, results and standings. Extends the NET corpus to the CPU controller and championship rules it does not cover | `tools/record-reference-races.mjs`, `fixtures/reference/races/**`, `tests/unit/reference-races.test.ts`, `tests/unit/reference-manifest.test.ts` (one-line rider, Q59 A); riders `src/core/computer.ts` (OI-4 comment) and `src/core/route.ts` (OI-11 (c) message), Q65 A | Replays bit-exactly in Vitest; `pnpm test:legacy` matches HEAD; coverage table in the fixture index; budget kept; the plan carries a gzipped size estimate and stops for the owner above about 1.1 MB (Q60 A) | M | U0.2 |
 | U0.4 | Developer | Drawing input traces → compiler fixtures: raw timestamped pointer samples (lead-in, overshoot, lift before the line, pauses and resting finger, sector-drawing joins, wrong-way, incomplete, off-road, Hop-lane and jump traversals) with the expected compiled route, pace, hazards and validation result, on every circuit | `tools/record-drawing-traces.mjs`, `fixtures/reference/drawing/**`, `tests/unit/reference-drawing.test.ts`; OI-10 rider: `tests/unit/unity-ios-workflow.test.ts` (Q55 A) | Compiler v21 reproduces every fixture exactly; each rejection case has its expected error; budget kept | M | U0.2 |
 | U0.5 | Developer | Track contract export: per-circuit versioned JSON (geometry, road edges, sections and height/width profiles, heightfields for Tahoe/Yosemite, barriers and parcels with kinds and heights, Hop lanes, jumps/crests, water openings, gate rules, `phoneDrawingSectors`) plus a JSON Schema | `tools/export-tracks.mjs`, `fixtures/reference/tracks/**`, `tests/unit/reference-tracks.test.ts` | Round-trip: loading the JSON into TypeScript gives tracks equal to the registered ones (deep-equal and identical compiled fixtures from U0.4); schema validates all 10 | M | U0.2 |
 | U0.6 | Graphics | Asset inventory: every shipped model, baked prop file, environment, texture, key art, card, sound and music file with its role, source location, licence and Unity plan (import as is, re-bake, or regenerate). Lists the procedural generators (landscape, scenery workers) that exist only as TypeScript code | `docs/unity/ASSET_INVENTORY.md` (new), `docs/ASSET_RIGHTS.md` (corrections only) | Every file under `public/assets/` and every bake output is listed with a licence; Reviewer spot-checks 10 entries | S | none |
@@ -107,7 +107,7 @@ Standing rules for the U0/U1 rows:
   `tools/track-contract.ts`).
 - U1.3, U1.4 and U1.6 depend on U1.2, not on the hosted CI build U1.2.1 (Q47 A). Hosted activation stays blocked until
   a supported method exists; only the owner provisions credentials in GitHub Secrets.
-- Riders on Developer rows: OI-4 (comment-only, first row that edits `src/`, Q42 A) and OI-10 (U0.4, Q55 A; done in
+- Riders on Developer rows: OI-4 (comment-only, on U0.3 with OI-11 (c), Q42 A, Q65 A) and OI-10 (U0.4, Q55 A; done in
   `1f9f3df`). U0.4 done 2026-12-13 (`1f9f3df`): [drawing fixtures](../../../fixtures/reference/drawing/README.md), 1.30 MB
   committed, leaving about 1.3 MB of the budget for U0.3 and U0.7; see
   [PROGRESS](../PROGRESS.md#next-queue).
@@ -129,6 +129,12 @@ All A. Q58 the U0.4 drawing-copy findings become [OI-11](../../OPEN_ISSUES.md): 
 curved-gate `lift-too-early` copy go to U0.8 as "fix in Unity"; only the stale, unreached "12 metres" message in
 `src/core/route.ts` is corrected on the web, as a rider with OI-4. Q59 U0.3 carries the manifest-test rider. Q60 U0.3
 estimates its size and stops above about 1.1 MB. Q61 U0.9 takes Next-queue row 8.
+
+## Owner decision (2026-12-13, Q65)
+
+A. No queued Developer row was sure to edit `src/`, so U0.3 fixes [OI-4](../../OPEN_ISSUES.md) (comment in
+`src/core/computer.ts`) and [OI-11](../../OPEN_ISSUES.md) (c) (unreached message in `src/core/route.ts`) with no
+behaviour change: `pnpm test:legacy` matches HEAD and the drawing fixtures still pass.
 
 ## Out of scope
 
