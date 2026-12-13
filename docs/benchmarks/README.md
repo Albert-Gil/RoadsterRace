@@ -22,6 +22,7 @@ benchmark on the same machine before and after, and puts both numbers in the com
 | Draw calls per car in the browser | `node tools/duel-audit/probe-car-draw-calls.mjs` with `pnpm dev` running | Relative numbers only on software WebGL |
 | On a real device | Settings → Graphics: last online and last local race notes (frame times, what was not counted, Auto tier history) | Read after playing (plan B28b; procedure in `AI_HANDOFF.md`) |
 | Live server | `https://roadster-race-duels.onrender.com/stats` | Step median/p95/max per circuit per minute, `behindMs`, rooms, cold start |
+| Web performance baseline on the iPhone 16 Pro Max (U0.10; the Unity U1.7 comparison) | Owner procedure: [2026-12-13-u0-10-procedure.md](2026-12-13-u0-10-procedure.md) (Settings › Benchmark (U0.10) in the iOS app, four runs) | Frame time p50/p95/p99, app-process memory, thermal state, load times. The export is temporary and is removed after U1.7 (U1.7.1) |
 | Presentation frame time | `tools/benchmark-presentation.mjs` | Owner PC benchmark ([OI-3.3](../plans/pending/paddock-circuits-cup-owner-steps.md), closed 2026-12-13 as superseded by the U0.10 device baseline, owner Q53 A) |
 
 Rules:

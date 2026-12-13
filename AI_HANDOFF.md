@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Reconcile iPhone 16 Pro Max in U0/U1; queue Reviewer row; Q110–Q114 | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/adr/0012-unity-ios-baseline.md`, `docs/unity/PARITY_MATRIX.md`, `unity/README.md`, `docs/benchmarks/README.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,33 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — iPhone 16 Pro Max reconciled in U0/U1; U0.10.1 queued (Q110–Q114)
+
+- **Commits.** `f01d83a` claim (on GitHub); this release commit. Both published with `git push origin main` (TOOL-02).
+  **Deploys:** GitHub Pages only (documentation; no `src/` or `server/` change).
+- **Planning.** Read the Turn table (`none`), the two U0.10 entries (Claude's export, Codex's Pages fix) and the queue;
+  no new files in `docs/reviews/`. Owner answered Q110 A, Q111 A, Q112 A, Q113 A, Q114 B, and asked for the iPhone 16
+  Pro Max to be reconciled throughout U0/U1.
+- **Reconciled.** Only reference device is the iPhone 16 Pro Max; four runs; Solo Race, 3 laps, Whole course; iPad
+  deferred. Edited: queue row 2, the U0/U1 plan (status line, U0.10, U1.3, U1.6, U1.7, Q31 note), ADR-0012 (dated note,
+  original wording kept), parity matrix "device" definition, `unity/README.md` Sideloadly step (the owner's "throughout
+  U0/U1" covered this Unity-role file), `docs/benchmarks/README.md` (procedure row, Q112 A). Left as history: Q31 original
+  text, the 2026-12-12 decision log, the ADR's original sentence, and the product-level "iPhone and iPad" wording.
+- **New IDs.** U0.10.1 (Reviewer, queue row 4, non-blocking, Q113 A); U1.7.1 (Developer: remove U0.10 tooling after U1.7,
+  Q111 A); U1.7.2 (owner: deferred iPad checks). U1.7 now carries the 60 fps cap plus one uncapped run, the same race
+  setup, and the memory caveat.
+- **Not done / dropped.** The `SAVE_SCHEMAS.md` note was already added by Codex (`ebccef8`). Q114 B: no role-file change; the
+  lesson is that Claude's U0.10 push went out with `pnpm test` failing on the missing benchmark save fixture (Pages failed;
+  fixed in `ebccef8`). Developers should run the full `pnpm test` to green before `git push origin main`.
+- **Local folder.** Before claiming, I confirmed the owner's uncommitted copies of `SAVE_SCHEMAS.md`, `manifest.json`,
+  `reference-saves.test.ts` and the benchmark fixture were byte-identical to `ebccef8`, restored them and fast-forwarded.
+- **Checks.** Documentation only; no code checks run. **Not verified:** the Pages run for `8ef8ab0` (Codex reports
+  a Chromium package-feed 403 in a separate job).
+- **Unresolved.** U0.10 runs (owner); U0.11b and U0.12 wait on them; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Next action.** Owner: install IPA #357 or newer and run the four configurations by
+  [the procedure](docs/benchmarks/2026-12-13-u0-10-procedure.md). In parallel a Reviewer turn can take U0.10.1:
+  `codex` as Reviewer, "Take U0.10.1 per docs/plans/PROGRESS.md".
 
 ### 2026-12-13 — Codex (Developer) — U0.10: restore the Pages release gate
 

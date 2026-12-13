@@ -7,6 +7,9 @@
 
 Prove an unsigned install before porting gameplay. Keep the web reference and Capacitor build intact.
 U1 measures feasibility on iPhone 15 and iPad Air running OS 26. Record the Air generation and OS builds in U0.10.
+*Note 2026-12-13 (owner, Q110 A):* neither device is available. The only physical reference device for U0 and U1 is an
+iPhone 16 Pro Max on iOS 26 ("the test pair" below means that device); iPad support stays a product requirement and
+physical iPad checks are deferred (U1.7.2). The original wording above is kept.
 U1.9 decides the measured configuration. U5 decides the shipping floor and Apple program enrollment.
 
 ## Decision

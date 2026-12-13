@@ -25,7 +25,7 @@ Target values:
 
 "Reference" names the stored evidence Unity can test against: **U0.3** races, **U0.4** drawing traces, **U0.5** track
 contract, **U0.7** save schemas (planned, not done), **U0.9** service contracts (planned), **NET** corpus,
-[asset inventory](ASSET_INVENTORY.md). "device" means a physical check on the reference devices (iPhone 15, iPad Air).
+[asset inventory](ASSET_INVENTORY.md). "device" means a physical check on the reference device (iPhone 16 Pro Max; iPad checks deferred, U1.7.2).
 Web files are cited by path and symbol; line numbers drift, so search by symbol.
 
 **How this was built.** Two read-only source searches (screens, settings, input, web plumbing; online and

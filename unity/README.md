@@ -65,7 +65,7 @@ never copy a Windows checkout (CRLF scripts fail in bash; `.gitattributes` keeps
    shasum -a 256 unity/Builds/ios/RoadsterRaceU1-unsigned.ipa
    ```
 
-3. Sideloadly: connect the iPhone 15 by cable, choose `RoadsterRaceU1-unsigned.ipa`, sign with a free Apple ID.
+3. Sideloadly: connect the iPhone 16 Pro Max by cable, choose `RoadsterRaceU1-unsigned.ipa`, sign with a free Apple ID.
    On the iPhone allow the profile (Settings › General › VPN & Device Management) and turn on Developer Mode if
    asked (Settings › Privacy & Security, then restart). Launch Roadster Race U1: the bootstrap scene shows the
    build label and safe-area outline in portrait and both landscapes.
