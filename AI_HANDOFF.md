@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-13 | TOOL-01.6.1 independent review | `docs/reviews/**`, `docs/plans/PROGRESS.md`, TOOL-01 plan, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — TOOL-01.6.1 checks complete
+
+- **Commits.** `07f78c3` claim, `ba6e7e4` [review](docs/reviews/2026-12-13-codex-tool-01-6-1.md), this commit releases the turn.
+- **Completed.** No findings. Reproduced the seven launcher defaults, three overrides, input and runtime error
+  handling, native argument passing and the seven CLI roles in the trusted configuration. The signed-in
+  CLI showed both models with the approved efforts and initialized an ephemeral Sol High session.
+  The owner confirmed the final `AGENTS.md` rule in a fresh Work Mode chat (Q84 A).
+- **Checks.** `pnpm typecheck`, `pnpm test` (147 files passed, 1 skipped, 1,725 tests passed, 19 skipped),
+  `pnpm build`, `git diff --check` and review link checks passed. Browser, duel, legacy and device checks
+  were outside the tooling diff. Interactive TUI rendering, launcher model generation and a live
+  delegate were outside the runtime checks. The review records capability and skill use.
+- **Unresolved.** Q80 remains open. U0.7's independent check remains with U0.11.
+- **Next action.** PM records TOOL-01.6.1 closure in the [Next queue](docs/plans/PROGRESS.md#next-queue)
+  and [TOOL-01 plan](docs/plans/pending/ai-tool-routing.md#tool-016--persistent-codex-specialists) from the review.
 
 ### 2026-12-13 — Claude Code (Developer) — U0.7 save schema reference
 
