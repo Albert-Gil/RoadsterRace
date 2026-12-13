@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | Queue refresh after U0.6 and TOOL-01.6 (Q79); DOC-03 move-list proposal | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/agents-md-slimming-doc-03.md` (new), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
