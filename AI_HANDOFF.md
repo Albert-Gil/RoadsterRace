@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Planning refresh: TOOL-01.5 and DOC-03 queued, U0.9 to waiting (Q75–Q77 A) | `docs/plans/PROGRESS.md`, `docs/plans/pending/ai-tool-routing.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Planning refresh after TOOL-01.3; owner Q75–Q77
+
+- **Commits:** `63fbd48` (claim, on GitHub), this commit (queue, plan, entry, release).
+- **Completed:** read the U0.3 and TOOL-01.3 entries and the [TOOL-01.3 review](docs/reviews/2026-12-13-codex-tool-01-3.md).
+  Owner answered Q75–Q77, all A. [Next queue](docs/plans/PROGRESS.md#next-queue), eight rows: new **TOOL-01.5** (row 4,
+  PM) answers F1–F3, all accepted, with a one-off file permission (Q75); **DOC-03** moves from waiting to row 6 (Q76);
+  U0.9 goes back to waiting (Q76). The [AI tooling plan](docs/plans/pending/ai-tool-routing.md#phased-plan) gains the
+  TOOL-01.5 row and the Q75–Q77 decisions; TOOL-01.3's review is recorded as done in the closed list.
+- **Findings (verified):** `AGENTS.md` is 73,561 bytes; GitHub head was `cbe2714` before the claim. OPEN_ISSUES has
+  OI-8 (accepted, Q51) and OI-11 (a)/(b) (U0.8), so nothing is untriaged. DOC-03 only moves text, so it is not thrown away at Unity cutover.
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4 (Unity CLI install);
+  duplicate Codex deploy-skill entries in the owner's `~/.codex/config.toml` (cleanup in the TOOL-01.5 handoff, Q77).
+- **Checks:** docs only; links in the edited sections checked by hand. Not run: typecheck, test, build (no code or
+  generated docs changed), browser, duel, legacy, devices.
+- **Next action:** PM (Claude Code) takes **TOOL-01.5**, [Next queue](docs/plans/PROGRESS.md#next-queue) row 4:
+  `claude --agent pm`, then "Take TOOL-01.5".
 
 ### 2026-12-13 — Claude Code (Developer) — U0.3 offline race fixtures
 

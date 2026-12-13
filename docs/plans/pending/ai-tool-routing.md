@@ -1,7 +1,9 @@
 # TOOL-01.1 · AI tooling and skill routing proposal
 
 Status: **approved (owner 2026-12-13); Q66–Q71 all A** (see [owner decisions](#owner-decisions-2026-12-13-q66q71)).
-**TOOL-01.2 done 2026-12-13** (Q72–Q74 A; [result](#tool-012-result-2026-12-13)). TOOL-01.3 and TOOL-01.4 wait.
+**TOOL-01.2 done 2026-12-13** (Q72–Q74 A; [result](#tool-012-result-2026-12-13)). TOOL-01.3 review done 2026-12-13
+([findings F1–F3](../../reviews/2026-12-13-codex-tool-01-3.md)); it closes when TOOL-01.5 answers them (Q75 A).
+TOOL-01.4 waits. DOC-03 is queued (Q76 A).
 Research only: no configuration was changed, nothing was installed and nothing was authenticated (Q62–Q64 A). Facts
 were checked on 2026-12-13 against the official sources linked in each row; anything not confirmed there is marked
 *unconfirmed*.
@@ -84,7 +86,8 @@ decisions.
 | ID | Role | Deliverable | Files | Exit gate |
 | --- | --- | --- | --- | --- |
 | TOOL-01.2 | PM (Claude Code) | M1, M5, M6 (**done 2026-12-13**) | `.codex/config.toml`, `.claude/settings.json`, `.claude/agents/*.md` (one routing line each), `AGENTS.md` (one link), `docs/ai/tool-routing.md` | `claude plugin list` and a fresh Codex session show the expected set; links resolve; no secret, token or MCP URL with credentials in git |
-| TOOL-01.3 | Reviewer (Codex) | Discovery check and review | `docs/reviews/` | Codex reports how many bytes of `AGENTS.md` it loads, quotes the last rule it can see, lists its visible skills; review answered |
+| TOOL-01.3 | Reviewer (Codex) | Discovery check and review (**review done 2026-12-13**, `8d82596`, `39cef53`) | `docs/reviews/` | Codex reports how many bytes of `AGENTS.md` it loads, quotes the last rule it can see, lists its visible skills; review answered (by TOOL-01.5) |
+| TOOL-01.5 | PM (Claude Code) | Answer TOOL-01.3 F1–F3, all accepted: F1 a short warning near the top of `AGENTS.md` and in the Reviewer row telling clients that load only 32 KiB to read the remaining applicable rules, and `/codex:review` labelled as the optional Claude-side pre-check; F2 make the owner setup steps idempotent (skip existing entries, flag conflicts, unique backup only before a change); F3 Unity count 37 plus 1 other, local availability separate from Work Mode discovery; PowerShell cleanup of the duplicate `~/.codex/config.toml` entries in the handoff (Q77 A) | One-off permission (Q75 A): the review's response section, `docs/ai/tool-routing.md`, `AGENTS.md` (a few lines near the top), `docs/roles/reviewer.md`, `CLAUDE.md` (line 13), plus plan and queue files | Links in edited docs resolve; `pnpm typecheck`, `pnpm test`, `pnpm build` pass; owner's cleanup read-back shows one entry per skill; TOOL-01.3 closed; plan stays in `pending/` until TOOL-01.4 |
 | TOOL-01.4 | Unity (Claude Code) | `com.unity.pipeline` in `unity/`, CLI smoke run (`unity command` lists the project) | `unity/Packages/**` | U1.2 build script still produces the unsigned IPA; package absent from player build or owner accepts it |
 
 ## Owner actions
@@ -136,6 +139,13 @@ fall back to `.claude/settings.local.json` only if the test fails. Q73 the owner
 entries that turn off `cloudflare-deploy` and `vercel-deploy` to the user `~/.codex/config.toml` (snippet in
 [`docs/ai/tool-routing.md`](../../ai/tool-routing.md#owner-actions)). Q74 claude.ai connectors (Gmail, Calendar and
 others) are not plugins and stay as they are.
+
+## Owner decisions (2026-12-13, Q75–Q77)
+
+All A, asked in the planning refresh after TOOL-01.3. Q75 one-off permission for the PM to edit the TOOL-01.5 files
+listed in the [phased plan](#phased-plan), as Q64 did for TOOL-01.2. Q76 DOC-03 joins the Next queue now, with
+permission to edit `AGENTS.md` and the venue docs that receive moved rules; U0.9 returns to the waiting list.
+Q77 the PM gives the owner PowerShell to remove the duplicate Codex deploy-skill entries in the TOOL-01.5 handoff.
 
 ## TOOL-01.2 result (2026-12-13)
 
