@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | CUP-08 watched Speed Cup runs award no lap evidence | `src/main.ts`, `src/core/progression.ts`, `tests/unit/progression.test.ts`, `docs/plans/pending/paddock-circuits-cup.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — CUP-08: watched Speed Cup runs award no lap evidence
+
+- **Commits.** `ab181f1` claim; `3b74855` fix and unit test; `a42211c` plan and queue; this release commit. All published
+  with `git push origin main` (TOOL-02). **Deploys:** GitHub Pages only (no `server/` change, Render untouched).
+- **Completed.** [CUP-08](docs/plans/pending/paddock-circuits-cup.md#cup-08--watched-speed-cup-runs-award-no-lap-evidence-queued-2026-12-13-q107-a):
+  new `evidenceSource` in `src/core/progression.ts` returns `ghost` while `cupReplay` is set; `src/main.ts` uses it for
+  lap and finish evidence (the two copies of the source expression are now one). `awardProgression` already ignores
+  non-`live` evidence, so a watched clean lap awards nothing; the viewer's own counted run still earns `clean` (test control).
+- **Checks run.** `pnpm typecheck`, `pnpm test` (1743 passed, 19 skipped; the new CUP-08 test passes), `pnpm build`,
+  `pnpm test:legacy` (30 handling fixtures match HEAD). **Not run:** browser and duel suites; no browser case covers the
+  cup watch path (it needs the cup server), so the watched-run behaviour is verified by the unit test only.
+- **Queue.** Three owner rows left (iPhone batch, U0.10, U1.2); no agent row. The [parity matrix](docs/unity/PARITY_MATRIX.md)
+  F3 text already names CUP-08 as the web fix (PM file, unchanged).
+- **Unresolved.** U0.10 (owner, next per Q109); U0.11b and U0.12 wait on it; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Next action.** Owner runs U0.10 ([plan](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline));
+  optionally a Reviewer turn on `3b74855` in `docs/reviews/`.
 
 ### 2026-12-13 — Claude Code (PM) — CUP-08 queued; U5.1 recorded (Q107–Q109)
 
