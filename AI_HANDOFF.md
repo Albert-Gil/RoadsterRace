@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | TOOL-01.5: answer TOOL-01.3 F1–F3 (Q75 A) | `AGENTS.md` (note near top), `CLAUDE.md`, `docs/roles/reviewer.md`, `docs/ai/tool-routing.md`, `docs/reviews/2026-12-13-codex-tool-01-3.md`, `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,59 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — TOOL-01.5: TOOL-01.3 F1–F3 answered
+
+- **Commits:** `6043720` (claim, on GitHub), this commit (docs, response, queue, entry, release).
+- **Completed:** planning check first: nothing new since `bf125d9` (Q50 A, no files). Then
+  [TOOL-01.5](docs/plans/pending/ai-tool-routing.md#phased-plan) under the Q75 A one-off permission, all findings
+  accepted ([response](docs/reviews/2026-12-13-codex-tool-01-3.md#response-by-the-author-of-the-reviewed-work)); TOOL-01.3 closed.
+  - F1: 3-line note after the intro of `AGENTS.md` (read the rest if your copy ends before **Venue and milestone rules**;
+    DOC-03 removes it); same check in `docs/roles/reviewer.md`; `CLAUDE.md` calls `/codex:review` the optional
+    Claude-side pre-check; [routing](docs/ai/tool-routing.md) rows for `.codex/config.toml` and the Reviewer state the
+    measured CLI (full file) and Work Mode (32,768 bytes) results; stale 73,454 figure gone.
+  - F2: owner action 2 is idempotent (adds only missing entries, reports duplicates and conflicts without changing
+    them, timestamped backup only before a change, UTF-8-safe read, narrow read-back).
+  - F3: 37 Unity skills plus `developing-with-streamlit`; local presence separate from Work Mode's 7 advertised entries.
+  - Queue: TOOL-01.5 row deleted, seven rows; closed list, plan status and active-plans row updated.
+- **Findings (verified):** your `~/.codex/config.toml` has **one** entry per deploy skill (lines 186–192) and one
+  backup, `config.toml.bak-tool-01-2`; the duplicates in the review were probably in its own environment. Both
+  scripts tested on copies in the scratchpad: as-is (no change, no backup), duplicate (removes extras only, rest
+  byte-identical, rerun no-op), conflict (reported, untouched), empty, and non-ASCII text (preserved). `AGENTS.md` is
+  now 73,854 bytes. *Not verified:* whether Codex Work Mode now follows the note (DOC-03's exit gate re-checks).
+- **Owner action (Q77), optional because nothing is duplicated now:** removes duplicate disabled entries only, keeps
+  the first, backs up only if it changes something, then reads back:
+
+  ```powershell
+  Set-Location "$env:USERPROFILE\.codex"
+  $file = "config.toml"
+  $text = [IO.File]::ReadAllText((Join-Path (Get-Location) $file))
+  $new = $text
+  foreach ($n in "cloudflare-deploy", "vercel-deploy") {
+    $path = "$env:USERPROFILE\.codex\skills\$n\SKILL.md"
+    $block = "(\r?\n)*\[\[skills\.config\]\][ \t]*\r?\npath\s*=\s*'" + [regex]::Escape($path) + "'[ \t]*\r?\nenabled\s*=\s*false[ \t]*(?=\r?\n|$)"
+    $count = [regex]::Matches($new, $block).Count
+    if ($count -le 1) { "${n}: $count entry, nothing to remove"; continue }
+    $script:seen = 0
+    $new = [regex]::Replace($new, $block, { param($m) $script:seen++; if ($script:seen -eq 1) { $m.Value } else { "" } })
+    "${n}: removed $($count - 1) duplicate entries"
+  }
+  if ($new -ne $text) {
+    $backup = "config.toml.bak-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+    Copy-Item $file $backup
+    [IO.File]::WriteAllText((Join-Path (Get-Location) $file), $new, (New-Object Text.UTF8Encoding $false))
+    "backup: $backup"
+  }
+  Select-String -Path $file -Pattern "-deploy\SKILL.md" -SimpleMatch -Context 1,1
+  ```
+
+  Expected today: "1 entry, nothing to remove" for both, and two read-back blocks each ending `enabled = false`.
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4 (Unity CLI install);
+  OI-11 (a)/(b) (U0.8).
+- **Checks:** links in the seven edited docs resolve (127, 0 broken); `pnpm typecheck`, `pnpm test`, `pnpm build`:
+  passed (test: 1,707 passed, 19 skipped, 146 files; same as U0.3). Not run: browser, duel, legacy (docs only), `pnpm docs:rules` (no constant change), devices. Helper: test-runner.
+- **Next action:** Graphics (ChatGPT/Codex) takes **U0.6** asset inventory,
+  [Next queue](docs/plans/PROGRESS.md#next-queue) row 4. Claude Code's next row is DOC-03 (row 5, `claude --agent pm`).
 
 ### 2026-12-13 — Claude Code (PM) — Planning refresh after TOOL-01.3; owner Q75–Q77
 

@@ -23,9 +23,9 @@ tool set. The turn, claim, review and after-U6 rules in [`AGENTS.md`](../../AGEN
 | Where | Setting | Effect |
 | --- | --- | --- |
 | `.claude/settings.json` `enabledPlugins` (Q69 A, Q72 A) | `codex`, `unity`, `github`, `code-review` true; 25 other synced plugins false | Tested 2026-12-13: a fresh `claude plugin list` from the repo root shows those 25 as disabled; takes effect in the next session. Disabled: canva, supaflow, agent-engineering, mobile-app-design, game-trend-skills, agent-design, agent-evaluation, agent-debugging, contentasoft-cad-converter, zizi-skills, image-deep-research, desktop-commander, unity-perf, senior-engineering-partner, productivity, pdf-viewer, marketing, engineering, design, data, cowork-plugin-management, wikipedia, modern-web-guidance, brightdata-plugin, postiz. Built-in `cc-plugin-*` plugins are untouched (`sec-default` is required by the org). |
-| `.codex/config.toml` (Q66 A) | `project_doc_max_bytes = 98304` | Codex reads up to 96 KiB of `AGENTS.md` (73,454 bytes today; the default limit is 32 KiB). Loads only in a project the owner has trusted. TOOL-01.3 measures what Codex really loads. |
+| `.codex/config.toml` (Q66 A) | `project_doc_max_bytes = 98304` | Allows up to 96 KiB of `AGENTS.md` (about 74 KB; the default limit is 32 KiB). Loads only in a project the owner has trusted. Measured in [TOOL-01.3](../reviews/2026-12-13-codex-tool-01-3.md) on the 73,561-byte file: the Codex CLI read all of it, but a Codex Work Mode session got only the first 32,768 bytes (cause unproven). Until DOC-03 brings the file below 32 KiB, a note near the top of `AGENTS.md` tells agents to read the rest when their copy is cut short. |
 | `~/.codex/config.toml` (Q69 A, Q73 A, owner) | `[[skills.config]] enabled = false` for `cloudflare-deploy` and `vercel-deploy` | Conflicts with the project's hosting and deploy rules. Kept at user level because the docs show the setting only there. Snippet in [owner actions](#owner-actions). |
-| `~/.agents/skills` (Q70 A) | 38 Unity skills kept | Codex needs them; Claude Code also lists them (mechanism *unconfirmed*). TOOL-01.3 reports any wrong selection. |
+| `~/.agents/skills` (Q70 A) | 38 local skills kept: 37 Unity skills plus `developing-with-streamlit` (TOOL-01.3 F3) | Present on disk is not the same as advertised: the Codex CLI listed all 38, while Codex Work Mode advertised 7 Unity entries (`using-unity` and six `unity-workbench` skills). Codex needs them; Claude Code also lists them (mechanism *unconfirmed*). TOOL-01.3 reports any wrong selection. |
 | claude.ai connectors (Gmail, Calendar, Docs and others) (Q74 A) | Unchanged | Not plugins, so outside Q69. |
 
 ## How each agent finds things
@@ -48,7 +48,7 @@ Kept to what the routing matrix uses. "Have" means present on the owner's machin
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `unity` plugin (Claude Code) — **primary** | [unity-agent-plugin](https://github.com/Unity-Technologies/unity-agent-plugin), listed in [claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | Have (`unity@synced`); otherwise `claude plugin install unity@claude-plugins-official` | user plugins | `/unity:using-unity` index of 35 skills; automatic by description | v0.1.10-beta 2026-11-16, pushed 2026-12-11 | Unity Companion License | Free | Editor control and C# eval through the Unity CLI | Only hook is a SessionStart `echo`; commit before Editor edits |
 | `unity` plugin (Codex) — **primary** | same repo; [Codex docs](https://docs.unity.com/en-us/ai/unity-plugin/codex) | `codex plugin marketplace add Unity-Technologies/unity-agent-plugin`, `codex plugin add unity@unity-agent-plugin` | Codex account | `/unity:` menu; automatic | same | same | Free | same | Not installed yet |
-| Unity skills | [Unity-Technologies/skills](https://github.com/Unity-Technologies/skills) | Have (38 in `~/.agents/skills`) | `~/.agents/skills` | Automatic by description | pushed 2026-12-10, no releases | Unity Companion License | Free | Some run the CLI | SHA-pinned installs per its SECURITY.md; overlaps the plugin |
+| Unity skills | [Unity-Technologies/skills](https://github.com/Unity-Technologies/skills) | Have (37 Unity skills in `~/.agents/skills`, next to 1 other) | `~/.agents/skills` | Automatic by description | pushed 2026-12-10, no releases | Unity Companion License | Free | Some run the CLI | SHA-pinned installs per its SECURITY.md; overlaps the plugin |
 | Unity CLI | [docs](https://docs.unity.com/en-us/unity-cli/use-unity-cli) | `winget install Unity.CLI`, `unity auth login` | user | Shell: `unity command`, `unity eval`; optional `unity mcp` | 1.3.0, 2026-12-03 | *unconfirmed* | Free | Builds, tests, Editor, C# eval | Localhost only |
 | `com.unity.pipeline` | [docs](https://docs.unity.com/en-us/unity-cli/unity-pipeline/unity-pipeline-package) | `unity pipeline install` | `unity/Packages/manifest.json` (Unity role) | Used by the CLI and skills | with the CLI | *unconfirmed* | Free | Localhost server in the Editor | Whether it ships in player builds is *unconfirmed* |
 | Codex plugin for Claude Code | [openai/codex-plugin-cc](https://github.com/openai/codex-plugin-cc) | Have (project scope) | `.claude/settings.json` | `/codex:review` | 1.0.6 | see repo | ChatGPT plan | Runs Codex | Rules in `CLAUDE.md` already limit it |
@@ -73,7 +73,7 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 | U0.8, U0.12, U1.1, U1.9, TOOL-01 | PM (Claude Code) | docs only | — |
 | U0.9 | Netcode (Claude Code) | Vitest, server handlers | — |
 | U0.10, U1.7 | Owner | device diagnostics, U1.3 export | — |
-| U0.11, U1.8, all reviews | Reviewer (Codex) | `AGENTS.md` (full, after Q66), `/codex:review` pre-check | Claude Code reviewer turn |
+| U0.11, U1.8, all reviews | Reviewer (Codex) | `AGENTS.md`: check that the whole file loaded, else read the applicable rules (TOOL-01.3 F1); `/codex:review` is only the optional Claude-side pre-check | Claude Code reviewer turn |
 | U1.2, U1.2.1, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on the Mac |
 | U1.5 | Graphics (Codex) | `urp-postprocessing`, `light-scene`, `migrate-birp-to-urp` (reference) | Claude Code with the same plugin |
 | U1.6, U2 | Netcode, Developer (Claude Code) | pure C# + `dotnet test`; `csharp-lsp` | Unity CLI test runner |
@@ -104,23 +104,32 @@ Plugins disabled here (see the table above) can still be turned on for one task 
 ### Owner actions
 
 1. Open RoadsterRace in Codex and trust the project, so `.codex/config.toml` loads (then TOOL-01.3 can measure it).
-2. Turn off Codex's two deploy skills in your user config (Q73 A). PowerShell, with a backup and a read-back:
+2. Turn off Codex's two deploy skills in your user config (Q73 A). The PowerShell below is safe to run again
+   (TOOL-01.3 F2). It adds an entry only for a skill that has none yet. It reports a skill that is already
+   disabled, and a duplicate, without changing anything. If an entry for that path says anything other than
+   `enabled = false`, it reports a conflict for you to check and changes nothing. It makes a uniquely named
+   backup only just before a change, then reads the result back:
 
    ```powershell
    Set-Location "$env:USERPROFILE\.codex"
-   Copy-Item config.toml "config.toml.bak-tool-01-2"
-   $lines = @(
-     "",
-     "[[skills.config]]",
-     "path = '$env:USERPROFILE\.codex\skills\cloudflare-deploy\SKILL.md'",
-     "enabled = false",
-     "",
-     "[[skills.config]]",
-     "path = '$env:USERPROFILE\.codex\skills\vercel-deploy\SKILL.md'",
-     "enabled = false"
-   )
-   Add-Content -Path config.toml -Value $lines
-   Select-String -Path config.toml -Pattern "skills.config|deploy|enabled"
+   $file = "config.toml"
+   $text = if (Test-Path $file) { [IO.File]::ReadAllText((Join-Path (Get-Location) $file)) } else { "" }
+   $add = @()
+   foreach ($n in "cloudflare-deploy", "vercel-deploy") {
+     $path = "$env:USERPROFILE\.codex\skills\$n\SKILL.md"
+     $mentions = [regex]::Matches($text, [regex]::Escape($path)).Count
+     $disabled = [regex]::Matches($text, "(?m)^path\s*=\s*'" + [regex]::Escape($path) + "'\s*\r?\nenabled\s*=\s*false\s*$").Count
+     if ($mentions -eq 0) { $add += "", "[[skills.config]]", "path = '$path'", "enabled = false"; "${n}: will add" }
+     elseif ($mentions -ne $disabled) { "${n}: CONFLICT, $mentions entries but only $disabled read enabled = false; check by hand, nothing changed" }
+     elseif ($disabled -gt 1) { "${n}: already disabled, but $disabled duplicate entries (see the TOOL-01.5 handoff cleanup)" }
+     else { "${n}: already disabled, nothing to do" }
+   }
+   if ($add.Count -gt 0) {
+     $backup = "config.toml.bak-" + (Get-Date -Format "yyyyMMdd-HHmmss")
+     if (Test-Path $file) { Copy-Item $file $backup; "backup: $backup" }
+     Add-Content -Path $file -Value $add
+   }
+   Select-String -Path $file -Pattern "-deploy\\SKILL.md" -SimpleMatch -Context 1,1
    codex --version
    ```
 

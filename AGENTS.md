@@ -4,6 +4,10 @@
 
 These rules apply to every agent; the product rules below them still apply in full.
 
+> Some clients load only the first 32 KiB of this file (about 74 KB long; TOOL-01.3 F1). If your instructions end before
+> the **Venue and milestone rules** heading, read the rest of this file for the rules that apply to your task before
+> editing or reviewing. DOC-03 will remove this note.
+
 - **Source of truth:** GitHub `Albert-Gil/RoadsterRace`, branch `main` only (owner decision). Agents **take turns**: before
   editing, read [`AI_HANDOFF.md`](AI_HANDOFF.md); if another agent holds the turn, do not edit. Take the turn by updating
   its header, and end every turn with a handoff entry. No concurrent edits, no long-lived branches.

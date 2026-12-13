@@ -11,6 +11,9 @@ Independent check of another agent's turn. Different model from the implementer 
 The item ID or commit range from the newest `AI_HANDOFF.md` entry, including any "Codex verify" line, and the item's
 exit gate in the plan.
 
+Before reviewing, check that the whole of `AGENTS.md` was loaded (it should end with the **Venue and milestone rules**
+section). If your client cut it off, read the rules that apply to the item ([TOOL-01.3 F1](../reviews/2026-12-13-codex-tool-01-3.md)).
+
 ## Review
 
 1. Read the diff for the range (`git diff <from>..<to>`), not the whole codebase. Open surrounding code only where a
