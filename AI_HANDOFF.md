@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-13 | U1.2 round 2 corrections | `unity/Tools/build-ios-mac.sh`, `unity/README.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Unity) — U1.2 round 2 corrections
+
+- `a0e3dd8` claim, `7af59d3` script and README, this release. Owner accepted both [findings](docs/reviews/2026-12-13-codex-u1-2.md#round-2).
+- Bootstrap trap precedes filesystem operations. Raw streams and provenance stay private. Shared reports use fixed statuses.
+- Checked output paths and published script statically. Local Bash blocked. Unit, typecheck and build verification pending.
+  No device, Mac, Unity, browser, duel or legacy runs. U1.2 install (owner A) and U1.2.1 (Q47 A) remain open.
+- Next: Developer adds U1.2 marker and bootstrap regressions in [the script tests](tests/unit/unity-ios-build-script.test.ts).
 
 ### 2026-12-13 — ChatGPT/Codex (Reviewer) — U1.2 round 2
 
