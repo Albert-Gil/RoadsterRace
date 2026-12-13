@@ -88,6 +88,154 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 
 Plugins disabled here (see the table above) can still be turned on for one task by the owner; say so in the handoff.
 
+## Launch a Codex specialist
+
+Use the [Next queue](../plans/PROGRESS.md#next-queue) for task authorization and preferred platform.
+`docs/roles/` defines each role. The CLI launcher resolves the repository from its own location and gives the
+primary session the exact role file and assigned task to read. It also requires a fresh GitHub ownership check,
+approved scope, a claim before edits or review, verification and confirmation of release. The launcher passes the
+selected model and effort to Codex and uses the existing sandbox, approvals and account.
+
+| Role | CLI role ID | Native delegate | Default model | Effort |
+| --- | --- | --- | --- | --- |
+| [PM](../roles/pm.md) | `pm` | `roadster-pm` | GPT-6.2 Sol | High |
+| [Developer](../roles/developer.md) | `developer` | `roadster-developer` | GPT-6.2 Sol | High |
+| [Netcode](../roles/netcode.md) | `netcode` | `roadster-netcode` | GPT-6.2 Sol | High |
+| [Graphics](../roles/graphics.md) | `graphics` | `roadster-graphics` | GPT-6.3 Astra | Medium |
+| [UX/UI](../roles/ux-ui.md) | `ux-ui` | `roadster-ux-ui` | GPT-6.2 Sol | High |
+| [Unity](../roles/unity.md) | `unity` | `roadster-unity` | GPT-6.2 Sol | High |
+| [Reviewer](../roles/reviewer.md) | `reviewer` | `roadster-reviewer` | GPT-6.2 Sol | High |
+
+From the repository in PowerShell, use the row for the task the owner assigned. These IDs illustrate the commands.
+
+```powershell
+.\tools\launch-codex.ps1 -Agent pm -Task U0.8
+.\tools\launch-codex.ps1 -Agent developer -Task U0.7
+.\tools\launch-codex.ps1 -Agent netcode -Task U0.9
+.\tools\launch-codex.ps1 -Agent graphics -Task U0.6
+.\tools\launch-codex.ps1 -Agent ux-ui -Task UX-14.1
+.\tools\launch-codex.ps1 -Agent unity -Task U1.3
+.\tools\launch-codex.ps1 -Agent reviewer -Task U0.11
+```
+
+`-DryRun` prints the role, task, prompt and CLI arguments without opening Codex or contacting a model.
+A regular launch checks the CLI's bundled model catalog, then opens the interactive session. Use explicit
+`-Model` and `-Effort` for one run. Sol requires High. Astra supports Medium and High in this launcher. When
+omitting effort, the selected model determines it (Sol High, Astra Medium).
+
+```powershell
+.\tools\launch-codex.ps1 -Agent graphics -Task U0.6 -DryRun | Format-List
+.\tools\launch-codex.ps1 -Agent netcode -Task NET-02 -Model gpt-6.3-astra -Effort high -DryRun | Format-List
+.\tools\launch-codex.ps1 -Agent graphics -Task U0.6 -Model gpt-6.2-sol -Effort high -DryRun | Format-List
+```
+
+Remove `-DryRun` for the assigned task once the parameters are correct. To shorten the command for the current
+PowerShell session, run `Set-Alias rrc (Resolve-Path .\tools\launch-codex.ps1).Path`, then use
+`rrc -Agent graphics -Task U0.6`. The alias is optional and lasts for that shell.
+
+### Choose the platform, model and effort
+
+The PM recommends a platform, model and effort for each development task. Apply the following when Codex is
+selected, using task complexity, consequences and verification needs to justify an override. The launcher
+selects a role default and applies an explicit override before startup. The primary reports a model or effort
+the client cannot provide and waits for an owner choice before substituting it.
+
+| Model and effort | Use | Examples when Codex is assigned |
+| --- | --- | --- |
+| GPT-6.2 Sol High | Routine implementation, plans, docs, saves, contracts, debugging, regressions, routine reviews and coordination | U0.7, U0.8, U0.9, U0.11, U1.3 |
+| GPT-6.3 Astra Medium | Graphics, URP, visual verification, complex UX/UI, multidisciplinary work and bounded technical reviews | U0.6, U1.5, U1.8, GFX-01, UX-14 |
+| GPT-6.3 Astra High | Major architecture, deterministic physics or networking, cross-platform consistency, difficult C#/IL2CPP debugging, critical security and deep reviews, or a confirmed failure of the standard route | U1.4, U1.6, complex U2, NET-02 and NET-03 |
+
+Task examples guide model choice. Queue order, approved milestones and Claude Code model assignments follow
+their existing decisions. The default routing is per session and switching models during a session requires
+explicit authorization and client support.
+
+### Primary sessions and delegated agents by client
+
+| Client | Primary specialist | Delegated specialist |
+| --- | --- | --- |
+| Codex CLI | Run the PowerShell launcher. It starts a normal Codex session with the role and model. | Trust the repository and start a fresh CLI session for project-scoped `.codex/agents/*.toml`. With explicit authorization, ask the parent to delegate a bounded read-only question using the exact `roadster-*` name. `/subagents` shows spawned threads. |
+| ChatGPT Work | Open this repository, choose the intended model and intelligence level in the composer if available, and paste the template below. Read the full applicable rules from the repository even when the automatic Work block ends early. | Work can use its own authorized delegation when available. Specify role, read-only scope and model constraints in the request. Treat local TOML discovery, model inheritance and capability availability as client-specific. |
+| Claude Code CLI | Use the existing `claude --agent <role>` workflow in the [role roster](../roles/README.md). | The existing `explore` and `test-runner` helpers apply in Claude Code. |
+
+Use delegates when a bounded read-only task justifies the extra work and the owner has authorized delegation.
+The parent provides the approved task context, checks the findings, and owns all repository changes,
+verification, commits and release. A delegate never claims, edits, commits, pushes, deploys or releases. These
+are instructions carried by the profile. Native subagents have the parent sandbox and permission baseline.
+Native file fields and model IDs are documented in the [Codex subagents reference](https://learn.chatgpt.com/docs/agent-configuration/subagents).
+The flags are documented in the [CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli).
+
+### ChatGPT Work starter for any of the seven roles
+
+Use one role ID from the table and one approved task ID. A Graphics U0.6 initialization uses `graphics` and
+`U0.6` and selects GPT-6.3 Astra Medium in Work. If the assigned model or effort is unavailable in Work, report
+it and use the CLI when the owner authorizes that path.
+
+```text
+Work as the primary RoadsterRace <ROLE ID> specialist on <TASK ID> in Albert-Gil/RoadsterRace main.
+Read the complete AGENTS.md from the repository, including rules past the 32 KiB startup cutoff and linked
+rules applicable to the task. Read docs/roles/<ROLE ID>.md, AI_HANDOFF.md, docs/plans/PROGRESS.md, this item's
+approved plan and docs/ai/tool-routing.md. Verify assignment, approved scope and allowed files.
+
+Before substantive work and whenever a phase changes, automatically search the Work skill and tool catalog
+for suitable approved skills, plugins, connectors and MCP integrations, even when I tagged none and Work
+has no local Codex settings. Compare task fit, access, scope and cost. Read the selected skill instructions
+and required references, apply them and invoke the relevant authorized tools. Follow the Unity priority and
+deploy exclusions. Try the approved fallback when blocked and record which instructions you actually read
+and applied, which tools you invoked, what you verified and what remains blocked.
+
+Verify current GitHub main and the remote handoff. Stop if another agent holds the turn. Publish and confirm
+the claim-only commit before editing or reviewing, following AGENTS.md. Keep all work within the approved
+item. Use read-only delegates only with explicit authorization and when justified. Run applicable checks,
+record evidence and unresolved IDs, commit the handoff and release, confirm holder none on GitHub and give
+one next action with platform, model and effort.
+```
+
+### Discover capabilities for implementation and verification
+
+1. Read the role, approved plan and phase row above. Search the current runtime's actual skill, plugin,
+   connector and MCP inventories before substantive work and when the phase changes. In CLI, start with the
+   advertised skills or `/skills`, `codex plugin list`, `codex mcp list` and `/mcp` as applicable.
+2. Compare relevant candidates by task fit, project approval, runtime compatibility, privileges and cost.
+   Prefer the smallest set that covers implementation and verification. Read each selected `SKILL.md` and
+   required references, apply its instructions and invoke the relevant authorized tools. Reuse discoveries
+   within the same phase when available tools and needs stay the same.
+3. When a capability is unavailable or excluded, try the approved fallback in the matrix. For GitHub,
+   use `git` and `gh` across normal CLI turns under Q71. If Work cannot publish a claim by the required method,
+   use the repository's owner-assisted handoff or obtain an explicit transport exception. For official Codex
+   syntax, use OpenAI's documentation if the docs MCP is excluded. Ask the owner only when an access decision
+   or required permission has no approved fallback.
+4. In the handoff, distinguish present on disk, configured, advertised, automatically injected, manually read,
+   invoked and verified. State the actual skill use, tool results and client-specific limits. Follow the client's
+   disclosure rules. Preserve Q66–Q78, approved Unity priority, deploy exclusions and owner control of
+   installs, authentication and permissions.
+
+| Specialist | Look for capabilities in this order |
+| --- | --- |
+| PM | GitHub coordination and canonical docs, planning/ADR support, dependency and verification planning, official tooling docs |
+| Developer | Repository search, language/compiler diagnostics, regression tests, debugging and benchmarks |
+| Netcode | Protocol and fixed-step simulation checks, hashes/checkpoints, synchronization and loss/latency tests, server profiling and defensive review |
+| Graphics | Asset and licence inventory, rendering and URP, lighting/materials, screenshots and render measurements. Image generation or external visual tools need a task-specific justification |
+| UX/UI | Unity UI when in scope, accessibility and responsive/touch audits, visual comparison and physical device checks per plan |
+| Unity | Official Unity plugin and CLI/pipeline first, Unity build/package/profiling checks, then the approved Unity fallback |
+| Reviewer | Scoped GitHub diffs, reproducible tests, static checks, defensive security analysis and architecture/regression evidence |
+
+### Troubleshoot and verify
+
+- Run `codex --version` and recheck the [model and effort flags](https://learn.chatgpt.com/docs/developer-commands?surface=cli)
+  if the launcher reports an incompatible CLI. `codex debug models --bundled` shows the CLI's model list and
+  supported efforts. Use the account's `/model` picker to check what the account can actually select.
+  The bundled catalog covers CLI compatibility. Account entitlement is a separate check.
+- `-DryRun` works without a Codex session. PowerShell 7 is the tested execution path on Windows. The launcher
+  also parses in Windows PowerShell 5.1. Use a shell whose execution policy permits the repository script.
+- Trust the project in Codex before relying on project config or native agents. Check that the selected
+  executable is on PATH (`Get-Command codex`), use the repo root, then retry from a new session. When a delegated
+  check is approved, ask it to echo the role document path on a bounded read-only question and inspect
+  `/subagents`. Use a normal primary session for one representative task and inspect `/status` for model/effort.
+- A model rejection should identify the requested model and effort. Report the CLI message, then verify the
+  model and plan in `/model`. Enable an integration or sign in only if the task requires it and the owner has
+  approved it. Keep the existing deploy skill exclusions in place.
+
 ## Install steps and owner actions
 
 | Step | What | Who | When |

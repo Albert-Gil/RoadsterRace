@@ -4,7 +4,7 @@ Canonical planning index for Claude Code, Codex and Cursor. Live ownership is in
 
 ## Next queue
 
-Do one item (or its published verification) per turn, top to bottom. Each row names its role ([roles](../roles/README.md)) and preferred agent (owner Q20, 2026-12-12: Claude Code for architecture, netcode and backend; ChatGPT/Codex for graphics and UX/UI; each reviews the other; any agent may still take a free seat). **Owner** rows are physical checks, and any fix they need goes to the bracketed role. PM refresh 2026-12-13, after U0.3 and the TOOL-01.3 review (Q75–Q77 A): TOOL-01.5 and DOC-03 added, U0.9 back to waiting; TOOL-01.5 done the same day. Seven rows. Priority and task IDs appear separately.
+Do one item (or its published verification) per turn, top to bottom. Each row names its role ([roles](../roles/README.md)) and preferred agent (owner Q20, 2026-12-12: Claude Code for architecture, netcode and backend; ChatGPT/Codex for graphics and UX/UI; each reviews the other; any agent may still take a free seat). **Owner** rows are physical checks, and any fix they need goes to the bracketed role. PM refresh 2026-12-13, after U0.3 and the TOOL-01.3 review (Q75–Q77 A): TOOL-01.5 and DOC-03 added, U0.9 back to waiting; TOOL-01.5 done the same day. TOOL-01.6 adds a final verification row. Priority and task IDs appear separately.
 
 | Order | ID | Work | Role | Preferred agent | Exit gate |
 | --- | --- | --- | --- | --- | --- |
@@ -15,6 +15,7 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 | 5 | DOC-03 | Slim `AGENTS.md` below 32 KiB by moving venue rules word for word into their venue docs, as [DOC-01](archive/agents-md-slimming.md) did (Q66 A, Q76 A: permission for `AGENTS.md` and the receiving venue docs). PM proposes the move list and sizes first, then moves in the next session | PM | Claude Code | `AGENTS.md` ≤ 32,768 bytes; every moved rule word for word at its target and linked; Codex quotes the last `AGENTS.md` rule in Work Mode and the CLI (TOOL-01.3 F1); links resolve; `pnpm test` passes |
 | 6 | U0.8 | [Feature inventory and parity matrix](pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline) (absorbs UX-08.1) | PM | Claude Code | Owner approves every "drop" and "after U6" row; OI-11 (a) and (b) listed as "fix in Unity" (Q58 A) |
 | 7 | U0.7 | [Save schema reference](pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline): every localStorage key and IndexedDB store, documented only (Q34 A) (Q57 A) | Developer | Claude Code | Example fixtures load through the current readers in Vitest; manifest regenerated and `reference-manifest` test green |
+| 8 | TOOL-01.6.1 | [Independent check of Codex specialists](pending/ai-tool-routing.md#tool-016--persistent-codex-specialists). Reproduce launcher checks and use one already authorized task for client-dependent evidence where practical | Reviewer | ChatGPT/Codex | Record reproducible defaults, permission boundaries and any client-dependent gaps in the review |
 
 **U1.2 infrastructure (Q28/Q45 A, Q47 A).** Owner confirmed Personal eligibility and fallback Mac access. Hosted activation remains blocked pending a supported method. Only the owner may provision supported credentials in GitHub Secrets. Q47 A splits the CI gate off: U1.2 closes on the Mac build, owner install and Reviewer check; **U1.2.1** (green hosted CI) waits below.
 
@@ -79,7 +80,7 @@ The 2026-12-03 playtest notes map to the tasks above. The first lobby changes ar
 | [GFX-01 · Newport Island visual pass](pending/newport-visual-pass.md) | Deferred until after U6; Unity only. |
 | [Dynamic camera](pending/race-camera-zoom.md) | Implemented 2026-12-08; owner iPhone check CAM-05.3 in the iPhone batch. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
-| [TOOL-01 · AI tooling and skill routing](pending/ai-tool-routing.md) | Approved 2026-12-13 (Q66–Q71 A); TOOL-01.2 done 2026-12-13 (Q72–Q74 A; [routing doc](../ai/tool-routing.md)); TOOL-01.3 and TOOL-01.5 done 2026-12-13; TOOL-01.4 waiting. |
+| [TOOL-01 · AI tooling and skill routing](pending/ai-tool-routing.md) | Approved 2026-12-13 (Q66–Q71 A); TOOL-01.2 done 2026-12-13 (Q72–Q74 A; [routing doc](../ai/tool-routing.md)); TOOL-01.3 and TOOL-01.5 done 2026-12-13; TOOL-01.4 waiting; [TOOL-01.6](pending/ai-tool-routing.md#tool-016--persistent-codex-specialists) implemented (Q78), TOOL-01.6.1 queued. |
 | [Commercial development](pending/commercial-development.md) | Exploratory. |
 
 ## Post-migration presentation work

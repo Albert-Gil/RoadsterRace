@@ -101,7 +101,7 @@ outside that exception. TOOL-01.5 remains the completed response to TOOL-01.3.
 
 | ID | Role | Work | Exit gate |
 | --- | --- | --- | --- |
-| TOOL-01.6 | PM (Codex) | Add seven project-scoped delegated specialists and a Windows PowerShell launcher for primary sessions. Add Work initialization, role-specific capability selection, model routing and troubleshooting to the canonical routing doc. | Validate CLI model and effort catalog, TOML discovery, launcher defaults/overrides/errors and generated prompts without paid sessions where possible. Record live client limits, run repo checks, and confirm the GitHub release. |
+| TOOL-01.6 | PM (Codex) | **Implemented 2026-12-13.** Added seven project-scoped delegated specialists and a Windows PowerShell launcher for primary sessions. [Work initialization, model routing, capability discovery and troubleshooting](../../ai/tool-routing.md#launch-a-codex-specialist) are in the canonical routing doc. | Validate CLI model and effort catalog, TOML discovery, launcher defaults/overrides/errors and generated prompts without paid sessions where possible. Record live client limits, run repo checks, and confirm the GitHub release. |
 | TOOL-01.6.1 | Reviewer (independent) | Check TOOL-01.6's role boundaries, native discovery and launch configuration. Use one already authorized task for any runtime smoke check where practical. | Reproduce deterministic checks, confirm the account/client-dependent checks separately, and record findings before closing this tooling follow-up. |
 
 Primary sessions use the canonical `docs/roles/` responsibilities and the GitHub turn agreement. Delegates
