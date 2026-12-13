@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-13 | TOOL-01.6 — Persistent Codex specialists | `.codex/agents/`, `tools/launch-codex.ps1`, `docs/ai/`, tooling plan and queue |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,30 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (PM) — TOOL-01.6 persistent Codex specialists
+
+- **Commits:** `d1dbbe7` claim, `2412087` approved scope (Q78), `c9de6f0` implementation, this commit releases the turn.
+- **Completed:** seven native read-only delegates, `tools/launch-codex.ps1` for primary sessions, and
+  [CLI and Work instructions](docs/ai/tool-routing.md#launch-a-codex-specialist). Sol High is the default
+  except Graphics (Astra Medium). Explicit Astra High is available. The [tooling plan](docs/plans/pending/ai-tool-routing.md#tool-016--persistent-codex-specialists)
+  preserves the TOOL-01.5 review response, TOOL-01.4 and DOC-03.
+- **Evidence:** Codex CLI 0.177.4 bundled catalog lists both model IDs with the required efforts. Parsed all
+  seven agent files with Python 3.12 TOML. PowerShell 7.7 dry runs passed all seven defaults, Astra High and
+  Sol High overrides, role paths, required prompt safeguards and six invalid inputs. Windows PowerShell
+  5.1 parsed the script and passed the generated arguments through a native command shim. Script execution
+  in that host was blocked by its policy. Verified repository file contents against the tested sources.
+- **Capability use:** Work's attachment-reading and plugin-selection skill instructions were read and
+  applied. Used the Library reader for the owner's scope, the existing GitHub integration to read branches
+  and publish parent-checked, non-force updates, and official OpenAI web docs plus the installed CLI to
+  check the custom-agent schema, model IDs and flags. Used Q78's transport exception after local
+  `git`/`gh` were blocked. No plugin install, login or account setting changes were needed.
+- **Checks:** `pnpm typecheck`, `pnpm test` (1,707 passed, 19 skipped) and `pnpm build` passed using cached,
+  pinned pnpm 11.25.0 on the local application baseline. Browser, duel, legacy, device and deployment
+  checks were outside this tooling change. Model entitlement, a live interactive launch and native delegate
+  discovery remain for TOOL-01.6.1. The local CLI probe was blocked before it could establish them.
+- **Next action:** Graphics (ChatGPT/Codex), **U0.6** asset inventory, with GPT-6.3 Astra Medium.
+  From the updated checkout, run `.\tools\launch-codex.ps1 -Agent graphics -Task U0.6`.
 
 ### 2026-12-13 — Claude Code (PM) — TOOL-01.5: TOOL-01.3 F1–F3 answered
 
