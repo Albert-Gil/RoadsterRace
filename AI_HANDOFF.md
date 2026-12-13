@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | U0.8 feature inventory and parity matrix (Q87–Q89 A) | `docs/unity/PARITY_MATRIX.md` (new), `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/game-mode-consolidation.md` (UX-08.1 absorbed, links only), `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md` (OI-11 row), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,30 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — U0.8 feature inventory and parity matrix (draft)
+
+- **Commits:** `4e61a09` (claim, on GitHub), this commit (matrix, plan updates, entry, release).
+- **Completed:** [`docs/unity/PARITY_MATRIX.md`](docs/unity/PARITY_MATRIX.md), 106 rows (`PAR-001`–`PAR-143`, Q88 A):
+  modes, screens, settings, input and accessibility, simulation, presentation and audio, web-only plumbing, ten circuits,
+  a cross-mode grid (absorbs UX-08.1) and what is not shipped. OI-11 (a)/(b) are PAR-071/072 "fix in Unity" (Q58 A).
+  Seven decision groups D1–D7 hold every "drop" and "after U6" row, each with a recommendation (Q89 A).
+  [PROGRESS](docs/plans/PROGRESS.md#next-queue) row 4 and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decisions-2026-12-13-q87q89)
+  record Q87–Q89; the UX-08.1 row points to the matrix; the OI-11 row points to it too and stays until you accept.
+- **Findings (verified):** Sound is not persisted on the web (in-memory `audio.muted`); there is no haptic code in `src/` or
+  `ios/App/App`; `Info.plist` has the Private Race microphone string and full-screen, hidden status bar and orientation lists.
+  *Assumed or from helper searches, not re-read:* the screen, input, online and presentation tables; a dust effect exists
+  (hit in `vehicle.ts`); tutorial progress is not persisted; 44 px targets come from CSS, not read. Listed in the matrix's
+  "Verified and assumed" section.
+- **Proposed changes (not done):** none beyond the matrix. Possible product choice for you: persist the Sound switch in
+  Unity (PAR-052); web does not.
+- **Unresolved:** owner answers on D1–D7 (Q90 onward); Q80; iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1;
+  TOOL-01.4; TOOL-01.6.1; OI-11 (a)/(b) until the matrix is accepted.
+- **Checks:** `pnpm test` passed (146 files, 1 skipped; 1,707 tests passed, 19 skipped; same as before). Link check on the 5
+  changed docs: 181 links, 0 broken. Not run: typecheck, build (docs only), browser, duel, legacy, devices. Helpers: 2 explore, 1 test-runner.
+- **Next action:** owner reads [Decisions for the owner](docs/unity/PARITY_MATRIX.md#decisions-for-the-owner) and answers
+  D1–D7 (all recommended A is one word). Then a short PM turn records them as Q90 onward, deletes the OI-11 row and takes row 4
+  off the queue. The next agent row is **U0.7** (Developer, Claude Code): `claude --agent developer`, then "Take U0.7 per docs/plans/pending/unity-u0-u1-delivery.md".
 
 ### 2026-12-13 — Claude Code (PM) — DOC-03 correction and archive (Q83–Q86 A)
 
