@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | CUP-08 watched Speed Cup runs award no lap evidence | `src/main.ts`, `src/core/progression.ts`, `tests/unit/progression.test.ts`, `docs/plans/pending/paddock-circuits-cup.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
