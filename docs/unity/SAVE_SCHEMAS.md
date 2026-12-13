@@ -1,6 +1,6 @@
 # U0.7 · Web save schema reference
 
-What the web client stores on a device today: 14 localStorage keys, one sessionStorage key and one IndexedDB database,
+What the web client stores on a device today: 15 localStorage keys, one sessionStorage key and one IndexedDB database,
 as listed in the [reference manifest](../../fixtures/reference/manifest.json) (`saves`). Each has an example in
 [`fixtures/reference/saves/`](../../fixtures/reference/saves/README.md), which `tests/unit/reference-saves.test.ts` loads
 through the current reader. Versions: rules v22, compiler v21, contact rules v2, computer v4, circuit versions as in the
@@ -47,6 +47,7 @@ invalidates them anyway, just as it does on the web.
 | `roadster-race-graphics-v3` | local | device | none | `readRaceGraphics`, `src/ui/panels/settings.ts:40`, wrapped at `src/main.ts:423` | [json](../../fixtures/reference/saves/localStorage/roadster-race-graphics-v3.json) |
 | `roadster.ownPredict` | local | device | none | inline, `src/main.ts:157` | [json](../../fixtures/reference/saves/localStorage/roadster.ownPredict.json) |
 | `roadster.ownContactTrial` | local | device | none | inline, `src/main.ts:163` | [json](../../fixtures/reference/saves/localStorage/roadster.ownContactTrial.json) |
+| `roadster-u010-benchmark` | local | device | schema 1 | [`loadRecord`](../../src/app/benchmark.ts) | [json](../../fixtures/reference/saves/localStorage/roadster-u010-benchmark.json) |
 | `roadster-stale-build-reload` | session | device | none | `staleBuildRecovery`, `src/app/stale-build.ts:30` | [json](../../fixtures/reference/saves/sessionStorage/roadster-stale-build-reload.json) |
 | `roadster-race-laps` / `laps` | IndexedDB v1 | records | record 1 | `validRecord`, `src/presentation/lap-storage.ts:9` | [json](../../fixtures/reference/saves/indexedDB/roadster-race-laps.laps.json) |
 
@@ -173,6 +174,12 @@ JSON object `{ <cup id>: { player, token } }` (`Tokens`, `src/cup/client.ts:45`)
 joined on this device. Any non-object or damaged value means no tokens.
 
 ## Device
+
+### `roadster-u010-benchmark`
+
+The temporary iOS benchmark uses the [`BenchRecord` schema](../../src/app/benchmark.ts). It stores the build ID,
+device and launch details, race and circuit-load samples, and memory and thermal readings. The reader resumes
+a matching build and schema or starts a fresh record. This save is scheduled for removal after U1.7.
 
 ### `roadster-race-graphics-v3`
 
