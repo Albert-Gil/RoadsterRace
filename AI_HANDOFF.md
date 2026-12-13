@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | TOOL-02.1 push permission plan; queue refresh after U0.11a (Q102–Q106) | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/**`, `docs/unity/PARITY_MATRIX.md`, `docs/unity/ASSET_INVENTORY.md`, `docs/reviews/2026-12-13-codex-u0-11a.md` (response), `docs/reviews/README.md`, `.claude/settings.json`, `.claude/hooks/block-dangerous.mjs`, `AGENTS.md`, `CLAUDE.md`, `docs/ai/tool-routing.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,46 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — U0.11a answered; TOOL-02 push permission; Q80 answered (Q102–Q106)
+
+- **Commits.** `830900e` claim (on GitHub), `2144b3a` work (hook, settings, rules, matrix, plans, review response),
+  and this release commit. The owner publishes them, because the session's own push deny rules are still in force.
+  Known hook limit: it blocks any command with `git ... push` in one segment, including a commit message that contains
+  those words; write such messages to a file and use `git commit -F`.
+- **Planning.** Read the Turn table, the U0.9 and U0.11a entries and the [U0.11a review](docs/reviews/2026-12-13-codex-u0-11a.md)
+  (verdict: changes requested; two P1, three P2). Owner answered Q102 A, Q103 B, Q104 A, Q105 A, Q106 A and Q80
+  (the owner holds an ElevenLabs licence; no terms are in the repository).
+- **U0.11a.2 done (PM).** Findings 2, 3, 4 and the PAR-058 part of 5 are fixed in
+  [`PARITY_MATRIX.md`](docs/unity/PARITY_MATRIX.md): PAR-124 is the absolute 38.4 m/s²; the cross-mode grid states the
+  Private Race isolation rule and the Speed Cup counted-run path and flags the watch path; PAR-005 cites
+  `challenges.test.ts` and the three-round Frontier schedule; PAR-058 gates per save. PAR-011 and PAR-012 point at
+  `SERVICE_CONTRACTS.md`. Dispositions are in the review's response section. The inventory availability note and the
+  Q80 text are corrected (Q105 A).
+- **TOOL-02.1–02.4 done (PM, Q103 B).** [Plan](docs/plans/pending/git-push-permission.md). Claude Code may run exactly
+  `git push origin main` (also `git -C <path> push origin main`), with no confirmation prompt (owner choice). The hook
+  `.claude/hooks/block-dangerous.mjs` now allows only that form; `.claude/settings.json` swaps the two `git push` deny
+  rules for deny rules on force, delete, tag, `--all` and `--mirror` forms plus one allow rule; `AGENTS.md` (30,845 bytes)
+  and `CLAUDE.md` carry the exception. **A push to `main` deploys**: `pages.yml` publishes GitHub Pages and a
+  `server/` change redeploys Render, so push only after the item's checks pass and say so in the handoff.
+- **Verified.** 24 hook cases by script (4 allowed push forms, 14 blocked push forms, 6 other commands) all matched,
+  including `git -C . push`, `+main`, `:main`, `--delete`, `--tags`, `-c core.hooksPath=...`, a chained second push and
+  `bash -c "git push --force ..."`. `pnpm test` passed (148 files, 1 skipped; 1,739 tests, 19 skipped; helper: test-runner).
+  Link check on 8 changed files: 278 links, all targets exist; the only anchor misses are the Reviewer's `#L<n>`
+  line anchors in its own review. **Assumed:** the live behaviour of the new allow rule in a Claude Code session (the
+  hook was tested directly, not through a session).
+- **Q106 done.** The long "Closed since 2026-12-10" paragraph moved word for word to the
+  [Closed-items log](docs/plans/PROGRESS.md#closed-items-log-since-2026-12-10), with a short stub in the queue section.
+- **Queue (5 rows).** iPhone batch, U0.10, U1.2 (owner rows); TOOL-02.5 (PM, needs owner permission); U0.11a.1
+  (Developer: F1 stored-seed replay, F5 save schema, F3 watch-path check). U0.11b waits on U0.10.
+- **Owner steps.** (1) Publish the commits (PowerShell below in the chat). (2) The project change takes effect only
+  after you remove the `Bash(git push *)` / `Bash(git push)` deny rules and the auto-mode push rule in your user,
+  organization or app settings. (3) Later, before U5, confirm the ElevenLabs plan covers distribution in a native app.
+- **Unresolved.** TOOL-02.5 permission (six `.claude/agents/*.md`, `docs/roles/README.md`, `netcode.md`, `unity.md` still
+  say "never push" or "owner publishes"); U0.10; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Not run.** typecheck, build, browser, duel, legacy (no code change).
+- **Next action.** Owner: publish, then reply whether TOOL-02.5 may touch those files. Then Developer takes U0.11a.1:
+  `claude --agent developer`, "Take U0.11a.1 per docs/plans/PROGRESS.md".
 
 ### 2026-12-13 — Claude Code (Netcode) — U0.9 service contracts
 
