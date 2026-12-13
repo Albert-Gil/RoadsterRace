@@ -23,6 +23,9 @@ export type IntervalKind = 'racing' | 'countdown' | 'other' | 'hidden' | 'loadin
 export type FrameKind = 'racing' | 'countdown' | 'other';
 export const SLOW_FRAME_MS = 250;
 export const MAX_RACING_SAMPLES = 36000;
+/** Jank thresholds for the U0.10 benchmark export: a racing interval over 20 ms missed a 60 Hz refresh; over 34 ms it ran below 30 Hz. */
+export const JANK_60_MS = 20;
+export const JANK_30_MS = 34;
 
 /** The sampling class of an app phase: only `racing` is foreground racing (coaching is a frozen race). */
 export const frameKindFor = (phase: string): FrameKind => phase === 'racing' ? 'racing' : phase === 'countdown' ? 'countdown' : 'other';
@@ -32,6 +35,8 @@ export interface RaceFrameSample {
   /** Racing intervals kept for the percentiles (the first MAX_RACING_SAMPLES), all racing intervals, and whether retention stopped. */
   frames: number; totalFrames: number; truncated: boolean;
   frameP50Ms: number | null; frameP95Ms: number | null;
+  /** U0.10: p99 of the kept racing intervals, total racing time (every racing interval, ms) and intervals over JANK_60_MS / JANK_30_MS. */
+  frameP99Ms: number | null; racingMs: number; over20Frames: number; over34Frames: number;
   /** Racing intervals over SLOW_FRAME_MS among all `totalFrames` (the share uses that same population). */
   slowFrames: number;
   countdownFrames: number; otherFrames: number; hiddenIntervals: number; loadingIntervals: number;
@@ -50,7 +55,7 @@ export interface RaceFrameSample {
   stepDownPending: boolean;
   scale: number; renderWidth: number; renderHeight: number; cssWidth: number; cssHeight: number; devicePixelRatio: number;
 }
-type Measured = 'frames' | 'totalFrames' | 'truncated' | 'frameP50Ms' | 'frameP95Ms' | 'slowFrames' | 'countdownFrames' | 'otherFrames' | 'hiddenIntervals'
+type Measured = 'frames' | 'totalFrames' | 'truncated' | 'frameP50Ms' | 'frameP95Ms' | 'frameP99Ms' | 'racingMs' | 'over20Frames' | 'over34Frames' | 'slowFrames' | 'countdownFrames' | 'otherFrames' | 'hiddenIntervals'
   | 'loadingIntervals' | 'coveredFrames' | 'coveredMs' | 'lateStart' | 'lateVisible' | 'resized' | 'levelAtStart' | 'changesBefore';
 export type SampleEnd = Omit<RaceFrameSample, Measured>;
 
@@ -63,6 +68,9 @@ export class RaceSampler {
   private racing: number[] = [];
   private total = 0;
   private slow = 0;
+  private racingMs = 0;
+  private over20 = 0;
+  private over34 = 0;
   private counts = { countdown: 0, other: 0, hidden: 0, loading: 0, covered: 0 };
   private coveredMs = 0;
   private resized = false;
@@ -106,12 +114,16 @@ export class RaceSampler {
     if (!(ms > 0)) return;
     if (kind !== 'racing') { this.counts[kind]++; return; }
     this.total++;
+    this.racingMs += ms;
     if (ms > SLOW_FRAME_MS) this.slow++;
+    if (ms > JANK_60_MS) this.over20++;
+    if (ms > JANK_30_MS) this.over34++;
     if (this.racing.length < MAX_RACING_SAMPLES) this.racing.push(ms);
   }
   summary(end: SampleEnd): RaceFrameSample {
     const sorted = [...this.racing].sort((a, b) => a - b);
     return { ...end, frames: sorted.length, totalFrames: this.total, truncated: this.total > sorted.length, frameP50Ms: percentile(sorted, 0.5), frameP95Ms: percentile(sorted, 0.95),
+      frameP99Ms: percentile(sorted, 0.99), racingMs: Math.round(this.racingMs), over20Frames: this.over20, over34Frames: this.over34,
       slowFrames: this.slow, countdownFrames: this.counts.countdown, otherFrames: this.counts.other, hiddenIntervals: this.counts.hidden, loadingIntervals: this.counts.loading,
       coveredFrames: this.counts.covered, coveredMs: Math.round(this.coveredMs), lateStart: this.lateStart, lateVisible: this.lateVisible, resized: this.resized,
       levelAtStart: this.levelAtStart, changesBefore: [...this.changesBefore] };

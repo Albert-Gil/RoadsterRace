@@ -7,9 +7,13 @@ import { MAX_RACING_SAMPLES, SLOW_FRAME_MS, type RaceFrameSample, type TierChang
 
 export interface RenderStats { scale: number; frameP50Ms: number | null; frameP95Ms: number | null; stepDowns: number }
 /** The last race's rendering on this device (B28b), kept across leaving a room or changing circuit. */
-export interface RaceGraphics extends RaceFrameSample { online: boolean; circuitName: string; cars: number; choice: GraphicsChoice; renderer: RendererChoice; /** When it was recorded (ISO time). */ at?: string }
+/** The U0.10 benchmark fields: absent from races saved before them, and not shown here. */
+type BenchmarkFields = 'frameP99Ms' | 'racingMs' | 'over20Frames' | 'over34Frames';
+export interface RaceGraphics extends Omit<RaceFrameSample, BenchmarkFields>, Partial<Pick<RaceFrameSample, BenchmarkFields>> { online: boolean; circuitName: string; cars: number; choice: GraphicsChoice; renderer: RendererChoice; /** When it was recorded (ISO time). */ at?: string }
 export interface GraphicsView { choice: GraphicsChoice; level: GraphicsLevel; renderer: RendererChoice; activeRenderer: RendererChoice; stats?: RenderStats; races?: { online?: RaceGraphics; local?: RaceGraphics } }
-export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string; /** CAM-03.7: the race camera (Follow by default). */ raceCamera?: 'follow' | 'course' }
+export interface SettingsView { soundOn: boolean; graphics: GraphicsView; buildId: string; /** CAM-03.7: the race camera (Follow by default). */ raceCamera?: 'follow' | 'course';
+  /** U0.10 benchmark (iOS app only, temporary until U1.7): races recorded, whole racing minutes, ten-minute reading taken. */
+  benchmark?: { races: number; racingMinutes: number; tenMinute: boolean } }
 
 const graphicsName = (choice: GraphicsChoice) => choice === 'auto' ? 'Auto' : graphicsTiers[choice].label;
 const rendererNote = (renderer: RendererChoice, active: RendererChoice) => renderer === 'webgpu' && active !== 'webgpu' ? 'WebGPU unavailable here · using WebGL 2' : renderer === 'webgpu' ? 'Experimental. Changing the renderer reloads the game.' : 'Changing the renderer reloads the game.';
@@ -84,7 +88,13 @@ export function raceGraphicsNote(value?: RaceGraphics) {
   } else tier = `${tierName(race.level)} (fixed)`;
   return `<p class="setting-note race-graphics" data-race="${race.online ? 'online' : 'local'}"><strong>Last ${race.online ? 'online' : 'local'} race</strong>${when} · ${what}. ${frames}${notCounted} Quality: ${tier}.</p>`;
 }
-export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId, raceCamera = 'follow' }: SettingsView) {
+/** U0.10: the temporary benchmark row, shown only in the iOS app (docs/benchmarks/2026-12-13-u0-10-procedure.md). */
+export function benchmarkGroup(bench?: SettingsView['benchmark']) {
+  if (!bench) return '';
+  const status = `${bench.races} race${bench.races === 1 ? '' : 's'}, ${bench.racingMinutes} min racing${bench.tenMinute ? ', 10-minute reading taken' : ''}.`;
+  return `<section class="setting-group" aria-labelledby="settings-benchmark"><h3 id="settings-benchmark" class="setting-label">Benchmark (U0.10)</h3><button class="setting-row" data-action="bench-export"><span class="setting-name">Export JSON</span></button><button class="setting-row" data-action="bench-clear"><span class="setting-name">Clear</span></button><p class="setting-note" id="bench-note">${status}</p></section>`;
+}
+export function settingsPanel({ soundOn, graphics: { choice, level, renderer, activeRenderer, stats, races }, buildId, raceCamera = 'follow', benchmark }: SettingsView) {
   return `<div class="settings-body">
     <div class="settings-head"><h2 id="settings-title">Settings</h2><div class="settings-nav"><button class="icon-button" data-action="close-settings" aria-label="Close settings">${closeIcon}</button>${menuHomeButton('settings-home')}</div></div>
     <div class="settings-grid">
@@ -102,7 +112,7 @@ export function settingsPanel({ soundOn, graphics: { choice, level, renderer, ac
           <p class="setting-note">${choice === 'auto' ? `Auto · ${graphicsTiers[level].label} on this device. Steps down if the frame rate drops.` : 'Fixed for this device.'}</p>${renderStatsNote(stats)}${raceGraphicsNote(races?.online)}${raceGraphicsNote(races?.local)}</section>
         <section class="setting-group" aria-labelledby="settings-renderer"><h3 id="settings-renderer" class="setting-label">Renderer</h3>
           <div class="segmented renderer-options" role="group" aria-label="Renderer">${(['webgl2', 'webgpu'] as const).map(option => `<button data-action="renderer" data-renderer="${option}" aria-pressed="${renderer === option}">${option === 'webgl2' ? 'WebGL 2' : 'WebGPU (beta)'}</button>`).join('')}</div>
-          <p class="setting-note">${rendererNote(renderer, activeRenderer)}</p></section>
+          <p class="setting-note">${rendererNote(renderer, activeRenderer)}</p></section>${benchmarkGroup(benchmark)}
       </div>
     </div>
     <p class="build-id">TEST BUILD ${escapeHtml(buildId)}</p>

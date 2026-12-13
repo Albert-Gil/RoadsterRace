@@ -67,6 +67,7 @@ import { gridLabelPositions, RACE_CHIP_SECONDS, type GridLabelAnchor } from './u
 import { welcomePanel } from './ui/panels/welcome';
 import { tourDiscardPanel, tourExitPanel, tourIntroPanel, tourReplacePanel, tournamentResultsMarkup } from './ui/panels/tournament';
 import { readRaceGraphics, settingsPanel, type RaceGraphics } from './ui/panels/settings';
+import { createBenchmark } from './app/benchmark-runtime';
 import { handoffPanel, planningPanel } from './ui/panels/planning';
 import { errorPanel, pausedPanel, readyPanel } from './ui/panels/race';
 import { raceResultsPanel, timeTrialResultsPanel } from './ui/panels/results';
@@ -139,6 +140,8 @@ function recordRaceProgress(session:LocalRace){
 }
 const graphicsPreference = loadGraphicsPreference();
 let graphicsChoice = graphicsPreference.choice;
+// U0.10 web performance baseline: collects only inside the iOS app (native PerfProbe plugin); null elsewhere.
+const benchmark = createBenchmark(__BUILD_ID__);
 /** The backend actually running (WebGPU falls back to WebGL 2 when unavailable). */
 let activeRenderer: RendererChoice = 'webgl2';
 const sessionOptions:SessionOptions={mode:'solo-race',difficulty:'normal',seed:1};
@@ -424,7 +427,7 @@ const raceGraphics: { online?: RaceGraphics; local?: RaceGraphics } = (() => {
   catch { return {}; }
 })();
 function saveRaceGraphics() { try { localStorage.setItem(RACE_GRAPHICS_KEY, JSON.stringify(raceGraphics)); } catch { /* Readings stay in memory only. */ } }
-const settingsView = () => ({ raceCamera: raceCameraChoice, soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__ });
+const settingsView = () => ({ raceCamera: raceCameraChoice, soundOn: !audio.muted, graphics: { choice: graphicsChoice, level: world?.graphicsLevel ?? 'low', renderer: graphicsPreference.renderer, activeRenderer, stats: world?.renderStats(), races: raceGraphics }, buildId: __BUILD_ID__, benchmark: benchmark?.summary() });
 function refreshSettings(focus?: string) {
   const active = document.activeElement instanceof HTMLElement && settingsDialog.contains(document.activeElement) ? document.activeElement : null;
   settingsDialog.innerHTML = settingsPanel(settingsView());
@@ -458,13 +461,14 @@ function selectCircuit(id: string) {
 }
 /** Swaps the active course and scene. `persist` stores it as the preferred circuit (the tutorial borrows Newport without doing so). */
 function loadCircuit(id: string, persist = true) {
-  const next = findCircuit(id);
+  const next = findCircuit(id), loadStarted = performance.now();
   cancelStroke(); clearRaceInput();
   route = null; race = null; confirmedRoutes = []; readyPlayers = []; previousPoses = []; drawing = new DrawingSession(activeTrack, 0, 0, drawingSettings); turn = 0; playerCount = 1;
   const engine = world.engine; world.dispose(false);
   activeCircuit = next; activeTrack = next.track;
   audio.setVenue(next.scenery);
   world = new Scene(canvas, activeTrack, theme, activeCircuit.scenery, engine, graphicsChoice); world.onGraphicsChange = onGraphicsChange;
+  const loaded = world.scene; benchmark?.circuitLoad(next.id, graphicsChoice, loadStarted, done => loaded.executeWhenReady(done));
   applyDriverPresentation(); renderControls(); notice.textContent = ''; lastFrame = performance.now();
   best = bestTimes.get(bestKey()) ?? null;
   if (persist) {
@@ -619,12 +623,14 @@ function hopCuePoint(next: Phase) {
 function setPhase(next: Phase) {
   // A press that began on the previous screen cannot activate anything on this one (src/input/press-context.ts).
   if (next !== phase) pressTracker.nextScreen();
+  benchmark?.phase(next === 'racing'); if (next === 'welcome') benchmark?.homeShown();
   world?.showHopCue(hopCuePoint(next));
   if (next === 'results' && phase !== 'results') ballot = [];
   // Race-scoped rendering sample (B28b): begun by each fresh race (startRace, a new online round), kept across Pause
   // and Resume, ended here at Results.
   const inRace = (p: Phase) => p === 'countdown' || p === 'racing' || p === 'paused' || p === 'coaching';
-  if (next === 'results' && inRace(phase)) { const sample = world?.endRaceSample(); if (sample) { raceGraphics[duel ? 'online' : 'local'] = { ...sample, online: !!duel, circuitName: activeTrack.name, cars: playerCount, choice: graphicsChoice, renderer: activeRenderer, at: new Date().toISOString() }; saveRaceGraphics(); } }
+  if (next === 'results' && inRace(phase)) { const sample = world?.endRaceSample(); if (sample) { raceGraphics[duel ? 'online' : 'local'] = { ...sample, online: !!duel, circuitName: activeTrack.name, cars: playerCount, choice: graphicsChoice, renderer: activeRenderer, at: new Date().toISOString() }; saveRaceGraphics();
+    benchmark?.raceEnded({ circuitId: activeCircuit.id, circuitName: activeTrack.name, mode: duel ? 'online' : sessionOptions.mode, laps: lapCount, cars: playerCount, camera: raceCameraChoice, orientation: innerWidth >= innerHeight ? 'landscape' : 'portrait', choice: graphicsChoice, renderer: activeRenderer }, sample); } }
   if (next === 'drawing') strokeCompiler.prepare(activeTrack);
   else if (phase === 'drawing') strokeCompiler.close();
   // Coaching is a frozen race: it keeps the racing layout and is marked separately for the coach styles.
@@ -755,7 +761,7 @@ function startRace(resume = false) {
   }
   if (!resume) { resultAwards=[];sessionLapRecord=false; recorder=sessionOptions.mode==='time-trial'&&!cupRun&&!cupReplay?new LapRecorder(lapRecordKey(activeTrack)):null;activeGhost=cupRun||cupReplay?null:personalLap;world.setGhost(null); race = new LocalRace(confirmedRoutes, activeTrack, lapCount, activeTour ? roundIndex % playerCount : 0); recorder?.sample(race.racers[0].state); previousPoses = []; rechargeAnnounced = Array(playerCount).fill(true); world.vehicles.forEach(vehicle => vehicle.clearEffects()); }
   // A fresh race (including Restart from Pause) starts a new rendering sample; Resume keeps the current one.
-  if (!resume) world.beginRaceSample(false, 'countdown');
+  if (!resume) { world.beginRaceSample(false, 'countdown'); benchmark?.raceStarted(); }
   clearRaceInput(); resuming = resume; countdownRemaining = 3; countdownBeat = 3;
   countdownElement.dataset.lights = '0';
   world.showVehicles(null, playerCount); showRaceLines();
@@ -906,6 +912,11 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'settings' && ['welcome', 'setup'].includes(phase)) openSettings();
   if (action === 'close-settings') closeSettings();
   if (action === 'sound') toggleSound();
+  if ((action === 'bench-export' || action === 'bench-clear') && settingsDialog.open && benchmark) {
+    const note = document.querySelector('#bench-note');
+    if (action === 'bench-clear') { benchmark.clear(); if (note) note.textContent = 'Cleared. Force-quit and reopen the app to start the next run.'; }
+    else void benchmark.exportShare().catch(() => { if (note) note.textContent = 'Export failed. Try again.'; });
+  }
   if (action === 'duel-tips') { CoachCards.reset(); const note = document.querySelector('#duel-tips-note'); if (note) note.textContent = 'Tips will show on your next Private Race.'; }
   if (action === 'race-camera' && settingsDialog.open && (target!.dataset.camera === 'follow' || target!.dataset.camera === 'course')) { raceCameraChoice = target!.dataset.camera; saveRaceCamera(); refreshSettings(`[data-camera="${raceCameraChoice}"]`); return; }
   if (action === 'race-zoom-reset' && settingsDialog.open) { raceZoom = 1; saveRaceCamera(); refreshSettings('[data-action="race-zoom-reset"]'); showNotice('Race zoom reset.'); return; }
@@ -1320,7 +1331,7 @@ function receiveDuelFrame(frame:RaceFrame,view:RoomView){
     world.showVehicles(null,playerCount);world.drawLine(null);world.vehicles.forEach(v=>v.clearEffects());
   }
   // A new round starts a new rendering sample; a round first seen after its countdown was joined late.
-  if(first){playback.reset();rivalDisplays.length=0;ownDisplay=undefined;ownPredictor=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');}
+  if(first){playback.reset();rivalDisplays.length=0;ownDisplay=undefined;ownPredictor=undefined;world.beginRaceSample(!frame.countdown,frame.countdown?'countdown':'racing');benchmark?.raceStarted();}
   const receivedAt = performance.now();
   playback.push(frame,receivedAt);
   if(first) motionTrace?.reset();
@@ -1353,8 +1364,10 @@ try {
     activeCircuit=findCircuit(venueHint);activeTrack=activeCircuit.track;audio.setVenue(activeCircuit.scenery);
   }
   const [{ GameScene: loadedScene }, { createEngine }] = await sceneModules; Scene = loadedScene;
-  const created = await createEngine(canvas, graphicsPreference.renderer); activeRenderer = created.renderer;
-  world = new Scene(canvas, activeTrack, theme, activeCircuit.scenery, created.engine, graphicsChoice); world.onGraphicsChange = onGraphicsChange; applyDriverPresentation(); renderControls(); refreshLap(); refreshSettings(); setPhase(phase); playground.dataset.scene = 'ready';
+  const bootLoad = performance.now(), created = await createEngine(canvas, graphicsPreference.renderer); activeRenderer = created.renderer;
+  world = new Scene(canvas, activeTrack, theme, activeCircuit.scenery, created.engine, graphicsChoice); world.onGraphicsChange = onGraphicsChange;
+  { const loaded = world.scene; benchmark?.circuitLoad(activeCircuit.id, graphicsChoice, bootLoad, done => loaded.executeWhenReady(done)); }
+  applyDriverPresentation(); renderControls(); refreshLap(); refreshSettings(); setPhase(phase); playground.dataset.scene = 'ready';
   releaseHeldAction();
   // An old or broken invite still opens the duel dialog, which explains what to do.
   if(validInvite || inviteCheck)void openDuel({code:validInvite ?? invitation!,reclaimed,returnCircuit});
