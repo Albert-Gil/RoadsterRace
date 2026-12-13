@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Queue refresh after U0.4; owner Q58–Q61 A (close U0.4, OI-11, U0.3 manifest-test rider and budget stop, U0.9 row 8); queue the AI tooling request | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,33 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.4; owner Q58–Q64; TOOL-01 queued
+
+- **Commits:** `ddd8fbe` (claim), this commit (plans, OI-11, entry, release).
+- **Completed:** read the U0.4 entry (no new reviews since the last refresh). Owner answered **Q58–Q64 A**, applied in
+  [PROGRESS](docs/plans/PROGRESS.md#next-queue) and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decisions-2026-12-13-q58q61):
+  - U0.4 closed (`1f9f3df`); its independent check stays in U0.11.
+  - Q58: new [OI-11](docs/OPEN_ISSUES.md) for U0.4's drawing-copy findings. (a) the unreachable arrow message and
+    (b) the curved-gate `lift-too-early` copy go to U0.8 as "fix in Unity" (U0.8 exit gate updated). (c) is not a
+    comment, as the U0.4 entry said, but an unreached message string at `src/core/route.ts:74` ("12 metres"). It joins
+    OI-4 as a rider on the first Developer row that edits `src/`.
+  - Q59/Q60: U0.3 gains the `reference-manifest` test rider and must estimate its gzipped size in its plan, stopping
+    for the owner above about 1.1 MB.
+  - Q61: U0.9 is queued (row 9).
+  - Q62–Q64: the owner's AI tooling and skill-routing request becomes **TOOL-01**. TOOL-01.1 is a PM proposal
+    (row 4, `docs/plans/pending/ai-tool-routing.md`, research only: no config, installs or authentication).
+    TOOL-01.2 is the PM implementation after plan approval, with a one-off permission for `AGENTS.md`, `CLAUDE.md`,
+    `.claude/**`, `.codex/**`, `.agents/**`, `.mcp.json`, `docs/ai/**`. TOOL-01.3 is a Codex discovery check
+    and review. Both wait on the TOOL-01.1 plan.
+  - Queue: 1 iPhone batch · 2 U0.10 · 3 U1.2 (owner, then Reviewer) · 4 TOOL-01.1 · 5 U0.3 · 6 U0.6 · 7 U0.8 · 8 U0.7
+    · 9 U0.9 (nine rows until TOOL-01.1 closes).
+- **Checks:** docs only. Relative links in the three edited plan/issue files resolve (0 broken). `pnpm typecheck/test/build` not
+  run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build and install, then Reviewer; U1.2.1; OI-4 and OI-11 (c)
+  (first Developer row that edits `src/`); OI-11 (a)/(b) (U0.8).
+- **Next action:** PM (Claude Code) does **TOOL-01.1** in a new session (`claude --agent pm`,
+  [Next queue](docs/plans/PROGRESS.md#next-queue) row 4): research, then the plan for owner approval.
 
 ### 2026-12-13 — Claude Code (Developer) — U0.4 drawing traces and compiler fixtures
 
