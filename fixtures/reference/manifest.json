@@ -227,6 +227,10 @@
       "files": 17,
       "sha256": "124d13cc0e10656a601469eecd1a9be73c67c1c0e2d5c4b949bbab1152811694"
     },
+    "fixtures/reference/services": {
+      "files": 7,
+      "sha256": "8caf8bd4a8404b190ae01ebff4e16bbec338a320347f41c37e7831616d8f2caf"
+    },
     "fixtures/reference/tracks": {
       "files": 13,
       "sha256": "062fb13f55fce8823aa09766b84800c58e9a21d41e9a75567e80378fe7abf049"

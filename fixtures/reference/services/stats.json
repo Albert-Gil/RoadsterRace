@@ -1,0 +1,86 @@
+{
+  "note": "GET /stats from a fresh ServerStats (server/stats.ts) fed with the samples in tests/unit/reference-services.test.ts. Process readings (CPU, wall clock, lag) keep only their JSON type. stallDiagnostics appears only when the lag monitor runs (DUEL_LAG_MONITOR not 0). Recorded with RECORD_SERVICE_FIXTURES=1.",
+  "startedAt": 1800000000000,
+  "now": 1800000600000,
+  "feed": "rooms: coastal-launch 4 seats, golden-gate 2 seats; steps 0.8/1.1/0.9/1.4 ms, 12.4 ms behind, one frame and one enqueue, minute rolled 30 s before now; then steps 1.0/1.2 ms (coastal-launch) and 2.5 ms (golden-gate); readyMs 4321",
+  "expected": {
+    "ok": true,
+    "uptimeSeconds": 600,
+    "readyMs": 4321,
+    "rooms": {
+      "coastal-launch": 1,
+      "golden-gate": 1
+    },
+    "roomSeats": {
+      "coastal-launch": [
+        4
+      ],
+      "golden-gate": [
+        2
+      ]
+    },
+    "stepsLastMinute": {
+      "coastal-launch": {
+        "samples": 2,
+        "meanMs": 1.1,
+        "medianMs": 1.2,
+        "p95Ms": 1.2,
+        "maxMs": 1.2,
+        "behindMs": 0
+      },
+      "golden-gate": {
+        "samples": 1,
+        "meanMs": 2.5,
+        "medianMs": 2.5,
+        "p95Ms": 2.5,
+        "maxMs": 2.5,
+        "behindMs": 0
+      }
+    },
+    "stepsLastHour": {
+      "coastal-launch": {
+        "samples": 4,
+        "meanMs": 1.05,
+        "medianMs": 1.1,
+        "p95Ms": 1.4,
+        "maxMs": 1.4,
+        "minutes": 1,
+        "behindMs": 12
+      }
+    },
+    "framesLastMinute": {},
+    "totals": {
+      "coastal-launch:steps": {
+        "n": 6,
+        "sumMs": 6.4
+      },
+      "coastal-launch:frames": {
+        "n": 1,
+        "sumMs": 0.2
+      },
+      "coastal-launch:enqueue": {
+        "n": 1,
+        "sumMs": 0.05
+      },
+      "golden-gate:steps": {
+        "n": 1,
+        "sumMs": 2.5
+      }
+    },
+    "enqueueLastMinute": {},
+    "process": {
+      "cpuMsPerSecondNow": "number",
+      "windowS": "number",
+      "lagP99MsNow": "null",
+      "lagExcessP99MsNow": "null",
+      "lagSamples": "number",
+      "lagResolutionMs": 10,
+      "cpuTotalMs": "number",
+      "monotonicMs": "number",
+      "cpuMsPerSecondLastHour": "number",
+      "lagP99MsLastHour": "number",
+      "minutes": 1
+    },
+    "tickBudgetMs": 16.667
+  }
+}

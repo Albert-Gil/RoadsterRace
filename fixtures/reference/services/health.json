@@ -1,0 +1,215 @@
+{
+  "note": "GET /health bodies as server/index.ts builds them for the given environment (names only; values are fake). revision and contract are null unbundled; in production they are RENDER_GIT_COMMIT and dist-server/contract.json. Outputs recorded with RECORD_SERVICE_FIXTURES=1.",
+  "examples": [
+    {
+      "name": "public-default",
+      "env": {
+        "DATABASE_URL": "<set>",
+        "VOICE_PROVIDER": "livekit",
+        "LIVEKIT_URL": "wss://fixture.livekit.cloud",
+        "LIVEKIT_API_KEY": "fixture-key",
+        "LIVEKIT_API_SECRET": "fixture-secret-not-real"
+      },
+      "expected": {
+        "body": {
+          "ok": true,
+          "revision": null,
+          "contract": null,
+          "protocol": 12,
+          "physics": 22,
+          "compiler": 21,
+          "tracks": {
+            "coastal-launch": 8,
+            "golden-gate": 8,
+            "santa-monica": 5
+          },
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica"
+          ],
+          "maxSeats": 4,
+          "maxSeatsByCircuit": {
+            "coastal-launch": 4,
+            "golden-gate": 4,
+            "santa-monica": 4
+          },
+          "cup": 1,
+          "voice": "livekit"
+        },
+        "judgeHealth": {
+          "kind": "ok",
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica"
+          ],
+          "maxSeats": {
+            "coastal-launch": 4,
+            "golden-gate": 4,
+            "santa-monica": 4
+          }
+        },
+        "cupAvailable": true
+      }
+    },
+    {
+      "name": "all-venues-no-cup-no-voice",
+      "env": {
+        "DUEL_EXTRA_VENUES": "san-diego-fleet,orbital-launchyard,canyon-south-rim,la-nights,snowy-tahoe,capitan-yosemite,lax"
+      },
+      "expected": {
+        "body": {
+          "ok": true,
+          "revision": null,
+          "contract": null,
+          "protocol": 12,
+          "physics": 22,
+          "compiler": 21,
+          "tracks": {
+            "coastal-launch": 8,
+            "golden-gate": 8,
+            "santa-monica": 5,
+            "san-diego-fleet": 6,
+            "orbital-launchyard": 12,
+            "canyon-south-rim": 3,
+            "la-nights": 5,
+            "snowy-tahoe": 6,
+            "capitan-yosemite": 5,
+            "lax": 6
+          },
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica",
+            "san-diego-fleet",
+            "orbital-launchyard",
+            "canyon-south-rim",
+            "la-nights",
+            "snowy-tahoe",
+            "capitan-yosemite",
+            "lax"
+          ],
+          "maxSeats": 4,
+          "maxSeatsByCircuit": {
+            "coastal-launch": 4,
+            "golden-gate": 4,
+            "santa-monica": 4,
+            "san-diego-fleet": 4,
+            "orbital-launchyard": 4,
+            "canyon-south-rim": 4,
+            "la-nights": 4,
+            "snowy-tahoe": 4,
+            "capitan-yosemite": 4,
+            "lax": 4
+          },
+          "cup": null,
+          "voice": "off"
+        },
+        "judgeHealth": {
+          "kind": "ok",
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica",
+            "san-diego-fleet",
+            "orbital-launchyard",
+            "canyon-south-rim",
+            "la-nights",
+            "snowy-tahoe",
+            "capitan-yosemite",
+            "lax"
+          ],
+          "maxSeats": {
+            "coastal-launch": 4,
+            "golden-gate": 4,
+            "santa-monica": 4,
+            "san-diego-fleet": 4,
+            "orbital-launchyard": 4,
+            "canyon-south-rim": 4,
+            "la-nights": 4,
+            "snowy-tahoe": 4,
+            "capitan-yosemite": 4,
+            "lax": 4
+          }
+        },
+        "cupAvailable": false
+      }
+    },
+    {
+      "name": "six-seat-flag",
+      "env": {
+        "DUEL_MAX_SEATS": "6",
+        "CUP_MEMORY": "1"
+      },
+      "expected": {
+        "body": {
+          "ok": true,
+          "revision": null,
+          "contract": null,
+          "protocol": 12,
+          "physics": 22,
+          "compiler": 21,
+          "tracks": {
+            "coastal-launch": 8,
+            "golden-gate": 8,
+            "santa-monica": 5
+          },
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica"
+          ],
+          "maxSeats": 6,
+          "maxSeatsByCircuit": {
+            "coastal-launch": 6,
+            "golden-gate": 6,
+            "santa-monica": 4
+          },
+          "cup": 1,
+          "voice": "off"
+        },
+        "judgeHealth": {
+          "kind": "ok",
+          "venues": [
+            "coastal-launch",
+            "golden-gate",
+            "santa-monica"
+          ],
+          "maxSeats": {
+            "coastal-launch": 6,
+            "golden-gate": 6,
+            "santa-monica": 4
+          }
+        },
+        "cupAvailable": true
+      }
+    }
+  ],
+  "pinned": {
+    "file": "server/index.ts",
+    "keys": [
+      "ok",
+      "revision",
+      "contract",
+      "protocol",
+      "physics",
+      "compiler",
+      "tracks",
+      "venues",
+      "maxSeats",
+      "maxSeatsByCircuit",
+      "cup",
+      "voice"
+    ],
+    "expressions": [
+      "ok: true, revision: process.env.RENDER_GIT_COMMIT ?? null, contract,",
+      "protocol: DUEL_PROTOCOL, physics: RULES.version, compiler: COMPILER_VERSION,",
+      "tracks: Object.fromEntries([...enabled.values()].map(track => [track.id, track.version])),",
+      "maxSeats: serverMaxSeats(process.env.DUEL_MAX_SEATS),",
+      "maxSeatsByCircuit: Object.fromEntries(venues.map(id => [id, maxSeatsFor(id, capacitySettings(), serverMaxSeats(process.env.DUEL_MAX_SEATS))])),",
+      "cup: cups ? CUP_PROTOCOL : null,",
+      "voice: liveKitVoice() ? 'livekit' : 'off',"
+    ]
+  }
+}

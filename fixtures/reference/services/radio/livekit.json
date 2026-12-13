@@ -1,0 +1,421 @@
+{
+  "note": "Fake LiveKit Cloud configuration (no real project or secret). Outputs recorded from server/voice.ts liveKitVoice() with RECORD_SERVICE_FIXTURES=1; fetch is stubbed, nothing leaves the process.",
+  "env": {
+    "VOICE_PROVIDER": "livekit",
+    "LIVEKIT_URL": "wss://fixture.livekit.cloud",
+    "LIVEKIT_API_KEY": "fixture-key",
+    "LIVEKIT_API_SECRET": "fixture-secret-not-real"
+  },
+  "nowMs": 1800000000000,
+  "grant": {
+    "room": "rr-TIGER7-00112233445566778899aabb",
+    "identity": "8899aabbccddeeff00112233",
+    "seat": "s1",
+    "expected": {
+      "url": "wss://fixture.livekit.cloud",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJmaXh0dXJlLWtleSIsInN1YiI6Ijg4OTlhYWJiY2NkZGVlZmYwMDExMjIzMyIsIm5iZiI6MTgwMDAwMDAwMCwiZXhwIjoxODAwMDAwMDMwLCJ2aWRlbyI6eyJyb29tIjoicnItVElHRVI3LTAwMTEyMjMzNDQ1NTY2Nzc4ODk5YWFiYiIsInJvb21Kb2luIjp0cnVlLCJjYW5QdWJsaXNoIjpmYWxzZSwiY2FuU3Vic2NyaWJlIjp0cnVlLCJjYW5QdWJsaXNoRGF0YSI6ZmFsc2UsImNhblVwZGF0ZU93bk1ldGFkYXRhIjpmYWxzZX0sIm1ldGFkYXRhIjoiczEifQ.7AoKQcNMKgFCVPBxvUtL5sJtySmPKiPGmK7RrFpKK6I",
+      "header": {
+        "alg": "HS256",
+        "typ": "JWT"
+      },
+      "claims": {
+        "iss": "fixture-key",
+        "sub": "8899aabbccddeeff00112233",
+        "nbf": 1800000000,
+        "exp": 1800000030,
+        "video": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "roomJoin": true,
+          "canPublish": false,
+          "canSubscribe": true,
+          "canPublishData": false,
+          "canUpdateOwnMetadata": false
+        },
+        "metadata": "s1"
+      }
+    }
+  },
+  "admin": [
+    {
+      "name": "mic-on",
+      "call": "mic",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233",
+        true
+      ],
+      "providerStatus": 200,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/UpdateParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "permission": {
+            "canPublish": true,
+            "canSubscribe": true,
+            "canPublishData": false,
+            "canPublishSources": [
+              "MICROPHONE"
+            ],
+            "canUpdateMetadata": false
+          }
+        },
+        "outcome": {
+          "resolved": true
+        }
+      }
+    },
+    {
+      "name": "mic-off",
+      "call": "mic",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233",
+        false
+      ],
+      "providerStatus": 200,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/UpdateParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "permission": {
+            "canPublish": false,
+            "canSubscribe": true,
+            "canPublishData": false,
+            "canPublishSources": [],
+            "canUpdateMetadata": false
+          }
+        },
+        "outcome": {
+          "resolved": true
+        }
+      }
+    },
+    {
+      "name": "mic-participant-missing",
+      "call": "mic",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233",
+        true
+      ],
+      "providerStatus": 404,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/UpdateParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "permission": {
+            "canPublish": true,
+            "canSubscribe": true,
+            "canPublishData": false,
+            "canPublishSources": [
+              "MICROPHONE"
+            ],
+            "canUpdateMetadata": false
+          }
+        },
+        "outcome": {
+          "resolved": false
+        }
+      }
+    },
+    {
+      "name": "mic-provider-error",
+      "call": "mic",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233",
+        true
+      ],
+      "providerStatus": 503,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/UpdateParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "permission": {
+            "canPublish": true,
+            "canSubscribe": true,
+            "canPublishData": false,
+            "canPublishSources": [
+              "MICROPHONE"
+            ],
+            "canUpdateMetadata": false
+          }
+        },
+        "outcome": {
+          "rejected": "Voice permissions unavailable"
+        }
+      }
+    },
+    {
+      "name": "clear-room",
+      "call": "clear",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb"
+      ],
+      "providerStatus": 200,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/DeleteRoom",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "roomCreate": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb"
+        },
+        "outcome": {
+          "resolved": null
+        }
+      }
+    },
+    {
+      "name": "clear-room-missing",
+      "call": "clear",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb"
+      ],
+      "providerStatus": 404,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/DeleteRoom",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "roomCreate": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb"
+        },
+        "outcome": {
+          "resolved": null
+        }
+      }
+    },
+    {
+      "name": "clear-provider-error",
+      "call": "clear",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb"
+      ],
+      "providerStatus": 503,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/DeleteRoom",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "roomCreate": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb"
+        },
+        "outcome": {
+          "rejected": "Voice room cleanup unavailable"
+        }
+      }
+    },
+    {
+      "name": "remove-and-revoke",
+      "call": "remove",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233"
+      ],
+      "providerStatus": 200,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/RemoveParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "revoke_token_ts": 1800000002
+        },
+        "outcome": {
+          "resolved": null
+        }
+      }
+    },
+    {
+      "name": "remove-unused-identity",
+      "call": "remove",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233"
+      ],
+      "providerStatus": 404,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/RemoveParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "revoke_token_ts": 1800000002
+        },
+        "outcome": {
+          "resolved": null
+        }
+      }
+    },
+    {
+      "name": "remove-provider-error",
+      "call": "remove",
+      "args": [
+        "rr-TIGER7-00112233445566778899aabb",
+        "8899aabbccddeeff00112233"
+      ],
+      "providerStatus": 503,
+      "expected": {
+        "url": "https://fixture.livekit.cloud/twirp/livekit.RoomService/RemoveParticipant",
+        "method": "POST",
+        "contentType": "application/json",
+        "authClaims": {
+          "iss": "fixture-key",
+          "nbf": 1800000000,
+          "exp": 1800000030,
+          "video": {
+            "room": "rr-TIGER7-00112233445566778899aabb",
+            "roomAdmin": true
+          }
+        },
+        "body": {
+          "room": "rr-TIGER7-00112233445566778899aabb",
+          "identity": "8899aabbccddeeff00112233",
+          "revoke_token_ts": 1800000002
+        },
+        "outcome": {
+          "rejected": "Voice revocation unavailable"
+        }
+      }
+    }
+  ],
+  "refusedEnv": [
+    {
+      "name": "complete",
+      "env": {},
+      "expected": "enabled"
+    },
+    {
+      "name": "flag-off",
+      "env": {
+        "VOICE_PROVIDER": "off"
+      },
+      "expected": "off"
+    },
+    {
+      "name": "missing-secret",
+      "env": {
+        "LIVEKIT_API_SECRET": ""
+      },
+      "expected": "off"
+    },
+    {
+      "name": "https-url",
+      "env": {
+        "LIVEKIT_URL": "https://fixture.livekit.cloud"
+      },
+      "expected": "enabled"
+    },
+    {
+      "name": "not-livekit-cloud",
+      "env": {
+        "LIVEKIT_URL": "wss://fixture.example.org"
+      },
+      "expected": "off"
+    },
+    {
+      "name": "url-with-path",
+      "env": {
+        "LIVEKIT_URL": "wss://fixture.livekit.cloud/rooms"
+      },
+      "expected": "off"
+    },
+    {
+      "name": "url-with-port",
+      "env": {
+        "LIVEKIT_URL": "wss://fixture.livekit.cloud:7880"
+      },
+      "expected": "off"
+    }
+  ]
+}
