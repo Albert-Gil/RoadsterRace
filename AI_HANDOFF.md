@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-13 | U1.2 Unity project skeleton, Mac build script and unsigned iOS workflow ([ADR-0012](docs/adr/0012-unity-ios-baseline.md)) | `unity/**`, `.github/workflows/unity-ios.yml` (new), `.gitignore` (Unity lines only, if needed), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,32 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Unity) — U1.2 Unity skeleton and unsigned iOS build script
+
+- **Commits:** `a4534b3` (claim), `9361cfc` (U1.2 work), this commit (entry, release).
+- **Completed:** [`unity/`](unity/README.md) project made from the Universal 3D template with the pinned Editor 6000.3.30f1. The ADR pin recheck on 2026-12-13 found no newer 6.3 patch, so the pin is unchanged.
+  - The template was pruned by the idempotent `RoadsterRace.EditorTools.ProjectSetup.Apply`.
+  - Direct packages: URP 17.3.0, Input System 1.20.1, Test Framework 1.6.0, with `packages-lock.json`.
+  - Settings applied: bundle ID `com.albertgil.roadsterrace.u1`, iOS 26.0, IL2CPP ARM64, .NET Standard, Metal, Linear, Input System only, portrait and both landscapes, no signing, Forward/LDR URP on every quality level, a single bootstrap scene with a safe-area label.
+  - Core has `noEngineReferences`; Runtime depends on Core only.
+  - `BuildIOS.Build` does the batch export. `unity/Tools/build-ios-mac.sh` does the Mac build, app checks, IPA and sanitized evidence.
+  - [`.github/workflows/unity-ios.yml`](.github/workflows/unity-ios.yml) runs manually from `main` only, records the runner, then stops at activation until U1.2.1.
+- **Automated evidence (Windows 11 PC, supplemental, not device evidence):** on a clean clone of `9361cfc`:
+  - import with 0 compile errors;
+  - EditMode 15/15 and PlayMode 1/1 (NUnit XML);
+  - iOS Xcode export succeeded with 0 errors and 0 warnings; the app target is arm64 with deployment target 26.0, an empty team and no profile;
+  - no content changes after import, tests and export: 5 files were rewritten with LF endings only under `core.autocrlf`, and their blobs are identical.
+- **Findings:**
+  - (verified) `ProjectSettings/PackageManager.policy` is ignored in `unity/.gitignore`. It is an obfuscated, Editor-generated file whose contents can't be audited for account or entitlement data. The Reviewer should confirm.
+  - (verified) `PlayerSettings.GetUseDefaultGraphicsAPIs(iOS)` returns true even though Metal-only is set explicitly; the test checks the API list instead.
+  - (verified) Root `.gitignore` is unchanged; `Claude outputs/` stays with U0.5.
+- **Checks:** run: Unity tests and export above, `bash -n` on the script, `pnpm typecheck`, `pnpm test` (142 files, 1,576 tests), `pnpm build`. Not run:
+  - `xcodebuild`, the IPA and the iPhone install: these need the owner's Mac and phone.
+  - actionlint: blocked in this session; the workflow was reviewed by hand only.
+  - legacy, browser and duel suites: no web code changed.
+- **Unresolved:** U1.2 gate still open: the owner's Mac build plus Sideloadly install and launch on iPhone, then the Reviewer's secrets/licence check of history, logs and artifacts. U1.2.1 stays waiting. PROGRESS row 3 is unchanged (outside this claim).
+- **Next action:** the owner runs `unity/Tools/build-ios-mac.sh --with-tests` on the Mac, installs `unity/Builds/ios/RoadsterRaceU1-unsigned.ipa` with Sideloadly, launches it on the iPhone 15, and keeps `unity/Builds/ios/evidence.txt` for the Reviewer turn ([commands](unity/README.md#commands)).
 
 ### 2026-12-13 — ChatGPT/Codex (Reviewer) — DOC-02 independent review
 
