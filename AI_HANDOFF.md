@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | U0.8 feature inventory and parity matrix (Q87–Q89 A) | `docs/unity/PARITY_MATRIX.md` (new), `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/game-mode-consolidation.md` (UX-08.1 absorbed, links only), `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md` (OI-11 row), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
