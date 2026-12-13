@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | TOOL-01.5: answer TOOL-01.3 F1–F3 (Q75 A) | `AGENTS.md` (note near top), `CLAUDE.md`, `docs/roles/reviewer.md`, `docs/ai/tool-routing.md`, `docs/reviews/2026-12-13-codex-tool-01-3.md`, `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
