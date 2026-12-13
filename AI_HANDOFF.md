@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Queue refresh after U0.6 and TOOL-01.6 (Q79); DOC-03 move-list proposal | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/agents-md-slimming-doc-03.md` (new), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.6; DOC-03 move list approved (Q79–Q82)
+
+- **Commits:** `ace5672` (claim, on GitHub), this commit (queue, plans, entry, release).
+- **Completed:** read the TOOL-01.6 and U0.6 entries; no new reviews. [Next queue](docs/plans/PROGRESS.md#next-queue),
+  eight rows: U0.6 closed (`fc313ae`), its 10-entry spot-check joins U0.11 (Q79 A); TOOL-01.6 recorded as implemented
+  (`c9de6f0`), TOOL-01.6.1 stays; U0.9 rejoins at row 8 (Q76 A). DOC-03 proposal approved:
+  [move list](docs/plans/pending/agents-md-slimming-doc-03.md) of 29 destinations (venue, feature and topic docs,
+  Q81 A), 45,595 bytes plus the TOOL-01.5 note, projected `AGENTS.md` ≈ 31.0 KB; one working-agreement rule keeps it
+  ≤ 32 KiB (Q82 A). Q79–Q82 recorded in PROGRESS and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decision-and-open-question-2026-12-13-q79q80).
+- **Findings (verified):** all 21 WAV masters are on the owner's machine in git-ignored `artifacts/audio/source/`, and
+  `asset-sources/kenney` and `asset-sources/polyhaven` exist; the inventory's "availability unverified" note can be
+  corrected by the next Graphics turn. Block sizes measured by script on `AGENTS.md` at `ace5672` (73,854 bytes).
+  *Assumed:* about 115 bytes per index line in the size projection.
+- **Unresolved:** **Q80** (licence terms of the 21 recordings; options A/B/C in the U0/U1 plan); iPhone batch; U0.10;
+  U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4; OI-11 (a)/(b) (U0.8).
+- **Checks:** 145 links in the three edited plan files resolve (0 broken). Not run: typecheck, test, build (docs only,
+  no code or generated docs), browser, duel, legacy, devices.
+- **Next action:** PM (Claude Code) does the **DOC-03** moves, [Next queue](docs/plans/PROGRESS.md#next-queue) row 4:
+  `claude --agent pm`, then "Take DOC-03 moves per docs/plans/pending/agents-md-slimming-doc-03.md".
 
 ### 2026-12-13 — ChatGPT/Codex (Graphics) — U0.6 asset inventory
 
