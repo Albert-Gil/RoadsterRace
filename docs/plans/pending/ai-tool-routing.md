@@ -91,6 +91,26 @@ decisions.
 | TOOL-01.5 | PM (Claude Code) | (**done 2026-12-13**) Answer TOOL-01.3 F1–F3, all accepted: F1 a short warning near the top of `AGENTS.md` and in the Reviewer row telling clients that load only 32 KiB to read the remaining applicable rules, and `/codex:review` labelled as the optional Claude-side pre-check; F2 make the owner setup steps idempotent (skip existing entries, flag conflicts, unique backup only before a change); F3 Unity count 37 plus 1 other, local availability separate from Work Mode discovery; PowerShell cleanup of the duplicate `~/.codex/config.toml` entries in the handoff (Q77 A) | One-off permission (Q75 A): the review's response section, `docs/ai/tool-routing.md`, `AGENTS.md` (a few lines near the top), `docs/roles/reviewer.md`, `CLAUDE.md` (line 13), plus plan and queue files | Links in edited docs resolve; `pnpm typecheck`, `pnpm test`, `pnpm build` pass; owner's cleanup read-back shows one entry per skill; TOOL-01.3 closed; plan stays in `pending/` until TOOL-01.4 |
 | TOOL-01.4 | Unity (Claude Code) | `com.unity.pipeline` in `unity/`, CLI smoke run (`unity command` lists the project) | `unity/Packages/**` | U1.2 build script still produces the unsigned IPA; package absent from player build or owner accepts it |
 
+## TOOL-01.6 — Persistent Codex specialists
+
+Approved by the owner on 2026-12-13 (Q78). The Codex PM may edit `.codex/agents/*.toml`,
+`tools/launch-codex.ps1`, `docs/ai/tool-routing.md`, this plan, the roadmap and the handoff for this item.
+For this Work turn, the owner also permits publishing the claim, work and release via the existing GitHub
+connection using non-force updates of `main` based on the verified current head. Q66–Q77 remain in effect
+outside that exception. TOOL-01.5 remains the completed response to TOOL-01.3.
+
+| ID | Role | Work | Exit gate |
+| --- | --- | --- | --- |
+| TOOL-01.6 | PM (Codex) | Add seven project-scoped delegated specialists and a Windows PowerShell launcher for primary sessions. Add Work initialization, role-specific capability selection, model routing and troubleshooting to the canonical routing doc. | Validate CLI model and effort catalog, TOML discovery, launcher defaults/overrides/errors and generated prompts without paid sessions where possible. Record live client limits, run repo checks, and confirm the GitHub release. |
+| TOOL-01.6.1 | Reviewer (independent) | Check TOOL-01.6's role boundaries, native discovery and launch configuration. Use one already authorized task for any runtime smoke check where practical. | Reproduce deterministic checks, confirm the account/client-dependent checks separately, and record findings before closing this tooling follow-up. |
+
+Primary sessions use the canonical `docs/roles/` responsibilities and the GitHub turn agreement. Delegates
+have no turn authority. Select GPT-6.2 Sol with High effort by default, GPT-6.3 Astra with Medium for Graphics,
+and Astra Medium or High for explicitly approved task-specific routing. Scope the mandatory discovery loop
+to available, approved skills and plugin/MCP capabilities. Record what was read and used. Preserve client
+permissions, approved Unity priority, deploy exclusions and preferred platforms. DOC-03 owns instruction
+slimming. TOOL-01.4 keeps its existing Unity trigger and scope.
+
 ## Owner actions
 
 1. Answer Q66–Q71 below and approve or amend this plan.
