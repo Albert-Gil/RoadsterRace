@@ -217,7 +217,11 @@
     },
     "fixtures/reference/drawing": {
       "files": 12,
-      "sha256": "7be84123975efd279a55779e84a55dfce9803bdb2a31d40d858d7a3ccc80659c"
+      "sha256": "c4b7d7712fd43a3da8de64c0165e167d35e5ce702c933fe1bcbc8e5ae32c1571"
+    },
+    "fixtures/reference/races": {
+      "files": 30,
+      "sha256": "dbe02f7da7387779c1a0e45b0b5b91a6b568367f6e2ede430d62873c27409c4e"
     },
     "fixtures/reference/tracks": {
       "files": 13,

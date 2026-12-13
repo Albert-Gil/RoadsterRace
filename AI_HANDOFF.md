@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.3 offline race fixtures (Solo vs CPU, Time Trial, tournament, position trace); riders OI-4 and OI-11 (c) (Q65 A); manifest-test rider (Q59 A) | `tools/reference-races.ts`, `tools/record-reference-races.mjs`, `fixtures/reference/races/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-races.test.ts`, `tests/unit/reference-manifest.test.ts`, `src/core/computer.ts` (comment), `src/core/route.ts` (message), `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.3 offline race fixtures
+
+- **Commits:** `835d58d` (claim, on GitHub), this commit (riders, fixtures, recorder, test, manifest, docs, entry, release).
+- **Completed:** [U0.3](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline), owner approved the lean set, the position trace and the extra tool file.
+  - [`fixtures/reference/races/`](fixtures/reference/races/README.md): 27 races, 605,823 bytes of race data plus README (about 0.62 MB on disk). Solo Race vs 3 CPU drivers: `normal` on all 10 circuits, `easy` and `hard` on the 5 with a ramp, crest, deck or Hop lane; 3 Time Trials (3 laps; 2 laps; a Hop-lane line with a hazard crash); a 4-round tournament (rotation `r % 4`, seed + round); one 4-car position trace (Newport Island). Per-tick `stateHash` 1, press log (human and CPU), results, standings, event counts. `tournament.json`: the four rounds through `finalizeRound` and `finalizeSeriesRound`, and 12 hand-derived championship rule cases (ties, shared title, commit once and in order, bad circuit, bad places, missing driver, incompatible rules, local and online tables).
+  - `tools/reference-races.ts` (shared driver, extra file approved), `tools/record-reference-races.mjs` (`--estimate` dry run, stops above 1.1 MB, Q60 A), `tests/unit/reference-races.test.ts` (48 tests across it and the manifest test: tick-exact replay on the registered **and** the U0.5 contract tracks, 4 negative controls). Manifest regenerated; `reference-manifest.test.ts` lists `drawing` and `races` (Q59 A).
+  - Riders (Q65 A): OI-4 comment path in `src/core/computer.ts`; OI-11 (c) message in `src/core/route.ts` now built from `GATE_RULES.leadIn` (30 m). OI-4 row deleted, OI-11 (c) marked fixed (row stays for (a)/(b), U0.8). The stale line in the drawing README is updated.
+  - Queue: U0.3 row deleted, rows renumbered (seven), closed list and plan updated.
+- **Findings (verified):** estimate 0.58 MB against the 1.1 MB line (my plan guessed 0.8 MB; hashes dominate at about 8.7 bytes a tick, no snapshots). The recorder is byte-identical across two runs. **Grid rotation has no effect on any recorded round** (the CPU lanes are spread, so anchors never tie); my first negative control for it passed vacuously and was replaced by a difficulty control, and the README says so. Rotation therefore stays verified only by the NET corpus. CPU routes are not stored (digest only) and the CPU pace limits are not logged, so a port must reproduce `computerRoute` and `computerPaceLimit` to match the hashes. *Assumed:* Time Trial lap times and the Time Trial setup are checked only through `LocalRace` with one car (`src/main.ts` also wires a ghost recorder, which these fixtures do not cover).
+- **Review requests:** none now; U0.11 checks U0.2–U0.10 together.
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build and install, then Reviewer; U1.2.1; OI-11 (a)/(b) (U0.8). Waiting: TOOL-01.3 follow-ups F1–F3 (PM), TOOL-01.4, DOC-03. Q60 headroom: races 0.62 MB, drawing 1.30 MB, tracks 2.38 MB, about 0.7 MB of the 5 MB left for U0.7.
+- **Checks:** `pnpm typecheck`, `pnpm test` (1,707 passed, 19 skipped, 146 files; baseline 1,668), `pnpm build` passed; `pnpm test:legacy` matched HEAD (all 30 fixtures) with the riders applied; reference-races and reference-manifest tests 48/48; relative links in the edited docs resolve (107, 0 broken). Not run: browser and duel suites (no UI or room change), `pnpm docs:rules` (no constant or version change), physical devices. Helpers: explore ×2, test-runner (resumed).
+- **Next action:** the owner pushes this release (commands in the chat). Then the next agent row is **U0.6** asset inventory (Graphics, ChatGPT/Codex): [Next queue](docs/plans/PROGRESS.md#next-queue) row 4. Developer's next is **U0.7** (row 6).
 
 ### 2026-12-13 — ChatGPT/Codex (Reviewer) — TOOL-01.3 discovery and review
 

@@ -1,7 +1,7 @@
 import { clamp, cumulative, distance, lerp, mix, modulo, projectToPolyline, samplePolyline } from './geometry';
 import type { CompiledRoute, DrawSample, Point, RouteResult, TrackDefinition } from './types';
 import { cleanDrawnRoute, DRAWING_RULES, projectCourse } from './route-cleanup';
-import { canStartDrawing, trimDrawing, joinLap, gateCoordinates, gatePoint } from './start-finish';
+import { canStartDrawing, GATE_RULES, trimDrawing, joinLap, gateCoordinates, gatePoint } from './start-finish';
 import { routeContacts } from './barriers';
 import { assessSupports,vehicleSupported } from './support';
 const vehicleSupportedForRoute=(ps:Point[],i:number,t:TrackDefinition)=>{const a=ps[Math.max(0,i-1)],b=ps[Math.min(ps.length-1,i+1)];return vehicleSupported(ps[i],Math.atan2(b.x-a.x,b.z-a.z),t);};
@@ -71,7 +71,7 @@ function passesWithin(station: Point, points: Point[], radius: number) {
 export function compileRoute(input: DrawSample[], track: TrackDefinition): RouteResult {
   if (input.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.z) || !Number.isFinite(p.time))) return { ok: false, message: 'The drawing was interrupted. Please redraw your lap.' };
   if (input.length < 12) return { ok: false, message: 'Start on the line or just behind it. Draw one lap.' };
-  if (!canStartDrawing(input[0], track)) return { ok: false, message: 'Start anywhere across the line or up to 12 metres behind it.', point: track.start };
+  if (!canStartDrawing(input[0], track)) return { ok: false, message: `Start anywhere across the line or up to ${GATE_RULES.leadIn} metres behind it.`, point: track.start };
   if (input.some((p, i) => i > 0 && p.time < input[i - 1].time)) return { ok: false, message: 'The drawing was interrupted. Please redraw your lap.' };
   const trimmed = trimDrawing(input, track);
   if (!trimmed.ok) return trimmed;

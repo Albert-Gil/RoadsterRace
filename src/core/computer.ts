@@ -16,7 +16,7 @@ export const AI_DRIVING = Object.freeze({ decisionTicks: 12, cornerGripShare: 0.
  * Per-circuit thrust confidence. San Diego Fleet's crossings are taken airborne, so a burst
  * before a ramp spends its speed in flight; at rules 22 (45 m/s² grip, 43 m/s cap) the default
  * share stopped every pre-ramp burst and lone computer laps there lost ~3 s. 0.92 restores the
- * rules-20 decisions (see plans/pending/multiplayer-rematch-fleet.md, step 1.7).
+ * rules-20 decisions (see docs/plans/archive/multiplayer-rematch-fleet.md, step 1.7).
  */
 const THRUST_GRIP_SHARE: Readonly<Record<string, number>> = Object.freeze({ 'san-diego-fleet': .92 });
 /**

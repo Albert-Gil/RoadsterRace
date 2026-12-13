@@ -103,5 +103,6 @@ The exact message of each rejection is in `index.json` and the case file.
 - `lift-too-early` is rejected everywhere, but the message depends on the gate geometry. Where the course approaches
   the gate on a curve, the 40 m close bridges a long gap and the compiler reports "Part of your line is missing"
   (Launchsite, Santa Monica, San Diego Fleet).
-- The start check in `compileRoute` says "up to 12 metres behind it", but `GATE_RULES.leadIn` allows 30 m. The session
-  refuses such a touch before the compiler sees it, so the message is not reached through the session.
+- The start check in `compileRoute` said "up to 12 metres behind it", but `GATE_RULES.leadIn` allows 30 m. The session
+  refuses such a touch before the compiler sees it, so the message was not reached through the session. Fixed in U0.3
+  (OI-11 (c)): the message is now built from `GATE_RULES.leadIn`; no fixture recorded it.
