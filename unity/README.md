@@ -39,12 +39,14 @@ Run from the repository root. `UNITY` is the Editor executable, for example
 unity/Tools/build-ios-mac.sh --with-tests
 ```
 
-The Mac script writes `unity/Builds/ios/RoadsterRaceU1-unsigned.ipa` and a sanitized `evidence.txt` (commit, tool
-versions, disk, build result, bundle ID, minimum iOS, architectures, signature checks, IPA SHA-256). Share the
-evidence file; keep the `.log` files private. Install the IPA with Sideloadly and a free Apple ID (seven-day refresh).
-Raw Unity and Xcode output goes only to `unity/Builds/ios-diagnostics.log` and `unity/Builds/ios/*.log`. A failure
-prints and records only `FAIL: stage=<id> exit=<code>`; read the private logs locally for details. `evidence.txt` is
-rewritten after preflight passes, so a preflight failure (wrong `UNITY_EDITOR`, Xcode or SDK) keeps the previous file.
+The Mac script writes `unity/Builds/ios/RoadsterRaceU1-unsigned.ipa`. Install it with Sideloadly
+and a free Apple ID (seven-day refresh). Only share `unity/Builds/ios/evidence.txt`, which records
+fixed stage names, exit codes and the final result. Check that the current run passed before using it.
+Preflight failures leave the previous report untouched. A bootstrap failure may have no log.
+
+Keep `unity/Builds/ios-diagnostics.log`, `unity/Builds/ios/*.log`, XML and JSON private. Read the
+diagnostics log locally for versions, commit, test counts, disk usage, app checks and IPA SHA-256.
+It is overwritten when the next run opens it, even if preflight later fails.
 
 Hosted CI (`.github/workflows/unity-ios.yml`, manual, exact case-sensitive `refs/heads/main` only) stops at licence
 activation until U1.2.1 has a supported unattended Personal activation provisioned by the owner. Never commit licence files, Hub sessions,

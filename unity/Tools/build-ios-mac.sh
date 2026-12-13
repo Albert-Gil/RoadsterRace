@@ -23,9 +23,26 @@ for arg in "$@"; do
   case "$arg" in
     --with-tests) WITH_TESTS=1 ;;
     --allow-dirty) ALLOW_DIRTY=1 ;;
-    *) echo "FAIL: stage=arguments exit=64 (options: --with-tests, --allow-dirty)" >&2; exit 64 ;;
+    *) echo "FAIL: stage=arguments exit=64" >&2; exit 64 ;;
   esac
 done
+
+# Only fixed status messages may use fd 3. Silence both streams before any
+# filesystem operation, including failure to open the private log.
+exec 3>&2 >/dev/null 2>&1
+unset CDPATH
+STAGE="bootstrap"
+EVIDENCE_READY=0
+REPORTED=0
+report() {
+  REPORTED=1
+  printf 'FAIL: stage=%s exit=%s\n' "$1" "${2:-1}" >&3
+  if [ "$EVIDENCE_READY" = "1" ]; then
+    printf 'result: FAIL stage=%s exit=%s\n' "$1" "${2:-1}" >> "$EVIDENCE"
+  fi
+}
+fail() { report "$@"; exit 1; }
+trap 'rc=$?; if [ "$rc" != "0" ] && [ "$REPORTED" = "0" ]; then report "$STAGE-unexpected" "$rc"; fi' EXIT
 
 PROJECT="$(cd "$(dirname "$0")/.." && pwd)"
 ROOT="$(cd "$PROJECT/.." && pwd)"
@@ -34,46 +51,38 @@ EVIDENCE="$OUT/evidence.txt"
 
 DIAG="$PROJECT/Builds/ios-diagnostics.log"
 mkdir -p "$PROJECT/Builds"
-# fd 3: shared output. fd 4 and stderr: private diagnostics, overwritten each run.
-exec 3>&2 4>"$DIAG" 2>&4
+exec 4>"$DIAG"
+exec >&4 2>&1
 STAGE="preflight"
-EVIDENCE_READY=0
-
-REPORTED=0
-
-# report/fail <stage-id> [exit-code] [fixed hint]. Callers pass constants only: never paths, versions or tool messages.
-report() {
-  echo "FAIL: stage=$1 exit=${2:-1}${3:+ ($3)}" >&3
-  if [ "$EVIDENCE_READY" = "1" ]; then echo "result: FAIL stage=$1 exit=${2:-1}" >> "$EVIDENCE"; fi
-  echo "Details: unity/Builds/ios-diagnostics.log and unity/Builds/ios/*.log (private, do not share)" >&3
-  REPORTED=1
+# Detailed provenance and all inherited tool output stay in the private log.
+note() { printf '%s\n' "$*"; }
+# Only call with a literal stage (or a fixed test platform) and a shell status.
+record_stage() {
+  printf '%s: exit %s\n' "$1" "$2" >> "$EVIDENCE"
+  printf '%s: exit %s\n' "$1" "$2" >&3
 }
-fail() { report "$@"; exit 1; }
-# Any other non-zero exit (set -e, including inside functions) is reported by stage alone.
-trap 'rc=$?; if [ "$rc" != "0" ] && [ "$REPORTED" = "0" ]; then report "$STAGE-unexpected" "$rc"; fi' EXIT
-note() { echo "$*" | tee -a "$EVIDENCE"; }
 disk() { note "disk $1: $(df -h "$PROJECT" | awk 'NR==2 {print $4 " free of " $2}')"; }
 
 # --- Preflight -------------------------------------------------------------------------------------------
-[ "$(uname -s)" = "Darwin" ] || fail platform 1 "run this on macOS"
+[ "$(uname -s)" = "Darwin" ] || fail platform 1
 PIN="$(sed -n 's/^m_EditorVersion: //p' "$PROJECT/ProjectSettings/ProjectVersion.txt" | tr -d '\r')"
-[ -n "$PIN" ] || fail project-version 1 "no m_EditorVersion in ProjectVersion.txt"
+[ -n "$PIN" ] || fail project-version 1
 UNITY="${UNITY_EDITOR:-/Applications/Unity/Hub/Editor/$PIN/Unity.app/Contents/MacOS/Unity}"
-[ -x "$UNITY" ] || fail unity-editor 1 "pinned Unity not found; install it in Unity Hub or set UNITY_EDITOR"
+[ -x "$UNITY" ] || fail unity-editor 1
 IOS_MODULE="$(cd "$(dirname "$UNITY")/../../.." && pwd)/PlaybackEngines/iOSSupport"
-[ -d "$IOS_MODULE" ] || fail ios-module 1 "install iOS Build Support for the pinned Unity"
+[ -d "$IOS_MODULE" ] || fail ios-module 1
 
 # awk reads all input: `| head -1` can end the pipe early and fail under pipefail (SIGPIPE, exit 141).
 XCODE_VERSION="$(xcodebuild -version | awk 'NR == 1 {print $2}')"
 XCODE_BUILD="$(xcodebuild -version | sed -n 's/^Build version //p')"
 SDK_VERSION="$(xcrun --sdk iphoneos --show-sdk-version)"
-case "$XCODE_VERSION" in 26.*) ;; *) fail xcode-version 1 "Xcode 26.x required" ;; esac
-case "$SDK_VERSION" in 26.*) ;; *) fail ios-sdk 1 "iPhoneOS 26.x SDK required" ;; esac
+case "$XCODE_VERSION" in 26.*) ;; *) fail xcode-version 1 ;; esac
+case "$SDK_VERSION" in 26.*) ;; *) fail ios-sdk 1 ;; esac
 
 COMMIT="$(git -C "$ROOT" rev-parse HEAD)"
 DIRTY="$(git -C "$ROOT" status --porcelain -- unity | wc -l | tr -d ' ')"
 if [ "$DIRTY" != "0" ] && [ "$ALLOW_DIRTY" != "1" ]; then
-  fail provenance 1 "unity/ has uncommitted changes; commit or pass --allow-dirty"
+  fail provenance 1
 fi
 
 # --- Fresh per-run evidence (preflight passed) ------------------------------------------------------------
@@ -82,7 +91,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT"
 : > "$EVIDENCE"
 EVIDENCE_READY=1
-note "U1.2 unsigned iOS build evidence"
+echo "U1.2 unsigned iOS build evidence" >> "$EVIDENCE"
 note "date (UTC): $(date -u +%Y-%m-%dT%H:%M:%SZ)"
 note "commit: $COMMIT (uncommitted files under unity/: $DIRTY)"
 note "macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m)"
@@ -99,6 +108,7 @@ if [ "$WITH_TESTS" = "1" ]; then
       -testResults "$OUT/tests-$platform.xml" -logFile "$OUT/tests-$platform.log" >&4 || code=$?
     summary="$(grep -o '<test-run [^>]*' "$OUT/tests-$platform.xml" \
       | grep -o 'total="[0-9]*"\|passed="[0-9]*"\|failed="[0-9]*"\|skipped="[0-9]*"' | tr '\n' ' ')" || summary=""
+    record_stage "tests-$platform" "$code"
     note "tests $platform: exit $code; $summary"
     [ "$code" = "0" ] || fail "tests-$platform" "$code"
   done
@@ -110,12 +120,12 @@ code=0
 "$UNITY" -batchmode -nographics -quit -projectPath "$PROJECT" -buildTarget iOS \
   -executeMethod RoadsterRace.EditorTools.BuildIOS.Build \
   -buildOutput "$OUT/xcode" -buildSummary "$OUT/unity-build.json" -logFile "$OUT/unity-build.log" >&4 || code=$?
-note "unity export: exit $code"
+record_stage unity-export "$code"
 [ "$code" = "0" ] || fail unity-export "$code"
 # BuildIOS.WriteSummary emits fixed fields; drop path and escape characters as a second guard.
 summary="$(tr -d '\n' < "$OUT/unity-build.json" | LC_ALL=C tr -cd 'A-Za-z0-9 .,:_"{}-' | tr -s ' ')" || summary=""
 note "unity build summary: $summary"
-[ -d "$OUT/xcode/Unity-iPhone.xcodeproj" ] || fail unity-export-project 1 "no Unity-iPhone.xcodeproj in the export"
+[ -d "$OUT/xcode/Unity-iPhone.xcodeproj" ] || fail unity-export-project 1
 disk "after unity export"
 
 if [ "$DIRTY" = "0" ]; then
@@ -130,7 +140,7 @@ code=0
 (cd "$OUT/xcode" && xcodebuild -project Unity-iPhone.xcodeproj -scheme Unity-iPhone -configuration Release \
   -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$OUT/DerivedData" \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build) > "$OUT/xcodebuild.log" 2>&1 || code=$?
-note "xcodebuild: exit $code"
+record_stage xcodebuild "$code"
 # Never echo xcodebuild.log: it can hold private paths or credentials (finding 1). Read it locally.
 [ "$code" = "0" ] || fail xcodebuild "$code"
 disk "after xcodebuild"
@@ -176,7 +186,5 @@ IPA_BYTES="$(stat -f %z "$OUT/RoadsterRaceU1-unsigned.ipa")"
 IPA_SHA="$(shasum -a 256 "$OUT/RoadsterRaceU1-unsigned.ipa" | awk '{print $1}')"
 note "ipa: RoadsterRaceU1-unsigned.ipa, $IPA_BYTES bytes, sha256 $IPA_SHA"
 disk "after packaging"
-note "result: PASS"
-echo
-echo "IPA:      unity/Builds/ios/RoadsterRaceU1-unsigned.ipa"
-echo "Evidence: unity/Builds/ios/evidence.txt (share this file; keep the .log files private)"
+echo "result: PASS" >> "$EVIDENCE"
+printf 'PASS: stage=packaging exit=0\n' >&3
