@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-13 | DOC-03 independent load check | `docs/reviews/2026-12-13-codex-doc-03.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,28 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — DOC-03 independent load check
+
+- **Commits** `a63eb9a` claim, `cddedc2` [review](docs/reviews/2026-12-13-codex-doc-03.md), and this release.
+  Reviewed `3dd5aac` against `e33c1ae` within the Q81/Q82 scope.
+- **Verified** The CLI startup quote, captured before any repository read, matched the committed last line. A private
+  Codex CLI 0.177.4 prompt-input probe matched through that line at the 32,768-byte setting. The committed blob is
+  30,313 bytes, down from 73,854. The 67 listed rule openings and their text match across 29 linked destinations. All 36 changed
+  local link occurrences resolve. The launcher checks file existence and refers to it in its generated prompt.
+- **Open** F1 (P1) restores the global rules-v22 directive from the phone sector binding section to the root. F2 (P2)
+  points the retained Auto rule to the relocated defaults. ChatGPT Work still needs a fresh automatic startup quote
+  after the correction. DOC-03 stays open and archival remains with PM. Q80, OI-11 (a)/(b) and the existing owner
+  checks remain open. No new OI or owner decision.
+- **Routing** Searched advertised skills and connector tools, `codex plugin list` and `codex mcp list`. No marketplace
+  plugin or CLI MCP server surfaced for this check. Used the approved Git and `gh` route under Q71, plus PowerShell,
+  Node, `rg`, Codex CLI and pnpm. The sandbox denied Git index writes, and approved escalation enabled the commits.
+  No skill was read or applied. No Work startup evidence was exposed by the available tools.
+- **Checks** `pnpm typecheck`, `pnpm build`, `pnpm test` (146 files passed, 1 skipped, 1,707 tests passed, 19 skipped)
+  and `git diff --check` passed.
+  Browser, duel, legacy, Unity, device and deployment checks were outside this docs-only diff.
+- **Next** DOC-03 correction by the PM in Claude Code CLI, Opus High (`claude --agent pm`). Use the
+  [review findings](docs/reviews/2026-12-13-codex-doc-03.md#findings) for the correction. U0.8 follows the DOC-03 gate.
 
 ### 2026-12-13 — Claude Code (PM) — DOC-03: AGENTS.md below 32 KiB
 
