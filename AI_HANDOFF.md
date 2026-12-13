@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | Queue refresh after U0.5 and U1.2 reviews; owner Q53–Q57 A (OI-3 cleanup, plan queue copy, OI-10, fixture budget, U0.7 row) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/paddock-circuits-cup-owner-steps.md`, `docs/OPEN_ISSUES.md`, `docs/benchmarks/README.md` (OI-3 link only), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.5; owner Q53–Q57
+
+- **Commits:** `f3dfbb6` (claim), this commit (plans, OI, entry, release).
+- **Completed:** Read the entries since DOC-02 and both new reviews ([DOC-02](docs/reviews/2026-12-13-codex-doc-02.md) accepted; [U1.2](docs/reviews/2026-12-13-codex-u1-2.md) rounds 1–2 fixed). Owner answered **Q53–Q57 A**, applied in [PROGRESS](docs/plans/PROGRESS.md#next-queue):
+  - U0.5 closed (`0d5c127`). U1.2 row now reads Owner (Mac build, Sideloadly install), then Reviewer (evidence check); agent work is done.
+  - Q53: OI-3 row deleted from [OPEN_ISSUES](docs/OPEN_ISSUES.md); OI-3.1–OI-3.4 marked closed (superseded by the iPhone batch and U0.10) in the [owner steps](docs/plans/pending/paddock-circuits-cup-owner-steps.md); [benchmarks README](docs/benchmarks/README.md) points at OI-3.3. Dated benchmark records that mention OI-3 are left as history.
+  - Q54: the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#next-queue-adopted-2026-12-12) queue copy is replaced by a link to PROGRESS plus its standing rules (heading kept for old anchors; last copy linked at `7313028`).
+  - Q55: new **OI-10** (Windows CRLF checkout breaks a regex in `tests/unit/unity-ios-workflow.test.ts`) is a rider on U0.4; the plan's U0.4 file list now includes that test.
+  - Q56: fixture budget counts bytes as committed; U0.3/U0.4 commit gzipped fixtures (about 2.6 MB left).
+  - Q57: U0.7 takes row 8; U0.9 stays on the waiting list.
+  - Queue: 1 iPhone batch · 2 U0.10 · 3 U1.2 (owner, then Reviewer) · 4 U0.4 · 5 U0.3 · 6 U0.6 · 7 U0.8 · 8 U0.7.
+- **Checks:** docs only; relative links in the five edited files checked (0 broken). `pnpm typecheck/test/build` not run (no code changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build and install, then Reviewer evidence check; U1.2.1 (Q47 A); OI-4 (first Developer row that edits `src/`); OI-10 (U0.4).
+- **Next action:** Developer (Claude Code) does **U0.4** (`claude --agent developer`, [Next queue](docs/plans/PROGRESS.md#next-queue) row 4); the owner runs the U1.2 [Mac steps](unity/README.md#owner-gate-mac-build-and-sideloadly-install-u12) whenever convenient.
 
 ### 2026-12-13 — Claude Code (Developer) — U0.5 track contract export
 

@@ -22,7 +22,7 @@ benchmark on the same machine before and after, and puts both numbers in the com
 | Draw calls per car in the browser | `node tools/duel-audit/probe-car-draw-calls.mjs` with `pnpm dev` running | Relative numbers only on software WebGL |
 | On a real device | Settings → Graphics: last online and last local race notes (frame times, what was not counted, Auto tier history) | Read after playing (plan B28b; procedure in `AI_HANDOFF.md`) |
 | Live server | `https://roadster-race-duels.onrender.com/stats` | Step median/p95/max per circuit per minute, `behindMs`, rooms, cold start |
-| Presentation frame time | `tools/benchmark-presentation.mjs` | Owner PC benchmark (pending, `OPEN_ISSUES.md` OI-3) |
+| Presentation frame time | `tools/benchmark-presentation.mjs` | Owner PC benchmark ([OI-3.3](../plans/pending/paddock-circuits-cup-owner-steps.md), closed 2026-12-13 as superseded by the U0.10 device baseline, owner Q53 A) |
 
 Rules:
 - Record machine (CPU, cores, OS, Node, browser), commit hashes, and the exact command with every result.
