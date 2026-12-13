@@ -26,3 +26,9 @@ Tests cover safe routes, unsupported cuts, complete branch validation, missed Ho
 Recorded outcomes and capture paths: [LA nights test report](LA_NIGHTS_TEST_REPORT.md).
 
 Physical iPhone Safari readability, sustained performance and touch comfort remain pending hardware testing. This circuit is a local update; commit/push/deployment require a release request.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- LA nights v4 is the sixth course: 734 m of 16 m dry asphalt, original night-city scenery, an optional authored channel ramp and a hidden backlot manual-Hop lane. Its named Hop obstacle is four individual studio equipment cases on a low pallet (1.4 m high, 1.25 m deep), with low protected planter ends. Launchsite v9 uses a compact low utility conduit (1 m high, 0.85 m deep) with protected service-equipment beds at its ends. No rock rows or continuous rock walls belong in these two Hop lanes. Shared dimensions/part layouts live in core/tracks/hop-obstacles.ts; native props are rendered by presentation/hop-obstacles.ts, skipped by generic wall rendering, and use existing batched materials. Case gaps remain narrower than the car; validate the compound collider against the individual cases. Both lanes stay 16 m wide, unmarked, and retain their original progression/obstacle IDs. Only a compiled forward manual-Hop traversal clears the named centre; end parcels remain protected. Other approved cut blockers and Grand Canyon's natural rock Hop trail are unchanged. Channel support, flight rules, CPU bypass behavior and night bloom remain unchanged; no Hop signs, hazard paint or special lights.

@@ -39,3 +39,10 @@ Test with real players on iPhone/iPad, evaluate the long straight and S-section 
 Current validation: **86 unit tests**, type checking and the production build pass. The complete **27 browser scenarios passed together in 10.4 minutes**, covering both the new course flows and existing regressions. See `docs/VERIFICATION.md` for sampled render budgets, scene lifecycle checks and the pending physical-device tests.
 
 After the final setup-header polish, both focused browser checks passed again. All **10 packaged-game smoke checks** passed with no page exceptions or development API exposed. Updated desktop and phone captures are in `artifacts/orbital/`.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Launchsite v4 adds 13 solid desert rock formations (barrier kind 'rock', at least 5 m of run-off beyond the road edge; distant buttes frame the venue). Lines through them crash like any wall; v4 reset Launchsite records and tournaments. It keeps the 16 m authored manual-hop service lane. Compiler v10 recognizes complete forward entry/exit traversals in retained and smoothed geometry, preserves vehicle clearance, and maps both branches to shared progression. Only its named 1 m service barrier is jumpable, only during manual flight within the approved corridor; protected end wings/dividers remain solid. CPU drivers retain the normal bypass. The fork divider is an explicit limited-space runoff exception; never intrude onto either driving corridor.
+- Launchsite v12 retains the road and three Hop lanes and enlarges its native steel ship/booster artwork: 36–52 m tall, 7–8 m diameter, fictional game dimensions. The three relocated remote pads share real footprints with their fins and artwork, retain at least 5 m runoff and must not hide main/branch road edges in desktop, phone landscape or portrait views. Keep five vehicles in one static batch and vapor in its existing bounded batch; no new lights or camera zoom-out.

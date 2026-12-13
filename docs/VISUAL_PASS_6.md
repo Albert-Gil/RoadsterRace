@@ -29,3 +29,9 @@ grip, progression, camera, track-version, rules or physics change.
   test, all pass.
 - Medium draw calls: Snowy Tahoe 31, Capitan Yosemite 25.
 - Not run: the full unit and Playwright suites, High/Ultra captures, physical devices.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Visual pass 6 (2026-11-20, docs/VISUAL_PASS_6.md): Yosemite granite streaks and summit pockets are vertex colour only. Tahoe snow tracks are flat (3 cm), never within 16 m of the course/Hop lanes, 1.5 m of a barrier, or on the lake (tests/unit/tahoe-snow-tracks.test.ts).

@@ -50,3 +50,9 @@ no support, barrier, grip, progression, camera, track-version, rules or physics 
   the 90 Time Trial / 150 four-car limits.
 - Not run: the full unit and Playwright suites, High/Ultra captures (too slow in the software
   renderer here), and physical iPhone/iPad appearance and frame rate.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Visual pass 3 (2026-11-20, docs/VISUAL_PASS_3.md) is presentation only. Open-water depth overlays (`water-depth.ts`) are cosmetic and never imply support or hazards. Golden Gate span detail stays on the towers, under the deck or on the hanger brackets outside the rails. Launchsite remote launch mounts (table, clamps, umbilical mast) stay inside each rocket's plinth footprint. Newport dune hummocks keep the old mound positions and setbacks.

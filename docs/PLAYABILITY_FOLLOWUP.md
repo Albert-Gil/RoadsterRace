@@ -33,3 +33,9 @@ Review captures: `http://127.0.0.1:5181/artifacts/playability-fixes/index.html`.
 Raw measurements and screenshots remain in the ignored `artifacts/playability-fixes/` directory. Refreshed circuit-card artwork remains 480×270 and under 60 KB per file.
 
 Physical iPhone/iPad Safari checks remain pending hardware testing; desktop mobile emulation is supplemental only.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Owner-approved 2026-11-05 playability follow-up: Launchsite v11 keeps its layout and opens a 22 m full-vehicle flight allowance around the two existing low T2 pipe/curb obstacles. Compiler v19 requires a forward centreline crossing of the named obstacle for these broader allowances, so normal main-road lines brushing an obstacle end do not commit. Only that named obstacle becomes real-height during the compiled manual flight; tanks, yard, end parcels and other protection remain solid. Golden Gate v8 authorizes the unmarked quayside-hop at T4, over a 1.2 m planter whose visible parts share its footprint; bridge shore abutments stop at z=34/50, outside the driving surface. Other track versions and physics 18 are unchanged. No shortcut signs or badges. Yosemite canoes paddle along bounded river paths with smooth turns in the same single opaque batch; the complete motion must clear banks, solids and racing flight corridors, and reduced motion freezes it. Desktop route overlays use Babylon's unlit standard GreasedLine plugin, stay out of the pre-pass, and retain CSS-pixel widths. Pause-sheet centering must not depend on a transform overridden by its entrance animation; all actions must remain reachable in short phone landscapes with normal motion.

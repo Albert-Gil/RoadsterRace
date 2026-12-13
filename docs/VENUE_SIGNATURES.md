@@ -146,3 +146,10 @@ deployment through the existing main-branch GitHub Pages verification workflow.
 
 Physical iPhone/iPad Safari comfort, sustained performance and audio remain
 pending hardware testing.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- The follow-up venue-signature pass keeps Santa Monica's 32 m wheel and twelve upright gondolas in its original dynamic batch, within the protected supported amusement deck; the coaster and stalls leave the wheel clear. Its landing has timber boards/fascia/bracing entirely after the opening, with tops at the existing 0.11 m artwork offset and below contact shadows. Restore winding after jumpPoint's reflected (along,across) basis. No jump dimensions, support, physics or new shortcut marking changes are authorized by this art pass.
+- Launchsite's larger white booster, orange/red gantry and loading equipment stay inside assembly-island/launch-complex; the rocket-yard Hop lanes and blockers are untouched. Golden Gate's wider painted pedestrian verges add no support or grip; keep bridge width/rails unchanged. Tahoe's larger conifers retain full crown containment and height-aware road sightlines; dormers and wind-scoured eaves stay in original building envelopes and weather uses the same bounded pools. LA's warmer night palette and theatre use baked light and thin emissive perimeter strips, not glowing full-roof slabs, added lights or reflection cameras. Keep these settings in themes.ts. See docs/VENUE_SIGNATURES.md.

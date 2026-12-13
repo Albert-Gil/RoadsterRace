@@ -65,3 +65,9 @@ must dispose old scenes, textures and workers.
 Automated figures are not physical iPhone FPS claims. iPhone/iPad Safari comfort,
 sustained performance, heat and sound remain pending hardware testing.
 Final results are recorded in PRESENTATION_UPGRADE_VERIFICATION.md.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Professional presentation polish keeps rules/compiler/track versions and saved formats unchanged. venue-fringe.ts adds supported opaque colour skins to the existing roadside batch, excluding gates, solids, Hop branches and automatic-flight corridors. No decorative fringe may grant support or change rendered driving heights. Wood/snow detail tiles share the existing worker/cache and GLSL/WGSL paths. Keep all tiers, resolution limits, static-shadow caching and scenery workers. Circuit cards use offline gameplay WebPs (480×270, ≤60 KB each), lazy-load beneath the deployment base and fall back to the full map. Countdown lights read the original clock; results animation reads committed standings/points and never delays actions. Only a record accepted during the current Time Trial may trigger the new-record celebration. See docs/PRESENTATION_UPGRADE.md.

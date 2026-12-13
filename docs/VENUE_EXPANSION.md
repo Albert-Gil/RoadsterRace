@@ -106,3 +106,10 @@ Names, paints, audio and lap preferences remain intact.
 Physical iPhone Safari performance, sound and drawing comfort remain pending
 hardware testing; emulation is supplemental evidence. See VENUE_EXPANSION_TESTS.md
 for the completed local checks and capture paths.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Newport Island v7 lengthens only the eastern sweeper to 305.6 m, retaining the gate, scenery parcels and recognizable layout. Capitan Yosemite v4 opens the western bend slightly, moves the timber-trail entrance earlier (over 20 m route saving), and authorizes three independent main-road creek crests with matching real water openings. Rivers share continuous rendered bank treatment; all waterfalls remain bounded batches. LA nights' flood-channel maintenance causeway is visual only, following its existing 8 m / 1.2 m ramp exactly. No shortcut signage, extra ramp impulse, physics/compiler version change or public release is part of this expansion. Keep physical Safari verification pending until hardware testing.
+- Newport v8 enlarges the v7 course and protected footprints uniformly by 1.15 (351.4 m), preserving the exact loop shape and 16 m road width. The island, harbour ring, authored planting, clubhouse, stand and gantry follow the same scale; heights, vehicle dimensions and handling remain unchanged. A frozen v7 shape/footprint fingerprint verifies similarity. Old Newport records/tours invalidate through the track version while ordinary preferences remain. Other eight track versions, rules 18 and compiler 18 stay unchanged.

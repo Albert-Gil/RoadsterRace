@@ -130,3 +130,9 @@ for diagnostics; they are not a complete GPU/process-memory or leak measurement.
 
 Physical iPhone/iPad Safari comfort, sustained performance and sound verification
 remain pending hardware testing.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- The 2026-11-05 scenery composition pass uses original batched architecture and broader terrain colours, not extra per-window lights or reflection cameras. New city paving is flat cosmetic ground, never extra driving support. LA nights v5 adds 17 dimension-matched protected frontage footprints with at least 5 m road/Hop clearance; the route, ramp and backlot lane are unchanged. Other course versions, physics 18 and compiler 18 stay unchanged. Newport's low clubhouse and larger palms remain inside coastal-gardens; Launchsite's hangar/tower details stay inside assembly-island and launch-complex. Santa Monica's larger wheel keeps twelve upright gondolas in its existing single dynamic batch; its supported boardwalk stays inside the amusement parcel. Newport and Santa Monica surf use one bounded noninteractive mesh each (Newport replaces its old shore-break); reduced motion freezes both. Alpine/canyon/Yosemite colour changes must not change authoritative heights, support or phone framing. Appearance lives in venueComposition, pierComposition and shoreComposition in themes.ts. See docs/SCENERY_COMPOSITION.md.

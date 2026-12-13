@@ -65,3 +65,9 @@ Physical iPhone/iPad Safari usability and performance remain pending hardware te
 LAX preview note (2026-11-07): recovery rules are now 20; compiler remains 20. LAX is an additional local venue. The original four-round Frontier Cup and its challenge identity are preserved; challenge logic adds no special forces or rendering work.
 
 Grand Canyon retirement (2026-11-07): the original Grand Canyon is retired. Frontier Cup and Frontier Champion are now three rounds (Grand Canyon, formerly South Rim → Capitan Yosemite → Snowy Tahoe). Saved four-round Frontier tournaments cannot resume; earned Frontier badges and challenge stamps are kept.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Curated challenges are menu-only fixed sessions (see docs/CHALLENGES.md): Fleet Explorer requires both physical support-vessel Hop/automatic-return sequences in one lap; Alpine Precision uses fixed-step clean-lap incidents; Frontier Champion requires the actual four-round Hard Solo cup title (shared first qualifies). CPU/tutorial/ghost/practice evidence never awards completion. Store challenge stamps separately from medals/preferences, retain practice invalidation and identity on saved challenge cups, and preserve ordinary settings when leaving. Add no world shortcut hints or racing overlays, change no physics, and add no rendering passes for challenges.

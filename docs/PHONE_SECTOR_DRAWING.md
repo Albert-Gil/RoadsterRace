@@ -53,3 +53,10 @@ At recontact, the last five metres are timed from the preceding twelve metres of
 
 The feature has not been tried on a physical iPhone. The touch radius, zoom levels and glide
 time may need tuning by hand.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Phone sector drawing (2026-11-23, docs/PHONE_SECTOR_DRAWING.md): coarse-pointer screens with a short side ≤ 500 CSS px draw the circuits listed in `phoneDrawingSectors` (2–4 sectors) zoomed, lifting and continuing from the glowing end of the line. iPads, desktops and automation (unless `?sectors=on`) keep the single-stroke overview. Show a whole-circuit overview before zooming. Retry and Previous retain earlier sectors. Normalize sector gesture time for zoom and carry pace across touch joins, so compiler, rules and track versions do not change. Preview and racing always use the overview.
+Rules v22 supersede the previous saturated-drift tuning. Grounded tire saturation reduces lateral grip by up to 20% and adds speed scrub at 0.12/s times squared saturation. Clean grip, airborne forces, surface profiles and compiler v21 stay as in v21.

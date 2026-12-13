@@ -104,3 +104,10 @@ separately completed actual solo and four-car jump races and rematches.
 The owner subsequently approved committing and pushing this verified update.
 Deployment uses the existing verified main-branch GitHub Pages workflow.
 No promotional post is included.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- The later attraction pass makes Santa Monica's wheel 48 m in diameter and its coaster approximately 58 m long and 26 m high. Santa Monica v5 expands only the supported, protected amusement pier and opens its existing pedestrian access through the return rail; the racing centerline, jump, heights and driving widths remain unchanged. Keep amusement geometry inside its shared SANTA_AMUSEMENT support/protection, entrance bollards narrower than a car, pedestrian access supported and its side rails dimension-matched. Move water life clear of the larger deck. No new water shortcut is authorized. Native ride geometry remains batched, with one rotating wheel and one train; reduced motion freezes their pose.
+- Additional Launchsite rockets use launch-complex and the three authored remote staging pads in core/tracks/venue-parcels.ts. Cryogenic boil-off is one non-shadow-casting, fixed-capacity 96-billboard mesh with no fire, lights, input or simulation state; reduced motion freezes it. Resort cars, snowmobiles, plow, powder piles and the apres-ski terrace stay in Snowy Tahoe's existing protected reserve, clear of buildings and road/flight corridors; authored tree clearings prevent intersections. LA's setback towers remain on supported protected blocks, with capped batched windows and no added lighting passes. Golden Gate's bridge rails keep their exact colliders and use the existing red bridge material; thicker vertical hangers connect the main cables to the deck brackets without adding driving support or a broad apron. See docs/ATTRACTIONS.md.

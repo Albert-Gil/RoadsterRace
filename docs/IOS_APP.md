@@ -94,3 +94,9 @@ run it directly on a connected device with a free Apple ID (Signing & Capabiliti
   CocoaPods). `ios/App/App/public` and `capacitor.config.json` are generated and ignored by git.
 - App icon and launch images come from `public/assets/mark.svg` via
   `node tools/generate-app-icons.mjs`.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- The iOS app (Capacitor 8, `ios/`, `capacitor.config.ts`) packages the `pnpm build:app` bundle (relative base, dist-app/). It is built unsigned by `.github/workflows/ios.yml` for free sideloaded testing; no signing secrets, provisioning profiles or Apple Developer Program assets belong in the repository. Physical-device verification of the app remains pending until performed. See docs/IOS_APP.md.

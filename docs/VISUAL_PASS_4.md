@@ -39,3 +39,9 @@ track-version, rules or physics change. It builds on visual pass 3 (docs/VISUAL_
   (unchanged from pass 3).
 - Not run: the full unit and Playwright suites, High/Ultra captures, and physical
   iPhone/iPad appearance and frame rate.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Visual pass 4 (2026-11-20, docs/VISUAL_PASS_4.md): the Launchsite campus (`launchsite-campus.ts`) is collider-free scenery, like the loose scatter. Keep every site at least 30 m (and 1.1 × its height) from the course and Hop lanes and more than 3 m from barriers (tests/unit/launchsite-campus.test.ts). Santa Monica's schooner is the only floating object above 7 m and must stay more than 40 m from the course.

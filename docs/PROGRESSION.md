@@ -51,3 +51,10 @@ names, finishes, laps or Collection awards.
 Three independent, replayable challenges are available from Home/Collection/Results.
 Their completion stamps use separate storage and do not change medal totals or reward
 thresholds. See [CHALLENGES.md](CHALLENGES.md) for evidence, settings and save behavior.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Collection belongs to this browser/app installation and is shared by local human seats. CPU, tutorial, replay ghosts and development practice cannot award medals or cups. Clean-lap incidents are fixed-step contact/recovery summaries, independent of throttled audio. Persist Clean at lap completion and Finish/Rival at finalized race results. Updates are monotonic and idempotent, with in-memory fallback. Rewards/badges are cosmetic; all original six finishes and every circuit remain available, stainless steel first/default.
+- Pacific, Frontier and Fleet Cup presets save their identity and actual round order. New Full Tours append Fleet; existing schedules stay intact. Cosmetic unlocks never auto-select a paint/badge or change simulation results.

@@ -37,3 +37,9 @@ The wording lives in `TUTORIAL_COPY` (`src/ui/panels/tutorial.ts`) and takes its
 
 - Covered by `tests/unit/tutorial.test.ts` and `tests/browser/tutorial.spec.ts`.
 - Physical iPhone/iPad Safari checks are pending.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Tutorial (`tutorial` mode) is one guided single-car lap on Newport Island with one lap; it never saves preferences, records, bests or tournaments and restores the previously selected circuit and lap count on exit. A pure step module (src/app/tutorial.ts) decides when to freeze the race for Thrust, then Hop, on a gentle stretch for a grounded car; the `coaching` phase keeps the racing layout (`data-phase="racing"`, `data-coaching="true"`), accepts only the prompted ability, and fires it immediately on resume. The coach card never takes pointer input. Copy explains drawing/pace, Thrust and Hop timings from RULES only; never mention shortcuts, corner cutting, off-road lines, alternate lanes or hopping over scenery. Those remain for players to discover.

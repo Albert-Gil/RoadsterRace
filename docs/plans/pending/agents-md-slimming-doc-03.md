@@ -1,7 +1,23 @@
 # DOC-03 · Slim AGENTS.md below 32 KiB
 
-Status: **approved (owner 2026-12-13, Q81 A, Q82 A)**. Role: PM. Moves happen in the next PM session. Docs only; no
-game, server, test or CI change. Follows [DOC-01](../archive/agents-md-slimming.md).
+Status: **approved (owner 2026-12-13, Q81 A, Q82 A)**. Role: PM. Docs only; no game, server, test or CI change.
+Follows [DOC-01](../archive/agents-md-slimming.md).
+
+**Implemented 2026-12-13 (PM).** `AGENTS.md` 246 lines / 73,854 bytes → 180 lines / 30,313 bytes (−59%, 2,455 bytes
+below 32,768; LF, as on GitHub). A script checked all 68 moved nonblank lines: each appears verbatim exactly once in
+its listed destination and no longer in `AGENTS.md`; every other original line is still present; the 29 destinations
+only gained their appended section (output in the handoff). Awaiting the Codex load check; archive this plan
+afterwards. Deviations from the text below:
+
+- **Heading kept:** the index stays **Venue and milestone rules**. Renaming it would break the load check in
+  `docs/roles/reviewer.md` (outside the permission) and the anchor in the immutable
+  [REV-01 review](../../reviews/2026-12-10-codex-rev-01.md); only its intro now says "venue, feature and milestone".
+- **Short index lines without anchors:** with long labels and section anchors the file came to 32,758 bytes (10 to
+  spare). Each line now links its file with a short label, and the intro names the section heading.
+- **Section heading** follows DOC-01's form, `## Binding rules (moved from AGENTS.md, 2026-12-13)`, appended at the
+  end of each destination.
+- **Note lines:** the TOOL-01.5 note was lines 7–9 (plus the blank after it), not 5–9; line 5 ("These rules apply to
+  every agent…") stays.
 
 ## Why
 

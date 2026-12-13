@@ -26,3 +26,9 @@ grip, progression, camera, track-version, rules or physics change.
 - `pnpm typecheck`; 15 unit files covering Fleet (all versions), LA nights, landscape and
   scenery rules, plus the new harbour test, pass.
 - Not run: the full unit and Playwright suites, High/Ultra captures, physical devices.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Visual pass 5 (2026-11-20, docs/VISUAL_PASS_5.md): Fleet harbour vessels/buoys stay at least 30 m from every deck and barrier footprint, the course, Hop lanes and crossing corridors (tests/unit/fleet-harbour.test.ts). LA rooftop plant stays on roof slabs inside building footprints; towers (>= 32 m) are excluded.

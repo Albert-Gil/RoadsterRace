@@ -160,3 +160,9 @@ Run `pnpm typecheck`, `pnpm test`, `pnpm test:legacy`, `pnpm build` and `pnpm du
 `/stats.stallDiagnostics` provides 16 recent `duel-stall` records when the server lag monitor is enabled. Each record identifies the circuit, tick and slow phase. Step records separate wall time from main-thread CPU time. The records include overlapping V8 garbage collections and timestamped deltas for visible cgroup v2 CPU quotas and throttling. Missing counters are omitted and an unavailable reading window is `null`. The existing `DUEL_LAG_MONITOR=0` setting disables the diagnostic sampling as well.
 
 Private room progress shows occupied seats in the lobby, server-confirmed lines during lock-in, and rematch votes on Results. A loading or reconnecting client shows indeterminate progress. Drawing and Resume release the modal immediately so the next tap reaches the canvas. The compact race menu keeps the race visible and explains that the car continues along its line. Resume and Escape both return to the live race. Leave room releases the seat.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Private Duels is the separate 2–4 device friends beta on Newport Island, Golden Gate and Santa Monica. A free Render room service is authorized for this mode; Pages hosts the Babylon client. Keep the protocol versioned and independent of Babylon, Colyseus objects and browser APIs. The server compiles private strokes and owns the existing shared simulation and results. Guests own only their seat's abilities. A local menu or phone interruption never pauses the room. Preserve five-second contact ghosting, sector timing, reconnect identity/cooldowns and local progression isolation. Follow docs/PRIVATE_DUELS.md and run the dedicated browser suite for room changes.

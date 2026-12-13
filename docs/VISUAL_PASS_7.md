@@ -22,3 +22,9 @@ grip, progression, camera, track-version, rules or physics change.
 - Not verified: WebGPU (WGSL path) and the frame-time cost on a physical phone. The
   per-pixel cost is three value-noise lookups. If it shows on devices, lower to two octaves or
   restrict to High/Ultra in `applyCloudShadows`.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Visual pass 7 (2026-11-20, docs/VISUAL_PASS_7.md): drifting cloud shadows are a fragment-shader material plugin on lit StandardMaterials (Medium+ tiers, daytime venues only, never LA nights), driven by the shared reduced-motion-aware clock. They must not add textures, passes or draw calls.

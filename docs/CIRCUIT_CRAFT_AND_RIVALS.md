@@ -110,3 +110,10 @@ The final verification report records completed checks and any limitations.
 
 Physical iPhone/iPad Safari performance, heat, sound and drawing comfort remain
 pending hardware testing. Browser emulation is supplemental evidence.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- CPU drivers use validated independent plans, shared vehicle physics and legal ability commands on the fixed clock. Hop decisions require closing traffic and a clear supported straight/landing after starting ghosting ends. Difficulty changes planning/pace only, with slight opponent variation and no rubber banding. Save controller types, difficulty and deterministic seeds with championships. Rules/track-version changes invalidate old tours without erasing driver preferences.
+- Rules v15 CPU decisions anticipate the full Thrust burst, response lag and normal braking; same-level forward traffic and slides may only lower their own planned pace through the shared controller. Keep modest independent line variation, hazard-free fallback plans and cyclic seam braking. Never add CPU grip, stronger brakes, hidden speed, guaranteed jumps or catch-up assistance. Decisions are staggered on the fixed tick clock, not render time.

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | DOC-03: move rules out of `AGENTS.md` (Q81 A, Q82 A) | `AGENTS.md`, the 29 destination docs listed in `docs/plans/pending/agents-md-slimming-doc-03.md`, that plan, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,31 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — DOC-03: AGENTS.md below 32 KiB
+
+- **Commits:** `e33c1ae` (claim, on GitHub), this commit (moves, plan, queue, entry, release).
+- **Completed:** [DOC-03](docs/plans/pending/agents-md-slimming-doc-03.md) moves (Q81 A): `AGENTS.md` 246 lines /
+  73,854 bytes → 180 lines / 30,313 bytes (LF, as on GitHub; 2,455 below 32,768). 68 rule lines moved word for word to
+  a `## Binding rules (moved from AGENTS.md, 2026-12-13)` section at the end of 29 docs (9 venue, 12 feature, 8 topic);
+  one short linked index line each under **Venue and milestone rules** (visual passes share one); TOOL-01.5's 32 KiB
+  note removed; Q82 A rule added after **Where things live**. Deviations recorded in the plan: heading not renamed
+  (keeps `docs/roles/reviewer.md`'s check and the REV-01 anchor valid), index links without anchors (long labels left
+  10 bytes to spare), note was lines 7–9 not 5–9.
+- **Verification (script, against `HEAD` before the edit):** "checked 68 moved nonblank lines in 29 destinations;
+  removed 72 lines; failures 0; AGENTS.md 30313 bytes (LF)". It also confirms every other original line is still
+  present and each destination keeps its old text as a prefix; `git diff --numstat` shows additions only in the 29
+  docs (`AGENTS.md` +31/−97). Links in the 30 changed files: 60 checked, 0 broken. No test, tool or workflow reads
+  `AGENTS.md` (`tools/launch-codex.ps1` only checks it exists).
+- **Not verified:** that Codex Work Mode now loads the whole file (DOC-03 exit gate, Codex).
+- **Rider for the next PM turn (outside this claim):** `docs/ai/tool-routing.md` line 26 still says the note stays
+  "until DOC-03 brings the file below 32 KiB"; change it to past tense with the new size.
+- **Unresolved:** Q80 (audio licence terms); iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1;
+  TOOL-01.4; OI-11 (a)/(b) (U0.8).
+- **Checks:** `pnpm test` passed (146 files, 1,707 passed, 19 skipped; same as before). Not run: typecheck, build (docs only), browser, duel, legacy, devices. Helper: test-runner.
+- **Next action:** Reviewer (ChatGPT/Codex) does the DOC-03 load check: in Work Mode and in the CLI, quote the last rule
+  in `AGENTS.md` (the "Private Duels" index line) and spot-check the moved rules against the plan's table. Then
+  Claude Code PM takes **U0.8** ([Next queue](docs/plans/PROGRESS.md#next-queue) row 5).
 
 ### 2026-12-13 — Claude Code (PM) — Queue refresh after U0.6; DOC-03 move list approved (Q79–Q82)
 

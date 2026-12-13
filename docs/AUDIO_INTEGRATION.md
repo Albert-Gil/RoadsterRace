@@ -63,3 +63,10 @@ The supplied 64-second track now uses a dedicated streamed media element routed 
 ## Verification
 
 See `artifacts/audio/VERIFICATION.md` for the first audio batch and `artifacts/audio/MUSIC_VERIFICATION.md` for the motor/music addition. Physical iPhone/iPad Safari usability, decoder behavior and speaker balance remain pending real-device testing. No public build was updated.
+
+## Binding rules (moved from AGENTS.md, 2026-12-13)
+
+These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.
+
+- Recorded sound assets are optional, base-aware local files with synthesis fallbacks. Sound defaults enabled and unlocks on the first user gesture; mute and pause must silence playback. Live thrust pads are 73.6 CSS px and Hop 66 px on phones (scaled on large touch screens); keep them outside the shared safe course rectangle. Pause offers both same-line restart and fresh drawing for every human without discarding completed tournament rounds.
+- Menu music uses one streamed voice with an independent mix level, routed through the shared mute/compressor. Keep it on menu/results screens only, fade it before planning or racing, and pause it on interruption. Long music must not bypass the short-effect size/duration guards or enter the simulation.
