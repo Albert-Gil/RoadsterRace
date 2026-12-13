@@ -16,8 +16,8 @@ const PREVIOUS = 'PREVIOUS-RUN-MARKER\nresult: PASS\n';
 const STUBS: Record<string, string> = {
   uname: `case "$1" in -s) echo Darwin ;; -m) echo arm64 ;; *) echo Darwin ;; esac`,
   sw_vers: `case "$1" in -productVersion) echo 26.1 ;; *) echo 25B78 ;; esac`,
-  xcrun: `if [ -n "\${STUB_XCRUN_FAIL:-}" ]; then echo "${SECRET} $PWD/${PRIVATE_PATH}" >&2; exit 72; fi; echo 26.1`,
-  xcodebuild: `if [ "$1" = "-version" ]; then printf 'Xcode 26.1\\nBuild version 17B55\\n'; exit 0; fi
+  xcrun: `if [ -n "\${STUB_XCRUN_FAIL:-}" ]; then echo "${SECRET} $PWD/${PRIVATE_PATH}" >&2; exit 72; fi; echo "26.1 SDK-${SECRET}"`,
+  xcodebuild: `if [ "$1" = "-version" ]; then printf 'Xcode 26.1\\nBuild version 17B55 BUILD-${SECRET}\\n'; exit 0; fi
 echo "${SECRET} token=abc123 /Users/someone/${PRIVATE_PATH}/Foo.swift"
 echo "${SECRET} stderr /Users/someone/${PRIVATE_PATH}" >&2
 exit "\${STUB_XCODEBUILD_EXIT:-65}"`,
@@ -31,7 +31,7 @@ if [ -n "\${STUB_UNITY_FAIL:-}" ]; then
   exit 3
 fi
 mkdir -p "$out/Unity-iPhone.xcodeproj"
-printf '{\\n  "result": "Succeeded",\\n  "bundleIdentifier": "com.albertgil.roadsterrace.u1"\\n}\\n' > "$summary"`;
+printf '{\\n  "result": "Succeeded", "probe": "JSON-${SECRET}",\\n  "bundleIdentifier": "com.albertgil.roadsterrace.u1"\\n}\\n' > "$summary"`;
 
 function write(path: string, body: string, mode?: number): void {
   mkdirSync(dirname(path), { recursive: true });
@@ -75,8 +75,8 @@ describe.skipIf(process.platform === 'win32')('build-ios-mac.sh sanitized failur
 
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-  function run(env: Record<string, string> = {}) {
-    const result = spawnSync('bash', [join(unityDir, 'Tools/build-ios-mac.sh')], {
+  function run(env: Record<string, string> = {}, args: string[] = []) {
+    const result = spawnSync('bash', [join(unityDir, 'Tools/build-ios-mac.sh'), ...args], {
       cwd: root,
       encoding: 'utf8',
       env: { ...process.env, PATH: `${stubs}:${process.env.PATH}`, UNITY_EDITOR: unityExe, ...env },
@@ -106,6 +106,62 @@ describe.skipIf(process.platform === 'win32')('build-ios-mac.sh sanitized failur
     // Diagnostics are kept, privately, for the owner.
     expect(readFileSync(join(unityDir, 'Builds/ios/xcodebuild.log'), 'utf8')).toContain(SECRET);
     expect(readFileSync(join(unityDir, 'Builds/ios-diagnostics.log'), 'utf8')).toContain(SECRET);
+  });
+
+  it('keeps successful probe and export metadata private on a later failure', () => {
+    const { code, shared } = run();
+    expect(code).toBe(1);
+    expectClean(shared);
+    expect(readFileSync(evidence, 'utf8').trim().split('\n')).toEqual([
+      'U1.2 unsigned iOS build evidence',
+      'unity-export: exit 0',
+      'xcodebuild: exit 65',
+      'result: FAIL stage=xcodebuild exit=65',
+    ]);
+    const log = readFileSync(join(unityDir, 'Builds/ios-diagnostics.log'), 'utf8');
+    for (const prefix of ['SDK', 'BUILD', 'JSON']) expect(log).toContain(`${prefix}-${SECRET}`);
+  });
+
+  it.each(['directory', 'log'])('reports exactly one bootstrap error for blocked %s', (blocked) => {
+    if (blocked === 'directory') write(join(unityDir, 'Builds'), 'blocked');
+    else {
+      seedPreviousEvidence();
+      mkdirSync(join(unityDir, 'Builds/ios-diagnostics.log'));
+    }
+    const { code, shared } = run();
+    expect(code).toBeGreaterThan(0);
+    expect(shared.trim()).toBe(`FAIL: stage=bootstrap-unexpected exit=${code}`);
+    if (blocked === 'log') expect(readFileSync(evidence, 'utf8')).toBe(PREVIOUS);
+    else expect(existsSync(evidence)).toBe(false);
+  });
+
+  it('keeps packaging stdout and stderr private on an unexpected zip failure', () => {
+    // Replace the one absolute Mac tool path in this disposable copy only.
+    const script = join(unityDir, 'Tools/build-ios-mac.sh');
+    write(script, readFileSync(script, 'utf8').replace('/usr/libexec/PlistBuddy', 'PlistBuddy'), 0o755);
+    const tools = {
+      xcodebuild: `if [ "$1" = "-version" ]; then echo "Xcode 26.1"; exit 0; fi
+app="../DerivedData/Build/Products/Release-iphoneos/Test.app"
+mkdir -p "$app/Frameworks/UnityFramework.framework"
+touch "$app/Frameworks/UnityFramework.framework/UnityFramework"`,
+      PlistBuddy: `case "$2" in
+        *Identifier) echo com.albertgil.roadsterrace.u1 ;;
+        *Version) echo 26.0 ;;
+        *Executable) echo Test ;;
+      esac`,
+      lipo: 'echo arm64',
+      codesign: 'exit 1',
+      zip: `echo "ZIP-${SECRET}"; echo "${PRIVATE_PATH}" >&2; exit 19`,
+    };
+    for (const [name, body] of Object.entries(tools)) write(join(stubs, name), `#!/usr/bin/env bash\n${body}\n`, 0o755);
+    const { code, shared } = run({}, ['--allow-dirty']);
+    expect(code).toBe(19);
+    expectClean(shared);
+    expect(shared).toContain('FAIL: stage=packaging-unexpected exit=19');
+    const report = readFileSync(evidence, 'utf8');
+    expectClean(report);
+    expect(report.trim()).toMatch(/result: FAIL stage=packaging-unexpected exit=19$/);
+    expect(readFileSync(join(unityDir, 'Builds/ios-diagnostics.log'), 'utf8')).toContain(`ZIP-${SECRET}`);
   });
 
   it('finding 3: a bad UNITY_EDITOR leaves previous evidence untouched and prints no path', () => {
