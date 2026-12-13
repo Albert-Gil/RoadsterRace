@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Unity) | 2026-12-13 | U1.2 review response, findings 1–3 ([review](docs/reviews/2026-12-13-codex-u1-2.md)) | `unity/Tools/**`, `unity/README.md`, `.github/workflows/unity-ios.yml`, `tests/unit/unity-ios-*.test.ts` (new), `docs/reviews/2026-12-13-codex-u1-2.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
