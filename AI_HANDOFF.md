@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | Queue refresh after U0.5 and U1.2 reviews; owner Q53–Q57 A (OI-3 cleanup, plan queue copy, OI-10, fixture budget, U0.7 row) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/pending/paddock-circuits-cup-owner-steps.md`, `docs/OPEN_ISSUES.md`, `docs/benchmarks/README.md` (OI-3 link only), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
