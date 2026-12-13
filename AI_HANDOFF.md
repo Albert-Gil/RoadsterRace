@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | U0.8 close-out: record D1–D7 answers (Q90 onward) | `docs/unity/PARITY_MATRIX.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md` (OI-11 row), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
