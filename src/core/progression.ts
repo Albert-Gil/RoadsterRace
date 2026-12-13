@@ -29,6 +29,10 @@ export function mergeProgression(a:Progression,b:Progression):Progression{
  return{version:1,medals,cups:CUPS.filter(c=>a.cups.includes(c.id)||b.cups.includes(c.id)).map(c=>c.id)};
 }
 export interface ProgressEvidence {trackId:string;human:boolean;source:'live'|'tutorial'|'practice'|'ghost';mode:string;difficulty?:string;lap?:LapSummary;finished?:boolean;rank?:number;cupId?:string;cupComplete?:boolean}
+/** Evidence source for a race event. A watched Speed Cup replay (another driver's run) is `ghost`, so it never awards medals (CUP-08). */
+export function evidenceSource(o:{mode:string;practice:boolean;watching:boolean}):ProgressEvidence['source']{
+ return o.watching?'ghost':o.mode==='tutorial'?'tutorial':o.practice?'practice':'live';
+}
 export function awardProgression(state:Progression,e:ProgressEvidence):Progression{
  if(!e.human||e.source!=='live'||!['solo-race','multiplayer','time-trial'].includes(e.mode))return state;
  const earned:Medal[]=[];

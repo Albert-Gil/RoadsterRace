@@ -2,7 +2,7 @@ import{createTournament}from'../../src/core/tournament';
 import{parseTournament}from'../../src/presentation/tournament-storage';
 import{circuits}from'../../src/content/circuits';
 import {expect,test} from 'vitest';
-import {awardProgression,emptyProgression,medalCount,newAwards,mergeProgression,paintUnlocked,badgeChoices} from '../../src/core/progression';
+import {awardProgression,evidenceSource,emptyProgression,medalCount,newAwards,mergeProgression,paintUnlocked,badgeChoices} from '../../src/core/progression';
 import {ProgressionStore,parseProgression,PROGRESSION_KEY} from '../../src/presentation/progression-storage';
 import {compileRoute,createPracticeSamples} from '../../src/core/route';
 import {RaceSimulation} from '../../src/core/simulation';
@@ -48,4 +48,13 @@ test('curated cups retain actual saved schedules and driver badges on resume',()
  const ids=['coastal-launch','santa-monica','golden-gate'],rounds=ids.map(id=>({circuitId:id,trackVersion:circuits.find(c=>c.id===id)!.track.version})),state=createTournament(rounds,2,1),snapshot={state,cupId:'pacific',cupVersion:1,drivers:[{name:'A',paint:'glacier',badge:'explorer'},{name:'B',paint:'crimson'}],options:{mode:'multiplayer',difficulty:'normal',seed:11}};
  const restored=parseTournament(JSON.stringify(snapshot));expect(restored?.cupId).toBe('pacific');expect(restored?.state.rounds).toEqual(rounds);expect(restored?.drivers[0].badge).toBe('explorer');
  const reversed={...snapshot,state:{...state,rounds:[...rounds].reverse()}};const custom=parseTournament(JSON.stringify(reversed));expect(custom?.state.rounds).toEqual(reversed.state.rounds);expect(custom?.cupId).toBeUndefined();
+});
+test('CUP-08: a watched Speed Cup lap awards no medal; the viewer\'s own counted run still does',()=>{
+ const run={trackId:'golden-gate',human:true,mode:'time-trial',lap:{lap:1,duration:20,barrierContacts:0,carContacts:0,recoveries:0}};
+ expect(evidenceSource({mode:'time-trial',practice:false,watching:true})).toBe('ghost');
+ expect(medalCount(awardProgression(emptyProgression(),{...run,source:evidenceSource({mode:'time-trial',practice:false,watching:true})}))).toBe(0);
+ expect(awardProgression(emptyProgression(),{...run,source:evidenceSource({mode:'time-trial',practice:false,watching:false})}).medals['golden-gate']).toEqual(['clean']);
+ expect(evidenceSource({mode:'tutorial',practice:false,watching:false})).toBe('tutorial');
+ expect(evidenceSource({mode:'solo-race',practice:true,watching:false})).toBe('practice');
+ expect(evidenceSource({mode:'solo-race',practice:false,watching:false})).toBe('live');
 });

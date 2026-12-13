@@ -35,7 +35,7 @@ import { createSeries, finalizeSeriesRound, seriesStandings } from './core/serie
 import { incompatibleTournament, loadTournament, storeTournament, discardTournament, type SavedTournament } from './presentation/tournament-storage';
 import {tourSchedule,type TourSetup} from './presentation/tournament-ui';
 import{ProgressionStore}from'./presentation/progression-storage';
-import{CUPS,badgeChoices,paintUnlocked,type ProgressEvidence}from'./core/progression';
+import{CUPS,badgeChoices,evidenceSource,paintUnlocked,type ProgressEvidence}from'./core/progression';
 import{collectionPanel,badgeMarkup}from'./ui/panels/collection';
 import { clearedShortcut } from './core/hop-shortcuts';
 import { ChallengeLapTracker, findChallenge, frontierChallengeComplete, type ChallengeId } from './core/challenges';
@@ -135,7 +135,7 @@ let collectionReturn:Phase='welcome',resultAwards:string[]=[];
 const practiceTurns=new Set<number>();
 function recordProgress(e:ProgressEvidence){resultAwards.push(...collection.record(e));resultAwards=[...new Set(resultAwards)];}
 function recordRaceProgress(session:LocalRace){
- for(let i=0;i<session.racers.length;i++)recordProgress({trackId:activeTrack.id,human:controllerFor(sessionOptions.mode,i)==='human',source:sessionOptions.mode==='tutorial'?'tutorial':practiceTurns.size?'practice':'live',mode:sessionOptions.mode,difficulty:sessionOptions.difficulty,finished:true,rank:session.standings().find(r=>r.player===i)?.rank,cupId:activeTour?.cupId,cupComplete:!!activeTour&&activeTour.state.results.length===activeTour.state.rounds.length});
+ for(let i=0;i<session.racers.length;i++)recordProgress({trackId:activeTrack.id,human:controllerFor(sessionOptions.mode,i)==='human',source:evidenceSource({mode:sessionOptions.mode,practice:practiceTurns.size>0,watching:!!cupReplay}),mode:sessionOptions.mode,difficulty:sessionOptions.difficulty,finished:true,rank:session.standings().find(r=>r.player===i)?.rank,cupId:activeTour?.cupId,cupComplete:!!activeTour&&activeTour.state.results.length===activeTour.state.rounds.length});
 }
 const graphicsPreference = loadGraphicsPreference();
 let graphicsChoice = graphicsPreference.choice;
@@ -1453,7 +1453,7 @@ try {
           challengeAttemptComplete = true;
           challenges.record({ id: activeChallenge, human: true, source: practiceTurns.size ? 'practice' : 'live', completed: true });
         }
-        if(event.lapSummary)recordProgress({trackId:activeTrack.id,human:controllerFor(sessionOptions.mode,event.player)==='human',source:sessionOptions.mode==='tutorial'?'tutorial':practiceTurns.size?'practice':'live',mode:sessionOptions.mode,lap:event.lapSummary});
+        if(event.lapSummary)recordProgress({trackId:activeTrack.id,human:controllerFor(sessionOptions.mode,event.player)==='human',source:evidenceSource({mode:sessionOptions.mode,practice:practiceTurns.size>0,watching:!!cupReplay}),mode:sessionOptions.mode,lap:event.lapSummary});
         audio.cue(event.type, event.intensity); if (event.type === 'thrust') rechargeAnnounced[event.player] = false; const prefix = playerCount > 1 ? `${driverName(event.player)} · ` : '';
         if ((event.type === 'landing' || event.type === 'splash') && event.point) world.feedback(event.point, event.type === 'splash');
         if (event.type === 'landing') world.vehicles[event.player].impact(event.time, true);
