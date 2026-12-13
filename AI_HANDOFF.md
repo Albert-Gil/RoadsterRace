@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | DOC-03: move rules out of `AGENTS.md` (Q81 A, Q82 A) | `AGENTS.md`, the 29 destination docs listed in `docs/plans/pending/agents-md-slimming-doc-03.md`, that plan, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
