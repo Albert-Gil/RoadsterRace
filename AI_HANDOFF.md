@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-13 | U1.2 round 2 | `docs/reviews/2026-12-13-codex-u1-2.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — U1.2 round 2
+
+- Commits: `75a658a` claim, `318ef45` [round 2](docs/reviews/2026-12-13-codex-u1-2.md#round-2), this release.
+- F2 and F3 freshness verified. Xcode failure tail removed. P1 tool metadata still reaches shared output and
+  evidence. P2 bootstrap diagnostics precede the EXIT trap. No actual disclosure observed.
+- Windows targeted Vitest 1 pass, 15 skips. Verified 16 Linux passes in GitHub logs at `aafc998`. Diff check clean.
+  No local Bash, actionlint, shellcheck, Mac build or device run. Owner reports Unity 6000.3.30f1 installed.
+- U1.2 Mac build and Sideloadly install/launch remain open (owner A). U1.2.1 hosted CI still pending (Q47 A).
+- Next action: owner decides the two [remaining findings](docs/reviews/2026-12-13-codex-u1-2.md#round-2) after round 2.
 
 ### 2026-12-13 — Claude Code (Unity) — U1.2 review response (findings 1–3)
 
