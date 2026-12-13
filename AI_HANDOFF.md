@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-13 | U1.2 verification: round-2 fixes, Windows Unity import, Mac/Sideloadly steps | `unity/**`, `.github/workflows/unity-ios.yml`, `.gitignore`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Unity) — U1.2 Windows verification and Mac gate steps
+
+- `617d3ac` claim, `0e0c3b9` `unity/.gitattributes` (`*.sh` LF) and [owner Mac/Sideloadly steps](unity/README.md#owner-gate-mac-build-and-sideloadly-install-u12), this release.
+- Round-2 fixes (`7af59d3`, `197bcaf`) re-read: fixed stages and codes only on fd 3/evidence, all tool output private,
+  trap before path setup, no Bash 4-only syntax (static; Bash 3.2 not executed). No regression found.
+- Linux CI [run 49060285995](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49060285995) at `197bcaf`: 20/20 targeted
+  (script 9, workflow 11), all unit shards green. Windows: typecheck and build pass; `pnpm test` 1576 pass, 19 skips,
+  1 fail = workflow regex vs CRLF checkout (`core.autocrlf=true`); passes with an LF copy. Developer: normalize `\r\n`
+  in `tests/unit/unity-ios-workflow.test.ts`.
+- Unity 6000.3.30f1 on Windows, old `Library/` moved aside: packages resolved, no compiler errors, EditMode 15/15,
+  PlayMode 1/1, iOS export Succeeded (0 errors/warnings, `com.albertgil.roadsterrace.u1`, iOS 26.0, arm64, no team or
+  profile). No tracked or `.meta` changes. Automated only: no Mac compile, IPA or device run.
+- Not run: shellcheck, actionlint (install denied), browser, duel, legacy (no web code changed).
+- Open: U1.2 Mac build plus install/launch (owner A), U1.2.1 (Q47 A). No review requested.
+- Next: owner runs the [Mac steps](unity/README.md#owner-gate-mac-build-and-sideloadly-install-u12) and reports evidence.
 
 ### 2026-12-13 — ChatGPT/Codex (Developer) — U1.2 output regression coverage
 
