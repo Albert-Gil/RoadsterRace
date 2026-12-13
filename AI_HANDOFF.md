@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | U0.8 close-out: record D1–D7 answers (Q90 onward) | `docs/unity/PARITY_MATRIX.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md` (OI-11 row), `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — U0.8 closed: D1–D7 answered (Q90–Q97 A)
+
+- **Commits:** `c4b1687` (claim, on GitHub), this commit (answers, queue, OI-11 deletion, entry, release). Matrix itself: `13ff267`.
+- **Completed:** owner answered all seven decision groups of the [parity matrix](docs/unity/PARITY_MATRIX.md#decisions-for-the-owner)
+  with A (Q90–Q96) and added Q97, "keep current version on the web". I read Q97 as: "drop" and "after U6" mean *not
+  ported to Unity*, and the web client keeps its current version and features unchanged until U6 cutover. Recorded in the
+  matrix (status, legend, decisions table), [PROGRESS](docs/plans/PROGRESS.md#next-queue) and the
+  [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decisions-2026-12-13-q90q97). U0.8 is closed and off the
+  queue (six rows); the OI-11 row is deleted from `docs/OPEN_ISSUES.md` (its (a)/(b) are PAR-071/072 "fix in Unity").
+- **Findings:** none new. No web code, test or fixture was touched; no web behaviour changes from the matrix.
+- **Unresolved:** Q80 (audio licence terms); iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4;
+  TOOL-01.6.1. The matrix's independent check is part of U0.11. PAR-052 (persist the Sound switch in Unity) stays the
+  default "same as web" unless you ask otherwise.
+- **Checks:** link check on the 4 edited docs: 171 links, 0 broken. `pnpm test` not re-run: this session's earlier run
+  (146 files, 1,707 passed, 19 skipped) covered the matrix, and no unit test reads these docs (grep of `tests/` and `tools/`).
+  Not run: typecheck, build, browser, duel, legacy, devices (docs only).
+- **Next action:** Developer (Claude Code) takes **U0.7** save schema reference ([Next queue](docs/plans/PROGRESS.md#next-queue)
+  row 4): `claude --agent developer`, then "Take U0.7 per docs/plans/pending/unity-u0-u1-delivery.md".
 
 ### 2026-12-13 — Claude Code (PM) — U0.8 feature inventory and parity matrix (draft)
 

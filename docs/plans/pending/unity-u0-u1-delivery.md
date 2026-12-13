@@ -42,7 +42,7 @@ fixtures, and U0.5's plain JSON stays as approved (its decision 1 A): it uses 2.
 | U0.5 | Developer | Track contract export: per-circuit versioned JSON (geometry, road edges, sections and height/width profiles, heightfields for Tahoe/Yosemite, barriers and parcels with kinds and heights, Hop lanes, jumps/crests, water openings, gate rules, `phoneDrawingSectors`) plus a JSON Schema | `tools/export-tracks.mjs`, `fixtures/reference/tracks/**`, `tests/unit/reference-tracks.test.ts` | Round-trip: loading the JSON into TypeScript gives tracks equal to the registered ones (deep-equal and identical compiled fixtures from U0.4); schema validates all 10 | M | U0.2 |
 | U0.6 | Graphics | Asset inventory: every shipped model, baked prop file, environment, texture, key art, card, sound and music file with its role, source location, licence and Unity plan (import as is, re-bake, or regenerate). Lists the procedural generators (landscape, scenery workers) that exist only as TypeScript code | `docs/unity/ASSET_INVENTORY.md` (new), `docs/ASSET_RIGHTS.md` (corrections only) | Every file under `public/assets/` and every bake output is listed with a licence; Reviewer spot-checks 10 entries. Done 2026-12-13 (`fc313ae`, [inventory](../../unity/ASSET_INVENTORY.md)); the 10-entry spot-check moves into U0.11 (Q79 A); rights for the 21 recordings stay open (Q80) | S | none |
 | U0.7 | Developer | Save schema reference: each localStorage key and IndexedDB store with version, fields and an example fixture; marks preferences vs progress vs records vs online identity | `docs/unity/SAVE_SCHEMAS.md` (new), `fixtures/reference/saves/**`, `tests/unit/reference-saves.test.ts` | Example fixtures load through the current readers in Vitest; migration scope follows Q34 | S | U0.2 |
-| U0.8 | PM | Feature inventory and parity matrix (absorbs UX-08.1): every mode (Solo, Multiplayer, Time Trial, Tutorial, Challenges, Collection, tournaments and cups, Private Race, Grand Prix, Speed Cup, Radio), screen, setting, accessibility and device feature, with a column: U3 parity, U4 online, drop, or after U6 (GFX-01, UX-14 stay after U6) | `docs/unity/PARITY_MATRIX.md` (new), this plan | Owner approves every "drop" and "after U6" row. **Draft done 2026-12-13** ([matrix](../../unity/PARITY_MATRIX.md), 106 `PAR-` rows, groups D1–D7 await the owner) | M | none |
+| U0.8 | PM | Feature inventory and parity matrix (absorbs UX-08.1): every mode (Solo, Multiplayer, Time Trial, Tutorial, Challenges, Collection, tournaments and cups, Private Race, Grand Prix, Speed Cup, Radio), screen, setting, accessibility and device feature, with a column: U3 parity, U4 online, drop, or after U6 (GFX-01, UX-14 stay after U6) | `docs/unity/PARITY_MATRIX.md` (new), this plan | Owner approves every "drop" and "after U6" row. **Done 2026-12-13** (`13ff267`; [matrix](../../unity/PARITY_MATRIX.md), 106 `PAR-` rows; owner approved D1–D7, Q90–Q97) | M | none |
 | U0.9 | Netcode | Reused service contracts: Speed Cup HTTP API and tokens (Neon), LiveKit Radio token service, `/health` and `/stats`, with endpoints, payloads, versions and example fixtures that NET-04.4–04.6 will call from Unity | `docs/unity/SERVICE_CONTRACTS.md` (new), `fixtures/reference/services/**`, `tests/unit/reference-services.test.ts` | Fixtures validated against the current server handlers in Vitest; no live service or secret touched | S | none |
 | U0.10 | Owner (Developer for tooling) | Web performance reference on the owner's iPhone and iPad (Q31): frame time p50/p95/p99, memory, thermal state after 10 minutes of racing, load time and app size, for the Capacitor app on Newport Island and one heavy venue (Tahoe or Yosemite), Auto and Medium tiers. Developer adds a metrics export only if the existing diagnostics cannot produce these | `docs/benchmarks/` (new record); Developer: `src/app/**` export only if needed | Record committed with device model, iOS version and build; this is the U1 comparison baseline | S | Q31 |
 | U0.11 | Reviewer | Independent check of U0.2–U0.10: completeness against the manifest, fixture determinism with negative controls, round-trip claims, inventory spot checks | `docs/reviews/` | Verdict recorded; findings answered by the authoring roles | S | U0.2–U0.10 |
@@ -115,7 +115,7 @@ Standing rules for the U0/U1 rows:
   `tests/unit/reference-manifest.test.ts` (Q59 A). Its plan estimates the gzipped size first and stops for the owner
   above about 1.1 MB, leaving room for U0.7 (Q60 A).
   **Done 2026-12-13:** [race fixtures](../../../fixtures/reference/races/README.md), 0.6 MB committed (27 races, lean set: `normal` on all ten circuits, `easy` and `hard` on the five with a ramp, crest, deck or Hop lane; the full 10 × 3 matrix was estimated at about 0.8 MB and not recorded), leaving about 0.7 MB of the 5 MB budget for U0.7; riders OI-4 and OI-11 (c) fixed; the `arrayContaining` list now names `drawing` and `races`.
-- U0.8 records the U0.4 drawing-copy findings [OI-11](../../OPEN_ISSUES.md) (a) and (b) as "fix in Unity" rows (Q58 A).
+- U0.8 recorded the U0.4 drawing-copy findings OI-11 (a) and (b) as "fix in Unity" rows PAR-071 and PAR-072 (Q58 A); the OI-11 row is deleted (Q90–Q97).
 - U0.11 includes U0.6's 10-entry inventory spot-check (Q79 A), as it does the independent checks of U0.3 and U0.4.
 
 ## Owner decisions (2026-12-13, Q53–Q57)
@@ -138,6 +138,16 @@ All A. Q87 U0.8 aims for the whole matrix in one session. Q88 matrix rows use th
 "drop" and "after U6" rows by group (D1–D7 in the [matrix](../../unity/PARITY_MATRIX.md#decisions-for-the-owner)); the
 PM records each answer as Q90 onward and then deletes the [OI-11](../../OPEN_ISSUES.md) row (its (a) and (b) are PAR-071
 and PAR-072, "fix in Unity").
+
+## Owner decisions (2026-12-13, Q90–Q97)
+
+All A. The owner approved the seven decision groups of the [parity matrix](../../unity/PARITY_MATRIX.md#decisions-for-the-owner):
+Q90 D1 (drop web hosting, stale-build reload, zoom guard and web dev tools; the Capacitor wrapper stays until U6), Q91 D2
+(drop the WebGL/WebGPU renderer switch), Q92 D3 (Ultra tier after U6), Q93 D4 (drop the `?theme=graphite` toggle), Q94 D5
+(GFX-01 and UX-14.1–14.4 after U6), Q95 D6 (the very-long-term plans after U6), Q96 D7 (leaderboards and accounts, public
+Radio, haptics, in-app reduced-motion toggle, extra seats, public Grand Prix after U6). **Q97:** "drop" and "after U6"
+mean not ported to Unity; the web client keeps its current version and features unchanged until U6 cutover. U0.8 is done;
+the independent check of the matrix is part of U0.11.
 
 ## Owner decision and open question (2026-12-13, Q79–Q80)
 

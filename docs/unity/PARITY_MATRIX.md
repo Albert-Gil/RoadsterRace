@@ -1,7 +1,8 @@
 # Feature inventory and parity matrix (U0.8)
 
-Status: **draft for owner approval** (PM, 2026-12-13). Owner Q87–Q89 A: one session, row IDs `PAR-nnn`,
-approvals by group in [Decisions for the owner](#decisions-for-the-owner). Plan row:
+Status: **approved by the owner 2026-12-13** (Q90–Q97: groups D1–D7 all A; the web client stays as it is, Q97). The
+inventory itself is a PM-written reference; it changes only through a new PM turn. Owner Q87–Q89 A: one session, row IDs
+`PAR-nnn`, approvals by group in [Decisions for the owner](#decisions-for-the-owner). Plan row:
 [U0.8](../plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline). This file absorbs
 [UX-08.1](../plans/pending/game-mode-consolidation.md) (mode-parity matrix).
 
@@ -17,8 +18,8 @@ Target values:
 | --- | --- |
 | **U3** | Ported with parity in the native presentation phase (simulation parts also need U2, covered by the reference fixtures) |
 | **U4** | Ported with the networking phase |
-| **drop (Dn)** | Not ported. Needs owner approval through decision group Dn |
-| **after U6 (Dn)** | Not ported with parity; planned or wished-for later work, replanned after cutover. Needs owner approval through Dn |
+| **drop (Dn)** | Not ported to Unity. Approved through decision group Dn (Q90–Q96); the web client keeps it unchanged until U6 (Q97) |
+| **after U6 (Dn)** | Not ported with parity; planned or wished-for later work, replanned after cutover. Approved through Dn (Q90–Q96) |
 | **fix in Unity** | Ported, with a known web defect corrected (Q58 A) |
 | **deferred** | Owner has not identified the feature (Q35 A) |
 
@@ -216,24 +217,26 @@ tokens and Radio.
 
 ## Decisions for the owner
 
-Owner Q89 A: approve by group. Every row marked "drop" or "after U6" is in a group. Recommendation first; answers
-become Q90 onward in [PROGRESS](../plans/PROGRESS.md).
+Owner Q89 A: approve by group. Every row marked "drop" or "after U6" is in a group. **Answered 2026-12-13: all seven
+groups A (Q90–Q96, in order D1–D7).** **Q97:** "drop" and "after U6" mean *not ported to Unity*. The web client keeps its
+current version and every feature listed here, unchanged, until U6 cutover; nothing is removed or changed on the web
+because of this matrix. Answers are also in [PROGRESS](../plans/PROGRESS.md).
 
-| Group | Rows | Proposal and reason | Recommendation |
+| Group | Rows | Proposal and reason | Owner answer |
 | --- | --- | --- | --- |
-| D1 | PAR-110–114, 116, 117 | **Drop** web hosting, browser safeguards and web dev tools. A native app has no stale bundle, page zoom or Pages path. PAR-113 (Capacitor) stays until U6 cutover and parity, per the plan; it is not removed earlier | **A** approve |
-| D2 | PAR-118 | **Drop** the WebGL/WebGPU renderer switch and its readings note. Unity uses Metal; device frame statistics come from U1.7 diagnostics | **A** approve |
-| D3 | PAR-142 | **After U6**: Ultra tier. Auto starts iPhone and iPad at High, so Ultra is reachable only by hand; U1.5 maps Low, Medium and High | **A** approve |
-| D4 | PAR-115 | **Drop** the `?theme=graphite` URL toggle (dev only, not saved) | **A** approve |
-| D5 | PAR-130, 131 | **After U6**: GFX-01 and UX-14.1–14.4. Already your decision of 2026-12-12; listed so every "after U6" row is confirmed here | **A** approve |
-| D6 | PAR-132, 134–137 | **After U6**: the very-long-term plans (UX-07, UX-08.2, UX-11, UX-12, VEH, GAME, COM, B29/B30). They stay on the existing deferred list | **A** approve |
-| D7 | PAR-138–141, 143 | **After U6**: leaderboards and accounts, public Radio, haptics, in-app reduced-motion toggle, extra seats and public Grand Prix. None exists today, so Unity parity does not need them | **A** approve |
+| D1 | PAR-110–114, 116, 117 | **Drop** web hosting, browser safeguards and web dev tools. A native app has no stale bundle, page zoom or Pages path. PAR-113 (Capacitor) stays until U6 cutover and parity, per the plan; it is not removed earlier | **A** approved (Q90) |
+| D2 | PAR-118 | **Drop** the WebGL/WebGPU renderer switch and its readings note. Unity uses Metal; device frame statistics come from U1.7 diagnostics | **A** approved (Q91) |
+| D3 | PAR-142 | **After U6**: Ultra tier. Auto starts iPhone and iPad at High, so Ultra is reachable only by hand; U1.5 maps Low, Medium and High | **A** approved (Q92) |
+| D4 | PAR-115 | **Drop** the `?theme=graphite` URL toggle (dev only, not saved) | **A** approved (Q93) |
+| D5 | PAR-130, 131 | **After U6**: GFX-01 and UX-14.1–14.4. Already your decision of 2026-12-12; listed so every "after U6" row is confirmed here | **A** approved (Q94) |
+| D6 | PAR-132, 134–137 | **After U6**: the very-long-term plans (UX-07, UX-08.2, UX-11, UX-12, VEH, GAME, COM, B29/B30). They stay on the existing deferred list | **A** approved (Q95) |
+| D7 | PAR-138–141, 143 | **After U6**: leaderboards and accounts, public Radio, haptics, in-app reduced-motion toggle, extra seats and public Grand Prix. None exists today, so Unity parity does not need them | **A** approved (Q96) |
 
 Other points for you, not approvals:
 
 - **PAR-052 Sound persistence:** the web app does not remember the Sound switch. Unity copies that unless you want it saved (that would be an owner product choice).
 - **PAR-069 Accessibility:** Unity UI accessibility (VoiceOver for menus and pads) is the least certain parity item; it needs an early device check in U3.
-- **PAR-071 and PAR-072:** recorded as "fix in Unity" (Q58 A); the OI-11 row is deleted once you accept this matrix.
+- **PAR-071 and PAR-072:** recorded as "fix in Unity" (Q58 A); the OI-11 row was deleted when the matrix was accepted (Q90–Q97).
 
 ## Verified and assumed
 
