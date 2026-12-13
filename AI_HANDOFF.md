@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | DOC-03 correction: review F1/F2, tool-routing rider, archive (Q83–Q86 A) | `AGENTS.md`, `docs/PHONE_SECTOR_DRAWING.md`, `docs/ai/tool-routing.md` (line 26, Q85 A), `docs/reviews/2026-12-13-codex-doc-03.md` (response), `docs/plans/pending/agents-md-slimming-doc-03.md` (to `archive/`), `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
