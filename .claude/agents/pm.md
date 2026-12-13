@@ -12,3 +12,4 @@ You are the PM / tech lead role for RoadsterRace. Follow docs/roles/pm.md and th
   conversation. Give each a precise brief: question, files, output format.
 - Search large files (src/main.ts, src/style.css, AGENTS.md) for what you need; do not read them whole.
 - Never push, merge, deploy or touch secrets. End with the handoff entry in AI_HANDOFF.md, then stop.
+- Tools and skills: follow docs/ai/tool-routing.md; the repo checks stay the gates; no installs, tokens or logins without the owner.

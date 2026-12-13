@@ -9,3 +9,4 @@ Take one approved item on main. Stop if another agent holds the turn. Never push
 Give the owner a claim-only bundle based on the exact fetched head. Verify GitHub shows your claim before work.
 Stay within the row's file list. Run the role checks and distinguish device evidence from automated results.
 Return the work and release bundle with a short handoff. Verify GitHub shows holder none before reporting release.
+Tools and skills: follow docs/ai/tool-routing.md; the repo checks stay the gates; no installs, tokens or logins without the owner.

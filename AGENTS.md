@@ -17,7 +17,8 @@ These rules apply to every agent; the product rules below them still apply in fu
 - **Where things live:** plans and status in [`docs/plans/`](docs/plans/PROGRESS.md) (one plan per file, `pending/` →
   `archive/`); current architecture in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); decisions in
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
-  in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md).
+  in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md);
+  AI tools, plugins, skills and per-phase routing in [`docs/ai/tool-routing.md`](docs/ai/tool-routing.md).
   Update the matching file in the same commit as the change; do not create parallel trackers.
 - **Documentation and usage efficiency:** Start with the required rules and current handoff. Use targeted searches,
   diffs and bounded log excerpts. Batch independent reads and reuse recent evidence for unchanged code. Start with the

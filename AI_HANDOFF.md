@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | TOOL-01.2 AI tooling implementation (M1, M5, M6; one-off permission, Q64 A); record owner Q72–Q74 A | `.codex/config.toml`, `.claude/settings.json`, `.claude/settings.local.json` (fallback), `.gitignore` (fallback entry only), `.claude/agents/{pm,developer,graphics,netcode,ux-ui,unity}.md`, `AGENTS.md` (one link), `docs/ai/tool-routing.md`, `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,35 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — TOOL-01.2 AI tooling implemented; owner Q72–Q74
+
+- **Commits:** `2eb27ea` (claim, on GitHub), this commit (config, docs, queue, entry, release).
+- **Completed:** owner answered **Q72–Q74 A**. TOOL-01.2 (M1, M5 Claude side, M6) is done under the one-off permission:
+  - `.codex/config.toml` (new): `project_doc_max_bytes = 98304`; nothing else, and no path, token or URL.
+  - `.claude/settings.json`: 25 synced plugins set to `false`; `codex`, `unity`, `github`, `code-review` stay on. The
+    deny list, hook and Codex plugin entry are unchanged. **Tested (verified):** a fresh `claude plugin list` from the
+    repo root shows the 25 as `disabled` and the four as enabled or loaded; built-ins unchanged (`sec-default` is
+    org-required). So Q72 A worked and no `settings.local.json` or `.gitignore` change was needed. It applies from the
+    next session, not this one.
+  - [`docs/ai/tool-routing.md`](docs/ai/tool-routing.md) (new): rules for tool use, what is switched on, how each agent
+    finds things, registry, routing matrix, owner actions. It is now the canonical copy; the plan keeps findings and
+    decisions and points to it. `AGENTS.md` has one link line; the six role agent files have one routing line each.
+  - Plan, [Next queue](docs/plans/PROGRESS.md#next-queue) (row 4 deleted, rows renumbered, 8 rows), Q72–Q74 recorded.
+- **Not done / owner actions:** Q73 A: the Codex deploy-skill disables are yours. Run the PowerShell block in
+  [owner actions](docs/ai/tool-routing.md#owner-actions) (it backs up `~/.codex/config.toml` and reads the result
+  back), then open RoadsterRace in Codex and trust the project so `.codex/config.toml` loads.
+- **Findings:** Codex docs show `[[skills.config]]` only at user level, and some reports say a disabled skill can still
+  appear in the injected list (*unconfirmed*). `.codex/config.toml` is not parsed by any tool here (no TOML parser and
+  the project is untrusted), only checked by eye: one `key = integer` line. Not tested: launching Claude Code from a
+  subfolder (reports say project `enabledPlugins` may then be ignored).
+- **Checks:** docs and config only. `.claude/settings.json` parses as JSON; links and anchors in the edited docs resolve
+  (0 broken); no secret, token or credentialed URL in the new files. `pnpm typecheck/test/build` not run (no code
+  changed).
+- **Unresolved:** iPhone batch; U0.10; U1.2 owner Mac build and install, then Reviewer; U1.2.1; OI-4 and OI-11 (c)
+  (U0.3); OI-11 (a)/(b) (U0.8). Waiting: TOOL-01.3, TOOL-01.4, DOC-03.
+- **Next action:** owner runs the two owner actions above; then Developer (Claude Code) does **U0.3**
+  (`claude --agent developer`, [Next queue](docs/plans/PROGRESS.md#next-queue) row 4).
 
 ### 2026-12-13 — Claude Code (PM) — TOOL-01.1 AI tooling plan approved; owner Q65–Q71
 
