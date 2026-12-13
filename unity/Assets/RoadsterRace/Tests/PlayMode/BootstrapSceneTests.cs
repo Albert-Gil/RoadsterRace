@@ -1,0 +1,31 @@
+using System.Collections;
+using NUnit.Framework;
+using RoadsterRace.Runtime;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace RoadsterRace.Tests.PlayMode
+{
+    public sealed class BootstrapSceneTests
+    {
+        [UnityTest]
+        public IEnumerator BootstrapSceneLoadsWithOneLdrCameraAndNoPostProcessing()
+        {
+            SceneManager.LoadScene(0, LoadSceneMode.Single);
+            yield return null;
+            yield return null;
+
+            Assert.AreEqual("Bootstrap", SceneManager.GetActiveScene().name);
+            Camera[] cameras = Object.FindObjectsByType<Camera>(FindObjectsSortMode.None);
+            Assert.AreEqual(1, cameras.Length);
+            Assert.IsFalse(cameras[0].allowHDR);
+            var cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>();
+            Assert.IsNotNull(cameraData);
+            Assert.IsFalse(cameraData.renderPostProcessing);
+            Assert.AreEqual(1, Object.FindObjectsByType<BootstrapInfo>(FindObjectsSortMode.None).Length);
+            LogAssert.NoUnexpectedReceived();
+        }
+    }
+}
