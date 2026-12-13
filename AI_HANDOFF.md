@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.3 offline race fixtures (Solo vs CPU, Time Trial, tournament, position trace); riders OI-4 and OI-11 (c) (Q65 A); manifest-test rider (Q59 A) | `tools/reference-races.ts`, `tools/record-reference-races.mjs`, `fixtures/reference/races/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-races.test.ts`, `tests/unit/reference-manifest.test.ts`, `src/core/computer.ts` (comment), `src/core/route.ts` (message), `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
