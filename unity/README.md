@@ -48,6 +48,30 @@ Keep `unity/Builds/ios-diagnostics.log`, `unity/Builds/ios/*.log`, XML and JSON 
 diagnostics log locally for versions, commit, test counts, disk usage, app checks and IPA SHA-256.
 It is overwritten when the next run opens it, even if preflight later fails.
 
+## Owner gate: Mac build and Sideloadly install (U1.2)
+
+Windows can import, test and export but cannot compile the app. On the Mac, use a fresh clone of `main`;
+never copy a Windows checkout (CRLF scripts fail in bash; `.gitattributes` keeps `*.sh` LF in new checkouts).
+
+1. Once: Unity Hub signed in with the Personal licence, Editor 6000.3.30f1 with iOS Build Support, Xcode 26
+   with the iPhoneOS 26 SDK (`xcodebuild -runFirstLaunch` after installing Xcode). Have about 20 GB of free disk.
+2. Build in Terminal:
+
+   ```sh
+   git clone https://github.com/Albert-Gil/RoadsterRace.git ~/RoadsterRace 2>/dev/null || git -C ~/RoadsterRace pull --ff-only
+   cd ~/RoadsterRace && git status --short -- unity && git log -1 --oneline
+   unity/Tools/build-ios-mac.sh --with-tests
+   cat unity/Builds/ios/evidence.txt        # last line must be: result: PASS
+   shasum -a 256 unity/Builds/ios/RoadsterRaceU1-unsigned.ipa
+   ```
+
+3. Sideloadly: connect the iPhone 15 by cable, choose `RoadsterRaceU1-unsigned.ipa`, sign with a free Apple ID.
+   On the iPhone allow the profile (Settings › General › VPN & Device Management) and turn on Developer Mode if
+   asked (Settings › Privacy & Security, then restart). Launch Roadster Race U1: the bootstrap scene shows the
+   build label and safe-area outline in portrait and both landscapes.
+4. Report to the agents: commit, `evidence.txt` contents, IPA SHA-256, device model and iOS version, installed
+   (yes/no), launched (yes/no), and any crash. Keep logs, the Apple ID and Sideloadly details private.
+
 Hosted CI (`.github/workflows/unity-ios.yml`, manual, exact case-sensitive `refs/heads/main` only) stops at licence
 activation until U1.2.1 has a supported unattended Personal activation provisioned by the owner. Never commit licence files, Hub sessions,
 passwords or signing material.
