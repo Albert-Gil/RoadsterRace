@@ -14,3 +14,6 @@ dist-app/
 asset-sources/
 dist-server/
 dist-report/
+
+# Claude Code local bundle drop folder (owner Q44 A)
+Claude outputs/
