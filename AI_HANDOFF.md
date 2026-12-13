@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-13 | TOOL-02.1 push permission plan; queue refresh after U0.11a (Q102–Q106) | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/**`, `docs/unity/PARITY_MATRIX.md`, `docs/unity/ASSET_INVENTORY.md`, `docs/reviews/2026-12-13-codex-u0-11a.md` (response), `docs/reviews/README.md`, `.claude/settings.json`, `.claude/hooks/block-dangerous.mjs`, `AGENTS.md`, `CLAUDE.md`, `docs/ai/tool-routing.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
