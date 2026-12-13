@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-13 | U0.4 drawing traces and compiler fixtures + OI-10 rider (owner-approved plan: session-level world traces 2A, hashed route points with full clean laps 1A, shared `tools/drawing-traces.ts` 3A) | `tools/record-drawing-traces.mjs`, `tools/drawing-traces.ts`, `fixtures/reference/drawing/**`, `fixtures/reference/manifest.json`, `tests/unit/reference-drawing.test.ts`, `tests/unit/unity-ios-workflow.test.ts`, `docs/OPEN_ISSUES.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
