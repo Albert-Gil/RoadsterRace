@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-13 | U0.10 diagnostics export (iPhone 16 Pro Max baseline) | `src/app/benchmark.ts`, `src/main.ts`, `ios/App/App/SceneDelegate.swift`, `tests/unit/`; owner-permitted: `src/presentation/race-sampler.ts`, `src/ui/panels/settings.ts`, `docs/benchmarks/2026-12-13-u0-10-procedure.md`, U0.10 plan/queue status rows |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,64 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (Developer) — U0.10: iOS-app benchmark export (iPhone 16 Pro Max)
+
+- **Commits.** `6f3dc9a` claim; `844e4c8` export, native probe and tests; `5fb75f8` procedure and plan/queue status;
+  this release commit. All pushed with `git push origin main` (TOOL-02). **Deploys:** GitHub Pages only. The website
+  doesn't change visibly, because the export runs only where the native plugin exists. Render is untouched.
+- **Owner decisions this session.**
+  - **Device:** the iPhone 16 Pro Max is the only physical reference device for U0 and U1. iPad support stays a
+    product requirement; physical iPad checks are deferred.
+  - **Matrix:** four runs: Newport Island and Snowy Tahoe, each at Auto and Medium.
+  - **Race setup:** Solo Race, 3 laps, Whole course camera.
+  - **120 Hz:** measured as shipped; U1.7 caps Unity at 60 fps and also records an uncapped run.
+  - **One-time file permissions:** `src/presentation/race-sampler.ts`, `src/ui/panels/settings.ts`, the procedure
+    doc, U0.10 plan/queue status notes, and a regenerated `fixtures/reference/manifest.json`.
+- **Completed.**
+  - **Sampler:** the race sampler adds p99, racing time and frame counts over 20 ms and 34 ms.
+  - **Record:** `src/app/benchmark.ts` (pure) and `benchmark-runtime.ts` keep one record across races and
+    relaunches. It holds per-race frames and effective FPS, total racing time, 15 s readings while racing, the
+    ten-minute reading, cold launch, circuit loads, tiers, renderer and render size, device and build. The JSON
+    export states its own limits.
+  - **Native probe:** the `PerfProbe` plugin in `ios/App/App/SceneDelegate.swift`, registered through
+    `capacitorDidLoad`, with no Xcode project edits. It reads the app's own memory footprint, the memory iOS still
+    allows, memory warnings, thermal state and its changes, Low Power Mode, process start, hardware model, iOS and app
+    build, and opens a share sheet.
+  - **Settings:** a temporary **Benchmark (U0.10)** row in the iOS app only, with Export JSON and Clear.
+  - **Manifest:** the U0.2 manifest lists the new storage key as temporary and not ported.
+  - **Procedure:** [docs/benchmarks/2026-12-13-u0-10-procedure.md](docs/benchmarks/2026-12-13-u0-10-procedure.md).
+- **Limits (also in the procedure).**
+  - **Memory:** covers the app process only. WKWebView's WebContent and GPU processes can't be read from the app, so
+    this is not a total and can't be compared with Unity's single-process footprint. A total needs Xcode Instruments.
+  - **Thermal:** Apple's four levels, not a temperature.
+  - **Frame times:** page-timer intervals in WKWebView, about 1 ms resolution.
+  - **Readings:** cold launch and circuit load end at Babylon `executeWhenReady` (about 100 ms polling). The
+    ten-minute reading can be up to 15 s late.
+- **Checks run.**
+  - `pnpm typecheck`; `pnpm build`; `pnpm build:app`; `pnpm test:legacy` (30 handling fixtures match HEAD).
+  - `pnpm test`: 1751 passed, 1 failed, 19 skipped. The failure was the U0.2 manifest missing the new storage key;
+    after fixing it, the manifest and benchmark test files pass.
+  - Browser: `race-settings.spec.ts` (4 tests), plus prototype "saved race readings" and "Restart from Pause starts a
+    fresh rendering sample". The Restart test passed only against a pre-warmed dev server. On a cold server it timed
+    out twice at the first page load: this PC served new and changed modules in 18–98 s while iCloud Photos and the
+    antivirus were busy.
+  - Unsigned IPA workflow [run #357](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49139981940) succeeded
+    on `5fb75f8` (artifact `RoadsterRace-unsigned-ipa-357`), so the Swift plugin compiles.
+- **Not run.** The full browser and duel suites. Physical-device behaviour of the plugin and share sheet is pending
+  the owner's run. Not reviewed.
+- **For the PM (recommended, not done).**
+  - In the U0/U1 plan (Q31, U0.10, U1.3, U1.7) and queue row 2, replace iPhone 15 / iPad Air with the iPhone 16 Pro
+    Max and the four-run matrix, and record physical iPad checks as deferred.
+  - Add U1.7 notes: cap Unity at 60 fps, use the same race setup, and treat memory as single-process versus app
+    process only.
+  - Add a `docs/benchmarks/README.md` row for the procedure, and a `docs/unity/SAVE_SCHEMAS.md` note that
+    `roadster-u010-benchmark` is temporary.
+  - Queue a cleanup task to remove the U0.10 tooling after U1.7.
+- **Unresolved.** U0.10 results (owner); U0.11b and U0.12 wait on them; U1.2 owner Mac build; TOOL-01.4; U1.2.1.
+- **Next action.** Owner: install IPA #357 and run the four configurations by
+  [the procedure](docs/benchmarks/2026-12-13-u0-10-procedure.md). A PM turn can do the reconciliation above in
+  parallel.
 
 ### 2026-12-13 — Claude Code (Developer) — CUP-08: watched Speed Cup runs award no lap evidence
 
