@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-13 | U1.2 independent check | `docs/reviews/2026-12-13-codex-u1-2.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — ChatGPT/Codex (Reviewer) — U1.2 independent check
+
+- Commits: `625a793` claim, `4c73658` [review](docs/reviews/2026-12-13-codex-u1-2.md) of `a4534b3`, `9361cfc`, `fa9a3b9`, this release.
+- Checked GitHub patches and addition counts (76 files, 6,213 lines), ignore rules, trust settings and planned outputs. No credentials, licence, Hub session or signing material found in U1.2 history. Keep PackageManager.policy local.
+- Open: raw Xcode failure tail before U1.2.1 activation, case-insensitive branch filter and failure evidence paths. Q47 A still separates hosted CI. Device install deferred (owner A). Actual logs and IPA unverified.
+- Local environment disconnected. No pnpm, browser, duel, legacy, Unity, Mac or Actions runs by Reviewer.
+- Next action: U1.2 Unity author responds to [findings 1–3](docs/reviews/2026-12-13-codex-u1-2.md#findings).
 
 ### 2026-12-13 — Claude Code (Unity) — U1.2 Unity skeleton and unsigned iOS build script
 
