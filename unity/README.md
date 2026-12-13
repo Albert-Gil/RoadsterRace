@@ -42,7 +42,10 @@ unity/Tools/build-ios-mac.sh --with-tests
 The Mac script writes `unity/Builds/ios/RoadsterRaceU1-unsigned.ipa` and a sanitized `evidence.txt` (commit, tool
 versions, disk, build result, bundle ID, minimum iOS, architectures, signature checks, IPA SHA-256). Share the
 evidence file; keep the `.log` files private. Install the IPA with Sideloadly and a free Apple ID (seven-day refresh).
+Raw Unity and Xcode output goes only to `unity/Builds/ios-diagnostics.log` and `unity/Builds/ios/*.log`. A failure
+prints and records only `FAIL: stage=<id> exit=<code>`; read the private logs locally for details. `evidence.txt` is
+rewritten after preflight passes, so a preflight failure (wrong `UNITY_EDITOR`, Xcode or SDK) keeps the previous file.
 
-Hosted CI (`.github/workflows/unity-ios.yml`, manual, `main` only) stops at licence activation until U1.2.1 has a
-supported unattended Personal activation provisioned by the owner. Never commit licence files, Hub sessions,
+Hosted CI (`.github/workflows/unity-ios.yml`, manual, exact case-sensitive `refs/heads/main` only) stops at licence
+activation until U1.2.1 has a supported unattended Personal activation provisioned by the owner. Never commit licence files, Hub sessions,
 passwords or signing material.
