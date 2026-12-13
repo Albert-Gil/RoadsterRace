@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-13 | DOC-03 correction: review F1/F2, tool-routing rider, archive (Q83–Q86 A) | `AGENTS.md`, `docs/PHONE_SECTOR_DRAWING.md`, `docs/ai/tool-routing.md` (line 26, Q85 A), `docs/reviews/2026-12-13-codex-doc-03.md` (response), `docs/plans/pending/agents-md-slimming-doc-03.md` (to `archive/`), `docs/plans/pending/ai-tool-routing.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,27 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-13 — Claude Code (PM) — DOC-03 correction and archive (Q83–Q86 A)
+
+- **Commits:** `915459d` (claim, on GitHub), this commit (correction, archive, queue, entry, release).
+- **Planning (Q86 A, no separate commit):** read the DOC-03 entries and the [Codex review](docs/reviews/2026-12-13-codex-doc-03.md);
+  no other new reviews. Owner answered Q83–Q86 all A (recorded in [PROGRESS](docs/plans/PROGRESS.md#next-queue)).
+- **Completed:** review [F1](docs/reviews/2026-12-13-codex-doc-03.md#response-by-the-author-of-the-reviewed-work): the
+  rules v22 paragraph is back in `AGENTS.md` after the v21 rule (its pre-DOC-03 place) and removed from
+  `docs/PHONE_SECTOR_DRAWING.md`; the compiler v18 "14%" sentence stays (Q83 A). F2: "device defaults" now links the
+  phone sector binding section. `docs/ai/tool-routing.md` line 26 records the slimmed size (Q85 A). The Work Mode quote
+  joins the TOOL-01.6.1 exit gate in PROGRESS and the [AI tooling plan](docs/plans/pending/ai-tool-routing.md#tool-016--persistent-codex-specialists)
+  (Q84 A). DOC-03 closed; plan moved to [archive](docs/plans/archive/agents-md-slimming-doc-03.md); queue now seven rows.
+  Links to the old plan path fixed in PROGRESS, this file and the review (links only).
+- **Verified (script):** the v22 line equals the `e33c1ae` original, appears once in `AGENTS.md` and 0 times in the
+  phone sector doc. `AGENTS.md` 30,661 bytes LF (2,107 below 32,768). Links in the 8 changed files: 429 checked; the one
+  flagged is quoted text in the review's loading evidence, not a link.
+- **Unresolved:** Q80; iPhone batch; U0.10; U1.2 owner Mac build, then Reviewer; U1.2.1; TOOL-01.4; TOOL-01.6.1 (now
+  including the Work Mode quote); OI-11 (a)/(b) (U0.8).
+- **Checks:** `pnpm test` passed (146 files, 1 skipped; 1,707 tests passed, 19 skipped; same as before). Not run: typecheck, build (docs only), browser, duel, legacy, devices. Helper: test-runner.
+- **Next action:** PM (Claude Code) takes **U0.8** feature inventory and parity matrix ([Next queue](docs/plans/PROGRESS.md#next-queue)
+  row 4): `claude --agent pm`, then "Take U0.8 per docs/plans/pending/unity-u0-u1-delivery.md".
 
 ### 2026-12-13 — ChatGPT/Codex (Reviewer) — DOC-03 independent load check
 
@@ -57,7 +78,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 ### 2026-12-13 — Claude Code (PM) — DOC-03: AGENTS.md below 32 KiB
 
 - **Commits:** `e33c1ae` (claim, on GitHub), this commit (moves, plan, queue, entry, release).
-- **Completed:** [DOC-03](docs/plans/pending/agents-md-slimming-doc-03.md) moves (Q81 A): `AGENTS.md` 246 lines /
+- **Completed:** [DOC-03](docs/plans/archive/agents-md-slimming-doc-03.md) moves (Q81 A): `AGENTS.md` 246 lines /
   73,854 bytes → 180 lines / 30,313 bytes (LF, as on GitHub; 2,455 below 32,768). 68 rule lines moved word for word to
   a `## Binding rules (moved from AGENTS.md, 2026-12-13)` section at the end of 29 docs (9 venue, 12 feature, 8 topic);
   one short linked index line each under **Venue and milestone rules** (visual passes share one); TOOL-01.5's 32 KiB
@@ -85,7 +106,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Completed:** read the TOOL-01.6 and U0.6 entries; no new reviews. [Next queue](docs/plans/PROGRESS.md#next-queue),
   eight rows: U0.6 closed (`fc313ae`), its 10-entry spot-check joins U0.11 (Q79 A); TOOL-01.6 recorded as implemented
   (`c9de6f0`), TOOL-01.6.1 stays; U0.9 rejoins at row 8 (Q76 A). DOC-03 proposal approved:
-  [move list](docs/plans/pending/agents-md-slimming-doc-03.md) of 29 destinations (venue, feature and topic docs,
+  [move list](docs/plans/archive/agents-md-slimming-doc-03.md) of 29 destinations (venue, feature and topic docs,
   Q81 A), 45,595 bytes plus the TOOL-01.5 note, projected `AGENTS.md` ≈ 31.0 KB; one working-agreement rule keeps it
   ≤ 32 KiB (Q82 A). Q79–Q82 recorded in PROGRESS and the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#owner-decision-and-open-question-2026-12-13-q79q80).
 - **Findings (verified):** all 21 WAV masters are on the owner's machine in git-ignored `artifacts/audio/source/`, and
@@ -97,7 +118,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Checks:** 145 links in the three edited plan files resolve (0 broken). Not run: typecheck, test, build (docs only,
   no code or generated docs), browser, duel, legacy, devices.
 - **Next action:** PM (Claude Code) does the **DOC-03** moves, [Next queue](docs/plans/PROGRESS.md#next-queue) row 4:
-  `claude --agent pm`, then "Take DOC-03 moves per docs/plans/pending/agents-md-slimming-doc-03.md".
+  `claude --agent pm`, then "Take DOC-03 moves per docs/plans/archive/agents-md-slimming-doc-03.md".
 
 ### 2026-12-13 — ChatGPT/Codex (Graphics) — U0.6 asset inventory
 

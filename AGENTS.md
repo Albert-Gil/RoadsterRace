@@ -141,7 +141,9 @@ Build on the approved browser prototype and local multiplayer: two to four seque
 
 - The larger-ability pass uses 73.6 px Thrust (+15%) and 66 px Hop (+50%), before existing large-touch-screen scaling. Preserve separate pointer ownership and keep both controls, HUD and Pause outside the fixed course rectangle, including 667×320 and 320×568 four-player layouts. Short landscapes use a compact top HUD; small portraits separate the HUD/Pause from the corner pairs.
 
-- Rules and compiler v21 reduce paved-road peak lateral grip to 45 m/s², raise the fastest drawn pace to 30.5 m/s and the absolute cap to 43 m/s. Dirt, snow and loose-terrain grip keep their own values. Drawing view is a local preference (Auto, By sector, Whole circuit). Only Auto uses the device defaults below. Sector headings and restart controls occupy separate areas in portrait.
+- Rules and compiler v21 reduce paved-road peak lateral grip to 45 m/s², raise the fastest drawn pace to 30.5 m/s and the absolute cap to 43 m/s. Dirt, snow and loose-terrain grip keep their own values. Drawing view is a local preference (Auto, By sector, Whole circuit). Only Auto uses the device defaults in [PHONE_SECTOR_DRAWING](docs/PHONE_SECTOR_DRAWING.md#binding-rules-moved-from-agentsmd-2026-12-13). Sector headings and restart controls occupy separate areas in portrait.
+
+Rules v22 supersede the previous saturated-drift tuning. Grounded tire saturation reduces lateral grip by up to 20% and adds speed scrub at 0.12/s times squared saturation. Clean grip, airborne forces, surface profiles and compiler v21 stay as in v21.
 
 ## Venue and milestone rules
 

@@ -1,6 +1,6 @@
 # DOC-03 · Slim AGENTS.md below 32 KiB
 
-Status: **approved (owner 2026-12-13, Q81 A, Q82 A)**. Role: PM. Docs only; no game, server, test or CI change.
+Status: **done, archived 2026-12-13** (approved Q81 A, Q82 A; closed Q83–Q86 A). Role: PM. Docs only; no game, server, test or CI change.
 Follows [DOC-01](../archive/agents-md-slimming.md).
 
 **Implemented 2026-12-13 (PM).** `AGENTS.md` 246 lines / 73,854 bytes → 180 lines / 30,313 bytes (−59%, 2,455 bytes
@@ -8,6 +8,11 @@ below 32,768; LF, as on GitHub). A script checked all 68 moved nonblank lines: e
 its listed destination and no longer in `AGENTS.md`; every other original line is still present; the 29 destinations
 only gained their appended section (output in the handoff). Awaiting the Codex load check; archive this plan
 afterwards. Deviations from the text below:
+
+**Closed 2026-12-13 (PM, Q83–Q86 A).** The [Codex review](../../reviews/2026-12-13-codex-doc-03.md) confirmed the moves
+and the CLI load (all 30,312 bytes through the last line). Its F1 (the rules v22 paragraph had moved with the phone
+sector rule) and F2 (the device-defaults link) are fixed; `AGENTS.md` is 30,661 bytes. The Work Mode startup quote is
+part of TOOL-01.6.1 (Q84 A), not this plan.
 
 - **Heading kept:** the index stays **Venue and milestone rules**. Renaming it would break the load check in
   `docs/roles/reviewer.md` (outside the permission) and the anchor in the immutable
