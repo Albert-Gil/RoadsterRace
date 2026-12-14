@@ -1,5 +1,0 @@
-# Project Codex config (TOOL-01.2, owner Q66 A). Loads only after the owner trusts this project in Codex.
-# Codex joins AGENTS.md files up to this many bytes (default 32768); AGENTS.md is about 73 KB.
-# Provider, notify, profile and telemetry keys are ignored in project files, so none are set here.
-# Never put tokens, credentialed URLs or machine-specific paths in this file.
-project_doc_max_bytes = 98304
