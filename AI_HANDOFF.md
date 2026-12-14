@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (Reviewer) | 2026-12-14 | U0.10.1 independent review of the benchmark export and CUP-08 | `docs/reviews/2026-12-14-codex-u0-10-cup-08.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 — ChatGPT / Codex (Reviewer) — U0.10.1 benchmark export and CUP-08
+
+- **Commits.** `24efcb9` claim, then this review and release. Reviewed `844e4c8`, `ebccef8` and `3b74855`. The documentation-only push is excluded from GitHub Pages and Capacitor iOS builds. No Render deployment.
+- **Verdict.** [U0.10.1 review](docs/reviews/2026-12-14-codex-u0-10-cup-08.md) requests two P2 benchmark corrections. F1 reproduces an early ten-minute probe and a separate late probe. F2 reproduces a pending race sample restoring data after Clear. The Swift source sends a temporary JSON file to the user-controlled iOS share sheet. CUP-08 passed review. The watched run cannot award progression and the own-run control earns Clean.
+- **Checks.** Passed `pnpm typecheck`, `pnpm test` (1,770 passed, 19 skipped), `pnpm build`, `pnpm build:app`, 53 focused tests and `pnpm test:legacy` (all 30 fixtures against `844e4c8^`). Three local race-settings cases passed on the first run. The startup timeout passed on a warm retry with both selected prototype cases. The production Chrome Settings smoke passed. Verified Pages run 49336695070 including Private Duels and unsigned IPA compilation in runs 49139981940 and 49336695103. No local duel rerun, live Cup watch, fresh iPhone run or Unity check.
+- **Tools.** Read the Playwright skill and workflows reference. The standalone CLI route hit a missing npm `glob` module. Used the pinned repo Playwright runner and a production smoke with installed Chrome. Used Git and `gh`, plugin and MCP discovery, pnpm and Node checks. No delegates, installs or deploy tools.
+- **Unresolved.** F1 and F2 await the export author's response. No new OI or owner Q IDs. Q113 keeps this review non-blocking for the accepted U0.10 measurements. U0.11b remains queued before U0.12.
+- **Next action.** The export author responds to [F1 and F2](docs/reviews/2026-12-14-codex-u0-10-cup-08.md#response-by-the-authors-of-the-reviewed-work) as Developer in Claude Code CLI (`claude --agent developer`, Sonnet, high effort).
 
 ### 2026-12-14 - Claude Code (Developer) - IOS-01: native idle timer in the Capacitor iOS app
 
