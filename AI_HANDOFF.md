@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-14 | U0.10.1 F1 and F2: benchmark racing clock and stale native reads | `src/app/benchmark.ts`, `src/app/benchmark-runtime.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `src/main.ts`, `tests/unit/benchmark.test.ts`, `docs/reviews/2026-12-14-codex-u0-10-cup-08.md`, `docs/benchmarks/2026-12-14-u0-10-baseline.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
