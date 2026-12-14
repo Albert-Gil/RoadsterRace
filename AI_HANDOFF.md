@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Record U0.10 installed and IPA sizes | `AI_HANDOFF.md`, `docs/benchmarks/`, `docs/plans/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 app sizes recorded
+
+- **Commits.** `22665aa` claim, `5cfa56c` benchmark note, then this release. Documentation-only changes do not trigger the Pages or Capacitor iOS push workflows. No Render deployment.
+- **Recorded.** [U0.10 evidence](docs/benchmarks/2026-12-14-u0-10-baseline.md) now includes 17.7 MB installed App Size as reported by the owner and the 9,501,095-byte unsigned IPA. Verified `CFBundleVersion` 357 and app version 1.0 inside the local IPA. Kept the GitHub artifact ZIP size separate.
+- **Checks.** Verified the three documentation changes and reused typecheck, production build and full unit results on identical code (1,753 passed, 19 skipped). No additional browser, duel or device runs.
+- **Next action.** Owner repeats both [Newport configurations](docs/benchmarks/2026-12-13-u0-10-procedure.md#the-four-configurations) using build 357 in portrait.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 benchmark captures archived
 
