@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Record portrait orientation for U0.10 | `AI_HANDOFF.md`, `docs/plans/`, U0.10 procedure |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 portrait orientation recorded
+
+- **Commits.** `8128745` claim, `e7479de` orientation decision, then this release. Documentation-only paths are excluded by the GitHub Pages and Capacitor iOS push workflows. No Render deployment.
+- **Recorded.** Owner chose portrait for all four U0.10 iPhone 16 Pro Max runs. The [procedure](docs/benchmarks/2026-12-13-u0-10-procedure.md#the-four-configurations), delivery plan and Next queue agree. The iPhone U1.7 comparison uses the same orientation.
+- **Checks.** Verified the three-file planning diff and agreement across the procedure, U0.10, and U1.7. Reused typecheck, build and full unit results for identical code (1,753 passed, 19 skipped). This turn did not run browser, duel or physical device checks.
+- **Next action.** Owner completes the remaining [U0.10 configurations](docs/benchmarks/2026-12-13-u0-10-procedure.md#the-four-configurations) in portrait and sends the exports for the baseline record.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - GitHub Pages wake lock queued
 
