@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Plan foreground screen auto-lock prevention | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - Foreground screen auto-lock plan
+
+- **Commits.** `2782ef8` claim, `92d95f1` plan, then this release. Published on `main` via a non-force GitHub ref update. Documentation and handoff paths are excluded by the Pages and Capacitor iOS push workflows. No Render deployment.
+- **Recorded.** [IOS-01 and IOS-01.1](docs/plans/pending/foreground-screen-awake.md) cover the installed Capacitor build and physical iPhone check. IOS-02 and IOS-02.1 cover Unity at U5, and IOS-02.2 covers the U7 Android check. The policy applies while the app is active in the foreground, with normal idle behavior on exit to the background and manual lock available.
+- **Checks.** Verified task IDs, roadmap links and a docs-only diff. Typecheck and Vite production build passed. Full Vitest run passed 1,753 tests, with 19 skipped. Used the installed tools directly because Corepack could not fetch the pinned pnpm version. Browser, duel and device checks were outside this planning turn.
+- **Unresolved.** Owner approval for the proposed plan and priority; implementation and physical verification remain pending.
+- **Next action.** On owner approval, add [IOS-01](docs/plans/pending/foreground-screen-awake.md#tasks) to the Next queue for the Developer.
 
 ### 2026-12-13 — Claude Code (PM) — iPhone 16 Pro Max reconciled in U0/U1; U0.10.1 queued (Q110–Q114)
 
