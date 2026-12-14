@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-14 | [IOS-03](docs/plans/pending/foreground-screen-awake.md#tasks): Screen Wake Lock lifecycle helper for the GitHub Pages client | `src/app/` (new wake-lock helper), `src/main.ts`, `tests/unit/`, `docs/plans/pending/foreground-screen-awake.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - Claude Code (Developer) - IOS-03: screen wake lock on GitHub Pages
+
+- **Commits.** `80db348` claim, `ac2f90d` helper, tests and plan/queue, then this release (documentation only, no deployment).
+- **Deployed.** `ac2f90d` on GitHub Pages: workflow run 49326057757 green (unit, browser, private-duels, 14 verify groups, deploy, public-smoke). The iOS unsigned IPA workflow (49326057807) also ran green; no native code changed. No Render deployment.
+- **Implemented.** `src/app/screen-wake-lock.ts` (wired in `src/main.ts`): one lock and one in-flight request at most; request while visible, release on hidden and `pagehide`, request again on visible and `pageshow`; late locks handed back; revoked locks not retried at once; denied requests retried only on a visibility change or a touch at most every 5 s; unsupported browsers do nothing. Details in the [plan](docs/plans/pending/foreground-screen-awake.md#ios-03-behavior-and-limits-implemented-2026-12-14).
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,767 passed, 19 skipped, includes 14 new), `pnpm build` and `pnpm test:legacy` (30 fixtures match HEAD) passed. A throwaway Chrome run on the built site confirmed acquire, release on hidden, one new lock on return and no page errors (spec deleted). Not run locally: `pnpm test:pages` (dev-server fixture timed out on this machine; CI ran it). `early-home.spec.ts` test 1 fails identically on baseline `main` with this change stashed (dev server stalls on this machine), so IOS-03 does not cause it.
+- **Tools.** No skills or plugins were needed: repo docs, `gh` and the repo checks only. `explore` and `test-runner` were not used.
+- **Limits.** Implementation and deployment are verified; physical iPhone behavior is not (IOS-03.1). The lock lasts only while visible; the browser or iOS may deny or revoke it (for example Low Power Mode). The Capacitor web view may not expose the API; IOS-01 covers the native app.
+- **Next action.** Owner runs IOS-03.1 on the iPhone 16 Pro Max (Safari tab and Home Screen separately, [procedure](docs/plans/pending/foreground-screen-awake.md#physical-procedure)). Developer takes [IOS-01](docs/plans/PROGRESS.md#next-queue) next.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - Hosted and Capacitor wake lock priority
 
