@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Approve Capacitor wake lock and prioritize hosted wake lock | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/foreground-screen-awake.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - Hosted and Capacitor wake lock priority
+
+- **Commits.** `d8b82d2` claim, `e4694d9` plan and queue, then this release. Documentation-only paths are excluded by the GitHub Pages and Capacitor iOS build workflows. No Render deployment.
+- **Recorded.** Owner moved IOS-03 to the top of the queue and approved IOS-01 for the sideloaded Capacitor app. IOS-01 follows IOS-03. [IOS-03.1 and IOS-01.1](docs/plans/pending/foreground-screen-awake.md#tasks) verify the hosted and installed builds on hardware after the respective release.
+- **Checks.** Verified the two documentation changes and queue order. Reused the typecheck, build and full unit results for identical executable code (1,753 passed, 19 skipped). No browser or device checks in this PM turn.
+- **Next action.** Developer takes [IOS-03](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - Owner accepted U0.10 baseline
 
