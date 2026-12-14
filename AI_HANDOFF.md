@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Add GitHub Pages to the foreground screen plan | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/foreground-screen-awake.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - GitHub Pages wake lock queued
+
+- **Commits.** `545608b` claim, `6ec77c8` plan and queue, then this release. Documentation-only paths are excluded by the GitHub Pages and Capacitor iOS push workflows. No Render deployment.
+- **Recorded.** Owner approved adding the hosted web app. [IOS-03](docs/plans/pending/foreground-screen-awake.md#tasks) is queue row 5 for the Developer. IOS-03.1 verifies a Safari tab and the Home Screen web app separately on the iPhone 16 Pro Max after verified deployment. The native work keeps its proposed status.
+- **Checks.** Verified the two-file planning diff, task IDs and links. Reused typecheck, production build and the full unit suite from the preceding documentation-only turn on identical code (1,753 passed, 19 skipped). No new browser or device checks were run.
+- **Next action.** Developer takes [IOS-03](docs/plans/PROGRESS.md#next-queue) when it reaches the head of the agent queue.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - Foreground screen auto-lock plan
 
