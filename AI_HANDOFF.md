@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-14 | [IOS-03](docs/plans/pending/foreground-screen-awake.md#tasks): Screen Wake Lock lifecycle helper for the GitHub Pages client | `src/app/` (new wake-lock helper), `src/main.ts`, `tests/unit/`, `docs/plans/pending/foreground-screen-awake.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
