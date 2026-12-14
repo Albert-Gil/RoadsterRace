@@ -1,0 +1,125 @@
+{
+  "name": "two seats with asymmetric delays: every press lands on its stamped tick (client lead)",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 700,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": [
+        {
+          "tick": 240,
+          "ability": "hop"
+        },
+        {
+          "tick": 300,
+          "ability": "thrust"
+        },
+        {
+          "tick": 600,
+          "ability": "thrust"
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "up": 4,
+      "down": 6,
+      "presses": [
+        {
+          "tick": 143,
+          "ability": "hop"
+        },
+        {
+          "tick": 237,
+          "ability": "thrust"
+        },
+        {
+          "tick": 537,
+          "ability": "thrust"
+        },
+        {
+          "tick": 623,
+          "ability": "hop"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 143,
+        "tick": 143,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 237,
+        "tick": 237,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 240,
+        "tick": 240,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 300,
+        "tick": 300,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 3,
+        "ability": "thrust",
+        "stamped": 537,
+        "tick": 537,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 3,
+        "ability": "thrust",
+        "stamped": 600,
+        "tick": 600,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 4,
+        "ability": "hop",
+        "stamped": 623,
+        "tick": 623,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "retimed": 0,
+        "cancelled": 0,
+        "fullResyncs": 0,
+        "checksumMismatches": 0
+      },
+      {
+        "seat": 1,
+        "retimed": 0,
+        "cancelled": 0,
+        "fullResyncs": 0,
+        "checksumMismatches": 0
+      }
+    ]
+  }
+}

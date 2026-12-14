@@ -1,0 +1,40 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`coastal-launch has a repeatable v22 baseline on frozen geometry 1`] = `
+{
+  "collisions": 0,
+  "drifts": 7,
+  "finish": 42.060615,
+  "laps": [
+    22.788837,
+    19.271778,
+  ],
+  "recoveries": 0,
+}
+`;
+
+exports[`golden-gate has a repeatable v22 baseline on frozen geometry 1`] = `
+{
+  "collisions": 3,
+  "drifts": 15,
+  "finish": 74.284616,
+  "laps": [
+    38.601469,
+    35.683147,
+  ],
+  "recoveries": 2,
+}
+`;
+
+exports[`orbital-launchyard has a repeatable v22 baseline on frozen geometry 1`] = `
+{
+  "collisions": 1,
+  "drifts": 11,
+  "finish": 56.177791,
+  "laps": [
+    29.713789,
+    26.464002,
+  ],
+  "recoveries": 0,
+}
+`;

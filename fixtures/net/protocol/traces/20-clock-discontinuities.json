@@ -1,0 +1,120 @@
+{
+  "name": "Adversarial: seat 0 (2/8) has its clock step back 15 ticks and its upstream rise to 12 ticks; seat 1 (8/2) jumps 25 ahead. Late retimes and the too-early rejection trigger fresh estimates and later presses land on time",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 2,
+      "down": 8,
+      "presses": [
+        {
+          "tick": 120,
+          "ability": "thrust"
+        },
+        {
+          "tick": 200,
+          "ability": "hop"
+        },
+        {
+          "tick": 300,
+          "ability": "thrust"
+        },
+        {
+          "tick": 380,
+          "ability": "hop"
+        }
+      ],
+      "clockJump": {
+        "at": 100,
+        "ticks": -15
+      },
+      "upWindow": {
+        "from": 180,
+        "to": 1000,
+        "up": 12
+      }
+    },
+    {
+      "seat": 1,
+      "up": 8,
+      "down": 2,
+      "presses": [
+        {
+          "tick": 150,
+          "ability": "hop"
+        },
+        {
+          "tick": 260,
+          "ability": "thrust"
+        }
+      ],
+      "clockJump": {
+        "at": 140,
+        "ticks": 25
+      }
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "thrust",
+        "stamped": 120,
+        "tick": 134,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 150,
+        "tick": 150,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "hop",
+        "stamped": 200,
+        "tick": 209,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 260,
+        "tick": 234,
+        "outcome": "too-early"
+      },
+      {
+        "seat": 0,
+        "sequence": 3,
+        "ability": "thrust",
+        "stamped": 300,
+        "tick": 300,
+        "outcome": "recharging"
+      },
+      {
+        "seat": 0,
+        "sequence": 4,
+        "ability": "hop",
+        "stamped": 380,
+        "tick": 380,
+        "outcome": "recharging"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "retimed": 2
+      },
+      {
+        "seat": 1,
+        "cancelled": 1
+      }
+    ]
+  }
+}

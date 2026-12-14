@@ -1,0 +1,19 @@
+node_modules/
+.pnpm-store/
+dist/
+test-results/
+playwright-report/
+.vite/
+*.local
+.env*
+!.env.example
+artifacts/
+dist-app/
+
+# Third-party art source packs (CC0); only baked outputs ship. See docs/ASSET_RIGHTS.md.
+asset-sources/
+dist-server/
+dist-report/
+
+# Claude Code local bundle drop folder (owner Q44 A)
+Claude outputs/

@@ -1,0 +1,246 @@
+{
+  "manifestVersion": 1,
+  "about": "U0.2 reference manifest. Regenerate with `node tools/reference-manifest.mjs`; tests/unit/reference-manifest.test.ts checks it.",
+  "versions": {
+    "rules": 22,
+    "compiler": 21,
+    "computer": 4,
+    "contactRules": 2,
+    "checkpoint": 1
+  },
+  "circuits": [
+    {
+      "id": "coastal-launch",
+      "version": 8
+    },
+    {
+      "id": "orbital-launchyard",
+      "version": 12
+    },
+    {
+      "id": "golden-gate",
+      "version": 8
+    },
+    {
+      "id": "santa-monica",
+      "version": 5
+    },
+    {
+      "id": "canyon-south-rim",
+      "version": 3
+    },
+    {
+      "id": "la-nights",
+      "version": 5
+    },
+    {
+      "id": "snowy-tahoe",
+      "version": 6
+    },
+    {
+      "id": "capitan-yosemite",
+      "version": 5
+    },
+    {
+      "id": "san-diego-fleet",
+      "version": 6
+    },
+    {
+      "id": "lax",
+      "version": 6
+    }
+  ],
+  "circuitAliases": {
+    "el-capitan": "capitan-yosemite",
+    "grand-canyon": "canyon-south-rim",
+    "lake-tahoe": "snowy-tahoe",
+    "launchsite": "orbital-launchyard",
+    "newport": "coastal-launch",
+    "newport-island": "coastal-launch",
+    "south-rim": "canyon-south-rim",
+    "tahoe": "snowy-tahoe",
+    "yosemite": "capitan-yosemite"
+  },
+  "protocols": {
+    "duel": 12,
+    "cup": 1,
+    "net": {
+      "v": 1,
+      "stateHash": 1,
+      "spec": "docs/NET_PROTOCOL_V1.md"
+    }
+  },
+  "schemas": {
+    "series": 2,
+    "tournament": 1,
+    "lapRecord": 1,
+    "progression": 1,
+    "challenges": 1,
+    "preferences": 1,
+    "cup": 1
+  },
+  "saves": {
+    "localStorage": [
+      {
+        "key": "roadster-race.preferences.v1",
+        "file": "src/presentation/race-settings.ts",
+        "category": "preferences",
+        "payloadVersion": 1,
+        "note": "Driver names, paints, laps, circuit, ghost, drawing view"
+      },
+      {
+        "key": "roadster-race.graphics.v1",
+        "file": "src/presentation/graphics.ts",
+        "category": "preferences",
+        "payloadVersion": null,
+        "note": "Graphics tier and renderer choice"
+      },
+      {
+        "key": "roadster.raceCamera",
+        "file": "src/main.ts",
+        "category": "preferences",
+        "payloadVersion": null,
+        "note": "Race camera: Follow or Whole course"
+      },
+      {
+        "key": "roadster.raceZoomFactor",
+        "file": "src/main.ts",
+        "category": "preferences",
+        "payloadVersion": null,
+        "note": "Follow zoom as a factor of the circuit default span"
+      },
+      {
+        "key": "roadster-duel-coach-v1",
+        "file": "src/duels/coach.ts",
+        "category": "preferences",
+        "payloadVersion": null,
+        "note": "Private Race coach cards already seen"
+      },
+      {
+        "key": "roadster-race.tournament.v1",
+        "file": "src/presentation/tournament-storage.ts",
+        "category": "progress",
+        "payloadVersion": 2,
+        "note": "Saved championship (series schema; legacy tournament v1 accepted)"
+      },
+      {
+        "key": "roadster-race.progression.v1",
+        "file": "src/presentation/progression-storage.ts",
+        "category": "progress",
+        "payloadVersion": 1,
+        "note": "Collection: medals and cups"
+      },
+      {
+        "key": "roadster-race.challenges.v1",
+        "file": "src/presentation/challenge-storage.ts",
+        "category": "progress",
+        "payloadVersion": 1,
+        "note": "Curated challenge stamps"
+      },
+      {
+        "key": "roadster-duel-seat-v1",
+        "file": "src/duels/seat.ts",
+        "category": "online-identity",
+        "payloadVersion": null,
+        "note": "Private Race seat reconnection token"
+      },
+      {
+        "key": "roadster-duel-held-v1",
+        "file": "src/duels/seat.ts",
+        "category": "online-identity",
+        "payloadVersion": null,
+        "note": "Up to three held Private Race seats"
+      },
+      {
+        "key": "roadster-cup-tokens-v1",
+        "file": "src/cup/client.ts",
+        "category": "online-identity",
+        "payloadVersion": null,
+        "note": "Speed Cup player tokens per cup"
+      },
+      {
+        "key": "roadster-race-graphics-v3",
+        "file": "src/main.ts",
+        "category": "device",
+        "payloadVersion": null,
+        "note": "Last online and local race rendering readings"
+      },
+      {
+        "key": "roadster.ownPredict",
+        "file": "src/main.ts",
+        "category": "device",
+        "payloadVersion": null,
+        "note": "SYNC-01 owner prediction opt-out (?ownPredict=0)"
+      },
+      {
+        "key": "roadster.ownContactTrial",
+        "file": "src/main.ts",
+        "category": "device",
+        "payloadVersion": null,
+        "note": "SYNC-01.7 predicted contact opt-in (?ownContact=1)"
+      },
+      {
+        "key": "roadster-u010-benchmark",
+        "file": "src/app/benchmark.ts",
+        "category": "device",
+        "payloadVersion": null,
+        "note": "Temporary U0.10 benchmark record (iOS app only); not ported to Unity, remove after U1.7"
+      }
+    ],
+    "sessionStorage": [
+      {
+        "key": "roadster-stale-build-reload",
+        "file": "src/app/stale-build.ts",
+        "category": "device",
+        "payloadVersion": null,
+        "note": "Time of the last stale-build reload (sessionStorage via main.ts)"
+      }
+    ],
+    "indexedDB": [
+      {
+        "database": "roadster-race-laps",
+        "version": 1,
+        "stores": [
+          {
+            "name": "laps",
+            "keyPath": "key"
+          }
+        ],
+        "file": "src/presentation/lap-storage.ts",
+        "category": "records",
+        "recordVersion": 1,
+        "note": "Time Trial fastest-lap records and ghost replays; key is trackId:trackVersion:rules:compiler"
+      }
+    ]
+  },
+  "fixtures": {
+    "fixtures/net/corpus": {
+      "files": 47,
+      "sha256": "ad15aaa7bc18a71d2521eceb6eb8e8c30fe20493a6ca3d595737022e9c8ea524"
+    },
+    "fixtures/net/protocol": {
+      "files": 71,
+      "sha256": "cc94c46637d84c9755d2d76e0fdc7944022f8a4d42259995ec0acd86cc1ddc65"
+    },
+    "fixtures/reference/drawing": {
+      "files": 12,
+      "sha256": "c4b7d7712fd43a3da8de64c0165e167d35e5ce702c933fe1bcbc8e5ae32c1571"
+    },
+    "fixtures/reference/races": {
+      "files": 30,
+      "sha256": "dbe02f7da7387779c1a0e45b0b5b91a6b568367f6e2ede430d62873c27409c4e"
+    },
+    "fixtures/reference/saves": {
+      "files": 18,
+      "sha256": "7a519dd8865a4069d61b84dc736151ad4b0c7eb4b9bbd85df7f4e3f5e4e3ef7c"
+    },
+    "fixtures/reference/services": {
+      "files": 7,
+      "sha256": "8caf8bd4a8404b190ae01ebff4e16bbec338a320347f41c37e7831616d8f2caf"
+    },
+    "fixtures/reference/tracks": {
+      "files": 13,
+      "sha256": "062fb13f55fce8823aa09766b84800c58e9a21d41e9a75567e80378fe7abf049"
+    }
+  }
+}

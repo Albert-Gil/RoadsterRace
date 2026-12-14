@@ -1,0 +1,13 @@
+{
+  "reader": "savedSeat(code) (src/duels/seat.ts)",
+  "examples": [
+    {
+      "name": "token for room ABCD (plain string, not JSON)",
+      "raw": "ABCD:fake-reconnection-token",
+      "expected": {
+        "ABCD": "ABCD:fake-reconnection-token",
+        "WXYZ": null
+      }
+    }
+  ]
+}

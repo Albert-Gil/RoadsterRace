@@ -1,0 +1,138 @@
+import { Color3 } from '@babylonjs/core/Maths/math.color';
+import { Vector3 } from '@babylonjs/core/Maths/math.vector';
+import { Mesh } from '@babylonjs/core/Meshes/mesh';
+import { MeshBuilder } from '@babylonjs/core/Meshes/meshBuilder';
+import { VertexData } from '@babylonjs/core/Meshes/mesh.vertexData';
+import { VertexBuffer } from '@babylonjs/core/Buffers/buffer';
+import { StandardMaterial } from '@babylonjs/core/Materials/standardMaterial';
+import { Texture } from '@babylonjs/core/Materials/Textures/texture';
+import type { Scene } from '@babylonjs/core/scene';
+import type { PresentationTheme } from './themes';
+import { softShadowTexture, surfaceTexture } from './textures';
+import { projectToPolyline } from '../core/geometry';
+import type { TrackDefinition } from '../core/types';
+import { visualAssets } from './assets';
+import { assetUrl } from './urls';
+import { buildNewportHarbour } from './newport';
+import { buildNewportLandscape } from './newport-landscape';
+import type { PropPlacement } from './props';
+import { newportHarbour } from './themes';
+import {newportClubhouse,bakeLandmark} from './venue-landmarks';
+import {shoreSurf} from './shore-surf';
+import {waterDepth} from './water-depth';
+import {NEWPORT_WORLD_SCALE as S} from '../core/tracks/newport-layout';
+
+/** Harbour water level: a calm sea just below the beach, so boats and piers float in the visible water. */
+export const COAST_WATER = -0.46;
+
+/** Decorative geometry only. The broad sand apron stays clear around the circuit. Newport's harbour (boats, islets, palms) is in newport.ts. */
+export function buildCoast(scene: Scene, track: TrackDefinition, theme: PresentationTheme, materials: Map<string, StandardMaterial>) {
+  const material = (role: string, color: string, unlit = false) => {
+    const m = new StandardMaterial(role, scene); m.diffuseColor = Color3.FromHexString(color); m.specularColor.setAll(0.03); m.disableLighting = unlit; if (unlit) m.emissiveColor = m.diffuseColor.clone(); m.backFaceCulling = false; materials.set(role, m); return m;
+  };
+  const waterMaterial = material('water', theme.scene.water, true), shallow = material('shallows', theme.scene.shallows, true);
+  const waterGrain = surfaceTexture(scene, 'water'); waterGrain.uScale = waterGrain.vScale = 200; waterMaterial.diffuseTexture = waterGrain;
+  const water = MeshBuilder.CreateGround('open-water', { width: 2000, height: 2000 }, scene); water.position.y = COAST_WATER; water.material = waterMaterial;
+  const sand = material('terrain', theme.scene.terrain), sandGrain = surfaceTexture(scene, 'sand'); sandGrain.uScale = sandGrain.vScale = 8; sand.diffuseTexture = sandGrain; sand.emissiveColor = Color3.FromHexString(theme.scene.terrain).scale(0.04);
+  const wetSand = material('wet-sand', theme.scene.shoulder), foam = material('foam', theme.scene.foam, true);
+  const ring = (scale: number, y: number) => Array.from({ length: 129 }, (_, i) => {
+    const a = i / 128 * Math.PI * 2, r = 1 + 0.035 * Math.sin(3 * a + 0.7) + 0.018 * Math.cos(7 * a);
+    return new Vector3(Math.cos(a) * 85 * S * r * scale, y, Math.sin(a) * 62 * S * r * scale);
+  });
+  const band = (name: string, inner: number, outer: number, y1: number, y2: number, mat: StandardMaterial) => {
+    const mesh = MeshBuilder.CreateRibbon(name, { pathArray: [ring(inner, y1), ring(outer, y2)], sideOrientation: Mesh.FRONTSIDE }, scene); mesh.material = mat;
+    mesh.setVerticesData(VertexBuffer.NormalKind, Array.from({ length: 258 }, () => [0, 1, 0]).flat());
+    if (name === 'lagoon-shelf') { mesh.setVerticesData(VertexBuffer.ColorKind, [0.98, 0].flatMap(alpha => Array.from({ length: 129 }, () => [1, 1, 1, alpha]).flat())); mesh.hasVertexAlpha = true; }
+  };
+  band('lagoon-shelf', 0.99, 1.25, -0.16, COAST_WATER + 0.05, shallow);
+  const surf=shoreSurf(scene,{kind:'island',water:COAST_WATER,scale:S},foam);
+  // Deeper water away from the island (the lagoon shelf above stays the shallow band).
+  waterDepth(scene,'coastal',COAST_WATER,(x,z)=>{
+    const a=Math.atan2(z/(62*S),x/(85*S)),shape=1+0.035*Math.sin(3*a+0.7)+0.018*Math.cos(7*a);
+    return (Math.hypot(x/(85*S),z/(62*S))/shape-1)*Math.hypot(Math.cos(a)*85*S,Math.sin(a)*62*S);
+  });
+  band('wet-sand-rim', 0.965, 1.037, -0.07, -0.68, wetSand);
+  const perimeter = ring(0.975, -0.035), land = new Mesh('sandy-island', scene), data = new VertexData();
+  const positions = [0, -0.035, 0], normals = [0, 1, 0], uvs = [0.5, 0.5], indices: number[] = [];
+  perimeter.forEach((p, i) => { positions.push(p.x, p.y, p.z); normals.push(0, 1, 0); uvs.push(p.x / (180*S) + 0.5, p.z / (135*S) + 0.5); if (i) indices.push(0, i + 1, i); });
+  data.positions = positions; data.normals = normals; data.uvs = uvs; data.indices = indices;
+  data.applyToMesh(land); land.material = sand;
+  const embankment = material('embankment', theme.scene.embankment);
+  const rockMaterial = material('rock', theme.scene.rock);
+  if (visualAssets.embankmentTexture) {
+    const texture = new Texture(assetUrl(visualAssets.embankmentTexture), scene, false, true, Texture.TRILINEAR_SAMPLINGMODE, undefined, () => { texture.dispose(); embankment.diffuseTexture = null; rockMaterial.diffuseTexture = null; }); texture.anisotropicFilteringLevel = 4;
+    embankment.diffuseTexture = rockMaterial.diffuseTexture = texture;
+  }
+  const mounds = [{ x: -16, z: 0, width: 36, depth: 20, height: 0.28 }, { x: -31, z: 0, width: 12, depth: 17, height: 3.2 }, { x: 5, z: -6, width: 9, depth: 9, height: 2.1 }].map(m=>({...m,x:m.x*S,z:m.z*S,width:m.width*S,depth:m.depth*S}));
+  const moundHeight = (x: number, z: number, mound: typeof mounds[number]) => {
+    const r2 = ((x - mound.x) / (mound.width / 2)) ** 2 + ((z - mound.z) / (mound.depth / 2)) ** 2;
+    return mound.height * Math.max(0, 1 - r2) ** 1.2 * (0.92 + Math.sin(x * 1.3 + z) * 0.08);
+  };
+  const groundHeight = (x: number, z: number) => Math.max(0, ...mounds.map(mound => moundHeight(x, z, mound)));
+  for (const mound of mounds) {
+    const mesh = new Mesh('sculpted-infield', scene), vertices = new VertexData();
+    const positions: number[] = [], indices: number[] = [], normals: number[] = [], uv: number[] = [], colors: number[] = [], segments = 48, rings = 10;
+    for (let r = 0; r <= rings; r++) for (let i = 0; i <= segments; i++) {
+      const a = i / segments * Math.PI * 2, radius = r / rings * (0.94 + 0.05 * Math.sin(a * 5));
+      const x = mound.x + Math.cos(a) * mound.width / 2 * radius, z = mound.z + Math.sin(a) * mound.depth / 2 * radius;
+      positions.push(x, groundHeight(x, z) + 0.02, z); uv.push(x / 6, z / 6); colors.push(1, 1, 1, Math.min(1, (1 - r / rings) * 5));
+      if (r && i) { const c = r * (segments + 1) + i, b = c - segments - 1; indices.push(b - 1, c - 1, b, b, c - 1, c); }
+    }
+    VertexData.ComputeNormals(positions, indices, normals); if (normals.reduce((sum, value, i) => sum + (i % 3 === 1 ? value : 0), 0) < 0) { for (let i = 0; i < indices.length; i += 3) [indices[i + 1], indices[i + 2]] = [indices[i + 2], indices[i + 1]]; VertexData.ComputeNormals(positions, indices, normals); }
+    vertices.positions = positions; vertices.indices = indices; vertices.normals = normals; vertices.uvs = uv; vertices.colors = colors; vertices.applyToMesh(mesh); mesh.material = embankment; mesh.hasVertexAlpha = true;
+    // Stones at the foot of the mound emphasize actual height and light direction.
+    for (let i = 0; i < 7; i++) {
+      const a = i * 2.4, x = mound.x + Math.cos(a) * mound.width * 0.4, z = mound.z + Math.sin(a) * mound.depth * 0.4;
+      const stone = MeshBuilder.CreateSphere('infield-limestone', { diameter: 1.2 + i % 3 * 0.4, segments: 5 }, scene); stone.position.set(x, groundHeight(x, z) + 0.35, z); stone.scaling.y = 0.8; stone.material = rockMaterial; stone.convertToFlatShadedMesh();
+    }
+  }
+  const glint = material('water-glints', theme.scene.foam, true); glint.alpha = 0.28;
+  for (let i = 0; i < 40; i++) {
+    const a = i * 2.39996, r = 1.3 + (i % 5) * 0.09;
+    const streak = MeshBuilder.CreateBox('sea-glint', { width: 1.5 + i % 4, height: 0.015, depth: 0.12 }, scene);
+    streak.position.set(Math.cos(a) * 85 * S * r, COAST_WATER + 0.03, Math.sin(a) * 64 * S * r); streak.rotation.y = -0.25; streak.material = glint;
+  }
+  const shade = material('scenery-shadow', '#ffffff', true); shade.diffuseTexture = softShadowTexture(scene); shade.useAlphaFromDiffuseTexture = true; shade.alpha = 0.28;
+  shade.emissiveColor.setAll(1);
+  const shadow = (x: number, z: number, w: number, d: number) => {
+    const mesh = MeshBuilder.CreateGround('scenery-contact', { width: w*S, height: d*S }, scene); mesh.position.set((x + 0.7)*S, 0.01, (z - 0.5)*S); mesh.material = shade;
+  };
+  material('foliage', theme.scene.foliage); material('foliageLight', theme.scene.foliageLight); material('trunk', theme.scene.trunk);
+  // Palms are CC0 models batched with the harbour props; only their contact shadows are built here.
+  const palms: PropPlacement[] = [];
+  const palm = (x: number, z: number, height: number, heading: number) => {
+    const elevation = groundHeight(x*S, z*S);
+    palms.push({ key: heading % 2 < 1 ? 'palm-detailed-bend' : 'palm-detailed-straight', x:x*S, y: elevation, z:z*S, heading, scale: height / 4.25 * 1.25 });
+    if (elevation < 0.1) shadow(x, z, 7, 6);
+  };
+  for (const [i, [x, z]] of [[-77, -13], [-77, 8], [-50, 46], [-32, 54], [-10, 55], [12, 55], [48, 33], [72, 11], [78, -19], [48, -50], [-17, -54], [-46, -49], [-28, 3], [-21, 8], [-13, 4]].entries()) {
+    if (!(x > -30 && x < 7 && z > 48) && projectToPolyline({ x:x*S, z:z*S }, track.centerline, track.distances).distance > track.roadWidth * 1.5 + 3) palm(x, z, 5.2 + i % 3 * 0.6, i * 1.7);
+  }
+  // Shore boulders, the jetty, beach plants and the island's painted sand: newport-landscape.ts.
+  const white = material('architecture', theme.scene.curb), trim = material('architecture-trim', theme.scene.structure), glass = material('architecture-glass', theme.scene.glass), accent = material('architecture-accent', theme.players[0]);
+  glass.specularColor.setAll(0.85); glass.specularPower = 96; glass.reflectionTexture = scene.environmentTexture; glass.roughness = 0.15;
+  const box = (name: string, x: number, y: number, z: number, w: number, h: number, d: number, mat: StandardMaterial) => {
+    const mesh = MeshBuilder.CreateBox(name, { width: w*S, height: h, depth: d*S }, scene); mesh.position.set(x*S, y, z*S); mesh.material = mat; return mesh;
+  };
+  shadow(-17,-5,30,18);
+  bakeLandmark('island-clubhouse',newportClubhouse(track),scene,white);
+  for (const x of [-23, 4]) {
+    box('banner-pole', x, 3.5, -4, 0.12, 7, 0.12, trim);
+    box('circuit-banner', x + 0.8, 5.7, -4, 1.6, 2.5, 0.06, accent); shadow(x, -4, 2, 3);
+  }
+  // A stepped spectator stand behind the top straight makes vertical scale legible.
+  box('grandstand-foundation', -14, 0.2, 57.5, 28, 0.4, 10, white);
+  for (let row = 0; row < 5; row++) {
+    const y = 0.6 + row * 0.8, z = 54 + row * 1.55;
+    box('grandstand-tier', -14, y / 2, z, 26, y, 1.6, white);
+    box('grandstand-seat', -14, y + 0.19, z, 24.5, 0.28, 0.45, accent);
+    for (let i = 0; i < 12; i++) box('seat-divider', -25.5 + i * 2.05, y + 0.36, z + 0.18, 0.07, 0.4, 0.09, trim);
+  }
+  for (const x of [-27, -1]) for (const z of [54, 61]) box('grandstand-column', x, 3.4, z, 0.28, 6.8, 0.28, trim);
+  const standRoof = box('grandstand-canopy', -14, 7, 57.5, 30, 0.25, 11, white); standRoof.rotation.x = -0.06;
+  box('grandstand-fascia', -14, 6.8, 52, 30, 0.55, 0.16, accent);
+  const harbour = buildNewportHarbour(scene, materials, palms, COAST_WATER);
+  const landscape = buildNewportLandscape(scene, track, materials, newportHarbour.piers.map(p => p.angle));
+  const shadowCasterMaterials = new Set(['embankment', 'foliage', 'foliageLight', 'trunk', 'rock', 'architecture', 'architecture-trim', 'architecture-glass', 'architecture-accent'].map(role => materials.get(role)!));
+  return { waterTexture: waterGrain, foamMaterial: foam, shadowCasterMaterials, harbour, landscape, surf };
+}

@@ -1,0 +1,61 @@
+{
+  "name": "a press delayed by jitter is retimed; the checksum for tick 240 arrives before its relay and is deferred, not a resync",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 400,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": [
+        {
+          "tick": 239,
+          "ability": "hop"
+        }
+      ],
+      "upFor": {
+        "1": 13
+      }
+    },
+    {
+      "seat": 1,
+      "up": 4,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 239,
+        "tick": 246,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "retimed": 1,
+        "deferredChecksums": 1,
+        "checksumMismatches": 0,
+        "fullResyncs": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "deferral",
+      "expect": {
+        "clients": [
+          {
+            "seat": 0,
+            "checksumMismatches": 1
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "expect": "bad-message",
+  "message": {
+    "ns": "rr-native",
+    "v": 1,
+    "t": "line",
+    "round": 1,
+    "seat": 1,
+    "samples": [
+      [
+        1,
+        2
+      ]
+    ]
+  }
+}

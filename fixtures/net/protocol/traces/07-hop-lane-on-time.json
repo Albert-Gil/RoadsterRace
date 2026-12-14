@@ -1,0 +1,48 @@
+{
+  "name": "Launchsite: seat 1 takes the legal Hop lane (takeoff window ticks 431-466); with the client lead its press lands on its stamped tick and clears it",
+  "corpus": "orbital-launchyard-2p-1l",
+  "ticks": 900,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 5,
+      "down": 5,
+      "presses": []
+    },
+    {
+      "seat": 1,
+      "up": 6,
+      "down": 4,
+      "presses": [
+        {
+          "tick": 448,
+          "ability": "hop"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 448,
+        "tick": 448,
+        "outcome": "fired"
+      }
+    ],
+    "recoveries": [
+      0,
+      0
+    ],
+    "clients": [
+      {
+        "seat": 1,
+        "retimed": 0,
+        "fullResyncs": 0,
+        "checksumMismatches": 0
+      }
+    ]
+  }
+}

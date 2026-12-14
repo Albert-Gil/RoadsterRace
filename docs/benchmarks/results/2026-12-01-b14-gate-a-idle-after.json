@@ -1,0 +1,40 @@
+{
+    "ok":  true,
+    "uptimeSeconds":  1087,
+    "readyMs":  13092,
+    "rooms":  {
+
+              },
+    "roomSeats":  {
+
+                  },
+    "stepsLastMinute":  {
+
+                        },
+    "stepsLastHour":  {
+
+                      },
+    "framesLastMinute":  {
+
+                         },
+    "totals":  {
+
+               },
+    "enqueueLastMinute":  {
+
+                          },
+    "process":  {
+                    "cpuMsPerSecondNow":  3.65,
+                    "windowS":  54,
+                    "lagP99MsNow":  11.73,
+                    "lagExcessP99MsNow":  1.73,
+                    "lagSamples":  5319,
+                    "lagResolutionMs":  10,
+                    "cpuTotalMs":  5608.6,
+                    "monotonicMs":  1086729.4,
+                    "cpuMsPerSecondLastHour":  5.93,
+                    "lagP99MsLastHour":  11.98,
+                    "minutes":  17
+                },
+    "tickBudgetMs":  16.667
+}

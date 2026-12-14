@@ -1,0 +1,135 @@
+diff --git a/src/core/barriers.ts b/src/core/barriers.ts
+index c3a3a1b..d9c2b8c 100644
+--- a/src/core/barriers.ts
++++ b/src/core/barriers.ts
+@@ -40,13 +40,63 @@ function segmentPair(a: Point, b: Point, c: Point, d: Point) {
+   return pairs.map(([p, q]) => ({ p, q, gap: distance(p, q) })).sort((x, y) => x.gap - y.gap)[0];
+ }
+ 
++/**
++ * Planar bounds of every barrier in an array, packed [minX, maxX, minZ, maxZ] per barrier, cached per array (track
++ * definitions are immutable during a race; local filtered arrays built by route checks get their own entry).
++ */
++const boxCache = new WeakMap<readonly TrackBarrier[], Float64Array>();
++function barrierBoxes(barriers: readonly TrackBarrier[]) {
++  let boxes = boxCache.get(barriers);
++  if (!boxes) { boxes = new Float64Array(barriers.length * 4); barriers.forEach((barrier, k) => { const b = bounds(barrier); boxes!.set([b.minX, b.maxX, b.minZ, b.maxZ], k * 4); }); boxCache.set(barriers, boxes); }
++  return boxes;
++}
++/** B05 candidate switch for benchmarking: 'scan' (original order of checks), 'bounds' (planar box first) or 'grid'. */
++const BARRIER_LOOKUP: 'scan' | 'bounds' | 'grid' = 'grid';
++const GRID_CELL = 24;
++interface BarrierGrid { minX: number; minZ: number; cols: number; rows: number; cells: Int32Array[]; stamp: Int32Array; visit: number; found: number[] }
++const gridCache = new WeakMap<readonly TrackBarrier[], BarrierGrid>();
++function barrierGrid(barriers: readonly TrackBarrier[]) {
++  let grid = gridCache.get(barriers);
++  if (grid) return grid;
++  const boxes = barrierBoxes(barriers);
++  let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
++  for (let k = 0; k < barriers.length; k++) { minX = Math.min(minX, boxes[k * 4]); maxX = Math.max(maxX, boxes[k * 4 + 1]); minZ = Math.min(minZ, boxes[k * 4 + 2]); maxZ = Math.max(maxZ, boxes[k * 4 + 3]); }
++  if (!barriers.length) minX = minZ = maxX = maxZ = 0;
++  const cols = Math.floor((maxX - minX) / GRID_CELL) + 1, rows = Math.floor((maxZ - minZ) / GRID_CELL) + 1, lists: number[][] = Array.from({ length: cols * rows }, () => []);
++  for (let k = 0; k < barriers.length; k++) {
++    const x0 = Math.floor((boxes[k * 4] - minX) / GRID_CELL), x1 = Math.floor((boxes[k * 4 + 1] - minX) / GRID_CELL), z0 = Math.floor((boxes[k * 4 + 2] - minZ) / GRID_CELL), z1 = Math.floor((boxes[k * 4 + 3] - minZ) / GRID_CELL);
++    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) lists[z * cols + x].push(k);
++  }
++  grid = { minX, minZ, cols, rows, cells: lists.map(l => Int32Array.from(l)), stamp: new Int32Array(barriers.length), visit: 0, found: [] };
++  gridCache.set(barriers, grid);
++  return grid;
++}
++/** Barrier indices whose cells overlap the box, ascending (the original order); a superset of the box hits. */
++function gridCandidates(grid: BarrierGrid, loX: number, hiX: number, loZ: number, hiZ: number) {
++  const found = grid.found; found.length = 0;
++  if (++grid.visit === 0x7fffffff) { grid.stamp.fill(0); grid.visit = 1; }
++  const x0 = Math.max(0, Math.floor((loX - grid.minX) / GRID_CELL)), x1 = Math.min(grid.cols - 1, Math.floor((hiX - grid.minX) / GRID_CELL));
++  const z0 = Math.max(0, Math.floor((loZ - grid.minZ) / GRID_CELL)), z1 = Math.min(grid.rows - 1, Math.floor((hiZ - grid.minZ) / GRID_CELL));
++  for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) for (const k of grid.cells[z * grid.cols + x]) if (grid.stamp[k] !== grid.visit) { grid.stamp[k] = grid.visit; found.push(k); }
++  return found.sort((m, n) => m - n);
++}
++
+ /** Full longitudinal capsule, independent of artwork. Positive depth means overlap. */
+ export function barrierContact(position: Point, heading: number, track: TrackDefinition, clearance = 0, elevation = 0, protectFlight = false, permitted: readonly string[] = []) {
+   const radius = track.carWidth / 2 + clearance, half = (track.carLength - track.carWidth) / 2;
+   const axis = { x: Math.sin(heading) * half, z: Math.cos(heading) * half };
+   const a = sub(position, axis), b = { x: position.x + axis.x, z: position.z + axis.z };
++  // The capsule's planar box (same arithmetic as the per-barrier test below, so rejecting on it first is exact).
++  const hiX = Math.max(a.x, b.x) + radius, loX = Math.min(a.x, b.x) - radius, hiZ = Math.max(a.z, b.z) + radius, loZ = Math.min(a.z, b.z) - radius;
+   let result: { depth: number; normal: Point; point: Point; barrier: TrackBarrier } | null = null;
+-  for (const barrier of track.barriers) {
++  const barriers = track.barriers, boxes = BARRIER_LOOKUP === 'scan' ? undefined : barrierBoxes(barriers);
++  const indices = BARRIER_LOOKUP === 'grid' ? gridCandidates(barrierGrid(barriers), loX, hiX, loZ, hiZ) : undefined;
++  const count = indices ? indices.length : barriers.length;
++  for (let n = 0; n < count; n++) {
++    const k = indices ? indices[n] : n;
++    // Planar rejection first: no other test below depends on it, and it is the cheapest (B05).
++    if (boxes && (hiX < boxes[k * 4] || loX > boxes[k * 4 + 1] || hiZ < boxes[k * 4 + 2] || loZ > boxes[k * 4 + 3])) continue;
++    const barrier = barriers[k];
+     // A hull top is walkable support, not a horizontal wall on a graded deck transfer.
+     // Airborne queries retain its true vertical bounds for landing-edge impacts.
+     if(barrier.deckSurfaceId&&!protectFlight&&track.decks)continue;
+@@ -68,7 +118,7 @@ export function barrierContact(position: Point, heading: number, track: TrackDef
+       && (!track.sections || barrier.kind==='infield' || barrier.kind==='cliff-face' || barrier.sectionId===position.sectionId);
+     if (!protectedColumn && (elevation >= top + (jumpable ? 0.15 : 0) - 1e-6 || elevation + VEHICLE_DIMENSIONS.height <= (barrier.baseHeight ?? 0))) continue;
+     const box = bounds(barrier);
+-    if (Math.max(a.x, b.x) + radius < box.minX || Math.min(a.x, b.x) - radius > box.maxX || Math.max(a.z, b.z) + radius < box.minZ || Math.min(a.z, b.z) - radius > box.maxZ) continue;
++    if (!boxes && (hiX < box.minX || loX > box.maxX || hiZ < box.minZ || loZ > box.maxZ)) continue;
+     const inside = insideBarrier(position, barrier), v = barrier.footprint;
+     let nearest: ReturnType<typeof segmentPair> | null = null, outward: Point = { x: 0, z: 1 };
+     const area = box.area;
+diff --git a/tools/duel-audit/bench-seats.mjs b/tools/duel-audit/bench-seats.mjs
+index 43ccff7..6602edf 100644
+--- a/tools/duel-audit/bench-seats.mjs
++++ b/tools/duel-audit/bench-seats.mjs
+@@ -1,10 +1,11 @@
+ import "./register-source.mjs";
+ import { getMessageBytes, Protocol } from "@colyseus/core";
+ import { execSync } from "node:child_process";
+-import { appendFileSync, writeFileSync } from "node:fs";
++import { createHash } from "node:crypto";
++import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+ import { cpus, platform, release, totalmem } from "node:os";
+ import { resolve } from "node:path";
+-import { pathToFileURL } from "node:url";
++import { fileURLToPath, pathToFileURL } from "node:url";
+ 
+ /**
+  * Room simulation cost for 2–8 seats (plan docs/plans/pending/private-multiplayer-2.md, backlog B01).
+@@ -28,12 +29,26 @@ const seats = (args.seats ?? "2-8").includes("-") ? (([a, b]) => Array.from({ le
+ const starts = args.start === "both" || !args.start ? ["pack", "varied"] : [args.start];
+ const laps = Number(args.laps ?? 3), reps = Number(args.reps ?? 3), out = args.out;
+ 
++/**
++ * Exact source identity of a build (review docs/reviews/2026-11-29-codex-b05-branch-b28b-follow-up.md finding 1): a
++ * SHA-256 over every file under src/ (path and bytes, sorted), the checkout's commit and whether src/ has uncommitted
++ * changes, so a working-tree candidate is distinguishable from its parent commit.
++ */
++function sourceIdentity(root) {
++  const files = [];
++  const walk = dir => { for (const name of readdirSync(dir)) { const path = resolve(dir, name); if (statSync(path).isDirectory()) walk(path); else files.push(path); } };
++  walk(resolve(root, "src"));
++  const hash = createHash("sha256"), base = resolve(root);
++  for (const path of files.sort()) { hash.update(path.slice(base.length)); hash.update(readFileSync(path)); }
++  let commit = "unknown", dirty = null;
++  try { commit = execSync("git rev-parse --short HEAD", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim(); dirty = execSync("git status --porcelain -- src", { cwd: root, stdio: ["ignore", "pipe", "ignore"] }).toString().trim().length > 0; } catch { /* not a checkout (e.g. a source archive) */ }
++  return { commit, dirty, sourceSha256: hash.digest("hex").slice(0, 16) };
++}
++const runnerSha256 = createHash("sha256").update(readFileSync(fileURLToPath(import.meta.url))).digest("hex").slice(0, 16);
+ async function build(root) {
+   const get = path => import(pathToFileURL(resolve(root, path)));
+   const [content, route, simulation, stepping, localRace, protocol] = await Promise.all(["src/content/circuits.ts", "src/core/route.ts", "src/core/simulation.ts", "src/core/stepping.ts", "src/core/local-race.ts", "src/duels/protocol.ts"].map(get));
+-  let commit = "unknown";
+-  try { commit = execSync("git rev-parse --short HEAD", { cwd: root }).toString().trim(); } catch { /* not a checkout */ }
+-  return { root, commit, ...content, ...route, ...simulation, ...stepping, ...localRace, ...protocol };
++  return { root, identity: sourceIdentity(root), ...content, ...route, ...simulation, ...stepping, ...localRace, ...protocol };
+ }
+ const builds = { candidate: await build(".") };
+ if (args.base) builds.baseline = await build(args.base);
+@@ -73,7 +88,7 @@ function race(b, circuit, n, start) {
+ const q = (sorted, p) => +sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))].toFixed(3);
+ 
+ const header = { type: "machine", cpu: cpus()[0]?.model, cores: cpus().length, memoryGiB: +(totalmem() / 2 ** 30).toFixed(1), os: `${platform()} ${release()}`, node: process.version,
+-  builds: Object.fromEntries(Object.entries(builds).map(([name, b]) => [name, b.commit])), laps, reps, date: new Date().toISOString() };
++  builds: Object.fromEntries(Object.entries(builds).map(([name, b]) => [name, b.identity])), runnerSha256, laps, reps, date: new Date().toISOString() };
+ console.log(JSON.stringify(header)); if (out) writeFileSync(out, JSON.stringify(header) + "\n");
+ for (const circuit of circuits) {
+   const warmUp = b => race(b, circuit, 2, "varied"); // JIT and per-track caches

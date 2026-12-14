@@ -1,0 +1,94 @@
+{
+  "name": "R2.4: each client starts its lead from its own pongs during the countdown, so a Hop at tick 0 lands at 0 with 8/2 and with 2/8 delays",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 8,
+      "down": 2,
+      "presses": [
+        {
+          "tick": 0,
+          "ability": "hop"
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "up": 2,
+      "down": 8,
+      "presses": [
+        {
+          "tick": 0,
+          "ability": "hop"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 0,
+        "tick": 0,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 0,
+        "tick": 0,
+        "outcome": "fired"
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "retimed": 0
+      },
+      {
+        "seat": 1,
+        "retimed": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "lead",
+      "expect": {
+        "results": [
+          {
+            "seat": 1,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 0,
+            "tick": 2,
+            "outcome": "fired"
+          },
+          {
+            "seat": 0,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 0,
+            "tick": 8,
+            "outcome": "fired"
+          }
+        ],
+        "clients": [
+          {
+            "seat": 0,
+            "retimed": 1
+          },
+          {
+            "seat": 1,
+            "retimed": 1
+          }
+        ]
+      }
+    }
+  ]
+}

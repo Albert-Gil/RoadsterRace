@@ -1,0 +1,10 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "relay",
+  "round": 1,
+  "seat": 1,
+  "ability": "hop",
+  "sequence": 3,
+  "tick": 414
+}

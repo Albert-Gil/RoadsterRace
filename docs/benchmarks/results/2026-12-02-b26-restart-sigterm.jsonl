@@ -1,0 +1,7 @@
+{"kind":"run","at":"2026-12-02T04:40:45.743Z","path":"sigterm","node":"v22.23.5","platform":"linux","pid":2353,"revision":null,"contract":"f0621b14b02325a8496c6b38a5cc9561","protocol":10,"physics":22,"compiler":21,"maxSeats":4,"voice":"off","circuit":"coastal-launch","drainRaceMs":25000,"bundleSha256":"d34e0d4b118bd749ef20770d559718c3d84f26dd9fa055c876aa15463a23bc19","rssMb":120.9}
+{"kind":"signal","at":"2026-12-02T04:40:48.912Z","signal":"SIGTERM","racePhaseAtSignal":"racing","raceTickAtSignal":3}
+{"kind":"lobby","ok":true,"leaveCodes":[4003,4003],"reasons":["server-updating","server-updating"],"closeMs":6.01}
+{"kind":"create-refused","ok":true,"error":"server is shutting down"}
+{"kind":"racing","ok":true,"finishedBeforeClose":true,"phase":"results","leaveCodes":[4003,4003],"reasons":["server-updating","server-updating"],"closeMs":22267.3,"drainRaceMs":25000}
+{"kind":"exit","ok":true,"code":0,"signal":null,"at":"2026-12-02T04:41:11.178Z","wallMs":22267}
+{"kind":"summary","ok":true,"lobbyClosed4003":true,"createRefused":true,"racingClosed4003":true,"finishedBeforeClose":true,"raceCloseMs":22267.3,"drainRaceMs":25000}

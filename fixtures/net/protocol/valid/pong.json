@@ -1,0 +1,9 @@
+{
+  "ns": "rr-native",
+  "v": 1,
+  "t": "pong",
+  "id": "p42",
+  "clientMs": 123456.5,
+  "tick": -35,
+  "fraction": 0.25
+}

@@ -1,0 +1,78 @@
+name: Unity iOS (unsigned, U1.2.1)
+
+# Builds the Unity client in unity/ as an unsigned iOS app on a hosted Mac (ADR-0012, hosted preflight).
+# Not active yet: Unity Personal has no supported unattended activation (U1.2.1), so the activation step fails
+# on purpose after recording the runner. Never add licence files, passwords, Hub sessions or signing material
+# to this repository or its logs; only the owner provisions a supported credential in GitHub Secrets.
+# Until U1.2.1, the unsigned build comes from the owner's Mac: unity/Tools/build-ios-mac.sh (see unity/README.md).
+# Before any credential exists, U1.2.1 must also enforce trust outside this editable file (for example a protected
+# environment limited to main); the ref checks below are not enough on their own (review 2026-12-13 U1.2, finding 2).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-ios
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # Trusted code only: manual runs from main.
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-26
+    timeout-minutes: 120
+    steps:
+      # Actions expressions compare strings case-insensitively, so the job filter alone also admits refs/heads/Main.
+      # This exact, case-sensitive check runs before checkout or any repository code.
+      - name: Require refs/heads/main
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::manual runs only from refs/heads/main"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Record runner
+        run: |
+          echo "commit: $GITHUB_SHA"
+          echo "runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
+          echo "macOS: $(sw_vers -productVersion) ($(sw_vers -buildVersion)), $(uname -m)"
+          xcodebuild -version
+          echo "iphoneos sdk: $(xcrun --sdk iphoneos --show-sdk-version)"
+          df -h "$GITHUB_WORKSPACE"
+
+      - name: Check prerequisites
+        run: |
+          set -euo pipefail
+          [ "$(uname -m)" = "arm64" ] || { echo "::error::expected an ARM64 runner"; exit 1; }
+          case "$(xcodebuild -version | head -1 | awk '{print $2}')" in 26.*) ;; *) echo "::error::Xcode 26.x required"; exit 1 ;; esac
+          case "$(xcrun --sdk iphoneos --show-sdk-version)" in 26.*) ;; *) echo "::error::iPhoneOS 26.x SDK required"; exit 1 ;; esac
+          pin="$(sed -n 's/^m_EditorVersion: //p' unity/ProjectSettings/ProjectVersion.txt | tr -d '\r')"
+          [ "$pin" = "6000.3.30f1" ] || { echo "::error::ProjectVersion.txt pins '$pin', ADR-0012 pins 6000.3.30f1"; exit 1; }
+          echo "Unity pin: $pin"
+
+      - name: Install Unity and activate a licence (U1.2.1)
+        run: |
+          echo "::error::U1.2.1 is not set up: no supported unattended Unity Personal activation is provisioned (ADR-0012 hosted preflight). Build on the owner's Mac with unity/Tools/build-ios-mac.sh."
+          exit 1
+
+      - name: Build the unsigned app
+        run: unity/Tools/build-ios-mac.sh --with-tests
+
+      - name: Disk after build
+        if: always()
+        run: df -h "$GITHUB_WORKSPACE"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: RoadsterRaceU1-unsigned-ipa-${{ github.run_number }}
+          path: |
+            unity/Builds/ios/RoadsterRaceU1-unsigned.ipa
+            unity/Builds/ios/evidence.txt
+          retention-days: 7
+          if-no-files-found: error

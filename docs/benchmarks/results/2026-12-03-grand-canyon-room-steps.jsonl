@@ -1,0 +1,16 @@
+{"build":"baseline","ticks":720,"circuit":"coastal-launch","seats":4,"mean":0.206,"cpu":58.8,"gap":77.09,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"canyon-south-rim","seats":4,"mean":1.025,"cpu":105.8,"gap":77.9,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"coastal-launch","seats":6,"mean":0.289,"cpu":40.3,"gap":69.26,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"canyon-south-rim","seats":6,"mean":1.437,"cpu":145.9,"gap":65.42,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"canyon-south-rim","seats":4,"mean":1.066,"cpu":114.3,"gap":71.04,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"coastal-launch","seats":6,"mean":0.283,"cpu":52.4,"gap":74.83,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"canyon-south-rim","seats":6,"mean":1.543,"cpu":159.7,"gap":78.14,"behind":0}
+{"build":"baseline","ticks":720,"circuit":"coastal-launch","seats":4,"mean":0.153,"cpu":35.1,"gap":70.94,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"coastal-launch","seats":4,"mean":0.21,"cpu":49.5,"gap":69.05,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"canyon-south-rim","seats":4,"mean":0.73,"cpu":103.9,"gap":72.54,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"coastal-launch","seats":6,"mean":0.229,"cpu":36.1,"gap":69.51,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"canyon-south-rim","seats":6,"mean":1,"cpu":125,"gap":78.58,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"canyon-south-rim","seats":4,"mean":0.725,"cpu":93.7,"gap":75.17,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"coastal-launch","seats":6,"mean":0.196,"cpu":25.7,"gap":79.89,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"canyon-south-rim","seats":6,"mean":1.033,"cpu":118.6,"gap":70.54,"behind":0}
+{"build":"candidate","ticks":720,"circuit":"coastal-launch","seats":4,"mean":0.137,"cpu":26.9,"gap":79.82,"behind":0}

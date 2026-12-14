@@ -1,0 +1,119 @@
+{
+  "name": "R2.3: both seats press Hop and Thrust at 239 and the server receives the batch in descending seat order; it judges and applies in seat, then ability order, like every client",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "arrival": "seat-descending",
+  "clients": [
+    {
+      "seat": 0,
+      "up": 3,
+      "down": 3,
+      "presses": [
+        {
+          "tick": 239,
+          "ability": "hop"
+        },
+        {
+          "tick": 239,
+          "ability": "thrust"
+        }
+      ]
+    },
+    {
+      "seat": 1,
+      "up": 3,
+      "down": 3,
+      "presses": [
+        {
+          "tick": 239,
+          "ability": "hop"
+        },
+        {
+          "tick": 239,
+          "ability": "thrust"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "results": [
+      {
+        "seat": 0,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      },
+      {
+        "seat": 0,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 1,
+        "ability": "hop",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      },
+      {
+        "seat": 1,
+        "sequence": 2,
+        "ability": "thrust",
+        "stamped": 239,
+        "tick": 239,
+        "outcome": "fired"
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "arrival-order",
+      "expect": {
+        "results": [
+          {
+            "seat": 1,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 239,
+            "tick": 239,
+            "outcome": "fired"
+          },
+          {
+            "seat": 1,
+            "sequence": 2,
+            "ability": "thrust",
+            "stamped": 239,
+            "tick": 239,
+            "outcome": "fired"
+          },
+          {
+            "seat": 0,
+            "sequence": 1,
+            "ability": "hop",
+            "stamped": 239,
+            "tick": 239,
+            "outcome": "fired"
+          },
+          {
+            "seat": 0,
+            "sequence": 2,
+            "ability": "thrust",
+            "stamped": 239,
+            "tick": 239,
+            "outcome": "fired"
+          }
+        ],
+        "appliedOrder": [
+          false,
+          false
+        ]
+      }
+    }
+  ]
+}

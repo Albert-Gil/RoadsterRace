@@ -1,0 +1,78 @@
+{
+  "name": "R2.2: a Hop sent at 297 on the old socket with a 40-tick delay arrives after the rejoin (join at 303); the server has fenced that connection, so it never fires, and the new join is not held behind it",
+  "corpus": "coastal-launch-2p-1l",
+  "ticks": 420,
+  "clients": [
+    {
+      "seat": 0,
+      "up": 3,
+      "down": 3,
+      "presses": [
+        {
+          "tick": 301,
+          "ability": "hop"
+        }
+      ],
+      "disconnect": {
+        "from": 298,
+        "to": 300
+      },
+      "upFor": {
+        "1": 40
+      }
+    },
+    {
+      "seat": 1,
+      "up": 2,
+      "down": 6,
+      "presses": []
+    }
+  ],
+  "expect": {
+    "results": [],
+    "server": {
+      "fenced": 1,
+      "fencedPresses": 1
+    },
+    "bootstraps": [
+      {
+        "seat": 0,
+        "epoch": 2,
+        "tick": 303,
+        "welcomeLastSequence": 0,
+        "pending": []
+      }
+    ],
+    "clients": [
+      {
+        "seat": 0,
+        "pressesSent": 1,
+        "reconnects": 1
+      }
+    ],
+    "agreement": [
+      {
+        "diverged": 1
+      },
+      {
+        "diverged": 0
+      }
+    ]
+  },
+  "controls": [
+    {
+      "ablate": "epoch-fifo",
+      "expect": {
+        "bootstraps": [
+          {
+            "seat": 0,
+            "epoch": 2,
+            "tick": 337,
+            "welcomeLastSequence": 0,
+            "pending": []
+          }
+        ]
+      }
+    }
+  ]
+}

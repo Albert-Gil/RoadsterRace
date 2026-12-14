@@ -1,0 +1,346 @@
+{"kind": "baseline-1", "uptimeSeconds": 14, "cpuTotalMs": 1738.5, "monotonicMs": 13799.3, "roomSeats": {}}
+{"kind": "baseline-2", "uptimeSeconds": 314, "cpuTotalMs": 2807.9, "monotonicMs": 314160.8, "roomSeats": {}}
+{"kind": "minute", "uptimeSeconds": 374, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 6567.7, "monotonicMs": 374415.8, "lagExcessP99MsNow": 1.17, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.23, "maxMs": 96.174, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 435, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 9940.4, "monotonicMs": 435006.1, "lagExcessP99MsNow": 130.12, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.778, "maxMs": 98.912, "behindMs": 717}, "canyon-south-rim": {"p95Ms": 33.064, "maxMs": 104.48, "behindMs": 401}}}
+{"kind": "minute", "uptimeSeconds": 495, "roomSeats": {}, "cpuTotalMs": 15818.5, "monotonicMs": 495232.9, "lagExcessP99MsNow": 74.74, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.448, "maxMs": 79.243, "behindMs": 36}, "canyon-south-rim": {"p95Ms": 1.293, "maxMs": 100.368, "behindMs": 41}}}
+{"kind": "minute", "uptimeSeconds": 556, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 21283.6, "monotonicMs": 555905.3, "lagExcessP99MsNow": 487.29, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 86.323, "maxMs": 102.136, "behindMs": 3225}}}
+{"kind": "minute", "uptimeSeconds": 616, "roomSeats": {"canyon-south-rim": [4]}, "cpuTotalMs": 25798.7, "monotonicMs": 616114.7, "lagExcessP99MsNow": 1.39, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 676, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 31659.9, "monotonicMs": 676365.6, "lagExcessP99MsNow": 5.41, "stepsLastMinute": {"canyon-south-rim": {"p95Ms": 1.025, "maxMs": 101.05, "behindMs": 0}, "golden-gate": {"p95Ms": 0.963, "maxMs": 8.752, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 737, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 35015.7, "monotonicMs": 736811.4, "lagExcessP99MsNow": 18.57, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 1.224, "maxMs": 42.345, "behindMs": 56}}}
+{"kind": "minute", "uptimeSeconds": 797, "roomSeats": {}, "cpuTotalMs": 41783.4, "monotonicMs": 797028.8, "lagExcessP99MsNow": 1.79, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 1.118, "maxMs": 93.555, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 857, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 44640.8, "monotonicMs": 857235.6, "lagExcessP99MsNow": 1.47, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.351, "maxMs": 29.665, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 918, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 47007.6, "monotonicMs": 918397.4, "lagExcessP99MsNow": 79.06, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 979, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 54790.7, "monotonicMs": 979398.2, "lagExcessP99MsNow": 196.96, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 3.243, "maxMs": 103.965, "behindMs": 3589}}}
+{"kind": "minute", "uptimeSeconds": 1040, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 57363.7, "monotonicMs": 1039635.5, "lagExcessP99MsNow": 0.96, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.42, "maxMs": 98.079, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1100, "roomSeats": {}, "cpuTotalMs": 59291.2, "monotonicMs": 1099850, "lagExcessP99MsNow": 0.77, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 1160, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 64567.5, "monotonicMs": 1160052.7, "lagExcessP99MsNow": 8.35, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.4, "maxMs": 4.85, "behindMs": 0}, "canyon-south-rim": {"p95Ms": 1.147, "maxMs": 94.688, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1220, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 67130.5, "monotonicMs": 1220276, "lagExcessP99MsNow": 1.71, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.513, "maxMs": 99.588, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1280, "roomSeats": {}, "cpuTotalMs": 69586.4, "monotonicMs": 1280488.9, "lagExcessP99MsNow": 0.89, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.162, "maxMs": 0.257, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1341, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 73899.1, "monotonicMs": 1340710.4, "lagExcessP99MsNow": 2.85, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.355, "maxMs": 2.248, "behindMs": 0}, "canyon-south-rim": {"p95Ms": 1.233, "maxMs": 198.874, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1401, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 76901.2, "monotonicMs": 1400913.7, "lagExcessP99MsNow": 60.25, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 0.85, "maxMs": 0.906, "behindMs": 61}}}
+{"kind": "minute", "uptimeSeconds": 1461, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 84481.7, "monotonicMs": 1461136.2, "lagExcessP99MsNow": 85.22, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 1.819, "maxMs": 98.608, "behindMs": 528}}}
+{"kind": "minute", "uptimeSeconds": 1521, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 87618.8, "monotonicMs": 1521361.5, "lagExcessP99MsNow": 1.76, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.582, "maxMs": 93.74, "behindMs": 215}, "canyon-south-rim": {"p95Ms": 1.346, "maxMs": 100.211, "behindMs": 193}}}
+{"kind": "minute", "uptimeSeconds": 1582, "roomSeats": {"san-diego-fleet": [4]}, "cpuTotalMs": 91045.6, "monotonicMs": 1581590.2, "lagExcessP99MsNow": 1.4, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 1642, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 97529.2, "monotonicMs": 1641826.1, "lagExcessP99MsNow": 3.86, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 1.022, "maxMs": 100.309, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1702, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 100798.1, "monotonicMs": 1702048.9, "lagExcessP99MsNow": 4.07, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.466, "maxMs": 2.86, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1762, "roomSeats": {}, "cpuTotalMs": 103234.6, "monotonicMs": 1762266.2, "lagExcessP99MsNow": 0.9, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.245, "maxMs": 0.707, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1823, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 108742.6, "monotonicMs": 1822597.4, "lagExcessP99MsNow": 292.78, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 2.464, "maxMs": 100.902, "behindMs": 2443}}}
+{"kind": "minute", "uptimeSeconds": 1883, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 112278.1, "monotonicMs": 1882820.2, "lagExcessP99MsNow": 1.37, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.172, "maxMs": 2.922, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1943, "roomSeats": {}, "cpuTotalMs": 115303.2, "monotonicMs": 1943041, "lagExcessP99MsNow": 0.91, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.265, "maxMs": 2.001, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2004, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 118697.9, "monotonicMs": 2003542, "lagExcessP99MsNow": 1.39, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.612, "maxMs": 97.799, "behindMs": 52}, "canyon-south-rim": {"p95Ms": 1.199, "maxMs": 106.078, "behindMs": 96}}}
+{"kind": "minute", "uptimeSeconds": 2064, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 121687.2, "monotonicMs": 2064102, "lagExcessP99MsNow": 1.44, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 2125, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 124628.6, "monotonicMs": 2124623.4, "lagExcessP99MsNow": 0.96, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.276, "maxMs": 1.648, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2185, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 127765.7, "monotonicMs": 2184838.9, "lagExcessP99MsNow": 3.12, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.594, "maxMs": 95.589, "behindMs": 44}, "canyon-south-rim": {"p95Ms": 1.42, "maxMs": 97.649, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2245, "roomSeats": {"san-diego-fleet": [4]}, "cpuTotalMs": 130909.5, "monotonicMs": 2245054, "lagExcessP99MsNow": 0.78, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 2305, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 137399.5, "monotonicMs": 2305276.1, "lagExcessP99MsNow": 24.9, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 1.02, "maxMs": 99.886, "behindMs": 51}}}
+{"kind": "minute", "uptimeSeconds": 2365, "roomSeats": {"canyon-south-rim": [4], "golden-gate": [4]}, "cpuTotalMs": 140864.3, "monotonicMs": 2365486.5, "lagExcessP99MsNow": 77.88, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.505, "maxMs": 1.295, "behindMs": 0}, "canyon-south-rim": {"p95Ms": 1.06, "maxMs": 1.372, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2426, "roomSeats": {}, "cpuTotalMs": 145401.8, "monotonicMs": 2425700.5, "lagExcessP99MsNow": 1.27, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.339, "maxMs": 0.677, "behindMs": 0}, "canyon-south-rim": {"p95Ms": 1.065, "maxMs": 107.904, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2486, "roomSeats": {"san-diego-fleet": [4, 4]}, "cpuTotalMs": 150601.1, "monotonicMs": 2485922, "lagExcessP99MsNow": 283.86, "stepsLastMinute": {"san-diego-fleet": {"p95Ms": 2.703, "maxMs": 104.051, "behindMs": 2830}}}
+{"kind": "minute", "uptimeSeconds": 2546, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 154477.9, "monotonicMs": 2546133.6, "lagExcessP99MsNow": 1.51, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 2606, "roomSeats": {"coastal-launch": [4, 4]}, "cpuTotalMs": 157307.4, "monotonicMs": 2606348.4, "lagExcessP99MsNow": 0.94, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.256, "maxMs": 0.881, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2667, "roomSeats": {}, "cpuTotalMs": 157551.1, "monotonicMs": 2666564.1, "lagExcessP99MsNow": 0.22, "stepsLastMinute": {}}
+{"kind": "stepsLastHour", "value": {"coastal-launch": {"samples": 58065, "meanMs": 0.222, "medianMs": 0.161, "p95Ms": 0.501, "maxMs": 204.189, "minutes": 16, "behindMs": 442}, "golden-gate": {"samples": 29069, "meanMs": 0.417, "medianMs": 0.211, "p95Ms": 0.768, "maxMs": 198.484, "minutes": 16, "behindMs": 3571}, "canyon-south-rim": {"samples": 29030, "meanMs": 1.208, "medianMs": 0.625, "p95Ms": 1.439, "maxMs": 199.875, "minutes": 16, "behindMs": 2161}, "san-diego-fleet": {"samples": 58046, "meanMs": 2.811, "medianMs": 0.629, "p95Ms": 28.571, "maxMs": 297.382, "minutes": 16, "behindMs": 44456}}}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 51, "elapsedMs": 52.296, "threadCpuMs": 0.12, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 443, "elapsedMs": 204.189, "threadCpuMs": 3.572, "gcMs": 2.2, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 428, "elapsedMs": 379.863, "threadCpuMs": null, "gcMs": 2.8, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 762, "elapsedMs": 78.266, "threadCpuMs": 0.124, "gcMs": 0, "periods": 4, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2603, "elapsedMs": 96.174, "threadCpuMs": 0.929, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2591, "elapsedMs": 200.33, "threadCpuMs": null, "gcMs": 98.8, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 3543, "elapsedMs": 182.584, "threadCpuMs": null, "gcMs": 180.3, "periods": 6, "throttledPeriods": 1}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 0, "elapsedMs": 83.647, "threadCpuMs": null, "gcMs": 0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 4, "elapsedMs": 54.737, "threadCpuMs": 1.234, "gcMs": 53.9, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 98, "elapsedMs": 198.989, "threadCpuMs": null, "gcMs": 94.4, "periods": 9, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 55, "elapsedMs": 92.917, "threadCpuMs": 1.48, "gcMs": 92.2, "periods": 9, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 317, "elapsedMs": 98.628, "threadCpuMs": 0.343, "gcMs": 98.0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 572, "elapsedMs": 53.252, "threadCpuMs": 0.434, "gcMs": 53.0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 694, "elapsedMs": 95.47, "threadCpuMs": 1.047, "gcMs": 0, "periods": 8, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 702, "elapsedMs": 295.7, "threadCpuMs": null, "gcMs": 98.1, "periods": 8, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 714, "elapsedMs": 80.687, "threadCpuMs": 1.148, "gcMs": 79.4, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 775, "elapsedMs": 67.972, "threadCpuMs": 0.38, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "frame", "circuit": "canyon-south-rim", "tick": 792, "elapsedMs": 100.163, "threadCpuMs": null, "gcMs": 0, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 855, "elapsedMs": 500.895, "threadCpuMs": null, "gcMs": 100.0, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 814, "elapsedMs": 92.384, "threadCpuMs": 1.273, "gcMs": 91.8, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1898, "elapsedMs": 96.323, "threadCpuMs": 1.033, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1965, "elapsedMs": 202.87, "threadCpuMs": null, "gcMs": 3.1, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 2479, "elapsedMs": 58.172, "threadCpuMs": 0.813, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2721, "elapsedMs": 94.521, "threadCpuMs": 1.048, "gcMs": 94.3, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3268, "elapsedMs": 51.869, "threadCpuMs": 1.155, "gcMs": 50.7, "periods": 1, "throttledPeriods": 0}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 3358, "elapsedMs": 286.496, "threadCpuMs": null, "gcMs": 100.6, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "enqueue", "circuit": "canyon-south-rim", "tick": 3507, "elapsedMs": 82.21, "threadCpuMs": null, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3539, "elapsedMs": 61.007, "threadCpuMs": 0.962, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 623, "elapsedMs": 83.941, "threadCpuMs": 0.712, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 607, "elapsedMs": 150.585, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 664, "elapsedMs": 92.289, "threadCpuMs": 0.803, "gcMs": 91.6, "periods": 21, "throttledPeriods": 21}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 671, "elapsedMs": 703.429, "threadCpuMs": null, "gcMs": 296.9, "periods": 21, "throttledPeriods": 21}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 886, "elapsedMs": 50.48, "threadCpuMs": 1.257, "gcMs": 49.3, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1013, "elapsedMs": 50.84, "threadCpuMs": 1.401, "gcMs": 49.7, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1046, "elapsedMs": 200.531, "threadCpuMs": null, "gcMs": 0, "periods": 14, "throttledPeriods": 14}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1067, "elapsedMs": 86.822, "threadCpuMs": 1.753, "gcMs": 0, "periods": 16, "throttledPeriods": 16}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1109, "elapsedMs": 203.384, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1137, "elapsedMs": 86.323, "threadCpuMs": 1.051, "gcMs": 0, "periods": 21, "throttledPeriods": 21}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 1167, "elapsedMs": 85.181, "threadCpuMs": null, "gcMs": 0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1230, "elapsedMs": 83.031, "threadCpuMs": 1.04, "gcMs": 0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1235, "elapsedMs": 198.203, "threadCpuMs": null, "gcMs": 1.4, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1249, "elapsedMs": 97.098, "threadCpuMs": 1.036, "gcMs": 0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1284, "elapsedMs": 201.351, "threadCpuMs": null, "gcMs": 0, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1309, "elapsedMs": 87.822, "threadCpuMs": 2.94, "gcMs": 0, "periods": 29, "throttledPeriods": 29}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1667, "elapsedMs": 67.679, "threadCpuMs": 1.279, "gcMs": 66.6, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1737, "elapsedMs": 94.26, "threadCpuMs": 0.82, "gcMs": 93.6, "periods": 9, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1738, "elapsedMs": 200.971, "threadCpuMs": null, "gcMs": 96.1, "periods": 9, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1861, "elapsedMs": 81.613, "threadCpuMs": 1.033, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2319, "elapsedMs": 52.953, "threadCpuMs": 1.724, "gcMs": 0.3, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2620, "elapsedMs": 184.223, "threadCpuMs": null, "gcMs": 0.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2625, "elapsedMs": 98.294, "threadCpuMs": 2.836, "gcMs": 97.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2739, "elapsedMs": 51.962, "threadCpuMs": 0.876, "gcMs": 0.3, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2774, "elapsedMs": 95.705, "threadCpuMs": 1.011, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3044, "elapsedMs": 67.969, "threadCpuMs": 2.276, "gcMs": 66.1, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3102, "elapsedMs": 88.082, "threadCpuMs": 2.209, "gcMs": 0.5, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3076, "elapsedMs": 186.958, "threadCpuMs": null, "gcMs": 2.5, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3480, "elapsedMs": 53.333, "threadCpuMs": 2.198, "gcMs": 51.6, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3496, "elapsedMs": 197.05, "threadCpuMs": null, "gcMs": 1.6, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3536, "elapsedMs": 78.508, "threadCpuMs": 0.621, "gcMs": 77.8, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3602, "elapsedMs": 67.22, "threadCpuMs": 0.982, "gcMs": 66.1, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 29, "elapsedMs": 502.292, "threadCpuMs": null, "gcMs": 100.0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 428, "elapsedMs": 194.016, "threadCpuMs": 1.505, "gcMs": 0, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 192, "elapsedMs": 297.744, "threadCpuMs": null, "gcMs": 1.0, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 430, "elapsedMs": 96.178, "threadCpuMs": 2.051, "gcMs": 0.2, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 503, "elapsedMs": 95.741, "threadCpuMs": 1.038, "gcMs": 0.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 685, "elapsedMs": 75.418, "threadCpuMs": 1.419, "gcMs": 73.9, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 894, "elapsedMs": 89.629, "threadCpuMs": 1.046, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1418, "elapsedMs": 52.17, "threadCpuMs": 1.062, "gcMs": 0.3, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1522, "elapsedMs": 100.997, "threadCpuMs": 0.979, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 1293, "elapsedMs": 240.7, "threadCpuMs": null, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1348, "elapsedMs": 84.363, "threadCpuMs": 0.892, "gcMs": 0.6, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 2518, "elapsedMs": 101.05, "threadCpuMs": 3.851, "gcMs": 3.0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2744, "elapsedMs": 200.755, "threadCpuMs": null, "gcMs": 3.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1415, "elapsedMs": 84.201, "threadCpuMs": 2.07, "gcMs": 0.6, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1728, "elapsedMs": 101.81, "threadCpuMs": 4.463, "gcMs": 3.4, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1630, "elapsedMs": 300.105, "threadCpuMs": null, "gcMs": 3.8, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 1734, "elapsedMs": 86.076, "threadCpuMs": null, "gcMs": 0, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1701, "elapsedMs": 78.975, "threadCpuMs": 0.716, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2995, "elapsedMs": 57.25, "threadCpuMs": 3.012, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3000, "elapsedMs": 285.835, "threadCpuMs": null, "gcMs": 0, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3029, "elapsedMs": 88.059, "threadCpuMs": 3.033, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2941, "elapsedMs": 306.085, "threadCpuMs": null, "gcMs": 0, "periods": 24, "throttledPeriods": 24}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3083, "elapsedMs": 86.199, "threadCpuMs": 2.052, "gcMs": 0, "periods": 28, "throttledPeriods": 28}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3102, "elapsedMs": 193.935, "threadCpuMs": null, "gcMs": 0, "periods": 35, "throttledPeriods": 35}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3041, "elapsedMs": 95.522, "threadCpuMs": 3.023, "gcMs": 0, "periods": 25, "throttledPeriods": 25}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3147, "elapsedMs": 410.866, "threadCpuMs": null, "gcMs": 0, "periods": 28, "throttledPeriods": 28}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3088, "elapsedMs": 86.859, "threadCpuMs": 1.039, "gcMs": 0, "periods": 15, "throttledPeriods": 15}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3383, "elapsedMs": 171.133, "threadCpuMs": null, "gcMs": 0.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3492, "elapsedMs": 93.555, "threadCpuMs": 4.347, "gcMs": 3.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 398, "elapsedMs": 66.474, "threadCpuMs": 1.061, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 381, "elapsedMs": 151.993, "threadCpuMs": null, "gcMs": 97.7, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1064, "elapsedMs": 283.522, "threadCpuMs": null, "gcMs": 0.3, "periods": 10, "throttledPeriods": 9}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1096, "elapsedMs": 95.239, "threadCpuMs": 3.513, "gcMs": 2.8, "periods": 10, "throttledPeriods": 9}
+{"kind": "stall", "stall": "enqueue", "circuit": "coastal-launch", "tick": 2937, "elapsedMs": 60.223, "threadCpuMs": null, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1812, "elapsedMs": 201.987, "threadCpuMs": 3.799, "gcMs": 2.9, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1884, "elapsedMs": 206.521, "threadCpuMs": null, "gcMs": 3.1, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1995, "elapsedMs": 58.879, "threadCpuMs": 2.599, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2011, "elapsedMs": 195.577, "threadCpuMs": null, "gcMs": 0, "periods": 16, "throttledPeriods": 16}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2049, "elapsedMs": 86.989, "threadCpuMs": 2.023, "gcMs": 0, "periods": 25, "throttledPeriods": 25}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1978, "elapsedMs": 309.035, "threadCpuMs": null, "gcMs": 0, "periods": 25, "throttledPeriods": 25}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2020, "elapsedMs": 87.277, "threadCpuMs": 2.045, "gcMs": 0, "periods": 23, "throttledPeriods": 23}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2038, "elapsedMs": 201.983, "threadCpuMs": null, "gcMs": 0, "periods": 26, "throttledPeriods": 26}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2082, "elapsedMs": 86.743, "threadCpuMs": 2.114, "gcMs": 0.4, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2450, "elapsedMs": 98.793, "threadCpuMs": 1.034, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2369, "elapsedMs": 295.659, "threadCpuMs": null, "gcMs": 104.2, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2757, "elapsedMs": 51.909, "threadCpuMs": 1.301, "gcMs": 50.5, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2914, "elapsedMs": 61.906, "threadCpuMs": 0.264, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3012, "elapsedMs": 195.155, "threadCpuMs": null, "gcMs": 0, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2959, "elapsedMs": 87.567, "threadCpuMs": 1.882, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3052, "elapsedMs": 490.293, "threadCpuMs": null, "gcMs": 0, "periods": 32, "throttledPeriods": 32}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3000, "elapsedMs": 794.875, "threadCpuMs": null, "gcMs": 0, "periods": 39, "throttledPeriods": 39}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3097, "elapsedMs": 91.028, "threadCpuMs": 2.009, "gcMs": 0, "periods": 39, "throttledPeriods": 39}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3030, "elapsedMs": 495.342, "threadCpuMs": null, "gcMs": 0, "periods": 42, "throttledPeriods": 42}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3057, "elapsedMs": 86.908, "threadCpuMs": 2.807, "gcMs": 0, "periods": 49, "throttledPeriods": 49}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3075, "elapsedMs": 390.26, "threadCpuMs": null, "gcMs": 0, "periods": 34, "throttledPeriods": 34}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3173, "elapsedMs": 94.76, "threadCpuMs": 3.031, "gcMs": 0, "periods": 35, "throttledPeriods": 35}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3138, "elapsedMs": 188.911, "threadCpuMs": null, "gcMs": 0, "periods": 43, "throttledPeriods": 43}
+{"kind": "stall", "stall": "frame", "circuit": "san-diego-fleet", "tick": 3240, "elapsedMs": 85.086, "threadCpuMs": null, "gcMs": 0, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3169, "elapsedMs": 87.757, "threadCpuMs": 2.048, "gcMs": 0, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3425, "elapsedMs": 96.201, "threadCpuMs": 1.039, "gcMs": 0, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3425, "elapsedMs": 200.305, "threadCpuMs": null, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "frame", "circuit": "san-diego-fleet", "tick": 3426, "elapsedMs": 96.178, "threadCpuMs": null, "gcMs": 0, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3470, "elapsedMs": 90.893, "threadCpuMs": 1.439, "gcMs": 0, "periods": 15, "throttledPeriods": 15}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3479, "elapsedMs": 193.007, "threadCpuMs": null, "gcMs": 85.8, "periods": 15, "throttledPeriods": 15}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 786, "elapsedMs": 94.099, "threadCpuMs": 1.222, "gcMs": 0, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 757, "elapsedMs": 196.573, "threadCpuMs": null, "gcMs": 0.6, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 601, "elapsedMs": 198.484, "threadCpuMs": 1.073, "gcMs": 0, "periods": 15, "throttledPeriods": 13}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 425, "elapsedMs": 248.12, "threadCpuMs": null, "gcMs": 0, "periods": 15, "throttledPeriods": 13}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 624, "elapsedMs": 88.068, "threadCpuMs": null, "gcMs": 0, "periods": 17, "throttledPeriods": 15}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 474, "elapsedMs": 88.141, "threadCpuMs": 1.004, "gcMs": 0, "periods": 18, "throttledPeriods": 16}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 641, "elapsedMs": 202.634, "threadCpuMs": null, "gcMs": 3.4, "periods": 18, "throttledPeriods": 16}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 641, "elapsedMs": 84.401, "threadCpuMs": 1.195, "gcMs": 0.2, "periods": 7, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 821, "elapsedMs": 196.138, "threadCpuMs": null, "gcMs": 1.3, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 1362, "elapsedMs": 70.017, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1229, "elapsedMs": 84.722, "threadCpuMs": 0.525, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1335, "elapsedMs": 199.875, "threadCpuMs": 4.58, "gcMs": 3.6, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1505, "elapsedMs": 206.083, "threadCpuMs": null, "gcMs": 3.8, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1727, "elapsedMs": 82.874, "threadCpuMs": 0.658, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 2781, "elapsedMs": 98.87, "threadCpuMs": 1.036, "gcMs": 0, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2947, "elapsedMs": 166.709, "threadCpuMs": null, "gcMs": 8.3, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3183, "elapsedMs": 96.091, "threadCpuMs": 1.017, "gcMs": 0.2, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 301, "elapsedMs": 169.064, "threadCpuMs": null, "gcMs": 0.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 301, "elapsedMs": 99.588, "threadCpuMs": 1.057, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 0, "elapsedMs": 83.844, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 320, "elapsedMs": 93.576, "threadCpuMs": 1.053, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 410, "elapsedMs": 205.764, "threadCpuMs": null, "gcMs": 101.3, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "enqueue", "circuit": "canyon-south-rim", "tick": 366, "elapsedMs": 82.291, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1574, "elapsedMs": 198.874, "threadCpuMs": 5.323, "gcMs": 3.3, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1664, "elapsedMs": 207.196, "threadCpuMs": null, "gcMs": 5.5, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 3141, "elapsedMs": 186.018, "threadCpuMs": null, "gcMs": 0.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3059, "elapsedMs": 89.142, "threadCpuMs": 4.711, "gcMs": 3.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2110, "elapsedMs": 196.631, "threadCpuMs": null, "gcMs": 0, "periods": 20, "throttledPeriods": 20}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2136, "elapsedMs": 100.743, "threadCpuMs": 3.881, "gcMs": 0, "periods": 20, "throttledPeriods": 20}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2100, "elapsedMs": 310.026, "threadCpuMs": null, "gcMs": 0, "periods": 26, "throttledPeriods": 26}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2169, "elapsedMs": 86.731, "threadCpuMs": 0.436, "gcMs": 0, "periods": 29, "throttledPeriods": 29}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2197, "elapsedMs": 292.568, "threadCpuMs": null, "gcMs": 0, "periods": 33, "throttledPeriods": 33}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2192, "elapsedMs": 87.783, "threadCpuMs": 2.141, "gcMs": 0, "periods": 24, "throttledPeriods": 24}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2217, "elapsedMs": 296.697, "threadCpuMs": null, "gcMs": 0, "periods": 27, "throttledPeriods": 27}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2285, "elapsedMs": 85.634, "threadCpuMs": 1.882, "gcMs": 0.6, "periods": 14, "throttledPeriods": 14}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2803, "elapsedMs": 98.608, "threadCpuMs": 1.043, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2841, "elapsedMs": 298.935, "threadCpuMs": null, "gcMs": 2.4, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3057, "elapsedMs": 65.207, "threadCpuMs": 2.019, "gcMs": 63.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3127, "elapsedMs": 76.882, "threadCpuMs": 0.898, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3129, "elapsedMs": 210.116, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3142, "elapsedMs": 81.705, "threadCpuMs": 1.002, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3184, "elapsedMs": 192.412, "threadCpuMs": null, "gcMs": 2.5, "periods": 20, "throttledPeriods": 20}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3200, "elapsedMs": 86.289, "threadCpuMs": 1.046, "gcMs": 0.3, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 646, "elapsedMs": 127.591, "threadCpuMs": null, "gcMs": 0.5, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 652, "elapsedMs": 100.211, "threadCpuMs": 5.625, "gcMs": 4.0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "frame", "circuit": "canyon-south-rim", "tick": 669, "elapsedMs": 85.125, "threadCpuMs": null, "gcMs": 0, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 683, "elapsedMs": 198.931, "threadCpuMs": null, "gcMs": 2.6, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1939, "elapsedMs": 95.338, "threadCpuMs": 1.043, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1943, "elapsedMs": 295.668, "threadCpuMs": null, "gcMs": 3.9, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3510, "elapsedMs": 90.634, "threadCpuMs": 1.048, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 3496, "elapsedMs": 263.587, "threadCpuMs": null, "gcMs": 3.5, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1089, "elapsedMs": 87.762, "threadCpuMs": 1.373, "gcMs": 0, "periods": 30, "throttledPeriods": 30}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1052, "elapsedMs": 512.838, "threadCpuMs": null, "gcMs": 0, "periods": 30, "throttledPeriods": 30}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1118, "elapsedMs": 86.158, "threadCpuMs": 1.718, "gcMs": 0, "periods": 38, "throttledPeriods": 38}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1082, "elapsedMs": 495.473, "threadCpuMs": null, "gcMs": 0, "periods": 38, "throttledPeriods": 38}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1155, "elapsedMs": 87.019, "threadCpuMs": 2.099, "gcMs": 0, "periods": 29, "throttledPeriods": 29}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1127, "elapsedMs": 404.32, "threadCpuMs": null, "gcMs": 0, "periods": 30, "throttledPeriods": 30}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1191, "elapsedMs": 88.116, "threadCpuMs": 1.131, "gcMs": 87.2, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1336, "elapsedMs": 87.271, "threadCpuMs": 1.054, "gcMs": 0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1349, "elapsedMs": 189.63, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "frame", "circuit": "san-diego-fleet", "tick": 1389, "elapsedMs": 86.147, "threadCpuMs": null, "gcMs": 0, "periods": 20, "throttledPeriods": 20}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1410, "elapsedMs": 290.608, "threadCpuMs": 5.547, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1388, "elapsedMs": 505.72, "threadCpuMs": null, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1484, "elapsedMs": 87.47, "threadCpuMs": 1.977, "gcMs": 0, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1490, "elapsedMs": 190.624, "threadCpuMs": null, "gcMs": 0.8, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2498, "elapsedMs": 100.309, "threadCpuMs": 3.664, "gcMs": 2.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2467, "elapsedMs": 202.623, "threadCpuMs": null, "gcMs": 2.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2967, "elapsedMs": 67.954, "threadCpuMs": 1.313, "gcMs": 0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2984, "elapsedMs": 192.819, "threadCpuMs": null, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3034, "elapsedMs": 85.99, "threadCpuMs": 2.221, "gcMs": 0, "periods": 27, "throttledPeriods": 27}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3042, "elapsedMs": 499.866, "threadCpuMs": null, "gcMs": 0, "periods": 33, "throttledPeriods": 33}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3043, "elapsedMs": 88.478, "threadCpuMs": 2.754, "gcMs": 0, "periods": 27, "throttledPeriods": 27}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3056, "elapsedMs": 393.59, "threadCpuMs": null, "gcMs": 0, "periods": 29, "throttledPeriods": 29}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3128, "elapsedMs": 87.72, "threadCpuMs": 1.699, "gcMs": 0, "periods": 10, "throttledPeriods": 10}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3141, "elapsedMs": 199.711, "threadCpuMs": null, "gcMs": 0, "periods": 25, "throttledPeriods": 25}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3149, "elapsedMs": 88.901, "threadCpuMs": 2.029, "gcMs": 0, "periods": 27, "throttledPeriods": 27}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3154, "elapsedMs": 304.199, "threadCpuMs": null, "gcMs": 0, "periods": 30, "throttledPeriods": 30}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3214, "elapsedMs": 89.196, "threadCpuMs": 0.639, "gcMs": 88.7, "periods": 20, "throttledPeriods": 20}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3449, "elapsedMs": 79.485, "threadCpuMs": 2.925, "gcMs": 0.6, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3517, "elapsedMs": 50.361, "threadCpuMs": 1.059, "gcMs": 0.2, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1150, "elapsedMs": 212.112, "threadCpuMs": null, "gcMs": 0, "periods": 19, "throttledPeriods": 19}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1283, "elapsedMs": 100.902, "threadCpuMs": 3.738, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1244, "elapsedMs": 301.296, "threadCpuMs": null, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1345, "elapsedMs": 86.229, "threadCpuMs": 3.041, "gcMs": 0, "periods": 23, "throttledPeriods": 23}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1307, "elapsedMs": 204.969, "threadCpuMs": null, "gcMs": 0, "periods": 23, "throttledPeriods": 23}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1393, "elapsedMs": 88.575, "threadCpuMs": 1.174, "gcMs": 0, "periods": 24, "throttledPeriods": 24}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1358, "elapsedMs": 405.446, "threadCpuMs": null, "gcMs": 0, "periods": 24, "throttledPeriods": 24}
+{"kind": "stall", "stall": "frame", "circuit": "san-diego-fleet", "tick": 1386, "elapsedMs": 86.068, "threadCpuMs": null, "gcMs": 0, "periods": 31, "throttledPeriods": 31}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1437, "elapsedMs": 88.458, "threadCpuMs": 2.044, "gcMs": 0, "periods": 32, "throttledPeriods": 32}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1446, "elapsedMs": 296.306, "threadCpuMs": null, "gcMs": 0, "periods": 32, "throttledPeriods": 32}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 1857, "elapsedMs": 198.211, "threadCpuMs": null, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1821, "elapsedMs": 224.473, "threadCpuMs": null, "gcMs": 0.6, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1823, "elapsedMs": 96, "threadCpuMs": 1.043, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2017, "elapsedMs": 78.677, "threadCpuMs": 0.649, "gcMs": 78.2, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 2001, "elapsedMs": 93.166, "threadCpuMs": null, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2050, "elapsedMs": 50.972, "threadCpuMs": 1.481, "gcMs": 0.4, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2900, "elapsedMs": 100.171, "threadCpuMs": 1.025, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2928, "elapsedMs": 295.21, "threadCpuMs": null, "gcMs": 3.1, "periods": 8, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2974, "elapsedMs": 50.589, "threadCpuMs": 2.007, "gcMs": 0.2, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3028, "elapsedMs": 287.481, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3018, "elapsedMs": 88.029, "threadCpuMs": 2.28, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3073, "elapsedMs": 402.839, "threadCpuMs": null, "gcMs": 0, "periods": 30, "throttledPeriods": 30}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3061, "elapsedMs": 87.34, "threadCpuMs": 2.049, "gcMs": 0, "periods": 26, "throttledPeriods": 26}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3098, "elapsedMs": 86.275, "threadCpuMs": 3.018, "gcMs": 83.7, "periods": 28, "throttledPeriods": 28}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3118, "elapsedMs": 396.65, "threadCpuMs": null, "gcMs": 179.1, "periods": 28, "throttledPeriods": 28}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3283, "elapsedMs": 165.372, "threadCpuMs": null, "gcMs": 0.6, "periods": 8, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3312, "elapsedMs": 90.303, "threadCpuMs": 3.738, "gcMs": 2.9, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 912, "elapsedMs": 93.372, "threadCpuMs": 1.007, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 912, "elapsedMs": 199.481, "threadCpuMs": null, "gcMs": 95.9, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 645, "elapsedMs": 106.078, "threadCpuMs": 3.765, "gcMs": 2.6, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "enqueue", "circuit": "canyon-south-rim", "tick": 645, "elapsedMs": 89.09, "threadCpuMs": null, "gcMs": 0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 643, "elapsedMs": 302.269, "threadCpuMs": null, "gcMs": 3.6, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1950, "elapsedMs": 160.457, "threadCpuMs": null, "gcMs": 0.8, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1962, "elapsedMs": 96.18, "threadCpuMs": 3.758, "gcMs": 3.2, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 2052, "elapsedMs": 53.115, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3546, "elapsedMs": 95.529, "threadCpuMs": 1.029, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 281, "elapsedMs": 97.649, "threadCpuMs": 1.052, "gcMs": 0, "periods": 3, "throttledPeriods": 2}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 919, "elapsedMs": 199.175, "threadCpuMs": null, "gcMs": 0.5, "periods": 8, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 927, "elapsedMs": 91.37, "threadCpuMs": 2.052, "gcMs": 0, "periods": 8, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 2521, "elapsedMs": 99.996, "threadCpuMs": 1.075, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2707, "elapsedMs": 206.209, "threadCpuMs": null, "gcMs": 3.3, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 413, "elapsedMs": 86.361, "threadCpuMs": 1.053, "gcMs": 0.3, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 573, "elapsedMs": 76.115, "threadCpuMs": null, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 496, "elapsedMs": 51.065, "threadCpuMs": 2.706, "gcMs": 0.6, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 609, "elapsedMs": 59.072, "threadCpuMs": 0.243, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 900, "elapsedMs": 95.693, "threadCpuMs": 1.033, "gcMs": 0, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 902, "elapsedMs": 300.739, "threadCpuMs": null, "gcMs": 5.9, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1086, "elapsedMs": 65.009, "threadCpuMs": 0.731, "gcMs": 63.8, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1362, "elapsedMs": 79.201, "threadCpuMs": 1.969, "gcMs": 0.5, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1471, "elapsedMs": 64.332, "threadCpuMs": 1.968, "gcMs": 0, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1476, "elapsedMs": 191.44, "threadCpuMs": null, "gcMs": 0, "periods": 15, "throttledPeriods": 15}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1373, "elapsedMs": 85.026, "threadCpuMs": 2.253, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1532, "elapsedMs": 290.197, "threadCpuMs": null, "gcMs": 0, "periods": 27, "throttledPeriods": 27}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1569, "elapsedMs": 88.712, "threadCpuMs": 1.687, "gcMs": 87.6, "periods": 23, "throttledPeriods": 23}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1456, "elapsedMs": 194.419, "threadCpuMs": null, "gcMs": 1.0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2703, "elapsedMs": 99.886, "threadCpuMs": 1.02, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2564, "elapsedMs": 130.082, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2993, "elapsedMs": 78.409, "threadCpuMs": 2.164, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3017, "elapsedMs": 187.974, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3046, "elapsedMs": 88.102, "threadCpuMs": 2.491, "gcMs": 0, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3200, "elapsedMs": 296.266, "threadCpuMs": null, "gcMs": 0.2, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3527, "elapsedMs": 100.224, "threadCpuMs": 0.962, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3394, "elapsedMs": 205.192, "threadCpuMs": null, "gcMs": 2.8, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 595, "elapsedMs": 102.849, "threadCpuMs": 3.841, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "tick-gap", "circuit": "canyon-south-rim", "tick": 489, "elapsedMs": 301.117, "threadCpuMs": null, "gcMs": 0, "periods": 11, "throttledPeriods": 11}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 1722, "elapsedMs": 107.273, "threadCpuMs": 4.883, "gcMs": 3.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1820, "elapsedMs": 199.962, "threadCpuMs": null, "gcMs": 3.1, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "canyon-south-rim", "tick": 3244, "elapsedMs": 107.904, "threadCpuMs": 2.94, "gcMs": 2.0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 3344, "elapsedMs": 201.806, "threadCpuMs": null, "gcMs": 2.3, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1038, "elapsedMs": 390.225, "threadCpuMs": null, "gcMs": 0, "periods": 14, "throttledPeriods": 14}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1070, "elapsedMs": 86.758, "threadCpuMs": 2.623, "gcMs": 0, "periods": 22, "throttledPeriods": 22}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1232, "elapsedMs": 303.246, "threadCpuMs": null, "gcMs": 0, "periods": 24, "throttledPeriods": 24}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1138, "elapsedMs": 86.619, "threadCpuMs": 2.041, "gcMs": 0, "periods": 36, "throttledPeriods": 36}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1301, "elapsedMs": 202.334, "threadCpuMs": null, "gcMs": 0, "periods": 25, "throttledPeriods": 25}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1337, "elapsedMs": 87.403, "threadCpuMs": 2.039, "gcMs": 0, "periods": 32, "throttledPeriods": 32}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1195, "elapsedMs": 489.006, "threadCpuMs": null, "gcMs": 0, "periods": 37, "throttledPeriods": 37}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1374, "elapsedMs": 90.01, "threadCpuMs": 3.028, "gcMs": 0, "periods": 37, "throttledPeriods": 37}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1240, "elapsedMs": 297.121, "threadCpuMs": null, "gcMs": 0, "periods": 18, "throttledPeriods": 18}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1442, "elapsedMs": 92.701, "threadCpuMs": 1.042, "gcMs": 0, "periods": 26, "throttledPeriods": 26}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1460, "elapsedMs": 201.428, "threadCpuMs": null, "gcMs": 2.1, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1495, "elapsedMs": 86.609, "threadCpuMs": 0.801, "gcMs": 0, "periods": 19, "throttledPeriods": 19}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 1526, "elapsedMs": 192.214, "threadCpuMs": null, "gcMs": 1.8, "periods": 12, "throttledPeriods": 12}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1397, "elapsedMs": 81.556, "threadCpuMs": 2.341, "gcMs": 0.6, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1807, "elapsedMs": 86.265, "threadCpuMs": 1.982, "gcMs": 0.5, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 1746, "elapsedMs": 52.268, "threadCpuMs": 0.434, "gcMs": 0.3, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2288, "elapsedMs": 99.105, "threadCpuMs": 1.054, "gcMs": 0, "periods": 16, "throttledPeriods": 16}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2288, "elapsedMs": 313.427, "threadCpuMs": null, "gcMs": 0, "periods": 16, "throttledPeriods": 16}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 2157, "elapsedMs": 85.052, "threadCpuMs": null, "gcMs": 0, "periods": 19, "throttledPeriods": 19}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2325, "elapsedMs": 87.076, "threadCpuMs": 1.155, "gcMs": 0, "periods": 19, "throttledPeriods": 19}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 2178, "elapsedMs": 204.247, "threadCpuMs": null, "gcMs": 4.6, "periods": 19, "throttledPeriods": 19}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2234, "elapsedMs": 67.342, "threadCpuMs": 0.92, "gcMs": 0.2, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2998, "elapsedMs": 50.142, "threadCpuMs": 1.295, "gcMs": 0.5, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 2942, "elapsedMs": 103.045, "threadCpuMs": 3.758, "gcMs": 2.4, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "enqueue", "circuit": "san-diego-fleet", "tick": 2943, "elapsedMs": 96.2, "threadCpuMs": null, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3104, "elapsedMs": 284.307, "threadCpuMs": null, "gcMs": 3.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3010, "elapsedMs": 86.762, "threadCpuMs": 2.038, "gcMs": 0.4, "periods": 9, "throttledPeriods": 9}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3198, "elapsedMs": 192.203, "threadCpuMs": null, "gcMs": 0, "periods": 14, "throttledPeriods": 14}
+{"kind": "stall", "stall": "step", "circuit": "san-diego-fleet", "tick": 3058, "elapsedMs": 89.55, "threadCpuMs": 3.093, "gcMs": 0, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "tick-gap", "circuit": "san-diego-fleet", "tick": 3257, "elapsedMs": 200.093, "threadCpuMs": null, "gcMs": 3.7, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "frame", "circuit": "coastal-launch", "tick": 0, "elapsedMs": 200.016, "threadCpuMs": null, "gcMs": 0, "periods": 11, "throttledPeriods": 11}

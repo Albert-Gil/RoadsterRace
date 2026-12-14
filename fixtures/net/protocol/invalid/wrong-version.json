@@ -1,0 +1,13 @@
+{
+  "expect": "version-mismatch",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "press",
+    "round": 1,
+    "seat": 1,
+    "tick": 412,
+    "ability": "hop",
+    "sequence": 3
+  }
+}

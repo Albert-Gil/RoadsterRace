@@ -1,0 +1,4 @@
+{"circuit":"golden-gate","seats":6,"laps":1,"queries":10022,"ringsPerQuery":2,"candidatesPerQuery":50.37,"projectionsPerQuery":{"original":100.73,"reuse":50.37,"seeded":2.46},"mismatches":0}
+{"circuit":"la-nights","seats":6,"laps":1,"queries":14085,"ringsPerQuery":2,"candidatesPerQuery":46.25,"projectionsPerQuery":{"original":92.49,"reuse":46.25,"seeded":2.45},"mismatches":0}
+{"circuit":"coastal-launch","seats":6,"laps":1,"queries":7239,"ringsPerQuery":2,"candidatesPerQuery":41.95,"projectionsPerQuery":{"original":83.9,"reuse":41.95,"seeded":2.56},"mismatches":0}
+{"circuit":"lax","note":"sections: surface uses locateRoad, unchanged"}

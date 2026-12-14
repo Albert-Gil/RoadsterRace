@@ -1,0 +1,1401 @@
+{
+ "version": 1,
+ "tournament": {
+  "players": 4,
+  "laps": 1,
+  "rounds": [
+   {
+    "circuitId": "coastal-launch",
+    "trackVersion": 8,
+    "race": "tournament-solo-normal-r1-coastal-launch"
+   },
+   {
+    "circuitId": "golden-gate",
+    "trackVersion": 8,
+    "race": "tournament-solo-normal-r2-golden-gate"
+   },
+   {
+    "circuitId": "santa-monica",
+    "trackVersion": 5,
+    "race": "tournament-solo-normal-r3-santa-monica"
+   },
+   {
+    "circuitId": "san-diego-fleet",
+    "trackVersion": 6,
+    "race": "tournament-solo-normal-r4-san-diego-fleet"
+   }
+  ],
+  "afterRound": [
+   {
+    "results": {
+     "round": 0,
+     "finishes": [
+      {
+       "player": 2,
+       "rank": 1,
+       "finishTime": 16.731209105283238
+      },
+      {
+       "player": 3,
+       "rank": 2,
+       "finishTime": 18.592609002924558
+      },
+      {
+       "player": 1,
+       "rank": 3,
+       "finishTime": 20.260530069862817
+      },
+      {
+       "player": 0,
+       "rank": 4,
+       "finishTime": 20.59911230199992
+      }
+     ],
+     "points": [
+      0,
+      4,
+      10,
+      6
+     ]
+    },
+    "standings": [
+     {
+      "player": 2,
+      "points": 10,
+      "rank": 1
+     },
+     {
+      "player": 3,
+      "points": 6,
+      "rank": 2
+     },
+     {
+      "player": 1,
+      "points": 4,
+      "rank": 3
+     },
+     {
+      "player": 0,
+      "points": 0,
+      "rank": 4
+     }
+    ]
+   },
+   {
+    "results": {
+     "round": 1,
+     "finishes": [
+      {
+       "player": 3,
+       "rank": 1,
+       "finishTime": 23.933860787361624
+      },
+      {
+       "player": 2,
+       "rank": 2,
+       "finishTime": 25.823054395179824
+      },
+      {
+       "player": 1,
+       "rank": 3,
+       "finishTime": 27.08248225277045
+      },
+      {
+       "player": 0,
+       "rank": 4,
+       "finishTime": 30.432133042198114
+      }
+     ],
+     "points": [
+      0,
+      4,
+      6,
+      10
+     ]
+    },
+    "standings": [
+     {
+      "player": 2,
+      "points": 16,
+      "rank": 1
+     },
+     {
+      "player": 3,
+      "points": 16,
+      "rank": 1
+     },
+     {
+      "player": 1,
+      "points": 8,
+      "rank": 3
+     },
+     {
+      "player": 0,
+      "points": 0,
+      "rank": 4
+     }
+    ]
+   },
+   {
+    "results": {
+     "round": 2,
+     "finishes": [
+      {
+       "player": 1,
+       "rank": 1,
+       "finishTime": 30.65235299917134
+      },
+      {
+       "player": 3,
+       "rank": 2,
+       "finishTime": 33.243872487994125
+      },
+      {
+       "player": 2,
+       "rank": 3,
+       "finishTime": 34.916631272614644
+      },
+      {
+       "player": 0,
+       "rank": 4,
+       "finishTime": 40.2860560253645
+      }
+     ],
+     "points": [
+      0,
+      10,
+      4,
+      6
+     ]
+    },
+    "standings": [
+     {
+      "player": 3,
+      "points": 22,
+      "rank": 1
+     },
+     {
+      "player": 2,
+      "points": 20,
+      "rank": 2
+     },
+     {
+      "player": 1,
+      "points": 18,
+      "rank": 3
+     },
+     {
+      "player": 0,
+      "points": 0,
+      "rank": 4
+     }
+    ]
+   },
+   {
+    "results": {
+     "round": 3,
+     "finishes": [
+      {
+       "player": 3,
+       "rank": 1,
+       "finishTime": 29.334362284000434
+      },
+      {
+       "player": 2,
+       "rank": 2,
+       "finishTime": 31.215232676602653
+      },
+      {
+       "player": 0,
+       "rank": 3,
+       "finishTime": 35.703467411705844
+      },
+      {
+       "player": 1,
+       "rank": 4,
+       "finishTime": 38.04255983383459
+      }
+     ],
+     "points": [
+      4,
+      0,
+      6,
+      10
+     ]
+    },
+    "standings": [
+     {
+      "player": 3,
+      "points": 32,
+      "rank": 1
+     },
+     {
+      "player": 2,
+      "points": 26,
+      "rank": 2
+     },
+     {
+      "player": 1,
+      "points": 18,
+      "rank": 3
+     },
+     {
+      "player": 0,
+      "points": 4,
+      "rank": 4
+     }
+    ]
+   }
+  ],
+  "series": {
+   "afterRound": [
+    {
+     "points": {
+      "p2": 10,
+      "p3": 6,
+      "p1": 4,
+      "p0": 0
+     },
+     "standings": [
+      {
+       "seat": "p2",
+       "points": 10,
+       "finished": 1,
+       "rank": 1
+      },
+      {
+       "seat": "p3",
+       "points": 6,
+       "finished": 1,
+       "rank": 2
+      },
+      {
+       "seat": "p1",
+       "points": 4,
+       "finished": 1,
+       "rank": 3
+      },
+      {
+       "seat": "p0",
+       "points": 0,
+       "finished": 1,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "points": {
+      "p3": 10,
+      "p2": 6,
+      "p1": 4,
+      "p0": 0
+     },
+     "standings": [
+      {
+       "seat": "p2",
+       "points": 16,
+       "finished": 2,
+       "rank": 1
+      },
+      {
+       "seat": "p3",
+       "points": 16,
+       "finished": 2,
+       "rank": 1
+      },
+      {
+       "seat": "p1",
+       "points": 8,
+       "finished": 2,
+       "rank": 3
+      },
+      {
+       "seat": "p0",
+       "points": 0,
+       "finished": 2,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "points": {
+      "p1": 10,
+      "p3": 6,
+      "p2": 4,
+      "p0": 0
+     },
+     "standings": [
+      {
+       "seat": "p3",
+       "points": 22,
+       "finished": 3,
+       "rank": 1
+      },
+      {
+       "seat": "p2",
+       "points": 20,
+       "finished": 3,
+       "rank": 2
+      },
+      {
+       "seat": "p1",
+       "points": 18,
+       "finished": 3,
+       "rank": 3
+      },
+      {
+       "seat": "p0",
+       "points": 0,
+       "finished": 3,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "points": {
+      "p3": 10,
+      "p2": 6,
+      "p0": 4,
+      "p1": 0
+     },
+     "standings": [
+      {
+       "seat": "p3",
+       "points": 32,
+       "finished": 4,
+       "rank": 1
+      },
+      {
+       "seat": "p2",
+       "points": 26,
+       "finished": 4,
+       "rank": 2
+      },
+      {
+       "seat": "p1",
+       "points": 18,
+       "finished": 4,
+       "rank": 3
+      },
+      {
+       "seat": "p0",
+       "points": 4,
+       "finished": 4,
+       "rank": 4
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "ruleCases": [
+  {
+   "name": "tie-for-first-skips-second",
+   "why": "Two drivers inside one hundredth share rank 1 (10 each); the next driver is rank 3 (4); last is rank 4 (0).",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60.004,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 60.001,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "finishTime": 61,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 62,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 60.004,
+        "rank": 1
+       },
+       {
+        "player": 1,
+        "finishTime": 60.001,
+        "rank": 1
+       },
+       {
+        "player": 2,
+        "finishTime": 61,
+        "rank": 3
+       },
+       {
+        "player": 3,
+        "finishTime": 62,
+        "rank": 4
+       }
+      ],
+      "points": [
+       10,
+       10,
+       4,
+       0
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "points": 4,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "points": 0,
+       "rank": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "three-way-tie-for-second",
+   "why": "Three drivers inside one hundredth share rank 2 (6 each).",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 50,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 51,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 51.004,
+       "rank": 2
+      },
+      {
+       "player": 3,
+       "finishTime": 51.002,
+       "rank": 2
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 50,
+        "rank": 1
+       },
+       {
+        "player": 1,
+        "finishTime": 51,
+        "rank": 2
+       },
+       {
+        "player": 2,
+        "finishTime": 51.004,
+        "rank": 2
+       },
+       {
+        "player": 3,
+        "finishTime": 51.002,
+        "rank": 2
+       }
+      ],
+      "points": [
+       10,
+       6,
+       6,
+       6
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 6,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "points": 6,
+       "rank": 2
+      },
+      {
+       "player": 3,
+       "points": 6,
+       "rank": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "three-way-tie-for-first",
+   "why": "Three drivers on the same time share rank 1 (10 each); the last is rank 4 (0).",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 50,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 50,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "finishTime": 50,
+       "rank": 1
+      },
+      {
+       "player": 3,
+       "finishTime": 53,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 50,
+        "rank": 1
+       },
+       {
+        "player": 1,
+        "finishTime": 50,
+        "rank": 1
+       },
+       {
+        "player": 2,
+        "finishTime": 50,
+        "rank": 1
+       },
+       {
+        "player": 3,
+        "finishTime": 53,
+        "rank": 4
+       }
+      ],
+      "points": [
+       10,
+       10,
+       10,
+       0
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 3,
+       "points": 0,
+       "rank": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "equal-totals-share-the-title",
+   "why": "Each driver wins one round, so both have 16 points and share rank 1; the others share rank 3 on 4 points.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "op": "finalize",
+     "round": 1,
+     "circuit": 1,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 1,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "finishTime": 63,
+       "rank": 4
+      },
+      {
+       "player": 3,
+       "finishTime": 62,
+       "rank": 3
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 60,
+        "rank": 1
+       },
+       {
+        "player": 1,
+        "finishTime": 61,
+        "rank": 2
+       },
+       {
+        "player": 2,
+        "finishTime": 62,
+        "rank": 3
+       },
+       {
+        "player": 3,
+        "finishTime": 63,
+        "rank": 4
+       }
+      ],
+      "points": [
+       10,
+       6,
+       4,
+       0
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 6,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "points": 4,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "points": 0,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "results": {
+      "round": 1,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 61,
+        "rank": 2
+       },
+       {
+        "player": 1,
+        "finishTime": 60,
+        "rank": 1
+       },
+       {
+        "player": 2,
+        "finishTime": 63,
+        "rank": 4
+       },
+       {
+        "player": 3,
+        "finishTime": 62,
+        "rank": 3
+       }
+      ],
+      "points": [
+       6,
+       10,
+       0,
+       4
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 16,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 16,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "points": 4,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "points": 4,
+       "rank": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "round-committed-once",
+   "why": "A committed round cannot be scored again.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "player": 0,
+        "finishTime": 60,
+        "rank": 1
+       },
+       {
+        "player": 1,
+        "finishTime": 61,
+        "rank": 2
+       },
+       {
+        "player": 2,
+        "finishTime": 62,
+        "rank": 3
+       },
+       {
+        "player": 3,
+        "finishTime": 63,
+        "rank": 4
+       }
+      ],
+      "points": [
+       10,
+       6,
+       4,
+       0
+      ]
+     },
+     "standings": [
+      {
+       "player": 0,
+       "points": 10,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "points": 6,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "points": 4,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "points": 0,
+       "rank": 4
+      }
+     ]
+    },
+    {
+     "error": "This round cannot be scored."
+    }
+   ]
+  },
+  {
+   "name": "rounds-in-schedule-order",
+   "why": "Round 2 cannot be committed before round 1.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 1,
+     "circuit": 1,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "error": "This round cannot be scored."
+    }
+   ]
+  },
+  {
+   "name": "wrong-circuit",
+   "why": "A result for a different circuit than the scheduled one is refused.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 1,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "error": "This round cannot be scored."
+    }
+   ]
+  },
+  {
+   "name": "wrong-places",
+   "why": "Ranks must follow the finish times at displayed hundredths.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 2
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "error": "Invalid finishing places."
+    }
+   ]
+  },
+  {
+   "name": "every-driver-must-finish",
+   "why": "A round needs one result per driver.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "error": "Every driver must finish."
+    }
+   ]
+  },
+  {
+   "name": "incompatible-rules-version",
+   "why": "A save from other rules is refused, never scored.",
+   "kind": "tournament",
+   "players": 4,
+   "rounds": 2,
+   "rulesVersionDelta": -1,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 61,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 62,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 63,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "error": "Incompatible tournament rules."
+    }
+   ]
+  },
+  {
+   "name": "series-local-ties",
+   "why": "The local series table scores a tie like the tournament: both share rank 1 (10 each), then rank 3 (4) and rank 4 (0).",
+   "kind": "series",
+   "table": "local",
+   "players": 4,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 60.004,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 60.001,
+       "rank": 1
+      },
+      {
+       "player": 2,
+       "finishTime": 61,
+       "rank": 3
+      },
+      {
+       "player": 3,
+       "finishTime": 62,
+       "rank": 4
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "seat": "p0",
+        "rank": 1,
+        "finishTime": 60.004
+       },
+       {
+        "seat": "p1",
+        "rank": 1,
+        "finishTime": 60.001
+       },
+       {
+        "seat": "p2",
+        "rank": 3,
+        "finishTime": 61
+       },
+       {
+        "seat": "p3",
+        "rank": 4,
+        "finishTime": 62
+       }
+      ],
+      "points": {
+       "p0": 10,
+       "p1": 10,
+       "p2": 4,
+       "p3": 0
+      }
+     },
+     "standings": [
+      {
+       "seat": "p0",
+       "points": 10,
+       "finished": 1,
+       "rank": 1
+      },
+      {
+       "seat": "p1",
+       "points": 10,
+       "finished": 1,
+       "rank": 1
+      },
+      {
+       "seat": "p2",
+       "points": 4,
+       "finished": 1,
+       "rank": 3
+      },
+      {
+       "seat": "p3",
+       "points": 0,
+       "finished": 1,
+       "rank": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "series-online-six-places",
+   "why": "The online table pays 10/6/4/3/2/1; a tied pair shares rank 2 and both score 6, then ranks 4, 5 and 6 score 3, 2 and 1.",
+   "kind": "series",
+   "table": "online",
+   "players": 6,
+   "rounds": 2,
+   "steps": [
+    {
+     "op": "finalize",
+     "round": 0,
+     "circuit": 0,
+     "finishes": [
+      {
+       "player": 0,
+       "finishTime": 70,
+       "rank": 1
+      },
+      {
+       "player": 1,
+       "finishTime": 71,
+       "rank": 2
+      },
+      {
+       "player": 2,
+       "finishTime": 71.004,
+       "rank": 2
+      },
+      {
+       "player": 3,
+       "finishTime": 73,
+       "rank": 4
+      },
+      {
+       "player": 4,
+       "finishTime": 74,
+       "rank": 5
+      },
+      {
+       "player": 5,
+       "finishTime": 75,
+       "rank": 6
+      }
+     ]
+    }
+   ],
+   "outcomes": [
+    {
+     "results": {
+      "round": 0,
+      "finishes": [
+       {
+        "seat": "p0",
+        "rank": 1,
+        "finishTime": 70
+       },
+       {
+        "seat": "p1",
+        "rank": 2,
+        "finishTime": 71
+       },
+       {
+        "seat": "p2",
+        "rank": 2,
+        "finishTime": 71.004
+       },
+       {
+        "seat": "p3",
+        "rank": 4,
+        "finishTime": 73
+       },
+       {
+        "seat": "p4",
+        "rank": 5,
+        "finishTime": 74
+       },
+       {
+        "seat": "p5",
+        "rank": 6,
+        "finishTime": 75
+       }
+      ],
+      "points": {
+       "p0": 10,
+       "p1": 6,
+       "p2": 6,
+       "p3": 3,
+       "p4": 2,
+       "p5": 1
+      }
+     },
+     "standings": [
+      {
+       "seat": "p0",
+       "points": 10,
+       "finished": 1,
+       "rank": 1
+      },
+      {
+       "seat": "p1",
+       "points": 6,
+       "finished": 1,
+       "rank": 2
+      },
+      {
+       "seat": "p2",
+       "points": 6,
+       "finished": 1,
+       "rank": 2
+      },
+      {
+       "seat": "p3",
+       "points": 3,
+       "finished": 1,
+       "rank": 4
+      },
+      {
+       "seat": "p4",
+       "points": 2,
+       "finished": 1,
+       "rank": 5
+      },
+      {
+       "seat": "p5",
+       "points": 1,
+       "finished": 1,
+       "rank": 6
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

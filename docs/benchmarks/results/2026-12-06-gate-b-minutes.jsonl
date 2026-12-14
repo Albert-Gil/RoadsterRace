@@ -1,0 +1,210 @@
+{"kind": "baseline-1", "uptimeSeconds": 1017, "cpuTotalMs": 5726.9, "monotonicMs": 1016786.8, "roomSeats": {}}
+{"kind": "baseline-2", "uptimeSeconds": 1317, "cpuTotalMs": 6903.9, "monotonicMs": 1317132.1, "roomSeats": {}}
+{"kind": "minute", "uptimeSeconds": 1377, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 11388.7, "monotonicMs": 1377398.5, "lagExcessP99MsNow": 61.43, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.661, "maxMs": 102.277, "behindMs": 111}}}
+{"kind": "minute", "uptimeSeconds": 1438, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 14221.9, "monotonicMs": 1437904.6, "lagExcessP99MsNow": 1.81, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.284, "maxMs": 3.789, "behindMs": 0}, "golden-gate": {"p95Ms": 0.767, "maxMs": 82.898, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1498, "roomSeats": {}, "cpuTotalMs": 18685.6, "monotonicMs": 1498119.1, "lagExcessP99MsNow": 3.21, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.663, "maxMs": 198.609, "behindMs": 763}}}
+{"kind": "minute", "uptimeSeconds": 1558, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 22113.8, "monotonicMs": 1558335.8, "lagExcessP99MsNow": 2.8, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.891, "maxMs": 101.024, "behindMs": 52}}}
+{"kind": "minute", "uptimeSeconds": 1619, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 24560.5, "monotonicMs": 1618980.3, "lagExcessP99MsNow": 1.12, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.544, "maxMs": 13.781, "behindMs": 0}, "coastal-launch": {"p95Ms": 0.137, "maxMs": 0.192, "behindMs": 62}}}
+{"kind": "minute", "uptimeSeconds": 1679, "roomSeats": {"coastal-launch": [6]}, "cpuTotalMs": 28373.3, "monotonicMs": 1679200.4, "lagExcessP99MsNow": 2.01, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.432, "maxMs": 97.92, "behindMs": 49}}}
+{"kind": "minute", "uptimeSeconds": 1739, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 30670.4, "monotonicMs": 1739402.8, "lagExcessP99MsNow": 1.45, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.581, "maxMs": 101.369, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1800, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 32691.5, "monotonicMs": 1799617.9, "lagExcessP99MsNow": 0.96, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.258, "maxMs": 2.529, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1860, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 36726.2, "monotonicMs": 1859821.5, "lagExcessP99MsNow": 1.44, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.664, "maxMs": 102.757, "behindMs": 51}}}
+{"kind": "minute", "uptimeSeconds": 1920, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 39484.8, "monotonicMs": 1920066.4, "lagExcessP99MsNow": 1.21, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.8, "maxMs": 96.521, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 1980, "roomSeats": {}, "cpuTotalMs": 42326.1, "monotonicMs": 1980275.4, "lagExcessP99MsNow": 1.01, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.536, "maxMs": 94.748, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2041, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 45565.7, "monotonicMs": 2040789.9, "lagExcessP99MsNow": 1.65, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.42, "maxMs": 196.213, "behindMs": 105}}}
+{"kind": "minute", "uptimeSeconds": 2101, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 47693.1, "monotonicMs": 2101010.5, "lagExcessP99MsNow": 1.31, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.539, "maxMs": 95.924, "behindMs": 59}}}
+{"kind": "minute", "uptimeSeconds": 2162, "roomSeats": {}, "cpuTotalMs": 50448.5, "monotonicMs": 2161552.1, "lagExcessP99MsNow": 0.99, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.289, "maxMs": 96.748, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2222, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 53659.5, "monotonicMs": 2221980.9, "lagExcessP99MsNow": 1.25, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.676, "maxMs": 99.214, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2282, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 55810.4, "monotonicMs": 2282187.1, "lagExcessP99MsNow": 1.14, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.383, "maxMs": 3.837, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2342, "roomSeats": {}, "cpuTotalMs": 59646.1, "monotonicMs": 2342389.2, "lagExcessP99MsNow": 1.31, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.676, "maxMs": 96.485, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2403, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 62206.9, "monotonicMs": 2402607.1, "lagExcessP99MsNow": 1.08, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.509, "maxMs": 106.126, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2463, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 64273.8, "monotonicMs": 2462811.9, "lagExcessP99MsNow": 1.1, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.3, "maxMs": 3.85, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2523, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 67802, "monotonicMs": 2523114.5, "lagExcessP99MsNow": 1.19, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.402, "maxMs": 2.744, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2583, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 70266.4, "monotonicMs": 2583331.7, "lagExcessP99MsNow": 1.4, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.22, "maxMs": 0.448, "behindMs": 0}, "golden-gate": {"p95Ms": 0.718, "maxMs": 78.896, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2644, "roomSeats": {"golden-gate": [6]}, "cpuTotalMs": 72822.5, "monotonicMs": 2643555, "lagExcessP99MsNow": 1.18, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.564, "maxMs": 101.785, "behindMs": 102}}}
+{"kind": "minute", "uptimeSeconds": 2704, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 77255.5, "monotonicMs": 2703772.4, "lagExcessP99MsNow": 1.97, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.234, "maxMs": 0.234, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2764, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 79579.9, "monotonicMs": 2763964.4, "lagExcessP99MsNow": 0.99, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.352, "maxMs": 0.357, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2824, "roomSeats": {}, "cpuTotalMs": 82034.5, "monotonicMs": 2824178.1, "lagExcessP99MsNow": 0.22, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 2885, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 85243.4, "monotonicMs": 2884703.9, "lagExcessP99MsNow": 0.79, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.306, "maxMs": 0.612, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 2945, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 87596.5, "monotonicMs": 2945253.6, "lagExcessP99MsNow": 0.93, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.978, "maxMs": 1.211, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3005, "roomSeats": {}, "cpuTotalMs": 90902.9, "monotonicMs": 3005476.5, "lagExcessP99MsNow": 0.92, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3066, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 94120.1, "monotonicMs": 3065695.8, "lagExcessP99MsNow": 0.95, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.338, "maxMs": 0.734, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3126, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 96261.7, "monotonicMs": 3125916.9, "lagExcessP99MsNow": 0.82, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.204, "maxMs": 0.344, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3186, "roomSeats": {}, "cpuTotalMs": 99821.5, "monotonicMs": 3186126.6, "lagExcessP99MsNow": 11.79, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3246, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 102479.1, "monotonicMs": 3246344.7, "lagExcessP99MsNow": 0.9, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.353, "maxMs": 0.762, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3307, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 104516.5, "monotonicMs": 3306554.7, "lagExcessP99MsNow": 90.01, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3367, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 108812.8, "monotonicMs": 3366772, "lagExcessP99MsNow": 4.07, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.84, "maxMs": 3.252, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3427, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 111378.6, "monotonicMs": 3426987.5, "lagExcessP99MsNow": 0.92, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.81, "maxMs": 1.313, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3487, "roomSeats": {"coastal-launch": [6]}, "cpuTotalMs": 113891.9, "monotonicMs": 3487209, "lagExcessP99MsNow": 0.88, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3547, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 117571.5, "monotonicMs": 3547423.9, "lagExcessP99MsNow": 0.94, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.251, "maxMs": 1.083, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3608, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 119850.5, "monotonicMs": 3607644.3, "lagExcessP99MsNow": 1.02, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.732, "maxMs": 1.333, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3668, "roomSeats": {}, "cpuTotalMs": 122482.3, "monotonicMs": 3667860, "lagExcessP99MsNow": 3.15, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3728, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 126325.3, "monotonicMs": 3728401.9, "lagExcessP99MsNow": 1.53, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.555, "maxMs": 3.799, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3789, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 128689.8, "monotonicMs": 3788680.5, "lagExcessP99MsNow": 1.32, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.753, "maxMs": 101.833, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3849, "roomSeats": {}, "cpuTotalMs": 132225.4, "monotonicMs": 3848899, "lagExcessP99MsNow": 1.12, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 3909, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 135028.9, "monotonicMs": 3909104.3, "lagExcessP99MsNow": 2.14, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.376, "maxMs": 1.829, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 3969, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 136991.2, "monotonicMs": 3969334, "lagExcessP99MsNow": 2.78, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.181, "maxMs": 0.322, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4030, "roomSeats": {}, "cpuTotalMs": 140344.3, "monotonicMs": 4029624.6, "lagExcessP99MsNow": 0.89, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.232, "maxMs": 0.453, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4090, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 143046, "monotonicMs": 4089842.5, "lagExcessP99MsNow": 0.99, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.875, "maxMs": 29.412, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4150, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 145213.2, "monotonicMs": 4150044.9, "lagExcessP99MsNow": 0.76, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 4210, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 149151.8, "monotonicMs": 4210257.9, "lagExcessP99MsNow": 0.96, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.329, "maxMs": 1.361, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4270, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 151507.6, "monotonicMs": 4270477.7, "lagExcessP99MsNow": 1.8, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.471, "maxMs": 1.346, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4331, "roomSeats": {"coastal-launch": [6]}, "cpuTotalMs": 153805.7, "monotonicMs": 4330682.5, "lagExcessP99MsNow": 1.17, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 4391, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 157082.5, "monotonicMs": 4390890.3, "lagExcessP99MsNow": 0.96, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.257, "maxMs": 0.519, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4451, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 159371.4, "monotonicMs": 4451104.6, "lagExcessP99MsNow": 0.99, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.659, "maxMs": 13.453, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4511, "roomSeats": {}, "cpuTotalMs": 162412, "monotonicMs": 4511311.7, "lagExcessP99MsNow": 0.78, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 4571, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 166104.4, "monotonicMs": 4571504.6, "lagExcessP99MsNow": 1.84, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.44, "maxMs": 4.248, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4632, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 168782, "monotonicMs": 4631717.5, "lagExcessP99MsNow": 2.69, "stepsLastMinute": {"coastal-launch": {"p95Ms": 1.023, "maxMs": 7.947, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4692, "roomSeats": {}, "cpuTotalMs": 172561.9, "monotonicMs": 4691923.7, "lagExcessP99MsNow": 0.95, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.282, "maxMs": 2.42, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4752, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 175648.9, "monotonicMs": 4752133.8, "lagExcessP99MsNow": 3.84, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.579, "maxMs": 14.671, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4812, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 177969.5, "monotonicMs": 4812325.5, "lagExcessP99MsNow": 80.77, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 4873, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 182527.4, "monotonicMs": 4872539.3, "lagExcessP99MsNow": 1.88, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.976, "maxMs": 199.283, "behindMs": 171}}}
+{"kind": "minute", "uptimeSeconds": 4933, "roomSeats": {"golden-gate": [6, 4]}, "cpuTotalMs": 185286, "monotonicMs": 4932747.9, "lagExcessP99MsNow": 1.45, "stepsLastMinute": {"golden-gate": {"p95Ms": 0.692, "maxMs": 5.056, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 4993, "roomSeats": {"coastal-launch": [6]}, "cpuTotalMs": 188073.8, "monotonicMs": 4992967.7, "lagExcessP99MsNow": 0.82, "stepsLastMinute": {}}
+{"kind": "minute", "uptimeSeconds": 5053, "roomSeats": {"coastal-launch": [6, 4]}, "cpuTotalMs": 192164.7, "monotonicMs": 5053177, "lagExcessP99MsNow": 1.08, "stepsLastMinute": {"coastal-launch": {"p95Ms": 0.276, "maxMs": 2.054, "behindMs": 0}}}
+{"kind": "minute", "uptimeSeconds": 5114, "roomSeats": {}, "cpuTotalMs": 193007.2, "monotonicMs": 5113744.8, "lagExcessP99MsNow": 0.28, "stepsLastMinute": {}}
+{"kind": "stepsLastHour", "value": {"golden-gate": {"samples": 137912, "meanMs": 0.336, "medianMs": 0.23, "p95Ms": 0.836, "maxMs": 207.6, "minutes": 33, "behindMs": 900}, "coastal-launch": {"samples": 137946, "meanMs": 0.248, "medianMs": 0.187, "p95Ms": 0.712, "maxMs": 196.213, "minutes": 35, "behindMs": 995}}}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 337, "elapsedMs": 98.233, "threadCpuMs": 2.077, "gcMs": 0.2, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "enqueue", "circuit": "coastal-launch", "tick": 366, "elapsedMs": 94.15, "threadCpuMs": null, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 387, "elapsedMs": 185.238, "threadCpuMs": null, "gcMs": 84.1, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 413, "elapsedMs": 96.995, "threadCpuMs": 1.075, "gcMs": 96.2, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1006, "elapsedMs": 102.277, "threadCpuMs": 4.399, "gcMs": 100.8, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 979, "elapsedMs": 202.543, "threadCpuMs": null, "gcMs": 100.8, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1144, "elapsedMs": 50.355, "threadCpuMs": 0.244, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "frame", "circuit": "coastal-launch", "tick": 1650, "elapsedMs": 83.112, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2837, "elapsedMs": 97.114, "threadCpuMs": 1.043, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2855, "elapsedMs": 199.168, "threadCpuMs": null, "gcMs": 97.9, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 303, "elapsedMs": 65.61, "threadCpuMs": 0.988, "gcMs": 0.2, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 309, "elapsedMs": 64.104, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 544, "elapsedMs": 101.6, "threadCpuMs": 3.62, "gcMs": 2.5, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 535, "elapsedMs": 296.288, "threadCpuMs": null, "gcMs": 99.7, "periods": 11, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 629, "elapsedMs": 79.472, "threadCpuMs": 0.187, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 642, "elapsedMs": 95.301, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 898, "elapsedMs": 93.882, "threadCpuMs": 1.072, "gcMs": 0, "periods": 15, "throttledPeriods": 15}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 898, "elapsedMs": 196.692, "threadCpuMs": null, "gcMs": 0.4, "periods": 13, "throttledPeriods": 13}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 936, "elapsedMs": 98.137, "threadCpuMs": 2.017, "gcMs": 0.3, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 937, "elapsedMs": 504.944, "threadCpuMs": null, "gcMs": 292.2, "periods": 17, "throttledPeriods": 17}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1002, "elapsedMs": 52.145, "threadCpuMs": 0.731, "gcMs": 51.7, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1325, "elapsedMs": 82.41, "threadCpuMs": 1.092, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1416, "elapsedMs": 198.609, "threadCpuMs": 3.796, "gcMs": 2.8, "periods": 7, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1407, "elapsedMs": 302.222, "threadCpuMs": null, "gcMs": 3.2, "periods": 7, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1658, "elapsedMs": 84.73, "threadCpuMs": 1.058, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 1761, "elapsedMs": 67.295, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2133, "elapsedMs": 65.768, "threadCpuMs": 0.811, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 417, "elapsedMs": 50.236, "threadCpuMs": 0.083, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 493, "elapsedMs": 82.572, "threadCpuMs": 1.057, "gcMs": 0.2, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 707, "elapsedMs": 101.024, "threadCpuMs": 3.332, "gcMs": 99.9, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 729, "elapsedMs": 246.727, "threadCpuMs": null, "gcMs": 100.8, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2713, "elapsedMs": 136.021, "threadCpuMs": null, "gcMs": 0.3, "periods": 5, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 326, "elapsedMs": 97.92, "threadCpuMs": 3.705, "gcMs": 2.7, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 368, "elapsedMs": 204.599, "threadCpuMs": null, "gcMs": 99.8, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2552, "elapsedMs": 95.243, "threadCpuMs": 1.07, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 320, "elapsedMs": 71.726, "threadCpuMs": 1.012, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 320, "elapsedMs": 184.68, "threadCpuMs": null, "gcMs": 10.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2323, "elapsedMs": 174.043, "threadCpuMs": null, "gcMs": 0.6, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 0, "elapsedMs": 89.248, "threadCpuMs": null, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 314, "elapsedMs": 102.757, "threadCpuMs": 3.031, "gcMs": 3.1, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 342, "elapsedMs": 203.948, "threadCpuMs": null, "gcMs": 3.6, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 345, "elapsedMs": 91.068, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 2052, "elapsedMs": 93.437, "threadCpuMs": null, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 773, "elapsedMs": 91.99, "threadCpuMs": 1.064, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 773, "elapsedMs": 199.022, "threadCpuMs": null, "gcMs": 2.8, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 2778, "elapsedMs": 102.423, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2786, "elapsedMs": 156.059, "threadCpuMs": null, "gcMs": 7.1, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2789, "elapsedMs": 94.748, "threadCpuMs": 0.96, "gcMs": 0, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 362, "elapsedMs": 196.213, "threadCpuMs": 2.139, "gcMs": 0, "periods": 8, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 360, "elapsedMs": 301.043, "threadCpuMs": null, "gcMs": 3.4, "periods": 8, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2568, "elapsedMs": 98.357, "threadCpuMs": 1.098, "gcMs": 0, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2570, "elapsedMs": 200.153, "threadCpuMs": null, "gcMs": 3.7, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 383, "elapsedMs": 95.924, "threadCpuMs": 1.002, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 384, "elapsedMs": 200.407, "threadCpuMs": null, "gcMs": 9.0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2745, "elapsedMs": 96.748, "threadCpuMs": 1.077, "gcMs": 0.3, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 0, "elapsedMs": 89.086, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 429, "elapsedMs": 97.936, "threadCpuMs": 1.025, "gcMs": 0, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 432, "elapsedMs": 91.065, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 428, "elapsedMs": 200.97, "threadCpuMs": null, "gcMs": 6.9, "periods": 6, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2332, "elapsedMs": 160.501, "threadCpuMs": null, "gcMs": 1.0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2339, "elapsedMs": 99.214, "threadCpuMs": 1.076, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1967, "elapsedMs": 96.485, "threadCpuMs": 0.776, "gcMs": 96.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1986, "elapsedMs": 198.758, "threadCpuMs": null, "gcMs": 194.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "frame", "circuit": "coastal-launch", "tick": 0, "elapsedMs": 98.986, "threadCpuMs": null, "gcMs": 98.8, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1899, "elapsedMs": 106.126, "threadCpuMs": 4.131, "gcMs": 8.7, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1854, "elapsedMs": 198.097, "threadCpuMs": null, "gcMs": 8.7, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 907, "elapsedMs": 72.009, "threadCpuMs": 0.744, "gcMs": 71.4, "periods": 3, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1701, "elapsedMs": 97.699, "threadCpuMs": 1.078, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1687, "elapsedMs": 170.043, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 737, "elapsedMs": 95.076, "threadCpuMs": 1.069, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 747, "elapsedMs": 94.127, "threadCpuMs": null, "gcMs": 0, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 739, "elapsedMs": 299.026, "threadCpuMs": null, "gcMs": 102.2, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 965, "elapsedMs": 51.947, "threadCpuMs": 0.671, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2768, "elapsedMs": 90.721, "threadCpuMs": 0.67, "gcMs": 0, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2769, "elapsedMs": 294.604, "threadCpuMs": null, "gcMs": 98.6, "periods": 6, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 437, "elapsedMs": 95.031, "threadCpuMs": 0.961, "gcMs": 94.3, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 444, "elapsedMs": 197.422, "threadCpuMs": null, "gcMs": 185.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 533, "elapsedMs": 99.802, "threadCpuMs": 0.794, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 523, "elapsedMs": 203.346, "threadCpuMs": null, "gcMs": 2.9, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2835, "elapsedMs": 136.769, "threadCpuMs": null, "gcMs": 0.5, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 492, "elapsedMs": 99.856, "threadCpuMs": 1.475, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 522, "elapsedMs": 200.265, "threadCpuMs": null, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 504, "elapsedMs": 87.52, "threadCpuMs": null, "gcMs": 0, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 516, "elapsedMs": 74.564, "threadCpuMs": null, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2929, "elapsedMs": 78.512, "threadCpuMs": 0.387, "gcMs": 0, "periods": 2, "throttledPeriods": 2}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1876, "elapsedMs": 97.212, "threadCpuMs": 1.039, "gcMs": 0, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1872, "elapsedMs": 209.105, "threadCpuMs": null, "gcMs": 98.6, "periods": 3, "throttledPeriods": 3}
+{"kind": "stall", "stall": "frame", "circuit": "coastal-launch", "tick": 1188, "elapsedMs": 92.073, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1177, "elapsedMs": 202.776, "threadCpuMs": null, "gcMs": 6.0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1197, "elapsedMs": 93.71, "threadCpuMs": 1.386, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1147, "elapsedMs": 187.443, "threadCpuMs": null, "gcMs": 0.6, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1153, "elapsedMs": 96.37, "threadCpuMs": 1.028, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 896, "elapsedMs": 103.894, "threadCpuMs": 3.728, "gcMs": 3.0, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 924, "elapsedMs": 302.175, "threadCpuMs": null, "gcMs": 97.8, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 177, "elapsedMs": 64.316, "threadCpuMs": null, "gcMs": 0, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1738, "elapsedMs": 98.191, "threadCpuMs": 4.468, "gcMs": 3.3, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1776, "elapsedMs": 199.833, "threadCpuMs": null, "gcMs": 3.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1168, "elapsedMs": 141.404, "threadCpuMs": null, "gcMs": 0.5, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 1215, "elapsedMs": 96.376, "threadCpuMs": 1.069, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 1201, "elapsedMs": 199.528, "threadCpuMs": null, "gcMs": 98.7, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 951, "elapsedMs": 245.079, "threadCpuMs": null, "gcMs": 0.8, "periods": 10, "throttledPeriods": 8}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 929, "elapsedMs": 85.861, "threadCpuMs": 1.142, "gcMs": 85.3, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 969, "elapsedMs": 87.338, "threadCpuMs": null, "gcMs": 87.3, "periods": 8, "throttledPeriods": 8}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2979, "elapsedMs": 141.479, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2985, "elapsedMs": 90.276, "threadCpuMs": 1.03, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 527, "elapsedMs": 101.833, "threadCpuMs": 3.169, "gcMs": 2.2, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 534, "elapsedMs": 192.446, "threadCpuMs": null, "gcMs": 2.8, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 558, "elapsedMs": 80.206, "threadCpuMs": null, "gcMs": 0, "periods": 1, "throttledPeriods": 1}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2484, "elapsedMs": 96.215, "threadCpuMs": 1.069, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2489, "elapsedMs": 198.783, "threadCpuMs": null, "gcMs": 2.6, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2226, "elapsedMs": 97.16, "threadCpuMs": 1.072, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2231, "elapsedMs": 199.357, "threadCpuMs": null, "gcMs": 96.9, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 319, "elapsedMs": 183.606, "threadCpuMs": null, "gcMs": 0.5, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 333, "elapsedMs": 92.44, "threadCpuMs": 4.431, "gcMs": 3.7, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2564, "elapsedMs": 206.651, "threadCpuMs": null, "gcMs": 95.6, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2567, "elapsedMs": 103.322, "threadCpuMs": 0.675, "gcMs": 103.0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 352, "elapsedMs": 207.6, "threadCpuMs": 4.758, "gcMs": 5.8, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 366, "elapsedMs": 304.554, "threadCpuMs": null, "gcMs": 13.3, "periods": 9, "throttledPeriods": 6}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2035, "elapsedMs": 98.34, "threadCpuMs": 1.079, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2048, "elapsedMs": 203.403, "threadCpuMs": null, "gcMs": 3.0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "enqueue", "circuit": "golden-gate", "tick": 1908, "elapsedMs": 98.049, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1887, "elapsedMs": 96.21, "threadCpuMs": 1.084, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1908, "elapsedMs": 199.861, "threadCpuMs": null, "gcMs": 2.7, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 2150, "elapsedMs": 98.369, "threadCpuMs": 1.07, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2107, "elapsedMs": 172.945, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 2241, "elapsedMs": 265.911, "threadCpuMs": null, "gcMs": 6.2, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "frame", "circuit": "golden-gate", "tick": 1362, "elapsedMs": 98.703, "threadCpuMs": null, "gcMs": 0, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 1363, "elapsedMs": 197.882, "threadCpuMs": null, "gcMs": 3.6, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 1365, "elapsedMs": 95.535, "threadCpuMs": 0.996, "gcMs": 0, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 988, "elapsedMs": 100.871, "threadCpuMs": 3.807, "gcMs": 3.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 995, "elapsedMs": 297.76, "threadCpuMs": null, "gcMs": 3.1, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 3585, "elapsedMs": 185.174, "threadCpuMs": null, "gcMs": 0.3, "periods": 4, "throttledPeriods": 3}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 927, "elapsedMs": 99.204, "threadCpuMs": 3.66, "gcMs": 3.2, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 947, "elapsedMs": 202.596, "threadCpuMs": null, "gcMs": 3.8, "periods": 7, "throttledPeriods": 7}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 3238, "elapsedMs": 199.283, "threadCpuMs": 4.594, "gcMs": 3.1, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 3219, "elapsedMs": 367.641, "threadCpuMs": null, "gcMs": 100.1, "periods": 6, "throttledPeriods": 6}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 637, "elapsedMs": 176.393, "threadCpuMs": null, "gcMs": 0.4, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 653, "elapsedMs": 96.486, "threadCpuMs": 1.084, "gcMs": 0, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "tick-gap", "circuit": "golden-gate", "tick": 2673, "elapsedMs": 137.23, "threadCpuMs": null, "gcMs": 0.7, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "golden-gate", "tick": 2614, "elapsedMs": 101.538, "threadCpuMs": 3.842, "gcMs": 101.2, "periods": 4, "throttledPeriods": 4}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 936, "elapsedMs": 73.936, "threadCpuMs": 0.893, "gcMs": 0.3, "periods": 2, "throttledPeriods": 1}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 938, "elapsedMs": 188.808, "threadCpuMs": null, "gcMs": 0.6, "periods": 5, "throttledPeriods": 5}
+{"kind": "stall", "stall": "step", "circuit": "coastal-launch", "tick": 3581, "elapsedMs": 99.385, "threadCpuMs": 1.068, "gcMs": 0, "periods": 5, "throttledPeriods": 4}
+{"kind": "stall", "stall": "tick-gap", "circuit": "coastal-launch", "tick": 3567, "elapsedMs": 163.363, "threadCpuMs": null, "gcMs": 0, "periods": 5, "throttledPeriods": 4}

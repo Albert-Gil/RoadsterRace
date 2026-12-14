@@ -1,0 +1,34 @@
+diff --git a/src/core/simulation.ts b/src/core/simulation.ts
+index 8a626f0..309f8ea 100644
+--- a/src/core/simulation.ts
++++ b/src/core/simulation.ts
+@@ -7,7 +7,7 @@ import { DEFAULT_LAPS, validateLapCount } from './race-options';
+ import { RULES } from './rules';
+ import { createContactLog, stepRacers } from './stepping';
+ import type { Ability, CompiledRoute, Point, RaceEvent, RaceState, RuleOutcome, TrackDefinition } from './types';
+-import { branchDistanceBelow, flightGravity, FLIGHT_RULES, groundHeight, jumpCoordinates, rampAt, supported, takeoffCrossing,terrainTakeoffCrossing, vehicleSupported } from './support';
++import { branchDistanceBelow, branchProjection, flightGravity, FLIGHT_RULES, groundHeight, jumpCoordinates, rampAt, supported, takeoffCrossing,terrainTakeoffCrossing, vehicleSupported } from './support';
+ import { locateRoad, roadPoint } from './elevation';
+ import { permittedHopBarriers } from './hop-shortcuts';
+ import { trackSurface } from './surfaces';
+@@ -33,7 +33,7 @@ export function sampleSurface(position: Point, track: TrackDefinition) {
+   if(track.decks&&deckAt(position,track)?.racingSurface||track.pavedAreas?.some(area=>insidePolygon(position,area)))return{sandAmount:0,grip:profile.grip,response:RULES.asphaltResponse,drag:profile.drag,surface:profile.road};
+   const road = track.sections ? locateRoad(position,track) : projectToPolylineNear(position, track.centerline, track.distances);
+   // Only a branch closer than the road matters here, so the road distance bounds the branch search (B05).
+-  const branch = track.sections ? undefined : branchDistanceBelow(position, track, road.distance); if (branch !== undefined) road.distance = branch;
++  const branch = track.sections ? undefined : branchProjection(position, track); if (branch && branch.distance < road.distance) road.distance = branch.distance;
+   const edge = (track.roadWidth - track.carWidth) / 2;
+   const sandAmount = clamp((road.distance - edge) / RULES.surfaceTransition, 0, 1);
+   return { sandAmount, grip: lerp(profile.grip, profile.looseGrip, sandAmount), response: lerp(RULES.asphaltResponse, RULES.sandResponse, sandAmount), drag: profile.drag, surface: sandAmount > .25 ? profile.loose : profile.road };
+diff --git a/src/core/support.ts b/src/core/support.ts
+index 6d614a1..b772b66 100644
+--- a/src/core/support.ts
++++ b/src/core/support.ts
+@@ -163,6 +163,7 @@ export function branchDistanceBelow(p: Point, track: TrackDefinition, limit: num
+ export function branchProjection(p: Point, track: TrackDefinition) {
+   let best: (ReturnType<typeof projectToPolyline> & { manualHop: boolean }) | undefined;
+   for (const j of branchesOf(track)) {
++    if (best && boundsDistance(p, j.branch) > best.distance + BOUNDS_MARGIN) continue;
+     const ds = branchLengths(j.branch), projection = projectToPolyline(p, j.branch, ds);
+     const along = projection.progress / ds.at(-1)!;
+     const candidate = { ...projection, progress: lerp(j.entryProgress, j.exitProgress, along), manualHop: !('rampLength' in j) };

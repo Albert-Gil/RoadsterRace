@@ -1,0 +1,71 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git push origin main)"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push --tags*)",
+      "Bash(git push * --tags*)",
+      "Bash(git push --all*)",
+      "Bash(git push --mirror*)",
+      "Bash(git reset --hard *)",
+      "Bash(git clean *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh release *)",
+      "Bash(npm publish *)",
+      "Bash(pnpm publish *)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/block-dangerous.mjs"
+          }
+        ]
+      }
+    ]
+  },
+  "enabledPlugins": {
+    "codex@openai-codex": true,
+    "unity@synced": true,
+    "github@synced": true,
+    "code-review@synced": true,
+    "canva@synced": false,
+    "supaflow@synced": false,
+    "agent-engineering@synced": false,
+    "mobile-app-design@synced": false,
+    "game-trend-skills@synced": false,
+    "agent-design@synced": false,
+    "agent-evaluation@synced": false,
+    "agent-debugging@synced": false,
+    "contentasoft-cad-converter@synced": false,
+    "zizi-skills@synced": false,
+    "image-deep-research@synced": false,
+    "desktop-commander@synced": false,
+    "unity-perf@synced": false,
+    "senior-engineering-partner@synced": false,
+    "productivity@synced": false,
+    "pdf-viewer@synced": false,
+    "marketing@synced": false,
+    "engineering@synced": false,
+    "design@synced": false,
+    "data@synced": false,
+    "cowork-plugin-management@synced": false,
+    "wikipedia@synced": false,
+    "modern-web-guidance@synced": false,
+    "brightdata-plugin@synced": false,
+    "postiz@synced": false
+  }
+}
