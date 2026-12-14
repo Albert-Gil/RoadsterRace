@@ -1,0 +1,27 @@
+# Keep the screen awake in the foreground
+
+Status: proposed on 2026-12-14 from the owner's request. Implementation starts after owner approval. Proposed priority is P1 for the installed iOS test app and a U5 lifecycle acceptance requirement for native Unity. Existing U0.10 benchmarks can proceed on their assigned build.
+
+## Acceptance
+
+- While RoadsterRace is the active foreground app, the OS idle timeout must neither dim the display nor put the phone to sleep or auto-lock it. The policy applies at launch and after returning to the app, across Home, setup, drawing, waiting, countdown, racing, pause and results.
+- Restore the normal OS idle policy when RoadsterRace becomes inactive or moves to the background. Manual side-button lock, app switching and system interruptions continue to work. Do not change the user's device-wide Auto-Lock setting.
+- Scope is the installed Capacitor iOS app and its Unity replacement for iOS/iPadOS. Carry the same policy to the later Android export. Hosted Safari and browser-installed web apps are outside this proposal.
+
+## Tasks
+
+| ID | Work and allowed files | Role | Exit gate |
+| --- | --- | --- | --- |
+| IOS-01 | Apply the native UIKit idle-timer policy in the Capacitor app lifecycle under `ios/App/App/` (use the existing app/scene lifecycle). Update [iOS app documentation](../../IOS_APP.md) for the behavior and IPA verification. | Developer | The policy is applied on activation and released on deactivation/background. `pnpm typecheck`, `pnpm test`, `pnpm build` pass and the unsigned iOS workflow produces a fresh IPA. Record the commit and workflow run. |
+| IOS-01.1 | Install that IPA and run the iPhone procedure below. Record evidence in this plan. Depends on IOS-01. | Owner | The positive foreground, negative background and reactivation checks pass on the iPhone 16 Pro Max. |
+| IOS-02 | Implement the same policy in the Unity mobile app lifecycle using `Screen.sleepTimeout` under `unity/` and document it in `unity/README.md`. Schedule with [U5 Apple beta](native-unity-migration.md#migration-packages-and-gates). | Unity | The policy is set at launch and on resume and restored on loss of active state. Applicable Unity lifecycle tests and an iOS build pass, along with the repository handoff checks. Record the tested build. |
+| IOS-02.1 | Run the same procedure on the Unity iPhone build. Check iPad on hardware when the U5 device matrix is available and keep that result separately pending until tested. Record evidence in this plan. Depends on IOS-02. | Owner | Physical iPhone evidence is recorded for U5. The iPad result is recorded against the U5 device matrix when available. |
+| IOS-02.2 | Run the same procedure on a physical Android phone when the U7 export is ready. Record evidence in this plan. Any failure goes to the Unity role before Android release. | Owner | The Android build passes the foreground, background and reactivation checks. |
+
+## Physical procedure
+
+1. Use an unplugged device and a finite Auto-Lock or screen timeout, such as 30 seconds. Record device model, OS version, build and timeout. Confirm the unmodified OS policy with the app backgrounded and the device left idle on its Home Screen.
+2. Open RoadsterRace. Leave it untouched for longer than the configured timeout, plus a 15-second margin, on Home, at the drawing or waiting screen, during a race long enough to observe the full window, and at Pause or Results. Pass if the screen stays lit and unlocked in each state. Record the actual intervals and pass/fail.
+3. Background the app and check that the device again follows its idle timeout. Manually lock the phone while RoadsterRace is active, unlock it and return to RoadsterRace. Repeat one foreground idle check to confirm the policy is reapplied. Restore the tester's prior timeout after the run.
+
+Implementation references: [UIKit idle timer](https://developer.apple.com/documentation/uikit/uiapplication/isidletimerdisabled) and [Unity Screen.sleepTimeout](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Screen-sleepTimeout.html).

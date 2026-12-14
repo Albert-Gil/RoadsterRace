@@ -21,6 +21,8 @@ U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, 
 | U6 Cutover | Replace playable web and Capacitor distributions; stop their deployment workflows, remove obsolete client code only after parity and rollback plan. | Preserve reference tag/commit, portable fixtures and shared server contracts; verify native live service and rollback; owner approves retirement. |
 | U7 Android | Export same Unity project; adapt input, safe areas, audio, permissions, graphics and packaging. | Physical Android matrix and release approval. |
 
+The proposed [foreground screen policy](foreground-screen-awake.md#tasks) adds IOS-02 and IOS-02.1 to the U5 app lifecycle and IOS-02.2 to the U7 physical Android matrix, subject to owner approval.
+
 ## Rules and open decisions
 
 - Maintain one authoritative simulation contract and versioned fixtures. C# and TypeScript do not automatically share executable code; test equivalence.
