@@ -16,6 +16,21 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    // IOS-01: keep the screen awake only while RoadsterRace is the active foreground scene. The
+    // device-wide Auto-Lock setting is never changed; the normal idle policy returns as soon as the
+    // scene resigns active or enters the background (manual lock, app switch, calls, Control Centre).
+    func sceneDidBecomeActive(_ scene: UIScene) {
+        UIApplication.shared.isIdleTimerDisabled = true
+    }
+
+    func sceneWillResignActive(_ scene: UIScene) {
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) {
+        UIApplication.shared.isIdleTimerDisabled = false
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }

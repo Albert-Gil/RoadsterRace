@@ -71,6 +71,12 @@ them: one-year signing, TestFlight for other testers, and App Store distribution
   own if frames stay slow.
 - Draw, race, multiplayer touch pads, tutorial, tournaments, and that saved settings persist
   across app restarts.
+- **Screen stays awake (IOS-01).** With a finite Auto-Lock (for example 30 seconds), leave the app
+  untouched on Home, at drawing, during a race and at Pause/Results for longer than the timeout:
+  the screen must stay lit. Background the app and the device must follow its normal timeout
+  again; manual lock still works, and returning to the app re-applies the policy. Procedure and
+  record: [foreground-screen-awake](plans/pending/foreground-screen-awake.md#physical-procedure)
+  (IOS-01.1, pending until run on hardware).
 
 ## Building the app bundle locally
 
@@ -90,6 +96,11 @@ run it directly on a connected device with a free Apple ID (Signing & Capabiliti
   fades through Capacitor's built-in SystemBars plugin (`plugins.SystemBars.hidden` in
   `capacitor.config.ts`); Capacitor 8 does not let a subclass override
   `prefersHomeIndicatorAutoHidden`.
+- Idle timer (IOS-01): `SceneDelegate` sets `UIApplication.shared.isIdleTimerDisabled = true` in
+  `sceneDidBecomeActive` and back to `false` in `sceneWillResignActive` and `sceneDidEnterBackground`
+  (the app uses scenes, so the `AppDelegate` lifecycle stubs are not called). It never touches the
+  device-wide Auto-Lock setting. `tests/unit/ios-idle-timer.test.ts` guards the source; the unsigned
+  IPA workflow compiles it. The web client's own Screen Wake Lock (IOS-03) may also run in the web view.
 - `cap sync` regenerates `ios/App/CapApp-SPM/Package.swift` (Swift Package Manager; no
   CocoaPods). `ios/App/App/public` and `capacitor.config.json` are generated and ignored by git.
 - App icon and launch images come from `public/assets/mark.svg` via
