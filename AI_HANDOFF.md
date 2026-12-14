@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-14 | [IOS-01](docs/plans/pending/foreground-screen-awake.md#tasks): native idle-timer policy in the Capacitor iOS app | `ios/App/App/SceneDelegate.swift`, `tests/unit/` (new guard test), `docs/IOS_APP.md`, `docs/plans/pending/foreground-screen-awake.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - Claude Code (Developer) - IOS-01: native idle timer in the Capacitor iOS app
+
+- **Commits.** `ea83430` claim, `bcb7d5a` implementation, tests, docs and queue, then this release (documentation only).
+- **Deployed.** `bcb7d5a` pushed with `git push origin main`. GitHub Pages workflow run 49336695070 green (unit, browser, private-duels, verify groups, deploy, public-smoke); the web bundle is unchanged apart from the rebuild. iOS unsigned IPA workflow run 49336695103 green, so the Swift compiles and a fresh IPA is in that run's artifacts. No Render deployment.
+- **Implemented.** `ios/App/App/SceneDelegate.swift`: `sceneDidBecomeActive` sets `UIApplication.shared.isIdleTimerDisabled = true`; `sceneWillResignActive` and `sceneDidEnterBackground` set it to `false`. The app uses scenes, so the `AppDelegate` stubs carry no policy. The device-wide Auto-Lock setting is untouched. Details in the [plan](docs/plans/pending/foreground-screen-awake.md#ios-01-behavior-and-limits-implemented-2026-12-14) and [IOS_APP.md](docs/IOS_APP.md).
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,770 passed, 19 skipped, includes 3 new in `tests/unit/ios-idle-timer.test.ts`) and `pnpm build` passed, run through `test-runner`. The new test is a source guard (Swift cannot be compiled on Windows). Not run: `pnpm test:legacy` and local browser suites (no `src/` change; CI browser suites ran green).
+- **Tools.** No skills or plugins. `test-runner` for the checks; `explore` not used.
+- **Limits.** Compilation is verified by the IPA workflow; behavior on a device is not (IOS-01.1). An iOS Low Power Mode or system policy could still affect the screen. The Capacitor web view may also run the IOS-03 web lock; the two do not conflict.
+- **Unresolved.** No OI or owner Q ids.
+- **Next action.** Owner runs [IOS-01.1](docs/plans/PROGRESS.md#next-queue): download the IPA from run 49336695103, install it with Sideloadly ([steps](docs/IOS_APP.md#3-install-with-sideloadly)) and follow the [physical procedure](docs/plans/pending/foreground-screen-awake.md#physical-procedure); IOS-03.1 can run in the same session. No Developer item is queued after this one.
 
 ### 2026-12-14 - Claude Code (Developer) - IOS-03: screen wake lock on GitHub Pages
 
