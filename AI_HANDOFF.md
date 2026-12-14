@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Plan three-second start ghosting | `AI_HANDOFF.md`, `docs/plans/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - Three-second starting ghost period
+
+- **Commits.** `be57c95` claim, `9ffed43` tree restoration, `9cfb925` plan, then this release. The initial claim briefly omitted other repository files. The restoration's tree was verified against the prior head and differed only in the claim header. The final tree changes only documentation; no intended Pages, iOS or Render deployment.
+- **Recorded.** [GAME-06](docs/plans/pending/starting-ghost-duration.md) applies the owner's three-second starting contact window after U0.12 freezes the reference. GAME-06.1 coordinates online compatibility and deployment, GAME-06.2 covers device checks, and GAME-06.3 carries the rule into Unity.
+- **Checks.** Compared the restoration and final trees with the prior published head. Reused typecheck, build and unit results for identical executable code (1,753 passed, 19 skipped). No browser, duel or device checks in this planning turn.
+- **Next action.** Queue [GAME-06](docs/plans/pending/starting-ghost-duration.md#tasks) when U0.12 records the reference tag.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 portrait orientation recorded
 
