@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { BENCH_KEY, BENCH_SCHEMA, PROBE_INTERVAL_MS, RacingClock, TEN_MINUTES_MS, addProbe, addRace, effectiveFps, exportJson, freshRecord, loadRecord, probeFrom, saveRecord, type NativeSnapshot, type RaceContext } from '../../src/app/benchmark';
+import { BENCH_KEY, BENCH_SCHEMA, PROBE_INTERVAL_MS, TEN_MINUTES_MS, addProbe, addRace, effectiveFps, exportJson, freshRecord, loadRecord, nextProbeDue, probeFrom, saveRecord, type NativeSnapshot, type RaceContext } from '../../src/app/benchmark';
 import { createBenchmark, startBenchmark } from '../../src/app/benchmark-runtime';
 import { RaceSampler, type SampleEnd } from '../../src/presentation/race-sampler';
 import { benchmarkGroup, settingsPanel } from '../../src/ui/panels/settings';
@@ -65,32 +65,103 @@ describe('benchmark record (U0.10)', () => {
     expect(json.scope.memory).toMatch(/app process only/);
     expect(json.scope.memory).toMatch(/not total memory/);
   });
-  it('racing clock counts only racing phases', () => {
-    const c = new RacingClock();
-    c.phase(false, 0); c.phase(true, 1000); c.phase(false, 4000); c.phase(false, 9000); c.phase(true, 10_000);
-    expect(c.elapsed(12_000)).toBe(5000);
-    c.reset(12_000); expect(c.elapsed(20_000)).toBe(0);
+  it('schedules readings on racing time: every interval, and exactly at ten minutes when that comes first (U0.10.1 F1)', () => {
+    expect(nextProbeDue(0)).toBe(PROBE_INTERVAL_MS);
+    expect(nextProbeDue(TEN_MINUTES_MS - 1000)).toBe(TEN_MINUTES_MS);
+    expect(nextProbeDue(TEN_MINUTES_MS)).toBe(TEN_MINUTES_MS + PROBE_INTERVAL_MS);
   });
 });
 
 describe('benchmark runtime (U0.10)', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
   it('negative control: collects nothing outside the native iOS app', () => {
-    expect(createBenchmark('local')).toBeNull();
+    expect(createBenchmark('local', () => undefined)).toBeNull();
     expect(benchmarkGroup(undefined)).toBe('');
     expect(settingsPanel({ soundOn: true, graphics: { choice: 'auto', level: 'medium', renderer: 'webgl2', activeRenderer: 'webgl2' }, buildId: 'local' })).not.toContain('bench-export');
   });
-  it('records a race with start and end readings, and reads only while racing', async () => {
+  /** A runtime on fake timers whose race sampler clock (`sampled`) only moves when the test says so. */
+  function runtime(stored?: ReturnType<typeof freshRecord>) {
     vi.useFakeTimers(); vi.stubGlobal('document', { hidden: false });
-    const storage = new MemoryStorage() as unknown as Storage;
-    const probe = { snapshot: vi.fn(async () => snapshot()), share: vi.fn(async (_options: { filename: string; json: string }) => ({ completed: true })) };
-    const bench = startBenchmark('ios-77', probe, storage);
+    const storage = new MemoryStorage();
+    if (stored) saveRecord(storage, stored);
+    let hold = false, next = snapshot();
+    const pending: (() => void)[] = [];
+    const probe = {
+      snapshot: vi.fn((): Promise<NativeSnapshot> => { const s = next; return hold ? new Promise(res => pending.push(() => res(s))) : Promise.resolve(s); }),
+      share: vi.fn(async (_options: { filename: string; json: string }) => ({ completed: true })),
+    };
+    const clock = { sampled: 0 };
+    const bench = startBenchmark('ios-77', probe, storage as unknown as Storage, () => clock.sampled);
+    const saved = () => JSON.parse(storage.getItem(BENCH_KEY)!);
+    /** Wall seconds pass; the sampler's racing time grows by `racingMs` of them (the rest was loading, covered or hidden). */
+    const wall = async (wallMs: number, racingMs = wallMs) => { for (let t = 0; t < wallMs; t += 1000) { clock.sampled += Math.min(1000, Math.max(0, racingMs - t)); await vi.advanceTimersByTimeAsync(1000); } };
+    return { bench, probe, clock, storage, saved, wall, hold: (value: boolean, snap = snapshot()) => { hold = value; next = snap; }, release: async () => { pending.splice(0).forEach(f => f()); await vi.advanceTimersByTimeAsync(0); } };
+  }
+  const preloaded = (racingMs: number) => { const r = freshRecord('ios-77', new Date()); r.racingMs = racingMs; return r; };
+  it('F1: loading time in the racing phase does not move the ten-minute reading earlier', async () => {
+    const t = runtime(preloaded(TEN_MINUTES_MS - 1000));
+    await t.wall(0); t.bench.raceStarted(); t.bench.phase(true);
+    await t.wall(16_000, 500); // sixteen wall seconds in the racing phase (loading, covered), only 0.5 s of them drawn racing
+    expect(t.saved().tenMinute).toBeNull();
+    expect(t.saved().probes.every((p: { racingMs: number }) => p.racingMs < TEN_MINUTES_MS)).toBe(true);
+    t.bench.phase(false); t.bench.raceEnded(context, race([500]));
+    await t.release(); await vi.advanceTimersByTimeAsync(0);
+    expect(t.saved().racingMs).toBe(TEN_MINUTES_MS - 500);
+    expect(t.saved().tenMinute).toBeNull(); // the finished total is under ten minutes, so no reading may claim ten
+  });
+  it('F1: the ten-minute reading comes at ten minutes of racing time, not seconds later and not on a paused tick', async () => {
+    const t = runtime(preloaded(TEN_MINUTES_MS - 5000));
+    await t.wall(0); t.bench.raceStarted(); t.bench.phase(true);
+    await t.wall(3000);
+    t.bench.phase(false); await t.wall(60_000, 0); // paused across many ticks: no racing time, no reading
+    expect(t.saved().tenMinute).toBeNull();
+    t.bench.phase(true); await t.wall(2000);
+    const ten = t.saved().tenMinute;
+    expect(ten.racingMs).toBeGreaterThanOrEqual(TEN_MINUTES_MS);
+    expect(ten.racingMs).toBeLessThan(TEN_MINUTES_MS + 1000 + 1);
+  });
+  it('F1: the first reading of a race comes one interval of racing time in, even after a long pause', async () => {
+    const t = runtime();
+    await t.wall(0); t.bench.raceStarted(); t.bench.phase(true);
+    await t.wall(14_000); t.bench.phase(false); await t.wall(60_000, 0); t.bench.phase(true);
+    await t.wall(2000);
+    const during = t.saved().probes.filter((p: { racingMs: number }) => p.racingMs > 0);
+    expect(during).toHaveLength(1);
+    expect(during[0].racingMs).toBeGreaterThanOrEqual(PROBE_INTERVAL_MS);
+    expect(during[0].racingMs).toBeLessThanOrEqual(PROBE_INTERVAL_MS + 1000);
+  });
+  it('F2: a race-end reading still pending when Clear runs cannot repopulate the cleared record', async () => {
+    const t = runtime();
+    await t.wall(0); t.bench.raceStarted(); t.bench.phase(true); await t.wall(1000); t.bench.phase(false);
+    t.hold(true, snapshot({ thermalState: 'serious', thermalChanges: [{ state: 'serious', epochMs: 999 }] }));
+    t.bench.raceEnded(context, race(Array(1000).fill(16))); // end reading pending
+    t.hold(true, snapshot()); t.bench.clear();
+    expect(t.saved().races).toHaveLength(0);
+    await t.release(); // the old end reading resolves after Clear
+    expect(t.saved()).toMatchObject({ races: [], racingMs: 0, probes: [], tenMinute: null });
+    expect(t.saved().thermalChanges.some((c: { state: string }) => c.state === 'serious')).toBe(false);
+    expect(t.bench.summary()).toEqual({ races: 0, racingMinutes: 0, tenMinute: false });
+  });
+  it('F2: a race-start reading pending at Clear adds no probe and is not paired with the next race', async () => {
+    const t = runtime();
+    await t.wall(0);
+    t.hold(true, snapshot({ thermalState: 'critical' }));
+    t.bench.raceStarted(); t.bench.clear();
+    t.hold(false); await t.release();
+    expect(t.saved().probes.some((p: { thermalState: string }) => p.thermalState === 'critical')).toBe(false);
+    t.bench.raceStarted(); t.bench.phase(true); await t.wall(1000); t.bench.phase(false);
+    t.bench.raceEnded(context, race([1000])); await vi.advanceTimersByTimeAsync(0);
+    expect(t.saved().races[0].start.thermalState).toBe('nominal');
+  });
+  it('records a race with start and end readings, and reads only while racing', async () => {
+    const t = runtime();
+    const { bench, probe, storage } = t;
     await vi.advanceTimersByTimeAsync(0);
     const atLaunch = probe.snapshot.mock.calls.length;
-    await vi.advanceTimersByTimeAsync(PROBE_INTERVAL_MS * 3);
+    await t.wall(PROBE_INTERVAL_MS * 3, 0);
     expect(probe.snapshot.mock.calls.length).toBe(atLaunch); // menus: no readings
     bench.raceStarted(); bench.phase(true);
-    await vi.advanceTimersByTimeAsync(PROBE_INTERVAL_MS * 2);
+    await t.wall(PROBE_INTERVAL_MS * 2);
     bench.phase(false);
     bench.raceEnded(context, race(Array(1000).fill(16)));
     await vi.advanceTimersByTimeAsync(0);

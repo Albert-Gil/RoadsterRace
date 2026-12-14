@@ -109,6 +109,8 @@ export class RaceSampler {
     this.lastCallback = now; this.lastTime = undefined; this.afterCover = true;
   }
   viewport(cssSize: string) { if (cssSize !== this.cssSize) this.resized = true; }
+  /** Racing time recorded so far (ms, unrounded): the same total `summary().racingMs` reports, readable while the race runs (U0.10.1 F1). */
+  get racingElapsedMs() { return this.racingMs; }
   /** Records one interval directly (also used by tests). */
   record(ms: number, kind: IntervalKind) {
     if (!(ms > 0)) return;

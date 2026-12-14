@@ -13,7 +13,7 @@ export const BENCH_KEY = 'roadster-u010-benchmark';
 export const BENCH_SCHEMA = 1;
 /** The ten-minute thermal reading U0.10 asks for (accumulated foreground racing time). */
 export const TEN_MINUTES_MS = 600_000;
-/** How often the app reads memory and thermal state while racing. */
+/** How often (in accumulated racing time) the app reads memory and thermal state while racing. */
 export const PROBE_INTERVAL_MS = 15_000;
 
 export type ThermalState = 'nominal' | 'fair' | 'serious' | 'critical' | 'unknown';
@@ -119,21 +119,11 @@ export function addRace(record: BenchRecord, context: RaceContext, frames: RaceF
 }
 
 /**
- * Wall-clock time spent in the racing phase of the race now running, for stamping readings between races (the race
- * sampler's exact racing time is added when the race ends). Opens when the phase becomes racing, closes when it
- * leaves racing (pause, results, coaching, background, which pauses the race).
+ * When the next reading while racing is due, on the accumulated racing clock (the race sampler's racing time, so loading,
+ * covered, hidden and paused intervals never count): every PROBE_INTERVAL_MS after the last reading, and exactly at the
+ * ten-minute mark when that comes first (U0.10.1 F1).
  */
-export class RacingClock {
-  private openedAt: number | null = null;
-  private closed = 0;
-  phase(racing: boolean, now: number) {
-    if (racing && this.openedAt === null) this.openedAt = now;
-    else if (!racing && this.openedAt !== null) { this.closed += now - this.openedAt; this.openedAt = null; }
-  }
-  elapsed(now: number) { return this.closed + (this.openedAt === null ? 0 : now - this.openedAt); }
-  get racing() { return this.openedAt !== null; }
-  reset(now: number, racing = false) { this.closed = 0; this.openedAt = racing ? now : null; }
-}
+export const nextProbeDue = (lastProbeMs: number) => lastProbeMs < TEN_MINUTES_MS ? Math.min(lastProbeMs + PROBE_INTERVAL_MS, TEN_MINUTES_MS) : lastProbeMs + PROBE_INTERVAL_MS;
 
 export const exportName = (record: BenchRecord, now: Date) => `roadster-u010-${record.device?.machine ?? 'device'}-${now.toISOString().replace(/[:.]/g, '-')}.json`;
 export const exportJson = (record: BenchRecord) => JSON.stringify(record, null, 2);

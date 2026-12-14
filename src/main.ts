@@ -142,7 +142,7 @@ function recordRaceProgress(session:LocalRace){
 const graphicsPreference = loadGraphicsPreference();
 let graphicsChoice = graphicsPreference.choice;
 // U0.10 web performance baseline: collects only inside the iOS app (native PerfProbe plugin); null elsewhere.
-const benchmark = createBenchmark(__BUILD_ID__);
+const benchmark = createBenchmark(__BUILD_ID__, () => world?.raceSampleRacingMs());
 /** The backend actually running (WebGPU falls back to WebGL 2 when unavailable). */
 let activeRenderer: RendererChoice = 'webgl2';
 const sessionOptions:SessionOptions={mode:'solo-race',difficulty:'normal',seed:1};
