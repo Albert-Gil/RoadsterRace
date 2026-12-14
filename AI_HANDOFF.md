@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-14 | U0.10.1 F1 and F2: benchmark racing clock and stale native reads | `src/app/benchmark.ts`, `src/app/benchmark-runtime.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `src/main.ts`, `tests/unit/benchmark.test.ts`, `docs/reviews/2026-12-14-codex-u0-10-cup-08.md`, `docs/benchmarks/2026-12-14-u0-10-baseline.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - Claude Code (Developer) - U0.10.1 F1 and F2: benchmark clock and stale reads fixed
+
+- **Commits.** `32e494c` claim, `3e03a2d` fix, tests, baseline note and review response, then this release (documentation only). All pushed together with `git push origin main`: this deploys GitHub Pages (web bundle changes only by the benchmark module, which is inactive outside the iOS app, and a read-only sampler accessor); a fresh unsigned IPA workflow also runs. No Render deployment.
+- **F1 fixed.** Readings are stamped and scheduled on the race sampler's accumulated racing time (`RaceSampler.racingElapsedMs`, `GameScene.raceSampleRacingMs()`, passed from `main.ts`). The wall-clock `RacingClock` is gone; a one-second check reads when `nextProbeDue` says (15 s of racing time, or exactly 600 s). Loading, covered, hidden and paused time no longer count.
+- **F2 fixed.** Native reads are bound to the record that started them; a snapshot resolving after Clear is dropped, `raceEnded` checks the record, and `clear()` drops the pending race-start reading and saves at once.
+- **Regression tests.** Six new cases in `tests/unit/benchmark.test.ts`, including a race-end snapshot resolving after Clear. Four fail on the old runtime, and all 14 pass on the fix.
+- **Historical versus corrected.** The four accepted build 357 captures are kept as recorded and are not repeated (Q113 A); the limitation is in the [baseline capture notes](docs/benchmarks/2026-12-14-u0-10-baseline.md). Exports from the next build use the corrected clock. The cause of Newport Medium's 19.807 s delay is still unverified.
+- **Permissions.** One-off owner approval this session to add the read-only accessor in the Graphics-owned `src/presentation/race-sampler.ts` and `scene.ts`, and a note in the PM-owned baseline doc. No other files outside the Developer role.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,775 passed, 19 skipped), `pnpm build`, `pnpm build:app` and `pnpm test:legacy` (30 of 30 fixtures match HEAD) passed before the push; run through `test-runner`, except `build:app` run directly. Not run locally: browser and duel suites (no UI, rule or protocol change; CI runs them), Swift compile (no native change), a fresh iPhone capture.
+- **Tools.** No skills or plugins needed. `test-runner` twice; `explore` not used.
+- **Unresolved.** No new OI or owner Q ids. [Response](docs/reviews/2026-12-14-codex-u0-10-cup-08.md#response-by-the-authors-of-the-reviewed-work) awaits the Reviewer's acceptance; Next-queue row 5 (U0.10.1) can close with it.
+- **Next action.** Reviewer takes U0.11b (row 6): concisely re-check F1 and F2 in `3e03a2d` while reconciling the four exports with the baseline note (`ChatGPT / Codex`, Reviewer role).
 
 ### 2026-12-14 — ChatGPT / Codex (Reviewer) — U0.10.1 benchmark export and CUP-08
 
