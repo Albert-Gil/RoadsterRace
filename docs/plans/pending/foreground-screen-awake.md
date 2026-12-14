@@ -1,12 +1,13 @@
 # Keep the screen awake in the foreground
 
-Status: the owner approved adding GitHub Pages on 2026-12-14. IOS-03 is queued and IOS-03.1 follows its deployment. IOS-01 and IOS-02 remain proposed, with P1 proposed for the installed iOS test app and U5 lifecycle acceptance for native Unity. Existing U0.10 benchmarks can proceed on their assigned build.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. IOS-03 is first in the Next queue, followed by IOS-01. IOS-03.1 follows a verified Pages deployment and IOS-01.1 follows a fresh Capacitor IPA. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
 - While RoadsterRace is the active foreground app, the OS idle timeout must neither dim the display nor put the phone to sleep or auto-lock it. The policy applies at launch and after returning to the app, across Home, setup, drawing, waiting, countdown, racing, pause and results.
 - Restore the normal OS idle policy when RoadsterRace becomes inactive or moves to the background. Manual side-button lock, app switching and system interruptions continue to work. Do not change the user's device-wide Auto-Lock setting.
 - Scope includes the installed Capacitor iOS app, its Unity replacement for iOS/iPadOS, the later Android export and the temporary GitHub Pages client.
+- The sideloaded Capacitor app uses the native iOS idle-timer policy and has its own device verification. Completion of the hosted client task does not satisfy IOS-01 or IOS-01.1.
 - The hosted client uses the browser's Screen Wake Lock capability while visible, including in a Safari tab and when launched as a Home Screen web app on supported iOS versions. The browser or OS can deny or revoke the lock. A failed request leaves play and navigation available.
 
 ## Tasks
