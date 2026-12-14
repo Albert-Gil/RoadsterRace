@@ -59,6 +59,7 @@ import { arrivesHome, nextHero } from './app/hero';
 import { installDevApi } from './app/dev-api';
 import { uiScale } from './app/ui-scale';
 import { installZoomGuard } from './app/zoom-guard';
+import { installScreenWakeLock } from './app/screen-wake-lock';
 import { newerBuildDeployed, staleBuildRecovery } from './app/stale-build';
 import { formatTime } from './ui/format';
 import { renderHud } from './ui/hud';
@@ -101,7 +102,7 @@ playground.dataset.scene = 'loading';
 const coarsePointer = matchMedia('(pointer: coarse)');
 /** Larger touch screens get proportionally larger controls; the course rectangle follows via CSS. */
 function applyUiScale() { const scale = uiScale(innerWidth, innerHeight, coarsePointer.matches); playground.style.setProperty('--ui-scale', String(scale)); }
-applyUiScale(); installZoomGuard();
+applyUiScale(); installZoomGuard(); installScreenWakeLock();
 // A tab left open across a deployment reloads (at a safe moment) when a renamed lazy chunk is missing.
 const staleBuild = staleBuildRecovery({ phase: () => phase, reload: () => location.reload(), storage: (() => { try { return sessionStorage; } catch { return undefined; } })() });
 let checkingBuild = false;

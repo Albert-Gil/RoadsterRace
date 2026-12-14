@@ -1,6 +1,6 @@
 # Keep the screen awake in the foreground
 
-Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. IOS-03 is first in the Next queue, followed by IOS-01. IOS-03.1 follows a verified Pages deployment and IOS-01.1 follows a fresh Capacitor IPA. IOS-02 remains proposed for Unity at U5.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 (owner, physical device) is open. IOS-01 is next in the Next queue and IOS-01.1 follows a fresh Capacitor IPA. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
@@ -21,6 +21,15 @@ Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for 
 | IOS-02.2 | Run the same procedure on a physical Android phone when the U7 export is ready. Record evidence in this plan. Any failure goes to the Unity role before Android release. | Owner | The Android build passes the foreground, background and reactivation checks. |
 | IOS-03 | Add a Screen Wake Lock lifecycle helper for the HTTPS GitHub Pages client in `src/app/` and wire it through `src/main.ts`. Add focused coverage in `tests/unit/` for visibility and unsupported, denied or revoked locks. Request a screen lock while the page is visible, release it on hide or teardown and request it again on return. Keep the game usable whenever the browser cannot grant a lock. | Developer | `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy` and applicable browser checks pass. GitHub Pages deployment and public smoke pass. Record the deployed commit for IOS-03.1. |
 | IOS-03.1 | On the same iPhone 16 Pro Max, run the physical procedure against the deployed GitHub Pages build in a Safari tab and as a web app launched from the Home Screen. In Safari also switch to another tab, then return. Record each mode separately in this plan. Depends on IOS-03. | Owner | Supported Safari keeps the screen awake while RoadsterRace is visible. The screen can auto-lock when RoadsterRace is hidden and stays awake again on return. Manual lock still works. |
+
+## IOS-03 behavior and limits (implemented 2026-12-14)
+
+- `installScreenWakeLock()` runs once at start-up (`src/main.ts`). It requests a `screen` lock while `document.visibilityState` is `visible`, on every screen and phase, and holds at most one lock and one in-flight request.
+- It releases the lock on `visibilitychange` to hidden and on `pagehide`, and requests again on `visibilitychange` to visible and on `pageshow` (back/forward cache). A lock that arrives after the page was hidden is handed straight back.
+- A lock the browser revokes is dropped without an immediate retry. A denied or failed request is never retried in a loop: the next visibility change retries, and a touch retries at most once per 5 s (some browsers grant the lock only after user activation). The touch listener is passive and never changes touch handling.
+- Unsupported browsers (no `navigator.wakeLock`) and insecure contexts do nothing; play and navigation are unaffected. Manual lock and the normal background idle policy are the browser's and are untouched. The device-wide Auto-Lock setting is not changed.
+- Limits: the lock only lasts while the page is visible, and the browser or OS (for example Low Power Mode or low battery) may deny or revoke it. In the sideloaded Capacitor app the web view may or may not expose the API; IOS-01 provides the native policy there.
+- Evidence 2026-12-14: 14 unit tests (`tests/unit/screen-wake-lock.test.ts`), plus a throwaway Chrome run against the built site (acquire at load, release on hidden, a single new lock on visible, no page errors). Physical Safari and Home Screen behavior stays pending until IOS-03.1.
 
 ## Physical procedure
 
