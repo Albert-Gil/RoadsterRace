@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | Record owner acceptance and close U0.10 | `AI_HANDOFF.md`, `docs/benchmarks/`, `docs/plans/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - Owner accepted U0.10 baseline
+
+- **Commits.** `d2b6d81` claim, `f0f5f9f` owner acceptance and queue, then this release. Documentation-only paths do not trigger GitHub Pages or Capacitor iOS builds. No Render deployment.
+- **Closed.** Owner accepted the four [U0.10 captures](docs/benchmarks/2026-12-14-u0-10-baseline.md) without Newport repeats. The original exports and recorded visibility interruptions and delayed Newport Medium probe remain evidence for the U1.7 comparison.
+- **Checks.** Verified the planning and benchmark documentation diff. Reused prior typecheck, build and full unit results for identical executable code (1,753 passed, 19 skipped). No new device runs.
+- **Next action.** Reviewer takes [U0.11b](docs/plans/PROGRESS.md#next-queue) in queue order to review the U0.9 service contracts and U0.10 baseline before U0.12.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 app sizes recorded
 
