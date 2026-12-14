@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| ChatGPT / Codex (PM) | 2026-12-14 | Add GitHub Pages to the foreground screen plan | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/foreground-screen-awake.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
