@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-14 | U0.10 benchmark intake and record | `AI_HANDOFF.md`, `docs/benchmarks/`, `docs/plans/` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-14 - ChatGPT / Codex (PM) - U0.10 benchmark captures archived
+
+- **Commits.** `eb4b1eb` claim, `1a8cc18` evidence and status, then this release. Documentation-only paths are excluded by the GitHub Pages and Capacitor iOS push workflows. No Render deployment.
+- **Evidence.** [U0.10 capture record](docs/benchmarks/2026-12-14-u0-10-baseline.md) and four unmodified exports from iPhone 16 Pro Max, build 357. All 47 races are portrait. Tahoe captures pass the export checks. Both Newport captures have hidden intervals before the thermal probe, and Medium's probe is 19.807 s after the ten-minute target. App Size and IPA file size are not exported; the GitHub artifact ZIP size is recorded separately.
+- **Checks.** Verified all eight published file contents against the prepared changes, including the four source JSON files. Reused typecheck, build and full unit results on identical executable code (1,753 passed, 19 skipped). No additional browser or physical runs.
+- **Next action.** Owner repeats both Newport configurations using build 357 in portrait and includes the app sizes with the [replacement exports](docs/benchmarks/2026-12-13-u0-10-procedure.md). U0.10 stays open ahead of U0.11b and U0.12.
 
 ### 2026-12-14 - ChatGPT / Codex (PM) - Three-second starting ghost period
 
