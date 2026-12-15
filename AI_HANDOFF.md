@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-15 | U1.2.3 exchange cleanup and regression tests | `unity/Tools/**`, `unity/README.md` (evidence), response section of `docs/reviews/2026-12-15-claude-u1-2-2.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Unity) — U1.2.3 gate met, ready for PM closure
+
+- **Commits.** `4e723b9` claim, `06fb5c4` cleanup fix and tests, then this release with [evidence](unity/README.md#u123-cleanup-and-regression-evidence) and the [review response](docs/reviews/2026-12-15-claude-u1-2-2.md#response-by-the-author-of-the-reviewed-work). `[skip ci]`; nothing deploys. The owner gave this item to Claude Code instead of Codex.
+- **F1.** Exchange cleanup requires both artifacts after a successful receive, and stops an unfinished run before listing. Unconfirmed cleanup fails. New behavior: if the Windows command fails before it sees the download succeed, it cancels the hosted run.
+- **F2.** All seven surviving mutations are caught, plus eight mutations of the new cleanup. No change to the relay, build script, workflow, permissions or route.
+- **Checks.** `test_hybrid.py` 38/38; `pnpm typecheck`, `pnpm test` (1792 passed | 19 skipped (1811)) and `pnpm build` passed. Not run: hosted build (excluded by the plan), Unity Editor, macOS, browser, legacy and duel suites (no Unity project or web code changed).
+- **Tools.** Unity plugin index read; no listed skill covers this Python/Node tooling.
+- **Unresolved.** The cleanup is untested against live GitHub until the U1.3 hosted build. No independent review of this follow-up; the plan does not require one. Q140, Q135 and Q119 unchanged.
+- **Next action.** PM: close U1.2.3 in [row 2](docs/plans/PROGRESS.md#next-queue) and its [plan](docs/plans/pending/unity-u0-u1-delivery.md#u123--exchange-cleanup-and-regression-tests). Then U1.3 (Unity, Claude Code): `claude --agent unity`.
 
 ### 2026-12-15 — Claude Code (PM) — IOS-03.3 closed on the owner report
 

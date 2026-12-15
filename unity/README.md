@@ -135,7 +135,9 @@ build runner. The build downloads directly from GitHub and verifies the digest b
 Neither the release credential nor the write token goes to Xcode.
 
 The Windows command waits up to ten minutes after dispatch for download, removes the matching draft, confirms deletion
-and removes the exchange artifacts. After interruption or cleanup failure, check the printed IDs and remove
+and removes the exchange artifacts. After a successful download it requires both to be listed exactly once. If the
+download was not confirmed, it cancels a run that is still active and waits for it to end before listing. Anything
+unconfirmed ends with `FAIL stage=exchange-cleanup`. After interruption or cleanup failure, check the printed IDs and remove
 only that unpublished draft and its run's `receiver.pub` and `delivery.sealed` artifacts. Drafts have no
 automatic cleanup here. The exchange artifacts have a one-day retention limit.
 
@@ -168,6 +170,14 @@ The downloaded 38,756,098-byte IPA passed local checksum, ZIP integrity, bundle 
 ARM64 device checks on both Mach-O binaries. The [artifact](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49551425796/artifacts/16883978498)
 expires 2026-12-16 13:35 UTC. The owner workstation copy is `unity/Builds/U1.2.2-49551425796/RoadsterRaceU1-unsigned.ipa`.
 U1.2 still requires the owner's iPhone 16 Pro Max install and launch and an independent review.
+
+### U1.2.3 cleanup and regression evidence
+
+`06fb5c4` (2026-12-15) answers both findings of the [U1.2.2 review](../docs/reviews/2026-12-15-claude-u1-2-2.md#response-by-the-author-of-the-reviewed-work).
+`test_hybrid.py` passed 38/38 on Windows (Python 3.12.10, Node 24.20.0). In temporary copies, each of the seven
+surviving mutations (M1, M8–M12, M14) and eight mutations of the new cleanup made the suite fail; the unmodified
+control passed. The relay tests run the unmodified script against a fake GitHub. The cleanup has not run against
+GitHub: the U1.3 hosted build is its first live check.
 
 ## Owner gate: Mac build and Sideloadly install (U1.2)
 
