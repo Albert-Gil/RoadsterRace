@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Close TOOL-01.4, record OI-15 | `docs/plans/PROGRESS.md`, `docs/plans/pending/ai-tool-routing.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — TOOL-01.4 closed; UnityLinker stall recorded as OI-15
+
+- **Commits.** `8245da8` claim, then this release. Documentation only, `[skip ci]`; nothing deploys.
+- **Closed.** TOOL-01.4 (Q138 A): CLI lists the project, hosted unsigned IPA run 49568724104 on `03126d5`, no package code in the player, owner accepted the leftover names ([evidence](unity/README.md#editor-control-from-the-cli-tool-014)). Automated evidence only, no device. Queue is seven rows; U1.4 no longer waits on it.
+- **Tracked.** [OI-15](docs/OPEN_ISSUES.md): one `UnityLinker` export stall over 17 minutes, cause unknown, deferred with a recurrence trigger and no queue row (Q139 A).
+- **Not done.** The [TOOL-01 plan](docs/plans/pending/ai-tool-routing.md) stays in `pending/`, marked all done. Archiving it breaks links in `docs/ai/tool-routing.md`, `docs/handoff-archive/2026-12.md` and two reviews, files the PM role does not own.
+- **Unresolved.** Q140: allow a one-off PM edit of those links so the plan can move to `archive/` (recommended A). U1.2.3 F1 is still open, so check hosted exchange artifacts by hand. Q135 and Q119 stay optional.
+- **Checks.** Relative links in the changed lines resolve; queue renumbered 1–7. Not run: pnpm, Unity, hosted builds (no code changed).
+- **Next action.** U1.2.3 (Unity, Codex): `.\tools\launch-codex.ps1 -Agent unity -Task U1.2.3 -Model gpt-6.2-sol -Effort high`.
 
 ### 2026-12-15 — Claude Code (Unity) — TOOL-01.4 gate met, ready for PM closure
 
