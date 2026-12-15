@@ -8,8 +8,8 @@ The web client in `src/` stays the reference until native cutover.
 
 | Path | Contents |
 | --- | --- |
-| `Assets/RoadsterRace/Core/` | `RoadsterRace.Core`: pure C#, `noEngineReferences: true`, no package references. Future NET-02 library; no game logic yet |
-| `Assets/RoadsterRace/Runtime/` | `RoadsterRace.Runtime`: Unity adapters; depends on Core only. `BootstrapInfo` labels the build and outlines the safe area |
+| `Assets/RoadsterRace/Core/` | `RoadsterRace.Core`: pure C#, `noEngineReferences: true`, no package references. Future NET-02 library; no game logic yet. `Diagnostics/` holds the U1.3 frame sampler, record rules and JSON export |
+| `Assets/RoadsterRace/Runtime/` | `RoadsterRace.Runtime`: Unity adapters; depends on Core and the Input System only. `BootstrapInfo` labels the build and outlines the safe area; `Diagnostics/` records and exports U1.3 diagnostics; `Plugins/iOS/RoadsterPerfProbe.mm` reads iOS memory, thermal state and process start |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
 | `Assets/RoadsterRace/Tests/` | EditMode (configuration and assembly boundaries) and PlayMode (bootstrap scene) tests |
 | `Assets/RoadsterRace/Scenes/Bootstrap.unity` | The only scene in the build |
@@ -178,6 +178,43 @@ U1.2 still requires the owner's iPhone 16 Pro Max install and launch and an inde
 surviving mutations (M1, M8–M12, M14) and eight mutations of the new cleanup made the suite fail; the unmodified
 control passed. The relay tests run the unmodified script against a fake GitHub. The cleanup has not run against
 GitHub: the U1.3 hosted build is its first live check.
+
+## U1.3 native performance diagnostics
+
+[Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
+[U0.10 baseline](../docs/benchmarks/2026-12-14-u0-10-baseline.md) · [U0.10 procedure](../docs/benchmarks/2026-12-13-u0-10-procedure.md).
+The app measures from launch and exports one JSON record per launch in the U0.10 format (schema 1, same field names).
+
+| Part | What it does |
+| --- | --- |
+| `Core/Diagnostics/FrameSampler.cs` | Frame intervals as in `src/presentation/race-sampler.ts`: nearest-rank p50/p95/p99, counts over 20, 34 and 250 ms, hidden and loading intervals counted but never measured. Keeps 216,000 intervals per run (the web kept 36,000) |
+| `Core/Diagnostics/DiagnosticsSession.cs` | The record as in `src/app/benchmark.ts`, including the U0.10.1 F1 correction: readings every 15 s and at exactly 10:00 of accumulated active time, never wall-clock time |
+| `Core/Diagnostics/DiagnosticsExport.cs` | Deterministic, culture-independent JSON. Every null field is listed once in `unavailable` with its reason |
+| `Runtime/Diagnostics/DiagnosticsRecorder.cs` | Starts before the first scene. Measures `Update` intervals (Stopwatch), polls thermal state once a second, counts `Application.lowMemory`, keeps the screen awake, autosaves `roadster-u13-latest.json` when the app goes to the background |
+| `Runtime/Diagnostics/DiagnosticsOverlay.cs` | Status line plus **Export JSON** (share sheet) and **Copy JSON** (clipboard). Taps come from the Input System (EnhancedTouch, per touch ID); IMGUI only draws, because the Input System cannot feed IMGUI |
+| `Runtime/Plugins/iOS/RoadsterPerfProbe.mm` | `task_vm_info.phys_footprint`, `os_proc_available_memory`, `ProcessInfo.thermalState`, Low Power Mode, process start (`sysctl`), `hw.machine`, iOS version, build number, native screen, share sheet |
+
+**Fields compared with U0.10.** Same names and meanings unless listed. `memory` covers the whole Unity process (the web
+figure was the Capacitor process only), so never compare the two as totals. `launches[].processToPageMs` is process start
+to first managed code; `pageToSceneReadyMs` runs from there to the first `Update` of the bootstrap scene; `pageToHomeMs` is
+unavailable (no Home screen). `races[]` holds measured runs of the static bootstrap scene with the overlay drawn
+(`circuitId` `bootstrap`); `laps`, `cars` and the web-only race-phase fields (`countdownFrames`, `otherFrames`,
+`coveredFrames`, `coveredMs`, `lateStart`, `lateVisible`, `stepDownPending`) are null and listed in `unavailable`.
+Additions: `source`, `device.unityVersion`, `graphicsApi`, `scriptingBackend`, `frames.frameMaxMs`, `frames.targetFrameRate`,
+`probes[].managedHeapBytes`, `races[].inProgress`. `scale` is the render width over the display resolution width.
+The field list the tests check is `Tests/EditMode/Fixtures/u010-fields.txt`, generated from the four accepted captures:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+node -e "const fs=require('fs'),s=new Set();const w=(o,p)=>{if(Array.isArray(o)){for(const x of o)w(x,p+'[]');return}if(o&&typeof o==='object')for(const[k,v]of Object.entries(o)){const q=p?p+'.'+k:k;s.add(q);w(v,q)}};for(const f of['newport-auto','newport-mid','tahoe-auto','tahoe-mid'])w(JSON.parse(fs.readFileSync('docs/benchmarks/results/u0-10/'+f+'.json','utf8')),'');console.log([...s].filter(p=>!/\.(changesDuring|changesBefore)\[\]\./.test(p)).sort().join('\n'))"
+```
+
+**Limits.** Frame times are main-loop intervals at `Application.targetFrameRate` 60, not GPU or display-presentation
+times. Thermal changes are stamped within about one second. One record per launch: relaunching starts a new record (the
+autosave file is overwritten). The skeleton has no simulation, so these are skeleton numbers; U1.7 measures the U1.4/U1.5
+scenes. iPad is untested (U1.7.2).
+
+<!-- U1.3 evidence is added below after the hosted build. -->
 
 ## Owner gate: Mac build and Sideloadly install (U1.2)
 

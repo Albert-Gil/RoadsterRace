@@ -1,0 +1,126 @@
+using RoadsterRace.Core.Diagnostics;
+
+namespace RoadsterRace.Tests.EditMode
+{
+    /// <summary>Shared builders for the diagnostics tests: a full device reading and a frame driver on a fake clock.</summary>
+    internal static class DiagnosticsTestData
+    {
+        public const long EpochBase = 1_797_252_000_000;
+        public const double Step60Hz = 1000.0 / 60.0;
+
+        public static PlatformReading Reading(ThermalState thermal = ThermalState.Nominal, long footprint = 300_000_000, int warnings = 0)
+        {
+            return new PlatformReading
+            {
+                Thermal = thermal,
+                PhysFootprintBytes = footprint,
+                AvailableBytes = 3_500_000_000,
+                LowPowerMode = false,
+                MemoryWarnings = warnings,
+                ManagedHeapBytes = 20_000_000,
+            };
+        }
+
+        public static PlatformReading EmptyReading()
+        {
+            return new PlatformReading();
+        }
+
+        public static DeviceInfo Device()
+        {
+            return new DeviceInfo
+            {
+                Machine = "iPhone17,2",
+                SystemName = "iOS",
+                SystemVersion = "26.2",
+                AppVersion = "0.1.0",
+                AppBuild = "1",
+                NativeWidth = 1320,
+                NativeHeight = 2868,
+                MaxFramesPerSecond = 120,
+                UnityVersion = "6000.3.30f1",
+                GraphicsApi = "metal",
+                ScriptingBackend = "il2cpp",
+            };
+        }
+
+        public static RunContext Context(string orientation = "portrait")
+        {
+            return new RunContext
+            {
+                CircuitId = "bootstrap",
+                CircuitName = "Bootstrap skeleton",
+                Mode = "bootstrap-diagnostics",
+                Camera = "fixed",
+                Orientation = orientation,
+                Choice = "Mobile",
+                Renderer = "metal",
+            };
+        }
+
+        public static RunEnvironment Environment()
+        {
+            return new RunEnvironment
+            {
+                QualityLevel = "Mobile",
+                RenderWidth = 1320,
+                RenderHeight = 2868,
+                CssWidth = 440,
+                CssHeight = 956,
+                DevicePixelRatio = 3,
+                Scale = 1,
+                TargetFrameRate = 60,
+            };
+        }
+
+        /// <summary>A session with a run begun at the fake time 0. The first frame (time 0) is already given.</summary>
+        public static DiagnosticsSession Started(PlatformReading start = null)
+        {
+            var session = new DiagnosticsSession("unity-test", EpochBase);
+            session.SetDevice(Device());
+            session.BeginRun(Context(), start ?? Reading(), Environment(), EpochBase);
+            session.Frame(0);
+            return session;
+        }
+
+        /// <summary>
+        /// Draws frames every <paramref name="stepMs"/> from fake time <paramref name="from"/> for <paramref name="durationMs"/>,
+        /// taking a reading whenever one is due, exactly as the recorder does. Returns the fake time reached.
+        /// </summary>
+        public static double Drive(DiagnosticsSession session, double from, double durationMs, double stepMs = Step60Hz,
+            ThermalState thermal = ThermalState.Nominal)
+        {
+            double t = from;
+            double end = from + durationMs;
+            while (t < end)
+            {
+                t += stepMs;
+                session.Frame(t);
+                if (session.ProbeDue)
+                {
+                    session.AddProbe(Reading(thermal), EpochBase + (long)t);
+                }
+            }
+            return t;
+        }
+
+        /// <summary>A launch with every figure, as a device reports it.</summary>
+        public static LaunchRecord Launch()
+        {
+            return new LaunchRecord { AtEpochMs = EpochBase + 1, ProcessToPageMs = 180, PageToSceneReadyMs = 950, ProcessToSceneReadyMs = 1130 };
+        }
+
+        /// <summary>A twelve-minute record from a device: one run, every reading present.</summary>
+        public static DiagnosticsRecord TwelveMinuteRecord()
+        {
+            DiagnosticsSession session = Started();
+            session.AddLaunch(Launch());
+            session.AddCircuitLoad(new LoadRecord { CircuitId = "bootstrap", Choice = "Mobile", Ms = 950, Boot = true });
+            session.NoteThermal(ThermalState.Nominal, EpochBase);
+            double t = Drive(session, 0, 12 * 60 * 1000);
+            session.NoteThermal(ThermalState.Fair, EpochBase + (long)t);
+            session.EndRun(Reading(ThermalState.Fair), Environment(), EpochBase + (long)t);
+            return session.Record;
+        }
+    }
+}

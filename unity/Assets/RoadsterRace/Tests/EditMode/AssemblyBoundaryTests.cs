@@ -51,11 +51,12 @@ namespace RoadsterRace.Tests.EditMode
                 string.Join(", ", core.compiledAssemblyReferences.Select(Path.GetFileName)));
         }
 
+        /// <summary>U1.3 adds the Input System (ADR-0012: the only input backend) for the diagnostics buttons; nothing else.</summary>
         [Test]
-        public void RuntimeDependsOnCoreOnly()
+        public void RuntimeDependsOnCoreAndTheInputSystemOnly()
         {
             AssemblyDefinition runtime = ReadDefinition("Runtime/RoadsterRace.Runtime.asmdef");
-            CollectionAssert.AreEqual(new[] { CoreInfo.Name }, runtime.references);
+            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "Unity.InputSystem" }, runtime.references);
             Assert.IsEmpty(runtime.includePlatforms ?? Array.Empty<string>());
         }
 

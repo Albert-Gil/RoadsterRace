@@ -2,7 +2,8 @@
     "name": "RoadsterRace.Runtime",
     "rootNamespace": "RoadsterRace.Runtime",
     "references": [
-        "RoadsterRace.Core"
+        "RoadsterRace.Core",
+        "Unity.InputSystem"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
