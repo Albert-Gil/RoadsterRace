@@ -238,8 +238,35 @@ Commit `690b8ccce0adbeacec333d0e0d80fea3e8d3af79`, Windows, 2026-12-15:
   (matches `provenance.json`), ZIP intact, one app and nothing outside `Payload/`, bundle ID and iOS 26.0, both Mach-O
   binaries unsigned ARM64, no signing files, all 16 `RRDiag_` symbols in UnityFramework, no `Unity.Pipeline` or
   `Newtonsoft` strings. Local copy: `unity/Builds/U1.3-49593958562/`.
-- **Not verified.** Anything on the device: install, launch, the native readings, the buttons, the share sheet, both
-  orientations and the safe-area layout. The owner's export closes the row.
+- **Device.** Recorded separately in [U1.3 device evidence](#u13-device-evidence-owner-iphone-16-pro-max).
+
+### U1.3 device evidence (owner, iPhone 16 Pro Max)
+
+The owner installed the run 49593958562 IPA (`690b8cc`) and followed the owner check on 2026-12-15. The two exports
+are committed unchanged in [`Evidence/u1-3/`](Evidence/u1-3/). Both come from one launch: the second was exported 69 s
+after the first and contains it unchanged plus the following run.
+
+| File | SHA-256 | Bytes |
+| --- | --- | --- |
+| `roadster-u13-iPhone17,2-2026-12-15T18-50-08-807Z.json` | `e5c702bdec09dcdc0bb3488943b32a676878dee573a694a823b15e06ab201097` | 21,448 |
+| `roadster-u13-iPhone17,2-2026-12-15T18-51-17-863Z.json` | `4d92c75d0aac2f332b8871ea0e8fbc06ea4b30843b3b7854a34161263da1f898` | 25,043 |
+
+- **Device.** `iPhone17,2`, iOS 27.2.1, Metal, IL2CPP, 1320×2868 native (440×956 points, scale 3), 120 Hz display,
+  frame cap 60. Thermal nominal throughout, Low Power Mode off, no memory warnings.
+- **Cold launch.** Process start to first managed code 558 ms, to the first `Update` 2,658 ms.
+- **Measured run (portrait, untouched).** 848,618 ms active, 50,902 frames, all kept (not truncated). p50 16.662 ms,
+  p95 16.842 ms, p99 16.925 ms, maximum 189.195 ms. Over 20 ms: 2; over 34 ms: 1; over 250 ms: 0. No hidden or
+  loading intervals, no resize. 58 probes, 15 s apart; the ten-minute probe at 600,011 ms.
+- **Memory (phys_footprint).** 209 MiB at launch, 258 MiB after one minute, then flat at 259 MiB to the end of the
+  run (263 MiB at the second export). Available memory 3.0–3.1 GiB. Managed heap under 4 MiB.
+- **Second run (after the first export).** 68,714 ms, 4,119 frames, p95 16.99 ms, maximum 52.186 ms, over 20 ms: 7,
+  over 34 ms: 1. The extra slow frames coincide with the share sheet; not investigated.
+- **Export.** `unavailable` lists exactly the 10 web-only paths, so every native reading worked. Export JSON opened
+  the share sheet twice (saved to iCloud Drive and to the PC). The owner confirmed Copy JSON pasted the JSON.
+- **Orientation.** The owner confirmed the app rotates to both landscapes and back with the label, status line and
+  both buttons inside the screen. No export was taken in landscape, so this result is the owner's report only.
+- **Not covered.** iPad (the second device of the reference pair) and the U1.4 touch items. These are skeleton
+  numbers: no simulation or race scene, so U1.7 must not compare them with U0.10 race runs.
 
 ### U1.3 owner check (iPhone 16 Pro Max)
 
@@ -264,12 +291,14 @@ Commit `690b8ccce0adbeacec333d0e0d80fea3e8d3af79`, Windows, 2026-12-15:
    or **Mail**. If the share sheet does not open, tap **Copy JSON** and paste into Notes or Mail instead, and say so.
 5. Then rotate to both landscapes and back. Report whether the label, outline, status line and buttons stay inside the
    screen's safe area in each orientation.
-6. Copy the file to Downloads on the PC and check it (do not commit it; the next agent turn records it):
+6. Check the file on the PC (do not commit it; the next agent turn records it). The command looks in Downloads and in
+   iCloud Drive's Downloads folder, where Save to Files puts it:
 
    ```powershell
    Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-   $f = Get-ChildItem "$env:USERPROFILE\Downloads\roadster-u13-*.json" | Sort-Object LastWriteTime | Select-Object -Last 1
-   $j = Get-Content $f.FullName -Raw | ConvertFrom-Json
+   $f = Get-ChildItem "$env:USERPROFILE\Downloads\roadster-u13-*.json", "$env:USERPROFILE\iCloudDrive\Downloads\roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+   $f.FullName
+   $j = Get-Content -LiteralPath $f.FullName -Raw | ConvertFrom-Json
    "{0}: schema {1}, {2}, {3} iOS {4}, {5:N1} min active, cold launch {6} ms, 10-min thermal {7}, footprint {8:N0} MiB, unavailable {9}" -f $f.Name, $j.schema, $j.source, $j.device.machine, $j.device.systemVersion, ($j.racingMs / 60000), $j.launches[0].processToSceneReadyMs, $j.tenMinute.thermalState, ($j.tenMinute.physFootprintBytes / 1MB), $j.unavailable.Count
    $j.unavailable | Format-Table path, reason -AutoSize
    ```

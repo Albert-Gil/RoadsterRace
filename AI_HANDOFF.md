@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-15 | U1.3 record the owner's iPhone 16 Pro Max evidence | `unity/**`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Unity) — U1.3 device evidence recorded; ready for PM review
+
+- **Commits.** `4f1c027` claim, then this release with the [device evidence](unity/README.md#u13-device-evidence-owner-iphone-16-pro-max) and the two raw exports in `unity/Evidence/u1-3/`. `[skip ci]`; nothing deploys.
+- **Device (owner, iPhone 16 Pro Max, iOS 27.2.1, IPA from run 49593958562).** Install, cold launch (2,658 ms to first frame), 14.1 min portrait run: p95 16.842 ms, p99 16.925 ms, 2 frames over 20 ms. Thermal nominal, footprint flat at 259 MiB after the first minute, the ten-minute probe at 600,011 ms. All native readings present (only the 10 web-only fields unavailable). Export JSON worked twice through the share sheet.
+- **Owner report only.** Copy JSON works; both landscapes keep the overlay inside the screen. No landscape export was taken.
+- **Fixed.** The owner-check PowerShell now also searches iCloud Drive's Downloads, where Save to Files put the first export.
+- **Checks.** Exports parsed and figures re-derived; `git diff --check` clean. Not run: Unity, pnpm, browser, legacy and duel suites (no code changed since `690b8cc`, whose checks are in the previous entry).
+- **Unresolved.** iPad, the second device of the reference pair, is untested (U1.7.2). The PM decides whether U1.3 closes on one device. The relay's one-off `peer-download` failure was not reproduced. Q140, Q135 and Q119 unchanged.
+- **Next action.** PM (`claude --agent pm`): close U1.2.3 and decide U1.3 closure in the [Next queue](docs/plans/PROGRESS.md#next-queue) and the [delivery plan](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility).
 
 ### 2026-12-15 — Claude Code (Unity) — U1.3 diagnostics built; hosted IPA passed; device export pending
 
