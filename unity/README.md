@@ -74,7 +74,16 @@ Evidence, 2026-12-15, package commit `bbecf00`, Windows, automated only (no devi
   `global-metadata.dat` are byte-identical, so no package code is in the player. Traces remain in data files:
   `Unity.Pipeline.Attributes.dll` and `Newtonsoft.Json.dll` are named in `ScriptingAssemblies.json`, and
   `globalgamemanagers.assets` holds script records naming `Unity.Pipeline` types (+2,016 bytes).
-- **Open:** the hosted unsigned IPA from a commit containing the package, and owner acceptance of those traces.
+  The owner accepted these traces on 2026-12-15.
+- **Hosted unsigned IPA passed.** The owner dispatched [run 49568724104](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49568724104)
+  on `03126d5` (Xcode 26.6, SDK 26.5). Export SHA-256 `4d315b88da3c55e7ef33680d44acb5be5e782d846dd4dd74c239e4b10df0ec3f`.
+  IPA 38,758,790 bytes, SHA-256 `073917cf9d173124391693e6f068d5a6b5b2cb3a04eb5704732e7df82ef75edd`. Checked locally: hash, ZIP
+  integrity, bundle ID, iOS 26.0, both binaries unsigned ARM64, no signing files. Neither binary contains a
+  `Unity.Pipeline` or `Newtonsoft` string. No draft or exchange artifact remained. The
+  artifact expires 2026-12-16 15:03 UTC; local copy in `unity/Builds/TOOL-01.4-49568724104/`. Not installed on a device.
+- **Intermittent export hang, cause unknown.** One owner export of `03126d5` stalled in `UnityLinker` for over 17 minutes
+  before it was interrupted; it normally takes 5 to 8 seconds. A repeat on the same commit passed. If the
+  `[BUSY …s] UnityLinker` lines in `export-editor.log` pass a few minutes, stop the run and export again.
 
 ## U1.2.2 Windows export and hosted Xcode build
 

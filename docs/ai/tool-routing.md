@@ -243,7 +243,7 @@ one next action with platform, model and effort.
 | M1 | Raise Codex's instruction limit (Q66) | Done in TOOL-01.2 (`.codex/config.toml`); owner trusts the project in Codex | Before TOOL-01.3 |
 | M2 | Install the Unity CLI and sign in: `winget install Unity.CLI`, `unity auth login` | Owner | Before U1.3 |
 | M3 | Install Unity's plugin in Codex | Owner | Before U1.5 |
-| M4 | Add `com.unity.pipeline` to `unity/` (Q68) | Unity role, TOOL-01.4 | Done 2026-12-15 (hosted IPA check open) |
+| M4 | Add `com.unity.pipeline` to `unity/` (Q68) | Unity role, TOOL-01.4 | Done 2026-12-15 |
 | M5 | Trim plugins and deploy skills (Q69) | Claude side done in TOOL-01.2; Codex deploy skills by the owner (Q73 A) | TOOL-01.2 |
 | M6 | This file, linked from `AGENTS.md` and the role agent files | Done in TOOL-01.2 | — |
 
