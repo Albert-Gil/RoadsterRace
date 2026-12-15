@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-15 | U1.4 Newport Island feasibility scene | unity/**, AI_HANDOFF.md |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — ChatGPT/Codex (Unity) — U1.4 Newport built, iPhone acceptance pending
+
+- **Commits.** Claim `1c07889`, bake `32b8313`, scene and tests `aa56a1c`, Game View captures and build source `a227991`, [evidence](unity/README.md#u14-automated-evidence) `3e249a1`, then this release. `[skip ci]`, no Pages or Render deployment. Fixtures, ref-u0 and protocols unchanged.
+- **Delivered.** Newport v8 and the 9,892-triangle roadster, looping seat 0 or all four recorded cars, whole-course fit, independent pad and drawing contacts, audio, shareable U0.4 trace and U1.3 diagnostics. Rendering only. [Unsigned IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49649390989/artifacts/16931273832) verified locally in `unity/Builds/U1.4-49649390989/`, SHA-256 `19afcff37ff99473c1705712c86dc60d137577b7159e3791b3f15d6d841b51a0`.
+- **Checks.** Official Unity plugin index, CLI and Pipeline skills, plugin discovery, Editor inspection, captures and tests, git/gh and GitHub reads [recorded here](unity/README.md#u14-automated-evidence). Editor 97/97, clean export 85 EditMode and 12 PlayMode, 464 events identical through TypeScript, bake check, 38 hybrid tests, pnpm typecheck/test (1,792 passed, 19 skipped)/build/legacy (30) passed. Browser and duel suites omitted, no web or server changes.
+- **Open.** OI-15 absent. OI-16 triggered in [49648579978](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49648579978), `peer-download` failed before compilation. PM follow-up for relay retry per Q143. Same export succeeded in [49649390989](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49649390989). Both drafts and exchange artifacts removed. No physical checks this turn. iPad stays U1.7.2, Q119 unchanged.
+- **Next action.** Owner runs [U1.4 acceptance on iPhone 16 Pro Max](unity/README.md#u14-iphone-16-pro-max-acceptance). After acceptance recommend U1.4.1 (Developer, Claude Code CLI, Sonnet, high effort) for the Tahoe recording.
 
 ### 2026-12-15 — Claude Code (Netcode) — Owner chose shared math for NET-02
 
