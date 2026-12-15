@@ -214,7 +214,68 @@ times. Thermal changes are stamped within about one second. One record per launc
 autosave file is overwritten). The skeleton has no simulation, so these are skeleton numbers; U1.7 measures the U1.4/U1.5
 scenes. iPad is untested (U1.7.2).
 
-<!-- U1.3 evidence is added below after the hosted build. -->
+### U1.3 evidence (automated only, no device)
+
+Commit `690b8ccce0adbeacec333d0e0d80fea3e8d3af79`, Windows, 2026-12-15:
+
+- **Tests.** EditMode 59/59 and PlayMode 9/9, locally and again in the exporter's clean import (no drift). Twelve targeted
+  mutations (jank threshold, percentile rank, hidden intervals, ten-minute mark and selection, probe spacing, slow frames,
+  snapshot isolation, thermal de-duplication, null listing, culture, tap y-axis) each made EditMode fail; sources were
+  restored and re-hashed afterwards.
+- **Export.** 73.1 s, zero errors and warnings. The Xcode project compiles `Libraries/RoadsterRace/Runtime/Plugins/iOS/RoadsterPerfProbe.mm`,
+  and IL2CPP declares all 16 `RRDiag_` entry points with matching C signatures. Archive 1,015,200,417 bytes
+  (261,128,001 compressed), SHA-256 `b205eb0a7251b4c42c26ab617543aff8b6f613355702f135e1104c185d889d7a`.
+- **Live U1.2.3 cleanup check.** The first text probe, [run 49591996623](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49591996623),
+  failed in the unchanged relay: the transfer job's one-shot artifact download failed 1 s after listing `receiver.pub`
+  (`FAIL stage=peer-download`), and the build job then timed out (`peer-discovery`). The new failure-path cleanup worked: draft
+  deleted and confirmed, run finished, no exchange artifact or draft left. The repeat, [run 49593583479](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49593583479),
+  passed, and the success-path cleanup left nothing behind.
+- **Hosted build.** [Run 49593958562](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49593958562) passed: transfer 16 s,
+  build 11 min 3 s (job timestamps). Image 20261207.0551.1, macOS 26.7.3, Xcode 26.6 (17F113), SDK 26.5. Free bytes before
+  and after extraction, after build and after packaging: 102,298,435,584 / 101,535,485,952 / 98,470,514,688 / 98,262,597,632.
+  The draft and both exchange artifacts were removed; only the IPA artifact remains (expires 2026-12-16 16:59 UTC).
+- **IPA, checked locally.** 38,867,022 bytes, SHA-256 `a8abfd1d2aff7713520dc51204a5da1141855f744f2a967f71a69adf83cbba9d`
+  (matches `provenance.json`), ZIP intact, one app and nothing outside `Payload/`, bundle ID and iOS 26.0, both Mach-O
+  binaries unsigned ARM64, no signing files, all 16 `RRDiag_` symbols in UnityFramework, no `Unity.Pipeline` or
+  `Newtonsoft` strings. Local copy: `unity/Builds/U1.3-49593958562/`.
+- **Not verified.** Anything on the device: install, launch, the native readings, the buttons, the share sheet, both
+  orientations and the safe-area layout. The owner's export closes the row.
+
+### U1.3 owner check (iPhone 16 Pro Max)
+
+1. Check the IPA, then install it with Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12) below. In PowerShell:
+
+   ```powershell
+   Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+   git pull origin main
+   git log -1 --format="%h %s"
+   $dir = "unity\Builds\U1.3-49593958562"
+   if (-not (Test-Path "$dir\RoadsterRaceU1-unsigned.ipa")) { gh run download 49593958562 -n RoadsterRaceU1-690b8ccce0adbeacec333d0e0d80fea3e8d3af79 -D $dir }
+   (Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower()
+   Get-Content "$dir\evidence.txt" -Tail 1
+   ```
+
+   The hash must be `a8abfd1d2aff7713520dc51204a5da1141855f744f2a967f71a69adf83cbba9d` and the last line `result: PASS`.
+2. Prepare as for U0.10: portrait, battery at least 80% and unplugged, Low Power Mode off, Auto-Brightness off at about
+   50%, a Focus mode on, phone rested 15 minutes with the screen off.
+3. Force-quit Roadster Race U1 if it is open, wait 10 seconds and open it from the Home Screen (cold launch). Keep the
+   phone upright and do not touch it for 12 minutes. The status line above the two buttons shows the active time.
+4. When it shows 12:00 or more, tap **Export JSON** and choose **Save to Files › iCloud Drive** (folder `RoadsterRace U1.3`)
+   or **Mail**. If the share sheet does not open, tap **Copy JSON** and paste into Notes or Mail instead, and say so.
+5. Then rotate to both landscapes and back. Report whether the label, outline, status line and buttons stay inside the
+   screen's safe area in each orientation.
+6. Copy the file to Downloads on the PC and check it (do not commit it; the next agent turn records it):
+
+   ```powershell
+   Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+   $f = Get-ChildItem "$env:USERPROFILE\Downloads\roadster-u13-*.json" | Sort-Object LastWriteTime | Select-Object -Last 1
+   $j = Get-Content $f.FullName -Raw | ConvertFrom-Json
+   "{0}: schema {1}, {2}, {3} iOS {4}, {5:N1} min active, cold launch {6} ms, 10-min thermal {7}, footprint {8:N0} MiB, unavailable {9}" -f $f.Name, $j.schema, $j.source, $j.device.machine, $j.device.systemVersion, ($j.racingMs / 60000), $j.launches[0].processToSceneReadyMs, $j.tenMinute.thermalState, ($j.tenMinute.physFootprintBytes / 1MB), $j.unavailable.Count
+   $j.unavailable | Format-Table path, reason -AutoSize
+   ```
+
+   Expected: schema 1, `iPhone17,2`, at least 12 min active, a ten-minute thermal state, and 10 unavailable paths (all
+   web-only fields). Any other path means a device reading failed; report it. Tell the agent the iOS version, whether both buttons worked, and the orientation result.
 
 ## Owner gate: Mac build and Sideloadly install (U1.2)
 

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-15 | U1.3 native performance diagnostics and one hybrid IPA (also the live check of the U1.2.3 cleanup) | `unity/**`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Unity) — U1.3 diagnostics built; hosted IPA passed; device export pending
+
+- **Commits.** `24b7595` claim, `690b8cc` diagnostics, plugin and tests, then this release with [evidence and the owner check](unity/README.md#u13-evidence-automated-only-no-device). `[skip ci]`; nothing deploys.
+- **Built.** One JSON record per launch in the U0.10 format: frames (nearest-rank, 20/34/250 ms, hidden intervals excluded), memory and thermal every 15 s and at 10:00 active (U0.10.1 F1), cold launch, thermal changes. Null fields listed with reasons in `unavailable`. iOS plugin for phys_footprint, available memory, thermal, Low Power Mode, process start, share sheet. Export taps use the Input System (it cannot feed IMGUI); Runtime now references `Unity.InputSystem`, boundary test updated.
+- **Automated evidence.** EditMode 59/59 and PlayMode 9/9, locally and in the clean import; 12/12 mutations caught. Export zero warnings; the plugin compiles in the Xcode project and all 16 entry points are in the IPA. [Run 49593958562](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49593958562) passed; IPA SHA-256 `a8abfd1d…cbba9d` checked locally (unsigned ARM64, bundle ID, iOS 26.0, no signing files).
+- **U1.2.3 live check.** The first text probe (run 49591996623) failed in the unchanged relay (`peer-download` 1 s after listing `receiver.pub`), and the failure-path cleanup left no draft or artifact. The repeat and the build run cleaned up on the success path. U1.2.3 is verified on live GitHub. The one-off relay download failure is unexplained (not reproduced). A recurrence would justify a retry in `message()`; that needs a plan item.
+- **Device evidence.** None. Install, readings, buttons, share sheet and orientations are unverified until the owner runs the [check](unity/README.md#u13-owner-check-iphone-16-pro-max).
+- **Checks.** `pnpm typecheck`, `pnpm test` (1792 passed | 19 skipped (1811)), `pnpm build`, `test_hybrid.py` 38/38 passed. Not run: browser, legacy and duel suites (no web code changed), iPad.
+- **Tools.** Unity plugin index and `unity-cli` read; Unity batch tests and the repo exporter were the gates.
+- **Unresolved.** U1.3 stays open until the owner's export is recorded. PM: mark U1.2.3 closed (live check passed) and U1.3 awaiting device evidence. Q140, Q135 and Q119 unchanged.
+- **Next action.** Owner: run the [U1.3 owner check](unity/README.md#u13-owner-check-iphone-16-pro-max) on the iPhone 16 Pro Max and give the JSON to the next Unity turn (`claude --agent unity`).
 
 ### 2026-12-15 — Claude Code (Unity) — U1.2.3 gate met, ready for PM closure
 
