@@ -306,6 +306,60 @@ after the first and contains it unchanged plus the following run.
    Expected: schema 1, `iPhone17,2`, at least 12 min active, a ten-minute thermal state, and 10 unavailable paths (all
    web-only fields). Any other path means a device reading failed; report it. Tell the agent the iOS version, whether both buttons worked, and the orientation result.
 
+## U1.6 math probe
+
+[Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) · [results](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md).
+`Core/Determinism/` runs the simulation's floating-point operations on fixed inputs; `Runtime/Determinism/` adds the
+**Math probe** button between the build text and the U1.3 controls. It blocks one frame, writes `roadster-u16-*.json` and
+opens the share sheet (if that fails, the JSON goes to the clipboard). Do not use the same launch for U1.3 frame times.
+The same Core files run without Unity in `Tools/MathProbe/` (.NET 10) and in the manual
+[Linux workflow](../.github/workflows/unity-math-probe.yml). `tools/duel-audit/math-probe.mjs` is the JavaScript twin and comparer.
+
+### U1.6 build evidence (no device yet)
+
+Commit `689fa312379469e1289e57b9ec2051bc817c098b`, 2026-12-15:
+
+- **Tests.** EditMode 74/74 and PlayMode 10/10, locally and in the exporter's clean import. Comparer self-test 11/11.
+- **Export.** Archive 1,015,671,808 bytes (261,217,462 compressed), SHA-256 `a359c2c9e00e8a26270997908f33d551e2b91f49dfbce965f3c3f1123d3f538b`.
+- **Hosted build.** [Run 49632830633](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49632830633) passed: transfer 16 s,
+  build 8 min 19 s (job timestamps), macOS 26.7.3, Xcode 26.6, SDK 26.5. The temporary draft was deleted.
+- **IPA, checked locally.** 38,893,736 bytes, SHA-256 `928178756bb6308d4eae0764e1ab8093434d2a53894e52a527370ae2c9ca15af`
+  (matches `provenance.json`), ZIP intact, bundle ID and iOS 26.0, UnityFramework ARM64, no signing files, probe present.
+  The artifact expires 2026-12-16 20:02 UTC. Local copy: `unity/Builds/U1.6-49632830633/`.
+
+### U1.6 owner check (iPhone 16 Pro Max)
+
+No rest period, battery level or 12-minute wait is needed.
+
+1. Check the IPA in PowerShell, then install it with Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12)
+   (it replaces the U1.3 build):
+
+   ```powershell
+   Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+   git pull origin main
+   git log -1 --format="%h %s"
+   $dir = "unity\Builds\U1.6-49632830633"
+   if (-not (Test-Path "$dir\RoadsterRaceU1-unsigned.ipa")) { gh run download 49632830633 -n RoadsterRaceU1-689fa312379469e1289e57b9ec2051bc817c098b -D $dir }
+   (Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "928178756bb6308d4eae0764e1ab8093434d2a53894e52a527370ae2c9ca15af"
+   Get-Content "$dir\evidence.txt" -Tail 1
+   explorer $dir
+   ```
+
+   It must print `True` and `result: PASS`.
+2. Open Roadster Race U1 and tap **Math probe** (middle of the screen). The app freezes briefly, then the share sheet opens.
+   Choose **Save to Files › iCloud Drive › Downloads**.
+3. Compare it on the PC (do not commit it; the next agent turn records it):
+
+   ```powershell
+   Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+   $f = Get-ChildItem "$env:USERPROFILE\Downloads\roadster-u16-*.json", "$env:USERPROFILE\iCloudDrive\Downloads\roadster-u16-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+   $f.FullName
+   node tools/duel-audit/math-probe.mjs compare docs/benchmarks/results/u1-6/linux-x64.json $f.FullName
+   ```
+
+   The header must name `unity-il2cpp-iPhone17,2`. Differences in `sin`, `cos`, `atan2` or `exp` are a result, not a fault.
+   Tell the agent the file is there, or what went wrong.
+
 ## Owner gate: Mac build and Sideloadly install (U1.2)
 
 The full Mac build is optional under Q128. The owner install and launch check applies to either route.

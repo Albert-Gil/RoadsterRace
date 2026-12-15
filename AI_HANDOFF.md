@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-15 | U1.6 float-determinism probe (plan approved by owner, Q144 A, Q145 A) | `unity/Assets/RoadsterRace/{Core,Runtime}/Determinism/`, `unity/Assets/RoadsterRace/Tests/`, `unity/Tools/MathProbe/`, `unity/.gitignore`, `unity/README.md`, `.github/workflows/unity-math-probe.yml`, `tools/duel-audit/math-probe.mjs`, `docs/benchmarks/`, U1.6 rows in `docs/plans/` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Netcode) — U1.6 probe built; iPhone run pending
+
+- **Commits.** Claim `140a8b5`, probe `689fa31`, then this release with the [report](docs/benchmarks/2026-12-15-u1-6-float-determinism.md) and [evidence](unity/README.md#u16-build-evidence-no-device-yet). `[skip ci]`; nothing deploys (no Pages, no Render).
+- **Owner approved.** The plan, Q144 A (own manual workflow `unity-math-probe.yml`) and Q145 A (V8 column).
+- **Measured.** Arithmetic, `sqrt`, multiply-add and a sine built from arithmetic are bit-identical on .NET (Linux x64 and ARM64, Windows) and V8. `sin`, `cos`, `atan2` and `exp` differ in the last bit between C libraries, and on one Linux machine when glibc's FMA versions are off. Synthetic drift at most 1.8e-13 m in a minute; not evidence for a real race.
+- **Flagged to the owner and PM before NET-02.** .NET cannot reproduce the V8 corpus hashes (ADR-0011 §6) with its own math functions. Choose then between shared C# functions with a re-recorded reference, or a tolerance for the port check. No decision needed before the iPhone result.
+- **Checks.** Unity EditMode 74/74, PlayMode 10/10 (local and clean export); `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build`; comparer self-test 11/11; [Linux run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49630977000) and [IPA run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49632830633) passed. Not run: browser and duel suites, `pnpm duel:build`, `pnpm test:legacy` (no `src/` or `server/` change); the button on a device or on screen.
+- **Unresolved.** U1.6 stays open until the iPhone export is compared. iPad stays U1.7.2. Q119 unchanged.
+- **Next action.** Owner: the [U1.6 owner check](unity/README.md#u16-owner-check-iphone-16-pro-max). Then `claude --agent netcode` to add the iPhone column and close the row.
 
 ### 2026-12-15 — ChatGPT (PM) — Owner device row closed
 
