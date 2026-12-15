@@ -48,10 +48,10 @@ Keep `unity/Builds/ios-diagnostics.log`, `unity/Builds/ios/*.log`, XML and JSON 
 diagnostics log locally for versions, commit, test counts, disk usage, app checks and IPA SHA-256.
 It is overwritten when the next run opens it, even if preflight later fails.
 
-## U1.2.2 Windows export and private transfer preflight
+## U1.2.2 Windows export and hosted Xcode build
 
 [Q128 and acceptance criteria](../docs/plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build).
-Use Windows PowerShell, Python 3.11+ with its standard library, Git and Unity CLI 1.3.0.
+Use Windows PowerShell, Python 3.11+ with its standard library, Git, Node 24, GitHub CLI and Unity CLI 1.3.0.
 The pinned Editor with iOS Build Support must already be activated locally. The shell tests use Git Bash.
 Run from a clean main checkout. Adjust the Python executable path for your installation.
 
@@ -74,33 +74,63 @@ Mach-O headers for IL2CPP, its compiler and Bee. Execution and SDK compatibility
 
 ### U1.2.2 transfer gate
 
-The public repository's default workflow token has read access. [Draft listings require push access](https://docs.github.com/en/rest/releases/releases#list-releases).
-The [asset endpoint](https://docs.github.com/en/rest/releases/assets#get-a-release-asset) names Contents read,
-which alone does not establish access to a draft. The [Actions artifact API](https://docs.github.com/en/rest/actions/artifacts)
-does not accept an ordinary local upload. Test the actual combination with harmless text before considering any source transfer.
-
-**Blocked at private transfer (2026-12-15).** The owner confirmed quota. [Run 49546643046](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49546643046)
-at `a3b2dab` passed the exact owner and main checks on macos-26-arm64. Both anonymous download paths
-returned 404 and the authenticated owner retrieved the exact 36 bytes. The runner received HTTP 403 with
-`contents: read`. Deletion checks returned 404 for the draft and asset. No generated source was uploaded.
-Keep this gate closed until an owner-approved transfer passes. Repeating the same read-only probe is useful
-only if access changes. GitHub grants [token permissions at job or workflow scope](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token).
-Any proposed write permission needs owner approval and isolation from the build.
-
-Only after the owner has checked quota and authorized the probe, from a clean, freshly fetched GitHub main
-with the owner's existing GitHub CLI session, run
+The owner confirmed quota and authorized `contents: write` for the isolated transfer job on 2026-12-15.
+The [read-only probe](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49546643046) received HTTP 403.
+The [isolated permission check](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49548411332) and
+[two-runner text probe](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49549298295) both passed.
+Use the owner's existing GitHub CLI session and a clean, fetched main at GitHub's exact SHA. Keep the
+terminal open until cleanup completes. After a transfer change run the first command with harmless text
+and verify success and cleanup before using the second command with the export's folder name and digest.
 
 ```powershell
 & $python -B unity/Tools/probe_transfer.py --owner-quota-confirmed
+& $python -B unity/Tools/probe_transfer.py --owner-quota-confirmed --build $runFolder $archiveSha256
+gh run view $runId
 ```
 
-This creates an unpublished, uniquely named draft with one fixed text file. It requires anonymous API and
-browser requests to return 404, verifies the owner's download, then dispatches the read-only macOS probe.
-The workflow accepts only the owner on exact main and compares the download with the known text.
-The local command waits up to ten minutes, deletes only its matching draft and checks the draft and asset
-are gone. GitHub provides no automatic expiry here. After interruption or a cleanup failure, check the
-printed draft ID in Releases and remove only that unpublished probe. Never publish it. No export upload,
-Xcode compile or IPA is enabled at this gate. A failed read requires owner disposition before widening access.
+The Windows command verifies the archive, uploads one file to a uniquely named unpublished draft, checks
+GitHub's asset digest and anonymous denial, then dispatches the [manual workflow](../.github/workflows/unity-ios-hybrid.yml).
+Do not publish the draft or create a release. The workflow rejects non-owner dispatches, other refs, reruns
+and commit mismatches. The transfer runner requests GitHub's temporary asset redirect. It encrypts the redirect
+for a single ephemeral recipient on the read-only build runner. Both jobs use the pinned official actions.
+Only the public key and encrypted message cross via temporary Actions artifacts. The private key stays on the
+build runner. The build downloads directly from GitHub and verifies the digest before extraction.
+Neither the release credential nor the write token goes to Xcode.
+
+The Windows command waits up to ten minutes after dispatch for download, removes the matching draft, confirms deletion
+and removes the exchange artifacts. After interruption or cleanup failure, check the printed IDs and remove
+only that unpublished draft and its run's `receiver.pub` and `delivery.sealed` artifacts. Drafts have no
+automatic cleanup here. The exchange artifacts have a one-day retention limit.
+
+A successful download only confirms transfer. Check the printed run ID for the build result. Xcode runs
+Release for an unsigned iPhoneOS device with a restricted environment. The build verifies the bundle ID,
+minimum OS, both ARM64 binaries, lack of signing material and ZIP contents. Download the one-day
+`RoadsterRaceU1-<commit>` artifact on success. Check `evidence.txt` for PASS and match the IPA SHA-256
+with `provenance.json` before using the Sideloadly steps below. Keep all raw logs private.
+
+### U1.2.2 build evidence
+
+[Run 49551425796](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49551425796) passed on
+`c6bf2952409d29cad9e46d23e18b5f0a5a78eef6` on 2026-12-15. Unity 6000.3.30f1 on Windows passed
+15 EditMode and one PlayMode test, with no import drift. Export took 73.8 s with zero errors or warnings.
+Free space went from 86,986,678,272 to 82,665,578,496 bytes during the run. The private archive was
+260,825,189 bytes (1,013,518,643 bytes before compression).
+
+| SHA-256 | Value |
+| --- | --- |
+| Private export | `6a591840121fa5fe033e677d65fe7422a0a52a9c642df63437e4f13da301baa8` |
+| Unsigned IPA | `862cd4183e8ec3d6372abbdce460b1c41928e8ad9d0631d7af9ced6e2ebc8528` |
+
+Authorization took 3 s, transfer 11 s and build 313 s (job timestamps). Standard macos-26-arm64 image
+20261207.0551.1 ran macOS 26.7.3, Xcode 26.6 (17F113) and SDK 26.5. Free bytes before and after extraction,
+after build and after packaging were 102,339,395,584 / 101,578,428,416 / 98,521,812,992 / 98,348,724,224.
+The draft was deleted. An immediate exchange cleanup check failed. Subsequent GETs returned 404 for both
+temporary artifacts and only the validated output remained. Cleanup now retries confirmation.
+
+The downloaded 38,756,098-byte IPA passed local checksum, ZIP integrity, bundle ID, iOS 26.0 and unsigned
+ARM64 device checks on both Mach-O binaries. The [artifact](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49551425796/artifacts/16883978498)
+expires 2026-12-16 13:35 UTC. The owner workstation copy is `unity/Builds/U1.2.2-49551425796/RoadsterRaceU1-unsigned.ipa`.
+U1.2 still requires the owner's iPhone 16 Pro Max install and launch and an independent review.
 
 ## Owner gate: Mac build and Sideloadly install (U1.2)
 
