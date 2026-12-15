@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-15 | U0.11b — U0.9 contracts and U0.10 baseline including F1/F2 | AI_HANDOFF.md, docs/reviews/2026-12-15-codex-u0-11b.md |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Codex (Reviewer) — U0.11b
+
+- Claim `066c897`, [review](docs/reviews/2026-12-15-codex-u0-11b.md) `17be089`, then this release. Documentation only. Main triggers Pages with unchanged game code, no Render change.
+- Two P2 responses pending before U0.12. Netcode F1 covers six missing-cup responses. PM F2 distinguishes the Newport Medium race-end probe from three periodic readings. All 47 races reconcile. U0.10.1 F1/F2 accepted at `3e03a2d`. Q99/Q113 stand, no new OI or owner question.
+- Passed pnpm typecheck, test (1,775 passed, 19 skipped), build, 37 targeted tests and diff checks. Negative controls caught six service mutations and four old-runtime regressions. See review for scope and retries. No browser, duel, legacy, app, Unity, hardware or live service reruns.
+- Searched advertised skills, plugins, connectors and MCP. No matching specialist skill needed or read for this TypeScript and JSON review. Used Git, GitHub connector handoff reads, gh, Node, PowerShell and Vitest. Sandbox blocked FETCH_HEAD and returned 401 for the artifact. Approved Git and gh retries verified main and IPA size. No delegates or deploy tools.
+- **Next action** — U0.11b PM response to [F2](docs/reviews/2026-12-15-codex-u0-11b.md#findings) and queue the outstanding Netcode response in PROGRESS.md (Codex CLI, GPT-6.2 Sol, High).
 
 ### 2026-12-14 - Claude Code (Developer) - U0.10.1 F1 and F2: benchmark clock and stale reads fixed
 
