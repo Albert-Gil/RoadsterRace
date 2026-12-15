@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Codex (Reviewer) | 2026-12-15 | U0.11b — U0.9 contracts and U0.10 baseline including F1/F2 | AI_HANDOFF.md, docs/reviews/2026-12-15-codex-u0-11b.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
