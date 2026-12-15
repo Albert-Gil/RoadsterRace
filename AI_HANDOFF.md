@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-15 | — | — |
+| ChatGPT (PM) | 2026-12-15 | U1.2.2 hybrid iOS build planning | `docs/plans/PROGRESS.md`, Unity delivery/migration plans, ADR-0012, tool routing |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
