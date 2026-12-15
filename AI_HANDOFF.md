@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Unity) | 2026-12-15 | U1.2.2 hybrid iOS build (Q128 A) | unity/**, .github/workflows/unity-ios-hybrid.yml, focused tests/unit build tests, AI_HANDOFF.md |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Codex (Unity) — U1.2.2 Windows export verified, transfer gate open
+
+- **Commits.** `85c41bc` published claim, `5574ad3` exporter, `bef546c` LF snapshot fix and regressions, `eaebe47` [text-only transfer probe](unity/README.md#u122-transfer-gate). Release push uses `[skip ci]` to avoid unrelated Pages and Capacitor jobs while quota is unconfirmed. No Render, signing, activation or service changes.
+- **Windows evidence at `bef546c`.** Initial import rewrote only 19 CRLF endings in ShaderGraphSettings.asset. Clean rerun from Git LF bytes on 6000.3.30f1 (2fdaaa454674) with iOS support passed EditMode 15/15, PlayMode 1/1 and Release export (80.3 s, zero errors/warnings, no project drift). Disk free 82,044,796,928 → 78,205,505,536 bytes during run. Private `unity/Builds/hybrid-4l6m1hap/export.zip` SHA-256 `ac9a592e860b13862c0994d9f6702a8c1e8c29098689b747d08d27921b0b03be`, 260,825,182 bytes. All 3,004 files restored byte-identically (1,013,518,643 bytes). ARM64 Mach-O headers confirmed for IL2CPP, compiler and Bee. Regenerate for the eventual build commit.
+- **Checks.** Python 3.12 and Git Bash 18/18 including archive rejection, owner/ref guard, marker, freshness and simulated draft cleanup. YAML parsed. pnpm 11.25.0 typecheck, test (1,792 passed, 19 skipped), build and diff checks passed. Browser, duel, legacy and device suites omitted for build tooling only.
+- **Routing.** Searched skills, plugins, connectors and MCP inventory. Read and applied official Unity `using-unity` and `unity-cli` (editors-install, diagnostics-maintenance, build-run-test, common-workflows). CLI 1.3.0 discovery, module inventory, batch test/run succeeded without a connected Pipeline Editor. Used git/gh per Q71 and official GitHub docs. No installs or delegates.
+- **Blocked at [Q128 gate 2](docs/plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build).** gh verified owner push access, public repo and read-only workflow default. Draft asset access and deletion with this setup remain unproven. Owner quota confirmation outstanding. No draft, upload or hosted run. Xcode compilation, runner capacity, unsigned IPA and sanitized hosted evidence still to implement after transfer proof. U1.2 install/launch and independent review remain open. U1.2.1 deferred.
+- **Next action.** U1.2.2 — after owner quota confirmation, resume on Windows in Codex CLI, Unity, GPT-6.3 Astra High for the [private transfer probe](unity/README.md#u122-transfer-gate). Keep the export local until the probe passes.
 
 ### 2026-12-15 — Claude Code (PM) — GAME-06/06.1 closed; combined review queued (Q129–Q131 A)
 
