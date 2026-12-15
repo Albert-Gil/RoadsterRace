@@ -1,0 +1,69 @@
+name: Math probe on Linux .NET (U1.6)
+
+# Runs the Unity Core math probe on .NET LTS for Linux, with no Unity and no secrets, so its bits can be compared with
+# the iPhone's (docs/plans/pending/unity-u0-u1-delivery.md, U1.6). Manual only; it deploys and publishes nothing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            name: linux-x64
+          - runner: ubuntu-24.04-arm
+            name: linux-arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+      DOTNET_NOLOGO: 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build -c Release unity/Tools/MathProbe/MathProbe.csproj -o "$RUNNER_TEMP/probe"
+      - name: Run twice and require identical results
+        run: |
+          mkdir out
+          dotnet "$RUNNER_TEMP/probe/MathProbe.dll" out/${{ matrix.name }}.json ${{ matrix.name }}
+          dotnet "$RUNNER_TEMP/probe/MathProbe.dll" "$RUNNER_TEMP/again.json" ${{ matrix.name }}-again
+          node tools/duel-audit/math-probe.mjs compare --strict out/${{ matrix.name }}.json "$RUNNER_TEMP/again.json"
+      # glibc picks FMA versions of sin, cos, atan2 and exp when the CPU has them, so one server could differ from another.
+      - name: Run with glibc's FMA versions disabled
+        if: matrix.name == 'linux-x64'
+        run: |
+          grep -o -m1 -w fma /proc/cpuinfo
+          GLIBC_TUNABLES=glibc.cpu.hwcaps=-FMA,-FMA4,-AVX2 dotnet "$RUNNER_TEMP/probe/MathProbe.dll" out/linux-x64-nofma.json linux-x64-nofma
+      - name: Run the JavaScript twin
+        run: |
+          node tools/duel-audit/math-probe.mjs selftest
+          node tools/duel-audit/math-probe.mjs run out/v8-${{ matrix.name }}.json v8-${{ matrix.name }}
+      - name: Compare
+        run: |
+          others=$(ls out/*.json | grep -v "^out/${{ matrix.name }}.json$")
+          node tools/duel-audit/math-probe.mjs compare out/${{ matrix.name }}.json $others | tee -a "$GITHUB_STEP_SUMMARY"
+          lscpu | grep 'Model name' || true
+          sha256sum out/*.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: math-probe-${{ matrix.name }}
+          path: out/*.json
+          if-no-files-found: error
+          retention-days: 7
