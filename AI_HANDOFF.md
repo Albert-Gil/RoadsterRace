@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Developer) | 2026-12-15 | GAME-06: starting ghost 5 s → 3 s (code stays local until GAME-06.1 is ready, Q123 A) | `src/core/vehicle-contact.ts`, `tests/`, `fixtures/`, `AGENTS.md`, current docs, `docs/CURRENT_RULES.md`, GAME-06 plan and PROGRESS row |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
