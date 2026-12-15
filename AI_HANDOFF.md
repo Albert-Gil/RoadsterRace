@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Queue refresh: close GAME-06/GAME-06.1, queue combined Codex review, OI-14 | `docs/plans/PROGRESS.md`, `docs/plans/pending/starting-ghost-duration.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — GAME-06/06.1 closed; combined review queued (Q129–Q131 A)
+
+- **Commits.** `98fb172` claim (on GitHub), then the planning commit and this release, each published with the single push TOOL-02 allows. Documentation only: the Pages and iOS workflows exclude these paths, so nothing deploys and Render is not touched.
+- **Closed.** GAME-06 and GAME-06.1. [Run 49497828956](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49497828956) on `e9ec4ab`: success, 26 of 26 jobs, `deploy` and `public-smoke` green. Live `/health`: revision `e9ec4ab`, protocol 13, physics 22, compiler 21, `maxSeats` 4 (verified by request, 2026-12-15). [Evidence](docs/plans/pending/starting-ghost-duration.md#release-verification-2026-12-15-pm).
+- **Not closed.** IOS-03.2: [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648) on `a398f82` was still `in_progress`; `deploy` and `public-smoke` had not run. IOS-03.3 (owner) stays open. Pushes of this turn queue behind that run (`cancel-in-progress: false`).
+- **Queue (seven rows).** Row 7 is now GAME-06.5, the single combined Codex review (Q126 A; GPT-6.2 Sol High recommended, availability unverified). GAME-06.2 (row 4) is unblocked. U1.2.2 (row 6) stays the next native assignment with Q128 unchanged.
+- **Issue.** [OI-14](docs/OPEN_ISSUES.md): `prototype.spec.ts:67` held-thrust timeout, older than IOS-03.2, deferred (Q130 A) with OI-12/OI-13.
+- **Checks.** `pnpm typecheck` and `pnpm test` through test-runner on the edited tree (result in the chat summary of this turn). No code changed, so build, browser, duel and legacy suites were not run.
+- **Unresolved.** IOS-01.1 remaining lifecycle checks, IOS-03.3, GAME-06.2 and the iPhone batch have no device result. Q119 housekeeping still untaken.
+- **Next action.** Confirm IOS-03.2: `Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace; gh run view 49527178648`. Then `claude --agent unity` takes [U1.2.2](docs/plans/PROGRESS.md#next-queue); in parallel the owner starts the Codex review GAME-06.5 and, once an IPA from `e9ec4ab` or later is installed, GAME-06.2.
 
 ### 2026-12-15 — ChatGPT (PM) — U1.2.2 hybrid iOS build approved
 
