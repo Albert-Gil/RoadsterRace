@@ -28,8 +28,8 @@ and so does a sine built from it. So nothing here requires fixed-point; NET-02.3
    differs from itself between x64 and ARM64. NET-02 needs a decision here before the port starts.
 6. **The drift is tiny in this synthetic case.** The largest position difference in one simulated minute was 2.2e-13 m
    (2.1e-13 m between the iPhone and Linux x64), against the 0.01 m rule, and no discrete event changed. The path has no
-   contacts, barriers or recoveries, and its
-   steering pulls errors back, so it cannot show that a race stays that close. NET-02.3 measures that.
+   contacts, barriers or recoveries, and its steering pulls errors back, so it cannot show that a race stays that close.
+   NET-02.3 measures that.
 7. **Zero signs differ on the iPhone.** `Math.Min(-0, +0)` is `+0` and `Math.Max(+0, -0)` is `-0` there; .NET and V8 give
    `-0` and `+0`. Every other sampled `min`/`max` output matched, but `stateHash` keeps the sign of zero and
    `atan2` can turn it into a half turn. The C# port should use one shared `Min`, `Max` and `Clamp`.
@@ -108,10 +108,12 @@ simulation itself.
 
 ## For the owner and PM, before NET-02
 
-ADR-0011 §6 expects the C# port to reproduce the V8 corpus hashes tick by tick. That cannot work with the platforms' own
-functions (findings 2 and 5). The choice, not made here:
+**Owner decision 2026-12-15: A.** Floats versus fixed-point (Q-NET-4) is not part of it and stays with NET-02.3.
 
-- **A (Netcode recommends).** Shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max`, used on phones and server, with
+ADR-0011 §6 expects the C# port to reproduce the V8 corpus hashes tick by tick. That cannot work with the platforms' own
+functions (findings 2 and 5). The options were:
+
+- **A (chosen).** Shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max`, used on phones and server, with
   the corpus reference re-recorded from a JavaScript twin of the same functions. Exact hashes then stay a usable test on
   every platform. The live web game keeps its own math, so its results do not change.
 - **B.** Keep the platform functions and replace exact hashes with tolerances. Less code, but client and server hashes

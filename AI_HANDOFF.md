@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-15 | Record the owner decision on U1.6 shared math (A) | U1.6 report, U1.6 notes in `docs/plans/PROGRESS.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Netcode) — Owner chose shared math for NET-02
+
+- **Commits.** Claim `67b3ea8`, then this release. Documentation only, `[skip ci]`; nothing deploys.
+- **Owner decision: A.** NET-02 uses shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max` on phones and server, and the corpus reference is re-recorded from a JavaScript twin of the same functions ([report](docs/benchmarks/2026-12-15-u1-6-float-determinism.md#for-the-owner-and-pm-before-net-02)). The live web game keeps its own math. Q-NET-4 stays with NET-02.3.
+- **For the PM (not done, PM files).** Number the decision, note it in ADR-0011 §6, and add the shared math and the re-recording to the NET-02 rows of the [migration plan](docs/plans/pending/native-unity-migration.md) before NET-02.1 is queued. The existing corpus stays as recorded.
+- **Checks.** `git diff --check` clean. No code changed; no suites run.
+- **Next action.** Unchanged: U1.4 (Unity), row 1 of the [Next queue](docs/plans/PROGRESS.md#next-queue): `claude --agent unity`.
 
 ### 2026-12-15 — Claude Code (Netcode) — U1.6 closed with the iPhone result
 
