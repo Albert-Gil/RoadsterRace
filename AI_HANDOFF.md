@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | U1.2.2/U1.2 formal closure and native queue refresh | `docs/plans/PROGRESS.md`, `docs/plans/pending/` (U0/U1, Unity migration, AI tooling, ghost duration plans), `docs/adr/0012-unity-ios-baseline.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — U1.2.2 and U1.2 closed; native queue refreshed
+
+- **Commits.** `c7b8496` claim, `cf38a06` plans, queue and ADR note, then this release. Documentation only, `[skip ci]`; nothing deploys.
+- **Closed.** U1.2.2 and U1.2 ([closure record](docs/plans/pending/unity-u0-u1-delivery.md#u12-and-u122-closure-2026-12-15)): hybrid build passed, [review](docs/reviews/2026-12-15-claude-u1-2-2.md) accepted with two non-blocking P2 findings, install and launch on the iPhone 16 Pro Max **reported by the owner**. Orientation, safe area, iOS version and all other device checks remain unreported. U1 stays open until U1.9; U1.2.1 stays deferred.
+- **Queue (eight rows).** Owner checks in rows 1–2, then U1.2.3, U1.3, TOOL-01.4, U1.6, U1.4, GAME-06.5. IOS-01.1, GAME-06.2 and the iPhone batch share one row and one IPA (#366 or later).
+- **Findings.** The review text says six mutations survive, but its table names seven (M1, M8–M12, M14); U1.2.3 covers all seven. Only Newport has a race position trace, and U1 has no simulation, so U1.4.1 (Developer, Tahoe trace) and U1.4.2 (Unity, Tahoe scene) precede U1.5, and U1.7 results are [rendering-only](docs/plans/pending/unity-u0-u1-delivery.md#newport-and-tahoe-scope-reconciled-2026-12-15). Neither delays U1.4.
+- **Checks.** Links and anchors in the changed plan lines resolve; `git diff --check` clean; local IPA SHA-256 matches the review; Codex launcher dry run accepts the next assignment. Not run: pnpm suites, Unity and hosted builds (no code changed).
+- **Unresolved.** Q135 (list `unity-ios-hybrid.yml` in the Unity role file) and Q119 housekeeping, both optional. Owner may reverse the Tahoe choice (Q137) before U1.4.1 starts.
+- **Next action.** U1.2.3 — Unity role, Codex CLI on Windows, GPT-6.2 Sol, High: `.\tools\launch-codex.ps1 -Agent unity -Task U1.2.3 -Model gpt-6.2-sol -Effort high`.
 
 ### 2026-12-15 — Claude (Reviewer) — U1.2 review of U1.2.2: accepted
 
