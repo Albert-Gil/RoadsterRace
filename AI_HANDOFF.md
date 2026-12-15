@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT (PM) | 2026-12-15 | U1.2.2 hybrid iOS build planning | `docs/plans/PROGRESS.md`, Unity delivery/migration plans, ADR-0012, tool routing |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — ChatGPT (PM) — U1.2.2 hybrid iOS build approved
+
+- **Commits.** `1a3fca2` claim, `cceef30` plan/decision, then this release on `main`. Documentation only; no intended Pages, Render or iOS build deployment.
+- **Decision.** Owner asked to apply the Windows Unity export + GitHub-hosted Xcode alternative. Recorded Q128 A in [PROGRESS](docs/plans/PROGRESS.md), [ADR-0012](docs/adr/0012-unity-ios-baseline.md) and [U1.2.2 delivery gate](docs/plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build); reconciled migration and tool routing. Row 6 is U1.2.2 (Unity, Claude Code), without increasing queue length. After a successful hybrid build, restore U1.2 owner install/launch and independent Reviewer gate. Original Mac path stays optional; U1.2.1 remains deferred.
+- **Limits.** Windows-to-macOS IL2CPP portability, safe private transfer and hosted runner disk/quota are unverified. No paid services, new credential provisioning, public generated source or self-hosted public runner authorized. No executable files changed. Verified claim-only tree, five-file documentation diff and committed task/decision references on GitHub; pnpm/Unity/Xcode/device checks not run for this documentation-only turn.
+- **Next action.** After existing release verification and urgent queued work, `claude --agent unity` takes [U1.2.2](docs/plans/PROGRESS.md#next-queue), loading relevant Unity skills and plugin; report transfer blocker before requesting any new credential or service.
 
 ### 2026-12-15 — Claude Code (Developer) — IOS-03.2: web wake lock correction; GAME-06.4 closed
 
