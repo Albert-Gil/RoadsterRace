@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-15 | IOS-03.2 web wake lock correction; GAME-06.4 | `src/app/screen-wake-lock.ts`, `src/app/shell.ts`, `src/main.ts` (wiring), `tests/unit/screen-wake-lock.test.ts`, wake-lock and starting-ghost plans, PROGRESS |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Developer) — IOS-03.2: web wake lock correction; GAME-06.4 closed
+
+- **Commits.** `6aabddc` claim; `a398f82` IOS-03.2 code, tests and plan updates; then this release (handoff only). All published under TOOL-02.
+- **Deployment pending at release.** `a398f82` deploys GitHub Pages: [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648) was still `in_progress` with no failed job, so Pages deployment and public smoke are **not yet verified** and IOS-03.2 stays open (row 2). Unsigned IPA #366 built successfully. Render still reported revision `e9ec4ab`; no `server/` file changed.
+- **Completed.** The web lock is requested when a finger lifts, with bounded retries; Settings › Touch test shows its state and has **Copy log** ([behavior and limits](docs/plans/pending/foreground-screen-awake.md#ios-032-correction-implemented-2026-12-15)). No native, simulation or networking change.
+- **Findings.** Verified in source: WebKit `main` refuses the lock without a recent user activation. Assumed: this is what failed on the iPhone (its iOS version was not checked). In Safari the screen may still sleep until the first tap after a fresh load.
+- **GAME-06.4** closed without a new test: `tests/unit/vehicle-contact.test.ts` already covers a barrier hit during the ghost period (first tick).
+- **Checks run.** `pnpm typecheck`, `pnpm test` (1792 passed, 19 skipped) and `pnpm build` on the final tree. `pnpm test:legacy` (30 fixtures match HEAD) ran before a later markup and label change to the Touch test screen. Browser: `race-settings` and `responsive` pass; `input-ownership` passes, its first test only on a warmed server (cold load timed out twice, [OI-12](docs/OPEN_ISSUES.md)). Chrome run of the built site with a simulated Safari refusal at four phone sizes: lock held, no overlap.
+- **Unresolved, older than this change.** `tests/browser/prototype.spec.ts:67` (two-lap race, held thrust) times out at line 73, waiting for thrust to fire and recharge. It fails at the same line on `6aabddc` without this change. Cause not investigated; the Pages workflow does not run this spec. Proposed: the PM records it in OPEN_ISSUES and queues a Developer check.
+- **Not run.** Local duel suites and the other browser specs; physical Safari (IOS-03.3, owner).
+- **Next action.** Confirm the deployment: `Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace; gh run view 49527178648`. When `deploy` and `public-smoke` are green, the owner runs [IOS-03.3](docs/plans/pending/foreground-screen-awake.md#physical-procedure) on build `a398f82`, and `claude --agent pm` closes rows 2, 7 and 8.
 
 ### 2026-12-15 — Claude Code (PM) — Queue refresh after the GAME-06 release (Q124–Q127 A)
 
