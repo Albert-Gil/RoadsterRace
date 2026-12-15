@@ -4,7 +4,7 @@ Status: **approved (owner 2026-12-13); Q66–Q71 all A** (see [owner decisions](
 **TOOL-01.2 done 2026-12-13** (Q72–Q74 A; [result](#tool-012-result-2026-12-13)). TOOL-01.3 review done 2026-12-13
 ([findings F1–F3](../../reviews/2026-12-13-codex-tool-01-3.md)); **TOOL-01.5 done 2026-12-13**: all three accepted,
 TOOL-01.3 closed.
-TOOL-01.4 waits. DOC-03 is queued (Q76 A).
+TOOL-01.4 queued 2026-12-15, before U1.4 (Unity CLI 1.3.0 is in use). DOC-03 done.
 Research only: no configuration was changed, nothing was installed and nothing was authenticated (Q62–Q64 A). Facts
 were checked on 2026-12-13 against the official sources linked in each row; anything not confirmed there is marked
 *unconfirmed*.

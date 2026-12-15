@@ -87,6 +87,8 @@ need owner approval and a safe transfer path for generated sources. Never silent
 
 > **Update (owner Q128 A, 2026-12-15):** the [U1.2.2 hybrid route](../plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build) is approved as the preferred alternative to Q28 B: locally activated Windows Unity exports; a standard GitHub-hosted macOS runner compiles with Xcode only. A successful hybrid unsigned build may satisfy the U1.2 build gate; device launch and independent review remain mandatory. Full hosted Unity activation remains U1.2.1. Secure transfer, cross-host IL2CPP compatibility, runner disk and real compilation must be verified; no paid service or credential provisioning is authorized by this decision. Original decision text above is retained for history.
 
+> **Result (2026-12-15):** the hybrid route is verified and U1.2 is closed ([closure record](../plans/pending/unity-u0-u1-delivery.md#u12-and-u122-closure-2026-12-15)). It is the standard build route; the full Mac build stays an optional fallback and U1.2.1 stays deferred.
+
 ## Consequences
 
 Q45 places U1.2 between DOC-02 and U0.5. Approval permits skeleton work.
