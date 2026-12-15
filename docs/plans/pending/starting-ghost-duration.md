@@ -19,6 +19,7 @@ Owner decision Q123 A (2026-12-15): the Developer may edit `src/core/vehicle-con
 | GAME-06.2 | Verify the released behavior on iPhone in local multiplayer and with a second client in a Private Duel. Record the revision and results here. | Owner | Three-second countdown and transition confirmed, including restart in local play. |
 | GAME-06.4 | **Closed 2026-12-15, already covered:** `tests/unit/vehicle-contact.test.ts` ("the opening ghost period still collides with physical barriers", since 2026-10-22) drives a car into a barrier in the first tick of the ghost period and passes under contact rules v3; no test added. Original task: add one unit test that solid barriers stay active during the 180-tick ghost period (a car meets a barrier at tick below 180 and is stopped as usual). Found as a gap in the GAME-06 result; no source change expected. Added by the PM 2026-12-15 (Q124–Q127 A round). Ride with the IOS-03.2 Developer turn or the next Developer turn. | Developer | `tests/unit` only; typecheck and the new test pass; any failure is reported, not fixed in the same turn. |
 | GAME-06.3 | Carry the newer contact revision into the shared Unity simulation under `unity/` with U2 and update the current target in the parity matrix. Retain the tagged reference evidence. | Unity | Native fixtures cover the 180-tick transition and use the matching rule for later native online races. |
+| GAME-06.5 | Combined independent review of GAME-06 and GAME-06.1 up to `e9ec4ab` (Q126 A), including the browser specs CI does not run or that timed out locally. Write `docs/reviews/2026-12-15-codex-game-06.md` and index it. | Reviewer (Codex; GPT-6.2 Sol High recommended) | Findings with evidence; authors answer in the response section. |
 
 Reference: [U0.12](unity-u0-u1-delivery.md#u0-tasks--reference-baseline) and [Private Duels](../../PRIVATE_DUELS.md).
 
@@ -66,3 +67,11 @@ Owner decisions (2026-12-15): keep both prediction limits and improve the behavi
 - **Outdated browser test (owner approved the cross-role edit).** The LAX 2- and 4-player tests looked for one "Home" button; the results screen has had one per player since `799ae10`. CI does not run `lax.spec.ts`.
 - **Checks.** See the [handoff](../../../AI_HANDOFF.md).
 - **Installed iOS builds** made before this push cannot join rooms; install the new IPA before GAME-06.2.
+
+
+## Release verification (2026-12-15, PM)
+
+- **Pages.** [Run 49497828956](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49497828956), `Verify and deploy testing site` on `e9ec4ab`: completed, success; all 26 jobs green, including `deploy` and `public-smoke`.
+- **Render.** `https://roadster-race-duels.onrender.com/health`: `ok`, revision `e9ec4abb693e718fc4f629e0e0944be2b9b9ab92`, protocol 13, physics 22, compiler 21, contract `cc5e8dd7dc84848ad0fcd435a6948ecd`, `maxSeats` 4.
+- **Result.** GAME-06 and GAME-06.1 acceptance gates (suites, one start rule on both ends, public smoke, Render health) are met; both closed. Not shown by CI: `roadster-model.spec.ts:57` and `:5`, `fleet-rebuild.spec.ts:4` and the LAX specs; GAME-06.5 covers them. GAME-06.2 (owner) is unblocked.
+- **Later deploy.** `a398f82` (IOS-03.2) was still deploying at check time; it changes no `server/` file.
