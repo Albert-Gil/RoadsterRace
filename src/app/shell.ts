@@ -23,7 +23,7 @@ export const appShellMarkup = () => `
     <div class="race-progress" hidden><span></span></div>
     <dialog id="settings" class="settings-sheet" aria-labelledby="settings-title"></dialog>
     <section id="diagnostics" class="diagnostics" hidden aria-label="Four-player touch test">
-      <div class="diagnostics-heading"><span class="eyebrow">FOUR CORNERS. FOUR PLAYERS.</span><h1>Touch is personal.</h1><p>Press together. Slide away. Each touch stays with its own corner.</p><button class="secondary-button" data-action="exit-diagnostics">← Back</button><button class="quiet-button" data-action="reset-diagnostics">Reset counts</button></div>
+      <div class="diagnostics-heading"><span class="eyebrow">FOUR CORNERS. FOUR PLAYERS.</span><h1>Touch is personal.</h1><p>Press together. Slide away. Each touch stays with its own corner.</p><button class="secondary-button" data-action="exit-diagnostics">← Back</button><button class="quiet-button" data-action="reset-diagnostics">Reset counts</button><button class="quiet-button" data-action="copy-wake-lock" aria-label="Copy the screen-awake log">Copy log</button><p id="wake-lock-report" class="setting-note" style="white-space:pre-line;overflow-wrap:anywhere;font-size:11px;line-height:1.3"></p></div>
       ${[0, 1, 2, 3].map(i => `<button class="diagnostic-pad pad-${i}" data-player="${i}" aria-label="Player ${i + 1} touch pad"><span class="player-number">0${i + 1}</span><strong>PLAYER ${i + 1}</strong><span class="pad-status">READY</span><small><b class="pad-count">0</b> presses · <b class="pad-cancel">0</b> cancels</small></button>`).join('')}
       <p class="diagnostics-footnote">Touch ownership check · real iPhone/iPad verification pending</p>
     </section>

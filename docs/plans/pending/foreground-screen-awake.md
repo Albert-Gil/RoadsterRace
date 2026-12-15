@@ -1,6 +1,6 @@
 # Keep the screen awake in the foreground
 
-Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) and IOS-03.3 (retest) are pending. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) was implemented 2026-12-15 ([behavior](#ios-032-correction-implemented-2026-12-15)); the IOS-03.3 iPhone retest is pending. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
@@ -41,7 +41,19 @@ iOS version, exact observed intervals, Auto-Lock setting, Low Power Mode and act
 - The policy covers every screen and phase while the scene is active. Inactive states (calls, Control Centre, app switcher), the background and manual lock return to the normal OS idle policy. The device-wide Auto-Lock setting is never changed.
 - Evidence: `tests/unit/ios-idle-timer.test.ts` guards the source (Swift cannot be compiled on Windows); the unsigned IPA workflow compiles it. Physical behavior stays pending until IOS-01.1.
 
-## IOS-03 behavior and limits (implemented 2026-12-14)
+## IOS-03.2 correction (implemented 2026-12-15)
+
+**Probable cause (from source, not confirmed on the device).** WebKit's `main` source (`WakeLock.cpp`, `LocalDOMWindow.cpp`, read 2026-12-15) refuses the lock with `NotAllowedError` unless permission was granted or the page had a user activation in the last 5 s; after one grant it remembers it for that page. The request at load therefore fails. The old retry ran on `pointerdown`, which the HTML standard does not count as activation for touch, and its 5 s throttle also skipped taps soon after the failed request. The iPhone's iOS version was not checked against that source.
+
+- Requests follow `pointerup`, `touchend` and `click` (passive, capture), at most 3 per 5 s. A tap made while a request is in flight is used once that request is refused.
+- A refused or revoked lock is retried after 1, 5 and 15 s, only while the page is visible; then a tap or a return to the page is needed. Returning, or losing a lock held for 60 s, starts the retries afresh. Hiding the page cancels any waiting retry. There is still at most one lock and one request in flight.
+- **Diagnostics:** Settings › Touch test shows the lock state, the reason for the last failure, the build, visibility, activation and the newest two events. **Copy log** copies the last 20 events with times.
+- **Limit:** after a fresh load in Safari the screen may still sleep until the first tap. The browser or OS may still refuse or revoke the lock.
+- Evidence: `tests/unit/screen-wake-lock.test.ts` (a Safari-like browser, retry limits, revocation, hidden and late requests, missing API) and a Chrome run of the built site with a simulated Safari refusal at four phone sizes (lock held after the first taps, no page errors, no overlap on the Touch test screen). Desktop tests do not prove the iPhone result: that is IOS-03.3.
+
+**For IOS-03.3:** load the new build, tap once, then run the procedure. If the screen sleeps, open Settings › Touch test, tap **Copy log** and send the text.
+
+## IOS-03 behavior and limits (implemented 2026-12-14; retry rules superseded by IOS-03.2)
 
 - `installScreenWakeLock()` runs once at start-up (`src/main.ts`). It requests a `screen` lock while `document.visibilityState` is `visible`, on every screen and phase, and holds at most one lock and one in-flight request.
 - It releases the lock on `visibilitychange` to hidden and on `pagehide`, and requests again on `visibilitychange` to visible and on `pageshow` (back/forward cache). A lock that arrives after the page was hidden is handed straight back.

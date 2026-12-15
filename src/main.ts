@@ -59,7 +59,7 @@ import { arrivesHome, nextHero } from './app/hero';
 import { installDevApi } from './app/dev-api';
 import { uiScale } from './app/ui-scale';
 import { installZoomGuard } from './app/zoom-guard';
-import { installScreenWakeLock } from './app/screen-wake-lock';
+import { installScreenWakeLock, wakeLockLines } from './app/screen-wake-lock';
 import { newerBuildDeployed, staleBuildRecovery } from './app/stale-build';
 import { formatTime } from './ui/format';
 import { renderHud } from './ui/hud';
@@ -102,7 +102,7 @@ playground.dataset.scene = 'loading';
 const coarsePointer = matchMedia('(pointer: coarse)');
 /** Larger touch screens get proportionally larger controls; the course rectangle follows via CSS. */
 function applyUiScale() { const scale = uiScale(innerWidth, innerHeight, coarsePointer.matches); playground.style.setProperty('--ui-scale', String(scale)); }
-applyUiScale(); installZoomGuard(); installScreenWakeLock();
+applyUiScale(); installZoomGuard(); const wakeLock = installScreenWakeLock();
 // A tab left open across a deployment reloads (at a safe moment) when a renamed lazy chunk is missing.
 const staleBuild = staleBuildRecovery({ phase: () => phase, reload: () => location.reload(), storage: (() => { try { return sessionStorage; } catch { return undefined; } })() });
 let checkingBuild = false;
@@ -980,6 +980,7 @@ function runAction(target: HTMLElement | undefined) {
   if (action === 'diagnostics') { closeSettings(); if (phase === 'racing' || phase === 'countdown') pauseRace(); cancelStroke(); clearRaceInput(); returnPhase = phase; ownership.clear(); setPhase('diagnostics'); updateDiagnostics(); }
   if (action === 'exit-diagnostics') { ownership.clear(); setPhase(returnPhase); }
   if (action === 'reset-diagnostics') { ownership.clear(); ownership = new PointerOwnership(); updateDiagnostics(); }
+  if (action === 'copy-wake-lock') void copyWakeLockLog();
   if (action && !['pause', 'resume', 'confirm', 'sound'].includes(action)) {
     const back = ['home', 'redraw', 'redraw-all', 'configure-race', 'exit-diagnostics', 'tour-save-exit', 'tour-back-setup'].includes(action);
     audio.cue(back ? 'ui-back' : ['start-session', 'retry', 'tour-draw', 'tour-next', 'tour-resume', 'take-turn', 'tutorial-draw'].includes(action) ? 'ui-confirm' : 'ui-select');
@@ -1136,7 +1137,17 @@ window.addEventListener('blur', interrupt); document.addEventListener('visibilit
 let previousLandscape = innerWidth >= innerHeight;
 window.addEventListener('resize', () => { const landscape=innerWidth>=innerHeight;if(landscape!==previousLandscape)interrupt();previousLandscape=landscape;applyUiScale();world?.resize(); });
 coarsePointer.addEventListener?.('change', () => { applyUiScale(); world?.resize(); });
+/** Screen-awake status on the Touch test screen (IOS-03.2); the copied log holds every recorded event. */
+const wakeLockReport = document.querySelector<HTMLElement>('#wake-lock-report')!;
+function updateWakeLockReport() { wakeLockReport.textContent = wakeLockLines(wakeLock.report(), __BUILD_ID__, 2).join('\n'); }
+async function copyWakeLockLog() {
+  const button = document.querySelector<HTMLElement>('[data-action="copy-wake-lock"]')!;
+  try { await navigator.clipboard.writeText(wakeLockLines(wakeLock.report(), __BUILD_ID__).join('\n')); button.textContent = 'Copied'; } catch { button.textContent = 'Failed'; }
+  setTimeout(() => { button.textContent = 'Copy log'; }, 2000);
+}
+wakeLock.onChange = updateWakeLockReport; updateWakeLockReport();
 function updateDiagnostics() {
+  updateWakeLockReport();
   document.querySelectorAll<HTMLButtonElement>('.diagnostic-pad').forEach((pad, i) => {
     pad.dataset.active = String(ownership.active(i) > 0); pad.querySelector('.pad-status')!.textContent = ownership.active(i) ? `${ownership.active(i)} TOUCH${ownership.active(i) > 1 ? 'ES' : ''} HELD` : 'READY';
     pad.querySelector('.pad-count')!.textContent = String(ownership.activations[i]); pad.querySelector('.pad-cancel')!.textContent = String(ownership.cancellations[i]);
