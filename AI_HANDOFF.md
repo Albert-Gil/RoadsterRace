@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-15 | Queue refresh after U0.11b.1 (Q120–Q122 A); U0.12 row, handoff archive | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/handoff-archive/2026-12.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
