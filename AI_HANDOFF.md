@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-15 | U0.11b.1 (U0.11b finding 1: shared `cup-not-found` rule) | `docs/unity/SERVICE_CONTRACTS.md`, `fixtures/reference/services/cup/scenarios.json`, `fixtures/reference/manifest.json`, `tests/unit/reference-services.test.ts`, `docs/reviews/2026-12-15-codex-u0-11b.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Netcode) — U0.11b.1: shared `cup-not-found` rule
+
+- **Commits.** `c01e135` claim, `5564ece` contract, fixture, test and docs, then this release. Pushed with `git push origin main` (TOOL-02). This deploys GitHub Pages with unchanged game code (only docs, fixtures and a unit test changed). Render does not deploy, because `server/` did not change.
+- **Done.** [U0.11b finding 1](docs/reviews/2026-12-15-codex-u0-11b.md#response-by-the-authors-of-the-reviewed-work) accepted:
+  - [SERVICE_CONTRACTS](docs/unity/SERVICE_CONTRACTS.md#speed-cup-http-api-cup-protocol-1) lists 404 `cup-not-found` on join, draft, draft/clear, draft load, start, finish and watch.
+  - A new "Cup lookup comes first" rule says the cup is checked before the token and the run, and that clients tell `run-not-found` apart by the `error` body.
+  - Seven `*-unknown-cup` steps were added to `invalid-requests`. They send a real token, circuit and lines to `/cup/NOPE7/…`. The responses were written by hand: 125 lines added, nothing re-recorded.
+  - A new route-coverage test checks all eight cup-id routes.
+  - The services manifest hash was regenerated (still 7 files).
+  - Owner-approved this session: edits outside the Netcode role to `tests/unit` (Developer), the PM plan files (row closure only) and the review response.
+- **Queue.** Row 5 was removed. U0.12 is now row 5, and both U0.11b responses are written.
+- **Checks** (via `test-runner` on the edited tree): targeted `reference-services` + `reference-manifest` (24 passed), `pnpm typecheck`, `pnpm test` (1,776 passed, 19 skipped) and `pnpm build` all passed. After the plan and review doc edits, the four tests that read those docs passed again. `git diff server/ src/` is empty.
+- **Not run.** Duel suites, `pnpm duel:build` and `pnpm test:legacy`: no server, online, duel or simulation change. I also ran no negative control on the new coverage test.
+- **Unresolved.** IOS-01.1 and IOS-03.1 still have no device result. No new OI or owner Q.
+- **Next action.** [U0.12](docs/plans/PROGRESS.md#next-queue) (row 5): the owner approves the parity matrix and the baseline and tags `ref-u0`. The PM provides the PowerShell (`claude --agent pm`).
 
 ### 2026-12-15 — Claude Code (PM) — Queue refresh after U0.11b; finding 2 answered (Q115–Q119)
 
