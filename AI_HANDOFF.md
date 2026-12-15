@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-15 | — | — |
+| Claude Code (Netcode) | 2026-12-15 | U1.6 float-determinism probe (plan approved by owner, Q144 A, Q145 A) | `unity/Assets/RoadsterRace/{Core,Runtime}/Determinism/`, `unity/Assets/RoadsterRace/Tests/`, `unity/Tools/MathProbe/`, `unity/.gitignore`, `unity/README.md`, `.github/workflows/unity-math-probe.yml`, `tools/duel-audit/math-probe.mjs`, `docs/benchmarks/`, U1.6 rows in `docs/plans/` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
