@@ -1,6 +1,6 @@
 # Dynamic race camera zoom
 
-Status: owner idea recorded 2026-11-29; broken into task codes and **implemented 2026-12-08** after the owner accepted Q-CAM-1…7 ("proceed"). Owner iPhone check (CAM-05.3) pending.
+Status: owner idea recorded 2026-11-29; broken into task codes and **implemented 2026-12-08** after the owner accepted Q-CAM-1…7 ("proceed"). Owner iPhone check (CAM-05.3) closed by owner approval 2026-12-15.
 
 ## Requested race views
 
@@ -130,4 +130,6 @@ Assumptions (correct now or they stand):
 | B Controller | Done: `race-camera.ts` + `scene.setRaceCamera` (CAM-04.1, CAM-04.2); CAM-04.3 holds by construction (presentation only, no race-state reads); unit tests `race-camera.test.ts` |
 | C Follow view | Done: CAM-03.1–03.7 (pinch e2e not automated; unit-tested math) |
 | D Shared view | Done: CAM-02.1–02.3 |
-| E Cost and checks | CAM-05.2 `tests/browser/race-camera.spec.ts`; CAM-05.1 frame cost and CAM-05.3 iPhone check pending |
+| E Cost and checks | CAM-05.2 `tests/browser/race-camera.spec.ts`; CAM-05.1 frame cost pending; CAM-05.3 closed by owner approval 2026-12-15 |
+
+CAM-05.3: Owner approval, 2026-12-15: accepted for closure as part of the iPhone batch. No item-level device logs, tested revision, orientation details or measurements were supplied with this approval; this is owner disposition, not independently reproduced evidence. [Batch checklist](paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10).
