@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT / Codex (PM) | 2026-12-15 | IOS-03.1 and IOS-01.1 evidence; approved IOS-03.2/3 plan | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/foreground-screen-awake.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — ChatGPT / Codex (PM) — iPhone wake-lock results and corrective queue
+
+- **Commits.** `c3f8089` claim, `6862a1a` plan/evidence, then this release. Documentation only; no new Pages, IPA or Render deployment intended.
+- **Recorded.** [Physical evidence](docs/plans/pending/foreground-screen-awake.md#physical-evidence--2026-12-15-owner-report): IOS-01.1 foreground PASS reported on Capacitor IPA #364; remaining phase-specific/background/manual-lock/reactivation checks unconfirmed. IOS-03.1 FAIL in Safari and Home Screen web app on iPhone 16 Pro Max. Actual loaded web build and iOS settings unconfirmed; root cause unknown.
+- **Approved.** Owner explicitly requested the correction. IOS-03.2 (Developer, high priority) adds focused web diagnostics and lifecycle/activation/retry corrections; IOS-03.3 (Owner) repeats the physical checks. Native implementation remains untouched. GAME-06/06.1 release verification precedes the next code push.
+- **Checks.** Verified claim and plan commit file deltas on GitHub, task IDs and queue. No executable files changed; reused the prior GAME-06.1 check evidence for unchanged code (typecheck/build/unit 1783 passed, 19 skipped; see preceding entry). Local pnpm/browser checks not run: this runtime cannot resolve github.com to clone the repository. No new physical or deployment check. Latest GAME-06 Pages run 49497828956 was in progress when checked.
+- **Unresolved.** IOS-03.2 implementation and deployment; IOS-03.3 and remaining IOS-01.1 device checks. No new owner decision needed for the approved scope.
+- **Next action.** Confirm the already-pushed GAME-06 coordinated release, then Developer takes [IOS-03.2](docs/plans/PROGRESS.md#next-queue) (Codex CLI, GPT-6.2, high effort).
 
 ### 2026-12-15 — Claude Code (Netcode) — GAME-06.1: 3 s ghost start online, released with GAME-06
 
