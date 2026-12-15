@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-15 | U1.6: record the iPhone run and close the row | `docs/benchmarks/`, `unity/README.md`, U1.6 rows in `docs/plans/` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,9 +32,19 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-15 — Claude Code (Netcode) — U1.6 closed with the iPhone result
+
+- **Commits.** Claim `ac3916c`, then this release with the [report](docs/benchmarks/2026-12-15-u1-6-float-determinism.md) and the owner's raw export. Documentation only, `[skip ci]`; nothing deploys.
+- **Result (iPhone 16 Pro Max, iOS 27.2.1, IL2CPP, against Linux .NET).** Bit-identical: all basic arithmetic, `sqrt`, multiply-add (not fused) and the shared sine. Different: `sin`, `cos`, `atan2`, `exp` by 1 ulp in the samples, and `Math.Min`/`Math.Max` of zeros with opposite signs. Synthetic drift 2.1e-13 m in a minute; not evidence for a real race.
+- **Meaning.** Nothing here requires fixed-point. Q-NET-4 stays with NET-02.3.
+- **Flagged: one owner decision before NET-02.** Shared C# math functions with a re-recorded reference (A, recommended) or tolerances instead of exact hashes (B); [details](docs/benchmarks/2026-12-15-u1-6-float-determinism.md#for-the-owner-and-pm-before-net-02). The PM numbers it; A changes how ADR-0011 §6 is met.
+- **Checks.** Export hash recorded, comparison rerun by the agent with the same result, `git diff --check` clean. Not run: pnpm, Unity, browser and duel suites (no code changed since `689fa31`).
+- **Unresolved.** The decision above; iPad (U1.7.2); landscape layout of the Math probe button not reported. The button stays in the skeleton; U1.4 may remove it once its scene needs the space.
+- **Next action.** U1.4 (Unity), now row 1 of the [Next queue](docs/plans/PROGRESS.md#next-queue): `claude --agent unity`.
+
 ### 2026-12-15 — Claude Code (Netcode) — U1.6 probe built; iPhone run pending
 
-- **Commits.** Claim `140a8b5`, probe `689fa31`, then this release with the [report](docs/benchmarks/2026-12-15-u1-6-float-determinism.md) and [evidence](unity/README.md#u16-build-evidence-no-device-yet). `[skip ci]`; nothing deploys (no Pages, no Render).
+- **Commits.** Claim `140a8b5`, probe `689fa31`, then this release with the [report](docs/benchmarks/2026-12-15-u1-6-float-determinism.md) and [evidence](unity/README.md#u16-build-and-device-evidence). `[skip ci]`; nothing deploys (no Pages, no Render).
 - **Owner approved.** The plan, Q144 A (own manual workflow `unity-math-probe.yml`) and Q145 A (V8 column).
 - **Measured.** Arithmetic, `sqrt`, multiply-add and a sine built from arithmetic are bit-identical on .NET (Linux x64 and ARM64, Windows) and V8. `sin`, `cos`, `atan2` and `exp` differ in the last bit between C libraries, and on one Linux machine when glibc's FMA versions are off. Synthetic drift at most 1.8e-13 m in a minute; not evidence for a real race.
 - **Flagged to the owner and PM before NET-02.** .NET cannot reproduce the V8 corpus hashes (ADR-0011 §6) with its own math functions. Choose then between shared C# functions with a re-recorded reference, or a tolerance for the port check. No decision needed before the iPhone result.

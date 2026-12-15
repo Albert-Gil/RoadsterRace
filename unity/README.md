@@ -315,7 +315,7 @@ opens the share sheet (if that fails, the JSON goes to the clipboard). Do not us
 The same Core files run without Unity in `Tools/MathProbe/` (.NET 10) and in the manual
 [Linux workflow](../.github/workflows/unity-math-probe.yml). `tools/duel-audit/math-probe.mjs` is the JavaScript twin and comparer.
 
-### U1.6 build evidence (no device yet)
+### U1.6 build and device evidence
 
 Commit `689fa312379469e1289e57b9ec2051bc817c098b`, 2026-12-15:
 
@@ -326,8 +326,13 @@ Commit `689fa312379469e1289e57b9ec2051bc817c098b`, 2026-12-15:
 - **IPA, checked locally.** 38,893,736 bytes, SHA-256 `928178756bb6308d4eae0764e1ab8093434d2a53894e52a527370ae2c9ca15af`
   (matches `provenance.json`), ZIP intact, bundle ID and iOS 26.0, UnityFramework ARM64, no signing files, probe present.
   The artifact expires 2026-12-16 20:02 UTC. Local copy: `unity/Builds/U1.6-49632830633/`.
+- **Device (owner, iPhone 16 Pro Max, iOS 27.2.1).** The Math probe button and share sheet worked; the
+  [export](../docs/benchmarks/results/u1-6/iphone17-2-il2cpp.json) is recorded in the [results](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md).
+  Layout in landscape was not reported.
 
 ### U1.6 owner check (iPhone 16 Pro Max)
+
+Done 2026-12-15; kept for a rerun after a Unity or Xcode change.
 
 No rest period, battery level or 12-minute wait is needed.
 
