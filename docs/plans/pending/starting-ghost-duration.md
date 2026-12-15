@@ -2,6 +2,8 @@
 
 **Owner decision, 2026-12-14:** reduce the startup car-to-car no-contact period from five seconds to three. Schedule after U0.12 tags the current reference so the five-second fixtures and the U0.10 benchmark build remain reproducible.
 
+Owner decision Q123 A (2026-12-15): the Developer may edit `src/core/vehicle-contact.ts`, the affected tests and fixtures, the binding duration in `AGENTS.md`, the current docs and `docs/CURRENT_RULES.md` (via `pnpm docs:rules`) for GAME-06. Nothing is pushed until GAME-06.1 is ready, so Pages and Render ship one start rule.
+
 ## Acceptance
 
 - Multi-car races, including Solo Race against CPU drivers, local multiplayer, tournaments, and Private Duels, suppress car-to-car contact for the first **3.0 seconds of race time** (180 ticks at 60 Hz). Countdown time and time spent paused do not consume the window. A race, rematch or new round starts a new window. The HUD and ready text use the simulation duration.

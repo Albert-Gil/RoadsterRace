@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Record Q123 A (GAME-06 scope) | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/starting-ghost-duration.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -32,12 +32,18 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-15 — Claude Code (PM) — Q123 A recorded
+
+- **Commits.** `7803c4d` claim, then this release. Documentation only; nothing deploys.
+- **Done.** Q123 A recorded in PROGRESS (row 5 no longer needs it) and in the [GAME-06 plan](docs/plans/pending/starting-ghost-duration.md): Developer scope approved, no push until GAME-06.1 is ready.
+- **Next action.** `claude --agent developer` takes [GAME-06](docs/plans/PROGRESS.md#next-queue) (row 5).
+
 ### 2026-12-15 — Claude Code (PM) — U0.12: `ref-u0` tagged; GAME-06 queued
 
 - **Commits.** `cc43bbc` claim (on GitHub), then the planning commit and this release, published under TOOL-02. Documentation only: Pages and iOS workflows exclude these paths, so nothing deploys and Render is not touched.
 - **Done.** The owner created annotated tag `ref-u0` (tag object `25dc1eb`) on `a5ec9a2`; `git ls-remote` shows the tag and the peeled commit `a5ec9a2be2f269af4251cef7d8d4961758a7574b`. Recorded in the [U0/U1 plan](docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline) and the [Unity plan decision log](docs/plans/pending/native-unity-migration.md). U0.12 closed.
 - **Queue.** Six rows: three owner rows, U1.2, then [GAME-06](docs/plans/pending/starting-ghost-duration.md) (Developer, row 5) and GAME-06.1 (Netcode, row 6). Fixed the "U0.12 is row 6" wording.
-- **Owner question Q123 (open).** GAME-06 says to confirm the scoped cross-role edit and the release plan first. Proposed: Developer may edit `src/core/vehicle-contact.ts`, the affected tests and fixtures, `AGENTS.md` (the binding duration), the current docs and `docs/CURRENT_RULES.md`; nothing is pushed until GAME-06.1 is ready, so Pages and Render ship one start rule.
+- **Owner decision Q123 A (2026-12-15, recorded in the next commit).** GAME-06 says to confirm the scoped cross-role edit and the release plan first. Proposed: Developer may edit `src/core/vehicle-contact.ts`, the affected tests and fixtures, `AGENTS.md` (the binding duration), the current docs and `docs/CURRENT_RULES.md`; nothing is pushed until GAME-06.1 is ready, so Pages and Render ship one start rule.
 - **Unresolved.** IOS-01.1, IOS-03.1 and the iPhone batch have no device result.
 - **Checks.** `reference-manifest` and `reference-services` tests (24 passed) before the tag. Not run: full suites, browser, duel and legacy (documentation change only).
 - **Next action.** Answer Q123, then `claude --agent developer` takes [GAME-06](docs/plans/PROGRESS.md#next-queue) (row 5).
