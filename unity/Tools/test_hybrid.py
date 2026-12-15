@@ -148,7 +148,11 @@ class TransferTests(unittest.TestCase):
 
     def test_guard(self):
         self.assertIn("on:\n  workflow_dispatch:", self.workflow)
-        self.assertIn("permissions:\n  contents: read", self.workflow)
+        self.assertIn("\npermissions: {}\n", self.workflow)
+        self.assertEqual(self.workflow.count("contents: write"), 1)
+        self.assertIn("    permissions:\n      contents: write", self.workflow)
+        self.assertEqual(self.workflow.count("github.token"), 1)
+        self.assertLess(self.workflow.index("Require owner and exact main"), self.workflow.index("github.token"))
         self.assertNotRegex(self.workflow, r"(?m)^\s*(push|pull_request|workflow_run|uses):")
         self.assertEqual(len(self.scripts), 2)
         self.assertEqual(self.shell(self.scripts[0]).returncode, 0)
