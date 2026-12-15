@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Queue refresh after U0.11b; U0.11b.2 (F2 response) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/benchmarks/2026-12-14-u0-10-baseline.md`, `docs/reviews/2026-12-15-codex-u0-11b.md` (response 2), `docs/reviews/README.md`, `AI_HANDOFF.md` |
+| none | — | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — Queue refresh after U0.11b; finding 2 answered (Q115–Q119)
+
+- **Commits.** `6e8d45d` claim (on GitHub), then the planning commit and this release, both pushed with `git push origin main` (TOOL-02). Documentation only: the Pages and iOS workflows exclude these paths, so nothing deploys and Render is not touched.
+- **Closed.** U0.10.1 (F1 and F2 accepted at `3e03a2d`) and U0.11b (verdict: changes requested). Next queue is six rows: four owner rows, U0.11b.1 (row 5) and U0.12 (row 6).
+- **U0.11b finding 2 answered (PM, Q116 A).** The [baseline](docs/benchmarks/2026-12-14-u0-10-baseline.md) column is "Exported probe time" with each reading tagged periodic or end probe, and a "Probe clocks" note identifies Newport Medium as the one end probe (619,807 ms on the sampler clock). No export or acceptance changed. Review response 2 is written; index lines for U0.10.1 and U0.11b added to the reviews README (Q118 A).
+- **Owner answers.** Q115 A Claude Code takes U0.11b.1; Q117 A no Reviewer re-check; Q119 (archive handoff entries and move the 2026-12-13 decisions) had no recommended option and was **not taken** (still optional housekeeping, no ID reserved).
+- **Unresolved.** U0.11b finding 1 (Netcode response). IOS-01.1 and IOS-03.1 owner device checks have no recorded result. No new OI ids.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,775 passed, 19 skipped) and `pnpm build` passed, run through `test-runner` on the edited tree. Not run: browser, duel and legacy suites (no code change).
+- **Next action.** Developer-side seat is Netcode: `claude --agent netcode` takes [U0.11b.1](docs/plans/PROGRESS.md#next-queue) (row 5). The owner runs the IOS device checks (rows 1–2) alongside.
 
 ### 2026-12-15 — Codex (Reviewer) — U0.11b
 
