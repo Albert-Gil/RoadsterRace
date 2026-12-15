@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT (Reviewer) | 2026-12-15 | Owner-requested strategic architecture audit | `docs/reviews/`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — ChatGPT (Reviewer) — Strategic architecture audit
+
+- Claim `5369ec7`, [audit](docs/reviews/2026-12-15-chatgpt-strategic-architecture-audit.md) `b529875`, index `842da77`, then this release. Documentation only; Pages push excludes these paths; no Render deployment requested.
+- Reviewed pinned `13b87d0`: retain Unity, pure C# core, authoritative rooms and Postgres; nine strategic findings, weighted assessment 6.1/10. Prioritize determinism/version contract, fair netcode authority bake-off, paid capacity before beta, room routing and production release/security. Owner decisions pending; no plans or code changed.
+- Checks: GitHub pinned reads, representative source, prior benchmark evidence and external technical references. No new runtime tests, device checks, live infrastructure inspection or load tests; no matching local Unity CLI skill available in chat. Initial report tree creation returned 422; used contents API under verified claim; report and index verified on main. Scope and assumptions in audit.
+- Next action: resume existing queue with U1.6 (Netcode), respecting owner device rows; owner/PM may accept, adapt or decline strategic findings before any new work.
 
 ### 2026-12-15 — Claude Code (PM) — U1.2.3 and U1.3 closed; queue is four rows
 
