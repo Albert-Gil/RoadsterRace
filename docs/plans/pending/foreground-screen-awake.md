@@ -1,6 +1,6 @@
 # Keep the screen awake in the foreground
 
-Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 (owner, physical device) is open. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 (owner, install the fresh Capacitor IPA) is open. IOS-02 remains proposed for Unity at U5.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) and IOS-03.3 (retest) are pending. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
@@ -21,6 +21,19 @@ Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for 
 | IOS-02.2 | Run the same procedure on a physical Android phone when the U7 export is ready. Record evidence in this plan. Any failure goes to the Unity role before Android release. | Owner | The Android build passes the foreground, background and reactivation checks. |
 | IOS-03 | Add a Screen Wake Lock lifecycle helper for the HTTPS GitHub Pages client in `src/app/` and wire it through `src/main.ts`. Add focused coverage in `tests/unit/` for visibility and unsupported, denied or revoked locks. Request a screen lock while the page is visible, release it on hide or teardown and request it again on return. Keep the game usable whenever the browser cannot grant a lock. | Developer | `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy` and applicable browser checks pass. GitHub Pages deployment and public smoke pass. Record the deployed commit for IOS-03.1. |
 | IOS-03.1 | On the same iPhone 16 Pro Max, run the physical procedure against the deployed GitHub Pages build in a Safari tab and as a web app launched from the Home Screen. In Safari also switch to another tab, then return. Record each mode separately in this plan. Depends on IOS-03. | Owner | Supported Safari keeps the screen awake while RoadsterRace is visible. The screen can auto-lock when RoadsterRace is hidden and stays awake again on return. Manual lock still works. |
+| IOS-03.2 | Diagnose and correct the web wake lock in `src/app/`, with minimal wiring in `src/main.ts` and focused `tests/unit/` coverage. Inspect secure context, API support, activation, rejection and release; provide opt-in on-device diagnostics (including build, current lock state, reason for failure, visibility and activation). Test acquisition on trusted touch/pointer release or click, recovery after foregrounding, and bounded retry after denial or revocation; keep at most one lock and in-flight request. Avoid retrying while hidden and preserve manual lock, input ownership and normal background idle. No native, simulation or networking changes. | Developer | Typecheck, unit, build, legacy and applicable browser tests pass; regressions cover the activation and retry paths, hidden/late requests and unsupported API; Pages deployment and public smoke pass. Report root cause if established, otherwise limitations. |
+| IOS-03.3 | Repeat IOS-03.1 against the corrected deployment on the iPhone 16 Pro Max, including Safari and the Home Screen web app separately; capture diagnostic output on failure. Depends on IOS-03.2. | Owner | Physical foreground, tab/background, manual lock and reactivation checks pass separately in both modes; do not infer acceptance from desktop browser tests. |
+
+## Physical evidence — 2026-12-15 (owner report)
+
+| Task / environment | Evidence | Result |
+| --- | --- | --- |
+| IOS-01.1 — iPhone 16 Pro Max, installed Capacitor IPA #364 | Owner reports “capacitor works, does not go to sleep”. Foreground screen stays awake. | Foreground PASS (reported); individual phase durations, background idle, manual lock and reactivation not yet confirmed. |
+| IOS-03.1 — iPhone 16 Pro Max, Safari tab | Owner reports the screen still goes to sleep. Latest verified web deployment before the report: #384, `3e866c6` (actual loaded build not independently verified). | FAIL |
+| IOS-03.1 — same phone, Home Screen shortcut / web app | Owner reports the same failure when launched from the Home Screen. | FAIL |
+
+iOS version, exact observed intervals, Auto-Lock setting, Low Power Mode and actual web build label were not supplied in the result. No detailed device logs are available. Root cause is unconfirmed: initial requests before activation, pointerdown-only throttled retries, silently discarded errors and revocation without immediate reacquisition are investigation targets, not proven Safari causes. On 2026-12-15 the owner explicitly approved corrective changes. Keep the working Capacitor implementation untouched. Keep the correction small because the web client is temporary; do not add media-based hacks, service workers or external dependencies without separate approval.
+
 
 ## IOS-01 behavior and limits (implemented 2026-12-14)
 
@@ -35,7 +48,7 @@ Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for 
 - A lock the browser revokes is dropped without an immediate retry. A denied or failed request is never retried in a loop: the next visibility change retries, and a touch retries at most once per 5 s (some browsers grant the lock only after user activation). The touch listener is passive and never changes touch handling.
 - Unsupported browsers (no `navigator.wakeLock`) and insecure contexts do nothing; play and navigation are unaffected. Manual lock and the normal background idle policy are the browser's and are untouched. The device-wide Auto-Lock setting is not changed.
 - Limits: the lock only lasts while the page is visible, and the browser or OS (for example Low Power Mode or low battery) may deny or revoke it. In the sideloaded Capacitor app the web view may or may not expose the API; IOS-01 provides the native policy there.
-- Evidence 2026-12-14: 14 unit tests (`tests/unit/screen-wake-lock.test.ts`), plus a throwaway Chrome run against the built site (acquire at load, release on hidden, a single new lock on visible, no page errors). Physical Safari and Home Screen behavior stays pending until IOS-03.1.
+- Evidence 2026-12-14: 14 unit tests (`tests/unit/screen-wake-lock.test.ts`), plus a throwaway Chrome run against the built site (acquire at load, release on hidden, a single new lock on visible, no page errors). The subsequent physical check failed in both modes; see the dated evidence above.
 
 ## Physical procedure
 
