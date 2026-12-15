@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Close IOS-03.3 on the owner report | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/foreground-screen-awake.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — IOS-03.3 closed on the owner report
+
+- **Commits.** `5efd2ca` claim, then this release. Documentation only, `[skip ci]`; nothing deploys.
+- **Closed.** IOS-03.3: the owner reports foreground, background/tab, manual lock and return all passed in Safari and the Home Screen web app ([evidence](docs/plans/pending/foreground-screen-awake.md#physical-evidence--2026-12-15-owner-report)). Phone model, iOS version, Auto-Lock setting and loaded build were not supplied. Queue is six rows.
+- **Still open.** IOS-01.1 (installed app: background, manual lock, return) stays in row 1 with GAME-06.2 and the iPhone batch; the web pass does not cover it.
+- **Unresolved.** Q140 (TOOL-01 plan link edits, then archive) and Q135 (list `unity-ios-hybrid.yml` in the Unity role file) were proposed, not answered. Q119 stays optional.
+- **Checks.** Queue renumbered 1–6; `git diff --check` clean. Not run: pnpm, browser, Unity (no code changed).
+- **Next action.** U1.2.3 (Unity, Codex): `.\tools\launch-codex.ps1 -Agent unity -Task U1.2.3 -Model gpt-6.2-sol -Effort high`.
 
 ### 2026-12-15 — Claude Code (PM) — TOOL-01.4 closed; UnityLinker stall recorded as OI-15
 

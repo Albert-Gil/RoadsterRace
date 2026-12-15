@@ -1,6 +1,6 @@
 # Keep the screen awake in the foreground
 
-Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) was implemented 2026-12-15 ([behavior](#ios-032-correction-implemented-2026-12-15)) and deployed (commit `a398f82`, [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648), `deploy` and `public-smoke` success, checked by the PM 2026-12-15); the IOS-03.3 iPhone retest is pending. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) was implemented 2026-12-15 ([behavior](#ios-032-correction-implemented-2026-12-15)) and deployed (commit `a398f82`, [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648), `deploy` and `public-smoke` success, checked by the PM 2026-12-15); **IOS-03.3 passed in both web modes on 2026-12-15 (owner report)**, which closes the IOS-03 web work. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
@@ -31,6 +31,10 @@ Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for 
 | IOS-01.1 — iPhone 16 Pro Max, installed Capacitor IPA #364 | Owner reports “capacitor works, does not go to sleep”. Foreground screen stays awake. | Foreground PASS (reported); individual phase durations, background idle, manual lock and reactivation not yet confirmed. |
 | IOS-03.1 — iPhone 16 Pro Max, Safari tab | Owner reports the screen still goes to sleep. Latest verified web deployment before the report: #384, `3e866c6` (actual loaded build not independently verified). | FAIL |
 | IOS-03.1 — same phone, Home Screen shortcut / web app | Owner reports the same failure when launched from the Home Screen. | FAIL |
+| IOS-03.3 — Safari tab | Owner reports all four checks passed: foreground, background/tab switch, manual lock and return. Retest of the IOS-03.2 correction (`a398f82`); loaded build not independently verified. | PASS (reported) |
+| IOS-03.3 — Home Screen web app | Owner reports all four checks passed: foreground, background, manual lock and return. Retest of the IOS-03.2 correction (`a398f82`); loaded build not independently verified. | PASS (reported) |
+
+For IOS-03.3 the owner confirmed the checks as a group; phone model, iOS version, Auto-Lock setting, intervals and a diagnostic log were not supplied. The pass does not prove the probable cause below. The next paragraph describes the earlier IOS-01.1 and IOS-03.1 reports.
 
 iOS version, exact observed intervals, Auto-Lock setting, Low Power Mode and actual web build label were not supplied in the result. No detailed device logs are available. Root cause is unconfirmed: initial requests before activation, pointerdown-only throttled retries, silently discarded errors and revocation without immediate reacquisition are investigation targets, not proven Safari causes. On 2026-12-15 the owner explicitly approved corrective changes. Keep the working Capacitor implementation untouched. Keep the correction small because the web client is temporary; do not add media-based hacks, service workers or external dependencies without separate approval.
 
@@ -49,9 +53,9 @@ iOS version, exact observed intervals, Auto-Lock setting, Low Power Mode and act
 - A refused or revoked lock is retried after 1, 5 and 15 s, only while the page is visible; then a tap or a return to the page is needed. Returning, or losing a lock held for 60 s, starts the retries afresh. Hiding the page cancels any waiting retry. There is still at most one lock and one request in flight.
 - **Diagnostics:** Settings › Touch test shows the lock state, the reason for the last failure, the build, visibility, activation and the newest two events. **Copy log** copies the last 20 events with times.
 - **Limit:** after a fresh load in Safari the screen may still sleep until the first tap. The browser or OS may still refuse or revoke the lock.
-- Evidence: `tests/unit/screen-wake-lock.test.ts` (a Safari-like browser, retry limits, revocation, hidden and late requests, missing API) and a Chrome run of the built site with a simulated Safari refusal at four phone sizes (lock held after the first taps, no page errors, no overlap on the Touch test screen). Desktop tests do not prove the iPhone result: that is IOS-03.3.
+- Evidence: `tests/unit/screen-wake-lock.test.ts` (a Safari-like browser, retry limits, revocation, hidden and late requests, missing API) and a Chrome run of the built site with a simulated Safari refusal at four phone sizes (lock held after the first taps, no page errors, no overlap on the Touch test screen). Desktop tests do not prove the iPhone result: that is IOS-03.3 (passed 2026-12-15, owner report).
 
-**For IOS-03.3:** load the new build, tap once, then run the procedure. If the screen sleeps, open Settings › Touch test, tap **Copy log** and send the text.
+**To repeat the check:** load the current build, tap once, then run the procedure. If the screen sleeps, open Settings › Touch test, tap **Copy log** and send the text.
 
 ## IOS-03 behavior and limits (implemented 2026-12-14; retry rules superseded by IOS-03.2)
 
