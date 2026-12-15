@@ -2,9 +2,11 @@
 import hashlib
 import http.client
 import json
+from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from uuid import uuid4
 
@@ -73,10 +75,15 @@ def probe():
         try:
             require(draft["draft"] is True and draft["tag_name"] == tag)
             stage = "probe-upload"
-            asset = json.loads(api("https://uploads.github.com/" + path + "/assets?name=" + ASSET,
-                                   PAYLOAD, "-H", "Content-Type: application/octet-stream", "--input", "-"))
-            require(type(asset["id"]) is int and asset["digest"] == "sha256:" + hashlib.sha256(PAYLOAD).hexdigest())
+            # uploads.github.com rejected the pipe with HTTP 400. A regular file gives gh a known size.
+            with tempfile.TemporaryDirectory() as folder:
+                probe_file = Path(folder) / ASSET
+                probe_file.write_bytes(PAYLOAD)
+                asset = json.loads(api("https://uploads.github.com/" + path + "/assets?name=" + ASSET,
+                                       None, "-H", "Content-Type: application/octet-stream", "--input", str(probe_file)))
+            require(type(asset["id"]) is int)
             endpoint = BASE + "/releases/assets/" + str(asset["id"])
+            require(asset["digest"] == "sha256:" + hashlib.sha256(PAYLOAD).hexdigest())
             stage = "anonymous-denial"
             anonymous_denied("api.github.com", "/" + endpoint)
             anonymous_denied("github.com", "/" + REPO + "/releases/download/" + tag + "/" + ASSET)

@@ -160,13 +160,17 @@ class TransferTests(unittest.TestCase):
 
     def test_only_exact_probe_succeeds(self):
         with tempfile.TemporaryDirectory() as folder:
-            for body, code in (("printf 'RoadsterRace U1.2.2 transport check\\n'", 0),
-                               ("echo " + MARKER, 1), ("echo " + MARKER + " >&2; return 22", 1)):
-                script = "gh() { " + body + "; }\n" + self.scripts[1]
-                result = self.shell(script, RUNNER_TEMP=Path(folder).as_posix())
-                self.assertEqual(result.returncode, code)
-                self.assertEqual(result.stdout.strip(), ("FAIL " if code else "") +
-                                 f"stage=runner-read exit={code}")
+            for body, expected in (
+                ("printf 'RoadsterRace U1.2.2 transport check\\n' > \"$file\"; echo 200", "stage=runner-read exit=0"),
+                ("echo " + MARKER + " > \"$file\"; echo 200", "FAIL stage=runner-content exit=1"),
+                ("echo 404", "FAIL stage=runner-access exit=404"),
+                ("echo " + MARKER, "FAIL stage=runner-http exit=1"),
+                ("echo " + MARKER + " >&2; return 22", "FAIL stage=runner-download exit=1"),
+            ):
+                script = "curl() { read -r auth; " + body + "; }\n" + self.scripts[1]
+                result = self.shell(script, RUNNER_TEMP=Path(folder).as_posix(), GH_TOKEN=MARKER, GITHUB_RUN_ID="11")
+                self.assertEqual(result.returncode, int(expected.startswith("FAIL")))
+                self.assertEqual(result.stdout.strip(), expected)
                 self.assertEqual(result.stderr, "")
 
     def test_cleanup_on_rejection(self):
@@ -213,7 +217,11 @@ class TransferTests(unittest.TestCase):
             self.assertEqual(probe.probe(), 0)
         self.assertEqual(denied.call_count, 2)
         self.assertIs(json.loads(api.call_args_list[2].args[1])["draft"], True)
-        self.assertEqual(api.call_args_list[3].args[1], probe.PAYLOAD)
+        upload = api.call_args_list[3].args
+        self.assertIsNone(upload[1])
+        self.assertEqual(upload[-2], "--input")
+        self.assertEqual(Path(upload[-1]).name, "probe.txt")
+        self.assertFalse(Path(upload[-1]).exists())
         self.assertEqual(json.loads(api.call_args_list[5].args[1]),
                          dict(ref="main", inputs=dict(commit=COMMIT, probe_asset="2")))
         self.assertEqual(api.call_count, 11)

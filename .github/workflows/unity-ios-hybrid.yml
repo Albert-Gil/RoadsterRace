@@ -45,17 +45,21 @@ jobs:
           ASSET: ${{ inputs.probe_asset }}
         shell: bash
         run: |
-          set -eu
-          if (
-            set -eo pipefail
-            ulimit -f 2
-            printf 'RoadsterRace U1.2.2 transport check\n' > "$RUNNER_TEMP/expected"
-            gh api --hostname github.com -H 'Accept: application/octet-stream' \
-              "repos/Albert-Gil/RoadsterRace/releases/assets/$ASSET" |
-              cmp - "$RUNNER_TEMP/expected"
-          ) >/dev/null 2>&1; then
-            echo 'stage=runner-read exit=0'
-          else
-            echo 'FAIL stage=runner-read exit=1'
-            exit 1
-          fi
+          set -euo pipefail
+          exec 2>/dev/null
+          umask 077
+          file="$RUNNER_TEMP/probe-$GITHUB_RUN_ID"
+          status=$(printf 'Authorization: Bearer %s\n' "$GH_TOKEN" |
+            curl --disable --silent --proto '=https' --location --max-redirs 2 --max-time 30 \
+              --max-filesize 1024 --header @- --header 'Accept: application/octet-stream' \
+              --output "$file" --write-out '%{http_code}' \
+              "https://api.github.com/repos/Albert-Gil/RoadsterRace/releases/assets/$ASSET") ||
+            { echo 'FAIL stage=runner-download exit=1'; exit 1; }
+          case "$status" in
+            200) ;;
+            401|403|404) echo "FAIL stage=runner-access exit=$status"; exit 1 ;;
+            *) echo 'FAIL stage=runner-http exit=1'; exit 1 ;;
+          esac
+          printf 'RoadsterRace U1.2.2 transport check\n' | cmp -s - "$file" ||
+            { echo 'FAIL stage=runner-content exit=1'; exit 1; }
+          echo 'stage=runner-read exit=0'
