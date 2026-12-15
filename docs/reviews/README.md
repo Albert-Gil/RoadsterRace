@@ -36,4 +36,5 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [U0.11a](2026-12-13-codex-u0-11a.md) | Unity reference baseline, U0.2–U0.8 |
 | [U0.10.1 and CUP-08](2026-12-14-codex-u0-10-cup-08.md) | iOS benchmark export and the watched Speed Cup fix; F1 and F2 fixed in `3e03a2d` |
 | [U0.11b](2026-12-15-codex-u0-11b.md) | Service contracts (U0.9) and iPhone captures (U0.10); changes requested, F2 answered, F1 with Netcode |
+| [U1.2.2 / U1.2](2026-12-15-claude-u1-2-2.md) | Hybrid Windows export, encrypted transfer, hosted Xcode build and IPA; accepted, two P2 findings |
 
