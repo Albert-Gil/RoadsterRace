@@ -2,7 +2,7 @@
 
 Status: owner request 2026-12-08. The interface looks right on an iPhone 18 Pro Max, but on smaller phones (an iPhone
 13, for example) some words break across two or more lines. **RESP-01–RESP-10 implemented 2026-12-08**; RESP-11 (owner
-iPhone check) pending.
+iPhone check) closed by owner approval 2026-12-15.
 
 ## Device matrix (CSS pixels, portrait × landscape)
 
@@ -59,7 +59,7 @@ Frontier: RESP-01, then RESP-02, then RESP-03…08 in parallel (each S/M), then 
 | RESP-08 HUD and drawing | **Done** (no findings on the drawing screen or the race HUD at any class). |
 | RESP-09 long names | **Done.** 18-character names on every seat, menus, lobby, cup and HUD: no findings (`--long-names`). |
 | RESP-10 CI gate | **Done.** `tests/browser/responsive.spec.ts` (SE and iPhone 13, both orientations, menus and drawing) and `tests/duels/responsive.spec.ts` (online screens on the SE, portrait then turned to landscape). |
-| RESP-11 owner check | Pending: iPhone 13 and a Pro Max, both orientations. |
+| RESP-11 owner check | Closed by owner approval 2026-12-15; no separate iPhone 13 or orientation evidence supplied. [Batch checklist](paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). |
 
 Final local run: 104 screen × size × orientation checks, **0 findings**, 0 errors.
 
