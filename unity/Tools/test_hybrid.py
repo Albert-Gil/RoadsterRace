@@ -316,11 +316,24 @@ class TransferTests(unittest.TestCase):
                     probe.remove_draft("path", "same", None)
                 api.assert_called_once_with("path")
 
-    def test_cleanup_requires_confirmed_absence(self):
+    @patch.object(probe.time, "sleep")
+    def test_cleanup_requires_confirmed_absence(self, sleep):
         for code in (403, 500):
             failure = subprocess.CalledProcessError(1, "gh", output=f"HTTP/2.0 {code}".encode())
             with patch.object(probe, "api", side_effect=failure), self.assertRaises(ValueError):
                 probe.confirm_deleted("path")
+
+    @patch.object(probe.time, "sleep")
+    def test_delayed_artifact_cleanup_leaves_ipa(self, sleep):
+        listing = json.dumps(dict(artifacts=[
+            dict(name="delivery.sealed", id=1), dict(name="receiver.pub", id=2),
+            dict(name="RoadsterRaceU1-" + COMMIT, id=3)]))
+        absent = subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found")
+        with patch.object(probe, "api", side_effect=[listing, b"", b"", b"{}", absent, absent]) as api:
+            probe.clear_exchange(9)
+        sleep.assert_called_once_with(2)
+        self.assertEqual([call.args[0].split("/")[-1] for call in api.call_args_list
+                          if call.args[-1] == "DELETE"], ["1", "2"])
 
 
 if __name__ == "__main__":

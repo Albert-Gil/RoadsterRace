@@ -42,12 +42,20 @@ def anonymous_denied(host, path):
 
 
 def confirm_deleted(path):
-    try:
-        api(path, None, "--include")
-    except subprocess.CalledProcessError as error:
-        require(re.match(rb"HTTP/\S+ 404\b", error.stdout))
-        return
-    raise ValueError("resource retained")
+    # A successful DELETE can precede disappearance from a subsequent GET.
+    # Retry only the read and still require an explicit 404.
+    for delay in (0, 2, 5, 10):
+        if delay:
+            time.sleep(delay)
+        try:
+            api(path, None, "--include")
+        except subprocess.CalledProcessError as error:
+            if re.match(rb"HTTP/\S+ 404\b", error.stdout):
+                return
+            require(not re.match(rb"HTTP/\S+ (401|403)\b", error.stdout))
+        except subprocess.TimeoutExpired:
+            continue
+    raise ValueError("deletion unconfirmed")
 
 
 def remove_draft(path, tag, asset_path):
@@ -61,12 +69,15 @@ def remove_draft(path, tag, asset_path):
 
 def clear_exchange(run_id):
     endpoint = BASE + "/actions/runs/" + str(run_id) + "/artifacts"
+    deleted = []
     for item in json.loads(api(endpoint))["artifacts"]:
         if item["name"] in ("delivery.sealed", "receiver.pub"):
             require(type(item["id"]) is int)
             path = BASE + "/actions/artifacts/" + str(item["id"])
             api(path, None, "-X", "DELETE")
-            confirm_deleted(path)
+            deleted.append(path)
+    for path in deleted:
+        confirm_deleted(path)
 
 
 def probe():
