@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (Netcode) | 2026-12-15 | U0.11b.1 (U0.11b finding 1: shared `cup-not-found` rule) | `docs/unity/SERVICE_CONTRACTS.md`, `fixtures/reference/services/cup/scenarios.json`, `fixtures/reference/manifest.json`, `tests/unit/reference-services.test.ts`, `docs/reviews/2026-12-15-codex-u0-11b.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
