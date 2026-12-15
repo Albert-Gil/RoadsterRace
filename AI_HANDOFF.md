@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Unity) | 2026-12-15 | U1.2.2 isolated transfer and hybrid build (Q128 A) | unity/**, .github/workflows/unity-ios-hybrid.yml, focused tests/unit build tests, AI_HANDOFF.md |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Codex (Unity) — U1.2.2 validated, U1.2 ready for owner and Reviewer
+
+- **Commits.** `d162ce1` claim, `b3e0554` isolated permission, `55551a0` encrypted transfer, `c6bf295` unsigned build, `a41d3cd` cleanup confirmation, `102cb53` [evidence and commands](unity/README.md#u122-build-evidence). Manual GitHub jobs only. Pushes skipped unrelated Pages and Capacitor CI. No Render, new credentials, signing or hosted Unity activation.
+- **Q128 verified.** Owner approved the isolated write job. [Text probe](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49548411332) and [two-runner probe](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49549298295) passed. [Build 49551425796](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49551425796) on `c6bf295` passed. Windows 6000.3.30f1 EditMode 15/15, PlayMode 1/1, clean export, zero errors/warnings. Read-only build runner, Xcode 26.6, SDK 26.5. Local IPA checksum, package contents, unsigned ARM64 iOS executable and UnityFramework verified. No credential markers found in the targeted log scan.
+- **Cleanup.** The first exchange deletion check failed after the draft was removed. Both exchange files subsequently returned 404. No drafts remained. [Final live retry test](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49553159426) passed with zero artifacts. Only the IPA and evidence remain on the build run until 2026-12-16 13:35 UTC. Local copy `unity/Builds/U1.2.2-49551425796/RoadsterRaceU1-unsigned.ipa`.
+- **Checks and tools.** Rechecked skill, plugin, connector and MCP inventories. Reused official Unity `using-unity` and `unity-cli` instructions and batch references. Invoked Unity CLI 1.3.0, git/gh, GitHub Actions, Python, Git Bash and Node. YAML, diff checks, 23 focused tests, pnpm typecheck/test (1,792 passed, 19 skipped) and build passed. No browser, legacy or duel suites for native tooling. No device or independent review claim.
+- **Queue handoff.** U1.2.2 satisfies the hybrid build gate. PM to replace [row 5](docs/plans/PROGRESS.md#next-queue) with U1.2 iPhone 16 Pro Max install/launch and independent review of the workflow, transfer, IPA and evidence per Q128. PM-owned plan files are outside this Unity claim. U1.2.1 remains deferred.
+- **Next action.** U1.2 — independent Reviewer on Codex CLI, GPT-6.3 Astra High, check `7acad87..102cb53` and the [build evidence](unity/README.md#u122-build-evidence) against the downloaded IPA.
 
 ### 2026-12-15 — Codex (Unity) — U1.2.2 quota confirmed, read-only draft access denied
 
