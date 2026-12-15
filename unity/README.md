@@ -79,6 +79,14 @@ The [asset endpoint](https://docs.github.com/en/rest/releases/assets#get-a-relea
 which alone does not establish access to a draft. The [Actions artifact API](https://docs.github.com/en/rest/actions/artifacts)
 does not accept an ordinary local upload. Test the actual combination with harmless text before considering any source transfer.
 
+**Blocked at private transfer (2026-12-15).** The owner confirmed quota. [Run 49546643046](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49546643046)
+at `a3b2dab` passed the exact owner and main checks on macos-26-arm64. Both anonymous download paths
+returned 404 and the authenticated owner retrieved the exact 36 bytes. The runner received HTTP 403 with
+`contents: read`. Deletion checks returned 404 for the draft and asset. No generated source was uploaded.
+Keep this gate closed until an owner-approved transfer passes. Repeating the same read-only probe is useful
+only if access changes. GitHub grants [token permissions at job or workflow scope](https://docs.github.com/en/actions/tutorials/authenticate-with-github_token).
+Any proposed write permission needs owner approval and isolation from the build.
+
 Only after the owner has checked quota and authorized the probe, from a clean, freshly fetched GitHub main
 with the owner's existing GitHub CLI session, run
 
