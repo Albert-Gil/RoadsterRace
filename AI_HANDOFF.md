@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-15 | — | — |
+| Claude Code (Netcode) | 2026-12-15 | U1.6: record the iPhone run and close the row | `docs/benchmarks/`, `unity/README.md`, U1.6 rows in `docs/plans/` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
