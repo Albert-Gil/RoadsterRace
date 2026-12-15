@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-15 | GAME-06 implemented and committed locally, **not pushed** (owner: hold, Q123 A); turn kept until the owner decides how GAME-06.1 (Netcode) takes over | `src/core/vehicle-contact.ts`, `tests/`, `fixtures/`, `AGENTS.md`, current docs, `docs/CURRENT_RULES.md`, GAME-06 plan and PROGRESS row |
+| Claude Code (Netcode) | 2026-12-15 | GAME-06.1: online compatibility for the 3 s ghost, on top of the local GAME-06 commits (`36e0c77`, `4c83eed`, `36c8c94`). **GitHub still shows the Developer claim `3f0dd7a`** because nothing is pushed (owner: hold); the owner transferred the turn here on 2026-12-15 | `src/duels/**`, `server/**`, `tools/duel-audit/`, `tests/duels/**`, tests and fixtures for the protocol bump, GAME-06 plan and PROGRESS row, `AGENTS.md` (one stale line) |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Developer) — Turn transferred to Netcode for GAME-06.1
+
+- **Commits.** Local only: `36c8c94` is the last GAME-06 commit; this transfer is one more local commit. GitHub still shows the Developer claim `3f0dd7a`.
+- **Done.** The owner asked to hand the turn to Netcode. A session cannot change its role, so the Developer session wrote the [GAME-06.1 plan](docs/plans/pending/starting-ghost-duration.md#game-061-proposed-plan-2026-12-15-developer-session-for-the-netcode-session) and moved the Turn row to Netcode. No code changed in this step.
+- **Owner exception needed.** The working agreement says a claim counts only once GitHub shows it, but publishing the Netcode claim would push GAME-06 too (owner: hold). The Netcode session therefore works under the existing held turn, and the final push publishes GAME-06, GAME-06.1 and the release to `none` together. The owner has not yet confirmed this exception or the protocol 12 → 13 bump.
+- **Unresolved.** The two failing prediction gates (owner decision on the evidence); the protocol bump versus a contact-version join field.
+- **Next action.** Start the Netcode session and ask it to take GAME-06.1: `Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace; claude --agent netcode`.
 
 ### 2026-12-15 — Claude Code (Developer) — GAME-06: starting ghost 5 s → 3 s (local, not pushed)
 
