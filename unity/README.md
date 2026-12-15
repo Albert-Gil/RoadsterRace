@@ -55,6 +55,66 @@ The shared trace is a single U0.4 `EncodedEvents` object. Time is delta-coded in
    `rendering-only-replay-4` and `rendering-only-replay-1` after switching counts. Keep each orientation's
    evidence separate. Device checks and the later U1.7 measurements remain with the owner.
 
+### U1.4 automated evidence
+
+Build source `a227991` on main includes the bake `32b8313`, runtime and tests `aa56a1c`, and the two
+Game View captures. See [portrait, four cars](Evidence/u1-4/portrait.png) and
+[landscape, seat 0](Evidence/u1-4/landscape.png). The Editor used the 1284 × 2778 iOS preset in
+both orientations, captured at one third size. Pipeline returned the last rendered frames. Frame count,
+replay time and visible count changes confirmed live playback separately. The [web card](../public/assets/circuits/coastal-launch.webp)
+was the visual reference for road shape, chequered gate, gantry, tropical parcels, clubhouse and harbour.
+The same model and scale give a steel roadster with fixed brakes and spinning wheels. Lighting, road wear,
+contact shadows, water and stand detailing are approximate. U1.5 owns rendering tiers and measurements.
+
+- CLI 1.3.0 and Editor Pipeline 1.1.0, runtime server left off. The first Play Mode command lost its reply
+  during reload. Editor status and eval confirmed the session. A missing shader include and uninitialized
+  heights on two-component JSON points were corrected. The screen ray now preserves mm precision.
+  Final Editor console reported zero errors and warnings, compilation successful. Pipeline passed 97/97.
+  Stopped playback, restored Free Aspect, disabled auto-tick and closed the Editor.
+- The clean Windows export passed EditMode 85/85 and PlayMode 12/12 with no skipped cases or project drift.
+  Projection tests cover portrait, mirrored landscape insets, compact screens and tablet. PlayMode queued
+  three touch IDs, two moves and a lift within one update, cancellation and interruption, and verified
+  shared vehicle meshes, clip presence, count changes and diagnostics. The captured 464-event U0.4 clean
+  lap matched byte for byte and compiled through `tools/drawing-traces.ts` with input SHA-256
+  `0f48378f79a53022d74bc1d289a1a55a9c99413b571f55ba5f446953e5345173`.
+- `node unity/Tools/newport.mjs --check`, 38 hybrid tests, pnpm 11.25.0 typecheck, test (1,792 passed,
+  19 skipped), build and test:legacy (30/30) passed. Browser and duel suites omitted because web,
+  server and protocol files were unchanged. No hardware run, physical Safari, iPad, performance or
+  signing claim. U1.3 reported iOS 27.2.1 while U0.10 names iOS 26. Record the actual OS for this run.
+- Windows export 1,020,733,246 bytes, compressed 263,064,567, SHA-256
+  `041309575ed8e34a2ee188c103f88980b9dc324d7207340a13288fe71b7ee684`. BuildReport succeeded with
+  zero errors and warnings. OI-15 did not recur (UnityLinker 6 s).
+- **OI-16 recurred.** [Transfer job 152914838280](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49648579978/job/152914838280)
+  logged `2026-12-15T21:12:32.5461140Z FAIL stage=peer-download exit=1` after discovering
+  `receiver.pub`. The waiting receiver was cancelled before Xcode. Draft 483891797 returned 404
+  and the run had no remaining artifacts. The cause remains unknown. The PM should queue the bounded
+  retry in `message()` per [OI-16](../docs/OPEN_ISSUES.md). No relay or workflow changes in U1.4.
+- [Hosted build 49649390989](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49649390989)
+  succeeded with the same archive, main SHA `a227991bb65e036e27ceb251ca2bb453875a0347`, macOS 26.7.3,
+  Xcode 26.6 (17F113) and SDK 26.5. Draft 483897064 returned 404. Only the validated
+  [IPA artifact](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49649390989/artifacts/16931273832)
+  remained, expiring 2026-12-16 21:28 UTC. A local copy with `evidence.txt` and `provenance.json` is in
+  `unity/Builds/U1.4-49649390989/`. Raw export and logs stay private.
+- `RoadsterRaceU1-unsigned.ipa` is 40,387,513 bytes, SHA-256
+  `19afcff37ff99473c1705712c86dc60d137577b7159e3791b3f15d6d841b51a0`.
+  Local checks matched provenance and archive digests, all seven successful stages and PASS, ZIP CRCs
+  and 48 unique Payload entries, bundle `com.albertgil.roadsterrace.u1`, iPhoneOS 26.0 minimum and
+  Mach-O ARM64 with no signature commands in the executable or UnityFramework. No provisioning files,
+  raw logs or activation files found. Both binaries lacked a Unity.Pipeline string. Resources contained
+  the Newport data and shader, RoadsterLAB and Barlow notices, motor, Thrust and Hop clips.
+
+**Tool record.** Work advertised Unity and Unity Workbench skills and GitHub tools. The plugin
+directory and active connector/MCP inventory were searched at setup, testing and build time.
+Manually read and applied `plugin-management`, the official Unity plugin's `using-unity` index,
+`unity-cli` and `unity-pipeline`. Used relevant sections of CLI `diagnostics-maintenance.md`,
+`projects-templates.md`, `common-workflows.md`, `integration-advanced.md`, `playmode-verification-loop.md`,
+`build-run-test.md` and local Pipeline `connectivity.md`, `editor-lifecycle-and-observability.md`,
+`runtime.md`, `scenes.md`, `scripts.md`, `build-and-compilation.md` and `capture.md`. Invoked Unity CLI
+and the project's Editor Pipeline, local Node, pnpm and Python tools, git and gh for publishing,
+GitHub connector reads for handoff, jobs, logs and artifacts, and local image inspection.
+No separate Unity MCP tool was advertised. The primary Editor path worked. No installs, delegation,
+deploy plugins or runtime server required.
+
 ## Commands
 
 Run from the repository root. `UNITY` is the Editor executable, for example
@@ -216,6 +276,8 @@ GitHub: the U1.3 hosted build is its first live check.
 
 ## U1.3 native performance diagnostics
 
+The original U1.3 evidence below covers the skeleton. On U1.4 use **Stats** in the Newport replay.
+
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
 [U0.10 baseline](../docs/benchmarks/2026-12-14-u0-10-baseline.md) · [U0.10 procedure](../docs/benchmarks/2026-12-13-u0-10-procedure.md).
 The app measures from launch and exports one JSON record per launch in the U0.10 format (schema 1, same field names).
@@ -342,6 +404,8 @@ after the first and contains it unchanged plus the following run.
    web-only fields). Any other path means a device reading failed; report it. Tell the agent the iOS version, whether both buttons worked, and the orientation result.
 
 ## U1.6 math probe
+
+These instructions describe the historical U1.6 build. Newport replaces the on-screen probe.
 
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) · [results](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md).
 `Core/Determinism/` runs the simulation's floating-point operations on fixed inputs; `Runtime/Determinism/` adds the
