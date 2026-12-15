@@ -66,7 +66,7 @@ class ArchiveTests(unittest.TestCase):
         self.pack()
         for name in ("Data/../outside", "Data/./test", "Data//test", "/absolute",
                      "Data/secret.ulf", "Data/xcuserdata/file", "Data/foo:bar",
-                     "Data\\..\\foo", "Data/LEVEL0", ".git/config"):
+                     "Data\\..\\foo", "Data/LEVEL0", ".git/config", "Other/file", "other.txt"):
             with self.subTest(name=name):
                 altered = self.root / "altered.zip"
                 altered.write_bytes(self.path.read_bytes())
@@ -135,6 +135,60 @@ class ArchiveTests(unittest.TestCase):
 
 
 class HostedTests(unittest.TestCase):
+    # What a hosted runner exposes. Only PATH, HOME, USER, TMPDIR and DEVELOPER_DIR may reach generated code.
+    ALLOWED = dict(PATH="/usr/bin", HOME="/Users/runner", USER="runner", TMPDIR="/tmp", DEVELOPER_DIR="/Xcode")
+    RUNNER = dict(ALLOWED, GITHUB_REF="refs/heads/main", GITHUB_SHA=COMMIT, ImageVersion="20261207.0551.1",
+                  GITHUB_ENV="/env", GITHUB_OUTPUT="/out", GITHUB_PATH="/path", RUNNER_TEMP="/runner",
+                  ACTIONS_RUNTIME_TOKEN=MARKER, ACTIONS_ID_TOKEN_REQUEST_TOKEN=MARKER, DIGEST="b" * 64)
+
+    def build(self, arch="arm64", **extra):
+        """Run the build with macOS and the archive faked, up to a failing xcodebuild."""
+        def tool(*command, **options):
+            return {"sw_vers": "26.6", "xcodebuild": "Xcode 26.6\nBuild version 17F113",
+                    "xcrun": "26.5", "lipo": arch}[command[0]]
+
+        def extract(path, sha, commit, destination):
+            for name in archive.TOOLS:
+                (destination / name).parent.mkdir(parents=True, exist_ok=True)
+                (destination / name).write_bytes(MACHO)
+                (destination / name).chmod(0o700)
+            return {}
+
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(hosted.platform, "system", return_value="Darwin"), \
+                patch.object(hosted.platform, "machine", return_value="arm64"), \
+                patch.object(hosted.shutil, "disk_usage", return_value=Mock(free=100 * archive.GIB)), \
+                patch.object(hosted, "tool", side_effect=tool), \
+                patch.object(hosted, "verify", side_effect=extract), \
+                patch.object(hosted.subprocess, "run",
+                             return_value=subprocess.CompletedProcess("xcodebuild", 65)) as run, \
+                patch.dict(os.environ, {**self.RUNNER, **extra}, clear=True), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            (Path(folder) / "export.zip").touch()
+            self.assertEqual(hosted.build(Path(folder), "b" * 64, COMMIT), 1)
+        return run, out.getvalue().splitlines()[-1]
+
+    def test_xcodebuild_gets_no_runner_credentials(self):
+        run, last = self.build()
+        self.assertEqual(last, "stage=xcodebuild exit=65")
+        run.assert_called_once()
+        self.assertEqual(run.call_args.args[0][0], "xcodebuild")
+        self.assertEqual(run.call_args.kwargs.get("env"), dict(self.ALLOWED, LANG="en_US.UTF-8"))
+
+    def test_build_refuses_a_job_token(self):
+        for name in ("GH_TOKEN", "GITHUB_TOKEN"):
+            with self.subTest(name=name):
+                run, last = self.build(**{name: MARKER})
+                self.assertEqual(last, "stage=preflight exit=1")
+                run.assert_not_called()
+
+    def test_build_requires_arm64_host_tools(self):
+        for arch in ("x86_64", "x86_64 arm64"):
+            with self.subTest(arch=arch):
+                run, last = self.build(arch)
+                self.assertEqual(last, "stage=host-tools exit=1")
+                run.assert_not_called()
+
     def test_bad_tool_output_stays_private_and_never_reuses_previous_pass(self):
         with tempfile.TemporaryDirectory() as folder, \
                 patch.object(hosted.platform, "system", return_value="Darwin"), \
@@ -288,7 +342,9 @@ class TransferTests(unittest.TestCase):
         absent = subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found")
         replies = [json.dumps({"sha": COMMIT}), '{"login":"Albert-Gil"}', json.dumps(draft),
                    json.dumps(asset), probe.PAYLOAD, '{"workflow_run_id":11}', json.dumps(status),
-                   json.dumps(draft), b"", absent, absent, '{"artifacts":[]}']
+                   json.dumps(draft), b"", absent, absent,
+                   json.dumps(dict(artifacts=[dict(name="receiver.pub", id=4), dict(name="delivery.sealed", id=3)])),
+                   b"", b"", absent, absent]
         with patch.object(probe, "clean_main", return_value=COMMIT), \
                 patch.object(probe, "git", return_value=COMMIT), \
                 patch.object(probe, "api", side_effect=replies) as api, \
@@ -306,8 +362,41 @@ class TransferTests(unittest.TestCase):
         self.assertFalse(Path(upload[-1]).exists())
         self.assertEqual(json.loads(api.call_args_list[5].args[1]),
                          dict(ref="main", inputs=dict(commit=COMMIT, probe_asset="2")))
-        self.assertEqual(api.call_count, 12)
+        self.assertEqual(api.call_count, 16)
         self.assertIn("stage=transfer-probe exit=0", out.getvalue())
+
+    def finish(self, conclusion, artifacts):
+        """Dispatch the text probe, end its run with this conclusion and list these artifacts."""
+        draft = dict(id=42, draft=True, tag_name="u122-probe-abc")
+        status = dict(head_sha=COMMIT, event="workflow_dispatch", run_attempt=1,
+                      actor=dict(login="Albert-Gil"), status="completed", conclusion=conclusion)
+        replies = {"commits/main": dict(sha=COMMIT), "releases": draft, "releases/42": draft,
+                   "actions/workflows/unity-ios-hybrid.yml/dispatches": dict(workflow_run_id=11),
+                   "actions/runs/11": status, "actions/runs/11/artifacts": dict(artifacts=artifacts)}
+
+        def api(path, body=None, *options):
+            if path == "user":
+                return '{"login":"Albert-Gil"}'
+            if path.startswith("https://uploads."):
+                return json.dumps(dict(id=2, digest="sha256:" + hashlib.sha256(probe.PAYLOAD).hexdigest()))
+            if path.endswith("/releases/assets/2") and "--include" not in options:
+                return probe.PAYLOAD
+            if "--include" in options:
+                raise subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found")
+            return json.dumps(replies[path.removeprefix(probe.BASE + "/")])
+
+        with patch.object(probe, "clean_main", return_value=COMMIT), \
+                patch.object(probe, "git", return_value=COMMIT), \
+                patch.object(probe, "api", side_effect=api), \
+                patch.object(probe, "uuid4", return_value=Mock(hex="abc")), \
+                patch.object(probe, "anonymous_denied"), patch.object(probe.time, "sleep"), \
+                patch.object(probe.sys, "argv", ["probe", "--owner-quota-confirmed"]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
+            return probe.probe(), out.getvalue().splitlines()[-1]
+
+    def test_missing_exchange_is_reported_only_after_a_successful_receive(self):
+        self.assertEqual(self.finish("success", []), (1, "FAIL stage=exchange-cleanup exit=1"))
+        self.assertEqual(self.finish("failure", []), (1, "FAIL stage=runner-read exit=1"))
 
     def test_cleanup_refuses_published_or_different_release(self):
         for draft, tag in ((False, "same"), (True, "other")):
@@ -323,17 +412,185 @@ class TransferTests(unittest.TestCase):
             with patch.object(probe, "api", side_effect=failure), self.assertRaises(ValueError):
                 probe.confirm_deleted("path")
 
+    def exchange(self, received, listings, statuses=("completed",), absent=True):
+        """Run the cleanup against a fake GitHub. The last listing and status repeat."""
+        listings, statuses = list(listings), list(statuses)
+        calls = []
+
+        def api(path, body=None, *options):
+            calls.append((options[-1] if options else "GET", path.removeprefix(probe.BASE + "/actions/")))
+            if options == ("-X", "POST"):
+                return b""
+            if options == ("-X", "DELETE"):
+                return b""
+            if path.endswith("/artifacts"):
+                items = listings.pop(0) if len(listings) > 1 else listings[0]
+                return json.dumps(dict(artifacts=[dict(name=name, id=item) for name, item in items]))
+            if "/actions/runs/" in path:
+                return json.dumps(dict(status=statuses.pop(0) if len(statuses) > 1 else statuses[0]))
+            raise subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found" if absent else b"")
+
+        error = None
+        with patch.object(probe, "api", side_effect=api), patch.object(probe.time, "sleep"):
+            try:
+                probe.clear_exchange(9, received)
+            except ValueError as caught:
+                error = caught
+        return error, calls, [path for method, path in calls if method == "DELETE"]
+
+    SEALED, PUBLIC, IPA = ("delivery.sealed", 1), ("receiver.pub", 2), ("RoadsterRaceU1-" + COMMIT, 3)
+    BOTH = ["artifacts/1", "artifacts/2"]
+
+    def test_received_exchange_is_deleted_without_the_ipa(self):
+        error, calls, deleted = self.exchange(True, [[self.IPA, self.PUBLIC, self.SEALED]])
+        self.assertIsNone(error)
+        self.assertEqual(deleted, self.BOTH)
+        # The build is still compiling at this point and must not be cancelled.
+        self.assertNotIn("POST", [method for method, _ in calls])
+
+    def test_received_exchange_requires_each_artifact_once(self):
+        for listing in ([], [self.SEALED], [self.PUBLIC, self.IPA],
+                        [self.SEALED, self.PUBLIC, ("receiver.pub", 4)]):
+            with self.subTest(listing=listing):
+                error, _, deleted = self.exchange(True, [listing])
+                self.assertIsNotNone(error)
+                self.assertEqual(deleted, [])
+
+    def test_received_exchange_waits_for_a_late_listing(self):
+        error, _, deleted = self.exchange(True, [[], [self.SEALED], [self.SEALED, self.PUBLIC]])
+        self.assertIsNone(error)
+        self.assertEqual(deleted, self.BOTH)
+
+    def test_failed_run_is_stopped_before_listing(self):
+        error, calls, deleted = self.exchange(
+            False, [[self.SEALED], [self.SEALED, self.PUBLIC, self.IPA]], ["in_progress", "in_progress", "completed"])
+        self.assertIsNone(error)
+        self.assertEqual(calls[:5], [("GET", "runs/9"), ("POST", "runs/9/cancel"), ("GET", "runs/9"),
+                                     ("GET", "runs/9"), ("GET", "runs/9/artifacts")])
+        self.assertEqual(deleted, self.BOTH)
+
+    def test_failed_run_may_have_no_exchange(self):
+        error, calls, deleted = self.exchange(False, [[self.IPA]])
+        self.assertIsNone(error)
+        self.assertEqual(deleted, [])
+        self.assertNotIn("POST", [method for method, _ in calls])
+        # An empty first listing alone does not confirm absence.
+        self.assertEqual(calls.count(("GET", "runs/9/artifacts")), 4)
+
+    def test_active_run_or_unconfirmed_deletion_fails(self):
+        error, calls, _ = self.exchange(False, [[]], ["in_progress"])
+        self.assertIsNotNone(error)
+        self.assertNotIn(("GET", "runs/9/artifacts"), calls)
+        self.assertIsNotNone(self.exchange(True, [[self.SEALED, self.PUBLIC]], absent=False)[0])
+
+    def test_completion_racing_the_cancel_request(self):
+        conflict = subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 409 Conflict")
+        with patch.object(probe, "api", side_effect=['{"status":"in_progress"}', conflict,
+                                                     '{"status":"completed"}']), patch.object(probe.time, "sleep"):
+            probe.finish_run(9)
+
     @patch.object(probe.time, "sleep")
-    def test_delayed_artifact_cleanup_leaves_ipa(self, sleep):
-        listing = json.dumps(dict(artifacts=[
-            dict(name="delivery.sealed", id=1), dict(name="receiver.pub", id=2),
-            dict(name="RoadsterRaceU1-" + COMMIT, id=3)]))
+    def test_deletion_waits_for_delayed_absence(self, sleep):
         absent = subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found")
-        with patch.object(probe, "api", side_effect=[listing, b"", b"", b"{}", absent, absent]) as api:
-            probe.clear_exchange(9)
+        with patch.object(probe, "api", side_effect=[b"{}", absent]):
+            probe.confirm_deleted("path")
         sleep.assert_called_once_with(2)
-        self.assertEqual([call.args[0].split("/")[-1] for call in api.call_args_list
-                          if call.args[-1] == "DELETE"], ["1", "2"])
+
+
+# Loaded before the real relay. Stands in for GitHub, its artifact storage and /usr/bin/unzip.
+FAKE_GITHUB = """
+import cp from 'node:child_process';
+import {syncBuiltinESMExports} from 'node:module';
+import {createHash} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+const fake = JSON.parse(process.env.FAKE);
+cp.execFileSync = (command, args) => readFileSync(args[1]);
+syncBuiltinESMExports();
+const redirect = location => new Response(null, {status: 302, headers: {location}});
+globalThis.fetch = async input => {
+  const url = new URL(input);
+  if (url.pathname.endsWith('/artifacts')) {
+    const name = url.searchParams.get('name');
+    const digest = fake.peerDigest ?? createHash('sha256').update(readFileSync(fake.peer)).digest('hex');
+    return Response.json({total_count: 1, artifacts: [{name, id: 5, expired: false, size_in_bytes: 100,
+      digest: 'sha256:' + digest}]});
+  }
+  if (url.pathname.endsWith('/artifacts/5/zip')) return redirect('https://storage.example/peer');
+  if (url.pathname.includes('/releases/assets/'))
+    return redirect('https://release-assets.githubusercontent.com/github-production-release-asset/a?sig=x');
+  const body = readFileSync(url.hostname === 'storage.example' ? fake.peer : fake.download);
+  return new Response(body, {headers: {'content-length': String(body.length)}});
+};
+"""
+
+
+class RelayTests(unittest.TestCase):
+    """Run the unmodified relay script as the workflow does, one process per step."""
+
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.preload = self.root / "fake.mjs"
+        self.preload.write_text(FAKE_GITHUB)
+        self.export = self.root / "source.zip"
+        self.export.write_bytes(b"verified export")
+        self.env = dict(GITHUB_RUN_ID="11", GITHUB_RUN_ATTEMPT="1", GITHUB_SHA=COMMIT, ASSET="2",
+                        DIGEST=archive.digest(self.export), GH_TOKEN="test")
+        self.builder = self.root / "builder"
+        self.sender = self.root / "sender"
+        for folder in (self.builder, self.sender):
+            folder.mkdir()
+        self.assertEqual(self.relay("prepare", self.builder), (0, ""))
+
+    def relay(self, mode, folder, env=(), **fake):
+        fake = {key: str(value) for key, value in fake.items()}
+        result = subprocess.run(["node", "--import", self.preload.as_uri(),
+                                 str(Path(__file__).resolve().parent / "hybrid_relay.mjs"), mode],
+                                env={**os.environ, **self.env, **dict(env), "RUNNER_TEMP": str(folder),
+                                     "FAKE": json.dumps(fake)}, capture_output=True, text=True, timeout=30)
+        return result.returncode, result.stdout.strip()
+
+    def transfer(self, **fake):
+        return self.relay("transfer", self.sender, peer=self.builder / "receiver.pub", **fake)
+
+    def receive(self, name, env=(), **fake):
+        folder = self.root / name
+        folder.mkdir()
+        shutil.copy(self.builder / "receiver.private", folder)
+        result = self.relay("receive", folder, env,
+                            **{"peer": self.sender / "delivery.sealed", "download": self.export, **fake})
+        return result, folder / "export.zip"
+
+    def test_round_trip(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        result, output = self.receive("good")
+        self.assertEqual(result, (0, ""))
+        self.assertEqual(output.read_bytes(), self.export.read_bytes())
+
+    def test_envelope_is_bound_to_this_run(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        for key, value in (("GITHUB_RUN_ID", "12"), ("GITHUB_SHA", "b" * 40), ("ASSET", "3"), ("DIGEST", "b" * 64)):
+            with self.subTest(key=key):
+                result, output = self.receive(key, {key: value})
+                self.assertEqual(result, (1, "FAIL stage=unseal exit=1"))
+                self.assertFalse(output.exists())
+
+    def test_peer_digest(self):
+        self.assertEqual(self.transfer(peerDigest="0" * 64), (1, "FAIL stage=peer-integrity exit=1"))
+        self.assertFalse((self.sender / "delivery.sealed").exists())
+        self.assertEqual(self.transfer(), (0, ""))
+        result, output = self.receive("peer", peerDigest="0" * 64)
+        self.assertEqual(result, (1, "FAIL stage=peer-integrity exit=1"))
+        self.assertFalse(output.exists())
+
+    def test_export_digest(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        altered = self.root / "altered.zip"
+        altered.write_bytes(b"Verified export")
+        result, output = self.receive("altered", download=altered)
+        self.assertEqual(result, (1, "FAIL stage=digest exit=1"))
+        self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":

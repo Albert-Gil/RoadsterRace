@@ -17,6 +17,7 @@ REPO = "Albert-Gil/RoadsterRace"
 BASE = "repos/" + REPO
 PAYLOAD = b"RoadsterRace U1.2.2 transport check\n"
 ASSET = "probe.txt"
+EXCHANGE = ["delivery.sealed", "receiver.pub"]
 
 
 def api(path, body=None, *options):
@@ -67,16 +68,54 @@ def remove_draft(path, tag, asset_path):
         confirm_deleted(asset_path)
 
 
-def clear_exchange(run_id):
-    endpoint = BASE + "/actions/runs/" + str(run_id) + "/artifacts"
-    deleted = []
-    for item in json.loads(api(endpoint))["artifacts"]:
-        if item["name"] in ("delivery.sealed", "receiver.pub"):
+def finish_run(run_id):
+    # A live run can still upload an exchange artifact. Cancel it and require GitHub to report it completed.
+    path = BASE + "/actions/runs/" + str(run_id)
+    cancelled = False
+    for delay in (0, 5, 10, 20, 30, 60):
+        if delay:
+            time.sleep(delay)
+        try:
+            if json.loads(api(path))["status"] == "completed":
+                return
+            if not cancelled:
+                api(path + "/cancel", None, "-X", "POST")
+                cancelled = True
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            continue  # Includes a run that completed just before the cancel request.
+    raise ValueError("run still active")
+
+
+def list_exchange(run_id):
+    found = []
+    for item in json.loads(api(BASE + "/actions/runs/" + str(run_id) + "/artifacts"))["artifacts"]:
+        if item["name"] in EXCHANGE:
             require(type(item["id"]) is int)
-            path = BASE + "/actions/artifacts/" + str(item["id"])
-            api(path, None, "-X", "DELETE")
-            deleted.append(path)
-    for path in deleted:
+            found.append((item["name"], item["id"]))
+    return sorted(found)
+
+
+def clear_exchange(run_id, received):
+    # A successful receive proves that both artifacts exist, so each must be listed exactly once.
+    # Otherwise either may be absent: stop the run, then keep listing so a late entry is still found.
+    if not received:
+        finish_run(run_id)
+    found = []
+    for delay in (0, 2, 5, 10):
+        if delay:
+            time.sleep(delay)
+        listed = list_exchange(run_id)
+        if received:
+            found = listed
+            if [name for name, _ in found] == EXCHANGE:
+                break
+        else:
+            found = sorted({*found, *listed})
+    require(not received or [name for name, _ in found] == EXCHANGE)
+    paths = [BASE + "/actions/artifacts/" + str(item) for _, item in found]
+    for path in paths:
+        api(path, None, "-X", "DELETE")
+    for path in paths:
         confirm_deleted(path)
 
 
@@ -106,6 +145,7 @@ def probe():
         path = BASE + "/releases/" + str(draft["id"])
         endpoint = None
         run_id = None
+        received = False
         print("temporary draft=%d" % draft["id"], flush=True)
         try:
             require(draft["draft"] is True and draft["tag_name"] == tag)
@@ -150,6 +190,7 @@ def probe():
                 time.sleep(10)
             else:
                 raise TimeoutError
+            received = True
         finally:
             previous = stage
             stage = "draft-cleanup"
@@ -157,7 +198,7 @@ def probe():
             print("stage=draft-cleanup exit=0", flush=True)
             if run_id is not None:
                 stage = "exchange-cleanup"
-                clear_exchange(run_id)
+                clear_exchange(run_id, received)
             stage = previous
         print("stage=private-download exit=0" if source else "stage=transfer-probe exit=0")
         return 0
