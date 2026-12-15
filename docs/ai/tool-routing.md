@@ -1,7 +1,7 @@
 # AI tools, plugins, skills and routing
 
 Canonical reference for which tool each agent reaches for, and what is switched on in RoadsterRace sessions. Created by
-TOOL-01.2 (2026-12-13) from the approved [TOOL-01 plan](../plans/pending/ai-tool-routing.md), which keeps the research
+TOOL-01.2 (2026-12-13) from the approved [TOOL-01 plan](../plans/archive/ai-tool-routing.md), which keeps the research
 findings and the owner decisions (Q66–Q71, Q72–Q74). Facts were checked on 2026-12-13 against the linked official
 sources; anything not confirmed there is marked *unconfirmed*. Update this file in the same commit as any change to the
 tool set. The turn, claim, review and after-U6 rules in [`AGENTS.md`](../../AGENTS.md) are unchanged.

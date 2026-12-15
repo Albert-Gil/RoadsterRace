@@ -122,6 +122,23 @@ Small follow-up; it blocks nothing formally, but runs first because U1.3 reuses 
 existing tests, `pnpm typecheck`, `pnpm test` and `pnpm build` pass; both findings are answered in the review. No
 hosted run: the U1.3 build is the live check. No workflow permission, credential or route change.
 
+## U1.2.3 and U1.3 closure (2026-12-15)
+
+Closed by the PM on the owner's answers (Q141 A, Q142 A, Q143 A).
+
+| Item | Gate | Evidence |
+| --- | --- | --- |
+| U1.2.3 | Seven surviving mutations caught (plus eight on the new cleanup); missing, duplicate and late artifacts covered; repo checks pass; review answered | `06fb5c4`; [review response](../../reviews/2026-12-15-claude-u1-2-2.md#response-by-the-author-of-the-reviewed-work). Live check: the U1.3 build, [run 49593958562](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49593958562), cleaned up on the success path |
+| U1.3 | Tests pass, one hybrid IPA built, owner's export from the iPhone 16 Pro Max recorded with every field filled or marked unavailable | Hybrid IPA from run 49593958562; [device evidence](../../../unity/README.md#u13-device-evidence-owner-iphone-16-pro-max) and the raw exports in `unity/Evidence/u1-3/`. 14.1 min run: p95 16.842 ms, p99 16.925 ms, 2 frames over 20 ms, thermal nominal, footprint flat at 259 MiB, cold launch 2,658 ms. 10 web-only fields unavailable |
+
+- **One device (Q141 A).** U1.3 closes on the iPhone 16 Pro Max alone; the iPad export stays U1.7.2.
+- **iOS version (Q142 A).** The device ran iOS 27.2.1 while U0.10 and Q31 name iOS 26. Numbers are per device, so U0.10 is
+  not re-baselined; U1.4 and U1.7 comparisons against the web baseline carry this note.
+- **Relay failure (Q143 A).** The one-off `peer-download` failure in run 49591996623 is deferred as
+  [OI-16](../../OPEN_ISSUES.md), triggered by a second occurrence.
+- **Not covered.** No landscape export was taken (owner report only: the overlay stays on screen in both landscapes);
+  U1.4 and U1.7 repeat orientation checks.
+
 ## Newport and Tahoe scope (reconciled 2026-12-15)
 
 U1.4 builds only Newport Island, while U1.7 compares Newport and Snowy Tahoe with the U0.10 web numbers. Two more gaps:

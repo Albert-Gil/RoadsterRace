@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | U1.2.3 and U1.3 closure, queue refresh (Q141–Q143, Q135, Q140 A) | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/plans/pending/ai-tool-routing.md, docs/OPEN_ISSUES.md, docs/roles/unity.md, docs/unity/, docs/benchmarks/ (links), docs/plans/archive/ |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — U1.2.3 and U1.3 closed; queue is four rows
+
+- **Commits.** `a3edaee` claim, then this release. Documentation only, `[skip ci]`; nothing deploys (no Pages, no Render).
+- **Closed.** U1.2.3 (live check in run 49593958562) and U1.3 on the iPhone 16 Pro Max export alone (Q141 A, iPad stays U1.7.2). [Closure record](docs/plans/pending/unity-u0-u1-delivery.md#u123-and-u13-closure-2026-12-15). Rows removed; U1.6 is row 2, U1.4 row 3 (its row now says it reuses the U1.3 overlay and export format), GAME-06.5 row 4.
+- **Answered (all A).** Q141 one device; Q142 the iOS 27.2.1 versus iOS 26 difference is a comparability note, no re-baseline; Q143 the relay's `peer-download` failure is deferred as [OI-16](docs/OPEN_ISSUES.md); Q135 `unity-ios-hybrid.yml` now listed in the Unity role file; Q140 the TOOL-01 plan is archived and its links fixed in `docs/ai/tool-routing.md` and the TOOL-01.6.1 review. Q119 stays optional and open.
+- **Files touched.** `PROGRESS.md`, the U0/U1 delivery plan, `OPEN_ISSUES.md`, `docs/roles/unity.md`, `docs/ai/tool-routing.md`, the TOOL-01.6.1 review (links only), `docs/plans/archive/ai-tool-routing.md` (moved).
+- **Checks.** No remaining links to `pending/ai-tool-routing.md` outside the handoff archive; `git diff --check` clean. Not run: pnpm, browser, Unity (no code changed).
+- **Unresolved.** Q119. OI-12 to OI-16 deferred with their triggers. Row 1 owner checks still open (IOS-01.1, GAME-06.2, iPhone batch).
+- **Next action.** U1.6 (Netcode, Claude Code): `claude --agent netcode`, then take row 2 of the [Next queue](docs/plans/PROGRESS.md#next-queue). GAME-06.5 (Codex) can run in parallel as its own turn.
 
 ### 2026-12-15 — Claude Code (Unity) — U1.3 device evidence recorded; ready for PM review
 

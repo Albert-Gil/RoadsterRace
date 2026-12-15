@@ -12,7 +12,8 @@ Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred
 
 ## Ownership
 
-- Own `unity/**` and `.github/workflows/unity-ios.yml` within the assigned row. U1.2 also permits
+- Own `unity/**`, `.github/workflows/unity-ios.yml` and `.github/workflows/unity-ios-hybrid.yml` (the Windows-export
+  plus hosted Xcode build, U1.2.2) within the assigned row. U1.2 also permits
   Unity-specific root `.gitignore` entries. Write evidence elsewhere only when the row names it.
 - Deliver native project structure, C# adapters, build/export, diagnostics and the feasibility scene.
   Keep Core independent of UnityEngine. Preserve timestamped touch ownership and fixed-step semantics.
