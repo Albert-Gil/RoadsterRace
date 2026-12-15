@@ -8,7 +8,7 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 
 ## Migration packages and gates
 
-U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, approved 2026-12-12).
+U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, approved 2026-12-12). Owner Q128 A (2026-12-15): [U1.2.2 hybrid iOS build](unity-u0-u1-delivery.md#u122--hybrid-ios-build) replaces the personal-Mac requirement if verified; U1.2 still requires physical install/launch and independent review. Full hosted Unity CI stays deferred as U1.2.1.
 
 | Package | Deliverable | Exit gate |
 | --- | --- | --- |

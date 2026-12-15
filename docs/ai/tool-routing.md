@@ -74,7 +74,7 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 | U0.9 | Netcode (Claude Code) | Vitest, server handlers | — |
 | U0.10, U1.7 | Owner | device diagnostics, U1.3 export | — |
 | U0.11, U1.8, all reviews | Reviewer (Codex) | `AGENTS.md`: check that the whole file loaded, else read the applicable rules (TOOL-01.3 F1); `/codex:review` is only the optional Claude-side pre-check | Claude Code reviewer turn |
-| U1.2, U1.2.1, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on the Mac |
+| U1.2, U1.2.1, U1.2.2, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on macOS (hosted Xcode-only for U1.2.2) |
 | U1.5 | Graphics (Codex) | `urp-postprocessing`, `light-scene`, `migrate-birp-to-urp` (reference) | Claude Code with the same plugin |
 | U1.6, U2 | Netcode, Developer (Claude Code) | pure C# + `dotnet test`; `csharp-lsp` | Unity CLI test runner |
 | U3 | Unity, UX/UI (Codex), Graphics (Codex) | `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`, `localize-unity-project` if Q decides; parity only, no redesign | Editor by hand |
