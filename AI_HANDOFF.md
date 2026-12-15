@@ -32,6 +32,16 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-15 — Claude Code (Developer) — GAME-06: starting ghost 5 s → 3 s (local, not pushed)
+
+- **Commits.** `3f0dd7a` claim (on GitHub, docs only, nothing deployed). `36e0c77` GAME-06 and `4c83eed` check results are **local only**: the owner chose to hold them until GAME-06.1 is ready, so Pages and Render ship one start rule. Turn **not released**: a release or a Netcode claim cannot be published without pushing this code (owner approved keeping the turn).
+- **Done.** `CONTACT_RULES` is version 3, 3 s (180 ticks); every consumer reads it. Contact 2 saves are rejected; driver preferences, laps and Time Trial records survive; rules 22 and compiler 21 are unchanged. Unit tests, browser specs, fixtures (reference races 0.58 MB, net corpus, duel reference, reference save, protocol checkpoint re-cut at tick 1800), `AGENTS.md` and the current docs updated; `pnpm docs:rules` run. Details in the [GAME-06 result](docs/plans/pending/starting-ghost-duration.md#game-06-result-2026-12-15).
+- **Findings (verified).** Two Netcode prediction gates fail with contacts at tick 180 (`own-car-parity`: 6 reversals vs at most 1; `own-predictor`: p95 0.057 m vs 0.05 m). Not loosened (Q16 A). Other GAME-06.1 items are listed in the plan.
+- **Checks run.** `pnpm typecheck` and `pnpm build` pass. `pnpm test`: all pass except the two Netcode gates. Browser, one worker: 11 of 14 pass (`modes`, `multiplayer`, `roadster-model`, `fleet-rebuild`), including the 3 s ghost start and restart checks. **Unverified:** `roadster-model.spec.ts:57` and `:5` and `fleet-rebuild.spec.ts:4` timed out (page load / race clock, low memory; cause assumed, not shown); the LAX specs did not finish. **Not run:** `pnpm test:legacy` (intended result change), duel suites.
+- **Unresolved.** The two failing gates; the three timed-out browser specs and the LAX specs need a run on a machine with free memory; no test covers barriers during the ghost period.
+- **Next action.** `claude --agent netcode` takes [GAME-06.1](docs/plans/PROGRESS.md#next-queue) on top of the local commits, keeping the same turn (no push); push GAME-06 and GAME-06.1 together when its gate passes.
+
+
 ### 2026-12-15 — Claude Code (PM) — Q123 A recorded
 
 - **Commits.** `7803c4d` claim, then this release. Documentation only; nothing deploys.
