@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-15 | GAME-06.1: online compatibility for the 3 s ghost, on top of the local GAME-06 commits (`36e0c77`, `4c83eed`, `36c8c94`). **GitHub still shows the Developer claim `3f0dd7a`** because nothing is pushed (owner: hold); the owner transferred the turn here on 2026-12-15 | `src/duels/**`, `server/**`, `tools/duel-audit/`, `tests/duels/**`, tests and fixtures for the protocol bump, GAME-06 plan and PROGRESS row, `AGENTS.md` (one stale line) |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Netcode) — GAME-06.1: 3 s ghost start online, released with GAME-06
+
+- **Commits.** `b6f8aa6` GAME-06.1, then this release, pushed together with the held GAME-06 commits (`36e0c77`, `4c83eed`, `36c8c94`, `7bc114f`). The owner approved one final push under the held turn. **This push deploys:** CI, then Render (the server bundle changed; live duels end), then Pages.
+- **Done.** `DUEL_PROTOCOL` 13. Both prediction gates pass at their original limits (owner chose option B): checkpoints with every frame for 0.25 s after a contact, and a fallback display that follows the car far off its line. [Result](docs/plans/pending/starting-ghost-duration.md#game-061-result-2026-12-15-netcode), [numbers](docs/benchmarks/2026-12-15-game-06-1-contact-corrections.md).
+- **Checks run.** `pnpm typecheck`, `pnpm build`, `pnpm duel:build`; `pnpm test` 1783 passed, 19 skipped. Duel suites `private`, `paddock`, `latency`, `rejoin`, `venues`: 21 passed. Browser with `WEBGL_BACKEND=d3d11`: `roadster-model` 3, `fleet-rebuild` 1 and `lax` 9 tests each have a passing run.
+- **Findings.** (1) On this PC the first page load from a new Vite server took 172–219 s, over the 180 s test limit; with the server warmed first the specs pass. Cause unknown; leaving the large folders out of file watching did not help. (2) LAX 4-player failed once because the race was paused at 13.7 s, then passed three times in a row. The existing auto-pause (a frame over 0.5 s, or lost focus) fits; which one fired was not captured.
+- **Not run.** `pnpm test:legacy` (intended result change), other duel specs (`cup`, `fleet`, `grand-prix`, `radio-*`, `responsive`, `screens`, `six-seats`) locally, phones, Render bandwidth and CPU.
+- **Unresolved.** Deployment was not verified when this entry was written. iOS builds made before this push cannot join rooms.
+- **Next action.** Confirm the Pages run, public smoke and `/health` protocol 13, then close [rows 5 and 6](docs/plans/PROGRESS.md#next-queue). The owner then installs the new IPA and runs GAME-06.2.
 
 ### 2026-12-15 — Claude Code (Developer) — Turn transferred to Netcode for GAME-06.1
 
