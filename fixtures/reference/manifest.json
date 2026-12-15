@@ -5,7 +5,7 @@
     "rules": 22,
     "compiler": 21,
     "computer": 4,
-    "contactRules": 2,
+    "contactRules": 3,
     "checkpoint": 1
   },
   "circuits": [
@@ -216,7 +216,7 @@
   "fixtures": {
     "fixtures/net/corpus": {
       "files": 47,
-      "sha256": "ad15aaa7bc18a71d2521eceb6eb8e8c30fe20493a6ca3d595737022e9c8ea524"
+      "sha256": "f686802556d03dbe7f0a7419b435f1a8473756591efb8b8d2674261dc0e83362"
     },
     "fixtures/net/protocol": {
       "files": 71,
@@ -228,11 +228,11 @@
     },
     "fixtures/reference/races": {
       "files": 30,
-      "sha256": "dbe02f7da7387779c1a0e45b0b5b91a6b568367f6e2ede430d62873c27409c4e"
+      "sha256": "b8cfff2bf2b7790d677bed40fa9834438eb98e1420e7df8c24347a6e6f6fec22"
     },
     "fixtures/reference/saves": {
       "files": 18,
-      "sha256": "7a519dd8865a4069d61b84dc736151ad4b0c7eb4b9bbd85df7f4e3f5e4e3ef7c"
+      "sha256": "cd94a00ddca5be04bea7958c2d4fa61a8ce0961b478df986e12fa53b378e5b9f"
     },
     "fixtures/reference/services": {
       "files": 7,

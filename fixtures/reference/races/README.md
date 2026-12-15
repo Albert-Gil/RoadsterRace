@@ -3,7 +3,7 @@
 Recorded Solo Race, Time Trial and tournament races, and the championship rule cases, for the Unity port
 ([U0/U1 plan](../../../docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline)). Every race is replayed
 tick by tick against `stateHash` 1 ([format](../../../docs/NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1)).
-27 races, about 0.6 MB gzipped (rules v22, compiler v21, contact v2, computer v4).
+27 races, about 0.6 MB gzipped (rules v22, compiler v21, contact v3, computer v4).
 
 - `<race-id>.json.gz`: one race, gzipped JSON (`ReferenceRace` in `tools/reference-races.ts`).
 - `tournament.json`: the four tournament rounds committed through `finalizeRound` (v1) and `finalizeSeriesRound` (v2), with the

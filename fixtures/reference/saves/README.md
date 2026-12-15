@@ -12,7 +12,7 @@ are documented only; whether the native app imports any of them is decided at U5
   under a `key` with whether the reader accepts it. The lap record is a synthetic four-frame shape example (owner Q-B A);
   real records hold one frame every 1/30 s.
 
-Every token, seat key and player id is a fake placeholder. Versions are those of rules v22, compiler v21, contact v2,
+Every token, seat key and player id is a fake placeholder. Versions are those of rules v22, compiler v21, contact v3,
 computer v4 and the circuit versions in the manifest.
 
 `tests/unit/reference-saves.test.ts` loads every example through the current reader and compares it with `expected`.

@@ -31,46 +31,46 @@
      "round": 0,
      "finishes": [
       {
-       "player": 2,
-       "rank": 1,
-       "finishTime": 16.731209105283238
-      },
-      {
        "player": 3,
-       "rank": 2,
-       "finishTime": 18.592609002924558
+       "rank": 1,
+       "finishTime": 16.730618566205994
       },
       {
        "player": 1,
+       "rank": 2,
+       "finishTime": 18.173340531843785
+      },
+      {
+       "player": 2,
        "rank": 3,
-       "finishTime": 20.260530069862817
+       "finishTime": 19.29742787431977
       },
       {
        "player": 0,
        "rank": 4,
-       "finishTime": 20.59911230199992
+       "finishTime": 20.46063602773482
       }
      ],
      "points": [
       0,
+      6,
       4,
-      10,
-      6
+      10
      ]
     },
     "standings": [
      {
-      "player": 2,
+      "player": 3,
       "points": 10,
       "rank": 1
      },
      {
-      "player": 3,
+      "player": 1,
       "points": 6,
       "rank": 2
      },
      {
-      "player": 1,
+      "player": 2,
       "points": 4,
       "rank": 3
      },
@@ -93,17 +93,17 @@
       {
        "player": 2,
        "rank": 2,
-       "finishTime": 25.823054395179824
+       "finishTime": 25.194321176573204
       },
       {
        "player": 1,
        "rank": 3,
-       "finishTime": 27.08248225277045
+       "finishTime": 26.584234921922945
       },
       {
        "player": 0,
        "rank": 4,
-       "finishTime": 30.432133042198114
+       "finishTime": 30.830492281451548
       }
      ],
      "points": [
@@ -115,19 +115,19 @@
     },
     "standings": [
      {
-      "player": 2,
-      "points": 16,
-      "rank": 1
-     },
-     {
       "player": 3,
-      "points": 16,
+      "points": 20,
       "rank": 1
      },
      {
       "player": 1,
-      "points": 8,
-      "rank": 3
+      "points": 10,
+      "rank": 2
+     },
+     {
+      "player": 2,
+      "points": 10,
+      "rank": 2
      },
      {
       "player": 0,
@@ -143,50 +143,50 @@
       {
        "player": 1,
        "rank": 1,
-       "finishTime": 30.65235299917134
+       "finishTime": 29.81268127977847
       },
       {
        "player": 3,
        "rank": 2,
-       "finishTime": 33.243872487994125
-      },
-      {
-       "player": 2,
-       "rank": 3,
-       "finishTime": 34.916631272614644
+       "finishTime": 35.00710138441143
       },
       {
        "player": 0,
+       "rank": 3,
+       "finishTime": 39.60088198461163
+      },
+      {
+       "player": 2,
        "rank": 4,
-       "finishTime": 40.2860560253645
+       "finishTime": 40.666300177887294
       }
      ],
      "points": [
-      0,
-      10,
       4,
+      10,
+      0,
       6
      ]
     },
     "standings": [
      {
       "player": 3,
-      "points": 22,
+      "points": 26,
       "rank": 1
      },
      {
-      "player": 2,
+      "player": 1,
       "points": 20,
       "rank": 2
      },
      {
-      "player": 1,
-      "points": 18,
+      "player": 2,
+      "points": 10,
       "rank": 3
      },
      {
       "player": 0,
-      "points": 0,
+      "points": 4,
       "rank": 4
      }
     ]
@@ -203,22 +203,22 @@
       {
        "player": 2,
        "rank": 2,
-       "finishTime": 31.215232676602653
-      },
-      {
-       "player": 0,
-       "rank": 3,
-       "finishTime": 35.703467411705844
+       "finishTime": 30.814424867943025
       },
       {
        "player": 1,
+       "rank": 3,
+       "finishTime": 34.31722089173322
+      },
+      {
+       "player": 0,
        "rank": 4,
-       "finishTime": 38.04255983383459
+       "finishTime": 35.718346488590534
       }
      ],
      "points": [
-      4,
       0,
+      4,
       6,
       10
      ]
@@ -226,17 +226,17 @@
     "standings": [
      {
       "player": 3,
-      "points": 32,
+      "points": 36,
       "rank": 1
      },
      {
-      "player": 2,
-      "points": 26,
+      "player": 1,
+      "points": 24,
       "rank": 2
      },
      {
-      "player": 1,
-      "points": 18,
+      "player": 2,
+      "points": 16,
       "rank": 3
      },
      {
@@ -251,26 +251,26 @@
    "afterRound": [
     {
      "points": {
-      "p2": 10,
-      "p3": 6,
-      "p1": 4,
+      "p3": 10,
+      "p1": 6,
+      "p2": 4,
       "p0": 0
      },
      "standings": [
       {
-       "seat": "p2",
+       "seat": "p3",
        "points": 10,
        "finished": 1,
        "rank": 1
       },
       {
-       "seat": "p3",
+       "seat": "p1",
        "points": 6,
        "finished": 1,
        "rank": 2
       },
       {
-       "seat": "p1",
+       "seat": "p2",
        "points": 4,
        "finished": 1,
        "rank": 3
@@ -292,22 +292,22 @@
      },
      "standings": [
       {
-       "seat": "p2",
-       "points": 16,
-       "finished": 2,
-       "rank": 1
-      },
-      {
        "seat": "p3",
-       "points": 16,
+       "points": 20,
        "finished": 2,
        "rank": 1
       },
       {
        "seat": "p1",
-       "points": 8,
+       "points": 10,
        "finished": 2,
-       "rank": 3
+       "rank": 2
+      },
+      {
+       "seat": "p2",
+       "points": 10,
+       "finished": 2,
+       "rank": 2
       },
       {
        "seat": "p0",
@@ -321,31 +321,31 @@
      "points": {
       "p1": 10,
       "p3": 6,
-      "p2": 4,
-      "p0": 0
+      "p0": 4,
+      "p2": 0
      },
      "standings": [
       {
        "seat": "p3",
-       "points": 22,
+       "points": 26,
        "finished": 3,
        "rank": 1
       },
       {
-       "seat": "p2",
+       "seat": "p1",
        "points": 20,
        "finished": 3,
        "rank": 2
       },
       {
-       "seat": "p1",
-       "points": 18,
+       "seat": "p2",
+       "points": 10,
        "finished": 3,
        "rank": 3
       },
       {
        "seat": "p0",
-       "points": 0,
+       "points": 4,
        "finished": 3,
        "rank": 4
       }
@@ -355,25 +355,25 @@
      "points": {
       "p3": 10,
       "p2": 6,
-      "p0": 4,
-      "p1": 0
+      "p1": 4,
+      "p0": 0
      },
      "standings": [
       {
        "seat": "p3",
-       "points": 32,
+       "points": 36,
        "finished": 4,
        "rank": 1
       },
       {
-       "seat": "p2",
-       "points": 26,
+       "seat": "p1",
+       "points": 24,
        "finished": 4,
        "rank": 2
       },
       {
-       "seat": "p1",
-       "points": 18,
+       "seat": "p2",
+       "points": 16,
        "finished": 4,
        "rank": 3
       },

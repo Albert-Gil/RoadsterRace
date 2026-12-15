@@ -8,8 +8,9 @@ export interface ContactBody { position: Point; velocity: Point; heading: number
 /**
  * `version` 2 (owner decision 2026-12-06, B33.4 P2): pairs still overlapping when the ghost start ends stay ghosted
  * with each other until they separate. Saved series and the online protocol carry it; solo driving is unaffected.
+ * `version` 3 (owner decision 2026-12-14, GAME-06): the starting ghost period is 3 s (180 ticks) instead of 5 s.
  */
-export const CONTACT_RULES = Object.freeze({ version: 2, restitution: 0.1, friction: 0.2, passes: 4, ghostStartSeconds: 5 });
+export const CONTACT_RULES = Object.freeze({ version: 3, restitution: 0.1, friction: 0.2, passes: 4, ghostStartSeconds: 3 });
 const dot = (a: Point, b: Point) => a.x * b.x + a.z * b.z;
 const sub = (a: Point, b: Point) => ({ x: a.x - b.x, z: a.z - b.z });
 function axis(body: ContactBody, track: TrackDefinition) {

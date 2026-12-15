@@ -146,17 +146,17 @@ describe('SYNC-01.7 predicted contact with the nearest drawn rival', () => {
     expect(predictor.disabled).toBe(false);
   });
 
-  it('keeps the ghost start: no contact before 5 s, and a rival overlapping when contacts begin stays ghosted until apart', () => {
+  it('keeps the ghost start: no contact before 3 s, and a rival overlapping when contacts begin stays ghosted until apart', () => {
     const early = new OwnPredictor(route, track, 1, 1);
     early.accept({ round: 1, tick: 100, ...checkpointAt(100) });
     early.contactRival(parked(freeAt(130)), 140);
     early.pose(140, 0);
     expect(early.contacts).toBe(0);
-    const start = 300 - 2, overlapping = freeAt(300);
+    const start = 180 - 2, overlapping = freeAt(180);
     const ghost = new OwnPredictor(route, track, 1, 1);
     ghost.accept({ round: 1, tick: start, ...checkpointAt(start) });
-    ghost.contactRival(parked(overlapping), 302);
-    ghost.pose(302, 0);
+    ghost.contactRival(parked(overlapping), 182);
+    ghost.pose(182, 0);
     expect(ghost.contacts).toBe(0);
   });
 

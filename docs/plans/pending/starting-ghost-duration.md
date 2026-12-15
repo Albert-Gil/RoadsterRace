@@ -20,3 +20,23 @@ Owner decision Q123 A (2026-12-15): the Developer may edit `src/core/vehicle-con
 | GAME-06.3 | Carry the newer contact revision into the shared Unity simulation under `unity/` with U2 and update the current target in the parity matrix. Retain the tagged reference evidence. | Unity | Native fixtures cover the 180-tick transition and use the matching rule for later native online races. |
 
 Reference: [U0.12](unity-u0-u1-delivery.md#u0-tasks--reference-baseline) and [Private Duels](../../PRIVATE_DUELS.md).
+
+## GAME-06 result (2026-12-15, Developer)
+
+Implemented and committed locally; **not pushed** (owner: hold until GAME-06.1 is ready, Q123 A). Pages and Render must ship one start rule.
+
+- **Rule.** `CONTACT_RULES` is now `{ version: 3, ghostStartSeconds: 3 }` (180 ticks). Every consumer reads the constant: `LocalRace`, `stepRacersUsing`, the CPU driver, `OwnPredictor`, the ready panel and the remote-duel session.
+- **Version and save effects.** Contact version 2 → 3. Saved series and tournaments written with contact version 2 are rejected (`src/core/series.ts`); saves with no contact field still load as current. Driver names, paints and laps survive. Time Trial records and lap replays key on rules and compiler versions only, so they are unaffected. `RULES` (22) and the compiler (21) are unchanged.
+- **Tests (`tests/unit`).** New fixed-clock cases: the constant and version, countdown to zero at tick 180, frozen while no step runs, a fresh window per race, no window for one car, the ghost list seeded only after tick 180. Existing cases keep overlapping pairs ghosted. No new test covers barriers during the ghost period (a gap): `stepRacersUsing` gates only car-to-car contact on the window, and the 3 s change does not touch it. Tests that hard-coded 5 s or 300 ticks now read `CONTACT_RULES`.
+- **Fixtures regenerated.** `fixtures/reference` (races, manifest; 0.58 MB, under the Q60 A line), `fixtures/net/corpus`, `tests/fixtures/duel-reference.json`, the reference tournament save (current example now contact 3, plus a new "older contact rules version is rejected" example) and `fixtures/net/protocol/valid/checkpoint.json` (re-cut at tick 1800: the 2-car Yosemite recording now ends at tick 2051, so tick 2100 no longer exists). The five-second evidence stays reproducible at tag `ref-u0`.
+- **Docs.** `AGENTS.md` (still under 32 KiB), `MULTIPLAYER.md`, `CAR_SIZE_AND_AERO.md`, `NET_PROTOCOL_V1.md`, the fixture READMEs, the generator text in `tools/current-rules.ts` and `CURRENT_RULES.md` (via `pnpm docs:rules`).
+- **Checks.** `pnpm typecheck` and `pnpm build` pass. `pnpm test`: 1776 passed, 4 failed before the checkpoint fixture fix; after it 2 fail (below). Browser specs edited for 3 s (`modes`, `roadster-model`, `fleet-rebuild`, `lax`) but **not verified**: the run was stopped by memory pressure after 12 of 23 specs (the LAX timeouts it logged are not evidence either way). `pnpm test:legacy` not run (this is an intended result change; multi-car races differ by design).
+
+### Handed to GAME-06.1 (Netcode; not edited by the Developer)
+
+1. **Two prediction gates fail** with contacts starting at tick 180: `tests/unit/own-car-parity.test.ts` (four cars, aligned: 6 reversals, gate is at most 1, Q16 A) and `tests/unit/own-predictor.test.ts` (matched replay: travel p95 0.057 m, gate 0.05 m). The harness presses at ticks 240/480/720, so contacts now overlap that schedule. The owner-accepted gates were not loosened.
+2. `DUEL_PROTOCOL` 12 → 13 (`src/duels/protocol.ts`): the room checks protocol, physics and compiler versions, not the contact version.
+3. `src/duels/paddock.ts:907` says "first five seconds" as literal text.
+4. `server/contact-warmup.ts` warms ticks 300–304 for the old ghost end; the end is now tick 180.
+5. `tools/duel-audit/profile-duel-simulation.mjs:112` (tick <= 300) and the "five-second ghost" comments in `probe-car-contacts.mjs` and `trace-contact-start.mjs`.
+6. Duel suites, public Pages smoke and Render health.

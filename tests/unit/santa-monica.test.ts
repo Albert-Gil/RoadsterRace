@@ -3,7 +3,7 @@ import { santaMonicaTrack as track } from '../../src/core/tracks/santa-monica';
 import { compileRoute, createPracticeSamples, sampleRoute } from '../../src/core/route';
 import { FixedStepClock, RaceSimulation, RULES } from '../../src/core/simulation';
 import { LocalRace } from '../../src/core/local-race';
-import { vehicleContact, sweptContact } from '../../src/core/vehicle-contact';
+import { vehicleContact, sweptContact, CONTACT_RULES } from '../../src/core/vehicle-contact';
 import { sweepVehicle } from '../../src/core/barriers';
 import { parseTournament } from '../../src/presentation/tournament-storage';
 import { fromTournamentV1 } from '../../src/core/series';
@@ -107,7 +107,7 @@ test('jump commands retain identical results across 30/60/120 Hz rendering and f
     expect(sim.state.finished).toBe(true); return sim.state.finishTime!;
   });
   expect(Math.max(...results) - Math.min(...results)).toBeLessThan(RULES.dt);
-  const rematch = new LocalRace([r.route, r.route], track); expect(rematch.ghostStartRemaining).toBe(5); expect(rematch.racers.every(r => r.state.elevation === 0 && r.state.movement === 'grounded')).toBe(true);
+  const rematch = new LocalRace([r.route, r.route], track); expect(rematch.ghostStartRemaining).toBe(CONTACT_RULES.ghostStartSeconds); expect(rematch.racers.every(r => r.state.elevation === 0 && r.state.movement === 'grounded')).toBe(true);
 });
 test('obsolete track/rules tournaments cannot migrate after widening; current schedules still resume',()=>{
  const rounds=circuits.map(c=>({circuitId:c.id,trackVersion:c.track.version})),state=createTournament(rounds,2,6),drivers=defaultPreferences().drivers.slice(0,2);

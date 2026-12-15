@@ -334,8 +334,8 @@ compiler, contact, checkpoint or track version change (ADR-0011 consequences).
 ## 9. Fixtures
 
 - `fixtures/net/protocol/valid/*.json`: one example of each message. `valid/checkpoint.json` is the corpus snapshot of
-  `capitan-yosemite-2p-1l` at tick 2100 (two cars, one airborne, a contact entry) with its recorded hash and seat 0's
-  Thrust pending at 2100.
+  `capitan-yosemite-2p-1l` at tick 1800 (two cars and a contact entry; re-cut at 1800 for the 3 s ghost start, GAME-06) with its recorded hash and seat 0's
+  Thrust pending at 1800.
 - `invalid/*.json`: messages the receiver must reject, each with the expected reason and, for checkpoints and `start`,
   the failing check (`detail`). The server rejects client messages with `reject`; a `checkpoint` goes from server to
   client, so the **client** discards a bad one and sends `resync` (section 7.1). Checkpoint cases: empty or incomplete

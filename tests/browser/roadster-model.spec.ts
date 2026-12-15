@@ -54,24 +54,24 @@ test('steel paint, shared geometry and fixed brakes render correctly through a r
   writeFileSync('artifacts/vehicle-upgrade/model.json', JSON.stringify({ model, errors }, null, 2));
 });
 
-test('five-second multi-car ghost start freezes on pause and resets on restart', async ({page}) => {
+test('three-second multi-car ghost start freezes on pause and resets on restart', async ({page}) => {
   await page.goto('/?circuit=coastal-launch&graphics=medium');
   await page.getByRole('button',{name:'Solo Race',exact:true}).click();
   await page.getByRole('button',{name:'1 lap',exact:true}).click();
   await page.getByRole('button',{name:'Draw racing line',exact:true}).click();
   await page.evaluate(()=>(window as any).__roadster.usePracticeLine());
   await page.getByRole('button',{name:'Race this line',exact:true}).click();await waitForPhase(page,'racing');
-  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=2);
+  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=1);
   await page.keyboard.press('Escape');await waitForPhase(page,'paused');
   const remaining=await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining);
-  expect(remaining).toBeGreaterThan(2);expect(remaining).toBeLessThan(3.1);
+  expect(remaining).toBeGreaterThan(1);expect(remaining).toBeLessThan(2.1);
   await page.waitForTimeout(300);expect(await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining)).toBe(remaining);
   await page.getByRole('button',{name:'Resume',exact:true}).click();
-  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=5.1);
+  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=3.1);
   expect(await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining)).toBe(0);
   await page.keyboard.press('Escape');await page.getByRole('button',{name:'Restart race',exact:true}).click();
   const fresh=await page.evaluate(()=>(window as any).__roadster.getState());
-  expect(fresh.phase).toBe('countdown');expect(fresh.ghostStartRemaining).toBe(5);
+  expect(fresh.phase).toBe('countdown');expect(fresh.ghostStartRemaining).toBe(3);
 });
 
 test('steel normal detail renders on the requested WebGPU backend or its WebGL fallback', async ({ page }) => {

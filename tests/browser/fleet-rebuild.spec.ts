@@ -17,14 +17,14 @@ test('four local drivers finish the rebuilt fleet with simultaneous abilities an
   return [t.centerline, ...t.hopShortcuts.map((h: any) => h.branch)].flat().every((p: any) => { const q = g.project(p); return q.x >= r.left && q.x <= r.right && q.y >= r.top && q.y <= r.bottom; });
  }); expect(fit).toBe(true);
  for (const key of ['KeyA', 'KeyL', 'KeyQ', 'KeyP']) await page.keyboard.press(key);
- await waitForPhase(page, 'racing'); expect(await page.evaluate(() => (window as any).__roadster.getState().ghostStartRemaining)).toBeGreaterThan(4);
+ await waitForPhase(page, 'racing'); expect(await page.evaluate(() => (window as any).__roadster.getState().ghostStartRemaining)).toBeGreaterThan(2);
  for (const key of ['KeyA', 'KeyL', 'KeyQ', 'KeyP', 'KeyZ', 'KeyK', 'KeyW', 'KeyO']) await page.keyboard.press(key);
  await page.waitForTimeout(200);
  expect(await page.evaluate(() => (window as any).__roadster.getGraphics().drawCalls)).toBeLessThanOrEqual(150);
  await page.screenshot({ path: 'artifacts/fleet-rebuild/four-player-phone.png' });
  // Live keyboard timing may produce a clean race. Verify the contact-ghost lifecycle,
  // rather than requiring an incidental crash; fixed-step contact cases cover impacts.
- await page.waitForFunction(() => { const s=(window as any).__roadster.getState();return s.phase==='racing'&&s.race.time>5.1&&s.ghostStartRemaining===0; });
+ await page.waitForFunction(() => { const s=(window as any).__roadster.getState();return s.phase==='racing'&&s.race.time>3.1&&s.ghostStartRemaining===0; });
  await page.locator('[data-action="pause"]').click(); await expect(page.getByRole('button', { name: 'Home', exact: true })).toBeVisible();
  await page.getByRole('button', { name: 'Resume', exact: true }).click(); await waitForPhase(page, 'racing');
  const deadline = Date.now() + 120000;

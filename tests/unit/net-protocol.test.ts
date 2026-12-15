@@ -135,7 +135,7 @@ describe('native room protocol v1 fixtures', () => {
 });
 
 describe('checkpoint snapshot contract (section 8)', () => {
-  // valid/checkpoint.json is the corpus snapshot of capitan-yosemite-2p-1l at tick 2100, with seat 0's Thrust pending at 2100.
+  // valid/checkpoint.json is the corpus snapshot of capitan-yosemite-2p-1l at tick 1800, with seat 0's Thrust pending at 1800.
   const corpus = JSON.parse(gunzipSync(readFileSync(new URL('../../fixtures/net/corpus/capitan-yosemite-2p-1l.json.gz', import.meta.url))).toString('utf8')) as CorpusRace;
   const message = load('valid/checkpoint.json') as { tick: number; hash: string; state: unknown; pending: { seat: number; ability: string; tick: number }[] };
   const restored = () => {

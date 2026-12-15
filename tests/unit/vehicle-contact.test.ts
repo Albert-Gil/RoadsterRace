@@ -27,15 +27,15 @@ describe('physical multiplayer contact', () => {
     expect(vehicleContact({...a,elevation:0},{...a,elevation:VEHICLE_DIMENSIONS.height-.01},track)).not.toBeNull();
     expect(vehicleContact({...a,elevation:0},{...a,elevation:VEHICLE_DIMENSIONS.height+.01},track)).toBeNull();
   });
-  test.each([2, 3, 4])('%i cars move independently through overlaps for the first five seconds', count => {
+  test.each([2, 3, 4])('%i cars move independently through overlaps for the starting ghost period', count => {
     const reference = race(), route = reference.routes[0], session = new LocalRace(Array(count).fill(route), track, 1);
     const solos = session.racers.map((sim, i) => {
       sim.state.position = { ...track.start }; sim.gridPending = false;
       sim.state.speed = 10 + i * 2; sim.state.velocity = { x: Math.sin(sim.state.heading) * sim.state.speed, z: Math.cos(sim.state.heading) * sim.state.speed };
       const solo = new RaceSimulation(route, track, 1); Object.assign(solo.state, structuredClone(sim.state)); return solo;
     });
-    expect(session.ghostStartRemaining).toBe(5);
-    for (let i = 0; i < Math.round(5 / RULES.dt); i++) { session.step(); solos.forEach(sim => sim.step()); }
+    expect(session.ghostStartRemaining).toBe(CONTACT_RULES.ghostStartSeconds);
+    for (let i = 0; i < Math.round(CONTACT_RULES.ghostStartSeconds / RULES.dt); i++) { session.step(); solos.forEach(sim => sim.step()); }
     expect(session.ghostStartRemaining).toBe(0);
     session.racers.forEach((sim, i) => expect(sim.state).toEqual(solos[i].state));
     expect(session.contactCount).toBe(0);
@@ -60,7 +60,7 @@ describe('physical multiplayer contact', () => {
     session.racers.forEach((sim, i) => { Object.assign(sim.state, body(i ? 2.4 : -2.4, 0, i ? -30 : 30, 0, i ? -Math.PI / 2 : Math.PI / 2), { speed: 30, acceleration: 0 }); });
     session.step(); expect(session.contactCount).toBe(1);
     const rematch = new LocalRace(session.routes, track, 1);
-    expect(rematch.ghostStartRemaining).toBe(5);
+    expect(rematch.ghostStartRemaining).toBe(CONTACT_RULES.ghostStartSeconds);
     expect(new LocalRace([session.routes[0]], track, 1).ghostStartRemaining).toBe(0);
   });
   test('the opening ghost period still collides with physical barriers', () => {

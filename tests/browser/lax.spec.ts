@@ -76,6 +76,6 @@ for(const count of[2,4])test(`LAX ${count}-player local race keeps private turns
  }
  for(const key of['KeyA','KeyL','KeyQ','KeyP'].slice(0,count))await page.keyboard.press(key);
  await page.waitForFunction(()=>(window as any).__roadster.getState().phase==='racing');
- const initial=await page.evaluate(()=>(window as any).__roadster.getState());expect(initial.humanCount).toBe(count);expect(initial.ghostStartRemaining).toBeGreaterThan(4);await expect(page.locator('.racer-pad')).toHaveCount(count);
+ const initial=await page.evaluate(()=>(window as any).__roadster.getState());expect(initial.humanCount).toBe(count);expect(initial.ghostStartRemaining).toBeGreaterThan(2);await expect(page.locator('.racer-pad')).toHaveCount(count);
  await page.waitForFunction(()=>(window as any).__roadster.getState().phase==='results',undefined,{timeout:150000});const final=await page.evaluate(()=>(window as any).__roadster.getState());expect(final.players.every((p:any)=>p.finished)).toBe(true);await expect(page.getByRole('button',{name:'Home',exact:true})).toBeVisible();await page.screenshot({path:`${root}/multiplayer-${count}.png`});await context.close();
 });
