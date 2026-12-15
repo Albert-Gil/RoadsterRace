@@ -4,6 +4,7 @@ import hashlib
 import io
 import json
 import os
+import plistlib
 from pathlib import Path
 import shutil
 import stat
@@ -14,6 +15,7 @@ from unittest.mock import Mock, patch
 from zipfile import ZipFile, ZipInfo
 
 import export_ios
+import build_hybrid as hosted
 import hybrid_archive as archive
 import probe_transfer as probe
 
@@ -132,6 +134,62 @@ class ArchiveTests(unittest.TestCase):
         self.assertEqual(out.getvalue(), "FAIL stage=preflight exit=6\n")
 
 
+class HostedTests(unittest.TestCase):
+    def test_bad_tool_output_stays_private_and_never_reuses_previous_pass(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(hosted.platform, "system", return_value="Darwin"), \
+                patch.object(hosted.platform, "machine", return_value="arm64"), \
+                patch.dict(os.environ, dict(GITHUB_REF="refs/heads/main", GITHUB_SHA=COMMIT,
+                                            ImageVersion="20261207.0551.1"), clear=True), \
+                patch.object(hosted, "tool", side_effect=["26.6", "Xcode 26.6\nBuild version " + MARKER]), \
+                contextlib.redirect_stdout(io.StringIO()) as out, contextlib.redirect_stderr(out):
+            root = Path(folder)
+            self.assertEqual(hosted.build(root, "b" * 64, COMMIT), 1)
+            self.assertFalse((root / "validated/evidence.txt").exists())
+            (root / "validated/evidence.txt").write_text("result: PASS")
+            self.assertEqual(hosted.build(root, "b" * 64, COMMIT), 1)
+            self.assertNotIn(MARKER, out.getvalue())
+            self.assertNotIn("PASS", out.getvalue())
+            self.assertIn("stage=toolchain exit=1", out.getvalue())
+
+    def test_app_checks(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                patch.object(hosted, "tool", side_effect=lambda *cmd: "arm64" if cmd[0] == "lipo" else "platform IOS"), \
+                patch.object(subprocess, "run", return_value=Mock(returncode=1, stderr=b"not signed at all")) as sign:
+            root = Path(folder)
+            app = root / "Example.app"
+            framework = app / "Frameworks/UnityFramework.framework/UnityFramework"
+            framework.parent.mkdir(parents=True)
+            for path in (framework, app / "Example"):
+                path.write_bytes(MACHO)
+                path.chmod(0o755)
+            info = dict(CFBundleIdentifier=hosted.BUNDLE, MinimumOSVersion="26.0",
+                        CFBundleExecutable="Example", CFBundleSupportedPlatforms=["iPhoneOS"])
+            (app / "Info.plist").write_bytes(plistlib.dumps(info))
+            self.assertEqual(hosted.validate_app(root), app)
+            sign.return_value = Mock(returncode=0, stderr=b"")
+            with self.assertRaises(ValueError):
+                hosted.validate_app(root)
+            sign.return_value = Mock(returncode=1, stderr=b"not signed at all")
+            for key, value in (("CFBundleIdentifier", "other"), ("MinimumOSVersion", "25.0"),
+                               ("CFBundleExecutable", "../escape"), ("CFBundleSupportedPlatforms", ["iPhoneSimulator"])):
+                (app / "Info.plist").write_bytes(plistlib.dumps({**info, key: value}))
+                with self.assertRaises(ValueError):
+                    hosted.validate_app(root)
+            (app / "Info.plist").write_bytes(plistlib.dumps(info))
+            (app / "embedded.mobileprovision").touch()
+            with self.assertRaises(ValueError):
+                hosted.validate_app(root)
+
+    def test_error_classification(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "build.log"
+            path.write_text(MARKER + " no space left on device")
+            self.assertEqual(hosted.failure_stage(path), "disk-full")
+            path.write_text(MARKER)
+            self.assertEqual(hosted.failure_stage(path), "xcodebuild")
+
+
 class TransferTests(unittest.TestCase):
     def setUp(self):
         workflow = export_ios.ROOT / ".github/workflows/unity-ios-hybrid.yml"
@@ -230,7 +288,7 @@ class TransferTests(unittest.TestCase):
         absent = subprocess.CalledProcessError(1, "gh", output=b"HTTP/2.0 404 Not Found")
         replies = [json.dumps({"sha": COMMIT}), '{"login":"Albert-Gil"}', json.dumps(draft),
                    json.dumps(asset), probe.PAYLOAD, '{"workflow_run_id":11}', json.dumps(status),
-                   json.dumps(draft), b"", absent, absent]
+                   json.dumps(draft), b"", absent, absent, '{"artifacts":[]}']
         with patch.object(probe, "clean_main", return_value=COMMIT), \
                 patch.object(probe, "git", return_value=COMMIT), \
                 patch.object(probe, "api", side_effect=replies) as api, \
@@ -248,7 +306,7 @@ class TransferTests(unittest.TestCase):
         self.assertFalse(Path(upload[-1]).exists())
         self.assertEqual(json.loads(api.call_args_list[5].args[1]),
                          dict(ref="main", inputs=dict(commit=COMMIT, probe_asset="2")))
-        self.assertEqual(api.call_count, 11)
+        self.assertEqual(api.call_count, 12)
         self.assertIn("stage=transfer-probe exit=0", out.getvalue())
 
     def test_cleanup_refuses_published_or_different_release(self):
