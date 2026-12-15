@@ -267,7 +267,7 @@ Open bug, reported by the owner on iPhone on 2026-11-29. After an interruption w
 
 ## Speed Cup mobile usability follow-up (owner feedback 2026-12-03)
 
-Status: CUP-05 and CUP-06 released in `1cc3a98`. CUP-07 Speed Cup and UX-13 Home checks passed in portrait and landscape. Physical iPhone acceptance remains pending. [Release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47225568080)
+Status: CUP-05 and CUP-06 released in `1cc3a98`. CUP-07 Speed Cup and UX-13 Home checks passed in portrait and landscape. Physical iPhone acceptance for CUP-05–CUP-07 and UX-13 closed by owner approval 2026-12-15; [checklist and evidence limits](paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). [Release](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47225568080)
 
 #### CUP-05 — Put join code at the top
 Place the Speed Cup join-code input and Join action near the top of its entry menu, visible on the first portrait iPhone screen. Reuse established private-room UX patterns; preserve code validation, paste, errors and joining existing cups. Deliverable: updated entry screen and focused join-flow verification.
