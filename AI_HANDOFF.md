@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | — | — | — |
+| Claude Code (PM) | 2026-12-15 | Queue refresh after U0.11b; U0.11b.2 (F2 response) | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u0-u1-delivery.md`, `docs/benchmarks/2026-12-14-u0-10-baseline.md`, `docs/reviews/2026-12-15-codex-u0-11b.md` (response 2), `docs/reviews/README.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
