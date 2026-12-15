@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-15 | TOOL-01.4: `com.unity.pipeline` 1.1.0 in `unity/` (owner approved out of order) | `unity/Packages/**`, `unity/README.md`, `docs/ai/tool-routing.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Unity) — TOOL-01.4 package installed; hosted IPA check open
+
+- **Commits.** `671318e` claim, `bbecf00` `com.unity.pipeline` 1.1.0, `ce614fc` [evidence](unity/README.md#editor-control-from-the-cli-tool-014) and routing doc, then this release. `[skip ci]`; nothing deploys. Owner approved taking it ahead of U1.2.3 and U1.3, and the two documentation files.
+- **Done.** The Unity CLI lists and drives the open project, console clean, no project drift. Clean Windows export of `bbecf00` passed. Automated evidence only, no device.
+- **Player contents.** IL2CPP project and metadata are byte-identical to the U1.2.2 export, so no package code ships. Two assembly names and some script records remain in data files. The package's runtime toggles stay off.
+- **Checks.** EditMode 15/15, PlayMode 1/1, `test_hybrid.py` 23/23, `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped) and `pnpm build` passed. Not run: hosted Xcode build, browser, duel and legacy suites (no web code changed).
+- **Tools.** Skill `unity-pipeline`, Unity CLI 1.3.0, git/gh. The package reports command usage to Unity's Editor analytics when those are on.
+- **Unresolved.** TOOL-01.4 stays open on two owner items: the hosted unsigned IPA from a commit with the package, and acceptance of the leftover names. PM then closes the row. U1.2.3 F1 is not fixed yet, so check the exchange artifacts by hand after a hosted run.
+- **Next action.** Owner: export and dispatch the hosted build from current `main` with the [U1.2.2 commands](unity/README.md#u122-transfer-gate).
 
 ### 2026-12-15 — Claude Code (PM) — U1.2.2 and U1.2 closed; native queue refreshed
 
