@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-15 | — | — |
+| Claude Code (Developer) | 2026-12-15 | IOS-03.2 web wake lock correction; GAME-06.4 | `src/app/screen-wake-lock.ts`, `src/app/shell.ts`, `src/main.ts` (wiring), `tests/unit/screen-wake-lock.test.ts`, wake-lock and starting-ghost plans, PROGRESS |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
