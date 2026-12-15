@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude (Reviewer) | 2026-12-15 | U1.2 independent review of U1.2.2 (`7acad87..102cb53`) | `docs/reviews/**`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude (Reviewer) — U1.2 review of U1.2.2: accepted
+
+- **Commits.** `4ff1b7c` claim, `028e980` [review](docs/reviews/2026-12-15-claude-u1-2-2.md) and index row, this release. Docs only; `[skip ci]`, nothing deployed. Published by the owner from a bundle (no GitHub write credential in this session).
+- **Verdict.** Accept; no P0/P1. Independently verified: IPA SHA-256 `862cd418…8528`, ZIP integrity, bundle ID, iOS 26.0 floor (plist and `LC_BUILD_VERSION`), thin ARM64 unsigned executable and UnityFramework, no signing/licence/credential material; export digest `6a591840…baa8` and commit `c6bf295` via `verify()` with a wrong-commit negative control; hosted run 49551425796 jobs, timings, actor and ref; pinned actions = official v7 tags; zero exchange artifacts on all hybrid runs, no releases or drafts.
+- **Owner evidence.** Owner reports install and launch on iPhone 16 Pro Max (2026-12-15). Orientation, safe-area and iOS version not reported, not inferred.
+- **Findings.** F1 P2 exchange cleanup succeeds when an artifact is missing from the listing; F2 P2 six of 15 mutations survive the 23 focused tests (credential-free `xcodebuild` env, envelope context, relay digests, `ROOTS`). Neither blocks U1.2.
+- **Checks.** `test_hybrid.py` 23/23 (Linux, Python 3.13, Node 22), 15 mutation controls, IPA/archive scans. Not run: pnpm suites (no source change), hosted logs, Unity, Xcode, device. Implementation not modified.
+- **Next action.** PM (Claude Code, Windows, Claude Opus 5.5, medium effort): close U1.2.2 and U1.2 with the owner's install report, keep the Mac route and U1.2.1 deferral, send F1/F2 to the Unity author for the response section (or a small follow-up item), and queue U1.3 and U1.6.
 
 ### 2026-12-15 — Codex (Unity) — U1.2.2 validated, U1.2 ready for owner and Reviewer
 
