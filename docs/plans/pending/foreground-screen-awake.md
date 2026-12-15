@@ -1,6 +1,6 @@
 # Keep the screen awake in the foreground
 
-Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) was implemented 2026-12-15 ([behavior](#ios-032-correction-implemented-2026-12-15)) and deployed (commit `a398f82`, [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648), `deploy` and `public-smoke` success, checked by the PM 2026-12-15); **IOS-03.3 passed in both web modes on 2026-12-15 (owner report)**, which closes the IOS-03 web work. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks are open. IOS-02 remains proposed for Unity at U5.
+Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for the installed Capacitor app. **IOS-03 implemented 2026-12-14** (`src/app/screen-wake-lock.ts`; deployment and public-smoke results are in the [handoff](../../../AI_HANDOFF.md)); IOS-03.1 failed in both web modes on 2026-12-15; IOS-03.2 (owner-approved correction) was implemented 2026-12-15 ([behavior](#ios-032-correction-implemented-2026-12-15)) and deployed (commit `a398f82`, [run 49527178648](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49527178648), `deploy` and `public-smoke` success, checked by the PM 2026-12-15); **IOS-03.3 passed in both web modes on 2026-12-15 (owner report)**, which closes the IOS-03 web work. **IOS-01 implemented 2026-12-14** (`SceneDelegate.swift`; commit and IPA workflow run in the handoff); IOS-01.1 foreground behavior passed on IPA #364 on 2026-12-15; remaining lifecycle checks accepted by the owner on 2026-12-15; IOS-01.1 closed by owner disposition. IOS-02 remains proposed for Unity at U5.
 
 ## Acceptance
 
@@ -29,6 +29,7 @@ Status: on 2026-12-14 the owner approved IOS-03 for GitHub Pages and IOS-01 for 
 | Task / environment | Evidence | Result |
 | --- | --- | --- |
 | IOS-01.1 — iPhone 16 Pro Max, installed Capacitor IPA #364 | Owner reports “capacitor works, does not go to sleep”. Foreground screen stays awake. | Foreground PASS (reported); individual phase durations, background idle, manual lock and reactivation not yet confirmed. |
+| IOS-01.1 — installed Capacitor app, final owner approval | Owner approved the full queue row on 2026-12-15, including background, manual lock and return. No additional build, timeout or per-phase observations supplied. | Closed — owner approval |
 | IOS-03.1 — iPhone 16 Pro Max, Safari tab | Owner reports the screen still goes to sleep. Latest verified web deployment before the report: #384, `3e866c6` (actual loaded build not independently verified). | FAIL |
 | IOS-03.1 — same phone, Home Screen shortcut / web app | Owner reports the same failure when launched from the Home Screen. | FAIL |
 | IOS-03.3 — Safari tab | Owner reports all four checks passed: foreground, background/tab switch, manual lock and return. Retest of the IOS-03.2 correction (`a398f82`); loaded build not independently verified. | PASS (reported) |
@@ -43,7 +44,7 @@ iOS version, exact observed intervals, Auto-Lock setting, Low Power Mode and act
 
 - `SceneDelegate` sets `UIApplication.shared.isIdleTimerDisabled = true` in `sceneDidBecomeActive` and `false` in `sceneWillResignActive` and `sceneDidEnterBackground`. The app uses scenes, so the `AppDelegate` lifecycle stubs are not called and carry no policy.
 - The policy covers every screen and phase while the scene is active. Inactive states (calls, Control Centre, app switcher), the background and manual lock return to the normal OS idle policy. The device-wide Auto-Lock setting is never changed.
-- Evidence: `tests/unit/ios-idle-timer.test.ts` guards the source (Swift cannot be compiled on Windows); the unsigned IPA workflow compiles it. Physical behavior stays pending until IOS-01.1.
+- Evidence: `tests/unit/ios-idle-timer.test.ts` guards the source (Swift cannot be compiled on Windows); the unsigned IPA workflow compiles it. IOS-01.1 is closed by owner approval; see the dated evidence above.
 
 ## IOS-03.2 correction (implemented 2026-12-15)
 
