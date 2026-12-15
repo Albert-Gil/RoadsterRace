@@ -140,7 +140,7 @@ class TransferTests(unittest.TestCase):
         self.bash = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else shutil.which("bash")
         self.env = dict(os.environ, GITHUB_REPOSITORY=probe.REPO, GITHUB_EVENT_NAME="workflow_dispatch",
                         GITHUB_ACTOR="Albert-Gil", GITHUB_TRIGGERING_ACTOR="Albert-Gil",
-                        GITHUB_REF="refs/heads/main", GITHUB_SHA=COMMIT, EXPECTED=COMMIT, ASSET="1")
+                        GITHUB_REF="refs/heads/main", GITHUB_SHA=COMMIT, EXPECTED=COMMIT, ASSET="1", DIGEST="", GITHUB_RUN_ATTEMPT="1")
 
     def shell(self, script, **env):
         return subprocess.run([self.bash, "-c", script], capture_output=True, text=True,
@@ -151,31 +151,51 @@ class TransferTests(unittest.TestCase):
         self.assertIn("\npermissions: {}\n", self.workflow)
         self.assertEqual(self.workflow.count("contents: write"), 1)
         self.assertIn("    permissions:\n      contents: write", self.workflow)
-        self.assertEqual(self.workflow.count("github.token"), 1)
+        self.assertEqual(self.workflow.count("github.token"), 2)
         self.assertLess(self.workflow.index("Require owner and exact main"), self.workflow.index("github.token"))
-        self.assertNotRegex(self.workflow, r"(?m)^\s*(push|pull_request|workflow_run|uses):")
-        self.assertEqual(len(self.scripts), 2)
+        self.assertNotRegex(self.workflow, r"(?m)^\s*(push|pull_request|workflow_run):")
+        self.assertGreaterEqual(len(self.scripts), 1)
         self.assertEqual(self.shell(self.scripts[0]).returncode, 0)
         for key, value in (("GITHUB_REF", "refs/heads/Main"), ("GITHUB_REF", "refs/tags/main"),
                            ("EXPECTED", "b" * 40), ("GITHUB_ACTOR", "other"),
-                           ("GITHUB_TRIGGERING_ACTOR", "other"), ("ASSET", "../2")):
+                           ("GITHUB_TRIGGERING_ACTOR", "other"), ("ASSET", "../2"), ("DIGEST", "X"), ("GITHUB_RUN_ATTEMPT", "2")):
             with self.subTest(key=key):
                 self.assertEqual(self.shell(self.scripts[0], **{key: value}).returncode, 1)
 
-    def test_only_exact_probe_succeeds(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for body, expected in (
-                ("printf 'RoadsterRace U1.2.2 transport check\\n' > \"$file\"; echo 200", "stage=runner-read exit=0"),
-                ("echo " + MARKER + " > \"$file\"; echo 200", "FAIL stage=runner-content exit=1"),
-                ("echo 404", "FAIL stage=runner-access exit=404"),
-                ("echo " + MARKER, "FAIL stage=runner-http exit=1"),
-                ("echo " + MARKER + " >&2; return 22", "FAIL stage=runner-download exit=1"),
-            ):
-                script = "curl() { read -r auth; " + body + "; }\n" + self.scripts[1]
-                result = self.shell(script, RUNNER_TEMP=Path(folder).as_posix(), GH_TOKEN=MARKER, GITHUB_RUN_ID="11")
-                self.assertEqual(result.returncode, int(expected.startswith("FAIL")))
-                self.assertEqual(result.stdout.strip(), expected)
-                self.assertEqual(result.stderr, "")
+    def test_job_isolation(self):
+        transfer, build = self.workflow.split("\n  transfer:\n")[1].split("\n  build:\n")
+        for job in (transfer, build):
+            self.assertIn("needs: authorize", job)
+            self.assertIn("persist-credentials: false", job)
+            self.assertNotRegex(job, r"path: .*(export\.zip|receiver\.private|\.log)")
+            for line in job.splitlines():
+                if "uses:" in line:
+                    self.assertRegex(line, r"actions/(checkout|upload-artifact)@[a-f0-9]{40} ")
+        self.assertIn("contents: write", transfer)
+        self.assertNotIn("contents: write", build)
+        self.assertNotIn("xcodebuild", transfer)
+        self.assertNotIn("receive 2>", transfer)
+        self.assertIn("contents: read", build)
+
+    def test_relay(self):
+        script = """
+          import {createECDH} from 'node:crypto';
+          import assert from 'node:assert/strict';
+          import {open, seal, checkLocation} from './hybrid_relay.mjs';
+          const a = createECDH('prime256v1'), b = createECDH('prime256v1');
+          b.generateKeys();
+          const msg = seal(a.generateKeys(), 'PRIVATE_LOG_MARKER', 'one');
+          assert(!msg.includes('PRIVATE_LOG_MARKER'));
+          assert.equal(open(a, msg, 'one'), 'PRIVATE_LOG_MARKER');
+          assert.throws(() => open(b, msg, 'one'));
+          assert.throws(() => open(a, msg, 'other'));
+          msg[88] ^= 1;
+          assert.throws(() => open(a, msg, 'one'));
+          for (const url of ['https://example.com', 'https://release-assets.githubusercontent.com.example.com/',
+                             'http://release-assets.githubusercontent.com/github-production-release-asset/a?sig=x'])
+            assert.throws(() => checkLocation(url));
+        """
+        subprocess.run(["node", "--input-type=module", "-e", script], cwd=Path(__file__).parent, check=True)
 
     def test_cleanup_on_rejection(self):
         draft = dict(id=42, draft=True, tag_name="u122-probe-abc")

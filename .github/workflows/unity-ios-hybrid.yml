@@ -1,6 +1,5 @@
-name: Unity iOS hybrid (U1.2.2 transfer preflight)
+name: Unity iOS hybrid (U1.2.2)
 
-# Gate 2 only. Never send an export until private access and cleanup are proven.
 on:
   workflow_dispatch:
     inputs:
@@ -9,9 +8,13 @@ on:
         type: string
         required: true
       probe_asset:
-        description: Temporary draft asset ID for the fixed probe text only
+        description: Private draft asset ID
         type: string
         required: true
+      digest:
+        description: SHA-256 of verified export (empty for text-only probe)
+        type: string
+        default: ''
 
 permissions: {}
 
@@ -19,51 +22,79 @@ concurrency:
   group: unity-ios
   cancel-in-progress: false
 
+env:
+  EXPECTED: ${{ inputs.commit }}
+  ASSET: ${{ inputs.probe_asset }}
+  DIGEST: ${{ inputs.digest }}
+
 jobs:
-  probe:
-    # Owner approved 2026-12-15 after contents: read returned HTTP 403.
-    # This job never checks out code or executes downloaded files.
-    permissions:
-      contents: write
-    if: github.repository == 'Albert-Gil/RoadsterRace' && github.actor == 'Albert-Gil' && github.ref == 'refs/heads/main'
-    runs-on: macos-26
-    timeout-minutes: 3
+  authorize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
     steps:
       - name: Require owner and exact main
-        env:
-          EXPECTED: ${{ inputs.commit }}
-          ASSET: ${{ inputs.probe_asset }}
         shell: bash
         run: |
           set -eu
           [[ "$GITHUB_REPOSITORY" == "Albert-Gil/RoadsterRace" &&
-             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" && "$GITHUB_RUN_ATTEMPT" == 1 &&
              "$GITHUB_ACTOR" == "Albert-Gil" && "$GITHUB_TRIGGERING_ACTOR" == "Albert-Gil" &&
              "$GITHUB_REF" == "refs/heads/main" && "$GITHUB_SHA" == "$EXPECTED" &&
-             "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$ASSET" =~ ^[1-9][0-9]{0,18}$ ]] ||
+             "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$ASSET" =~ ^[1-9][0-9]{0,18}$ &&
+             ( -z "$DIGEST" || "$DIGEST" =~ ^[0-9a-f]{64}$ ) ]] ||
             { echo 'FAIL stage=authorization exit=1'; exit 1; }
 
-      - name: Verify isolated draft access
+  # Only this job may request GitHub's private release redirect. It never sees the export.
+  transfer:
+    needs: authorize
+    runs-on: macos-26
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity/Tools/hybrid_relay.mjs
+      - name: Encrypt the GitHub redirect for this run
         env:
           GH_TOKEN: ${{ github.token }}
-          ASSET: ${{ inputs.probe_asset }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          exec 2>/dev/null
-          umask 077
-          file="$RUNNER_TEMP/probe-$GITHUB_RUN_ID"
-          status=$(printf 'Authorization: Bearer %s\n' "$GH_TOKEN" |
-            curl --disable --silent --proto '=https' --location --max-redirs 2 --max-time 30 \
-              --max-filesize 1024 --header @- --header 'Accept: application/octet-stream' \
-              --output "$file" --write-out '%{http_code}' \
-              "https://api.github.com/repos/Albert-Gil/RoadsterRace/releases/assets/$ASSET") ||
-            { echo 'FAIL stage=runner-download exit=1'; exit 1; }
-          case "$status" in
-            200) ;;
-            401|403|404) echo "FAIL stage=runner-access exit=$status"; exit 1 ;;
-            *) echo 'FAIL stage=runner-http exit=1'; exit 1 ;;
-          esac
-          printf 'RoadsterRace U1.2.2 transport check\n' | cmp -s - "$file" ||
-            { echo 'FAIL stage=runner-content exit=1'; exit 1; }
-          echo 'stage=runner-read exit=0'
+        run: node unity/Tools/hybrid_relay.mjs transfer 2>/dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: delivery.sealed
+          path: ${{ runner.temp }}/delivery.sealed
+          if-no-files-found: error
+          retention-days: 1
+
+  build:
+    needs: authorize
+    runs-on: macos-26
+    timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity/Tools/
+      - name: Generate the single-use recipient key
+        run: node unity/Tools/hybrid_relay.mjs prepare 2>/dev/null
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: receiver.pub
+          path: ${{ runner.temp }}/receiver.pub
+          if-no-files-found: error
+          retention-days: 1
+      - name: Receive and verify the private download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node unity/Tools/hybrid_relay.mjs receive 2>/dev/null
