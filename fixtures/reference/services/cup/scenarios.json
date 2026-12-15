@@ -2668,6 +2668,131 @@
           }
         },
         {
+          "name": "join-unknown-cup",
+          "request": {
+            "method": "POST",
+            "path": "/cup/NOPE7/join",
+            "body": {
+              "driver": {
+                "name": "Cy",
+                "paint": "glacier"
+              }
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "draft-save-unknown-cup",
+          "request": {
+            "method": "POST",
+            "path": "/cup/NOPE7/draft",
+            "body": {
+              "token": "${token:A}",
+              "circuit": "coastal-launch",
+              "line": "${line:draft}"
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "draft-clear-unknown-cup",
+          "request": {
+            "method": "POST",
+            "path": "/cup/NOPE7/draft/clear",
+            "body": {
+              "token": "${token:A}",
+              "circuit": "coastal-launch"
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "draft-load-unknown-cup",
+          "request": {
+            "method": "GET",
+            "path": "/cup/NOPE7/draft",
+            "query": {
+              "circuit": "coastal-launch",
+              "token": "${token:A}"
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "start-unknown-cup",
+          "request": {
+            "method": "POST",
+            "path": "/cup/NOPE7/start",
+            "body": {
+              "token": "${token:A}",
+              "circuit": "coastal-launch",
+              "line": "${line:locked}"
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "finish-unknown-cup",
+          "request": {
+            "method": "POST",
+            "path": "/cup/NOPE7/finish",
+            "body": {
+              "token": "${token:A}",
+              "circuit": "coastal-launch",
+              "presses": []
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
+          "name": "watch-unknown-cup",
+          "request": {
+            "method": "GET",
+            "path": "/cup/NOPE7/watch",
+            "query": {
+              "circuit": "coastal-launch",
+              "player": "${player:A}",
+              "token": "${token:A}"
+            }
+          },
+          "response": {
+            "status": 404,
+            "body": {
+              "error": "cup-not-found"
+            }
+          }
+        },
+        {
           "name": "unknown-action",
           "request": {
             "method": "GET",

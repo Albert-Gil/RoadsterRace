@@ -38,14 +38,21 @@ checks, re-simulation), `src/cup/protocol.ts` (shared types, scoring, error text
 | --- | --- | --- | --- |
 | `POST /cup` | `name`, `circuits` (3 different registered ids), `laps` 1–3, `deadlineDays` 1, 3 or 7, `drawSeconds` 15, 30 or 60 (optional, default 30), `driver {name, paint}` | 201 `{player, token, cup: CupView}` (the creator joins) | 400 `cup-invalid`, 503 |
 | `GET /cup/:id` | optional `?token=` | 200 `CupView`; with a valid token also `myDrafts: [{circuit}]` (an invalid token is ignored) | 404 `cup-not-found` |
-| `POST /cup/:id/join` | `driver {name, paint}` | 201 `{player, token, cup}` | 404, 409 `cup-closed`, 409 `cup-full` (16 drivers) |
-| `POST /cup/:id/draft` | `token`, `circuit`, `line` (≥ 2 samples, need not compile) | 200 `{circuit}` | 403 `not-joined`, 409 `cup-closed`, `cup-version`, `run-exists`, 400 `cup-invalid`, `line-invalid` |
-| `POST /cup/:id/draft/clear` | `token`, `circuit` | 200 `{circuit}` | 403, 400 `cup-invalid` |
-| `GET /cup/:id/draft` | `?circuit=&token=` | 200 `{circuit, line}` | 403, 404 `run-not-found`, 409 `run-exists` |
-| `POST /cup/:id/start` | `token`, `circuit`, `line` (must compile on the server) | 201 `{circuit, started, deadline}`; the line is locked and the draft dropped | 403, 409 `cup-closed`, `cup-version`, `run-exists`, 400 `cup-invalid`, `line-invalid` |
-| `POST /cup/:id/finish` | `token`, `circuit`, `presses: [{tick, ability}]` | 200 `{time, cup}`; `time` is the server's re-simulated finish in seconds or `null`. Repeating it returns the recorded time | 403, 404 `run-not-found`, 400 `run-invalid` |
-| `GET /cup/:id/watch` | `?circuit=&player=&token=` | 200 `{player, circuit, laps, line, presses, time}` | 403 `not-joined`, 403 `watch-locked` (race your own counted run there first), 404 `run-not-found` |
+| `POST /cup/:id/join` | `driver {name, paint}` | 201 `{player, token, cup}` | 404 `cup-not-found`, 409 `cup-closed`, 409 `cup-full` (16 drivers) |
+| `POST /cup/:id/draft` | `token`, `circuit`, `line` (≥ 2 samples, need not compile) | 200 `{circuit}` | 404 `cup-not-found`, 403 `not-joined`, 409 `cup-closed`, `cup-version`, `run-exists`, 400 `cup-invalid`, `line-invalid` |
+| `POST /cup/:id/draft/clear` | `token`, `circuit` | 200 `{circuit}` | 404 `cup-not-found`, 403, 400 `cup-invalid` |
+| `GET /cup/:id/draft` | `?circuit=&token=` | 200 `{circuit, line}` | 404 `cup-not-found`, 403, 404 `run-not-found`, 409 `run-exists` |
+| `POST /cup/:id/start` | `token`, `circuit`, `line` (must compile on the server) | 201 `{circuit, started, deadline}`; the line is locked and the draft dropped | 404 `cup-not-found`, 403, 409 `cup-closed`, `cup-version`, `run-exists`, 400 `cup-invalid`, `line-invalid` |
+| `POST /cup/:id/finish` | `token`, `circuit`, `presses: [{tick, ability}]` | 200 `{time, cup}`; `time` is the server's re-simulated finish in seconds or `null`. Repeating it returns the recorded time | 404 `cup-not-found`, 403, 404 `run-not-found`, 400 `run-invalid` |
+| `GET /cup/:id/watch` | `?circuit=&player=&token=` | 200 `{player, circuit, laps, line, presses, time}` | 404 `cup-not-found`, 403 `not-joined`, 403 `watch-locked` (race your own counted run there first), 404 `run-not-found` |
 | any other `/cup/*` | | 404 `cup-not-found` | |
+
+**Cup lookup comes first (U0.11b finding 1).** Every `/cup/:id…` route looks the cup up before anything else, so an
+unknown, malformed or purged id answers 404 `cup-not-found` even when the token, circuit and line would be valid; the
+token (403 `not-joined`) and the run are checked only after that. 404 `run-not-found` means the cup exists but that run
+or draft does not. Both are 404, so a client tells them apart by the `error` body, never by the status alone: a missing
+cup ends the flow (no retry, no new draft), a missing run or draft does not. Fixtures: the `*-unknown-cup`
+steps of `invalid-requests` in `fixtures/reference/services/cup/scenarios.json`.
 
 Every route can also answer 429 `too-many-requests`, 503 `storage-unavailable` (no database configured, or a storage
 failure) and, for a body over 512 KiB, 413 `run-invalid` (400 `run-invalid` for a body that is not JSON).

@@ -140,6 +140,19 @@ describe('U0.9 Speed Cup HTTP API (cup protocol 1)', () => {
     }, 60_000);
   }
 
+  test('every cup-id route answers cup-not-found for an unknown cup (U0.11b finding 1)', () => {
+    // The cup lookup runs before the token and run checks (server/cup/service.ts), so each route needs its own step.
+    const routes = ['GET /cup/:id', 'POST /cup/:id/join', 'POST /cup/:id/draft', 'POST /cup/:id/draft/clear', 'GET /cup/:id/draft',
+      'POST /cup/:id/start', 'POST /cup/:id/finish', 'GET /cup/:id/watch'];
+    const covered = new Set<string>();
+    for (const step of fixture.scenarios.flatMap(s => s.steps)) {
+      const unknown = /^\/cup\/NOPE7(\/.*)?$/.exec(step.request.path);
+      const error = (step.response?.body as { error?: string } | null | undefined)?.error;
+      if (unknown && step.response?.status === 404 && error === 'cup-not-found') covered.add(`${step.request.method} /cup/:id${unknown[1] ?? ''}`);
+    }
+    expect(routes.filter(r => !covered.has(r))).toEqual([]);
+  });
+
   test('every error reason the server can send appears in a fixture', () => {
     const sent = new Set(fixture.scenarios.flatMap(s => s.steps.map(step => (step.response?.body as { error?: string } | undefined)?.error)).filter(Boolean));
     const reasons = [...source('server/cup/service.ts').matchAll(/new CupError\('([a-z-]+)'/g), ...source('server/cup/http.ts').matchAll(/(?:new CupError\(|error: )'([a-z-]+)'/g)].map(m => m[1]);
