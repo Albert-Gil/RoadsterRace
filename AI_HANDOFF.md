@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-15 | Queue refresh after the GAME-06 and GAME-06.1 release (Q124–Q127 A) | `docs/plans/PROGRESS.md`, `docs/plans/pending/starting-ghost-duration.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (PM) — Queue refresh after the GAME-06 release (Q124–Q127 A)
+
+- **Commits.** `ac165c4` claim (on GitHub), then the planning commit and this release, published with the single allowed `git push origin main` (TOOL-02). Documentation only: the Pages and iOS workflows exclude these paths, so nothing deploys and Render is not touched.
+- **Release not yet verified (checked 2026-12-15).** The Pages run for `e9ec4ab` was still `in_progress` (browser and private-duels jobs running), and `https://roadster-race-duels.onrender.com/health` still reported protocol 12, revision `cbe2714`. GAME-06 and GAME-06.1 therefore stay open (rows 7–8).
+- **Queue (eight rows).** Added row 4 GAME-06.2 (owner: new IPA, local multiplayer and a two-client Private Duel; starts after rows 7–8 are verified). IOS-03.2 (row 2) goes to Claude Code (Q124 A). Added GAME-06.4 (one unit test that barriers stay solid during the 180-tick ghost, Developer) to the [GAME-06 plan](docs/plans/pending/starting-ghost-duration.md#tasks); it can ride with IOS-03.2. Rows renumbered; stale row references fixed. No other review is outstanding.
+- **Owner decisions.** Q124 A, Q125 A, Q126 A (one Codex review of GAME-06 and GAME-06.1 after the release is verified; **not yet queued**, queue it then), Q127 A. Recorded in PROGRESS.
+- **Issues.** [OI-12](docs/OPEN_ISSUES.md) (cold Vite load of 172–219 s on the Netcode PC) and [OI-13](docs/OPEN_ISSUES.md) (LAX 4-player paused at 13.7 s once, reason not captured).
+- **Checks.** `pnpm typecheck` passed; `pnpm test` passed (1783 passed, 19 skipped, 152 files, including the tests that read these docs), run through `test-runner` on the edited tree. Not run: build, browser, duel and legacy suites (no code change).
+- **Unresolved.** IOS-01.1 (remaining lifecycle checks), IOS-03.3 and the iPhone batch have no device result. Q119 optional handoff archive of the 2026-12-14 entries still not taken.
+- **Next action.** Confirm the release: `Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace; gh run list --limit 3; curl.exe -s https://roadster-race-duels.onrender.com/health`. When the Pages run is green and `/health` says protocol 13, ask `claude --agent pm` to close rows 7–8 and queue the Codex review; then `claude --agent developer` takes [IOS-03.2](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-15 — ChatGPT / Codex (PM) — iPhone wake-lock results and corrective queue
 
