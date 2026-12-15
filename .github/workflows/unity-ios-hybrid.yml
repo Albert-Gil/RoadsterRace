@@ -1,0 +1,61 @@
+name: Unity iOS hybrid (U1.2.2 transfer preflight)
+
+# Gate 2 only. Never send an export until private access and cleanup are proven.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Exact main SHA
+        type: string
+        required: true
+      probe_asset:
+        description: Temporary draft asset ID for the fixed probe text only
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unity-ios
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: macos-26
+    timeout-minutes: 3
+    steps:
+      - name: Require owner and exact main
+        env:
+          EXPECTED: ${{ inputs.commit }}
+          ASSET: ${{ inputs.probe_asset }}
+        shell: bash
+        run: |
+          set -eu
+          [[ "$GITHUB_REPOSITORY" == "Albert-Gil/RoadsterRace" &&
+             "$GITHUB_EVENT_NAME" == "workflow_dispatch" &&
+             "$GITHUB_ACTOR" == "Albert-Gil" && "$GITHUB_TRIGGERING_ACTOR" == "Albert-Gil" &&
+             "$GITHUB_REF" == "refs/heads/main" && "$GITHUB_SHA" == "$EXPECTED" &&
+             "$EXPECTED" =~ ^[0-9a-f]{40}$ && "$ASSET" =~ ^[1-9][0-9]{0,18}$ ]] ||
+            { echo 'FAIL stage=authorization exit=1'; exit 1; }
+
+      - name: Verify read-only draft access
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ inputs.probe_asset }}
+        shell: bash
+        run: |
+          set -eu
+          if (
+            set -eo pipefail
+            ulimit -f 2
+            printf 'RoadsterRace U1.2.2 transport check\n' > "$RUNNER_TEMP/expected"
+            gh api --hostname github.com -H 'Accept: application/octet-stream' \
+              "repos/Albert-Gil/RoadsterRace/releases/assets/$ASSET" |
+              cmp - "$RUNNER_TEMP/expected"
+          ) >/dev/null 2>&1; then
+            echo 'stage=runner-read exit=0'
+          else
+            echo 'FAIL stage=runner-read exit=1'
+            exit 1
+          fi

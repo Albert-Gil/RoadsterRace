@@ -48,7 +48,55 @@ Keep `unity/Builds/ios-diagnostics.log`, `unity/Builds/ios/*.log`, XML and JSON 
 diagnostics log locally for versions, commit, test counts, disk usage, app checks and IPA SHA-256.
 It is overwritten when the next run opens it, even if preflight later fails.
 
+## U1.2.2 Windows export and private transfer preflight
+
+[Q128 and acceptance criteria](../docs/plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build).
+Use Windows PowerShell, Python 3.11+ with its standard library, Git and Unity CLI 1.3.0.
+The pinned Editor with iOS Build Support must already be activated locally. The shell tests use Git Bash.
+Run from a clean main checkout. Adjust the Python executable path for your installation.
+
+```powershell
+$python = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+git fetch origin main
+& $python -B unity/Tools/test_hybrid.py
+& $python -B unity/Tools/export_ios.py
+```
+
+The exporter accepts clean local main ahead of origin for pre-push checks. It imports the exact committed
+Assets, Packages and ProjectSettings into a new ignored `unity/Builds/hybrid-*` directory. It compares all
+project bytes after each Unity invocation except the ignored, machine-local PackageManager.policy.
+A successful run ends with the archive size and SHA-256. Only that run's `export.zip` is eligible for
+further verification. Never reuse an earlier run after a failure. Keep the entire folder private.
+Each import retains a Library, raw logs, NUnit XML, build report, source and export. Allow 10 GiB free.
+Only the generated Xcode tree (excluding the separate Burst debug output) and fixed provenance go in the
+archive. Limits are 10,000 files, 512 MiB each, 2 GiB total and 1 GiB compressed. Windows checks ARM64
+Mach-O headers for IL2CPP, its compiler and Bee. Execution and SDK compatibility still need macOS.
+
+### U1.2.2 transfer gate
+
+The public repository's default workflow token has read access. [Draft listings require push access](https://docs.github.com/en/rest/releases/releases#list-releases).
+The [asset endpoint](https://docs.github.com/en/rest/releases/assets#get-a-release-asset) names Contents read,
+which alone does not establish access to a draft. The [Actions artifact API](https://docs.github.com/en/rest/actions/artifacts)
+does not accept an ordinary local upload. Test the actual combination with harmless text before considering any source transfer.
+
+Only after the owner has checked quota and authorized the probe, from a clean, freshly fetched GitHub main
+with the owner's existing GitHub CLI session, run
+
+```powershell
+& $python -B unity/Tools/probe_transfer.py --owner-quota-confirmed
+```
+
+This creates an unpublished, uniquely named draft with one fixed text file. It requires anonymous API and
+browser requests to return 404, verifies the owner's download, then dispatches the read-only macOS probe.
+The workflow accepts only the owner on exact main and compares the download with the known text.
+The local command waits up to ten minutes, deletes only its matching draft and checks the draft and asset
+are gone. GitHub provides no automatic expiry here. After interruption or a cleanup failure, check the
+printed draft ID in Releases and remove only that unpublished probe. Never publish it. No export upload,
+Xcode compile or IPA is enabled at this gate. A failed read requires owner disposition before widening access.
+
 ## Owner gate: Mac build and Sideloadly install (U1.2)
+
+The full Mac build is optional under Q128. The owner install and launch check applies to either route.
 
 Windows can import, test and export but cannot compile the app. On the Mac, use a fresh clone of `main`;
 never copy a Windows checkout (CRLF scripts fail in bash; `.gitattributes` keeps `*.sh` LF in new checkouts).
