@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT (PM) | 2026-12-15 | Record owner approval of IOS-01.1, GAME-06.2 and iPhone batch | `docs/plans/`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — ChatGPT (PM) — Owner device row closed
+
+- **Commits.** Claim `62ebe2f`; plan updates `e90c1f0`, `222766d`, `558732b`, `dbb9a4b`, `1ed160f`, `c3a5545`, `5e28177`, `7880668`; queue `a78b8cf`; then this release. Documentation only, `[skip ci]`; no Pages or Render deployment requested.
+- **Closed by explicit owner approval.** IOS-01.1, GAME-06.2 and all ten [iPhone batch checklist rows](docs/plans/pending/paddock-circuits-cup-owner-steps.md#iphone-batch-2026-12-10). Linked plans updated; row removed. No additional device logs, tested revision, individual observations, second-client details or quantitative measurements supplied; this is owner disposition, not independent test evidence. B28b.1, B14.1, CAM-05.1, GAME-06.3 and GAME-06.5 are not closed by this decision. Unity device gates remain separate.
+- **Checks.** GitHub read-back of three queue rows and ten accepted checklist rows; no code changed. pnpm, browser, Unity and physical checks not run. No local git diff check available.
+- **Next action.** U1.6 (Netcode, Claude Code), now row 1: `claude --agent netcode` and the [Next queue](docs/plans/PROGRESS.md#next-queue). Strategic audit decisions remain separate.
 
 ### 2026-12-15 — ChatGPT (Reviewer) — Strategic architecture audit
 
