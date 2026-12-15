@@ -73,5 +73,9 @@ Owner decisions (2026-12-15): keep both prediction limits and improve the behavi
 
 - **Pages.** [Run 49497828956](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49497828956), `Verify and deploy testing site` on `e9ec4ab`: completed, success; all 26 jobs green, including `deploy` and `public-smoke`.
 - **Render.** `https://roadster-race-duels.onrender.com/health`: `ok`, revision `e9ec4abb693e718fc4f629e0e0944be2b9b9ab92`, protocol 13, physics 22, compiler 21, contract `cc5e8dd7dc84848ad0fcd435a6948ecd`, `maxSeats` 4.
-- **Result.** GAME-06 and GAME-06.1 acceptance gates (suites, one start rule on both ends, public smoke, Render health) are met; both closed. Not shown by CI: `roadster-model.spec.ts:57` and `:5`, `fleet-rebuild.spec.ts:4` and the LAX specs; GAME-06.5 covers them. GAME-06.2 (owner) is unblocked.
+- **Result.** GAME-06 and GAME-06.1 acceptance gates (suites, one start rule on both ends, public smoke, Render health) are met; both closed. Not shown by CI: `roadster-model.spec.ts:57` and `:5`, `fleet-rebuild.spec.ts:4` and the LAX specs; GAME-06.5 covers them. GAME-06.2 (owner) subsequently closed by owner approval on 2026-12-15.
 - **Later deploy.** `a398f82` (IOS-03.2) was still deploying at check time; it changes no `server/` file.
+
+## GAME-06.2 owner acceptance (2026-12-15)
+
+Owner approved the full physical-check queue row, including local restart and the two-client Private Duel check. Closed by owner disposition; actual IPA/revision, per-check results and second-client details were not supplied. GAME-06.3 and GAME-06.5 remain open.
