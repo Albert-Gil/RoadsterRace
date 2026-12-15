@@ -7,6 +7,7 @@ import { COACH_CARDS, type CoachId } from './coach';
 import { enterTransition } from '../ui/transition';
 import { duelVenues } from './protocol';
 import { normalizeDriverName } from '../core/driver-name';
+import { CONTACT_RULES } from '../core/vehicle-contact';
 import type { RadioView, RoadsterRadio } from './radio';
 const duelVenueName = (id: string) => (duelVenues as Record<string, string>)[id] ?? id;
 import { chevron, circuitPickerMarkup, driverCardMarkup, fromMarkup, lapButtonsMarkup, lapsText, pickRandomCircuit, pressOne, setupLabel, wireDriverCard } from '../presentation/setup-parts';
@@ -904,8 +905,7 @@ export const WAITING_TIPS = [
   'Hop clears gaps and shortcuts. Press it just before the edge.',
   'Thrust is a burst of speed. Save it for a long straight.',
   'A smooth line is faster than a short one with sharp corners.',
-  'Cars pass through each other for the first five seconds.',
-  'The first line sent starts the final five seconds for everyone.',
+  `Cars pass through each other for the first ${CONTACT_RULES.ghostStartSeconds} seconds.`,
 ] as const;
 /** B34.5: the fuller loading and waiting screen: circuit, race number and laps, a moving stripe and a tip. */
 function waitingHero(screen: DuelScreen) {

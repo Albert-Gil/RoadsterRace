@@ -24,7 +24,7 @@ import { sampleCarPose } from '../../src/duels/car-pose.ts';
 import { OwnCarDisplay, routeDistanceNear, type OwnPose } from '../../src/duels/own-car.ts';
 import { packFrame, unpackFrame, type RaceFrame } from '../../src/duels/protocol.ts';
 import type { CompiledRoute } from '../../src/core/types.ts';
-import { OwnPredictor, OWN_CHECKPOINT_FRAMES, type OwnCheckpointMessage } from '../../src/duels/own-predictor.ts';
+import { OwnPredictor, ownCheckpointDue, type OwnCheckpointMessage } from '../../src/duels/own-predictor.ts';
 
 const TICK_MS = 1000 / 60;
 /** Room countdown ticks simulated before the start (frames warm the playback clock, as in a real round). */
@@ -49,7 +49,7 @@ export interface ParityOptions {
   display?: (route: CompiledRoute, track: ReturnType<typeof findCircuit>['track']) => Pick<OwnCarDisplay, 'update' | 'state'>;
   /** SYNC-01 candidate: predict your own car from the room's owner checkpoints (one per frame); fall back to `display`. */
   predict?: boolean;
-  /** Room frames per owner checkpoint (default: the shipped OWN_CHECKPOINT_FRAMES). */
+  /** Room frames per owner checkpoint away from contacts (default: the shipped OWN_CHECKPOINT_FRAMES). */
   checkpointEvery?: number;
 }
 /** A local car at least this far from its own line counts as off-line (SYNC-01.1c). */
@@ -125,7 +125,7 @@ export function runParity(scenario: ParityScenario, options: ParityOptions = {})
     if (pressed) { pressed.ability === 'hop' ? room.pressHop(own) : room.pressThrust(own); }
     room.step(); room.drainEvents();
     if (pressed) replies.push(pressed.sentAt), send(at(k), { reply: pressed.sentAt, sequence: pressed.sequence, applied: k });
-    if (k % 3 === 0) { send(at(k), { frame: pack(0) }); if (options.predict && k % (3 * (options.checkpointEvery ?? OWN_CHECKPOINT_FRAMES)) === 0) send(at(k), { own: { round: 1, tick: room.tick, checkpoint: JSON.parse(JSON.stringify(room.racers[own].checkpoint())) } }); }
+    if (k % 3 === 0) { send(at(k), { frame: pack(0) }); const checkpoint = options.predict && room.racers[own].checkpoint(); if (checkpoint && ownCheckpointDue(k, checkpoint, options.checkpointEvery)) send(at(k), { own: { round: 1, tick: room.tick, checkpoint: JSON.parse(JSON.stringify(checkpoint)) } }); }
   }
   arrivals.sort((a, b) => a.at - b.at);
 

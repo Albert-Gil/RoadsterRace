@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
  * Starts: `pack` = every car on the same practice line from the four-abreast grid (contact-heavy); `varied` = lines of
  * 7 + 0.15 × seat s (the benchmark's varied mode, same grid); `spread` = lines of 7 + 0.75 × seat s, a controlled
  * spread: the pace gap grows each lap, so the pack separates after ghosting. For each race it reports, after the
- * five-second ghost: the mean distance from each car to its nearest other car, the share of car pairs per substep whose
+ * starting ghost period (CONTACT_RULES): the mean distance from each car to its nearest other car, the share of car pairs per substep whose
  * centres are within 2 car lengths (the only pairs a narrow test can touch), car impacts and scrapes, and the step time.
  * With --count it also reports the solver's own counters (`stepRacersUsing(..., counters)` in src/core/stepping.ts):
  * recovery occupancy tests, eligible pairs per pass, broad-phase rejects, swept tests, narrow tests and accepted pair

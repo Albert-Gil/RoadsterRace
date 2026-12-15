@@ -4,7 +4,7 @@ import { compileRoute, createPracticeSamples } from '../../src/core/route';
 import { RULES } from '../../src/core/rules';
 import { RaceSimulation, type RacerCheckpoint } from '../../src/core/simulation';
 import { createContactLog, stepRacers } from '../../src/core/stepping';
-import { OwnPredictor, predictedCarView, rivalBody } from '../../src/duels/own-predictor';
+import { CONTACT_CHECKPOINT_SECONDS, OWN_CHECKPOINT_FRAMES, OwnPredictor, ownCheckpointDue, predictedCarView, rivalBody } from '../../src/duels/own-predictor';
 import { runParity, SCENARIOS } from '../../tools/duel-audit/own-car-parity.ts';
 
 const track = findCircuit('coastal-launch').track;
@@ -118,6 +118,20 @@ describe('SYNC-01.3–01.5 owner prediction', () => {
       expect(r.travelErrorM.p95).toBeLessThanOrEqual(0.05);
       for (const press of r.responsesMs) expect(press.private!).toBeLessThanOrEqual(press.local! + 1000 / 60 + 1e-6);
     }
+  });
+});
+
+describe('GAME-06.1 owner checkpoints after a contact', () => {
+  it('come every third frame, and with every frame for a quarter second after a contact', () => {
+    const { car } = pair(), contactTick = 600;
+    const due = (tick: number) => { car.state.time = tick * RULES.dt; return ownCheckpointDue(tick, car.checkpoint()); };
+    const frames = Array.from({ length: 20 }, (_, i) => contactTick + (i + 1) * 3);
+    const ordinary = frames.filter(tick => tick % (3 * OWN_CHECKPOINT_FRAMES) === 0);
+    expect(frames.filter(due)).toEqual(ordinary);
+    car.markContact(contactTick * RULES.dt); // also fails if the simulation's own contact window changes
+    const window = contactTick + CONTACT_CHECKPOINT_SECONDS / RULES.dt;
+    expect(frames.filter(due)).toEqual(frames.filter(tick => tick < window - 1e-6 || ordinary.includes(tick)));
+    expect(frames.filter(tick => tick < window - 1e-6).length).toBe(4);
   });
 });
 

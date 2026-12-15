@@ -6,7 +6,7 @@ Plan: [NET-01](plans/archive/net-01-contracts.md#tasks). Fixtures: [`fixtures/ne
 checked by [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts).
 
 This is the wire contract between the native (Unity) client and its room server. It is **not** the live web protocol:
-the Babylon client keeps Colyseus protocol 12 (`src/duels/protocol.ts`) until cutover, and nothing here changes it.
+the Babylon client keeps Colyseus protocol 13 (`src/duels/protocol.ts`) until cutover, and nothing here changes it.
 The two use separate version namespaces, so neither client can join the other's rooms (Q-NET-2, no cross-play).
 
 ## 1. Model

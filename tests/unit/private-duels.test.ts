@@ -651,6 +651,8 @@ describe('private duel transport and authority',()=>{
   it('rejects mismatched versions, declines a fifth seat and hands room controls to the next driver',async()=>{
     const track=findCircuit('coastal-launch').track, opts={circuit:track.id,laps:1,protocol:DUEL_PROTOCOL,physics:RULES.version,compiler:COMPILER_VERSION,versions:{[track.id]:track.version}};
     await expect(client.create('private_duel',{...opts,protocol:0})).rejects.toThrow('version-mismatch');
+    // GAME-06.1: a build with the five-second ghost start (protocol 12) may not share a room with this one.
+    await expect(client.create('private_duel',{...opts,protocol:12})).rejects.toThrow('version-mismatch');
     const host=new Driver(await client.create('private_duel',opts));
     const drivers=[host];
     try{

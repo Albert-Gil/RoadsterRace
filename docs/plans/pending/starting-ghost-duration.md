@@ -53,3 +53,15 @@ Findings (verified by reading code): `pages.yml` builds the room server and runs
 6. Fix the stale `AGENTS.md` car-enlargement bullet that still says starting ghosting lasts "exactly five fixed-clock seconds" (missed in GAME-06).
 
 Checks: `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm duel:build`; duel suites with `playwright.duels.config.ts`, one worker, one spec at a time (`private`, `paddock`, `latency`, `rejoin`, `venues`; memory was 3–4 GB free); rerun the three timed-out GAME-06 browser specs and the LAX specs if memory allows. After the push (only when the owner lifts the hold): watch the Pages run, confirm `/health` reports protocol 13 on the new revision, check the public smoke. A push redeploys Render, which ends live duels, and deploys Pages.
+
+## GAME-06.1 result (2026-12-15, Netcode)
+
+Owner decisions (2026-12-15): keep both prediction limits and improve the behavior (option B), `DUEL_PROTOCOL` 13, and one final push under the held turn.
+
+- **Compatibility.** `DUEL_PROTOCOL` 12 → 13. A room refuses a protocol 12 client with `version-mismatch` (tested), and clients show the usual updating flow. Messages are unchanged.
+- **Prediction.** Both gates pass at their original limits. The room sends the owner checkpoint with every frame for 0.25 s after that car's contact, and the fallback display follows the car itself far off its line. Numbers, cause and cost: [record](../../benchmarks/2026-12-15-game-06-1-contact-corrections.md). `own-car-parity-no-contact.test.ts` holds the same limits with contact off.
+- **Text and tools.** The waiting tip reads `CONTACT_RULES`; the "final five seconds" tip is removed (that cutoff has been off since 2026-12-09). The audit tools derive the ghost end from `CONTACT_RULES`.
+- **Fixtures.** `duel-reference.json`, the reference manifest and `services/health.json` regenerated for protocol 13.
+- **Outdated browser test (owner approved the cross-role edit).** The LAX 2- and 4-player tests looked for one "Home" button; the results screen has had one per player since `799ae10`. CI does not run `lax.spec.ts`.
+- **Checks.** See the [handoff](../../../AI_HANDOFF.md).
+- **Installed iOS builds** made before this push cannot join rooms; install the new IPA before GAME-06.2.

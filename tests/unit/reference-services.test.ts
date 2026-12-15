@@ -205,7 +205,7 @@ interface RoomVoiceFixture {
   messages: { file: string; pinned: string[] };
 }
 
-describe('U0.9 Radio room messages (RoomVoice, duel protocol 12)', () => {
+describe('U0.9 Radio room messages (RoomVoice)', () => {
   const fixture = read<RoomVoiceFixture>('radio/room-messages.json'), recorded = structuredClone(fixture);
 
   test('generation, grant and state messages', async () => {

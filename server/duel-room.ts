@@ -6,7 +6,7 @@ import { LocalRace } from '../src/core/local-race';
 import { compileRoute, COMPILER_VERSION, createPracticeSamples } from '../src/core/route';
 import { completeWithReference } from '../src/core/partial-line';
 import { CHECKPOINT_VERSION, RULES } from '../src/core/simulation';
-import { OWN_CHECKPOINT_FRAMES } from '../src/duels/own-predictor';
+import { ownCheckpointDue } from '../src/duels/own-predictor';
 import { coastalTrack } from '../src/core/track';
 import { goldenGateTrack } from '../src/core/tracks/golden-gate';
 import { santaMonicaTrack } from '../src/core/tracks/santa-monica';
@@ -417,12 +417,14 @@ export class DuelRoom extends Room {
       return false;
     });
   }
-  /** SYNC-01: each opted-in seat's own car checkpoint after every OWN_CHECKPOINT_FRAMES-th frame's tick, sent only to that seat. */
+  /** SYNC-01: each opted-in seat's own car checkpoint on the frames ownCheckpointDue picks (more after a contact), sent only to that seat. */
   private sendCheckpoints() {
-    if(!this.race||!this.checkpointClients.size||this.race.tick%(3*OWN_CHECKPOINT_FRAMES)!==0)return;
+    if(!this.race||!this.checkpointClients.size)return;
     this.seats.forEach((seat,i)=>{
       const client=this.clientOf(seat.id), racer=this.race!.racers[i];
-      if(client&&racer&&this.checkpointClients.has(client.sessionId)) client.send('own',{round:this.machine.round,tick:this.race!.tick,checkpoint:racer.checkpoint()});
+      if(!client||!racer||!this.checkpointClients.has(client.sessionId)) return;
+      const checkpoint=racer.checkpoint();
+      if(ownCheckpointDue(this.race!.tick,checkpoint)) client.send('own',{round:this.machine.round,tick:this.race!.tick,checkpoint});
     });
   }
   /** Each seat's own Thrust/Hop readiness, sent only to that seat and only when it changes (protocol 2). */

@@ -5,7 +5,7 @@ import { createRace, decodeSnapshot, encodeSnapshot, raceSnapshot, restoreSnapsh
 import { checkpointShapeProblem, judgePress, timingProblems, verifyCheckpoint, type JudgeContext, type PressMessage, type Timing } from '../../tools/duel-audit/net-trace';
 
 // NET-01.2: the native room protocol v1 contract (docs/NET_PROTOCOL_V1.md). The validator and the press judge below are
-// a reference for the fixtures, not game code: the live web room keeps Colyseus protocol 12. The judge is shared with the
+// a reference for the fixtures, not game code: the live web room keeps its Colyseus protocol (DUEL_PROTOCOL). The judge is shared with the
 // message traces (tools/duel-audit/net-trace.ts, tests/unit/net-trace.test.ts).
 const dir = new URL('../../fixtures/net/protocol/', import.meta.url);
 const load = (path: string) => JSON.parse(readFileSync(new URL(path, dir), 'utf8')) as unknown;

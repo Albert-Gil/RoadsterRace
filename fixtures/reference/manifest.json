@@ -62,7 +62,7 @@
     "yosemite": "capitan-yosemite"
   },
   "protocols": {
-    "duel": 12,
+    "duel": 13,
     "cup": 1,
     "net": {
       "v": 1,
@@ -220,7 +220,7 @@
     },
     "fixtures/net/protocol": {
       "files": 71,
-      "sha256": "cc94c46637d84c9755d2d76e0fdc7944022f8a4d42259995ec0acd86cc1ddc65"
+      "sha256": "a6a3a88d918026a52fe19931fccd4a2dc9b582151a4f6a761d5ee9e0af59b6bb"
     },
     "fixtures/reference/drawing": {
       "files": 12,
@@ -236,7 +236,7 @@
     },
     "fixtures/reference/services": {
       "files": 7,
-      "sha256": "9840c365e8b7907e010fa871898980ad9887a9bf46fd1d3515b343299894dbd9"
+      "sha256": "0b8ad4bdffe6b2a5cd05163486cc20a206bc8d77f805954b85b9df7c968ac195"
     },
     "fixtures/reference/tracks": {
       "files": 13,

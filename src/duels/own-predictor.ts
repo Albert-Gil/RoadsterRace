@@ -22,6 +22,18 @@ export const OWN_CHECKPOINT_VERSION = CHECKPOINT_VERSION;
  * frame the same; a local four-seat run measured 47 → 121 kbps per seat with a checkpoint every 2nd frame (SYNC-04.4).
  */
 export const OWN_CHECKPOINT_FRAMES = 3;
+/** GAME-06.1: after a contact the owner checkpoint comes with every room frame for this long (s). */
+export const CONTACT_CHECKPOINT_SECONDS = 0.25;
+/** How long after a contact the simulation keeps `collisionNearbyUntil` set (RaceSimulation.markContact). */
+const CONTACT_MARK_SECONDS = 3;
+/**
+ * Whether the room frame at `tick` carries this seat's checkpoint: every OWN_CHECKPOINT_FRAMES-th frame, and every frame
+ * just after the car touched a car or barrier. The prediction cannot know a contact before the room reports it, so a
+ * prompt, short correction replaces up to 150 ms more of driving on the wrong path.
+ */
+export function ownCheckpointDue(tick: number, checkpoint: Pick<RacerCheckpoint, 'collisionNearbyUntil' | 'state'>, every = OWN_CHECKPOINT_FRAMES) {
+  return tick % (3 * every) === 0 || checkpoint.collisionNearbyUntil - checkpoint.state.time > CONTACT_MARK_SECONDS - CONTACT_CHECKPOINT_SECONDS;
+}
 /** The room's owner-only message: this seat's checkpoint after `tick` steps of round `round`. */
 export interface OwnCheckpointMessage { round: number; tick: number; checkpoint: RacerCheckpoint }
 const TICK_MS = 1000 / 60;

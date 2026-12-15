@@ -1,11 +1,13 @@
 // B33.4 contact-start trace (Codex review 2026-12-06 finding 1). Times each simulation step around the end of the
-// five-second ghost start, with the replay's Hop/Thrust schedule (or none), on warm code. Run it inside the replay's
+// starting ghost period (CONTACT_RULES), with the replay's Hop/Thrust schedule (or none), on warm code. Run it inside the replay's
 // cgroup to compare capped and uncapped wall time per step:
 //   node --experimental-transform-types tools/duel-audit/trace-contact-start.mjs --seats 6 --races 20 [--no-press] [--warm 0 --races 1 --boot-warmup]
 import "./register-source.mjs";
 const arg = (name, fallback) => { const i = process.argv.indexOf("--" + name); return i > 0 ? process.argv[i + 1] : fallback; };
 const seats = Number(arg("seats", 6)), races = Number(arg("races", 20)), warm = Number(arg("warm", 3)), press = !process.argv.includes("--no-press");
-const from = Number(arg("from", 290)), to = Number(arg("to", 312)), circuit = arg("circuit", "canyon-south-rim");
+const { CONTACT_RULES } = await import("../../src/core/vehicle-contact.ts");
+const ghostEnd = Math.round(CONTACT_RULES.ghostStartSeconds * 60);
+const from = Number(arg("from", ghostEnd - 10)), to = Number(arg("to", ghostEnd + 12)), circuit = arg("circuit", "canyon-south-rim");
 const { findCircuit } = await import("../../src/content/circuits.ts");
 const { createPracticeSamples, compileRoute } = await import("../../src/core/route.ts");
 const { LocalRace } = await import("../../src/core/local-race.ts");

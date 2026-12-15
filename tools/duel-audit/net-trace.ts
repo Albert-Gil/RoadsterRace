@@ -4,7 +4,7 @@
  * drift classifier, checkpoint validation and the reconnect bootstrap. `runTrace` plays one room server and every seat's
  * client against each other over a deterministic network whose delays are whole ticks, using the real fixed-step
  * LocalRace on both sides. Each connection is its own ordered channel per direction. It is a specification check, not
- * game code: the live web room keeps Colyseus protocol 12. Tests: tests/unit/net-protocol.test.ts, tests/unit/net-trace.test.ts.
+ * game code: the live web room keeps Colyseus protocol (DUEL_PROTOCOL). Tests: tests/unit/net-protocol.test.ts, tests/unit/net-trace.test.ts.
  */
 import { RULES } from '../../src/core/rules.ts';
 import { CHECKPOINT_VERSION } from '../../src/core/simulation.ts';

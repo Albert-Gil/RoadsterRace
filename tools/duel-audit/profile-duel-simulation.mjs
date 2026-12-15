@@ -13,6 +13,8 @@ async function runtime(root) {
 const builds = { after: await runtime(".") };
 if (process.argv[2]) builds.before = await runtime(process.argv[2]);
 const { packFrame } = await import("../../src/duels/protocol.ts");
+const { CONTACT_RULES } = await import("../../src/core/vehicle-contact.ts");
+const ghostTicks = Math.round(CONTACT_RULES.ghostStartSeconds * 60);
 const matrix = [
   [
     "coastal-launch",
@@ -109,7 +111,7 @@ for (let run = -1; run < 5; run++) {
           }
         }
         steps.push(elapsed);
-        (tick <= 300 ? ghost : afterGhost).push(elapsed);
+        (tick <= ghostTicks ? ghost : afterGhost).push(elapsed);
         if (elapsed > worst.ms) worst = {
           tick,
           ms: elapsed

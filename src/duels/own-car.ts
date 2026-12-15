@@ -137,8 +137,8 @@ export class OwnCarDisplay {
   private handoff?: { offset: { x: number; z: number; y: number }; start: number; duration: number };
   /** Previous grounded-lead target, so a new pose can be eased instead of snapped. */
   private leadSample?: { now: number; distance: number };
-  /** SYNC-01.1c: off-line weight, world metres per line metre and direction of travel of the newest room car. */
-  private offLine = { weight: 0, ratio: 1, slip: 0 };
+  /** SYNC-01.1c: off-line weight and direction of travel of the newest room car. */
+  private offLine = { weight: 0, travel: 0 };
   private readonly lips: number[];
   /** Diagnostics for the last frame (the latency spec reports it with each press). */
   state: { mode?: Mode; catchingUp: boolean; serverDistance?: number; shownDistance?: number; leadMs: number } = { catchingUp: false, leadMs: 0 };
@@ -175,17 +175,16 @@ export class OwnCarDisplay {
   }
 
   /**
-   * SYNC-01.1c: far from the line, the line's distance runs several times faster than the car through a bend, so
-   * moving a pose along the line turns and slides it. There `anchor` (the newest lead target) is moved straight
-   * along its direction of travel by the same line distance converted to travel, and blended in by the off-line
-   * weight with `onLine` (the ordinary result).
+   * GAME-06.1: far from the line a route distance is not a usable clock: it can jump more than a metre while the car
+   * moves 0.16 m, and easing by it left the drawn car metres behind. There the line-eased pose `onLine` gives way to
+   * `world`, a pose that follows the car itself, by the off-line weight.
    */
-  private offLinePose(onLine: OwnPose, anchor: OwnPose, anchorDistance: number, distance: number, y: number): OwnPose {
-    const { weight: k, ratio, slip } = this.offLine;
+  private offLinePose(onLine: OwnPose, world: OwnPose): OwnPose {
+    const k = this.offLine.weight;
     if (k <= 0) return onLine;
-    const reach = this.wrap(distance - anchorDistance) * ratio, travel = anchor.heading - slip;
-    const wx = anchor.x + Math.sin(travel) * reach, wz = anchor.z + Math.cos(travel) * reach;
-    return { x: onLine.x + (wx - onLine.x) * k, z: onLine.z + (wz - onLine.z) * k, y, heading: onLine.heading + angleDelta(onLine.heading, anchor.heading) * k };
+    if (k >= 1) return world;
+    return { x: onLine.x + (world.x - onLine.x) * k, z: onLine.z + (world.z - onLine.z) * k, y: onLine.y + (world.y - onLine.y) * k,
+      heading: onLine.heading + angleDelta(onLine.heading, world.heading) * k };
   }
 
   update(now: number, car: CarView, leadMs: number, buffered: OwnPose | undefined, height?: GroundHeight, flight?: OwnPose): OwnPose {
@@ -197,8 +196,10 @@ export class OwnCarDisplay {
     if (newPose || this.serverDistance === undefined) this.serverDistance = this.locate(car.position, this.serverDistance);
     this.serverCar = car;
     const progress = lineProgress(this.route, car, this.serverDistance);
-    this.offLine = { weight: offLineWeight(progress.offLine), ratio: progress.rate > 0.5 ? Math.min(4, Math.max(0.25, car.speed / progress.rate)) : 1, slip: car.slipAngle ?? 0 };
+    this.offLine = { weight: offLineWeight(progress.offLine), travel: progress.travel };
     const recovering = car.recoveryWaiting || car.time < car.recoveringUntil;
+    /** Metres the car travels during this drawn frame. */
+    const advance = this.visible ? car.speed * Math.min(250, Math.max(0, now - this.visible.at)) / 1000 : 0;
     // SYNC-01.1: when the lead reaches zero (a frame arriving exactly on time), a grounded car already on its lead stays
     // there at the newest confirmed pose instead of dropping to the buffered pose for a frame. The countdown (never
     // on the lead), flight, recovery and the finish keep their own paths.
@@ -233,7 +234,7 @@ export class OwnCarDisplay {
         if (travel >= gap - 0.02) { pose = target; distance = targetDistance; }
         else {
           const y = this.shown.pose.y + (target.y - this.shown.pose.y) * (gap > 0 ? travel / gap : 0);
-          pose = this.offLinePose(this.along(this.shown.pose, this.shown.distance, distance, y), target, targetDistance, distance, y);
+          pose = this.offLinePose(this.along(this.shown.pose, this.shown.distance, distance, y), target);
         }
       } else {
         const back = -gap, duration = Math.max(200, 1500 * back / Math.max(5, car.speed)), closeRate = back / (duration / 1000);
@@ -243,9 +244,10 @@ export class OwnCarDisplay {
           ? -Math.min(back * (1 - Math.exp(-correctionDt / 150)), 0.012 * correctionDt, 1)
           : Math.min(shownRate * dt / 1000, Math.max(0, car.speed) * dt / 1000 + 0.02);
         distance = this.beforeLip(this.shown.distance, this.shown.distance + step);
-        pose = this.offLinePose(this.along(target, targetDistance, distance, target.y), target, targetDistance, distance, target.y);
+        pose = this.offLinePose(this.along(target, targetDistance, distance, target.y), target);
         catchingUp = true;
       }
+      distance += this.wrap(targetDistance - distance) * this.offLine.weight;
       this.leadSample = { now, distance: targetDistance };
       this.handoff = undefined;
     } else {
@@ -263,7 +265,12 @@ export class OwnCarDisplay {
       if (this.shown) {
         let back = this.shown.distance - distance;
         if (back > this.route.length / 2) back -= this.route.length; else if (back < -this.route.length / 2) back += this.route.length;
-        if (back > 0.05 && back < 25) { blendFrom(this.shown.pose); pose = this.shown.pose; distance = this.shown.distance; catchingUp = true; }
+        if (back > 0.05 && back < 25) {
+          // GAME-06.1: a confirmed takeoff keeps the car moving through this frame; holding it froze every takeoff once.
+          const carry = mode === 'flight' ? advance : 0, held = this.shown.pose;
+          const from = { ...held, x: held.x + Math.sin(this.offLine.travel) * carry, z: held.z + Math.cos(this.offLine.travel) * carry };
+          blendFrom(from); pose = from; distance = this.shown.distance + carry; catchingUp = true;
+        }
       }
       this.leadSample = mode === 'lead'
         ? { now, distance: routeDistanceNear(this.route, target, this.shown?.distance ?? this.serverDistance) }
@@ -275,17 +282,21 @@ export class OwnCarDisplay {
     const enteringLead = previous?.mode !== mode && mode === 'lead';
     // Preserve forward travel along the line while absorbing lateral, elevation and heading corrections.
     const expected = mode === 'lead' && previous?.mode === 'lead' && newPose
-      ? this.offLinePose(this.along(previous.pose, previous.distance, distance, previous.pose.y), previous.pose, previous.distance, distance, previous.pose.y) : undefined;
+      ? this.offLinePose(this.along(previous.pose, previous.distance, distance, previous.pose.y), { ...previous.pose,
+        x: previous.pose.x + Math.sin(this.offLine.travel) * advance, z: previous.pose.z + Math.cos(this.offLine.travel) * advance }) : undefined;
     const revised = !!expected && (Math.hypot(expected.x - pose.x, expected.z - pose.z) > 0.10 ||
       Math.abs(expected.y - pose.y) > 0.15 || Math.abs(angleDelta(expected.heading, pose.heading)) > 0.08);
     let visible = this.correction.sample(pose, now, enteringLead || revised, reset, expected);
     if (!reset && this.visible && now - this.visible.at <= 500 && car.movement === 'grounded' && car.speed > 1) {
       // The correction offset can decay faster than the car moves. Keep that decay from pulling
       // the visible car backwards down its line, while letting lateral and height corrections settle.
-      const before = this.visible.pose;
-      const dx = Math.sin(before.heading), dz = Math.cos(before.heading);
+      // Far from the line (GAME-06.1) it may not step back along the line's direction at all: the car can be sliding
+      // at an angle there, so its heading does not say which way is back.
+      const before = this.visible.pose, off = this.offLine.weight;
+      const along = off > 0 ? sampleRoute(this.route, distance).heading : before.heading;
+      const dx = Math.sin(along), dz = Math.cos(along);
       const reverse = (before.x - visible.x) * dx + (before.z - visible.z) * dz;
-      const correction = Math.max(0, reverse - 0.25);
+      const correction = Math.max(0, reverse - 0.25 * (1 - off));
       if (correction > 0) visible = { ...visible, x: visible.x + dx * correction, z: visible.z + dz * correction };
     }
     this.visible = { at: now, pose: visible };
