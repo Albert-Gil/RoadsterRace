@@ -4,6 +4,7 @@
     "references": [
         "RoadsterRace.Core",
         "RoadsterRace.Runtime",
+        "Unity.InputSystem",
         "RoadsterRace.Editor",
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.RenderPipelines.Universal.Runtime",

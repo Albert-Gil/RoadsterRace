@@ -11,7 +11,7 @@ using UnityEngine.TestTools;
 
 namespace RoadsterRace.Tests.PlayMode
 {
-    /// <summary>The overlay starts with the player, runs once per request, writes the file it shares and names the device.</summary>
+    /// <summary>The retired U1.6 overlay still runs on request when explicitly mounted.</summary>
     public sealed class MathProbeOverlayTests
     {
         [Serializable]
@@ -63,8 +63,7 @@ namespace RoadsterRace.Tests.PlayMode
         [UnityTest]
         public IEnumerator OneRequestWritesAndSharesOneExport()
         {
-            MathProbeOverlay overlay = MathProbeOverlay.Instance;
-            Assert.IsNotNull(overlay, "created before the first scene");
+            MathProbeOverlay overlay = new GameObject("Math probe test").AddComponent<MathProbeOverlay>();
             var platform = new FakePlatform();
             overlay.SetPlatform(platform);
             overlay.Request();
@@ -88,7 +87,7 @@ namespace RoadsterRace.Tests.PlayMode
             finally
             {
                 if (overlay.LastPath != null) File.Delete(overlay.LastPath);
-                overlay.SetPlatform(DiagnosticsPlatforms.Create());
+                UnityEngine.Object.Destroy(overlay.gameObject);
             }
         }
     }

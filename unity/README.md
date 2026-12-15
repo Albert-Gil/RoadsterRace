@@ -8,10 +8,10 @@ The web client in `src/` stays the reference until native cutover.
 
 | Path | Contents |
 | --- | --- |
-| `Assets/RoadsterRace/Core/` | `RoadsterRace.Core`: pure C#, `noEngineReferences: true`, no package references. Future NET-02 library; no game logic yet. `Diagnostics/` holds the U1.3 frame sampler, record rules and JSON export |
-| `Assets/RoadsterRace/Runtime/` | `RoadsterRace.Runtime`: Unity adapters; depends on Core and the Input System only. `BootstrapInfo` labels the build and outlines the safe area; `Diagnostics/` records and exports U1.3 diagnostics; `Plugins/iOS/RoadsterPerfProbe.mm` reads iOS memory, thermal state and process start |
+| `Assets/RoadsterRace/Core/` | Pure C# with no Unity dependencies. Replay interpolation, drawing trace encoding and U1.3 diagnostics |
+| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` composes Newport at launch. `Newport/` contains the scene adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
-| `Assets/RoadsterRace/Tests/` | EditMode (configuration and assembly boundaries) and PlayMode (bootstrap scene) tests |
+| `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and the Newport scene |
 | `Assets/RoadsterRace/Scenes/Bootstrap.unity` | The only scene in the build |
 | `Assets/RoadsterRace/Settings/` | URP asset (Forward, LDR, no post effects), renderer, global settings |
 | `Tools/build-ios-mac.sh` | Unsigned iOS build on a Mac: Unity export, `xcodebuild`, app checks, IPA, evidence |
@@ -19,6 +19,41 @@ The web client in `src/` stays the reference until native cutover.
 Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS Build Support. Packages are exact
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
+
+## U1.4 Newport Island
+
+**Physical acceptance pending.** Bootstrap loads Newport v8 and loops the U0.3
+`solo-normal-coastal-launch-1l` recording (1,228 ticks at 60 Hz). The one-car view isolates seat 0.
+The pads light and play sounds independently. Neither the pads nor the captured line changes the recording.
+Future simulation can supply `CarPose` to `VehicleView.Present`. The U1.6 probe is no longer mounted.
+
+The [bake](Tools/newport.mjs) checks the source SHA-256 values before producing the U0.5 edges,
+gate, barriers, parcels, camera settings, delta columns and U0.4 test input. It uses the current
+post-GAME-06 race on main. The reference tag and fixtures remain untouched. Reuse the refined
+RoadsterLAB mesh (9,892 triangles at 1.4812×), Barlow, project scenery generators, CC0 harbour
+models and the three shipped MP3s. The MIT and OFL notices ship in Resources. See the
+[inventory](../docs/unity/ASSET_INVENTORY.md) for recording rights and U5 distribution follow-up.
+
+From the repository root with Node 24, use `node unity/Tools/newport.mjs --check` to compare every
+baked file, or `--bake` to regenerate. Run the EditMode suite, then
+`node unity/Tools/newport.mjs --trace unity/Builds/newport-clean.json --clean` to replay the Unity
+projection and capture through the TypeScript compiler and compare all columns and compiler output.
+The shared trace is a single U0.4 `EncodedEvents` object. Time is delta-coded in 0.01 ms, X/Z in mm.
+
+### U1.4 iPhone 16 Pro Max acceptance
+
+1. Sign the verified unsigned IPA locally with Sideloadly. Record the OS and build ID. Launch and watch a full
+   four-car loop. Tap **4 cars** to restart with one, then **1 car** to restore four.
+2. Check portrait, landscape left and landscape right separately. The road and entire green start box must
+   clear the controls, Dynamic Island and home indicator. Check that the pads and Stats buttons stay accessible.
+3. Begin inside the green box, draw a lap in the arrow direction and lift beyond the chequered line.
+   Tap **Share** and save `newport-trace.json`. Check it with `node unity/Tools/newport.mjs --trace <path>`.
+4. Hold **Thrust** and **Hop** with separate fingers while drawing with a third. Slide across the other targets,
+   lift in different orders, rotate mid-stroke and background the app. No transfer, stuck highlight or partial export.
+5. Listen for the motor after first touch and each distinct pad sound. Check mute, resume and interruption.
+   Open **Stats**, use **Export JSON** and **Copy JSON**, then **Close**. Confirm `coastal-launch`,
+   `rendering-only-replay-4` and `rendering-only-replay-1` after switching counts. Keep each orientation's
+   evidence separate. Device checks and the later U1.7 measurements remain with the owner.
 
 ## Commands
 

@@ -34,14 +34,6 @@ namespace RoadsterRace.Runtime.Determinism
         /// <summary>The file the last run wrote, or null.</summary>
         public string LastPath { get; private set; }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        private static void AutoCreate()
-        {
-            var host = new GameObject("MathProbe") { hideFlags = HideFlags.HideInHierarchy };
-            DontDestroyOnLoad(host);
-            host.AddComponent<MathProbeOverlay>();
-        }
-
         private void Awake()
         {
             Instance = this;
