@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Unity) | 2026-12-15 | U1.2.2 transfer verification and hybrid build (Q128 A) | unity/**, .github/workflows/unity-ios-hybrid.yml, focused tests/unit build tests, AI_HANDOFF.md |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Codex (Unity) — U1.2.2 quota confirmed, read-only draft access denied
+
+- **Commits.** `de49501` claim, `a3b2dab` sized text upload and fixed HTTP diagnostics, `24753cd` [probe evidence](unity/README.md#u122-transfer-gate). Manual macOS checks only. Used `[skip ci]` to avoid unrelated Pages and Capacitor deployments. No Render or permission changes.
+- **Q128 gate 2 open.** Owner confirmed quota. A file upload fixed the stdin HTTP 400. [First run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49546240449) failed at runner read. [Repeat](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49546643046) on macos-26-arm64 confirmed HTTP 403 with `contents: read` after exact owner/main authorization. Both anonymous paths returned 404, owner downloaded the matching 36 bytes, cleanup confirmed deletion and zero probe drafts remain. No export uploaded. Hosted compile, IPA, device and review gates remain open.
+- **Checks.** Skill/plugin/connector/MCP discovery repeated. Applied Q71 git/gh and official GitHub docs, Python and Git Bash 18/18, YAML parse, diff checks, pnpm typecheck/test (1,792 passed, 19 skipped) and build passed. Reused the prior official Unity CLI evidence at `bef546c` for unchanged Unity project and exporter. No new Editor session, browser, legacy, duel or device runs.
+- **Next action.** U1.2.2 — owner decides whether to permit built-in `contents: write` for a dedicated text-only probe job, isolated from compilation. If approved, resume on Windows with Codex CLI, Unity, GPT-6.3 Astra High at the [transfer gate](unity/README.md#u122-transfer-gate).
 
 ### 2026-12-15 — Codex (Unity) — U1.2.2 Windows export verified, transfer gate open
 
