@@ -48,6 +48,34 @@ Keep `unity/Builds/ios-diagnostics.log`, `unity/Builds/ios/*.log`, XML and JSON 
 diagnostics log locally for versions, commit, test counts, disk usage, app checks and IPA SHA-256.
 It is overwritten when the next run opens it, even if preflight later fails.
 
+## Editor control from the CLI (TOOL-01.4)
+
+`com.unity.pipeline` 1.1.0 lets the Unity CLI inspect and drive an open Editor over loopback. Batch tests and
+builds do not need it and stay the gates. Always pass `--project-path unity`. Commit before Editor edits.
+
+```powershell
+unity open unity --build-target iOS --until-ready
+unity pipeline editors                              # unity, 1.1.0, serverReachable true
+unity command --project-path unity                  # command groups
+unity command --project-path unity console status   # consoleErrors 0, compilationFailed false
+unity close unity                                   # exits without saving
+```
+
+Leave both toggles under Project Settings > Pipeline > Runtime off. They add a server that can run code to player
+builds. With Editor analytics on, the package reports command names, results and the Unity APIs used by evals to Unity.
+
+Evidence, 2026-12-15, package commit `bbecf00`, Windows, automated only (no device):
+
+- **CLI smoke run passed.** The CLI listed the project on port 7800, all command groups and the 15 EditMode tests.
+  Console 0 errors and 0 warnings. An eval returned `6000.3.30f1 iOS`. No project file drifted.
+- **Clean export passed.** EditMode 15/15, PlayMode 1/1, zero errors or warnings, 102.3 s, 1,013,525,807 bytes,
+  archive SHA-256 `f114d0c2004154ab977b814a5868ebdfbc39f03c0f1b750c217b3cbcf5481afb`.
+- **Player contents**, compared file by file with the U1.2.2 export (`6a591840…baa8`): the whole IL2CPP project and
+  `global-metadata.dat` are byte-identical, so no package code is in the player. Traces remain in data files:
+  `Unity.Pipeline.Attributes.dll` and `Newtonsoft.Json.dll` are named in `ScriptingAssemblies.json`, and
+  `globalgamemanagers.assets` holds script records naming `Unity.Pipeline` types (+2,016 bytes).
+- **Open:** the hosted unsigned IPA from a commit containing the package, and owner acceptance of those traces.
+
 ## U1.2.2 Windows export and hosted Xcode build
 
 [Q128 and acceptance criteria](../docs/plans/pending/unity-u0-u1-delivery.md#u122--hybrid-ios-build).
