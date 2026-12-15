@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-15 | TOOL-01.4: record the hosted IPA and owner acceptance | `unity/README.md`, `docs/ai/tool-routing.md`, `AI_HANDOFF.md` |
+| none | 2026-12-15 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-15 — Claude Code (Unity) — TOOL-01.4 gate met, ready for PM closure
+
+- **Commits.** `dff0d45` claim, `8b951da` [evidence](unity/README.md#editor-control-from-the-cli-tool-014), then this release. Docs only, `[skip ci]`; nothing deploys.
+- **Gate.** CLI lists the project; [hosted run 49568724104](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49568724104) on `03126d5` (owner dispatch) produced the unsigned IPA; no package code in either binary, and the owner accepted the leftover names in data files.
+- **Checks.** IPA hash, contents and unsigned ARM64 binaries verified locally; no draft or exchange artifact left. EditMode 15/15 and PlayMode 1/1 on `03126d5`. pnpm suites not repeated (docs only since they passed). No device install.
+- **Finding.** One owner export hung in `UnityLinker` for over 17 minutes; a repeat passed. Cause unknown, no issue opened. PM to decide whether to track it.
+- **Next action.** PM: close TOOL-01.4 in [row 5](docs/plans/PROGRESS.md#next-queue) and its [plan](docs/plans/pending/ai-tool-routing.md#phased-plan). Then U1.2.3 (Unity, Codex): `.\tools\launch-codex.ps1 -Agent unity -Task U1.2.3 -Model gpt-6.2-sol -Effort high`.
 
 ### 2026-12-15 — Claude Code (Unity) — TOOL-01.4 package installed; hosted IPA check open
 
