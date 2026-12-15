@@ -70,7 +70,7 @@ def export():
         print(f"run={run.name} commit={commit} free={shutil.disk_usage(run).free}", flush=True)
         # Import only the committed project, with no Library, IDE files or prior test results.
         source = run / "source.zip"
-        git("archive", "--format=zip", "-o", str(source), commit, "unity/Assets",
+        git("-c", "core.autocrlf=false", "archive", "--format=zip", "-o", str(source), commit, "unity/Assets",
             "unity/Packages", "unity/ProjectSettings")
         with ZipFile(source) as archive:
             archive.extractall(run)
@@ -80,13 +80,15 @@ def export():
         before = snapshot(project)
         common = [str(project), "--editor-version", PIN, "--timeout", "1800", "--non-interactive"]
         counts = []
-        for stage in ("EditMode", "PlayMode"):
+        for mode in ("EditMode", "PlayMode"):
+            stage = mode
             xml = run / (stage + ".xml")
             unity(run, stage, "test", *common, "--mode", stage, "--output", str(xml), "--",
                   "-nographics", "-logFile", str(run / (stage + "-editor.log")))
             counts.append(test_count(xml))
+            stage = mode + "-integrity"
             require(snapshot(project) == before)
-            print(f"stage={stage} passed={counts[-1]} free={shutil.disk_usage(run).free}", flush=True)
+            print(f"stage={mode} passed={counts[-1]} free={shutil.disk_usage(run).free}", flush=True)
 
         stage = "export"
         xcode = run / "xcode"
@@ -95,8 +97,10 @@ def export():
         unity(run, stage, "run", *common, "--log-file", str(log), "--no-tail", "--",
               "-nographics", "-buildTarget", "iOS", "-executeMethod", "RoadsterRace.EditorTools.BuildIOS.Build",
               "-buildOutput", str(xcode), "-buildSummary", str(report))
+        stage = "build-report"
         check_report(json.loads(report.read_bytes()))
         require(REVISION in log.read_bytes()[:4096].decode(errors="ignore"))
+        stage = "export-integrity"
         require(snapshot(project) == before and clean_main() == commit)
         stage = "archive"
         partial = run / "export.partial"
