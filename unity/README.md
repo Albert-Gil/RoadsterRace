@@ -42,7 +42,7 @@ pressure, so a `native-max` run can legitimately record less than the device max
 (`8dd6fec`, run 49848901873) shipped it false because `appleEnableProMotion` was 0 (every earlier build too), so that
 IPA could never have left 60; it is superseded. `ProjectSetup` and `ProjectSettings.asset` now set it to 1, a test pins it
 and the IPA's `Info.plist` is checked below. The default target is still 60 (`BootstrapInfo.Awake`), so the default
-asks for the same rate, but the U1.5 and capped U1.7 records were measured with ProMotion support off. Report what was
+asks for the same rate, but the U1.5 and original capped U1.7 records were measured with ProMotion support off. Report what was
 measured; a 120 target is not a 120 fps claim.
 
 **Input-to-ink submission proxy (not display latency).** For the first ink point of each stroke (Newport, inside the green
@@ -56,6 +56,8 @@ latency. The record keeps 200 strokes (`dropped` counts the rest), with `strokes
 launch, so use one launch per refresh mode when comparing.
 
 ### U1.7.3 owner procedure (iPhone 16 Pro Max)
+
+**Historical procedure — U1.7 closed by owner acceptance on 2026-12-16.** The steps below document the original protocol, not pending owner work. See the [U1.7 closure and measured evidence](../docs/benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16) for the seven exports, accepted shorter rests and waived optional capped control. Medium and 60 fps remain provisional defaults; native-max is diagnostic only.
 
 Install the hosted IPA from run 49853817810 (evidence below; Sideloadly steps under *Owner gate*; the artifact expires after one day, ask for the private copy if it has). Conditions are those of
 U1.7 steps 2 to 5 (battery at least 80%, unplugged, Low Power Mode off, Auto-Brightness off, brightness about 50%,
@@ -89,7 +91,7 @@ and probe, and it records its own build ID in each export.
    one frame period (16.7 ms at 60, 8.3 ms at 120); the proxy cannot say what the screen showed.
 
 Send the exports plus any screenshots, iOS version, App Size if it changed, and any deviation to the PM. Do not
-rename fields or edit the JSON. U1.7 stays open until the PM records this evidence and the owner decides on the shortened rest intervals.
+rename fields or edit the JSON. The PM recorded the evidence and the owner accepted the shortened rests; see the closure linked above.
 
 ### U1.7.3 build and checks (2026-12-16, engineering `25f229e`)
 
@@ -110,9 +112,7 @@ rename fields or edit the JSON. U1.7 stays open until the PM records this eviden
   copy is under `unity/Builds/U1.7.3-49853817810/` (ignored).
 - **Superseded.** Run 49848901873 (`8dd6fec`, IPA SHA-256 `647131491b756c61958b3d80aba4ea60253ff0ac19ba99e2847e14db5dee4c1d`)
   passed but wrote `CADisableMinimumFrameDurationOnPhone` false, so it could not leave 60 Hz. Do not install it.
-- **Not run.** No device run, no 120 Hz achievement, no latency number. The default build asks for 60 as before, but
-  ProMotion support is now on, so a short capped repeat on this build is the control if the PM wants an exact
-  like-for-like with the U1.5-build records.
+- **At engineering handoff (before owner measurements).** No device run or display-latency measurement was performed in that turn. The subsequent [U1.7 closure](../docs/benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16) records 118.578 effective Update FPS in the native-max replay, CPU-side ink-submission proxies (not display latency), and the owner's waiver of the optional short capped control. These are rendering-only results, not gameplay qualification or measured display refresh.
 
 ## U1.5 mobile rendering
 
@@ -175,7 +175,7 @@ probe has no live sand or impact stress test. U1.7 retains its separate ten-minu
 
 ### U1.5 physical device acceptance (2026-12-16)
 
-All six fixed-tier, four-car, portrait replay configurations were measured on iPhone 16 Pro Max (iOS 27.2.1); build `unity-0.1.0-777a5a1b` matches the GUID in the verified hosted IPA. The [canonical record](../docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md) contains byte-identical raw exports and exact segment selection. 401.743 s, 24,071 frames, 59.7–60.0 effective fps, 55–64 peak total draw calls; all sampled thermal states nominal, two isolated maxima 297.103 and 165.593 ms retained. Short rendering-only observations, not gameplay or sustained qualification. U1.5 gate closed; [U1.7 owner procedure](../docs/benchmarks/2026-12-16-u1-7-procedure.md) is next. Current build has a fixed 60 fps target, so the max-refresh run needs the separate U1.7.3 diagnostic enabler. U1.7.1/U1.7.2/U1.8/U1.9 stay open.
+All six fixed-tier, four-car, portrait replay configurations were measured on iPhone 16 Pro Max (iOS 27.2.1); build `unity-0.1.0-777a5a1b` matches the GUID in the verified hosted IPA. The [canonical record](../docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md) contains byte-identical raw exports and exact segment selection. 401.743 s, 24,071 frames, 59.7–60.0 effective fps, 55–64 peak total draw calls; all sampled thermal states nominal, two isolated maxima 297.103 and 165.593 ms retained. Short rendering-only observations, not gameplay or sustained qualification. U1.5 gate closed. This historical build used a fixed 60 fps target with ProMotion support off; U1.7.3 subsequently enabled the native-max diagnostic. [U1.7 closed](../docs/benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16) on 2026-12-16; U1.7.1 cleanup and U1.8 review are closed, and U1.9 owner approval closed U1 on 2026-12-17. Physical iPad checks remain deferred under U1.7.2. The mandatory U2.1-G gameplay performance gate remains separate.
 
 ### U1.5 verification on Windows
 
