@@ -100,14 +100,16 @@ describe('U0.3 reference races: tick-exact replay', () => {
 
   test('position trace: four cars, a sample every two ticks, ending on the finish', () => {
     const traced = index.races.filter(r => r.positions);
-    expect(traced.map(r => r.id)).toEqual(['solo-normal-coastal-launch-1l']);
-    const race = raceOf(traced[0].file), cars = decodePositions(race.positions!);
-    expect(race.positions!.every).toBe(POSITION_EVERY_TICKS);
-    expect(cars).toHaveLength(4);
-    const samples = Math.ceil(race.ticks / POSITION_EVERY_TICKS) + 1;
-    for (const car of cars) for (const axis of [car.x, car.z, car.yaw, car.y]) expect(axis).toHaveLength(samples);
-    // No car moves further than 80 m/s allows in two ticks (cm).
-    for (const car of cars) for (let i = 1; i < samples; i++) expect(Math.hypot(car.x[i] - car.x[i - 1], car.z[i] - car.z[i - 1])).toBeLessThan(80 * 2 / 60 * 100);
+    expect(traced.map(r => r.id)).toEqual(['solo-normal-coastal-launch-1l', 'solo-normal-snowy-tahoe-1l']);
+    for (const entry of traced) {
+      const race = raceOf(entry.file), cars = decodePositions(race.positions!);
+      expect(race.positions!.every).toBe(POSITION_EVERY_TICKS);
+      expect(cars).toHaveLength(4);
+      const samples = Math.ceil(race.ticks / POSITION_EVERY_TICKS) + 1;
+      for (const car of cars) for (const axis of [car.x, car.z, car.yaw, car.y]) expect(axis).toHaveLength(samples);
+      // No car moves further than 80 m/s allows in two ticks (cm).
+      for (const car of cars) for (let i = 1; i < samples; i++) expect(Math.hypot(car.x[i] - car.x[i - 1], car.z[i] - car.z[i - 1])).toBeLessThan(80 * 2 / 60 * 100);
+    }
   });
 });
 

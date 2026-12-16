@@ -34,7 +34,7 @@ byte-identical files.
 | `presses` | Every Thrust/Hop command, in issue order: the human schedule (Thrust when `tick % 300 == 0` and `tick > 0`, Hop when `tick % 480 == 240`) and the CPU commands the controller issued (`source: computer`). |
 | `hashes` | 16 hex characters per tick: the hash before the first step, then after every step (`ticks + 1` hashes). |
 | `summary` | Finish times and lap times per seat, final standings (rank by displayed hundredths), and event counts: contacts, recoveries, hazard crashes, Hops, Thrusts, takeoffs, landings, splashes. |
-| `positions` | Only on `solo-normal-coastal-launch-1l`: x and z in centimetres, heading in milliradians, elevation in centimetres, every 2nd tick plus the final tick, delta coded after the first value. For rendering replays (U1.4). |
+| `positions` | Only on `solo-normal-coastal-launch-1l` and `solo-normal-snowy-tahoe-1l`: x and z in centimetres, heading in milliradians, elevation in centimetres, every 2nd tick plus the final tick, delta coded after the first value. For rendering replays (U1.4 Newport, U1.4.1 Tahoe). |
 
 Per tick, a replay does what `src/main.ts` does: human presses, then `stepComputers(race)` for Solo Race, then `race.step()`.
 The CPU controller's pace limits are **not** logged. They are internal controller state, so a port must reproduce
@@ -52,7 +52,7 @@ four cars are physical; Time Trial has none.
 | santa-monica | easy, normal, hard | automatic ramp; water splashes and recoveries; tournament round 3 |
 | canyon-south-rim | easy, normal, hard | crest; Time Trial 2 laps through the first Hop lane, with a hazard crash |
 | la-nights | normal | |
-| snowy-tahoe | easy, normal, hard | snow crests; Time Trial 2 laps |
+| snowy-tahoe | easy, normal, hard | snow crests; normal positions trace; Time Trial 2 laps |
 | capitan-yosemite | easy, normal, hard | creek crests |
 | san-diego-fleet | easy, normal, hard | ramps and decks; tournament round 4 |
 | lax | normal | |

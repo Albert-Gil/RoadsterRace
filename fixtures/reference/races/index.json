@@ -13,7 +13,7 @@
     },
     "computer": 4
   },
-  "totalBytes": 609126,
+  "totalBytes": 619174,
   "limitBytes": 1153434,
   "coverage": {
     "contacts": 126,
@@ -319,7 +319,7 @@
     {
       "id": "solo-normal-snowy-tahoe-1l",
       "file": "solo-normal-snowy-tahoe-1l.json.gz",
-      "bytes": 18108,
+      "bytes": 28156,
       "kind": "solo-race",
       "circuit": "snowy-tahoe",
       "difficulty": "normal",
@@ -328,7 +328,7 @@
       "gridRotation": 0,
       "round": null,
       "ticks": 1996,
-      "positions": false,
+      "positions": true,
       "summary": {
         "finished": true,
         "contacts": 5,

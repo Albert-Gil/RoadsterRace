@@ -17,6 +17,8 @@ import { currentVersions, fnv64Hex, stateHash, type CorpusVersions } from './due
 
 export const REFERENCE_RACES_VERSION = 1;
 export const SIZE_LIMIT_BYTES = Math.round(1.1 * 1024 * 1024); // Q60 A: stop for the owner above about 1.1 MB
+/** Circuits whose normal solo race also records the four-car position trace (U1.4 Newport, U1.4.1 Tahoe). */
+const TRACED_CIRCUITS = ['coastal-launch', 'snowy-tahoe'];
 export const POSITION_EVERY_TICKS = 2;
 const MAX_TICKS = 12000;
 const HUMAN_DURATION = 7;
@@ -63,7 +65,7 @@ export function referenceScenarios(): ReferenceScenario[] {
     for (const difficulty of DIFFICULTIES) {
       if (difficulty !== 'normal' && !FEATURE_CIRCUITS.includes(id)) continue;
       list.push({ id: `solo-${difficulty}-${id}-1l`, kind: 'solo-race', circuit: id, difficulty, seed: soloSeed(id, difficulty), laps: 1, gridRotation: 0,
-        lane: null, positions: difficulty === 'normal' && id === 'coastal-launch' });
+        lane: null, positions: difficulty === 'normal' && TRACED_CIRCUITS.includes(id) });
     }
   }
   const lane = findCircuit('canyon-south-rim').track.hopShortcuts?.[0]?.id ?? null;
