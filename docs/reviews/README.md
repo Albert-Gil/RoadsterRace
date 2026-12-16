@@ -38,3 +38,4 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [U0.11b](2026-12-15-codex-u0-11b.md) | Service contracts (U0.9) and iPhone captures (U0.10); changes requested, F2 answered, F1 with Netcode |
 | [U1.2.2 / U1.2](2026-12-15-claude-u1-2-2.md) | Hybrid Windows export, encrypted transfer, hosted Xcode build and IPA; accepted, two P2 findings |
 | [Strategic architecture audit](2026-12-15-chatgpt-strategic-architecture-audit.md) | Owner-requested independent architecture assessment; recommendations pending |
+| [GAME-06.5](2026-12-16-claude-game-06.md) | GAME-06/06.1 three-second ghost start, contact v3, protocol 13 and rollout; accepted, one P1 (Private Duels binding text), three P2 |
