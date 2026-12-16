@@ -22,7 +22,7 @@ files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files an
 
 ## U1.5 mobile rendering
 
-**Device evidence pending.** In [Bootstrap](Assets/RoadsterRace/Runtime/BootstrapInfo.cs) open
+**Validated and closed 2026-12-16.** [Six iPhone measurements and verified IPA provenance](../docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md); Medium remains provisional, High is a candidate for sustained testing. In [Bootstrap](Assets/RoadsterRace/Runtime/BootstrapInfo.cs) open
 [Stats](Evidence/u1-5/stats.png) and tap **Tier** to cycle Medium → High → Low → Medium.
 Both venues keep the selection until the next launch. Changing tier starts a separate diagnostic
 run without moving the camera, restarting the replay or resizing touch coordinates.
@@ -78,6 +78,10 @@ long, uninterrupted segment for each combination and retain all six records. Com
 after the transition and includes HUD and render passes. A missing counter is marked unavailable.
 Record scene-only calls separately if the total cannot establish the budget. The rendering-only
 probe has no live sand or impact stress test. U1.7 retains its separate ten-minute procedure.
+
+### U1.5 physical device acceptance (2026-12-16)
+
+All six fixed-tier, four-car, portrait replay configurations were measured on iPhone 16 Pro Max (iOS 27.2.1); build `unity-0.1.0-777a5a1b` matches the GUID in the verified hosted IPA. The [canonical record](../docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md) contains byte-identical raw exports and exact segment selection. 401.743 s, 24,071 frames, 59.7–60.0 effective fps, 55–64 peak total draw calls; all sampled thermal states nominal, two isolated maxima 297.103 and 165.593 ms retained. Short rendering-only observations, not gameplay or sustained qualification. U1.5 gate closed; [U1.7 owner procedure](../docs/benchmarks/2026-12-16-u1-7-procedure.md) is next. Current build has a fixed 60 fps target, so the max-refresh run needs the separate U1.7.3 diagnostic enabler. U1.7.1/U1.7.2/U1.8/U1.9 stay open.
 
 ### U1.5 verification on Windows
 

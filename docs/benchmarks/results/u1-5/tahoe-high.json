@@ -1,0 +1,420 @@
+{
+  "schema": 1,
+  "source": "unity-u1.3",
+  "scope": {
+    "memory": "physFootprintBytes is the whole Unity app process (task_vm_info.phys_footprint, what Xcode and jetsam count). Unity runs in one process, so unlike the web record's Capacitor-only number this includes the engine, GPU resources and the managed heap; never compare the two as totals. managedHeapBytes is the garbage-collected heap alone.",
+    "thermal": "ProcessInfo.thermalState: nominal, fair, serious or critical, as iOS reports it; not a temperature. Sampled once a second, so a change is stamped within about a second.",
+    "frames": "Intervals between Update calls (Stopwatch time) while a run is going, from the frame sampler; background, lock, focus-change and loading intervals are excluded. racingMs is accumulated active (measured) time. Jank: intervals over 20 ms (missed 60 Hz) and 34 ms (under 30 Hz). Percentiles are nearest-rank. Rendering-only replay, no simulation. peakDrawCalls includes the HUD and render passes. scale is the URP request relative to screen pixels. Render dimensions are derived from that request. cssWidth and cssHeight are in points.",
+    "coldLaunch": "From process start (sysctl) to the first managed code, and to the first Update of the bootstrap scene. pageToHomeMs is unavailable: the skeleton has no Home screen.",
+    "circuitLoad": "Boot measures first managed code to first Update. Circuit switches measure synchronous scene replacement."
+  },
+  "startedAt": "2026-12-16T13:16:45.005Z",
+  "buildId": "unity-0.1.0-777a5a1b",
+  "device": {
+    "machine": "iPhone17,2",
+    "systemName": "iOS",
+    "systemVersion": "27.2.1",
+    "appVersion": "0.1.0",
+    "appBuild": "0",
+    "nativeWidth": 1320,
+    "nativeHeight": 2868,
+    "maxFramesPerSecond": 120,
+    "unityVersion": "6000.3.30f1",
+    "graphicsApi": "metal",
+    "scriptingBackend": "il2cpp"
+  },
+  "launches": [
+    {
+      "at": "2026-12-16T13:16:45.006Z",
+      "processToPageMs": 212,
+      "pageToHomeMs": null,
+      "pageToSceneReadyMs": 2149,
+      "processToSceneReadyMs": 2362
+    }
+  ],
+  "circuitLoads": [
+    {
+      "circuitId": "coastal-launch",
+      "choice": "Medium",
+      "ms": 2149,
+      "boot": true
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "choice": "Medium",
+      "ms": 86,
+      "boot": false
+    }
+  ],
+  "races": [
+    {
+      "circuitId": "coastal-launch",
+      "circuitName": "Newport Island",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Medium",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T13:16:47.028Z",
+      "frames": {
+        "sessionStartLevel": "Medium",
+        "level": "Medium",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.5,
+        "renderWidth": 660,
+        "renderHeight": 1434,
+        "peakDrawCalls": 64,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 110,
+        "totalFrames": 110,
+        "truncated": false,
+        "frameP50Ms": 16.67,
+        "frameP95Ms": 16.935,
+        "frameP99Ms": 32.227,
+        "frameMaxMs": 98.9,
+        "racingMs": 1917,
+        "over20Frames": 2,
+        "over34Frames": 1,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Medium",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 57.4,
+      "racingMsBefore": 0,
+      "start": {
+        "epochMs": 1797427005006,
+        "racingMs": 0,
+        "thermalState": "nominal",
+        "physFootprintBytes": 255707120,
+        "availableBytes": 3284285456,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 1490944
+      },
+      "end": {
+        "epochMs": 1797427007028,
+        "racingMs": 1917,
+        "thermalState": "nominal",
+        "physFootprintBytes": 310888480,
+        "availableBytes": 3229104096,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14163968
+      },
+      "inProgress": false
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "circuitName": "Snowy Tahoe",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Medium",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T13:16:49.306Z",
+      "frames": {
+        "sessionStartLevel": "Medium",
+        "level": "Medium",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.5,
+        "renderWidth": 660,
+        "renderHeight": 1434,
+        "peakDrawCalls": 57,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 129,
+        "totalFrames": 129,
+        "truncated": false,
+        "frameP50Ms": 16.672,
+        "frameP95Ms": 17.277,
+        "frameP99Ms": 23.017,
+        "frameMaxMs": 131.402,
+        "racingMs": 2259,
+        "over20Frames": 2,
+        "over34Frames": 1,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Medium",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 57.1,
+      "racingMsBefore": 1917,
+      "start": {
+        "epochMs": 1797427007028,
+        "racingMs": 1917,
+        "thermalState": "nominal",
+        "physFootprintBytes": 310888480,
+        "availableBytes": 3229104096,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14163968
+      },
+      "end": {
+        "epochMs": 1797427009306,
+        "racingMs": 4176,
+        "thermalState": "nominal",
+        "physFootprintBytes": 361236536,
+        "availableBytes": 3178756040,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14471168
+      },
+      "inProgress": false
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "circuitName": "Snowy Tahoe",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "High",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T13:17:54.830Z",
+      "frames": {
+        "sessionStartLevel": "High",
+        "level": "High",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.667,
+        "renderWidth": 880,
+        "renderHeight": 1912,
+        "peakDrawCalls": 55,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 3930,
+        "totalFrames": 3930,
+        "truncated": false,
+        "frameP50Ms": 16.668,
+        "frameP95Ms": 17.195,
+        "frameP99Ms": 17.764,
+        "frameMaxMs": 22.469,
+        "racingMs": 65506,
+        "over20Frames": 3,
+        "over34Frames": 0,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "High",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 60,
+      "racingMsBefore": 4176,
+      "start": {
+        "epochMs": 1797427009306,
+        "racingMs": 4176,
+        "thermalState": "nominal",
+        "physFootprintBytes": 361236536,
+        "availableBytes": 3178756040,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14471168
+      },
+      "end": {
+        "epochMs": 1797427074830,
+        "racingMs": 69682,
+        "thermalState": "nominal",
+        "physFootprintBytes": 362661944,
+        "availableBytes": 3177330632,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 4042752
+      },
+      "inProgress": false
+    }
+  ],
+  "racingMs": 69682,
+  "probes": [
+    {
+      "epochMs": 1797427005006,
+      "racingMs": 0,
+      "thermalState": "nominal",
+      "physFootprintBytes": 255707120,
+      "availableBytes": 3284285456,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 1490944
+    },
+    {
+      "epochMs": 1797427007028,
+      "racingMs": 1917,
+      "thermalState": "nominal",
+      "physFootprintBytes": 310888480,
+      "availableBytes": 3229104096,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14163968
+    },
+    {
+      "epochMs": 1797427007028,
+      "racingMs": 1917,
+      "thermalState": "nominal",
+      "physFootprintBytes": 310888480,
+      "availableBytes": 3229104096,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14163968
+    },
+    {
+      "epochMs": 1797427009306,
+      "racingMs": 4176,
+      "thermalState": "nominal",
+      "physFootprintBytes": 361236536,
+      "availableBytes": 3178756040,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14471168
+    },
+    {
+      "epochMs": 1797427009306,
+      "racingMs": 4176,
+      "thermalState": "nominal",
+      "physFootprintBytes": 361236536,
+      "availableBytes": 3178756040,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14471168
+    },
+    {
+      "epochMs": 1797427024308,
+      "racingMs": 19177,
+      "thermalState": "nominal",
+      "physFootprintBytes": 359794744,
+      "availableBytes": 3180197832,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 15093760
+    },
+    {
+      "epochMs": 1797427039309,
+      "racingMs": 34179,
+      "thermalState": "nominal",
+      "physFootprintBytes": 360712248,
+      "availableBytes": 3179280328,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3960832
+    },
+    {
+      "epochMs": 1797427054311,
+      "racingMs": 49180,
+      "thermalState": "nominal",
+      "physFootprintBytes": 361596984,
+      "availableBytes": 3178395592,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4050944
+    },
+    {
+      "epochMs": 1797427069312,
+      "racingMs": 64181,
+      "thermalState": "nominal",
+      "physFootprintBytes": 362301496,
+      "availableBytes": 3177691080,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4128768
+    },
+    {
+      "epochMs": 1797427074830,
+      "racingMs": 69682,
+      "thermalState": "nominal",
+      "physFootprintBytes": 362661944,
+      "availableBytes": 3177330632,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4042752
+    }
+  ],
+  "tenMinute": null,
+  "thermalChanges": [
+    {
+      "epochMs": 1797427005006,
+      "state": "nominal"
+    }
+  ],
+  "unavailable": [
+    {
+      "path": "launches[].pageToHomeMs",
+      "reason": "The Unity skeleton has no Home screen."
+    },
+    {
+      "path": "races[].laps",
+      "reason": "The bootstrap scene has no race."
+    },
+    {
+      "path": "races[].cars",
+      "reason": "The bootstrap scene has no cars."
+    },
+    {
+      "path": "races[].frames.stepDownPending",
+      "reason": "Unity has no Auto graphics tier."
+    },
+    {
+      "path": "races[].frames.countdownFrames",
+      "reason": "The skeleton has no countdown phase."
+    },
+    {
+      "path": "races[].frames.otherFrames",
+      "reason": "The skeleton has no other race phases."
+    },
+    {
+      "path": "races[].frames.coveredFrames",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.coveredMs",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.lateStart",
+      "reason": "The skeleton has no race countdown to start late."
+    },
+    {
+      "path": "races[].frames.lateVisible",
+      "reason": "The skeleton has no race countdown to start late."
+    },
+    {
+      "path": "tenMinute",
+      "reason": "Fewer than ten minutes of active time were recorded."
+    }
+  ]
+}
