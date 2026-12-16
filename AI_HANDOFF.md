@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Reviewer) | 2026-12-16 | GAME-06.5 combined review of GAME-06 and GAME-06.1 (range to `e9ec4ab`) | docs/reviews/**, AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Reviewer) — GAME-06.5 review of GAME-06 and GAME-06.1
+
+- **Commits.** Claim `0835d39` (published by the owner from a patch; this session had no GitHub push credential), then the review and this release. `[skip ci]`; docs only, no Pages or Render deployment.
+- **Result.** [Review](docs/reviews/2026-12-16-claude-game-06.md): accepted, no gameplay or netcode defect. P1: `docs/PRIVATE_DUELS.md:168` binding rule still says five-second ghosting. P2: specs without `simRate` are auto-paused by slow frames (explains OI-13), `roadster-model.spec.ts:57` races the clock, and sustained barrier scraping sends a checkpoint every frame (cost unmeasured).
+- **Checks.** 8 targeted unit files 147/147 at `e9ec4ab`. Live Render `/health`: `e9ec4ab`, protocol 13. Pages run 49497828956 green. Browser specs in a 2-CPU SwiftShader container: stock `roadster-model:5`, `:57` and `fleet-rebuild:4` paused at 0.15 s; with `simRate=1` four of five passed (`:57` failed on its timing window); LAX solo not run (no ffmpeg). Not run: full `pnpm test`, typecheck, build, duel suites (covered by CI).
+- **Next.** PM: queue the P1 docs fix and decide on findings 2–4; the authors answer in the review's response section.
 
 ### 2026-12-16 — ChatGPT/Codex (Graphics) — U1.5 mobile URP tiers ready for device measurement
 
