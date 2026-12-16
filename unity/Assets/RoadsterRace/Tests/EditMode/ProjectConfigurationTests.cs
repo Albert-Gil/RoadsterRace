@@ -79,6 +79,14 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void ProMotionSupportIsOnSoTheDiagnosticRefreshSwitchCanLeaveSixtyHz()
+        {
+            // U1.7.3: without it Unity writes CADisableMinimumFrameDurationOnPhone=false and iPhone stays at 60 Hz.
+            var player = new SerializedObject(ProjectSetup.LoadProjectSettings("ProjectSettings/ProjectSettings.asset"));
+            Assert.IsTrue(player.FindProperty("appleEnableProMotion").boolValue);
+        }
+
+        [Test]
         public void UrpIsAssignedInGraphicsAndEveryQualityLevel()
         {
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(ProjectSetup.PipelineAssetPath);

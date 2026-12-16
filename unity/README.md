@@ -37,9 +37,13 @@ Diagnostic only; no gameplay, physics, art or graphics default changes.
 (the request for that run; `frames.targetFrameRate` is unchanged and equal). The overlay status shows
 `refresh <mode> @ <target>`. Achieved rates are `effectiveFps` and the frame percentiles, never the target.
 Unity clamps a request to `UIScreen.maximumFramesPerSecond`, and its iOS player lowers the rate itself under thermal
-pressure, so a `native-max` run can legitimately record less than the device maximum. `Info.plist` already carries
-`CADisableMinimumFrameDurationOnPhone` (verified in the exported Xcode project), which iPhone needs for rates above 60.
-Report what was measured; a 120 target is not a 120 fps claim.
+pressure, so a `native-max` run can legitimately record less than the device maximum. **Build change:** iPhone stays at
+60 Hz whatever the target unless `Info.plist` has `CADisableMinimumFrameDurationOnPhone` true. The first U1.7.3 build
+(`8dd6fec`, run 49848901873) shipped it false because `appleEnableProMotion` was 0 (every earlier build too), so that
+IPA could never have left 60; it is superseded. `ProjectSetup` and `ProjectSettings.asset` now set it to 1, a test pins it
+and the IPA's `Info.plist` is checked below. The default target is still 60 (`BootstrapInfo.Awake`), so the default
+asks for the same rate, but the U1.5 and capped U1.7 records were measured with ProMotion support off. Report what was
+measured; a 120 target is not a 120 fps claim.
 
 **Input-to-ink submission proxy (not display latency).** For the first ink point of each stroke (Newport, inside the green
 start region), `inkLatencyProxy.samples[]` holds `updateMs`: touch event timestamp to the frame that gave the point to the

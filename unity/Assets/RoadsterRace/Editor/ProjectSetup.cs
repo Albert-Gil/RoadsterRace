@@ -148,6 +148,9 @@ namespace RoadsterRace.EditorTools
 
             var player = new SerializedObject(LoadProjectSettings("ProjectSettings/ProjectSettings.asset"));
             player.FindProperty("activeInputHandler").intValue = InputSystemOnly;
+            // U1.7.3: without ProMotion support Unity writes CADisableMinimumFrameDurationOnPhone=false and iPhone stays at 60 Hz
+            // whatever the target. The default target is still 60 (BootstrapInfo.Awake); only the diagnostic Rate switch asks for more.
+            player.FindProperty("appleEnableProMotion").boolValue = true;
             player.ApplyModifiedPropertiesWithoutUndo();
         }
 
