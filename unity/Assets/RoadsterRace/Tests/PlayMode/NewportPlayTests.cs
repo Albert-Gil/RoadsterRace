@@ -34,6 +34,8 @@ namespace RoadsterRace.Tests.PlayMode
             yield return null;
             yield return null;
             _scene = Object.FindAnyObjectByType<BootstrapInfo>();
+            // A background Editor may be unfocused after scene reload. Simulate foreground input.
+            _scene.SendMessage("OnApplicationFocus",true);
             _device = InputSystem.AddDevice<Touchscreen>();
         }
 
@@ -79,6 +81,64 @@ namespace RoadsterRace.Tests.PlayMode
                 Assert.AreEqual(result.Json,File.ReadAllText(result.Path));
             }
             finally { File.Delete(result.Path); }
+        }
+
+        [UnityTest]
+        public IEnumerator SwitchesCircuitWithTheSameCarsAndExportsDistinctReplayRuns()
+        {
+            void Tap(Control key)
+            {
+                var p = _scene.Layout[key].center;
+                Send(22,Phase.Began,p);
+                Send(22,Phase.Ended,p);
+            }
+            var first = _scene.transform.Find("Roadster 1");
+            var last = _scene.transform.Find("Roadster 4");
+            var island = _scene.transform.Find("Newport Island");
+            Tap(Control.Circuit);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(island == null);
+            Assert.AreEqual("snowy-tahoe",_scene.Course.id);
+            var snow = _scene.transform.Find("Snowy Tahoe/Snow road").GetComponent<MeshFilter>().sharedMesh;
+            Assert.Greater(snow.bounds.max.y,60);
+            Assert.IsTrue(last.gameObject.activeSelf);
+            Assert.AreEqual(1.4812f,first.localScale.x,.0001f);
+            var replay = new RoadsterRace.Core.Replay(_scene.Course.ticks,_scene.Course.every,_scene.Course.cars);
+            Assert.AreEqual(replay.Sample(3,_scene.ReplayTime).Z,last.position.z,.001f);
+            Tap(Control.Cars);
+            yield return null;
+            Assert.AreEqual(1,_scene.CarCount);
+            Assert.IsFalse(last.gameObject.activeSelf);
+            Assert.AreEqual(replay.Sample(0,_scene.ReplayTime).X,first.position.x,.001f);
+            var recorder = DiagnosticsRecorder.Instance;
+            var result = recorder.Export(false);
+            try
+            {
+                var record = recorder.Session.Record;
+                var load = record.CircuitLoads.Last();
+                Assert.AreEqual("snowy-tahoe",load.CircuitId);
+                Assert.IsFalse(load.Boot);
+                var runs = record.Runs;
+                Assert.AreEqual("coastal-launch",runs[runs.Count-3].Context.CircuitId);
+                Assert.AreEqual("snowy-tahoe",runs[runs.Count-2].Context.CircuitId);
+                Assert.AreEqual("rendering-only-replay-4",runs[runs.Count-2].Context.Mode);
+                Assert.AreEqual("Snowy Tahoe",runs.Last().Context.CircuitName);
+                Assert.AreEqual("rendering-only-replay-1",runs.Last().Context.Mode);
+                Assert.AreEqual("fixed",runs.Last().Context.Camera);
+                StringAssert.Contains("snowy-tahoe",result.Json);
+                Assert.AreEqual(result.Json,File.ReadAllText(result.Path));
+            }
+            finally { File.Delete(result.Path); }
+            Tap(Control.Circuit);
+            yield return null;
+            yield return null;
+            Assert.IsTrue(snow == null);
+            Assert.AreEqual("coastal-launch",_scene.Course.id);
+            Assert.AreEqual(1,_scene.CarCount);
+            Assert.AreSame(first,_scene.transform.Find("Roadster 1"));
+            Assert.IsNotNull(_scene.transform.Find("Newport Island/Road and gate"));
+            Assert.AreEqual(0,first.eulerAngles.x,.001f);
         }
 
         [UnityTest]

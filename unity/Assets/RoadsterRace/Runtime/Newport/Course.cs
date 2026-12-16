@@ -13,14 +13,15 @@ namespace RoadsterRace.Runtime.Newport
         [Serializable] public sealed class Islet { public Vector3 center; public float tangent, length, width, top; }
         [Serializable] public sealed class Lens
         {
-            public float verticalFov, elevationDegrees, compactElevationDegrees, azimuthDegrees, azimuthStep;
+            public float verticalFov, terrainVerticalFov, elevationDegrees, compactElevationDegrees, azimuthDegrees, azimuthStep;
             public float phoneRunoffClearancePixels, clearancePixels;
         }
 
         public string id;
         public int version, ticks, every;
         public float roadWidth, water, scale, lift, envelope;
-        public Vector3[] left, right;
+        public Vector3[] left, right, branch;
+        public Vector4[] fits, suspension;
         public Vector3 island;
         public Gate startFinish;
         public Tolerance gateRules;
@@ -30,7 +31,11 @@ namespace RoadsterRace.Runtime.Newport
         public string[] paints;
         public PositionColumns[] cars;
 
-        public static Course Load() => JsonUtility.FromJson<Course>(Resources.Load<TextAsset>("Newport/Course").text);
+        public bool Tahoe => id == "snowy-tahoe";
+        public string Name => Tahoe ? "Snowy Tahoe" : "Newport Island";
+
+        public static Course Load(bool tahoe = false) => JsonUtility.FromJson<Course>(
+            Resources.Load<TextAsset>(tahoe ? "Newport/Tahoe" : "Newport/Course").text);
 
         public Vector3 AtGate(float along, float across)
         {
@@ -50,9 +55,10 @@ namespace RoadsterRace.Runtime.Newport
 
         public Vector3[] FitPoints()
         {
-            int n = left.Length + right.Length + 4;
+            int n = left.Length + right.Length + (branch?.Length ?? 0) + 4;
             var p = new Vector3[n * 2];
             left.CopyTo(p, 0); right.CopyTo(p, left.Length);
+            branch?.CopyTo(p, left.Length + right.Length);
             int i = n - 4;
             foreach (float side in new[] { -HalfSpan, HalfSpan })
             {

@@ -9,9 +9,9 @@ The web client in `src/` stays the reference until native cutover.
 | Path | Contents |
 | --- | --- |
 | `Assets/RoadsterRace/Core/` | Pure C# with no Unity dependencies. Replay interpolation, drawing trace encoding and U1.3 diagnostics |
-| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` composes Newport at launch. `Newport/` contains the scene adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
+| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` starts on Newport. `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
-| `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and the Newport scene |
+| `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and both circuits |
 | `Assets/RoadsterRace/Scenes/Bootstrap.unity` | The only scene in the build |
 | `Assets/RoadsterRace/Settings/` | URP asset (Forward, LDR, no post effects), renderer, global settings |
 | `Tools/build-ios-mac.sh` | Unsigned iOS build on a Mac: Unity export, `xcodebuild`, app checks, IPA, evidence |
@@ -19,6 +19,50 @@ The web client in `src/` stays the reference until native cutover.
 Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS Build Support. Packages are exact
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
+
+## U1.4.2 Snowy Tahoe
+
+The same Bootstrap scene now offers **Tahoe** on Newport and **Newport** on Tahoe. Switching
+discards the old drawing and scenery, keeps the selected car count and restarts the recording.
+Only Newport offers drawing and Trace. These are rendering-only replays. The corpus includes
+simulation and CPU output, but the player runs neither. U1.5 owns rendering tiers and U1.7 owns
+measurements. The PM owns delivery-plan closure.
+
+The [existing bake](Tools/newport.mjs) verifies hashes for both circuits. Run
+`node unity/Tools/newport.mjs --check` from the repository root with Node 24.
+Tahoe v6 uses the U0.5 contract decoder, elevated road and branch edges, 21 barriers and the
+web venue generator in Babylon's NullEngine. The opaque mesh stream includes the road, forest,
+hills, resort, lift, equipment, lake and timber. The bake freezes the lift and omits snowfall,
+dynamic textures and the second translucent lake overlay. Lighting, shadows and water are
+approximate. The same 9,892-triangle car at 1.4812× uses the web tyre fit on the snow triangles
+for visual pitch, roll, suspension and height offsets. The U1.4.1 `solo-normal-snowy-tahoe-1l`
+columns stay intact, with 999 samples per seat, every two ticks through tick 1,996 at 60 Hz.
+The imported trace has no airborne flag. More than 3 cm above terrain selects recorded height
+plus the usual model lift. Contact shadows follow the fitted plane.
+
+### U1.4.2 iPhone 16 Pro Max acceptance
+
+Pending owner confirmation. Sign the unsigned IPA locally with Sideloadly. Record the iOS
+version and build ID. Start in portrait and keep one orientation per diagnostics run.
+
+1. Check Newport starts with four cars. Tap **Tahoe** and watch a complete loop (about 33 s).
+   Check four roadsters, grade changes, the gate, timber, resort and clear road edges.
+2. Tap **4 cars** to isolate seat 0. Rotate both ways and check the whole course stays fixed
+   inside the safe area, clear of the island, home indicator and controls. Tap **1 car** to restore four.
+3. Use **Stats → Export JSON**. Check `snowy-tahoe`, `Snowy Tahoe`, `fixed` and both
+   `rendering-only-replay-4` and `rendering-only-replay-1` in the runs. Close Stats, tap **Newport**,
+   check the original view and Trace return, then report pass or issues with the JSON.
+
+### U1.4.2 visual evidence
+
+[Portrait, four cars](Evidence/u1-4-2/portrait.png) and [landscape, seat 0](Evidence/u1-4-2/landscape.png)
+are Unity Game View captures from the 1284 × 2778 iOS preset at one third size. Compared with
+the [web reference](../public/assets/circuits/snowy-tahoe.webp), the valley straight, forestry
+crossing, high bends, reserve fence, buildings, firs and roadside equipment follow the same layout.
+The reference card has a different crop and no racing cars. Car proportions were checked against
+the shared geometry and scale. The Editor reported the last rendered frame during capture.
+Frame count and replay time advanced separately. After correcting the overlapping lake decals
+and shoulder colours at steep bends, both views and a return to Newport were inspected.
 
 ## U1.4 Newport Island
 
@@ -331,7 +375,7 @@ last failure still ends with the unchanged `FAIL stage=peer-download exit=1`.
 
 ## U1.3 native performance diagnostics
 
-The original U1.3 evidence below covers the skeleton. On U1.4 use **Stats** in the Newport replay.
+The original U1.3 evidence below covers the skeleton. Use **Stats** in either replay.
 
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
 [U0.10 baseline](../docs/benchmarks/2026-12-14-u0-10-baseline.md) · [U0.10 procedure](../docs/benchmarks/2026-12-13-u0-10-procedure.md).

@@ -6,7 +6,7 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Stats, Export, Copy }
+    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Circuit, Stats, Export, Copy }
 
     // All layout and hit testing use bottom-left screen pixels. Only OnGUI flips Y.
     public sealed class Controls
@@ -18,7 +18,7 @@ namespace RoadsterRace.Runtime.Newport
 
         public Rect this[Control key] => _buttons[(int)key];
 
-        public Controls(Rect safe, Vector2 screen, float scale, Course.Lens lens)
+        public Controls(Rect safe, Vector2 screen, float scale, Course.Lens lens, bool tahoe = false)
         {
             Safe = safe;
             float shortSide = Mathf.Min(screen.x, screen.y) / scale;
@@ -29,12 +29,16 @@ namespace RoadsterRace.Runtime.Newport
             _buttons[(int)Control.Thrust] = new Rect(x-36.8f*u,y,73.6f*u,73.6f*u);
             _buttons[(int)Control.Hop] = new Rect(x-33*u,y+79.6f*u,66*u,66*u);
             bool landscape = screen.x > screen.y;
-            float w = Mathf.Min(85*u,(safe.width-20*u)/4);
-            for (int i = 0; i < 4; i++)
+            int count = tahoe ? 4 : 5;
+            float w = Mathf.Min(85*u,(safe.width-(count+1)*4*u)/count);
+            int i = 0;
+            for (Control key = Control.Cars; key <= Control.Stats; key++)
             {
-                _buttons[(int)Control.Cars+i] = landscape
-                    ? new Rect(safe.xMin+4*u,safe.center.y+(1.5f-i)*50*u-22*u,66*u,44*u)
-                    : new Rect(safe.center.x+(i-1.5f)*(w+4*u)-w/2,safe.yMax-48*u,w,44*u);
+                if (tahoe && key == Control.Trace) continue;
+                float slot = i++ - (count-1)*.5f;
+                _buttons[(int)key] = landscape
+                    ? new Rect(safe.xMin+4*u,safe.center.y-slot*50*u-22*u,66*u,44*u)
+                    : new Rect(safe.center.x+slot*(w+4*u)-w/2,safe.yMax-48*u,w,44*u);
             }
             float left = landscape ? 74*u : 0, right = landscape ? 78*u : 0;
             float bottom = landscape ? 0 : 152*u, top = landscape ? 0 : 52*u;
@@ -82,7 +86,7 @@ namespace RoadsterRace.Runtime.Newport
             if (!Trace.Complete) Discard();
         }
 
-        private void Discard()
+        public void Discard()
         {
             Trace.Clear();
             Ink.Clear();

@@ -34,7 +34,7 @@ namespace RoadsterRace.Core.Diagnostics
             "From process start (sysctl) to the first managed code, and to the first Update of the bootstrap scene. "
             + "pageToHomeMs is unavailable: the skeleton has no Home screen.";
         public static readonly string ScopeCircuitLoad =
-            "From the first managed code to the first Update of the bootstrap scene (the only scene).";
+            "Boot measures first managed code to first Update. Circuit switches measure synchronous scene replacement.";
 
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 

@@ -9,14 +9,16 @@ namespace RoadsterRace.Runtime.Newport
         public static void Fit(Camera camera, Course course, Rect area, Vector2 screen, bool phone)
         {
             var lens = course.camera;
-            camera.fieldOfView = lens.verticalFov * Mathf.Rad2Deg;
+            float fov = course.Tahoe ? lens.terrainVerticalFov : lens.verticalFov;
+            camera.fieldOfView = fov * Mathf.Rad2Deg;
             camera.aspect = screen.x / screen.y;
             camera.nearClipPlane = 1;
             camera.farClipPlane = 3000;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = new Color32(31, 119, 142, 255);
-            float pitch = phone ? lens.compactElevationDegrees : lens.elevationDegrees;
-            float ty = Mathf.Tan(lens.verticalFov / 2), tx = ty * camera.aspect;
+            camera.backgroundColor = course.Tahoe ? new Color32(177,211,227,255) : new Color32(31,119,142,255);
+            // Keep the near hillside below the sightline to the valley on larger screens too.
+            float pitch = phone || course.Tahoe ? lens.compactElevationDegrees : lens.elevationDegrees;
+            float ty = Mathf.Tan(fov / 2), tx = ty * camera.aspect;
             float dx = (area.center.x * 2 / screen.x - 1) * tx;
             float dy = (area.center.y * 2 / screen.y - 1) * ty;
             float rx = tx * area.width / screen.x, ry = ty * area.height / screen.y;
@@ -41,7 +43,7 @@ namespace RoadsterRace.Runtime.Newport
                 camera.transform.SetPositionAndRotation(center - rotation * new Vector3(dx,dy,1) * distance, rotation);
             }
             TryAngle(lens.azimuthDegrees);
-            for (float yaw = 0; yaw < 180; yaw += lens.azimuthStep) TryAngle(yaw);
+            for (float yaw = 0; yaw < (course.Tahoe ? 360 : 180); yaw += lens.azimuthStep) TryAngle(yaw);
         }
 
         public static Vector3 Ground(Camera camera, Vector2 screenPoint)

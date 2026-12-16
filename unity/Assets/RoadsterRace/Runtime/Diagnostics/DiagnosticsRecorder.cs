@@ -51,14 +51,21 @@ namespace RoadsterRace.Runtime.Diagnostics
         private double _nextPollMs;
         private int _runNumber;
         private int _cars;
-        private string CircuitId => _cars == 0 ? "bootstrap" : "coastal-launch";
+        private string _circuitId = "bootstrap", _circuitName = "Bootstrap skeleton";
 
-        public void SetReplay(int cars)
+        public void SetReplay(string id, string name, int cars, long loadMs = 0)
         {
-            if (_cars == cars) return;
+            bool changed = _circuitId != id;
+            if (!changed && _cars == cars) return;
             _cars = cars;
+            _circuitId = id;
+            _circuitName = name;
             if (!_firstFrameSeen || !_session.Running) return;
             _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            if (changed) _session.AddCircuitLoad(new LoadRecord
+            {
+                CircuitId = id, Choice = QualityName(), Ms = loadMs, Boot = false,
+            });
             BeginRun();
         }
         private string _status = "Diagnostics starting";
@@ -217,7 +224,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             });
             _session.AddCircuitLoad(new LoadRecord
             {
-                CircuitId = CircuitId,
+                CircuitId = _circuitId,
                 Choice = QualityName(),
                 Ms = (long)Math.Round(now - _managedStartMs),
                 Boot = true,
@@ -281,8 +288,8 @@ namespace RoadsterRace.Runtime.Diagnostics
         {
             return new RunContext
             {
-                CircuitId = CircuitId,
-                CircuitName = _cars == 0 ? "Bootstrap skeleton" : "Newport Island",
+                CircuitId = _circuitId,
+                CircuitName = _circuitName,
                 Mode = _cars == 0 ? "bootstrap-diagnostics" : $"rendering-only-replay-{_cars}",
                 Camera = "fixed",
                 Orientation = Screen.width >= Screen.height ? "landscape" : "portrait",

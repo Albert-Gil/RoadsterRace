@@ -118,15 +118,27 @@ namespace RoadsterRace.Runtime.Newport
                     g.Quad(p,q,q-forward*.48f,p-forward*.48f,White);
                 }
             }
+            g.Chequers(course,.09f);
+            return g.Finish("Road and gate");
+        }
+
+        public static Mesh SnowGate(Course course)
+        {
+            var g = new IslandGeometry();
+            g.Chequers(course,.17f);
+            return g.Finish("Snow gate");
+        }
+
+        private void Chequers(Course course, float height)
+        {
             var gate = course.startFinish;
             for (int row = 0; row < 2; row++)
             for (int cell = 0; cell < 16; cell++)
             {
-                Vector3 Corner(int a, int b) => course.AtGate(a-1,(b/16f-.5f)*gate.width)+Up*.09f;
-                g.Quad(Corner(row,cell),Corner(row,cell+1),Corner(row+1,cell+1),Corner(row+1,cell),
+                Vector3 Corner(int a, int b) => course.AtGate(a-1,(b/16f-.5f)*gate.width)+Up*height;
+                Quad(Corner(row,cell),Corner(row,cell+1),Corner(row+1,cell+1),Corner(row+1,cell),
                     (cell+row)%2==0 ? White : Dark);
             }
-            return g.Finish("Road and gate");
         }
 
         public static Mesh TouchGate(Course course)

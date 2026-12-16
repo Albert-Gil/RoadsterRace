@@ -44,22 +44,62 @@ namespace RoadsterRace.Tests.EditMode
             }
         }
 
+        [Test]
+        public void TahoeContractAndFourTrajectoriesRetainWorldHeightsAndTiming()
+        {
+            var course = Course.Load(true);
+            Assert.AreEqual("snowy-tahoe",course.id);
+            Assert.AreEqual(6,course.version);
+            Assert.AreEqual(476,course.left.Length);
+            Assert.AreEqual(178,course.branch.Length);
+            Assert.AreEqual(16,course.roadWidth);
+            Assert.AreEqual(60.792736f,course.left.Max(p=>p.y),.0001f);
+            Assert.AreEqual(new Vector3(-25.565452f,0,-55),course.startFinish.center);
+            Assert.AreEqual(21,course.barriers.Length);
+            Assert.AreEqual(16,course.barriers.Single(b=>b.id=="fallen-timber").footprint.Max(p=>p.x)
+                - course.barriers.Single(b=>b.id=="fallen-timber").footprint.Min(p=>p.x));
+            Assert.AreEqual(_course.scale,course.scale);
+            Assert.AreEqual(2,course.every);
+            Assert.AreEqual(4*999,course.fits.Length);
+            Assert.AreEqual(course.fits.Length,course.suspension.Length);
+            var replay = new Replay(course.ticks,course.every,course.cars);
+            Assert.AreEqual(1996/60.0,replay.Duration);
+            Assert.AreEqual(4,replay.Count);
+            var heights = new[] {20.34f,.68f,0,36.39f};
+            for (int i=0; i<4; i++)
+            {
+                var middle = replay.Sample(i,1000/60.0);
+                Assert.AreEqual(heights[i],middle.Y,.0001f);
+                Assert.AreEqual(-29.4f,replay.Sample(i,0).X);
+                Assert.AreEqual(course.cars[i].z.Sum()/100f,replay.Sample(i,replay.Duration).Z);
+                Assert.AreEqual(0,replay.Sample(i,replay.Duration).Y);
+            }
+            Assert.AreEqual(-2.456f,replay.Sample(0,1000/60.0).Heading,.0001f);
+            Assert.AreEqual(20.53f,replay.Sample(0,1000/60.0).X,.0001f);
+            Assert.Greater(course.fits[500].z,.65f);
+        }
+
+        [TestCase(1320,2868,0,102,0,186,3,true)]
+        [TestCase(2868,1320,186,63,96,0,3,true)]
+        [TestCase(2868,1320,96,63,186,0,3,true)]
         [TestCase(1320,2868,0,102,0,186,3)]
         [TestCase(2868,1320,186,63,96,0,3)]
         [TestCase(2868,1320,96,63,186,0,3)]
         [TestCase(667,320,0,0,0,0,1)]
         [TestCase(320,568,0,0,0,0,1)]
         [TestCase(2048,1536,0,40,0,0,2)]
-        public void FitsEntireEnvelopeAndRoundTrips(int w,int h,int left,int bottom,int right,int top,int scale)
+        public void FitsEntireEnvelopeAndRoundTrips(int w,int h,int left,int bottom,int right,int top,int scale,bool tahoe=false)
         {
+            if (tahoe) _course = Course.Load(true);
             var size = new Vector2(w,h);
             var safe = new Rect(left,bottom,w-left-right,h-bottom-top);
-            var layout = new Controls(safe,size,scale,_course.camera);
+            var layout = new Controls(safe,size,scale,_course.camera,tahoe);
             Rect r = layout.Area;
             var camera = new GameObject().AddComponent<Camera>();
             try
             {
-                camera.pixelRect = new Rect(Vector2.zero,size);
+                // Free Aspect may clamp pixelRect to a fractional Editor window on scaled displays.
+                camera.targetTexture = new RenderTexture(w,h,0);
                 CourseView.Fit(camera,_course,r,size,layout.Phone);
                 foreach (var point in _course.FitPoints())
                 {
@@ -73,8 +113,9 @@ namespace RoadsterRace.Tests.EditMode
                         Assert.Less(Vector3.Distance(projected,point),.001f);
                     }
                 }
-                foreach (Control key in new[] { Control.Thrust,Control.Hop,Control.Cars,Control.Audio,Control.Trace,Control.Stats })
+                foreach (Control key in new[] { Control.Thrust,Control.Hop,Control.Cars,Control.Audio,Control.Trace,Control.Circuit,Control.Stats })
                 {
+                    if (tahoe && key == Control.Trace) continue;
                     var button = layout[key];
                     Assert.IsTrue(safe.Contains(button.min) && safe.Contains(button.max-Vector2.one));
                     Assert.IsFalse(r.Overlaps(button));
@@ -84,7 +125,7 @@ namespace RoadsterRace.Tests.EditMode
                 Assert.That(layout[Control.Thrust].width/layout.Unit,Is.EqualTo(73.6f).Within(.01f));
                 Assert.That(layout[Control.Hop].width/layout.Unit,Is.EqualTo(66).Within(.01f));
             }
-            finally { Object.DestroyImmediate(camera.gameObject); }
+            finally { DestroyCamera(camera); }
         }
 
         [Test]
@@ -163,7 +204,7 @@ namespace RoadsterRace.Tests.EditMode
             try
             {
                 var size = new Vector2(440,956);
-                camera.pixelRect = new Rect(Vector2.zero,size);
+                camera.targetTexture = new RenderTexture((int)size.x,(int)size.y,0);
                 var layout = new Controls(new Rect(Vector2.zero,size),size,1,_course.camera);
                 CourseView.Fit(camera,_course,layout.Area,size,layout.Phone);
                 var input = new TouchOwners();
@@ -180,7 +221,15 @@ namespace RoadsterRace.Tests.EditMode
                 Directory.CreateDirectory("Builds");
                 File.WriteAllText("Builds/newport-clean.json",result);
             }
-            finally { Object.DestroyImmediate(camera.gameObject); }
+            finally { DestroyCamera(camera); }
+        }
+
+        private static void DestroyCamera(Camera camera)
+        {
+            var target = camera.targetTexture;
+            camera.targetTexture = null;
+            Object.DestroyImmediate(target);
+            Object.DestroyImmediate(camera.gameObject);
         }
     }
 }

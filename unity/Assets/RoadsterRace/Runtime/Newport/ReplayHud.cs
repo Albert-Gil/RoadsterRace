@@ -22,7 +22,7 @@ namespace RoadsterRace.Runtime.Newport
             _circle.Apply(false,true);
         }
 
-        public void Draw(Controls layout, TouchOwners touches, int cars, Color paint, bool muted, bool stats, string message)
+        public void Draw(Controls layout, TouchOwners touches, int cars, Color paint, bool muted, bool stats, string message, bool tahoe)
         {
             if (Event.current.type != EventType.Repaint) return;
             _style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, font = _font, padding = new RectOffset() };
@@ -56,7 +56,8 @@ namespace RoadsterRace.Runtime.Newport
             {
                 Button(Control.Cars,cars == 1 ? "1 car" : "4 cars");
                 Button(Control.Audio,muted ? "Muted" : "Sound");
-                Button(Control.Trace,touches.Trace.Complete ? "Share" : "Trace",false,touches.Trace.Complete);
+                Button(Control.Circuit,tahoe ? "Newport" : "Tahoe");
+                if (!tahoe) Button(Control.Trace,touches.Trace.Complete ? "Share" : "Trace",false,touches.Trace.Complete);
                 Button(Control.Thrust,"P1\nTHRUST",true);
                 Button(Control.Hop,"P1\nHOP",true);
                 if (message.Length > 0)
