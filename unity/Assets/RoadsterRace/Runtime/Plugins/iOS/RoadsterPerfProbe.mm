@@ -1,7 +1,7 @@
 // U1.3 native diagnostics probe: the iOS readings Unity does not expose (thermal state, process footprint,
 // available memory, Low Power Mode, process start time, device identity, native screen) and the share sheet.
 // C entry points for P/Invoke from RoadsterRace.Runtime.IosDiagnosticsPlatform. Main thread only, as Unity calls them.
-// Mirrors the Capacitor PerfProbe plugin used for the U0.10 web baseline (ios/App/App/SceneDelegate.swift).
+// Independent Unity probe; historical Capacitor reference: ref-u0:ios/App/App/SceneDelegate.swift (PerfProbe, removed in U1.7.1).
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>

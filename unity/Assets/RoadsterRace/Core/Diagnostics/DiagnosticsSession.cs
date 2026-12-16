@@ -3,9 +3,9 @@ using System;
 namespace RoadsterRace.Core.Diagnostics
 {
     /// <summary>
-    /// The U0.10 record builder for the Unity client: one run is measured at a time; readings are due on the
+    /// The Unity record builder compatible with the historical U0.10 export: one run is measured at a time; readings are due on the
     /// accumulated active time (the frame sampler's clock), never on wall-clock time, so hidden and loading
-    /// intervals cannot advance them. Mirrors src/app/benchmark.ts (including the U0.10.1 F1 correction). Pure: all
+    /// intervals cannot advance them. Follows the historical U0.10 collector (ref-u0: src/app/benchmark.ts), including the U0.10.1 F1 correction. Pure: all
     /// times and readings are passed in.
     /// </summary>
     public sealed class DiagnosticsSession

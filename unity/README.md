@@ -644,16 +644,16 @@ The original U1.3 evidence below covers the skeleton. Use **Stats** in either re
 
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
 [U0.10 baseline](../docs/benchmarks/2026-12-14-u0-10-baseline.md) · [U0.10 procedure](../docs/benchmarks/2026-12-13-u0-10-procedure.md).
-The app measures from launch and exports one JSON record per launch in the U0.10 format (schema 1, same field names).
+The app measures from launch and exports one JSON record per launch in the historical U0.10 format (schema 1, same field names). U1.7.1 removed the temporary web collector and Capacitor PerfProbe; the original implementation is retained at `ref-u0` (`a5ec9a2`). The Unity diagnostics and archived benchmark evidence remain available.
 
 | Part | What it does |
 | --- | --- |
-| `Core/Diagnostics/FrameSampler.cs` | Frame intervals as in `src/presentation/race-sampler.ts`: nearest-rank p50/p95/p99, counts over 20, 34 and 250 ms, hidden and loading intervals counted but never measured. Keeps 216,000 intervals per run (the web kept 36,000) |
-| `Core/Diagnostics/DiagnosticsSession.cs` | The record as in `src/app/benchmark.ts`, including the U0.10.1 F1 correction: readings every 15 s and at exactly 10:00 of accumulated active time, never wall-clock time |
+| `Core/Diagnostics/FrameSampler.cs` | Frame intervals as in the [historical U0.10 web sampler](https://github.com/Albert-Gil/RoadsterRace/blob/a5ec9a2be2f269af4251cef7d8d4961758a7574b/src/presentation/race-sampler.ts): nearest-rank p50/p95/p99, counts over 20, 34 and 250 ms, hidden and loading intervals counted but never measured. Keeps 216,000 intervals per run (the web kept 36,000) |
+| `Core/Diagnostics/DiagnosticsSession.cs` | Record builder based on the [historical U0.10 collector](https://github.com/Albert-Gil/RoadsterRace/blob/a5ec9a2be2f269af4251cef7d8d4961758a7574b/src/app/benchmark.ts), including the U0.10.1 F1 correction: readings due every 15 s and at 10:00 of accumulated active time, never wall-clock time; the ten-minute reading is the first probe at or after the threshold |
 | `Core/Diagnostics/DiagnosticsExport.cs` | Deterministic, culture-independent JSON. Every null field is listed once in `unavailable` with its reason |
 | `Runtime/Diagnostics/DiagnosticsRecorder.cs` | Starts before the first scene. Measures `Update` intervals (Stopwatch), polls thermal state once a second, counts `Application.lowMemory`, keeps the screen awake, autosaves `roadster-u13-latest.json` when the app goes to the background |
 | `Runtime/Diagnostics/DiagnosticsOverlay.cs` | Status line plus **Export JSON** (share sheet) and **Copy JSON** (clipboard). Taps come from the Input System (EnhancedTouch, per touch ID); IMGUI only draws, because the Input System cannot feed IMGUI |
-| `Runtime/Plugins/iOS/RoadsterPerfProbe.mm` | `task_vm_info.phys_footprint`, `os_proc_available_memory`, `ProcessInfo.thermalState`, Low Power Mode, process start (`sysctl`), `hw.machine`, iOS version, build number, native screen, share sheet |
+| `Runtime/Plugins/iOS/RoadsterPerfProbe.mm` | `task_vm_info.phys_footprint`, `os_proc_available_memory`, `ProcessInfo.thermalState`, Low Power Mode, process start (`sysctl`), `hw.machine`, iOS version, build number, native screen, share sheet; historical reference: [Capacitor PerfProbe at ref-u0](https://github.com/Albert-Gil/RoadsterRace/blob/a5ec9a2be2f269af4251cef7d8d4961758a7574b/ios/App/App/SceneDelegate.swift) |
 
 **Fields compared with U0.10.** Same names and meanings unless listed. `memory` covers the whole Unity process (the web
 figure was the Capacitor process only), so never compare the two as totals. `launches[].processToPageMs` is process start

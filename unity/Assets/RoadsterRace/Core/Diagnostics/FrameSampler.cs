@@ -36,7 +36,7 @@ namespace RoadsterRace.Core.Diagnostics
 
     /// <summary>
     /// Classifies the intervals between drawn frames and keeps the U0.10 statistics. Pure and clock-free: the caller
-    /// passes the time of each drawn frame in ms. Mirrors src/presentation/race-sampler.ts: every active interval counts
+    /// passes the time of each drawn frame in ms. Follows the historical U0.10 web sampler (ref-u0: src/presentation/race-sampler.ts): every active interval counts
     /// however slow (no filter), percentiles are nearest-rank, hidden and loading intervals are counted but never enter
     /// the statistics. The sample cap is larger than the web's 36,000 so one twelve-minute run is not truncated.
     /// </summary>

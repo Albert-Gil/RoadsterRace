@@ -3,7 +3,7 @@ using RoadsterRace.Core.Diagnostics;
 
 namespace RoadsterRace.Tests.EditMode
 {
-    /// <summary>The frame statistics follow the web race sampler (src/presentation/race-sampler.ts) exactly.</summary>
+    /// <summary>The frame statistics follow the historical U0.10 web sampler (ref-u0: src/presentation/race-sampler.ts).</summary>
     public sealed class FrameSamplerTests
     {
         private static FrameSampler Filled(params double[] intervals)
