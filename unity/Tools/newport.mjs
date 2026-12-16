@@ -89,16 +89,18 @@ for (const [i, [x,z]] of [[-77,-13],[-77,8],[-50,46],[-32,54],[-10,55],[12,55],[
     key: i*1.7%2 < 1 ? 'palm-detailed-bend' : 'palm-detailed-straight' });
 }
 const { placements, boxes, islets } = newportLayout(NEWPORT.water, palms);
-const { id, version, roadWidth, startFinish, barriers } = track;
-assert.deepEqual(race.versions.track, { id, version });
-emit('Course.bytes', JSON.stringify({
-  id, version, roadWidth, startFinish, barriers, gateRules, left: derived.roadEdges[0], right: derived.roadEdges[1],
-  island: NEWPORT.island, islets, water: NEWPORT.water, camera: sceneTuning.camera,
-  envelope: RULES.hopLaunchSpeed**2/(2*FLIGHT_RULES.hopGravity) + FLIGHT_RULES.carHeight + .3,
-  paints: paintFinishes.slice(0,4).map(p=>p.color), scale: sceneTuning.vehicle.racingScale, lift: sceneTuning.vehicle.groundLift,
-  ticks: race.ticks, ...race.positions,
-// JsonUtility can leave an omitted Vector3 component uninitialized in a player.
-}, (_, v) => v && typeof v.x === 'number' && typeof v.z === 'number' ? { y: 0, ...v } : v));
+function course(file, { id, version, roadWidth, startFinish, barriers }, [left,right], race, scenery) {
+  assert.deepEqual(race.versions.track, { id, version });
+  assert.equal(race.positions.cars.length, 4);
+  emit(file, JSON.stringify({
+    id, version, roadWidth, startFinish, barriers, gateRules, left, right, ...scenery, camera: sceneTuning.camera,
+    envelope: RULES.hopLaunchSpeed**2/(2*FLIGHT_RULES.hopGravity) + FLIGHT_RULES.carHeight + .3,
+    paints: paintFinishes.slice(0,4).map(p=>p.color), scale: sceneTuning.vehicle.racingScale, lift: sceneTuning.vehicle.groundLift,
+    ticks: race.ticks, ...race.positions,
+  // JsonUtility can leave an omitted Vector3 component uninitialized in a player.
+  }, (_, v) => v && typeof v.x === 'number' && typeof v.z === 'number' ? { y: 0, ...v } : v));
+}
+course('Course.bytes', track, derived.roadEdges, race, { island: NEWPORT.island, islets, water: NEWPORT.water });
 emit('Tests/EditMode/Clean.bytes', JSON.stringify(clean));
 
 // Compressed native mesh streams. Each block contains pivot XYZ, radius, vertex/index counts,
@@ -157,6 +159,95 @@ car.mounts.forEach((m,i)=>{
   }
 });
 emit('Roadster.bytes',gzipSync(Buffer.concat([pack(body,undefined,body.mask),pack(brakes),...wheels])));
+await bakeTahoe();
 for (const clip of ['electric_motor','forward_thrust','hop_thrusters']) emit(clip+'.mp3',readFileSync('public/audio/'+clip+'.mp3'));
 emit('Barlow-SemiBold.ttf',readFileSync('public/assets/fonts/Barlow-SemiBold.ttf'));
 for (const license of ['RoadsterLAB','Barlow']) emit(license+'.bytes',readFileSync('public/licenses/'+license+'.txt','utf8').replaceAll('\r\n','\n'));
+
+async function bakeTahoe() {
+  const contract = fixture('tracks/snowy-tahoe.json','45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad');
+  const race = fixture('races/solo-normal-snowy-tahoe-1l.json.gz','51f3953e376d347af66d5cbd95e7fce63f37cf96443e54415da0bd21fa470a56');
+  const { contractToTrack } = await import('../../tools/track-contract.ts');
+  const { terrainElevation, terrainSurface } = await import('../../src/core/elevation.ts');
+  const { decodePositions } = await import('../../tools/reference-races.ts');
+  const { fitVehicleToSurface } = await import('../../src/presentation/vehicle-grounding.ts');
+  const { buildTahoe } = await import('../../src/presentation/tahoe.ts');
+  const { sceneryPalettes } = await import('../../src/presentation/themes.ts');
+  const { NullEngine } = await import('@babylonjs/core/Engines/nullEngine.js');
+  const { Scene } = await import('@babylonjs/core/scene.js');
+  const { Mesh } = await import('@babylonjs/core/Meshes/mesh.js');
+  const { Color3 } = await import('@babylonjs/core/Maths/math.color.js');
+  const track = contractToTrack(contract);
+  const engine = new NullEngine();
+  // Only geometry and vertex colours are imported. No canvas or GPU textures in Node.
+  engine.createCanvas = (width,height) => ({width,height,getContext:()=>({
+    putImageData(){}, fillRect(){}, createRadialGradient:()=>({addColorStop(){}}),
+  })});
+  engine.updateDynamicTexture = () => {};
+  globalThis.ImageData = class { constructor(w,h) { this.data = new Uint8ClampedArray(w*h*4); } };
+  const scene = new Scene(engine), palette = sceneryPalettes.alpine;
+  const venue = buildTahoe(scene,track,{scene:palette},new Map());
+  scene.onAfterRenderObservable.notifyObservers(scene);
+  await venue.lateShadowCasters;
+  venue.update(0,true);
+  assert(scene.getMeshByName('tahoe-snow-hills') && scene.getMeshByName('snow-laden-fir-forest'));
+  // The trace has absolute Y but no attitude. Bake the web tyre fit against the actual snow
+  // triangles at the same sample times. Keep airborne height and the raw trace independent.
+  const v = sceneTuning.vehicle, s = factor*v.racingScale;
+  const tyres = car.mounts.flatMap(m=>[-1,1].map(side=>({x:m.z*side*s,y:(m.y-m.r)*s,z:m.x*s})));
+  const fits = [], suspension = [];
+  const mm = n=>Math.round(n*1000)/1000;
+  for (const c of decodePositions(race.positions)) {
+    for (let i=0; i<c.x.length; i++) {
+      const pose = { x:c.x[i]/100, z:c.z[i]/100, heading:c.yaw[i]/1000 };
+      const fit = fitVehicleToSurface(pose,tyres,(x,z)=>venue.groundSurface.height(x,z),v.contactGap,v.suspensionTravel);
+      assert(fit);
+      const air = c.y[i]/100 > terrainElevation(pose,track)+.03;
+      fits.push({x:mm(-fit.pitch),y:mm(air ? v.groundLift : fit.y-c.y[i]/100),z:mm(fit.roll),w:mm(fit.surfaceY)});
+      const [x,y,z,w] = air ? [0,0,0,0] : fit.suspension.map(mm);
+      suspension.push({x,y,z,w});
+    }
+  }
+  const groups = [[],[],[]], lake = Color3.FromHexString(palette.water), packed = Color3.FromHexString(palette.asphalt);
+  for (const mesh of scene.meshes) {
+    if (!mesh.isEnabled() || !mesh.getTotalVertices()) continue;
+    const m = mesh.material;
+    // The two translucent lake overlays are coplanar. Flatten the shallows onto the
+    // lake colour and omit the competing depth decal in the opaque U1 material.
+    if (m.name === 'water-depth-alpine') continue;
+    const rgb = palette[m.name] ? Color3.FromHexString(palette[m.name]) : m.diffuseColor;
+    const shoulder = m.name === 'shoulder' && mesh.getVerticesData('position');
+    const colors = mesh.getVerticesData('color') ?? new Float32Array(mesh.getTotalVertices()*4).fill(1);
+    for (let i=0; i<colors.length; i+=4) {
+      // On steep bends the wider shoulder ribbon intersects the road. Match the packed
+      // snow inside its width without displacing either surface or the fitted tyres.
+      const j = i/4*3;
+      const tint = shoulder && terrainSurface({x:shoulder[j],z:shoulder[j+2]},track).roadDistance < track.roadWidth/2
+        ? packed : rgb;
+      colors[i] *= tint.r; colors[i+1] *= tint.g; colors[i+2] *= tint.b;
+      if (m.name === 'tahoe-shallows') {
+        const a = colors[i+3];
+        colors[i] = a*colors[i]+(1-a)*lake.r;
+        colors[i+1] = a*colors[i+1]+(1-a)*lake.g;
+        colors[i+2] = a*colors[i+2]+(1-a)*lake.b;
+      }
+    }
+    mesh.setVerticesData('color',colors);
+    if (!mesh.isVerticesDataPresent('uv')) mesh.setVerticesData('uv',new Float32Array(mesh.getTotalVertices()*2));
+    const group = ['asphalt','shoulder','tahoe-ruts','tahoe-course-dye'].includes(m.name) ? 0
+      : ['terrain','water','tahoe-fir'].includes(m.name) ? 1 : 2;
+    groups[group].push(mesh);
+  }
+  const blocks = groups.map(group=>{
+    const mesh = Mesh.MergeMeshes(group,false,true);
+    return pack({positions:mesh.getVerticesData('position'), normals:mesh.getVerticesData('normal'),
+      colors:mesh.getVerticesData('color'), indices:mesh.getIndices()});
+  });
+  emit('Alpine.bytes',gzipSync(Buffer.concat(blocks)));
+  const elevated = p => ({...p,y:terrainElevation(p,track)});
+  course('Tahoe.bytes',track,contract.derived.roadEdges.map(edge=>edge.map(elevated)),race,{
+    branch: Object.values(contract.derived.branchEdges).flat(2).map(elevated), fits, suspension,
+  });
+  scene.dispose();
+  engine.dispose();
+}
