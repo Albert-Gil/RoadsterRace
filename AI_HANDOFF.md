@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | U1.7 capped owner evidence validation | AI_HANDOFF.md, docs/benchmarks/, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 capped evidence recorded; remaining gates open
+
+- **Commits.** Claim `2fd603b`, evidence and plan `7d5fadb`, then this release. Documentation/diagnostic JSON only, `[skip ci]`; no Pages, IPA or Render deployment intended.
+- **Verified.** [U1.7 capped results](docs/benchmarks/2026-12-16-u1-7-capped-results.md): four original exports match the U1.5 build GUID/version; hosted run 49775786390 and all three jobs green. Selected segments total 3102.158 s, 186044 frames, 59.961–59.995 fps; nominal thermal state, no memory warnings; 30 intervals >20 ms, 9 >34 ms, maxima 23–297 ms. All four raw Git blobs match original bytes. Medium remains provisional, High candidate only. Rendering-only, not a gameplay speed-up.
+- **Remaining.** Rest intervals inferred from timestamps (3:15, 0:49, 1:42) are shorter than required 15 min; owner disposition or repeat needed. Installed App Size, separate max-refresh and touch-to-ink pending; U1.7 stays open. U1.7.3 separate Unity engineering turn; U1.7.1/2, U1.8/9 and GAME-06.5 unchanged; OPEN_ISSUES.md unchanged, OI-16 observation continues.
+- **Checks/tools.** Read complete AGENTS, applicable linked rules, PM role, current handoff, plan/queue, procedure, benchmark baseline, U1.5 provenance and routing provisions. Skill/plugin/MCP discovery; Plugin Management instructions read/applied; no specialist Unity skill needed for evidence-only work. Python parsed exact uploads, validated segment and probe clocks, calculated FPS/MiB and hashes. Local Git failed DNS; gh unavailable. Used connected GitHub exact-head claim/tree/commit/non-force ref update as in prior PM turn and owner-directed in-chat work; checked remote ownership, scoped compare, queue/plan and byte-identical raw blob read-back. Reused previous IPA inspection; no pnpm typecheck/test/build, browser, duel, legacy or Unity suites rerun (no executable changes), no new device runs.
+- **Next action.** Owner provides installed App Size and disposition of shortened rests; follow [U1.7 results](docs/benchmarks/2026-12-16-u1-7-capped-results.md). Remaining engineering enabler U1.7.3 is Unity / Claude Code CLI / Sonnet High, in its own approved turn.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.5 closed; U1.7 owner measurements queued
 
