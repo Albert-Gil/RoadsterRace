@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | U1.7 owner App Size evidence | AI_HANDOFF.md, docs/benchmarks/, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 installed App Size recorded
+
+- **Commits.** Claim `3865146`, evidence `63bac5c`, then this release. Docs only, `[skip ci]`; no deployment intended.
+- **Owner evidence.** Installed App Size 138.1 MB (owner report, no screenshot); web U0.10 17.7 MB, native about 7.80× larger (+120.4 MB). Unsigned IPA remains 42,937,078 bytes. Updated [results](docs/benchmarks/2026-12-16-u1-7-capped-results.md), procedure, queue and plan. No inference of acceptance of shortened rests.
+- **Checks/tools.** Reused prior PM rules and connector discovery; refreshed skill/tool inventory, verified remote claim, scoped compare, four document read-backs and unchanged OPEN_ISSUES.md. GitHub exact-head non-force ref updates; no new specialist skill needed. No executable changes, builds, engineering suites or physical runs.
+- **Remaining/next.** Owner disposition of rest deviation; U1.7.3 Unity / Claude Code CLI / Sonnet High enables the separate max-refresh and touch-to-ink evidence. U1.7 and U1 remain open; other queue items and OI-16 unchanged.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 capped evidence recorded; remaining gates open
 
