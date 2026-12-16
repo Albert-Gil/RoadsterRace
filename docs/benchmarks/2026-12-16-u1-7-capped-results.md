@@ -1,6 +1,6 @@
 # U1.7 — sustained capped iPhone rendering evidence (2026-12-16)
 
-**Partial evidence; U1.7 stays open.** Four owner exports meet the recorded capped segment criteria and 600 s minimum (each exceeds 720 s). Rest intervals were shorter than prescribed (see below); the PM records the observations without an owner disposition of that deviation. Installed App Size is recorded (138.1 MB, owner report 2026-12-16); separate maximum-refresh run and touch-to-ink evidence remain outstanding. See the [procedure](2026-12-16-u1-7-procedure.md) and [U1 plan](../plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility).
+**Closed by owner acceptance 2026-12-16.** See the [final maximum-refresh and latency evidence](#owner-closure-and-maximum-refresh-evidence-2026-12-16). Historical capped evidence follows. Four owner exports meet the recorded capped segment criteria and 600 s minimum (each exceeds 720 s). Rest intervals were shorter than prescribed (see below); the PM records the observations without an owner disposition of that deviation. Installed App Size is recorded (138.1 MB, owner report 2026-12-16); separate maximum-refresh and touch-to-ink evidence was subsequently supplied below. See the [procedure](2026-12-16-u1-7-procedure.md) and [U1 plan](../plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility).
 
 ## Provenance and selection
 
@@ -63,3 +63,47 @@ Renamed into the planned evidence matrix based on filename and matching segment;
 | tahoe mid 12 min.json | tahoe-mid.json | `8c7f0081e3c2d685290140c082abc762ede0461944d17a40d690b731c8a57aff` |
 
 Reproduction: parse each raw JSON, apply selection and probe rule above, calculate FPS, MiB and SHA-256; no raw intervals available to recalculate percentiles. PM checked with Python and independently matched Git blob SHAs. No executable changes, no new build or deployment.
+
+## Owner closure and maximum-refresh evidence (2026-12-16)
+
+Owner explicitly accepted and instructed closure of U1.7 after the three additional exports and the PM's recommendation to accept the shorter rests and omit the supplemental three-minute capped control. This is a documented deviation, not protocol compliance. The default capped mode is evidenced by the initial segments of the corrected build; no separate screenshot was supplied. The previous installed App Size of 138.1 MB is retained; no new installed-size observation.
+
+All three exports report iPhone17,2, iOS 27.2.1, Unity 6000.3.30f1, Metal, IL2CPP, 120 device maximum and build `unity-0.1.0-312afb16`, matching the previously verified corrected IPA (run 49853817810, engineering `25f229e`). Reused committed hosted and IPA inspection evidence; no new build.
+
+### Sustained native-max run
+
+[Tahoe Medium native-max raw export](results/u1-7/tahoe-mid-max-refresh.json), segment 3/3: four-car rendering-only replay, portrait, fixed camera, Medium start/end, scale 0.5 (660 × 1434), requested 120 equals device maximum. Exclude 7.914 s Newport and 7.608 s Tahoe capped setup. No hidden/loading intervals, resize, tier changes or truncation in selected segment; frames = totalFrames and end minus start racing clock = 732523 ms.
+
+| Target | Active s | Frames | Effective FPS | p50 / p95 / p99 / max (ms) | >20 / >34 ms | Peak total draws |
+| --- | ---: | ---: | ---: | --- | --- | ---: |
+| 60 (original capped Tahoe Medium) | 833.535 | 49987 | 59.970 | 16.655 / 17.112 / 17.408 / 285.284 | 13 / 3 | 57 |
+| 120 (corrected build) | 732.523 | 86861 | 118.578 | 8.328 / 8.911 / 12.658 / 48.604 | 53 / 1 | 55 |
+
+118.578 Update intervals/s (98.81% of 120 target); 53 >20 ms (0.0610%), one >34 ms (0.00115%). These thresholds were defined for capped 60, not a 120 Hz missed-frame metric. Display refresh and GPU timing are not measured. No full gameplay or energy-use claim.
+
+| Selected segment memory (MiB) | Start | 10-min probe | End | Sampled peak |
+| --- | ---: | ---: | ---: | ---: |
+| Native-max | 309.35 | 308.30 | 308.38 | 318.13 |
+
+Start clock 15522 ms; ten-minute threshold 615522 ms, first eligible probe at 630009 ms (14487 ms late); do not use session-wide tenMinute. 51 selected probes including duplicate boundary samples; all nominal, no memory warnings, Low Power Mode false. Cold launch Newport 2775 ms, boot 2153 ms; Tahoe switch 91 ms. No evidence of runaway footprint growth; no leak-free claim. The earlier web full-gameplay Tahoe Medium 48.3 FPS is not a like-for-like comparison with native replay.
+
+### Touch-to-ink CPU submission proxy
+
+Independent launches on Newport Medium, default capped and then native-max (max capture has a 2.499 s capped setup, followed by 23.808 s native-max at 119.708 effective FPS). The proxy is per launch, not per refresh segment; mode attribution assumes drawing occurred after the switch per procedure, not independently timestamped per stroke. No samples dropped or missing.
+
+| Mode / raw export | Strokes | Update median / min / max (ms) | Submission median / min / max (ms) |
+| --- | ---: | --- | --- |
+| [capped-60](results/u1-7/ink-proxy-capped-60.json) | 39 | 16.329 / 12.516 / 24.066 | 17.629 / 14.496 / 27.410 |
+| [native-max](results/u1-7/ink-proxy-max-refresh.json) | 59 | 17.399 / 16.995 / 26.129 | 19.104 / 18.395 / 28.015 |
+
+Median submission is 1.475 ms higher (+8.37%) at native-max; no improvement demonstrated. Cause unknown; no display latency, GPU execution, scan-out or panel response measured. Both captures exceed the minimum ten strokes. Tahoe ends 18:57:00.575 UTC; capped ink starts 18:57:46.374 (45.799 s gap); capped ink ends 18:58:12.445 and max ink starts 18:58:42.583 (30.138 s gap). Rest before Tahoe cannot be independently established; all sampled thermal states nominal. Battery %, charging, brightness, ambient conditions and screenshot remain unverified. Owner accepts deviations and waives optional control; no new measurements invented.
+
+### Original exports
+
+| File | SHA-256 | Git blob SHA |
+| --- | --- | --- |
+| [tahoe-mid-max-refresh.json](results/u1-7/tahoe-mid-max-refresh.json) | `312810e951fd0815016c73e70a1a159e5fb8c6efbdbe3756b6df42320943bdaa` | `a6c5682e728cdb878f176fb10e71315f2f5f5087` |
+| [ink-proxy-capped-60.json](results/u1-7/ink-proxy-capped-60.json) | `74d6c5ff33db6b196968ed32877a330233e72a0ae58ce65d89e4e9ed5780879d` | `163826ba3590efd75ef79e527d0da52004611c8c` |
+| [ink-proxy-max-refresh.json](results/u1-7/ink-proxy-max-refresh.json) | `25378ea34e88fb291af8d8c3443dc20bcfa5a3cd59f7a69c6b96d48abd2cbdd5` | `774aeb7dec1d34ed5c6b42cd11247d38ad77714b` |
+
+Python parsed the original uploads, computed hashes, selected segment and probes and recalculated FPS; connected GitHub blob IDs matched the original bytes. Preserve all seven raw exports. Medium and 60 FPS remain provisional defaults; native-max is a diagnostic/optional candidate, not an approved production configuration. High remains unqualified for sustained use. U1.7 closed; U1.7.1 cleanup eligible (separate turn), U1.7.2 deferred, U1.8 independent review and U1.9 owner configuration gate remain required. OI-16 and other issues unchanged.

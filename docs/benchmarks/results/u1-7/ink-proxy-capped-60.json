@@ -1,0 +1,383 @@
+{
+  "schema": 1,
+  "source": "unity-u1.3",
+  "scope": {
+    "memory": "physFootprintBytes is the whole Unity app process (task_vm_info.phys_footprint, what Xcode and jetsam count). Unity runs in one process, so unlike the web record's Capacitor-only number this includes the engine, GPU resources and the managed heap; never compare the two as totals. managedHeapBytes is the garbage-collected heap alone.",
+    "thermal": "ProcessInfo.thermalState: nominal, fair, serious or critical, as iOS reports it; not a temperature. Sampled once a second, so a change is stamped within about a second.",
+    "frames": "Intervals between Update calls (Stopwatch time) while a run is going, from the frame sampler; background, lock, focus-change and loading intervals are excluded. racingMs is accumulated active (measured) time. Jank: intervals over 20 ms (missed 60 Hz) and 34 ms (under 30 Hz). Percentiles are nearest-rank. Rendering-only replay, no simulation. peakDrawCalls includes the HUD and render passes. scale is the URP request relative to screen pixels. Render dimensions are derived from that request. cssWidth and cssHeight are in points.",
+    "coldLaunch": "From process start (sysctl) to the first managed code, and to the first Update of the bootstrap scene. pageToHomeMs is unavailable: the skeleton has no Home screen.",
+    "circuitLoad": "Boot measures first managed code to first Update. Circuit switches measure synchronous scene replacement."
+  },
+  "startedAt": "2026-12-16T18:57:46.374Z",
+  "buildId": "unity-0.1.0-312afb16",
+  "device": {
+    "machine": "iPhone17,2",
+    "systemName": "iOS",
+    "systemVersion": "27.2.1",
+    "appVersion": "0.1.0",
+    "appBuild": "0",
+    "nativeWidth": 1320,
+    "nativeHeight": 2868,
+    "maxFramesPerSecond": 120,
+    "unityVersion": "6000.3.30f1",
+    "graphicsApi": "metal",
+    "scriptingBackend": "il2cpp"
+  },
+  "launches": [
+    {
+      "at": "2026-12-16T18:57:46.375Z",
+      "processToPageMs": 442,
+      "pageToHomeMs": null,
+      "pageToSceneReadyMs": 2151,
+      "processToSceneReadyMs": 2593
+    }
+  ],
+  "circuitLoads": [
+    {
+      "circuitId": "coastal-launch",
+      "choice": "Medium",
+      "ms": 2151,
+      "boot": true
+    }
+  ],
+  "races": [
+    {
+      "circuitId": "coastal-launch",
+      "circuitName": "Newport Island",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Medium",
+      "renderer": "metal",
+      "refresh": {
+        "mode": "capped-60",
+        "targetFrameRate": 60
+      },
+      "endedAt": "2026-12-16T18:58:12.445Z",
+      "frames": {
+        "sessionStartLevel": "Medium",
+        "level": "Medium",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.5,
+        "renderWidth": 660,
+        "renderHeight": 1434,
+        "peakDrawCalls": 66,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 1540,
+        "totalFrames": 1540,
+        "truncated": false,
+        "frameP50Ms": 16.668,
+        "frameP95Ms": 17.503,
+        "frameP99Ms": 18.573,
+        "frameMaxMs": 287.085,
+        "racingMs": 26053,
+        "over20Frames": 7,
+        "over34Frames": 2,
+        "slowFrames": 1,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Medium",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 59.1,
+      "racingMsBefore": 0,
+      "start": {
+        "epochMs": 1797447466375,
+        "racingMs": 0,
+        "thermalState": "nominal",
+        "physFootprintBytes": 261113792,
+        "availableBytes": 3278878784,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 1495040
+      },
+      "end": {
+        "epochMs": 1797447492445,
+        "racingMs": 26053,
+        "thermalState": "nominal",
+        "physFootprintBytes": 297388016,
+        "availableBytes": 3242604560,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 4165632
+      },
+      "inProgress": false
+    }
+  ],
+  "racingMs": 26053,
+  "probes": [
+    {
+      "epochMs": 1797447466375,
+      "racingMs": 0,
+      "thermalState": "nominal",
+      "physFootprintBytes": 261113792,
+      "availableBytes": 3278878784,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 1495040
+    },
+    {
+      "epochMs": 1797447481391,
+      "racingMs": 15017,
+      "thermalState": "nominal",
+      "physFootprintBytes": 277694424,
+      "availableBytes": 3262298152,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3317760
+    },
+    {
+      "epochMs": 1797447492445,
+      "racingMs": 26053,
+      "thermalState": "nominal",
+      "physFootprintBytes": 297388016,
+      "availableBytes": 3242604560,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4165632
+    }
+  ],
+  "tenMinute": null,
+  "thermalChanges": [
+    {
+      "epochMs": 1797447466375,
+      "state": "nominal"
+    }
+  ],
+  "inkLatencyProxy": {
+    "kind": "input-to-ink-cpu-submission-proxy",
+    "displayLatency": false,
+    "definition": "Proxy only, not display latency: for the first ink point of each stroke, milliseconds from the touch event's own timestamp to the frame that gave the point to the ink line (updateMs) and to the end of that frame's render submission (submitMs). CPU-side clocks on one timeline; GPU work, scan-out and panel response are excluded, so a camera measurement is always larger.",
+    "strokes": 39,
+    "dropped": 0,
+    "updateMs": {
+      "count": 39,
+      "median": 16.329,
+      "min": 12.516,
+      "max": 24.066
+    },
+    "submitMs": {
+      "count": 39,
+      "median": 17.629,
+      "min": 14.496,
+      "max": 27.41
+    },
+    "samples": [
+      {
+        "updateMs": 23.954,
+        "submitMs": 25.752
+      },
+      {
+        "updateMs": 23.47,
+        "submitMs": 25.191
+      },
+      {
+        "updateMs": 23.486,
+        "submitMs": 24.936
+      },
+      {
+        "updateMs": 23.345,
+        "submitMs": 24.953
+      },
+      {
+        "updateMs": 15.068,
+        "submitMs": 16.579
+      },
+      {
+        "updateMs": 24.066,
+        "submitMs": 27.41
+      },
+      {
+        "updateMs": 13.567,
+        "submitMs": 14.573
+      },
+      {
+        "updateMs": 14.198,
+        "submitMs": 15.304
+      },
+      {
+        "updateMs": 14.951,
+        "submitMs": 16.467
+      },
+      {
+        "updateMs": 13.711,
+        "submitMs": 16.02
+      },
+      {
+        "updateMs": 20.609,
+        "submitMs": 21.903
+      },
+      {
+        "updateMs": 21.985,
+        "submitMs": 24.919
+      },
+      {
+        "updateMs": 13.326,
+        "submitMs": 16.878
+      },
+      {
+        "updateMs": 12.516,
+        "submitMs": 15.871
+      },
+      {
+        "updateMs": 20.944,
+        "submitMs": 22.701
+      },
+      {
+        "updateMs": 20.923,
+        "submitMs": 23.748
+      },
+      {
+        "updateMs": 12.661,
+        "submitMs": 15.992
+      },
+      {
+        "updateMs": 14.29,
+        "submitMs": 16.589
+      },
+      {
+        "updateMs": 23.545,
+        "submitMs": 26.12
+      },
+      {
+        "updateMs": 12.538,
+        "submitMs": 16.016
+      },
+      {
+        "updateMs": 16.329,
+        "submitMs": 17.629
+      },
+      {
+        "updateMs": 20.422,
+        "submitMs": 20.803
+      },
+      {
+        "updateMs": 12.531,
+        "submitMs": 16.157
+      },
+      {
+        "updateMs": 14.413,
+        "submitMs": 17.325
+      },
+      {
+        "updateMs": 20.425,
+        "submitMs": 20.814
+      },
+      {
+        "updateMs": 12.516,
+        "submitMs": 15.865
+      },
+      {
+        "updateMs": 20.326,
+        "submitMs": 20.683
+      },
+      {
+        "updateMs": 20.81,
+        "submitMs": 22.666
+      },
+      {
+        "updateMs": 20.998,
+        "submitMs": 23.139
+      },
+      {
+        "updateMs": 12.873,
+        "submitMs": 14.648
+      },
+      {
+        "updateMs": 12.793,
+        "submitMs": 14.496
+      },
+      {
+        "updateMs": 13.116,
+        "submitMs": 15.245
+      },
+      {
+        "updateMs": 21.348,
+        "submitMs": 24.231
+      },
+      {
+        "updateMs": 12.807,
+        "submitMs": 14.834
+      },
+      {
+        "updateMs": 21.36,
+        "submitMs": 22.986
+      },
+      {
+        "updateMs": 21.91,
+        "submitMs": 23.59
+      },
+      {
+        "updateMs": 13.227,
+        "submitMs": 15.434
+      },
+      {
+        "updateMs": 22.22,
+        "submitMs": 24.095
+      },
+      {
+        "updateMs": 13.7,
+        "submitMs": 15.613
+      }
+    ]
+  },
+  "unavailable": [
+    {
+      "path": "launches[].pageToHomeMs",
+      "reason": "The Unity skeleton has no Home screen."
+    },
+    {
+      "path": "races[].laps",
+      "reason": "The bootstrap scene has no race."
+    },
+    {
+      "path": "races[].cars",
+      "reason": "The bootstrap scene has no cars."
+    },
+    {
+      "path": "races[].frames.stepDownPending",
+      "reason": "Unity has no Auto graphics tier."
+    },
+    {
+      "path": "races[].frames.countdownFrames",
+      "reason": "The skeleton has no countdown phase."
+    },
+    {
+      "path": "races[].frames.otherFrames",
+      "reason": "The skeleton has no other race phases."
+    },
+    {
+      "path": "races[].frames.coveredFrames",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.coveredMs",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.lateStart",
+      "reason": "The skeleton has no race countdown to start late."
+    },
+    {
+      "path": "races[].frames.lateVisible",
+      "reason": "The skeleton has no race countdown to start late."
+    },
+    {
+      "path": "tenMinute",
+      "reason": "Fewer than ten minutes of active time were recorded."
+    }
+  ]
+}
