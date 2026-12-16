@@ -34,9 +34,10 @@ namespace RoadsterRace.Runtime.Newport
             _revision = -1;
         }
 
-        public void Refresh(TouchOwners touches, Camera camera)
+        /// <summary>True when the line was given new geometry this call.</summary>
+        public bool Refresh(TouchOwners touches, Camera camera)
         {
-            if (_revision == touches.Revision) return;
+            if (_revision == touches.Revision) return false;
             _revision = touches.Revision;
             _outline.positionCount = _line.positionCount = touches.Ink.Count;
             for (int i = 0; i < touches.Ink.Count; i++)
@@ -47,6 +48,7 @@ namespace RoadsterRace.Runtime.Newport
                 _outline.SetPosition(i,point+toward*12);
                 _line.SetPosition(i,point+toward*12.2f);
             }
+            return true;
         }
     }
 }

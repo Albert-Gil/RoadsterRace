@@ -189,6 +189,58 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator RefreshDefaultsToSixtyAndTheDiagnosticSwitchSplitsAndLabelsRuns()
+        {
+            var recorder = DiagnosticsRecorder.Instance;
+            var record = recorder.Session.Record;
+            Assert.AreEqual(60,Application.targetFrameRate);
+            Assert.AreEqual("capped-60",recorder.RefreshMode);
+            int start = record.Runs.Count;
+            void Tap(Control key)
+            {
+                var p = _scene.Layout[key].center;
+                Send(23,Phase.Began,p);
+                Send(23,Phase.Ended,p);
+            }
+            Tap(Control.Stats);
+            yield return null;
+            Tap(Control.Refresh);
+            yield return null;
+            Assert.AreEqual("native-max",recorder.RefreshMode);
+            int expected = RoadsterRace.Core.Diagnostics.RefreshModes.TargetFor("native-max",
+                new RoadsterRace.Runtime.Diagnostics.GenericDiagnosticsPlatform().ReadDevice().MaxFramesPerSecond
+                ?? Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value));
+            Assert.AreEqual(expected,Application.targetFrameRate);
+            Tap(Control.Refresh);
+            yield return null;
+            Assert.AreEqual("capped-60",recorder.RefreshMode);
+            Assert.AreEqual(60,Application.targetFrameRate);
+            Assert.AreEqual("capped-60",record.Runs[start].Context.RefreshMode);
+            Assert.AreEqual(60,record.Runs[start].EndEnvironment.TargetFrameRate);
+            Assert.AreEqual("native-max",record.Runs[start+1].Context.RefreshMode);
+            Assert.AreEqual(expected,record.Runs[start+1].EndEnvironment.TargetFrameRate);
+        }
+
+        [UnityTest]
+        public IEnumerator FirstInkOfAStrokeIsTimedFromTheTouchEvent()
+        {
+            var probe = DiagnosticsRecorder.Instance.InkLatency;
+            int before = probe.Samples.Count;
+            Vector2 gate = Camera.main.WorldToScreenPoint(_scene.Course.startFinish.center);
+            Send(31,Phase.Began,gate);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(before+1,probe.Samples.Count);
+            Assert.GreaterOrEqual(probe.Samples[before].UpdateMs,0);
+            Assert.Less(probe.Samples[before].UpdateMs,1000);
+            Send(31,Phase.Moved,gate+Vector2.right);
+            yield return null;
+            Assert.AreEqual(before+1,probe.Samples.Count,"later points of the same stroke are not first-ink samples");
+            Send(31,Phase.Ended,gate+Vector2.right);
+            yield return null;
+        }
+
+        [UnityTest]
         public IEnumerator TwoPadsAndDrawingKeepEveryHistoryRecordIncludingSameFrameLift()
         {
             var owners = _scene.Touches;

@@ -235,6 +235,56 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void EveryRunNamesItsRefreshModeAndTarget()
+        {
+            var session = DiagnosticsTestData.Started();
+            DiagnosticsTestData.Drive(session, 0, 2000);
+            session.EndRun(DiagnosticsTestData.Reading(), DiagnosticsTestData.Environment(), DiagnosticsTestData.EpochBase + 2000);
+            var context = DiagnosticsTestData.Context();
+            context.RefreshMode = RefreshModes.NativeMax;
+            var env = DiagnosticsTestData.Environment();
+            env.TargetFrameRate = 120;
+            session.BeginRun(context, DiagnosticsTestData.Reading(), env, DiagnosticsTestData.EpochBase + 2000);
+            session.Frame(2000);
+            DiagnosticsTestData.Drive(session, 2000, 2000, 1000.0 / 120);
+            session.EndRun(DiagnosticsTestData.Reading(), env, DiagnosticsTestData.EpochBase + 4000);
+            Dictionary<string, object> root = Parse(DiagnosticsExport.ToJson(session.Record));
+            Assert.AreEqual("capped-60", At(root, "races", 0, "refresh", "mode"));
+            Assert.AreEqual(60.0, At(root, "races", 0, "refresh", "targetFrameRate"));
+            Assert.AreEqual("native-max", At(root, "races", 1, "refresh", "mode"));
+            Assert.AreEqual(120.0, At(root, "races", 1, "refresh", "targetFrameRate"));
+            Assert.AreEqual(120.0, At(root, "races", 1, "frames", "targetFrameRate"));
+        }
+
+        [Test]
+        public void TheInkProxyIsExportedAndLabelledNotDisplayLatency()
+        {
+            var session = DiagnosticsTestData.Started();
+            var empty = Parse(DiagnosticsExport.ToJson(session.Record));
+            Assert.AreEqual("input-to-ink-cpu-submission-proxy", At(empty, "inkLatencyProxy", "kind"));
+            Assert.AreEqual(false, At(empty, "inkLatencyProxy", "displayLatency"));
+            Assert.AreEqual(0.0, At(empty, "inkLatencyProxy", "strokes"));
+            Assert.IsFalse(((List<object>)empty["unavailable"]).Cast<Dictionary<string, object>>()
+                .Any(u => ((string)u["path"]).StartsWith("inkLatencyProxy")), "an empty proxy adds no unavailable paths");
+
+            session.Record.InkLatency.Begin(10.000);
+            session.Record.InkLatency.InkUpdated(10.004);
+            session.Record.InkLatency.Submitted(10.009);
+            session.Record.InkLatency.Begin(11.000);
+            session.Record.InkLatency.InkUpdated(11.008);
+            Dictionary<string, object> root = Parse(DiagnosticsExport.ToJson(session.Record));
+            Assert.AreEqual(2.0, At(root, "inkLatencyProxy", "strokes"));
+            Assert.AreEqual(4.0, (double)At(root, "inkLatencyProxy", "samples", 0, "updateMs"), 1e-6);
+            Assert.AreEqual(9.0, (double)At(root, "inkLatencyProxy", "samples", 0, "submitMs"), 1e-6);
+            Assert.AreEqual(4.0, (double)At(root, "inkLatencyProxy", "updateMs", "median"), 1e-6);
+            Assert.AreEqual(8.0, (double)At(root, "inkLatencyProxy", "updateMs", "max"), 1e-6);
+            Assert.AreEqual(1.0, At(root, "inkLatencyProxy", "submitMs", "count"));
+            Assert.IsTrue(((List<object>)root["unavailable"]).Cast<Dictionary<string, object>>()
+                .Any(u => (string)u["path"] == "inkLatencyProxy.samples[].submitMs"));
+            StringAssert.Contains("not display latency", (string)At(root, "inkLatencyProxy", "definition"));
+        }
+
+        [Test]
         public void ASnapshotMarksTheOpenRunInProgress()
         {
             DiagnosticsSession session = Started();

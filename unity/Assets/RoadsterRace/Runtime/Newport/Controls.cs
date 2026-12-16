@@ -6,7 +6,7 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Circuit, Stats, Tier, Export, Copy }
+    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Circuit, Stats, Tier, Export, Copy, Refresh }
 
     // All layout and hit testing use bottom-left screen pixels. Only OnGUI flips Y.
     public sealed class Controls
@@ -14,7 +14,7 @@ namespace RoadsterRace.Runtime.Newport
         public readonly Rect Area, Safe;
         public readonly float Unit;
         public readonly bool Phone;
-        private readonly Rect[] _buttons = new Rect[(int)Control.Copy + 1];
+        private readonly Rect[] _buttons = new Rect[(int)Control.Refresh + 1];
 
         public Rect this[Control key] => _buttons[(int)key];
 
@@ -46,6 +46,7 @@ namespace RoadsterRace.Runtime.Newport
                 Mathf.Max(1,safe.width-left-right-2*margin), Mathf.Max(1,safe.height-bottom-top-2*margin));
             var stats = new DiagnosticsOverlayLayout(safe,(int)screen.x,(int)screen.y);
             _buttons[(int)Control.Tier] = new Rect(safe.center.x-65*u,safe.yMax-100*u,130*u,44*u);
+            _buttons[(int)Control.Refresh] = new Rect(safe.center.x-65*u,safe.yMax-152*u,130*u,44*u);
             _buttons[(int)Control.Export] = Flip(stats.Export,screen.y);
             _buttons[(int)Control.Copy] = Flip(stats.Copy,screen.y);
         }
@@ -58,6 +59,7 @@ namespace RoadsterRace.Runtime.Newport
             if (stats)
             {
                 if (this[Control.Tier].Contains(p)) return Control.Tier;
+                if (this[Control.Refresh].Contains(p)) return Control.Refresh;
                 if (this[Control.Export].Contains(p)) return Control.Export;
                 if (this[Control.Copy].Contains(p)) return Control.Copy;
                 return this[Control.Stats].Contains(p) ? Control.Stats : Control.None;

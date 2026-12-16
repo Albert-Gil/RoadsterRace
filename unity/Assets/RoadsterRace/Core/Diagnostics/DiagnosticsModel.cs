@@ -114,6 +114,8 @@ namespace RoadsterRace.Core.Diagnostics
         /// <summary>The Unity quality level in force (the web's graphics choice).</summary>
         public string Choice;
         public string Renderer;
+        /// <summary>U1.7.3 <see cref="RefreshModes"/> value in force for the whole run (a change ends the run).</summary>
+        public string RefreshMode;
     }
 
     /// <summary>The display and render setup at one moment of a run.</summary>
@@ -165,5 +167,7 @@ namespace RoadsterRace.Core.Diagnostics
         public readonly List<Probe> Probes = new List<Probe>();
         public Probe TenMinute;
         public readonly List<ThermalChange> ThermalChanges = new List<ThermalChange>();
+        /// <summary>U1.7.3 input-to-ink submission proxy (not display latency); one per launch.</summary>
+        public InkLatencyProbe InkLatency = new InkLatencyProbe();
     }
 }

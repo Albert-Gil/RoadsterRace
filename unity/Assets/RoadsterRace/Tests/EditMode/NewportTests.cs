@@ -123,6 +123,13 @@ namespace RoadsterRace.Tests.EditMode
                     Assert.GreaterOrEqual(button.height,44*scale);
                 }
                 Assert.That(layout[Control.Thrust].width/layout.Unit,Is.EqualTo(73.6f).Within(.01f));
+                // U1.7.3: the diagnostic rate switch sits under the Stats overlay's tier button, inside the safe area.
+                var rate = layout[Control.Refresh];
+                Assert.IsTrue(safe.Contains(rate.min) && safe.Contains(rate.max-Vector2.one));
+                Assert.IsFalse(rate.Overlaps(layout[Control.Tier]) || rate.Overlaps(layout[Control.Export]) || rate.Overlaps(layout[Control.Copy]));
+                Assert.AreEqual(Control.Refresh,layout.Hit(rate.center,true));
+                Assert.AreNotEqual(Control.Refresh,layout.Hit(rate.center,false));
+                Assert.GreaterOrEqual(rate.height,44*scale);
                 Assert.That(layout[Control.Hop].width/layout.Unit,Is.EqualTo(66).Within(.01f));
             }
             finally { DestroyCamera(camera); }

@@ -54,11 +54,33 @@ namespace RoadsterRace.Runtime.Diagnostics
         private int _cars;
         private string _circuitId = "bootstrap", _circuitName = "Bootstrap skeleton";
 
+        private string _refreshMode = RefreshModes.Capped60;
         private string _tier;
         private float _renderScale = 1;
         private ProfilerRecorder _drawCalls;
         private long? _peakDrawCalls;
         private int _firstSample;
+
+        /// <summary>The U1.7.3 mode of the open run (capped-60 until a diagnostic run selects native-max).</summary>
+        public string RefreshMode => _refreshMode;
+
+        /// <summary>The input-to-ink submission proxy (U1.7.3); exported with the record. Not display latency.</summary>
+        public InkLatencyProbe InkLatency { get; } = new InkLatencyProbe();
+
+        /// <summary>
+        /// Diagnostic refresh switch. The open run ends with the old target, then the target is applied and a new run begins,
+        /// so every run has one mode and one target. Awake keeps the 60 fps default; nothing else changes the target.
+        /// </summary>
+        public void SetRefresh(string mode, int target)
+        {
+            if (mode == _refreshMode && target == Application.targetFrameRate) return;
+            bool running = _firstFrameSeen && _session.Running;
+            if (running) _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            Application.targetFrameRate = target;
+            _refreshMode = mode;
+            if (running) BeginRun();
+            if (_session != null) _status = StatusLine();
+        }
 
         public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0)
         {
@@ -161,6 +183,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             _managedStartEpochMs = managedStartEpochMs;
             _session = new DiagnosticsSession(BuildId(), _epochMs());
             _session.SetDevice(_platform.ReadDevice());
+            _session.Record.InkLatency = InkLatency;
             _lastWidth = Screen.width;
             _lastHeight = Screen.height;
             _nextPollMs = _clockMs() + PollIntervalMs;
@@ -291,7 +314,8 @@ namespace RoadsterRace.Runtime.Diagnostics
                 ? (_lastReading.PhysFootprintBytes.Value / 1048576.0).ToString("0") + " MB"
                 : "n/a";
             return "Run " + _runNumber + " · " + Mathf.FloorToInt((float)(seconds / 60)).ToString("00") + ":" + Mathf.FloorToInt((float)(seconds % 60)).ToString("00")
-                + " active · " + fps.ToString("0.0") + " fps\nthermal " + thermal + " · memory " + memory
+                + " active · " + fps.ToString("0.0") + " fps\nrefresh " + _refreshMode + " @ " + Application.targetFrameRate + " · ink proxy " + InkLatency.Samples.Count
+                + "\nthermal " + thermal + " · memory " + memory
                 + (_lastExport.Length > 0 ? "\n" + _lastExport : string.Empty);
         }
 
@@ -314,6 +338,7 @@ namespace RoadsterRace.Runtime.Diagnostics
                 Orientation = Screen.width >= Screen.height ? "landscape" : "portrait",
                 Choice = QualityName(),
                 Renderer = DiagnosticsPlatforms.GraphicsApi(),
+                RefreshMode = _refreshMode,
             };
         }
 

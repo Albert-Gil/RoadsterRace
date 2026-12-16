@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text;
 
 namespace RoadsterRace.Core.Diagnostics
@@ -35,6 +36,12 @@ namespace RoadsterRace.Core.Diagnostics
         public static readonly string ScopeCircuitLoad =
             "Boot measures first managed code to first Update. Circuit switches measure synchronous scene replacement.";
 
+        public static readonly string ScopeInkLatency =
+            "Proxy only, not display latency: for the first ink point of each stroke, milliseconds from the touch event's own timestamp "
+            + "to the frame that gave the point to the ink line (updateMs) and to the end of that frame's render submission "
+            + "(submitMs). CPU-side clocks on one timeline; GPU work, scan-out and panel response are excluded, so a camera measurement "
+            + "is always larger.";
+
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 
         private static readonly Dictionary<string, string> Reasons = new Dictionary<string, string>
@@ -56,6 +63,7 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].frames.coveredMs"] = "The skeleton has no full-screen panels over a race.",
             ["races[].frames.lateStart"] = "The skeleton has no race countdown to start late.",
             ["races[].frames.lateVisible"] = "The skeleton has no race countdown to start late.",
+            ["inkLatencyProxy.samples[].submitMs"] = "The render pipeline reported no end of submission for that frame.",
         };
 
         public static string FileName(DiagnosticsRecord record, long nowEpochMs)
@@ -154,7 +162,42 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("racingMs", r.ActiveMs)
                 .Add("probes", probes)
                 .Add("tenMinute", r.TenMinute != null ? BuildProbe(r.TenMinute) : null)
-                .Add("thermalChanges", thermal);
+                .Add("thermalChanges", thermal)
+                .Add("inkLatencyProxy", BuildInkLatency(r.InkLatency));
+        }
+
+        private static JObj BuildInkLatency(InkLatencyProbe probe)
+        {
+            probe = probe ?? new InkLatencyProbe();
+            var samples = new List<object>();
+            var updates = new List<double>();
+            var submits = new List<double>();
+            foreach (InkLatencyProbe.Sample sample in probe.Samples)
+            {
+                samples.Add(new JObj().Add("updateMs", Round(sample.UpdateMs)).Add("submitMs", Round(sample.SubmitMs)));
+                updates.Add(sample.UpdateMs);
+                if (sample.SubmitMs.HasValue) submits.Add(sample.SubmitMs.Value);
+            }
+            var result = new JObj()
+                .Add("kind", "input-to-ink-cpu-submission-proxy")
+                .Add("displayLatency", false)
+                .Add("definition", ScopeInkLatency)
+                .Add("strokes", probe.Samples.Count)
+                .Add("dropped", probe.Dropped);
+            if (updates.Count > 0)
+            {
+                result.Add("updateMs", Summary(updates)).Add("submitMs", submits.Count > 0 ? Summary(submits) : new JObj().Add("count", 0));
+            }
+            return result.Add("samples", samples);
+        }
+
+        private static JObj Summary(List<double> values)
+        {
+            return new JObj()
+                .Add("count", values.Count)
+                .Add("median", Round(InkLatencyProbe.Median(values)))
+                .Add("min", Round(values.Min()))
+                .Add("max", Round(values.Max()));
         }
 
         private static JObj BuildDevice(DeviceInfo d)
@@ -242,6 +285,7 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("orientation", c.Orientation)
                 .Add("choice", c.Choice)
                 .Add("renderer", c.Renderer)
+                .Add("refresh", new JObj().Add("mode", c.RefreshMode).Add("targetFrameRate", end.TargetFrameRate))
                 .Add("endedAt", Iso(run.EndedAtEpochMs))
                 .Add("frames", frames)
                 .Add("effectiveFps", effectiveFps)

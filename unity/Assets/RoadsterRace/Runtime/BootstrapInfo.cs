@@ -2,9 +2,11 @@ using System;
 using System.IO;
 using System.Text;
 using RoadsterRace.Core;
+using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.EnhancedTouch;
 using Touch = UnityEngine.InputSystem.EnhancedTouch.Touch;
@@ -143,6 +145,7 @@ namespace RoadsterRace.Runtime
             Touch.onFingerDown += FingerEvent;
             Touch.onFingerMove += FingerEvent;
             Touch.onFingerUp += FingerEvent;
+            RenderPipelineManager.endContextRendering += RenderSubmitted;
         }
 
         private void OnDisable()
@@ -150,6 +153,7 @@ namespace RoadsterRace.Runtime
             Touch.onFingerDown -= FingerEvent;
             Touch.onFingerMove -= FingerEvent;
             Touch.onFingerUp -= FingerEvent;
+            RenderPipelineManager.endContextRendering -= RenderSubmitted;
             InputSystem.settings.disableRedundantEventsMerging = _mergingDisabled;
             EnhancedTouchSupport.Disable();
             Touches.CancelAll();
@@ -181,6 +185,23 @@ namespace RoadsterRace.Runtime
             _audio?.SetInterrupted(_paused || _unfocused);
         }
 
+        // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
+        private void RenderSubmitted(ScriptableRenderContext context, System.Collections.Generic.List<Camera> cameras)
+        {
+            DiagnosticsRecorder.Instance?.InkLatency.Submitted(Time.realtimeSinceStartupAsDouble);
+        }
+
+        // Diagnostic only: the default stays 60 (Awake); a tap on Stats > Refresh switches the open run's mode and target.
+        private void ToggleRefresh()
+        {
+            var recorder = DiagnosticsRecorder.Instance;
+            if (!recorder) return;
+            string mode = RefreshModes.Next(recorder.RefreshMode);
+            int? max = _platform.ReadDevice().MaxFramesPerSecond;
+            if (!max.HasValue || max.Value <= 0) max = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
+            recorder.SetRefresh(mode,RefreshModes.TargetFor(mode,max));
+        }
+
         private void FingerEvent(Finger finger)
         {
             // Callback per history record, including several moves and the lift within one frame.
@@ -201,7 +222,11 @@ namespace RoadsterRace.Runtime
             if (phase == Phase.Began) _audio.Gesture();
             var hit = Layout.Hit(position,_stats && _stats.Visible);
             if (Course.Tahoe && (hit == Control.Drawing || hit == Control.Trace)) hit = Control.None;
+            int revision = Touches.Revision;
             var command = Touches.Receive(id,phase,time,hit,CourseView.Ground(_camera,position),Course);
+            // U1.7.3 proxy: the first ink point of a stroke, stamped with the touch event's own time.
+            if (phase == Phase.Began && Touches.Revision != revision && Touches.Ink.Count == 1)
+                DiagnosticsRecorder.Instance?.InkLatency.Begin(time);
             if (command == Control.None) return;
             _audio.Press(command);
             switch (command)
@@ -215,6 +240,9 @@ namespace RoadsterRace.Runtime
                     LoadCircuit(!Course.Tahoe);
                     Reframe();
                     Notice(Course.Name);
+                    break;
+                case Control.Refresh:
+                    ToggleRefresh();
                     break;
                 case Control.Cars:
                     SetCars(CarCount == 4 ? 1 : 4);
@@ -266,14 +294,15 @@ namespace RoadsterRace.Runtime
                 _views[i].Present(pose,Course,i,_elapsed);
                 if (i == 0) _audio.Motor(pose.Speed);
             }
-            _ink.Refresh(Touches,_camera);
+            if (_ink.Refresh(Touches,_camera)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
             if (_gate) _gate.gameObject.SetActive(!Touches.Held(Control.Drawing));
         }
 
         private void OnGUI()
         {
             if (Layout != null) _hud.Draw(Layout,Touches,CarCount,_views[0].Paint,_audio.Muted,
-                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : "",Course.Tahoe,_rendering.Tier);
+                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : "",Course.Tahoe,_rendering.Tier,
+                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate));
         }
     }
 }

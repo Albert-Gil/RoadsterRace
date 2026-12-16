@@ -55,6 +55,7 @@ namespace RoadsterRace.Tests.EditMode
                 Orientation = orientation,
                 Choice = "Mobile",
                 Renderer = "metal",
+                RefreshMode = RefreshModes.Capped60,
             };
         }
 

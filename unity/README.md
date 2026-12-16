@@ -20,6 +20,73 @@ Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS B
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
 
+## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
+
+[Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
+[U1.7 procedure](../docs/benchmarks/2026-12-16-u1-7-procedure.md#remaining-u17-evidence--frame-cap-and-latency).
+Diagnostic only; no gameplay, physics, art or graphics default changes.
+
+| Part | What it does |
+| --- | --- |
+| `Core/Diagnostics/RefreshModes.cs` | `capped-60` (default) and `native-max`. `TargetFor` returns 60 unless native-max is selected and the display reports more than 60, never below 60 |
+| `DiagnosticsRecorder.SetRefresh` | Ends the open run with the old target, sets `Application.targetFrameRate`, begins a new run. Each run therefore has one mode and one target. `BootstrapInfo.Awake` still sets 60; nothing else changes the target |
+| **Stats › Rate** (`Control.Refresh`) | Toggles the mode. The label reads `Rate · 60` or `Rate · MAX 120`. The device maximum is `UIScreen.maximumFramesPerSecond` (`device.maxFramesPerSecond`), falling back to `Screen.currentResolution` in the Editor |
+| `Core/Diagnostics/InkLatencyProbe.cs` | Input-to-ink submission proxy, below |
+
+**Export fields.** Every `races[]` entry has `refresh.mode` (`capped-60` or `native-max`) and `refresh.targetFrameRate`
+(the request for that run; `frames.targetFrameRate` is unchanged and equal). The overlay status shows
+`refresh <mode> @ <target>`. Achieved rates are `effectiveFps` and the frame percentiles, never the target.
+Unity clamps a request to `UIScreen.maximumFramesPerSecond`, and its iOS player lowers the rate itself under thermal
+pressure, so a `native-max` run can legitimately record less than the device maximum. `Info.plist` already carries
+`CADisableMinimumFrameDurationOnPhone` (verified in the exported Xcode project), which iPhone needs for rates above 60.
+Report what was measured; a 120 target is not a 120 fps claim.
+
+**Input-to-ink submission proxy (not display latency).** For the first ink point of each stroke (Newport, inside the green
+start region), `inkLatencyProxy.samples[]` holds `updateMs`: touch event timestamp to the frame that gave the point to the
+ink line, and `submitMs`: touch event timestamp to the end of that frame's render submission
+(`RenderPipelineManager.endContextRendering`). Touch timestamps and `Time.realtimeSinceStartupAsDouble` share one clock.
+Both are CPU-side. GPU time, scan-out and panel response are excluded, so a camera measurement of contact to first
+visible ink is always larger. Use the proxy only when no high-frame-rate camera is available, and never call it display
+latency. The record keeps 200 strokes (`dropped` counts the rest), with `strokes`, and median, min and max per field.
+`submitMs` stays null (listed in `unavailable`) for a sample whose frame reported no submission. One record covers one app
+launch, so use one launch per refresh mode when comparing.
+
+### U1.7.3 owner procedure (iPhone 16 Pro Max)
+
+Install the hosted IPA named in the evidence below (Sideloadly steps under *Owner gate*). Conditions are those of
+U1.7 steps 2 to 5 (battery at least 80%, unplugged, Low Power Mode off, Auto-Brightness off, brightness about 50%,
+nominal starting thermal state, 15 minutes rest between runs, portrait, no rotation or input during a run).
+The capped records were measured on build `unity-0.1.0-777a5a1b`; this build differs only by the diagnostic switch
+and probe, and it records its own build ID in each export.
+
+**Run A — Tahoe, Medium, four cars, native maximum refresh (required).**
+
+1. Force-quit, wait 10 seconds, launch and wait for the first scene. Tap **Stats**. Read the status: it must say
+   `refresh capped-60 @ 60`, and the button `Rate · 60`. Screenshot it: this is the default-unchanged check.
+2. Tap **Close**, tap **Tahoe**. Tap **Stats**, confirm `Tier · Medium` and **4 cars** (Cars button when Stats is closed).
+3. In Stats tap **Rate** once. It must read `Rate · MAX 120` and the status `refresh native-max @ 120`. Tap **Close**.
+   Start the 12-minute timer now: the Rate tap began the measured segment.
+4. Leave the four-car replay untouched for 12 minutes (Stats closed, no rotation, input, notification, pause or lock).
+5. Tap **Stats**, **Export JSON** and save as `tahoe-mid-max-refresh.json` (Files or Mail). Keep it unmodified.
+6. Check the export: one eligible `races[]` segment of at least 600000 ms with `circuitId` Tahoe,
+   `rendering-only-replay-4`, `refresh.mode` `native-max`, `refresh.targetFrameRate` (expect 120, equal to
+   `device.maxFramesPerSecond`), `frames.targetFrameRate` equal, no resize, hidden or loading intervals. Report
+   `effectiveFps`, p50/p95/p99/max, counts over 20 and 34 ms, peak draw calls, thermal states and memory as in U1.7 step 5.
+
+**Run B — touch-to-ink proxy (only if no high-frame-rate camera; about 5 minutes; not replay data).**
+
+1. Launch (Newport, default capped, four cars). Leave Stats closed. Draw at least **10 separate strokes**: put a finger
+   inside the green start region, drag a short way across the gate, lift, wait a second, repeat.
+2. **Stats › Export JSON**, save as `ink-proxy-capped-60.json`. Check `refresh.mode` `capped-60` in the open run and
+   `inkLatencyProxy.strokes` of at least 10.
+3. Force-quit, relaunch, tap **Stats › Rate** (must read `Rate · MAX 120`), **Close**, draw another 10 or more
+   strokes the same way, export as `ink-proxy-max-refresh.json`.
+4. Send both. Report `updateMs` and `submitMs` median, min and max for each. The two refresh modes may differ by up to
+   one frame period (16.7 ms at 60, 8.3 ms at 120); the proxy cannot say what the screen showed.
+
+Send the exports plus any screenshots, iOS version, App Size if it changed, and any deviation to the PM. Do not
+rename fields or edit the JSON. U1.7 stays open until the PM records this evidence and the owner decides on the shortened rest intervals.
+
 ## U1.5 mobile rendering
 
 **Validated and closed 2026-12-16.** [Six iPhone measurements and verified IPA provenance](../docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md); Medium remains provisional, High is a candidate for sustained testing. In [Bootstrap](Assets/RoadsterRace/Runtime/BootstrapInfo.cs) open
@@ -577,7 +644,7 @@ Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
 node -e "const fs=require('fs'),s=new Set();const w=(o,p)=>{if(Array.isArray(o)){for(const x of o)w(x,p+'[]');return}if(o&&typeof o==='object')for(const[k,v]of Object.entries(o)){const q=p?p+'.'+k:k;s.add(q);w(v,q)}};for(const f of['newport-auto','newport-mid','tahoe-auto','tahoe-mid'])w(JSON.parse(fs.readFileSync('docs/benchmarks/results/u0-10/'+f+'.json','utf8')),'');console.log([...s].filter(p=>!/\.(changesDuring|changesBefore)\[\]\./.test(p)).sort().join('\n'))"
 ```
 
-**Limits.** Frame times are main-loop intervals at `Application.targetFrameRate` 60, not GPU or display-presentation
+**Limits.** Frame times are main-loop intervals at `Application.targetFrameRate` 60 (unless the U1.7.3 diagnostic Rate switch is on; see `refresh` in each run), not GPU or display-presentation
 times. Thermal changes are stamped within about one second. One record per launch: relaunching starts a new record (the
 autosave file is overwritten). The skeleton has no simulation, so these are skeleton numbers; U1.7 measures the U1.4/U1.5
 scenes. iPad is untested (U1.7.2).
