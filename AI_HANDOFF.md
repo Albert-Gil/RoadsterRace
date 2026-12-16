@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | U1.7 owner acceptance and evidence closure | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/benchmarks/2026-12-16-u1-7-*.md, docs/benchmarks/results/u1-7/ |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 owner acceptance and closure
+
+- **Commits.** Claim `24b3f18`, evidence and plan `b873a9a`, then this release. Documentation/raw benchmark JSON only, `[skip ci]`; no executable change, deployment or build initiated.
+- **Closed U1.7.** Owner explicitly accepted and instructed closure after the PM recommendation to accept shortened rests and omit optional control. [Final record](docs/benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16): corrected build `unity-0.1.0-312afb16`, Tahoe Medium 732.523 s, 86861 frames, 118.578 effective Update FPS, nominal thermal throughout, no warnings. Ink proxy 39/59 strokes, median submission 17.629/19.104 ms; no measured display latency or proxy improvement. Preserve four earlier capped captures and three additional byte-identical exports, original App Size 138.1 MB. No screenshot or new size measurement; default mode evidenced by initial segments. Medium/60 provisional; native-max and High not production-approved.
+- **Checks/tools.** Read AGENTS, PM role, current holder, queue, approved plan, routing, benchmark procedure and evidence; discovered skill and connector catalog. Python parsed exact uploads and computed hashes, selected probe clocks, frame rate and footprint. Connected GitHub exact-head claim/tree/commit/non-force ref updates, scoped compare, plan/queue read-back and three blob SHA matches against original bytes; OPEN_ISSUES.md unchanged. Reused existing corrected IPA inspection and engineering checks. No new Unity or pnpm suites, browser/duel/legacy checks, local build or deployment (docs/evidence only). Native migration overview and Unity README not edited; canonical detailed plan and evidence updated.
+- **Next.** U1.7.1 queued (Q111 A); owner grants one-off permission for SAVE_SCHEMAS.md before that edit, then `.\tools\launch-codex.ps1 -Agent developer -Task U1.7.1 -Model gpt-6.2-sol -Effort high`. U1.7.2 deferred, U1.8 review and U1.9 gate remain; GAME-06.5 proposals and all outstanding issues including OI-16 unchanged.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.7.3 closure and GAME-06.5 follow-up planning
 
