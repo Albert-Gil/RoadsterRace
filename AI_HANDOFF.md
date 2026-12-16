@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-16 | — | — |
+| Claude Code (Developer) | 2026-12-16 | U1.7.1 remove temporary web benchmark tooling | `src/app/benchmark*.ts`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `ios/App/App/SceneDelegate.swift`, `fixtures/reference/**`, `tools/reference-manifest.ts`, `tests/unit/**`, `docs/unity/SAVE_SCHEMAS.md` (one-off owner permission 2026-12-16) |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
