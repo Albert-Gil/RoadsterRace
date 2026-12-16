@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-16 | U1.7.1.1 owner-directed stale benchmark reference cleanup | unity/** (documentation and comments only), AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (Unity) — U1.7.1.1 stale benchmark reference cleanup
+
+- **Commits.** Claim `cb3ff5f`, cleanup `1d0072b`, then this release. Documentation/comments only, `[skip ci]`; no build or deployment initiated.
+- **Closed owner-directed follow-up.** Updated unity/README.md, DiagnosticsSession.cs, FrameSampler.cs, FrameSamplerTests.cs and RoadsterPerfProbe.mm. References to the removed web collector, historical sampler and Capacitor PerfProbe are explicitly historical and anchored to ref-u0 (immutable commit `a5ec9a2` in README links). Clarified the ten-minute sample threshold; retained the independent Unity probe and all code/test behavior. This addresses the stale-reference finding from U1.7.1; no product or configuration change.
+- **Checks/tools.** Reused AGENTS and routing rules from immediately preceding PM turn; refreshed working agreement, Unity role/roster, handoff, plan/queue, migration gate and ADR-0012; discovered skills/connectors. Used connected GitHub search for benchmark.ts, benchmark-runtime, race-sampler.ts, PerfProbe, SceneDelegate.swift, bench-export and roadster-u010-benchmark, verified three historical targets at ref-u0, scoped exact-head commit and read-back/compare. Compared all non-comment lines in the four source/test files before/after; identical. Tag, benchmark evidence, OPEN_ISSUES and queue unchanged. No Unity Editor, pnpm typecheck/test/build, legacy, browser, duel or device reruns (no executable/test logic changed). No specialist Editor skill or delegate needed.
+- **Next.** U1.8 remains queued, owner selected Claude Code Reviewer / Opus High; synchronize main before starting. Reviewer can verify this narrow cleanup instead of treating the old references as open. U1.7.1 remains closed, U1.7.2 deferred, U1.9 gate mandatory. PM can reconcile the historical closure note with this completed follow-up during its next planning turn.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.7.1 formal closure
 
