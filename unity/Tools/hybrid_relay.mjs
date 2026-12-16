@@ -44,8 +44,49 @@ export function checkLocation(url) {
 async function github(path, accept = 'application/vnd.github+json') {
   const response = await fetch(api + path, { redirect: 'manual', signal: AbortSignal.timeout(30000),
     headers: { Authorization: 'Bearer ' + env.GH_TOKEN, Accept: accept } });
-  if (response.status !== 302 && response.status !== 200) throw new Error('api');
+  if (response.status !== 302 && response.status !== 200) throw Object.assign(new Error('api'), { status: response.status });
   return response;
+}
+
+// OI-16: the peer download alone failed twice, within a second of the listing. Retry only that operation.
+const peerAttempts = 3;
+const peerPauseMs = 3000;
+
+// Evidence is a fixed vocabulary: never the error text, a URL, a header or a token.
+function cause(error) {
+  if (error?.code === 'ERR_ASSERTION') return 'check';
+  if (error?.status) return 'http-' + error.status;
+  if (error?.name === 'TimeoutError' || error?.name === 'AbortError') return 'timeout';
+  return error instanceof TypeError ? 'network' : 'error';
+}
+
+// Failed checks and authentication or authorization refusals are final; the digest is outside this operation.
+const final = error => error?.code === 'ERR_ASSERTION' || error?.status === 401 || error?.status === 403;
+
+async function download(id) {
+  const reply = await github('/actions/artifacts/' + id + '/zip');
+  assert.equal(reply.status, 302);
+  const target = new URL(reply.headers.get('location'));
+  assert.equal(target.protocol, 'https:');
+  const data = await fetch(target, {redirect:'error', signal: AbortSignal.timeout(30000)});
+  if (data.status !== 200) throw Object.assign(new Error('download'), { status: data.status });
+  return Buffer.from(await data.arrayBuffer());
+}
+
+async function downloadWithRetry(run, id) {
+  for (let attempt = 1; ; attempt++) {
+    const tag = 'RELAY run=' + run + ' stage=peer-download attempt=' + attempt + '/' + peerAttempts;
+    try {
+      const zip = await download(id);
+      if (attempt > 1) console.log(tag + ' outcome=ok');
+      return zip;
+    } catch (error) {
+      const retry = attempt < peerAttempts && !final(error);
+      console.log(tag + ' outcome=' + (retry ? 'retry' : 'fail') + ' cause=' + cause(error));
+      if (!retry) throw error;
+      await sleep(peerPauseMs);
+    }
+  }
 }
 
 // Only the other job on this exact run can create the immutable message. Never extract a ZIP to disk.
@@ -58,13 +99,7 @@ async function message(run, name) {
     const item = list.artifacts[0];
     assert.ok(item.name === name && !item.expired && item.size_in_bytes <= 16384 && Number.isSafeInteger(item.id));
     stage = 'peer-download';
-    const reply = await github('/actions/artifacts/' + item.id + '/zip');
-    assert.equal(reply.status, 302);
-    const target = new URL(reply.headers.get('location'));
-    assert.equal(target.protocol, 'https:');
-    const data = await fetch(target, {redirect:'error', signal: AbortSignal.timeout(30000)});
-    assert.equal(data.status, 200);
-    const zip = Buffer.from(await data.arrayBuffer());
+    const zip = await downloadWithRetry(run, item.id);
     stage = 'peer-integrity';
     assert.ok(zip.length <= 16384);
     assert.equal('sha256:' + createHash('sha256').update(zip).digest('hex'), item.digest);

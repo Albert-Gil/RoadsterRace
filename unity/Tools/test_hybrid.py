@@ -503,9 +503,20 @@ import cp from 'node:child_process';
 import {syncBuiltinESMExports} from 'node:module';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import timers from 'node:timers/promises';
 const fake = JSON.parse(process.env.FAKE);
 cp.execFileSync = (command, args) => readFileSync(args[1]);
+timers.setTimeout = async ms => { console.error('SLEEP ' + ms); };
 syncBuiltinESMExports();
+// zip and storage: comma list, one outcome per request (ok, reset, timeout, an HTTP status, http-redirect).
+const plans = {zip: (fake.zip ?? '').split(',').filter(Boolean), storage: (fake.storage ?? '').split(',').filter(Boolean)};
+const step = kind => {
+  console.error('REQUEST ' + kind);
+  const outcome = plans[kind].shift() ?? 'ok';
+  if (outcome === 'reset') throw new TypeError('fetch failed');
+  if (outcome === 'timeout') throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+  return outcome;
+};
 const redirect = location => new Response(null, {status: 302, headers: {location}});
 globalThis.fetch = async input => {
   const url = new URL(input);
@@ -515,9 +526,17 @@ globalThis.fetch = async input => {
     return Response.json({total_count: 1, artifacts: [{name, id: 5, expired: false, size_in_bytes: 100,
       digest: 'sha256:' + digest}]});
   }
-  if (url.pathname.endsWith('/artifacts/5/zip')) return redirect('https://storage.example/peer');
+  if (url.pathname.endsWith('/artifacts/5/zip')) {
+    const outcome = step('zip');
+    if (outcome === 'http-redirect') return redirect('http://storage.example/peer');
+    return /^\\d+$/.test(outcome) ? new Response(null, {status: Number(outcome)}) : redirect('https://storage.example/peer');
+  }
   if (url.pathname.includes('/releases/assets/'))
     return redirect('https://release-assets.githubusercontent.com/github-production-release-asset/a?sig=x');
+  if (url.hostname === 'storage.example') {
+    const outcome = step('storage');
+    if (/^\\d+$/.test(outcome) && outcome !== '200') return new Response(null, {status: Number(outcome)});
+  }
   const body = readFileSync(url.hostname === 'storage.example' ? fake.peer : fake.download);
   return new Response(body, {headers: {'content-length': String(body.length)}});
 };
@@ -549,6 +568,7 @@ class RelayTests(unittest.TestCase):
                                  str(Path(__file__).resolve().parent / "hybrid_relay.mjs"), mode],
                                 env={**os.environ, **self.env, **dict(env), "RUNNER_TEMP": str(folder),
                                      "FAKE": json.dumps(fake)}, capture_output=True, text=True, timeout=30)
+        self.stderr = result.stderr.splitlines()
         return result.returncode, result.stdout.strip()
 
     def transfer(self, **fake):
@@ -591,6 +611,123 @@ class RelayTests(unittest.TestCase):
         result, output = self.receive("altered", download=altered)
         self.assertEqual(result, (1, "FAIL stage=digest exit=1"))
         self.assertFalse(output.exists())
+
+    def requests(self, kind):
+        return self.stderr.count("REQUEST " + kind)
+
+    def pauses(self):
+        return [line for line in self.stderr if line.startswith("SLEEP")]
+
+    def test_first_attempt_needs_no_retry(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        self.assertEqual((self.requests("zip"), self.requests("storage"), self.pauses()), (1, 1, []))
+        result, output = self.receive("first")
+        self.assertEqual(result, (0, ""))
+        self.assertEqual((self.requests("zip"), self.requests("storage"), self.pauses()), (1, 1, []))
+        self.assertTrue(output.exists())
+
+    def test_transient_failure_recovers(self):
+        cases = (("zip", "reset", "network"), ("zip", "timeout", "timeout"), ("zip", "503", "http-503"),
+                 ("zip", "429", "http-429"), ("storage", "reset", "network"), ("storage", "502", "http-502"),
+                 ("storage", "404", "http-404"))
+        for kind, outcome, cause in cases:
+            with self.subTest(kind=kind, outcome=outcome):
+                folder = self.root / f"{kind}-{outcome}"
+                folder.mkdir()
+                result = self.relay("transfer", folder, peer=self.builder / "receiver.pub", **{kind: outcome})
+                self.assertEqual(result, (0, "\n".join((
+                    f"RELAY run=11 stage=peer-download attempt=1/3 outcome=retry cause={cause}",
+                    "RELAY run=11 stage=peer-download attempt=2/3 outcome=ok"))))
+                self.assertEqual(self.pauses(), ["SLEEP 3000"])
+                self.assertTrue((folder / "delivery.sealed").exists())
+
+    def test_recovery_on_the_last_attempt(self):
+        self.assertEqual(self.transfer(zip="reset,503"), (0, "\n".join((
+            "RELAY run=11 stage=peer-download attempt=1/3 outcome=retry cause=network",
+            "RELAY run=11 stage=peer-download attempt=2/3 outcome=retry cause=http-503",
+            "RELAY run=11 stage=peer-download attempt=3/3 outcome=ok"))))
+        self.assertEqual(self.pauses(), ["SLEEP 3000", "SLEEP 3000"])
+
+    def test_receive_recovers_and_still_verifies_the_export(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        result, output = self.receive("retried", zip="reset")
+        self.assertEqual(result[0], 0)
+        self.assertIn("attempt=2/3 outcome=ok", result[1])
+        self.assertEqual(output.read_bytes(), self.export.read_bytes())
+        altered = self.root / "altered-after-retry.zip"
+        altered.write_bytes(b"Verified export")
+        result, output = self.receive("retried-altered", zip="reset", download=altered)
+        self.assertEqual(result[0], 1)
+        self.assertTrue(result[1].endswith("FAIL stage=digest exit=1"))
+        self.assertFalse(output.exists())
+
+    def test_permanent_failure_stops_after_three_attempts(self):
+        for kind, outcome, cause in (("zip", "reset,reset,reset,reset", "network"),
+                                     ("storage", "500,500,500,500", "http-500")):
+            with self.subTest(kind=kind):
+                folder = self.root / f"permanent-{kind}"
+                folder.mkdir()
+                result = self.relay("transfer", folder, peer=self.builder / "receiver.pub", **{kind: outcome})
+                self.assertEqual(result, (1, "\n".join((
+                    f"RELAY run=11 stage=peer-download attempt=1/3 outcome=retry cause={cause}",
+                    f"RELAY run=11 stage=peer-download attempt=2/3 outcome=retry cause={cause}",
+                    f"RELAY run=11 stage=peer-download attempt=3/3 outcome=fail cause={cause}",
+                    "FAIL stage=peer-download exit=1"))))
+                self.assertEqual((self.requests("zip"), self.requests("storage")), (3, 0 if kind == "zip" else 3))
+                self.assertEqual(self.pauses(), ["SLEEP 3000", "SLEEP 3000"])
+                self.assertFalse((folder / "delivery.sealed").exists())
+
+    def test_receive_failure_leaves_no_export(self):
+        self.assertEqual(self.transfer(), (0, ""))
+        result, output = self.receive("down", zip="reset,reset,reset")
+        self.assertEqual(result[0], 1)
+        self.assertTrue(result[1].endswith("attempt=3/3 outcome=fail cause=network\nFAIL stage=peer-download exit=1"))
+        self.assertFalse(output.exists())
+
+    def test_authentication_failure_is_not_retried(self):
+        for kind, outcome in (("zip", "401"), ("zip", "403"), ("storage", "401"), ("storage", "403")):
+            with self.subTest(kind=kind, outcome=outcome):
+                result = self.transfer(**{kind: outcome + ",ok"})
+                self.assertEqual(result, (1, "\n".join((
+                    f"RELAY run=11 stage=peer-download attempt=1/3 outcome=fail cause=http-{outcome}",
+                    "FAIL stage=peer-download exit=1"))))
+                self.assertEqual(self.pauses(), [])
+                self.assertEqual(self.requests(kind), 1)
+                self.assertFalse((self.sender / "delivery.sealed").exists())
+
+    def test_failed_redirect_check_is_not_retried(self):
+        result = self.transfer(zip="http-redirect")
+        self.assertEqual(result, (1, "RELAY run=11 stage=peer-download attempt=1/3 outcome=fail cause=check\n"
+                                     "FAIL stage=peer-download exit=1"))
+        self.assertEqual((self.requests("zip"), self.requests("storage"), self.pauses()), (1, 0, []))
+
+    def test_integrity_failure_is_not_retried_or_bypassed(self):
+        self.assertEqual(self.transfer(peerDigest="0" * 64), (1, "FAIL stage=peer-integrity exit=1"))
+        self.assertEqual((self.requests("zip"), self.requests("storage"), self.pauses()), (1, 1, []))
+        self.assertFalse((self.sender / "delivery.sealed").exists())
+        self.assertEqual(self.transfer(peerDigest="0" * 64, zip="reset"), (1, "\n".join((
+            "RELAY run=11 stage=peer-download attempt=1/3 outcome=retry cause=network",
+            "RELAY run=11 stage=peer-download attempt=2/3 outcome=ok",
+            "FAIL stage=peer-integrity exit=1"))))
+        self.assertFalse((self.sender / "delivery.sealed").exists())
+
+    def test_envelope_binding_survives_a_retry(self):
+        self.assertEqual(self.transfer(zip="reset")[0], 0)
+        result, output = self.receive("bound", {"GITHUB_SHA": "b" * 40}, zip="reset")
+        self.assertEqual(result[0], 1)
+        self.assertTrue(result[1].endswith("FAIL stage=unseal exit=1"))
+        self.assertFalse(output.exists())
+
+    def test_evidence_never_carries_secrets(self):
+        self.assertEqual(self.transfer(zip="reset,reset,reset")[0], 1)
+        folder = self.root / "tokens"
+        folder.mkdir()
+        result = self.relay("transfer", folder, {"GH_TOKEN": "SECRET_TOKEN_VALUE"}, peer=self.builder / "receiver.pub",
+                            storage="503,ok")
+        self.assertEqual(result[0], 0)
+        for text in (result[1], *self.stderr):
+            for forbidden in ("SECRET_TOKEN_VALUE", "storage.example", "https://", "sig="):
+                self.assertNotIn(forbidden, text)
 
 
 if __name__ == "__main__":
