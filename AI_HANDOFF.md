@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-16 | — | — |
+| Claude Code (Unity) | 2026-12-16 | U1.2.4: relay peer-download retry (OI-16) | `unity/Tools/**`, `unity/README.md`, `.github/workflows/unity-ios-hybrid.yml` (only if needed), `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
