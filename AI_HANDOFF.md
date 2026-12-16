@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-16 | U1.4.2 Snowy Tahoe replay and build | unity/**, AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (Unity) — U1.4.2 Tahoe built, iPhone acceptance pending
+
+- **Commits.** Claim `e80141b`, bake `c957f29`, scene, tests and captures `64a9286`, [evidence](unity/README.md#u142-build-and-checks) `5067979`, then this release. All `[skip ci]`. No Pages, Render or production deployment. No fixture, ref-u0, web, workflow or protocol changes.
+- **Delivered.** Newport remains the default. **Tahoe** and **Newport** switch the same scene, preserving one or four cars. U0.5 terrain and U1.4.1 positions, fixed view and per-circuit diagnostics. [Game View comparison and limitations](unity/README.md#u142-visual-evidence). Rendering only.
+- **Checks.** Official Unity plugin index, CLI and Pipeline skills, Editor Pipeline tests and captures, git/gh and GitHub reads recorded in the evidence. Editor 102/102, clean Windows export 89 EditMode and 13 PlayMode, bake, 464-event U0.4 round-trip, 49 hybrid tests and pnpm typecheck/test (1,792 passed, 19 skipped)/build/legacy (30) passed. Browser, duel and docs:rules omitted with no web, service or tuning changes.
+- **Build.** [49708320202](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49708320202) passed on the first attempt. Verified unsigned ARM64 IPA, provenance, SHA-256 `64d816d347b3d6ae995539f81267fda84d22aea8d64fcf5c9bf249c93c0220c9`, draft and exchange cleanup. OI-15 absent, OI-16 open (no retry). No device result. PM retains formal closure of U1.4.1, U1.2.4 and U1.4.2.
+- **Next action.** Owner runs [U1.4.2 on the iPhone 16 Pro Max](unity/README.md#u142-iphone-16-pro-max-acceptance). After acceptance recommend U1.5, Graphics on Codex CLI, GPT-6.3 Astra Medium.
 
 ### 2026-12-16 — Claude Code (Unity) — U1.2.4 relay retry (OI-16)
 
