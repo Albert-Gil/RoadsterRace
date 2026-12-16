@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | U1.7.1 formal closure | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/plans/pending/native-unity-migration.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.7.1 formal closure
+
+- **Commits.** Claim `2376abf`, planning closure `51a2f81`, then this release. Docs only, `[skip ci]`; no new build or deployment initiated.
+- **Closed U1.7.1.** Owner requested formal closure. Developer removal `fde63b9` meets recorded gates: typecheck, 1777 unit tests passed/19 skipped, build, 30 legacy fixtures match HEAD (Developer-reported). Independently checked both hosted runs on exact removal SHA: [Pages 49896388393](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49896388393) all 26 jobs success, deploy/public-smoke green; [iOS 49896388197](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49896388197) green, artifact RoadsterRace-unsigned-ipa-367. No Render change. [Closure record](docs/plans/pending/unity-u0-u1-delivery.md#u171-closure-2026-12-16), queue and migration overview updated.
+- **Preserved/limits.** Compared removal range to previous PM release; no benchmark evidence changes, ref-u0 tag object unchanged. No rerun of local engineering suites, independent IPA inspection or physical check. Developer's local browser timeout and stale Unity README/code-comment links remain documented for U1.8 consideration; no Unity edits. U1.7.2 deferred, U1.9 mandatory, GAME-06.5 proposals and OPEN_ISSUES.md unchanged.
+- **Tools/checks.** Read complete AGENTS, PM role, current handoff, plan/queue and routing; discovered skill/connector inventory; no specialized skill needed. Connected GitHub exact-head claim/tree/commit/non-force ref updates; checked removal delta, hosted run metadata/jobs/artifact listing, tag and scoped planning compare/read-back. No plugin installs, delegates, local checkout, tests or deployment in this PM turn.
+- **Next.** U1.8 queued: Reviewer, Codex CLI, GPT-6.3 Astra Medium per routing guidance. From repository: `.\tools\launch-codex.ps1 -Agent reviewer -Task U1.8 -Model gpt-6.3-astra -Effort medium`. Do not start U1.9 until review verdict recorded and answered.
 
 ### 2026-12-16 — Claude Code (Developer) — U1.7.1 temporary web benchmark tooling removed
 
