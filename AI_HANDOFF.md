@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | U1.5 device evidence and closure; U1.7 assignment | docs/plans/**, docs/benchmarks/**, unity/README.md, AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.5 closed; U1.7 owner measurements queued
+
+- **Commits.** Claim `bd66587`, closure and raw evidence `be05870`, then this release. Documentation and diagnostic JSON only, `[skip ci]`; no Pages, IPA or Render deployment intended.
+- **Closed.** [U1.5 benchmark and provenance](docs/benchmarks/2026-12-16-u1-5-mobile-rendering.md): six original exports, all six longest matching segments, 401.743 s and 24,071 frames, 59.7–60.0 fps, peak total draw calls 55–64. Downloaded hosted artifact 16989021031 from run 49775786390; ZIP/IPA digests match, all jobs green, PASS, boot GUID prefix matches each build ID. All six raw Git blobs match the locally calculated SHAs; original SHA-256 values recorded. Medium remains provisional; High candidate only. No sustained thermal or full gameplay claim.
+- **Queue.** U1.7 owner [procedure](docs/benchmarks/2026-12-16-u1-7-procedure.md) first: four capped rendering-only runs, Newport Medium twice, Tahoe Low and Medium; no single equivalent to mixed-tier web Tahoe Auto. U1.7.3 added to enable existing Q110 A max-refresh gate because Bootstrap has a fixed 60 target and no control; optional minimal input-to-ink submission proxy only if external measurement unavailable. No implementation or new build in this turn. GAME-06.5 review is delivered and indexed, remains open for all four responses and PM disposition; no unrelated fixes made. U1.7.1, deferred U1.7.2, U1.8 and U1.9 unchanged; U1 open. OPEN_ISSUES.md blob unchanged (OI-16 observation continues).
+- **Checks/tools.** Read mandatory working agreement, PM role, tool routing, current handoff, queue, plans, review and relevant diagnostics/graphics rules. Used Python ZIP/JSON/hash and plist inspection, GitHub connector read, artifact download, exact-head claim/tree/commit/non-force ref update, scoped compare and raw blob read-back. Local Git failed DNS, gh unavailable; connector provided authenticated GitHub fallback. Reused committed engineering and hosted test evidence. No pnpm/typecheck/build/browser/duel/legacy/Unity test reruns or new device runs (docs/evidence only). Verified selected runs, matching build ID, queue and closure anchors, and preserved issues.
+- **Next action.** Owner starts the four capped [U1.7 tests](docs/benchmarks/2026-12-16-u1-7-procedure.md) on the already installed U1.5 IPA; send exports and installed App Size. Separate U1.7.3 Unity turn supplies maximum-refresh evidence capability.
 
 ### 2026-12-16 — Claude Code (Reviewer) — GAME-06.5 review of GAME-06 and GAME-06.1
 
