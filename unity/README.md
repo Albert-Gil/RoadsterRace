@@ -292,6 +292,43 @@ surviving mutations (M1, M8–M12, M14) and eight mutations of the new cleanup m
 control passed. The relay tests run the unmodified script against a fake GitHub. The cleanup has not run against
 GitHub: the U1.3 hosted build is its first live check.
 
+### U1.2.4 relay retry evidence (OI-16)
+
+`7849749` (2026-12-16). `message()` in `hybrid_relay.mjs` now retries only the peer download (the artifact's `/zip`
+redirect and the storage fetch): at most three attempts, a fixed 3 s pause, so at most 6 s added. Failed checks
+(`ERR_ASSERTION`, such as a non-302 reply or a non-HTTPS target) and HTTP 401 or 403 are final. Discovery, the digest
+and size check, unsealing, the context binding, the key handling, the exchange format and the cleanup are unchanged and
+outside the retried operation. A first-attempt success prints nothing, so the existing log is unchanged. Every failed
+or recovered attempt prints one fixed-vocabulary line (`RELAY run=<id> stage=peer-download attempt=n/3
+outcome=retry|ok|fail cause=network|timeout|http-<status>|check|error`), never an error text, URL, header or token. The
+last failure still ends with the unchanged `FAIL stage=peer-download exit=1`.
+
+- **Tests.** `test_hybrid.py` passed 49/49 on Windows (Python 3.12.10, Node 24.20.0), the 38 existing tests plus 11 in
+  `RelayTests`: no retry on a first-attempt success (and no pause); recovery from a network error, timeout, 429, 5xx
+  and 404 on either request, on the second and third attempt, and in `receive` with the export digest still checked;
+  a permanent failure stops after exactly three attempts, two pauses and no output; 401 and 403 on either request,
+  a failed redirect check and a wrong peer digest each stop at one attempt; the context binding still fails after a
+  retry; no log line carries a token, URL or signature. The fake GitHub gained per-request outcome plans and a recorded
+  pause.
+- **Negative controls.** In temporary copies, the unmodified control passed and each of 12 mutations failed the suite:
+  one attempt only; four attempts; retry on 401/403; retry on failed checks; no pause; a 60 s pause; a retried digest
+  failure; the digest check removed; the final failure swallowed; the token logged; a first-attempt success logged;
+  404 treated as final.
+- **Gates.** `pnpm typecheck`, `pnpm test` (1792 passed, 19 skipped) and `pnpm build` passed. `export_ios.py` at
+  `7849749` passed 85 EditMode and 12 PlayMode tests (private archive 1,020,733,246 bytes, 263,064,569 compressed,
+  SHA-256 `7a584f1db7ec30182db31be7bd85b92af55450755bd134cb8e80efb6ad0ea41d`).
+- **Hosted run.** [Run 49702375268](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49702375268) passed on
+  `7849749` (authorize 2 s, transfer 16 s, build 10.6 min). **No retry fired:** the log has no `RELAY` line, so the
+  download succeeded on the first attempt, and the run proves the changed relay still completes a real transfer. The
+  draft was deleted, only the validated artifact remained (both exchange artifacts gone), and no draft release exists.
+- **IPA.** `RoadsterRaceU1-unsigned.ipa`, 40,387,512 bytes, SHA-256
+  `26e2cf5ba324aab1e3865865c3b4311c2c2497d883d731d6f81e2beb1f349041` (matches `provenance.json`), `evidence.txt`
+  PASS, `unzip -t` clean. Kept at `unity/Builds/U1.2.4-49702375268/` (ignored by git). The
+  [artifact](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49702375268/artifacts/16955792825) expires
+  2026-12-17 02:42 UTC. No device test: the app is the unchanged U1.4 project.
+- **Not shown.** A live retry has not been observed, so OI-16 stays open. Cause of the original failures is still
+  unknown; the log line's `cause` field will record it if a retry fires.
+
 ## U1.3 native performance diagnostics
 
 The original U1.3 evidence below covers the skeleton. On U1.4 use **Stats** in the Newport replay.
