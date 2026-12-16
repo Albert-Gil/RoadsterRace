@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-17 | U1.9.1 | `unity/README.md`, `docs/reviews/2026-12-16-claude-u1-8.md` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — ChatGPT/Codex (Unity) — U1.9.1 documentation correction
+
+- **Commits.** Claim `3eb6187`, correction `d90b2ca`, then this release. All docs-only `[skip ci]`; no Pages, Render or IPA deployment initiated.
+- **Done.** Owner directed U1.9.1 ahead of NET-02.1. Marked the U1.7.3 owner procedure historical in [unity/README.md](unity/README.md#u173-owner-procedure-iphone-16-pro-max), linked the [U1.7 closure](docs/benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16), reconciled the nearby U1.5 status and dated the old engineering-only check limits. [F9 author response](docs/reviews/2026-12-16-claude-u1-8.md#response-by-the-authors-of-the-reviewed-work) accepted and corrected. Exit gate met.
+- **Checks/tools.** Read AGENTS, Unity role/roster, handoff, plan/queue, migration gate, ADR and routing; searched available skill and connector catalog. Used connected GitHub exact-head tree/commit and non-force ref updates (owner requested execution here), confirmed published claim, scoped compare and both edited-document read-backs, stale-status search and closure anchor. No specialized skill, plugin installation, delegate, local checkout, pnpm or Unity tests, builds, device runs or deployment: documentation only. No raw evidence or executable changes.
+- **Unresolved.** PM can remove the completed U1.9.1 queue row and record closure in the delivery plan; these are PM-owned. F6 remains U2.0; NET-02.1, U2.1-G, OI-15, OI-16 and iPad deferral unchanged.
+- **Next action.** Netcode takes NET-02.1: `claude --agent netcode` (Sonnet High), then "Work as the Netcode role on NET-02.1".
 
 ### 2026-12-17 — Claude Code (PM) — U1.9 owner approval recorded; U1 closed
 
