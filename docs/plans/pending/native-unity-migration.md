@@ -10,6 +10,8 @@ RoadsterRace's definitive product is a compiled Unity application for iPhone and
 
 U0 and U1 task breakdown: [U0/U1 delivery plan](unity-u0-u1-delivery.md) (U0.1, approved 2026-12-12). Owner Q128 A (2026-12-15): [U1.2.2 hybrid iOS build](unity-u0-u1-delivery.md#u122--hybrid-ios-build) is verified and replaces the personal-Mac requirement. U1.2 closed 2026-12-15 after independent review and the owner's reported install and launch; U1 stays open until its exit gate below. Full hosted Unity CI stays deferred as U1.2.1.
 
+**Milestone status 2026-12-16:** U0 is closed at `ref-u0`; U1 remains in progress. U1.4.1 and U1.2.4 are validated and closed, U1.4.2 is closed by explicit owner acceptance (no separate physical results or exports supplied). [Closure record](unity-u0-u1-delivery.md#consolidated-u141-u124-and-u142-closure-2026-12-16). U1.5 is next (Graphics, Codex CLI, GPT-6.3 Astra Medium); U1.7–U1.9 remain required and physical iPad checks stay deferred under U1.7.2. OI-16 remains open under its approved observation criteria. No change to the U1 exit gate or later packages.
+
 | Package | Deliverable | Exit gate |
 | --- | --- | --- |
 | U0 Reference baseline | Freeze a versioned reference release, game rules, fixtures, input traces, track/asset contracts, room wire protocol and save schemas. Inventory every mode and UX feature; resolve ORG/Valor if relevant. | Reproducible baseline and approved parity matrix. |

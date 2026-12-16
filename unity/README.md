@@ -42,8 +42,9 @@ plus the usual model lift. Contact shadows follow the fitted plane.
 
 ### U1.4.2 iPhone 16 Pro Max acceptance
 
-Pending owner confirmation. Sign the unsigned IPA locally with Sideloadly. Record the iOS
-version and build ID. Start in portrait and keep one orientation per diagnostics run.
+**Owner disposition (2026-12-16): U1.4.2 accepted.** The PM closes the task on that explicit decision and the committed automated and hosted build evidence below. Individual physical test results, iOS version/build ID for this acceptance and diagnostics exports were not supplied; none is inferred. This does not satisfy U1.5 or U1.7 measurement gates.
+
+The original physical procedure is retained for reference (not a completed checklist). Sign the unsigned IPA locally with Sideloadly. Record the iOS version and build ID. Start in portrait and keep one orientation per diagnostics run.
 
 1. Check Newport starts with four cars. Tap **Tahoe** and watch a complete loop (about 33 s).
    Check four roadsters, grade changes, the gate, timber, resort and clear road edges.
@@ -191,8 +192,8 @@ contact shadows, water and stand detailing are approximate. U1.5 owns rendering 
 - **OI-16 recurred.** [Transfer job 152914838280](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49648579978/job/152914838280)
   logged `2026-12-15T21:12:32.5461140Z FAIL stage=peer-download exit=1` after discovering
   `receiver.pub`. The waiting receiver was cancelled before Xcode. Draft 483891797 returned 404
-  and the run had no remaining artifacts. The cause remains unknown. The PM should queue the bounded
-  retry in `message()` per [OI-16](../docs/OPEN_ISSUES.md). No relay or workflow changes in U1.4.
+  and the run had no remaining artifacts. The cause remains unknown. The bounded
+  retry in `message()` was later implemented and validated in [U1.2.4](#u124-relay-retry-evidence-oi-16); [OI-16](../docs/OPEN_ISSUES.md) remains open. No relay or workflow changes in U1.4.
 - [Hosted build 49649390989](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49649390989)
   succeeded with the same archive, main SHA `a227991bb65e036e27ceb251ca2bb453875a0347`, macOS 26.7.3,
   Xcode 26.6 (17F113) and SDK 26.5. Draft 483897064 returned 404. Only the validated
