@@ -35,8 +35,8 @@ invalidates them anyway, just as it does on the web.
 | --- | --- | --- | --- | --- | --- |
 | `roadster-race.preferences.v1` | local | preferences | 1 | `parsePreferences`, `src/presentation/race-settings.ts:18` | [json](../../fixtures/reference/saves/localStorage/roadster-race.preferences.v1.json) |
 | `roadster-race.graphics.v1` | local | preferences | none | `loadGraphicsPreference`, `src/presentation/graphics.ts:19` | [json](../../fixtures/reference/saves/localStorage/roadster-race.graphics.v1.json) |
-| `roadster.raceCamera` | local | preferences | none | inline, `src/main.ts:172` | [json](../../fixtures/reference/saves/localStorage/roadster.raceCamera.json) |
-| `roadster.raceZoomFactor` | local | preferences | none | inline, `src/main.ts:173` | [json](../../fixtures/reference/saves/localStorage/roadster.raceZoomFactor.json) |
+| `roadster.raceCamera` | local | preferences | none | inline, `src/main.ts:169` | [json](../../fixtures/reference/saves/localStorage/roadster.raceCamera.json) |
+| `roadster.raceZoomFactor` | local | preferences | none | inline, `src/main.ts:170` | [json](../../fixtures/reference/saves/localStorage/roadster.raceZoomFactor.json) |
 | `roadster-duel-coach-v1` | local | preferences | none | `CoachCards`, `src/duels/coach.ts:31` | [json](../../fixtures/reference/saves/localStorage/roadster-duel-coach-v1.json) |
 | `roadster-race.tournament.v1` | local | progress | series 2 (tournament 1 accepted) | `parseTournament`, `src/presentation/tournament-storage.ts:62` | [json](../../fixtures/reference/saves/localStorage/roadster-race.tournament.v1.json) |
 | `roadster-race.progression.v1` | local | progress | 1 | `parseProgression`, `src/presentation/progression-storage.ts:4` | [json](../../fixtures/reference/saves/localStorage/roadster-race.progression.v1.json) |
@@ -44,10 +44,9 @@ invalidates them anyway, just as it does on the web.
 | `roadster-duel-seat-v1` | local | online identity | none | `savedSeat`, `src/duels/seat.ts:33` | [json](../../fixtures/reference/saves/localStorage/roadster-duel-seat-v1.json) |
 | `roadster-duel-held-v1` | local | online identity | none | `heldSeats` via `heldSeat`/`latestHeldSeat`, `src/duels/seat.ts:43` | [json](../../fixtures/reference/saves/localStorage/roadster-duel-held-v1.json) |
 | `roadster-cup-tokens-v1` | local | online identity | none | `loadTokens` (private), `src/cup/client.ts:46` | [json](../../fixtures/reference/saves/localStorage/roadster-cup-tokens-v1.json) |
-| `roadster-race-graphics-v3` | local | device | none | `readRaceGraphics`, `src/ui/panels/settings.ts:40`, wrapped at `src/main.ts:423` | [json](../../fixtures/reference/saves/localStorage/roadster-race-graphics-v3.json) |
-| `roadster.ownPredict` | local | device | none | inline, `src/main.ts:157` | [json](../../fixtures/reference/saves/localStorage/roadster.ownPredict.json) |
-| `roadster.ownContactTrial` | local | device | none | inline, `src/main.ts:163` | [json](../../fixtures/reference/saves/localStorage/roadster.ownContactTrial.json) |
-| `roadster-u010-benchmark` | local | device | schema 1 | [`loadRecord`](../../src/app/benchmark.ts) | [json](../../fixtures/reference/saves/localStorage/roadster-u010-benchmark.json) |
+| `roadster-race-graphics-v3` | local | device | none | `readRaceGraphics`, `src/ui/panels/settings.ts:40`, wrapped at `src/main.ts:420` | [json](../../fixtures/reference/saves/localStorage/roadster-race-graphics-v3.json) |
+| `roadster.ownPredict` | local | device | none | inline, `src/main.ts:154` | [json](../../fixtures/reference/saves/localStorage/roadster.ownPredict.json) |
+| `roadster.ownContactTrial` | local | device | none | inline, `src/main.ts:160` | [json](../../fixtures/reference/saves/localStorage/roadster.ownContactTrial.json) |
 | `roadster-stale-build-reload` | session | device | none | `staleBuildRecovery`, `src/app/stale-build.ts:30` | [json](../../fixtures/reference/saves/sessionStorage/roadster-stale-build-reload.json) |
 | `roadster-race-laps` / `laps` | IndexedDB v1 | records | record 1 | `validRecord`, `src/presentation/lap-storage.ts:9` | [json](../../fixtures/reference/saves/indexedDB/roadster-race-laps.laps.json) |
 
@@ -81,7 +80,7 @@ renderer switch is not ported to Unity (parity group D2, PAR-118, Q91) and Ultra
 
 ### `roadster.raceCamera` and `roadster.raceZoomFactor`
 
-Plain strings written together by `saveRaceCamera` (`src/main.ts:176`).
+Plain strings written together by `saveRaceCamera` (`src/main.ts:173`).
 
 - `roadster.raceCamera`: `follow` or `course` (Settings › Race camera). Anything else means Follow, except in an
   automated browser (`navigator.webdriver`), where it means Whole course.
@@ -119,7 +118,7 @@ stored round is then replayed through `finalizeSeriesRound`, so ranks follow fin
 rank and skip the following places, and DNF finishes have `rank` and `finishTime` `null`. A v2 save whose stored
 `points` differ from the recomputed 10/6/4/0 points is rejected. A legacy v1 state (`playerCount`, `points` as an array
 by player) is converted by `fromTournamentV1`, and `loadTournament` writes the v2 form back. Any failure returns `null`;
-Home then reports that the saved tour cannot continue (`incompatibleTournament`, `src/main.ts:665`).
+Home then reports that the saved tour cannot continue (`incompatibleTournament`, `src/main.ts:662`).
 
 ### `roadster-race.progression.v1`
 
@@ -174,12 +173,6 @@ JSON object `{ <cup id>: { player, token } }` (`Tokens`, `src/cup/client.ts:45`)
 joined on this device. Any non-object or damaged value means no tokens.
 
 ## Device
-
-### `roadster-u010-benchmark`
-
-The temporary iOS benchmark uses the [`BenchRecord` schema](../../src/app/benchmark.ts). It stores the build ID,
-device and launch details, race and circuit-load samples, and memory and thermal readings. The reader resumes
-a matching build and schema or starts a fresh record. This save is scheduled for removal after U1.7.
 
 ### `roadster-race-graphics-v3`
 

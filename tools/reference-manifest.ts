@@ -47,7 +47,6 @@ const LOCAL_STORAGE: readonly StorageKey[] = [
   { key: 'roadster-race-graphics-v3', file: 'src/main.ts', category: 'device', payloadVersion: null, note: 'Last online and local race rendering readings' },
   { key: 'roadster.ownPredict', file: 'src/main.ts', category: 'device', payloadVersion: null, note: 'SYNC-01 owner prediction opt-out (?ownPredict=0)' },
   { key: 'roadster.ownContactTrial', file: 'src/main.ts', category: 'device', payloadVersion: null, note: 'SYNC-01.7 predicted contact opt-in (?ownContact=1)' },
-  { key: 'roadster-u010-benchmark', file: 'src/app/benchmark.ts', category: 'device', payloadVersion: null, note: 'Temporary U0.10 benchmark record (iOS app only); not ported to Unity, remove after U1.7' },
 ];
 const SESSION_STORAGE: readonly StorageKey[] = [
   { key: 'roadster-stale-build-reload', file: 'src/app/stale-build.ts', category: 'device', payloadVersion: null, note: 'Time of the last stale-build reload (sessionStorage via main.ts)' },

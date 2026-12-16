@@ -597,8 +597,6 @@ export class GameScene {
   setSamplePhase(phase: string) { this.sampleKind = frameKindFor(phase); }
   /** A render callback the app skipped because a full-screen panel covers the scene: counted, nothing drawn. */
   renderSkipped(time: number) { this.lastFrame = 0; this.raceSample?.covered(time * 1000); }
-  /** Racing time the running race's sampler has recorded so far (ms); undefined with no race sample (U0.10.1 F1). */
-  raceSampleRacingMs(): number | undefined { return this.raceSample?.racingElapsedMs; }
   /** Ends the race's sample: frame times, long gaps, tier and render size, read before the scene can be replaced. */
   endRaceSample(): RaceFrameSample | undefined {
     const r = this.raceSample; this.raceSample = undefined;

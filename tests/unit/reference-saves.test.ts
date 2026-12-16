@@ -8,7 +8,6 @@ import { parseTournament } from '../../src/presentation/tournament-storage';
 import { parseProgression } from '../../src/presentation/progression-storage';
 import { parseChallenges } from '../../src/presentation/challenge-storage';
 import { readRaceGraphics } from '../../src/ui/panels/settings';
-import { loadRecord } from '../../src/app/benchmark';
 import { staleBuildRecovery } from '../../src/app/stale-build';
 import { validRecord } from '../../src/presentation/lap-storage';
 import { lapRecordKey } from '../../src/core/lap-replay';
@@ -46,11 +45,6 @@ const readers: Record<string, (raw: string | null, example: Example) => unknown>
   'roadster-duel-seat-v1': raw => { stubStorage(raw); return { ABCD: savedSeat('ABCD') ?? null, WXYZ: savedSeat('WXYZ') ?? null }; },
   'roadster-duel-held-v1': (raw, e) => { stubStorage(raw); return { ABCD: heldSeat('ABCD', e.now) ?? null, EFGH: heldSeat('EFGH', e.now) ?? null, latest: latestHeldSeat(e.now) ?? null }; },
   'roadster-race-graphics-v3': raw => { const saved = JSON.parse(raw ?? '{}'); return { online: readRaceGraphics(saved?.online, true) ?? null, local: readRaceGraphics(saved?.local, false) ?? null }; },
-  'roadster-u010-benchmark': raw => {
-    const storage = { getItem: (key: string) => key === 'roadster-u010-benchmark' ? raw : null };
-    const { schema, buildId, startedAt, racingMs } = loadRecord(storage, 'ios-fixture', new Date('2026-12-13T10:01:00Z'));
-    return { schema, buildId, startedAt, racingMs };
-  },
 };
 
 /** Document-only readers: the pinned source text and a transcription of it. */
