@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-16 | U1.7.1 remove temporary web benchmark tooling | `src/app/benchmark*.ts`, `src/main.ts`, `src/ui/panels/settings.ts`, `src/presentation/race-sampler.ts`, `src/presentation/scene.ts`, `ios/App/App/SceneDelegate.swift`, `fixtures/reference/**`, `tools/reference-manifest.ts`, `tests/unit/**`, `docs/unity/SAVE_SCHEMAS.md` (one-off owner permission 2026-12-16) |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Developer) — U1.7.1 temporary web benchmark tooling removed
+
+- **Commits.** Claim `fce8159`; removal `fde63b9` (published with `git push origin main`, not `[skip ci]`); then this release (docs only, `[skip ci]`). The removal deployed GitHub Pages: hosted run [49896388393](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49896388393) had unit, four browser, private-duel and verify jobs, deploy and public-smoke all success. No `server/` change, so no Render deploy.
+- **Removed.** Settings › Benchmark row and the `bench-export`/`bench-clear` handlers; `src/app/benchmark.ts`, `src/app/benchmark-runtime.ts` and every `benchmark?.` hook in `src/main.ts`; `tests/unit/benchmark.test.ts`; the `PerfProbe` Capacitor plugin and its registration in `SceneDelegate.swift` (IOS-01 idle-timer code kept); the sampler additions only the benchmark used (`frameP99Ms`, `racingMs`, `over20Frames`, `over34Frames`, `JANK_*`, `racingElapsedMs`, `raceSampleRacingMs`); the `roadster-u010-benchmark` fixture and its manifest, `tools/reference-manifest.ts`, reader-test and `docs/unity/SAVE_SCHEMAS.md` entries (one-off owner permission 2026-12-16; that file's `src/main.ts` line anchors shifted by 3 to match). Manifest regenerated with `node tools/reference-manifest.mjs` (saves fixtures 18 to 17 files).
+- **Preserved.** `docs/benchmarks/**` evidence and raw exports; the `ref-u0` tag (untouched); `tools/benchmark-startup.mjs` and the duel `bench-*.mjs` tools (permanent, not part of U0.10); the Settings "last race" render readings (p50/p95, tiers); Unity diagnostics. `settings.ts` (UX/UI) and `race-sampler.ts`/`scene.ts` (Graphics) were edited with the owner's approval for this item.
+- **Verified.** `pnpm typecheck`; `pnpm test` 1777 passed, 19 skipped (an interim run caught my own over-removal of the IOS-01 idle-timer code in `SceneDelegate.swift`; fixed before the commit and the suite rerun); `pnpm build`; `pnpm test:legacy` (all 30 handling fixtures match HEAD). Hosted unsigned IPA [run 49896388197](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49896388197) on `fde63b9` green, artifact `RoadsterRace-unsigned-ipa-367` (9,393,287 bytes): the only Swift compile gate, since this is a Windows machine. The full browser suite passed in the hosted Pages run.
+- **Not run locally / assumed.** Local Playwright specs did not complete: the Vite dev server took about 47 s per module on this machine and `graphics.spec.ts` timed out waiting for `renderReady`. I could not compare with an unmodified baseline (a stash attempt was blocked by the push-pattern hook and not worked around), so that is environment evidence only; the green hosted browser jobs cover it. No physical-device check (the only on-device change is the Benchmark row going away).
+- **Open / for other roles.** `unity/` code comments and `unity/README.md` still link to the removed `src/app/benchmark.ts` and the PerfProbe in `SceneDelegate.swift` (comments and prose only; Unity role). PM: mark queue row 1 and the U1.7.1 row in `unity-u0-u1-delivery.md` done. A pre-existing git stash (`stash@{0}`, "local changes found before pulling 694b7eb") is not mine and was left alone. U1.7.2, U1.8, U1.9, GAME-06.5 and OI-16 unchanged; U1.8 not started.
+- **Next action.** PM closes the U1.7.1 queue row (docs only), then the next item in the [Next queue](docs/plans/PROGRESS.md) (U1.8 review).
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 owner acceptance and closure
 
