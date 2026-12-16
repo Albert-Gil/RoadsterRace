@@ -1,6 +1,6 @@
 # U1.7 — sustained capped iPhone rendering evidence (2026-12-16)
 
-**Partial evidence; U1.7 stays open.** Four owner exports meet the recorded capped segment criteria and 600 s minimum (each exceeds 720 s). Rest intervals were shorter than prescribed (see below); the PM records the observations without an owner disposition of that deviation. Installed App Size, separate maximum-refresh run and touch-to-ink evidence remain outstanding. See the [procedure](2026-12-16-u1-7-procedure.md) and [U1 plan](../plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility).
+**Partial evidence; U1.7 stays open.** Four owner exports meet the recorded capped segment criteria and 600 s minimum (each exceeds 720 s). Rest intervals were shorter than prescribed (see below); the PM records the observations without an owner disposition of that deviation. Installed App Size is recorded (138.1 MB, owner report 2026-12-16); separate maximum-refresh run and touch-to-ink evidence remain outstanding. See the [procedure](2026-12-16-u1-7-procedure.md) and [U1 plan](../plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility).
 
 ## Provenance and selection
 
@@ -43,13 +43,13 @@ Same phone/OS, but the web runs are full three-lap Solo Race with CPU simulation
 | Tahoe Auto / Low observation | 55.0 / 20.5 | 59.995 / 17.122 | 60.0 / 17.217 |
 | Tahoe Medium | 48.3 / 24.5 | 59.970 / 17.112 | 59.9 / 16.823 |
 
-Tahoe Auto was a mixed Medium/Low web run; neither native fixed tier is a full equivalent. The native replay holds 60 fps at Medium in both venues, consistent with U1.5; this supports retaining **Medium provisionally**, not a like-for-like gameplay speed-up. High stays a candidate pending sustained tests. U0.10 cold launches were 1222/1228 ms Newport and 2064/2216 ms Tahoe; native cold launches are 2609–2725 ms and boot Newport only. Web installed App Size 17.7 MB, unsigned IPA 9,501,095 bytes; native unsigned archive is about 4.52× that size, installed size not supplied. No native installed-size comparison yet.
+Tahoe Auto was a mixed Medium/Low web run; neither native fixed tier is a full equivalent. The native replay holds 60 fps at Medium in both venues, consistent with U1.5; this supports retaining **Medium provisionally**, not a like-for-like gameplay speed-up. High stays a candidate pending sustained tests. U0.10 cold launches were 1222/1228 ms Newport and 2064/2216 ms Tahoe; native cold launches are 2609–2725 ms and boot Newport only. Web installed App Size 17.7 MB, unsigned IPA 9,501,095 bytes; native unsigned archive is about 4.52× that size. The owner reported native installed **App Size 138.1 MB** on 2026-12-16 (no screenshot supplied), about 7.80× the web installed App Size (+120.4 MB). Installed and unsigned archive sizes are distinct; no attribution of the increase to individual assets or engine components is established.
 
 ## Procedure deviations and remaining gates
 
 All selected segments exceed 12 active minutes. Chronological order: Newport 1 (14:20:47–14:33:46 UTC), Tahoe Medium (14:37:01–14:50:56), Tahoe Low (14:51:45–15:04:04), Newport 2 (15:05:46–15:18:21). Gaps between end and next launch are approximately 3:15, 0:49 and 1:42, less than the prescribed 15-minute rests. All starts and sampled thermal states were nominal; this does not establish protocol compliance or equivalent environmental control. Owner disposition of the deviation or repeat under the prescribed rest remains needed. Battery %, charging, brightness, case, room temperature, Focus and Stats closed throughout cannot be independently established from JSON. No invented measurements or owner acceptance.
 
-U1.7.3 remains a separate Unity task to enable maximum-native-refresh with default 60 unchanged; owner then records Tahoe Medium max-refresh and separate touch-to-ink evidence (external camera or approved submission proxy). Installed App Size still needed. U1.7.1 waits for U1.7, U1.7.2 deferred, U1.8 review and U1.9 owner gate remain open. No changes to outstanding technical issues including OI-16.
+U1.7.3 remains a separate Unity task to enable maximum-native-refresh with default 60 unchanged; owner then records Tahoe Medium max-refresh and separate touch-to-ink evidence (external camera or approved submission proxy). Installed App Size recorded by owner report (138.1 MB). U1.7.1 waits for U1.7, U1.7.2 deferred, U1.8 review and U1.9 owner gate remain open. No changes to outstanding technical issues including OI-16.
 
 ## Original bytes
 
