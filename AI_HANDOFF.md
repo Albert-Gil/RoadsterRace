@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-16 | — | — |
+| Claude Code (Developer) | 2026-12-16 | U1.4.1: Tahoe positions trace | `fixtures/reference/races/**`, `tools/reference-races.ts`, `tests/unit/reference-races.test.ts`, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
