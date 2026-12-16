@@ -57,7 +57,7 @@ launch, so use one launch per refresh mode when comparing.
 
 ### U1.7.3 owner procedure (iPhone 16 Pro Max)
 
-Install the hosted IPA named in the evidence below (Sideloadly steps under *Owner gate*). Conditions are those of
+Install the hosted IPA from run 49853817810 (evidence below; Sideloadly steps under *Owner gate*; the artifact expires after one day, ask for the private copy if it has). Conditions are those of
 U1.7 steps 2 to 5 (battery at least 80%, unplugged, Low Power Mode off, Auto-Brightness off, brightness about 50%,
 nominal starting thermal state, 15 minutes rest between runs, portrait, no rotation or input during a run).
 The capped records were measured on build `unity-0.1.0-777a5a1b`; this build differs only by the diagnostic switch
@@ -90,6 +90,29 @@ and probe, and it records its own build ID in each export.
 
 Send the exports plus any screenshots, iOS version, App Size if it changed, and any deviation to the PM. Do not
 rename fields or edit the JSON. U1.7 stays open until the PM records this evidence and the owner decides on the shortened rest intervals.
+
+### U1.7.3 build and checks (2026-12-16, engineering `25f229e`)
+
+- **Automated.** Clean import by `export_ios.py` (run `hybrid-z7suhryr`): EditMode 100/100, PlayMode 16/16, no skipped
+  tests, no project drift. New coverage: refresh modes and targets (default 60, native-max, never below 60), the ink
+  probe (clock maths, capacity, median, submission pairing), JSON fields (`races[].refresh`, `inkLatencyProxy`,
+  labelled not display latency), Rate button layout and hit test, the Rate toggle splitting and labelling runs
+  (default `capped-60` at 60 first), first-ink sampling per stroke, and `appleEnableProMotion`. Editor and `-nographics`
+  runs cannot show a 120 Hz display or the render-submission timestamp; those are device evidence only.
+  `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped) and `pnpm build` passed on `8dd6fec`; no web file changed.
+- **Hosted IPA.** [Run 49853817810](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49853817810) on `25f229e`:
+  authorize, transfer and build passed, `result: PASS`, Xcode 26.6, SDK 26.5, arm64. `RoadsterRaceU1-unsigned.ipa`
+  42,962,314 bytes, SHA-256 `97eca821effd49d39b44ff5f3c5d483ab3c79d02435869ece38b71a1f6bf2d5b`, matching
+  `provenance.json`; archive SHA-256 `d8296691a2cac300a9d53d2164af0c76e4defcc3b0563be1639d111518327ac0`. The IPA's
+  `Info.plist` has `CADisableMinimumFrameDurationOnPhone` true (and the iPad key), bundle `com.albertgil.roadsterrace.u1`,
+  minimum iOS 26.0, `boot.config` build GUID prefix `312afb16` (build ID `unity-0.1.0-312afb16`), and its IL2CPP
+  metadata contains `native-max`, `capped-60` and `inkLatencyProxy`. The artifact has one-day retention; a private
+  copy is under `unity/Builds/U1.7.3-49853817810/` (ignored).
+- **Superseded.** Run 49848901873 (`8dd6fec`, IPA SHA-256 `647131491b756c61958b3d80aba4ea60253ff0ac19ba99e2847e14db5dee4c1d`)
+  passed but wrote `CADisableMinimumFrameDurationOnPhone` false, so it could not leave 60 Hz. Do not install it.
+- **Not run.** No device run, no 120 Hz achievement, no latency number. The default build asks for 60 as before, but
+  ProMotion support is now on, so a short capped repeat on this build is the control if the PM wants an exact
+  like-for-like with the U1.5-build records.
 
 ## U1.5 mobile rendering
 
