@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | Close U1.4.1, U1.2.4, U1.4.2; queue U1.5 | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/plans/pending/native-unity-migration.md, unity/README.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — Consolidated U1 closures and U1.5 assignment
+
+- **Commits.** Claim `c007eec`, planning `7639b31`, then this release. Documentation only, `[skip ci]`; no Pages, IPA or Render deployment intended.
+- **Closed.** [U1.4.1, U1.2.4 and U1.4.2](docs/plans/pending/unity-u0-u1-delivery.md#consolidated-u141-u124-and-u142-closure-2026-12-16). U1.4.1 fixture evidence `f06d100`: 51/51 reference tests, unchanged race outputs and 619,174-byte budget usage. U1.2.4 `7849749`/`9f034e3`: 49 hybrid tests, 12 mutations caught, hosted run 49702375268 green. U1.4.2 accepted by explicit owner disposition on 2026-12-16; automated and hosted evidence `5067979`/run 49708320202. No individual physical check results or exports supplied; no performance claim.
+- **Queue.** U1.5 (Graphics, Codex CLI, GPT-6.3 Astra Medium) first; GAME-06.5 remains second with its scope and gate unchanged. U1.7/1.7.1/1.7.2, U1.8 and U1.9 preserved, U1 remains open. All outstanding technical issues unchanged; OI-16 stays open until observed retry recovery or 30 days without transfer failure through 2027-01-15.
+- **Tools/checks.** Read AGENTS, PM role, tool-routing, current handoff, plan and committed evidence. Discovered skill and connector catalog; no specialist skill needed for docs-only PM work. Local Git failed DNS resolution and gh unavailable; used connected GitHub API for claim-only commit, exact-head read-back/comparison, one atomic planning commit with non-force ref update, and release. Verified both hosted runs' authorize/transfer/build jobs green directly on GitHub, confirmed plan rows and acceptance/closure anchors, unchanged downstream rows and OPEN_ISSUES blob, and scoped file delta. Reused committed test evidence; pnpm typecheck/test/build, browser, duel, legacy and Unity suites not rerun (no executable change; local checkout unavailable). No new physical or deployment validation.
+- **Next action.** Take [U1.5](docs/plans/PROGRESS.md#next-queue) in PowerShell from the repo: `.\tools\launch-codex.ps1 -Agent graphics -Task U1.5 -Model gpt-6.3-astra -Effort medium`. Use the approved Unity URP tools, retain the device evidence gate and avoid new art direction.
 
 ### 2026-12-16 — ChatGPT/Codex (Unity) — U1.4.2 Tahoe built, iPhone acceptance pending
 
