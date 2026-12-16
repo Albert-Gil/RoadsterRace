@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-16 | — | — |
+| ChatGPT/Codex (PM) | 2026-12-16 | Consolidated U1.7.3 / U1.7 and GAME-06.5 planning | AI_HANDOFF.md, docs/plans/PROGRESS.md, applicable plans and U1.7 procedure |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
