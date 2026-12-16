@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-16 | U1.2.4: relay peer-download retry (OI-16) | `unity/Tools/**`, `unity/README.md`, `.github/workflows/unity-ios-hybrid.yml` (only if needed), `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Unity) — U1.2.4 relay retry (OI-16)
+
+- **Commits.** Claim `2663513` (on GitHub), code and tests `7849749`, evidence `9f034e3`, then this release. `7849749` and the evidence carry `[skip ci]`; the push deploys nothing (no `src/`, `server/` or workflow change; Pages and `ios.yml` are skipped).
+- **Done.** `message()` in `unity/Tools/hybrid_relay.mjs` retries only the peer download: three attempts, a fixed 3 s pause. Failed checks (non-302, non-HTTPS target) and HTTP 401/403 are final. Digest and size check, unseal, key handling, exchange format, cleanup and the workflow are untouched. Each failed or recovered attempt logs one `RELAY run= stage=peer-download attempt=n/3 outcome= cause=` line from a fixed vocabulary (no error text, URL or token); a first-attempt success logs nothing. Both original failures were in the `transfer` job, 1 s after the listing; their error text was never logged, so the cause is still unknown.
+- **Tests.** `test_hybrid.py` 49/49 (38 + 11 new): no retry on first success; recovery on network, timeout, 429, 5xx and 404 at either request, second and third attempt, and in `receive` with the export digest still checked; permanent failure stops at exactly three attempts; 401/403, a failed redirect check and a wrong peer digest stop at one attempt; the context binding still fails after a retry; no secret in the log. 12 mutations of the retry, each failed the suite in temporary copies; the unmodified control passed.
+- **Gates.** `pnpm typecheck`, `pnpm test` (1792 passed, 19 skipped), `pnpm build` passed. `export_ios.py` at `7849749`: 85 EditMode and 12 PlayMode passed. Not run: `pnpm test:legacy`, `docs:rules`, browser and duel suites (no `src/` change); no device test (the app is unchanged).
+- **Hosted run.** [49702375268](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49702375268) green on `7849749` (authorize, transfer, build). No `RELAY` line, so no retry fired and the first attempt worked. The draft was deleted, both exchange artifacts are gone and no draft release exists (checked on GitHub). IPA 40,387,512 bytes, SHA-256 `26e2cf5b…f349041`, matches `provenance.json`, `evidence.txt` PASS, `unzip -t` clean; kept at `unity/Builds/U1.2.4-49702375268/` (ignored); the artifact expires 2026-12-17 02:42 UTC. Details: [README](unity/README.md#u124-relay-retry-evidence-oi-16).
+- **OI-16 stays open** ([row](docs/OPEN_ISSUES.md)) until a retry is seen to fire and recover, or 30 days (to 2027-01-15) pass without a transfer failure. Meanwhile, a `FAIL stage=peer-download` preceded by three `RELAY` lines is a real outage.
+- **Not touched.** `PROGRESS.md` and the plan row: please close U1.2.4 there (PM). No gameplay, fixtures, scenes, workflow permissions or deployments.
+- **Tools.** Bash, Read and Edit directly; Python patch scripts for CRLF-safe edits; `probe_transfer.py` and `gh` through the owner's existing session. No skills, MCP or helpers. Limits: no `python3` on PATH (used the pinned 3.12 path); my first `probe_transfer.py` call passed a truncated digest and failed at `preflight` before any upload, so it created nothing.
+- **Next action.** U1.4.2 (Snowy Tahoe in the U1.4 scene, Unity): `claude --agent unity`, then the [Next queue](docs/plans/PROGRESS.md#next-queue). It can replay the U1.4.1 Tahoe trace. Its hosted build should use the same relay.
 
 ### 2026-12-16 — Claude Code (Developer) — U1.4.1 Tahoe positions trace
 
