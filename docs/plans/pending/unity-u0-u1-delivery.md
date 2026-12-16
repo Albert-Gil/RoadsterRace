@@ -79,7 +79,7 @@ U1.1–U1.3 can run alongside U0 once Q28–Q33 are answered; U1.4 needs U0.3 an
 | U1.9.1 | Unity | Docs only (U1.8 F9): mark the `unity/README.md` U1.7.3 owner procedure and stale line 92 historical, link the [U1.7 closure](../../benchmarks/2026-12-16-u1-7-capped-results.md#owner-closure-and-maximum-refresh-evidence-2026-12-16); write the author response to F9 | `unity/README.md`, review response | Read-back shows no pending-status wording; no code change | S | U1.8 |
 | U2.0 | Unity | Instrumentation before U2.1-G (U1.8 F6): Frame Timing Stats with CPU/GPU frame time p50/p95; missed-frame counts over 1.5 target periods; ten-minute probe anchored to each run; timestamps for frames over 100 ms; author response to F6 | `unity/**` | EditMode tests; exports carry the new fields; U1.7 export compatibility kept | M | U1.9 |
 | U2.1-G | PM + Owner (Unity runs) | **Mandatory gameplay performance gate before U3** (U1.8 F1, F4): U1.7 protocol (12 min, Tahoe Medium, four cars, portrait, ProMotion-on `capped-60`) with the ported C# simulation and CPU drivers, not replayed trajectories. Evidence: frame timing, CPU/GPU timing, ten-minute memory, thermal, cold launch (U1 baseline 2609–2775 ms), first stable frame; compare with U1 rendering budgets and U0.10 web Tahoe Medium (48.3 fps) | `docs/benchmarks/` | Owner decision recorded; failure blocks U3 | M | U2.0, U2 simulation |
-| U1.9 | PM + Owner | U1 gate: PM summarizes measured targets (frame time, memory, thermal, size) and the proposed configuration; **owner approves engine configuration and device targets**. Then the PM queues NET-02.1 and writes the U2 plan (U2.1) | this plan, the Unity plan, `PROGRESS.md` | Owner approval recorded in the decision log | S | U1.8 |
+| U1.9 | PM + Owner | **Closed 2026-12-17: owner approved Q152–Q155 A** ([record](#u19-record-pm-2026-12-16)). U1 gate: PM summarizes measured targets (frame time, memory, thermal, size) and the proposed configuration; **owner approves engine configuration and device targets**. Then the PM queues NET-02.1 and writes the U2 plan (U2.1) | this plan, the Unity plan, `PROGRESS.md` | Owner approval recorded in the decision log | S | U1.8 |
 
 
 ## U1.2.2 — hybrid iOS build
@@ -297,7 +297,7 @@ throwaway: none; U0 tools and fixtures stay as the cross-runtime reference after
 
 ## U1.9 record (PM, 2026-12-16)
 
-Prepared after the [U1.8 review](../../reviews/2026-12-16-claude-u1-8.md). **Not approved until the owner answers Q152–Q155.**
+Prepared after the [U1.8 review](../../reviews/2026-12-16-claude-u1-8.md). **Approved by the owner 2026-12-17 (Q152–Q155 all A).**
 
 - **Rendering budgets (F1).** Medium tier, 60 fps, 245–346 MiB whole-process memory (Unity numbers only; no whole-app web baseline), nominal thermal, App Size 138.1 MB. These are rendering-only budgets; gameplay is gated by U2.1-G.
 - **Added targets (F7).** Cold launch 2609–2775 ms (process start to first `Update`) and time to first stable frame, baselines today's values; also in the U5 device matrix.

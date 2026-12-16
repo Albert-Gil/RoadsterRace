@@ -89,9 +89,9 @@ need owner approval and a safe transfer path for generated sources. Never silent
 
 > **Result (2026-12-15):** the hybrid route is verified and U1.2 is closed ([closure record](../plans/pending/unity-u0-u1-delivery.md#u12-and-u122-closure-2026-12-15)). It is the standard build route; the full Mac build stays an optional fallback and U1.2.1 stays deferred.
 
-## U1.9 configuration record (proposed 2026-12-16)
+## U1.9 configuration record (approved 2026-12-17)
 
-**Status: proposed, pending owner approval (Q152). Not approved.** Responds to [U1.8 F8](../reviews/2026-12-16-claude-u1-8.md).
+**Status: approved by owner 2026-12-17 (Q152 A); Medium and 60 fps stay provisional defaults.** Responds to [U1.8 F8](../reviews/2026-12-16-claude-u1-8.md).
 Evidence: [U1.5](../benchmarks/2026-12-16-u1-5-mobile-rendering.md), [U1.7](../benchmarks/2026-12-16-u1-7-capped-results.md).
 
 | Area | Proposed configuration |

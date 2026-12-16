@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-17 | Record owner Q152–Q155 A (U1.9 approval); queue NET-02.1, U1.9.1, U2.0 | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/plans/pending/native-unity-migration.md, docs/adr/0012-unity-ios-baseline.md |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (PM) — U1.9 owner approval recorded; U1 closed
+
+- **Commits.** Claim `6bbdb07` (published by plain non-force push), planning commit and release below. `[skip ci]`, docs only; no Pages, Render or IPA deployment.
+- **Owner decisions.** Q152–Q155 all A (2026-12-17): [ADR-0012 configuration](docs/adr/0012-unity-ios-baseline.md#u19-configuration-record-approved-2026-12-17) approved (Medium and 60 fps remain provisional defaults); targets approved as rendering feasibility budgets only; deferrals accepted (iPad to U1.7.2 or U5, signing to U5, follow camera to U3); U1 closed and U2 started. Recorded in the [decision log](docs/plans/PROGRESS.md), [U1.9 row and record](docs/plans/pending/unity-u0-u1-delivery.md#u19-record-pm-2026-12-16) and the review response.
+- **Queue.** 1 NET-02.1 (Netcode, Claude Code), 2 U1.9.1 (Unity, docs only), 3 U2.0 then U2.1-G (gameplay gate before U3), 4–6 GAME-06.5.1–.3 (still proposed, owner approval required, unchanged).
+- **Preserved.** `ref-u0`, benchmark evidence, OI-15, OI-16, iPad deferral. No code, suites, builds or deployment; no helpers or skills.
+- **Unresolved.** Unity responses to F6 and F9; NET-02.1 not started; U2.1 plan still to be written (NET-02.1 turn carries the U2.1-G and F10 text).
+- **Next action.** Netcode takes NET-02.1: `claude --agent netcode`, then "Work as the Netcode role on NET-02.1".
 
 ### 2026-12-16 — Claude Code (PM) — U1.8 answered; U1.9 owner gate prepared
 
