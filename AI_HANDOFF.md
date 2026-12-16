@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Unity) | 2026-12-15 | U1.4 owner acceptance record | unity/README.md, unity/Evidence/u1-4/, AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (Unity) — Owner accepted U1.4
+
+- **Commits.** Claim `a146b63`, [acceptance and iPhone evidence](unity/README.md#u14-iphone-16-pro-max-acceptance) `f3b658b`, then this release. Documentation and evidence only, `[skip ci]`.
+- **Result.** Owner accepted U1.4. The iPhone 16 Pro Max export on iOS 27.2.1 matches the IPA build GUID and records Newport launch, one-car and four-car portrait replay, and diagnostics JSON. Separate device results for landscape, safe areas, multitouch and audio, and a device drawing trace were not supplied. The automated TypeScript round-trip remains the trace evidence.
+- **Checks.** Parsed the export, matched its checksum and build ID, and ran `git diff --check`. The implementation checks are in the previous entry. No suites rerun for this evidence update. OI-16 follow-up remains open.
+- **Next action.** PM records owner acceptance and queues [U1.4.1](docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) for the Developer role. Recommended platform and model for U1.4.1 are Claude Code CLI, Sonnet, high effort.
 
 ### 2026-12-15 — ChatGPT/Codex (Unity) — U1.4 Newport built, iPhone acceptance pending
 
