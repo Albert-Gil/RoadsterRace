@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Reviewer) | 2026-12-16 | U1.8 independent review of the U1 Unity feasibility milestone | docs/reviews/2026-12-16-claude-u1-8.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Reviewer) — U1.8 independent U1 feasibility review
+
+- **Commits.** Claim `f66a0c6` (published by the owner from a patch; this session has no GitHub push credential), review `4d2f486`, then this release. All `[skip ci]`, docs only; no Pages, Render or IPA deployment.
+- **Result.** [Review](docs/reviews/2026-12-16-claude-u1-8.md): **accepted with conditions**, no P0, one P1, nine P2. The U1 evidence is sound and correctly labelled rendering-only; the gap is in planning. **F1 (P1, blocks U1.9):** no device-performance gate exists between U1 and U5, so U1.9 must record its targets as rendering budgets and U2.1 must add a gameplay re-run of the U1.7 protocol. **F2 (blocks the U1.9 record):** iPad, distribution signing and the follow camera are deferred by name. Non-blocking: the ~285–297 ms stall appears only at launch or at the first Tahoe load in the original build, not as a Medium property (F3); the 60 fps default on the ProMotion-on build has 44 s of evidence (F4); the ink proxy reads about 17 ms at both refresh rates and cannot decide the refresh mode (F5); instrumentation for U2 (F6); cold launch is about twice the web figure and is not a U1.9 target (F7); ADR-0012 configuration note (F8); stale `unity/README.md:92` (F9); determinism coverage and toolchain rerun (F10).
+- **Verified.** The SHA-256 of all seven U1.7 exports and every selected-segment figure match, and the ink proxy recomputes from its samples. The U1.6 `math-probe.mjs compare` reproduces the report and a fresh V8 run is bit-identical (`--strict`). `test_hybrid.py` 49/49 on Linux. Workflow permissions, pinning and triggers read. The U1.7.1/U1.7.1.1 cleanup is complete; `ref-u0` is still tag `25dc1eb` on `a5ec9a2`; no benchmark evidence changed.
+- **Not run.** Unity Editor and tests (none here), pnpm suites, browser and duel suites (no web change since the green run 49896388393), hosted-run and IPA inspection (API refused; artifacts expired), device or camera checks. The iOS source of `touch.time` was not verified.
+- **Unresolved.** Responses pending: PM for F1–F5, F7, F8 and F10; Unity for F6 and F9. OI-15 and OI-16 open; U1.7.2 deferred; U1.9 not approved; U2 and NET-02 not started.
+- **Next action.** PM answers F1 and F2 (and records F3–F5, F7, F8) in the [review response](docs/reviews/2026-12-16-claude-u1-8.md#response-by-the-authors-of-the-reviewed-work), then prepares the U1.9 owner gate.
 
 ### 2026-12-16 — ChatGPT/Codex (Unity) — U1.7.1.1 stale benchmark reference cleanup
 
