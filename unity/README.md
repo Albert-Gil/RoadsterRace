@@ -22,7 +22,7 @@ files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files an
 
 ## U1.4 Newport Island
 
-**Physical acceptance pending.** Bootstrap loads Newport v8 and loops the U0.3
+**Accepted by the owner.** Bootstrap loads Newport v8 and loops the U0.3
 `solo-normal-coastal-launch-1l` recording (1,228 ticks at 60 Hz). The one-car view isolates seat 0.
 The pads light and play sounds independently. Neither the pads nor the captured line changes the recording.
 Future simulation can supply `CarPose` to `VehicleView.Present`. The U1.6 probe is no longer mounted.
@@ -41,6 +41,23 @@ projection and capture through the TypeScript compiler and compare all columns a
 The shared trace is a single U0.4 `EncodedEvents` object. Time is delta-coded in 0.01 ms, X/Z in mm.
 
 ### U1.4 iPhone 16 Pro Max acceptance
+
+The owner accepted U1.4 after sharing the [device export](Evidence/u1-4/roadster-u13-iPhone17,2-2026-12-15T21-53-45-733Z.json).
+It records iPhone 16 Pro Max (`iPhone17,2`) on iOS 27.2.1, with Metal and IL2CPP.
+Build ID `unity-0.1.0-bf72b9a4` matches the GUID prefix in the verified IPA.
+The export records Newport Island with the fixed camera and the four-car, one-car, and four-car
+replay sequence over 37.918 s in portrait. Its frame-scope description still says “static
+bootstrap skeleton.” The recorded circuit and replay mode identify the scene.
+
+The acceptance is the owner's overall disposition. The export independently supports launch,
+portrait replay count changes and diagnostics JSON. Individual device results for landscape,
+safe-area clearance, simultaneous touches, sound and the clipboard were not reported separately.
+The TypeScript round-trip evidence below comes from Unity's automated capture. A device drawing
+trace was not supplied.
+
+Export SHA-256 `782d9cf02429b50da35b2052d8d8817f118272dcf3c66e787c6ddc65683655ff`.
+
+Device checklist used for U1.4
 
 1. Sign the verified unsigned IPA locally with Sideloadly. Record the OS and build ID. Launch and watch a full
    four-car loop. Tap **4 cars** to restart with one, then **1 car** to restore four.
@@ -79,8 +96,9 @@ contact shadows, water and stand detailing are approximate. U1.5 owns rendering 
   `0f48378f79a53022d74bc1d289a1a55a9c99413b571f55ba5f446953e5345173`.
 - `node unity/Tools/newport.mjs --check`, 38 hybrid tests, pnpm 11.25.0 typecheck, test (1,792 passed,
   19 skipped), build and test:legacy (30/30) passed. Browser and duel suites omitted because web,
-  server and protocol files were unchanged. No hardware run, physical Safari, iPad, performance or
-  signing claim. U1.3 reported iOS 27.2.1 while U0.10 names iOS 26. Record the actual OS for this run.
+  server and protocol files were unchanged. These automated checks preceded the iPhone run above.
+  Physical Safari and iPad were outside this check. U0.10 names iOS 26. The U1.4 iPhone export records
+  iOS 27.2.1.
 - Windows export 1,020,733,246 bytes, compressed 263,064,567, SHA-256
   `041309575ed8e34a2ee188c103f88980b9dc324d7207340a13288fe71b7ee684`. BuildReport succeeded with
   zero errors and warnings. OI-15 did not recur (UnityLinker 6 s).
