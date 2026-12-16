@@ -25,6 +25,7 @@ namespace RoadsterRace.Runtime
         private ReplayHud _hud;
         private InkLine _ink;
         private Camera _camera;
+        private MobileRendering _rendering;
         private DiagnosticsOverlay _stats;
         private Transform _gate;
         private Vector2 _screen;
@@ -44,6 +45,7 @@ namespace RoadsterRace.Runtime
         {
             Application.targetFrameRate = 60;
             _camera = Camera.main;
+            _rendering = new MobileRendering();
             var ground = GameObject.Find("Ground");
             if (ground) ground.SetActive(false);
             _assets = new SceneMeshes();
@@ -74,27 +76,34 @@ namespace RoadsterRace.Runtime
             _replay = new Replay(Course.ticks,Course.every,Course.cars);
             _venue = new GameObject(Course.Name).transform;
             _venue.SetParent(transform,false);
-            _scenery = new SceneMeshes();
-            Transform Add(Mesh mesh) => _scenery.Attach(_venue,_scenery.Own(mesh));
+            _scenery = new SceneMeshes(scenery: true);
+            Transform Add(Mesh mesh, Material material = null) => _scenery.Attach(_venue,_scenery.Own(mesh),material);
             if (tahoe)
             {
                 _gate = null;
                 Add(IslandGeometry.SnowGate(Course));
-                foreach (var part in _scenery.Read("Alpine","Snow road","Hills and forest","Resort"))
-                    _scenery.Attach(_venue,part.Mesh);
+                var parts = _scenery.Read("Alpine","Snow road","Hills and forest","Resort");
+                _scenery.Attach(_venue,parts[0].Mesh,_scenery.Road);
+                _scenery.Attach(_venue,parts[1].Mesh,_scenery.Terrain,cast: true);
+                _scenery.Attach(_venue,parts[2].Mesh,cast: true);
             }
             else
             {
-                Add(IslandGeometry.Terrain(Course));
-                Add(IslandGeometry.Road(Course));
+                Add(IslandGeometry.Terrain(Course),_scenery.Terrain);
+                Add(IslandGeometry.Road(Course),_scenery.Road);
                 _gate = Add(IslandGeometry.TouchGate(Course));
-                foreach (var b in Course.barriers) Add(IslandGeometry.Parcel(b,Course.startFinish));
+                Add(IslandGeometry.Parcels(Course));
                 foreach (var part in _scenery.Read("Island","Harbour","Clubhouse","Gardens","Shore"))
-                    _scenery.Attach(_venue,part.Mesh);
+                    _scenery.Attach(_venue,part.Mesh,cast: true);
             }
             _elapsed = 0;
+            RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
+        }
+
+        private void RecordSetup(long loadMs = 0)
+        {
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetReplay(Course.id,Course.Name,CarCount,
-                (long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
+                _rendering.Tier.ToString(),_rendering.Scale,loadMs);
         }
 
         private void SetCars(int cars)
@@ -102,7 +111,7 @@ namespace RoadsterRace.Runtime
             CarCount = cars;
             _elapsed = 0;
             for (int i = 0; i < _views.Length; i++) _views[i].Show(i < cars);
-            if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetReplay(Course.id,Course.Name,cars);
+            RecordSetup();
         }
 
         private void Reframe()
@@ -122,6 +131,7 @@ namespace RoadsterRace.Runtime
 #endif
             Layout = new Controls(safe,size,scale,Course.camera,Course.Tahoe);
             CourseView.Fit(_camera,Course,Layout.Area,size,Layout.Phone);
+            _rendering.Fit(_camera,Course);
             _ink.Fit(_camera,scale);
         }
 
@@ -148,6 +158,7 @@ namespace RoadsterRace.Runtime
 
         private void OnDestroy()
         {
+            _rendering?.Dispose();
             _scenery?.Dispose();
             _assets?.Dispose();
         }
@@ -195,6 +206,11 @@ namespace RoadsterRace.Runtime
             _audio.Press(command);
             switch (command)
             {
+                case Control.Tier:
+                    var next = _rendering.Tier == RenderTier.High ? RenderTier.Low : _rendering.Tier + 1;
+                    _rendering.Apply(next);
+                    RecordSetup();
+                    break;
                 case Control.Circuit:
                     LoadCircuit(!Course.Tahoe);
                     Reframe();
@@ -257,7 +273,7 @@ namespace RoadsterRace.Runtime
         private void OnGUI()
         {
             if (Layout != null) _hud.Draw(Layout,Touches,CarCount,_views[0].Paint,_audio.Muted,
-                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : "",Course.Tahoe);
+                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : "",Course.Tahoe,_rendering.Tier);
         }
     }
 }

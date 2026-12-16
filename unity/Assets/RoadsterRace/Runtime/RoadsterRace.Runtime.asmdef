@@ -3,7 +3,8 @@
     "rootNamespace": "RoadsterRace.Runtime",
     "references": [
         "RoadsterRace.Core",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

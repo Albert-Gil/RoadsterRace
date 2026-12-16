@@ -26,10 +26,9 @@ namespace RoadsterRace.Core.Diagnostics
         public static readonly string ScopeFrames =
             "Intervals between Update calls (Stopwatch time) while a run is going, from the frame sampler; background, lock, "
             + "focus-change and loading intervals are excluded. racingMs is accumulated active (measured) time. Jank: intervals "
-            + "over 20 ms (missed 60 Hz) and 34 ms (under 30 Hz). Percentiles are nearest-rank. The scene is the static bootstrap "
-            + "skeleton with the diagnostics overlay (IMGUI) drawn, so this is a skeleton baseline, not a race. Fields for web "
-            + "race phases that have no Unity equivalent are null and listed in unavailable. scale is the render width over the "
-            + "display resolution width; cssWidth and cssHeight are the screen size in points.";
+            + "over 20 ms (missed 60 Hz) and 34 ms (under 30 Hz). Percentiles are nearest-rank. Rendering-only replay, "
+            + "no simulation. peakDrawCalls includes the HUD and render passes. scale is the URP request relative to screen "
+            + "pixels. Render dimensions are derived from that request. cssWidth and cssHeight are in points.";
         public static readonly string ScopeColdLaunch =
             "From process start (sysctl) to the first managed code, and to the first Update of the bootstrap scene. "
             + "pageToHomeMs is unavailable: the skeleton has no Home screen.";
@@ -49,6 +48,7 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].frames.frameP95Ms"] = "No active frame interval was recorded in this run.",
             ["races[].frames.frameP99Ms"] = "No active frame interval was recorded in this run.",
             ["races[].frames.frameMaxMs"] = "No active frame interval was recorded in this run.",
+            ["races[].frames.peakDrawCalls"] = "No positive draw counter sample after the run transition.",
             ["races[].frames.stepDownPending"] = "Unity has no Auto graphics tier.",
             ["races[].frames.countdownFrames"] = "The skeleton has no countdown phase.",
             ["races[].frames.otherFrames"] = "The skeleton has no other race phases.",
@@ -204,6 +204,7 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("scale", Round(end.Scale))
                 .Add("renderWidth", end.RenderWidth)
                 .Add("renderHeight", end.RenderHeight)
+                .Add("peakDrawCalls", end.PeakDrawCalls)
                 .Add("cssWidth", end.CssWidth)
                 .Add("cssHeight", end.CssHeight)
                 .Add("devicePixelRatio", Round(end.DevicePixelRatio))

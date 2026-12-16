@@ -21,6 +21,7 @@ namespace RoadsterRace.Tests.EditMode
             "launches[].pageToHomeMs", "races[].laps", "races[].cars", "races[].frames.stepDownPending",
             "races[].frames.countdownFrames", "races[].frames.otherFrames", "races[].frames.coveredFrames",
             "races[].frames.coveredMs", "races[].frames.lateStart", "races[].frames.lateVisible",
+            "races[].frames.peakDrawCalls", // Synthetic fixture has no GPU counter.
         };
 
         private static string[] RequiredPaths()

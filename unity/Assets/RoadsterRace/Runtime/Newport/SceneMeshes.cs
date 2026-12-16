@@ -11,9 +11,15 @@ namespace RoadsterRace.Runtime.Newport
     {
         private readonly List<Object> _owned = new List<Object>();
         public readonly Material Surface;
-        public SceneMeshes()
+        public readonly Material Road, Terrain;
+        public SceneMeshes(bool scenery = false)
         {
             Surface = Own(new Material(Resources.Load<Shader>("Newport/Surface")));
+            if (!scenery) return;
+            Road = Own(new Material(Surface));
+            Road.SetFloat("_Road",1);
+            Terrain = Own(new Material(Surface));
+            Terrain.SetFloat("_Terrain",1);
         }
 
         public T Own<T>(T resource) where T : Object
@@ -28,14 +34,14 @@ namespace RoadsterRace.Runtime.Newport
             _owned.Clear();
         }
 
-        public Transform Attach(Transform parent, Mesh mesh, Material material = null)
+        public Transform Attach(Transform parent, Mesh mesh, Material material = null, bool cast = false)
         {
             var node = new GameObject(mesh.name, typeof(MeshFilter), typeof(MeshRenderer));
             node.transform.SetParent(parent, false);
             node.GetComponent<MeshFilter>().sharedMesh = mesh;
             var renderer = node.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = material ? material : Surface;
-            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.shadowCastingMode = cast ? ShadowCastingMode.On : ShadowCastingMode.Off;
             return node.transform;
         }
 

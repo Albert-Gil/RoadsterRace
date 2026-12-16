@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using RoadsterRace.Core.Diagnostics;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace RoadsterRace.Runtime.Diagnostics
@@ -53,15 +54,24 @@ namespace RoadsterRace.Runtime.Diagnostics
         private int _cars;
         private string _circuitId = "bootstrap", _circuitName = "Bootstrap skeleton";
 
-        public void SetReplay(string id, string name, int cars, long loadMs = 0)
+        private string _tier;
+        private float _renderScale = 1;
+        private ProfilerRecorder _drawCalls;
+        private long? _peakDrawCalls;
+        private int _firstSample;
+
+        public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0)
         {
             bool changed = _circuitId != id;
-            if (!changed && _cars == cars) return;
+            if (!changed && _cars == cars && tier == _tier && scale == _renderScale) return;
+            bool running = _firstFrameSeen && _session.Running;
+            if (running) _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            _tier = tier;
+            _renderScale = scale;
             _cars = cars;
             _circuitId = id;
             _circuitName = name;
-            if (!_firstFrameSeen || !_session.Running) return;
-            _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            if (!running) return;
             if (changed) _session.AddCircuitLoad(new LoadRecord
             {
                 CircuitId = id, Choice = QualityName(), Ms = loadMs, Boot = false,
@@ -111,11 +121,13 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         private void OnEnable()
         {
+            _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
             Application.lowMemory += OnLowMemory;
         }
 
         private void OnDisable()
         {
+            _drawCalls.Dispose();
             Application.lowMemory -= OnLowMemory;
         }
 
@@ -197,6 +209,10 @@ namespace RoadsterRace.Runtime.Diagnostics
                 _session.MarkResized();
             }
             _session.Frame(now, hidden);
+            // The counter describes the previous frame. Skip the transition
+            // and first complete frame to avoid charging the previous tier.
+            if (!hidden && Time.frameCount >= _firstSample && _drawCalls.Valid && _drawCalls.LastValue > 0)
+                _peakDrawCalls = Math.Max(_peakDrawCalls ?? 0, _drawCalls.LastValue);
 
             if (_session.ProbeDue)
             {
@@ -239,6 +255,8 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         private void BeginRun()
         {
+            _peakDrawCalls = null;
+            _firstSample = Time.frameCount + 2;
             _runNumber++;
             _session.BeginRun(MakeContext(), ReadNow(), MakeEnvironment(), _epochMs());
         }
@@ -277,8 +295,9 @@ namespace RoadsterRace.Runtime.Diagnostics
                 + (_lastExport.Length > 0 ? "\n" + _lastExport : string.Empty);
         }
 
-        private static string QualityName()
+        private string QualityName()
         {
+            if (_tier != null) return _tier;
             string[] names = QualitySettings.names;
             int level = QualitySettings.GetQualityLevel();
             return level >= 0 && level < names.Length ? names[level] : "unknown";
@@ -301,17 +320,16 @@ namespace RoadsterRace.Runtime.Diagnostics
         private RunEnvironment MakeEnvironment()
         {
             DisplayMetrics display = _platform.ReadDisplay();
-            int displayWidth = Screen.currentResolution.width;
             return new RunEnvironment
             {
                 QualityLevel = QualityName(),
-                RenderWidth = Screen.width,
-                RenderHeight = Screen.height,
+                RenderWidth = (int)(Screen.width * _renderScale),
+                RenderHeight = (int)(Screen.height * _renderScale),
+                PeakDrawCalls = _peakDrawCalls,
                 CssWidth = display.PointsWidth,
                 CssHeight = display.PointsHeight,
                 DevicePixelRatio = display.Scale,
-                // Render target width over the display's current resolution width (1 = full native resolution).
-                Scale = displayWidth > 0 ? (double)Screen.width / displayWidth : (double?)null,
+                Scale = _renderScale,
                 TargetFrameRate = Application.targetFrameRate,
             };
         }

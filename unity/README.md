@@ -20,6 +20,65 @@ Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS B
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
 
+## U1.5 mobile rendering
+
+**Device evidence pending.** In [Bootstrap](Assets/RoadsterRace/Runtime/BootstrapInfo.cs) open
+[Stats](Evidence/u1-5/stats.png) and tap **Tier** to cycle Medium → High → Low → Medium.
+Both venues keep the selection until the next launch. Changing tier starts a separate diagnostic
+run without moving the camera, restarting the replay or resizing touch coordinates.
+
+| Fixed tier | URP scale | Requested 1320 × 2868 target | MSAA | Main shadow map |
+| --- | ---: | ---: | ---: | ---: |
+| Low | 1/3 | 440 × 956 | off | 1024² |
+| Medium (launch) | 1/2 | 660 × 1434 | off | 2048² |
+| High | 2/3 | 880 × 1912 | 4× | 2048² |
+
+These are initial iPhone mappings. [U0.10](../docs/benchmarks/2026-12-14-u0-10-baseline.md) used
+Medium for fixed Medium and the start of phone Auto. Newport Auto stayed there. Tahoe Auto later
+used Low. Use Medium for that starting point and report Low separately for the stepped-down portion.
+There is no automatic transition in this probe. An entire Tahoe Auto run has no single fixed equivalent.
+
+Mobile (iOS default) and PC both reference `RoadsterRace_URP`. [MobileRendering](Assets/RoadsterRace/Runtime/Newport/MobileRendering.cs)
+clones that asset for the replay and restores the original on disposal. The one Forward camera stays LDR
+with post-processing off. One hard-shadow cascade fits the farthest course point plus a margin for the
+fade. Cars cast from the body and retain contact meshes. The scenery batches cast, except for road,
+ink, gate and Newport's pre-shaded parcel geometry. The four parcels now share one mesh.
+The [SRP Batcher shader](Assets/RoadsterRace/Art/Resources/Newport/Surface.shader) separates road grain,
+terrain and water from paint highlights. No new art, web assets or simulation changes.
+
+### U1.5 visual comparison
+
+| Venue | Web Medium | Unity before at 1/2 scale | Unity Low | Unity Medium | Unity High |
+| --- | --- | --- | --- | --- | --- |
+| Newport Island | [Web](Evidence/u1-5/newport-web.png) | [Before](Evidence/u1-5/newport-before.png) | [Low](Evidence/u1-5/newport-low.png) | [Medium](Evidence/u1-5/newport-medium.png) | [High](Evidence/u1-5/newport-high.png) |
+| Snowy Tahoe | [Web](Evidence/u1-5/tahoe-web.png) | [Before](Evidence/u1-5/tahoe-before.png) | [Low](Evidence/u1-5/tahoe-low.png) | [Medium](Evidence/u1-5/tahoe-medium.png) | [High](Evidence/u1-5/tahoe-high.png) |
+
+Unity Game View used the 1284 × 2778 portrait preset, captured at 428 × 926. The pre-change
+pipeline was temporarily set to 1/2 scale to isolate material, batching and shadow differences.
+The three new tier views hold the same pose at 8 s. The moving baseline has different car positions.
+Pipeline reported the last rendered frame. Frame counters advanced and settings were read back
+between captures. Run `node unity/Tools/capture-u15.mjs` from the repository root for the Playwright
+views. The script checks Unity's eye, forward vector and vertical FOV in the live Babylon camera
+with the same aspect. Web uses its own depth range, no HUD or replay. Web presentation and public
+assets match `ref-u0`. Vehicle placement and UI are outside this camera comparison.
+
+The gantry, clubhouse, bends and harbour align at Newport. Tahoe's resort, crest and lake line up.
+Shadows now anchor boats, trees and buildings. Low shows coarser kerbs and tree silhouettes.
+High smooths the edges at the cost of more pixels and samples. Unity still has simpler vegetation
+and sand, darker packed snow and fewer surface markings. The hard shadows differ from web filtering.
+
+### U1.5 measurement procedure
+
+On the owner's iPhone 16 Pro Max record iOS version, build ID and portrait orientation. Run both
+venues with four cars at each fixed tier. Close Stats while measuring. Let the replay loop, then
+use **Stats → Export JSON**. Changing venue, car count, tier or exporting splits runs. Keep the
+long, uninterrupted segment for each combination and retain all six records. Compare
+`races[].frames.level`, `scale`, requested `renderWidth` and `renderHeight`, `frameP50Ms`,
+`frameP95Ms`, `frameP99Ms` and `peakDrawCalls`. The latter samples Unity's Draw Calls Count
+after the transition and includes HUD and render passes. A missing counter is marked unavailable.
+Record scene-only calls separately if the total cannot establish the budget. The rendering-only
+probe has no live sand or impact stress test. U1.7 retains its separate ten-minute procedure.
+
 ## U1.4.2 Snowy Tahoe
 
 The same Bootstrap scene now offers **Tahoe** on Newport and **Newport** on Tahoe. Switching
@@ -436,11 +495,12 @@ The app measures from launch and exports one JSON record per launch in the U0.10
 **Fields compared with U0.10.** Same names and meanings unless listed. `memory` covers the whole Unity process (the web
 figure was the Capacitor process only), so never compare the two as totals. `launches[].processToPageMs` is process start
 to first managed code; `pageToSceneReadyMs` runs from there to the first `Update` of the bootstrap scene; `pageToHomeMs` is
-unavailable (no Home screen). `races[]` holds measured runs of the static bootstrap scene with the overlay drawn
-(`circuitId` `bootstrap`); `laps`, `cars` and the web-only race-phase fields (`countdownFrames`, `otherFrames`,
+unavailable (no Home screen). `races[]` holds measured runs of the original skeleton or, since U1.4,
+the named circuit replay. `laps`, `cars` and the web-only race-phase fields (`countdownFrames`, `otherFrames`,
 `coveredFrames`, `coveredMs`, `lateStart`, `lateVisible`, `stepDownPending`) are null and listed in `unavailable`.
 Additions: `source`, `device.unityVersion`, `graphicsApi`, `scriptingBackend`, `frames.frameMaxMs`, `frames.targetFrameRate`,
-`probes[].managedHeapBytes`, `races[].inProgress`. `scale` is the render width over the display resolution width.
+`probes[].managedHeapBytes`, `races[].inProgress`. The original `scale` was screen width divided by display
+resolution width. U1.5 records the requested URP scale and [peak draw calls](#u15-measurement-procedure).
 The field list the tests check is `Tests/EditMode/Fixtures/u010-fields.txt`, generated from the four accepted captures:
 
 ```powershell

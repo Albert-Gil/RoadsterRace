@@ -156,9 +156,22 @@ namespace RoadsterRace.Runtime.Newport
             return g.Finish("Drawing start");
         }
 
+        public static Mesh Parcels(Course course)
+        {
+            var g = new IslandGeometry();
+            foreach (var barrier in course.barriers) AppendParcel(g,barrier,course.startFinish);
+            return g.Finish("Protected parcels");
+        }
+
         public static Mesh Parcel(Course.Barrier barrier, Course.Gate gate)
         {
             var g = new IslandGeometry();
+            AppendParcel(g,barrier,gate);
+            return g.Finish(barrier.id);
+        }
+
+        private static void AppendParcel(IslandGeometry g, Course.Barrier barrier, Course.Gate gate)
+        {
             var p = barrier.footprint;
             var center = Vector3.zero;
             foreach (var v in p) center += v;
@@ -207,7 +220,6 @@ namespace RoadsterRace.Runtime.Newport
                 if (barrier.id == "coastal-gardens")
                     g.Block(new Vector3(-17,.17f,-3),Vector3.right*29,Vector3.forward*16,.002f,0x485934);
             }
-            return g.Finish(barrier.id);
         }
 
         public static Mesh Contact(float scale)

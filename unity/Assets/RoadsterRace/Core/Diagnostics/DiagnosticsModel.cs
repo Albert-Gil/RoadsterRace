@@ -122,6 +122,7 @@ namespace RoadsterRace.Core.Diagnostics
         public string QualityLevel;
         public int? RenderWidth;
         public int? RenderHeight;
+        public long? PeakDrawCalls;
         /// <summary>Screen size in points.</summary>
         public int? CssWidth;
         public int? CssHeight;

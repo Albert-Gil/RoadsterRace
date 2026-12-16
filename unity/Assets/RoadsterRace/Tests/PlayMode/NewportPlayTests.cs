@@ -9,6 +9,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TestTools;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
@@ -48,6 +50,51 @@ namespace RoadsterRace.Tests.PlayMode
         private void Send(int id, Phase phase, Vector2 p, double time = -1)
         {
             InputSystem.QueueStateEvent(_device,new TouchState { touchId = id, phase = phase, position = p },time);
+        }
+
+        [UnityTest]
+        public IEnumerator TiersUseAnIsolatedPipelineAndSeparateMeasuredRuns()
+        {
+            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+            Assert.AreNotSame(GraphicsSettings.defaultRenderPipeline,pipeline);
+            Assert.IsTrue(pipeline.useSRPBatcher);
+            Assert.AreEqual(.5f,pipeline.renderScale);
+            Assert.AreEqual(1,pipeline.msaaSampleCount);
+            Assert.AreEqual(2048,pipeline.mainLightShadowmapResolution);
+            var camera = Camera.main;
+            var pose = camera.transform.localToWorldMatrix;
+            var record = DiagnosticsRecorder.Instance.Session.Record;
+            int start = record.Runs.Count;
+            void Tap(Control key)
+            {
+                var p = _scene.Layout[key].center;
+                Send(22,Phase.Began,p);
+                Send(22,Phase.Ended,p);
+            }
+            Tap(Control.Stats);
+            yield return null;
+            Tap(Control.Tier);
+            yield return null;
+            Assert.AreEqual(4,pipeline.msaaSampleCount);
+            Assert.AreEqual(2f/3,pipeline.renderScale);
+            Assert.AreEqual("Medium",record.Runs[start].Context.Choice);
+            Assert.AreEqual(.5,record.Runs[start].EndEnvironment.Scale.Value);
+            Tap(Control.Tier);
+            yield return null;
+            Assert.AreEqual(1,pipeline.msaaSampleCount);
+            Assert.AreEqual(1f/3,pipeline.renderScale);
+            Assert.AreEqual(1024,pipeline.mainLightShadowmapResolution);
+            Assert.AreEqual("High",record.Runs[start+1].Context.Choice);
+            Assert.AreEqual(pose,camera.transform.localToWorldMatrix);
+            Tap(Control.Stats);
+            yield return null;
+            Tap(Control.Circuit);
+            yield return null;
+            Assert.IsTrue(_scene.Course.Tahoe);
+            Assert.AreEqual("Low",record.Runs[start+2].Context.Choice);
+            Assert.AreEqual(1f/3,pipeline.renderScale);
+            Assert.IsTrue(_scene.Course.FitPoints().All(p=>camera.WorldToScreenPoint(p).z < pipeline.shadowDistance));
+            Assert.AreEqual(1,((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline).msaaSampleCount);
         }
 
         [UnityTest]

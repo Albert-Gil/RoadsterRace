@@ -14,6 +14,7 @@ namespace RoadsterRace.Runtime.Newport
                 node.transform.SetParent(parent,false);
                 var line = node.AddComponent<LineRenderer>();
                 line.sharedMaterial = material;
+                line.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 line.startColor = line.endColor = color;
                 line.numCornerVertices = line.numCapVertices = 4;
                 line.positionCount = 0;

@@ -22,7 +22,7 @@ namespace RoadsterRace.Runtime.Newport
             _root.localScale = Vector3.one * course.scale;
             _lift = course.lift;
             _shadow = meshes.Attach(parent, shadow);
-            meshes.Attach(_root, parts[0].Mesh, paint);
+            meshes.Attach(_root, parts[0].Mesh, paint, cast: true);
             meshes.Attach(_root, parts[1].Mesh);
             for (int i = 0; i < 4; i++)
             {
