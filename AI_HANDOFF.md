@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-16 | U1.4.1: Tahoe positions trace | `fixtures/reference/races/**`, `tools/reference-races.ts`, `tests/unit/reference-races.test.ts`, `AI_HANDOFF.md` |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Developer) — U1.4.1 Tahoe positions trace
+
+- **Commits.** Claim `1c81ead` (on GitHub), fixture change `f06d100`, then this release. The push deploys GitHub Pages (fixtures, `tools/` and tests only; no `src/`, so the site is unchanged; no `server/` change, so no Render deploy).
+- **Done.** `solo-normal-snowy-tahoe-1l` now carries the four-car `positions` trace (every 2nd tick, 1996 ticks), as Newport does. One constant, `TRACED_CIRCUITS`, in `tools/reference-races.ts`; the existing recorder, encoding and manifest tooling were reused. The positions test now covers both traced races; the fixtures README lists both.
+- **Old vs new** (scratch script on `HEAD` copies). The 26 other race files are byte-identical. In the Tahoe file the only change is the added `positions` key; seed, routes, presses, hashes and summary are equal. In `index.json` only Tahoe's `positions` flag and `bytes` and `totalBytes` changed. `fixtures/reference/manifest.json` changed only in the races-directory sha256 (`node tools/reference-manifest.mjs`).
+- **Budget.** 609,126 to 619,174 bytes (+10,048; Tahoe file 18,108 to 28,156) of the 1,153,434-byte Q60 A stop line.
+- **U1.4 compatibility.** Same `PositionTrace` encoding and `every` = 2 that Newport uses and `unity/.../Core/Replay.cs` reads; checked through the TypeScript decode in the test. No Unity import or export was run.
+- **Checks.** Run once each through `test-runner`: `reference-races` and `reference-manifest` (51/51), `pnpm typecheck`, `pnpm test` (1792 passed, 19 skipped), `pnpm build`. The first manifest run failed on the stale directory hash; fixed by regenerating the manifest, then rerun green. Not run: `pnpm test:legacy` and `docs:rules` (no `src/` or tuning change), browser and duel suites (no app or protocol change), Unity suites.
+- **Tools.** Bash, Edit and Grep directly; `test-runner` twice; no `explore`, skills or MCP. Limits: the push hook rejects `git push -q` (only plain `git push origin main`); no Python in this shell.
+- **Not touched.** `PROGRESS.md` and the plan row are PM's: please close U1.4.1 there.
+- **Next action.** U1.2.4 (OI-16 relay retry, Unity): `claude --agent unity`, then the [Next queue](docs/plans/PROGRESS.md#next-queue). U1.4.2 follows and can now replay the Tahoe trace.
 
 ### 2026-12-16 — Claude Code (PM) — Queue refresh after U1.4 (Q146–Q151, Q119 A)
 
