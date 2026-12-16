@@ -57,10 +57,10 @@ Implementation plan: [net-01-contracts.md](../archive/net-01-contracts.md) (appr
 | Code | Task / deliverable | Size | Verification | Blocked by |
 | --- | --- | --- | --- | --- |
 | NET-02.1 | Pure C# library and .NET test project; builds and tests on Linux CI with no Unity. | S | CI job green. | U1 |
-| NET-02.2a | Port one car: route, 60 Hz physics, Hop/Thrust, recovery. | M | Single-car corpus races match the TS hashes tick by tick; first-divergence report tool. | NET-01.3, NET-02.1 |
+| NET-02.2a | Port one car: route, 60 Hz physics, Hop/Thrust, recovery. **Math (Q146 A, 2026-12-16):** use the shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max` of the [U1.6 report](../../benchmarks/2026-12-15-u1-6-float-determinism.md#for-the-owner-and-pm-before-net-02); the corpus reference is re-recorded from a JavaScript twin of those functions before this row starts (a prerequisite to queue with NET-02.1; the live web game keeps its own math). Target ruleset: whether the corpus is regenerated at contact v3 and the 3 s ghost is decided at NET-02.2b (Q149 A); `ref-u0` stays the historical reference. | M | Single-car corpus races match the TS hashes tick by tick; first-divergence report tool. | NET-01.3, NET-02.1 |
 | NET-02.2b | Port multi-car stepping and contacts (contact rules v2, ghost start). | M | Multi-car corpus matches. | NET-02.2a |
 | NET-02.2c | Port race rules: laps, finish, standings, points, GP rounds. | M | Corpus results and standings match. | NET-02.2b |
-| NET-02.3 | Cross-device determinism probe: corpus on iPhone (IL2CPP ARM64), iPad and the Linux .NET server. Decide floats vs fixed-point by the rule in Q-NET-4. | M | Divergence report per device; owner decision recorded. | NET-02.2a, U1 |
+| NET-02.3 | Cross-device determinism probe: corpus on iPhone (IL2CPP ARM64), iPad and the Linux .NET server. Decide floats vs fixed-point by the rule in Q-NET-4 (U1.6 and Q146 A already chose shared C# math with a re-recorded reference; this row confirms it on the full corpus and the server). | M | Divergence report per device; owner decision recorded. | NET-02.2a, U1 |
 | NET-02.4 | State hash and compact checkpoint format per NET-01.2. | S | Round-trip and size tests (target under 1.5 KB per checkpoint). | NET-02.2b |
 
 ### NET-03 · Prototypes and bake-off
@@ -70,7 +70,7 @@ Implementation plan: [net-01-contracts.md](../archive/net-01-contracts.md) (appr
 | NET-03.1 | Prototype A server: .NET room with 2–6 seats, one circuit, press relay, authoritative race, checksums and checkpoints. | M | Headless bots finish races; server hashes match the corpus. | NET-02.2b, NET-02.4 |
 | NET-03.2 | Prototype A client in Unity: all cars simulated locally, presses applied at their tick, rewind/replay on late presses, smoothing of visible corrections. | M | Two iPhones race through the prototype server. | NET-03.1 |
 | NET-03.3 | Prototype B: Photon Quantum spike, one circuit with a simplified car on the free development tier; estimate the full physics rewrite. | M | Two iPhones race; written effort estimate. | U1 |
-| NET-03.4 | Bake-off at 50, 150 ± 40 and 250 ms round trip, 1 % loss and bunched packets: visible corrections (m), rival error against server truth, press-to-response time, data per seat, server CPU per room, drift incidents; owner feel test on two iPhones. | S | Benchmark record in `docs/benchmarks/`; **owner chooses A or B (gate)**. | NET-03.2, NET-03.3 |
+| NET-03.4 | Bake-off at 50, 150 ± 40 and 250 ms round trip, 1 % loss and bunched packets: visible corrections (m), rival error against server truth, press-to-response time, data per seat, server CPU per room, drift incidents; owner feel test on two iPhones. **Also compare (audit A3, 2026-12-15):** authority model (trusted server execution versus verified inputs), cost, correction behavior, rollback workload and migration effort; keep a snapshot-first C# fallback as an owner option. | S | Benchmark record in `docs/benchmarks/`; **owner chooses A or B (gate)**. | NET-03.2, NET-03.3 |
 
 ### NET-04 · Production netcode (path A shown; B replaces the server tasks with Photon configuration)
 

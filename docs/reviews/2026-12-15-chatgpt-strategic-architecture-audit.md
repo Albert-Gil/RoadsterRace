@@ -280,4 +280,14 @@ Reviewed 2026-12-15; practices, not RoadsterRace measured performance.
 Strategic desk audit, not exhaustive source or security review. Inspected selected source ranges, docs and historical benchmark summaries, not all implementations/decisions or raw logs. No local checkout, native run, test rerun, live Render/Neon configuration, pricing quote, penetration or load test. Catalog checked; project-local Unity CLI skills not available in this chat; no installs, deploy or config changes. Estimates and scores are reviewer assumptions/judgments. Owner-requested exception to ordinary next-queue ordering; recommend resuming U1.6. Existing decisions remain binding; no code or roadmap modified.
 
 ## Response (owner / receiving agents)
-Pending: accept, adapt or decline strategic findings; no implementation automatically authorized.
+Answered by the PM on 2026-12-16 (Q150 A). Findings are input, not instructions; none is implementation authority.
+
+| Finding | Disposition | Where |
+| --- | --- | --- |
+| A2 | Accepted. U1.6 done; owner chose shared C# math with a re-recorded reference (Q146 A). The target ruleset (contact v3 and 3 s ghost versus `ref-u0`) is decided at NET-02.2b (Q149 A). | [ADR-0011 §6](../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md), NET-02.2a and NET-02.3 in the [migration plan](../plans/pending/native-unity-migration.md) |
+| A3 | Accepted. Comparison criteria and the snapshot-first fallback added to the NET-03.4 bake-off. | NET-03.4 |
+| A7 | Accepted; covered by U1.4, U1.4.2 and U1.7 (scenes from the U0.5 JSON) and the U2/U3 plans. | Unity delivery plan |
+| A1, A4, A5, A6, A8 | Accepted as deferred. Triggers: paid or external beta (A1), room-scaling work NET-04.1–6 (A4), ranked competition or accounts (A5, A8), U5 release work (A6). No spending now. | NET-04, NET-05, U5 |
+| A9 | Declined for now (Q151 A); revisit at U5. The relay retry U1.2.4 addresses the OI-16 failure mode. | U1.2.4 |
+
+Audit owner decisions: 1 (authority model) at NET-03.4; 2 answered as Q146 A (floats with shared math, no fixed-point conversion); 3 (paid capacity) before external beta, Free policy and OI-8 unchanged; 4 (identity) guest and private first; 5 (distribution and device floor) at U5.
