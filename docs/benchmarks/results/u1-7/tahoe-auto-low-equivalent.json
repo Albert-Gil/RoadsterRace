@@ -1,0 +1,966 @@
+{
+  "schema": 1,
+  "source": "unity-u1.3",
+  "scope": {
+    "memory": "physFootprintBytes is the whole Unity app process (task_vm_info.phys_footprint, what Xcode and jetsam count). Unity runs in one process, so unlike the web record's Capacitor-only number this includes the engine, GPU resources and the managed heap; never compare the two as totals. managedHeapBytes is the garbage-collected heap alone.",
+    "thermal": "ProcessInfo.thermalState: nominal, fair, serious or critical, as iOS reports it; not a temperature. Sampled once a second, so a change is stamped within about a second.",
+    "frames": "Intervals between Update calls (Stopwatch time) while a run is going, from the frame sampler; background, lock, focus-change and loading intervals are excluded. racingMs is accumulated active (measured) time. Jank: intervals over 20 ms (missed 60 Hz) and 34 ms (under 30 Hz). Percentiles are nearest-rank. Rendering-only replay, no simulation. peakDrawCalls includes the HUD and render passes. scale is the URP request relative to screen pixels. Render dimensions are derived from that request. cssWidth and cssHeight are in points.",
+    "coldLaunch": "From process start (sysctl) to the first managed code, and to the first Update of the bootstrap scene. pageToHomeMs is unavailable: the skeleton has no Home screen.",
+    "circuitLoad": "Boot measures first managed code to first Update. Circuit switches measure synchronous scene replacement."
+  },
+  "startedAt": "2026-12-16T14:51:45.382Z",
+  "buildId": "unity-0.1.0-777a5a1b",
+  "device": {
+    "machine": "iPhone17,2",
+    "systemName": "iOS",
+    "systemVersion": "27.2.1",
+    "appVersion": "0.1.0",
+    "appBuild": "0",
+    "nativeWidth": 1320,
+    "nativeHeight": 2868,
+    "maxFramesPerSecond": 120,
+    "unityVersion": "6000.3.30f1",
+    "graphicsApi": "metal",
+    "scriptingBackend": "il2cpp"
+  },
+  "launches": [
+    {
+      "at": "2026-12-16T14:51:45.383Z",
+      "processToPageMs": 468,
+      "pageToHomeMs": null,
+      "pageToSceneReadyMs": 2161,
+      "processToSceneReadyMs": 2629
+    }
+  ],
+  "circuitLoads": [
+    {
+      "circuitId": "coastal-launch",
+      "choice": "Medium",
+      "ms": 2161,
+      "boot": true
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "choice": "Medium",
+      "ms": 83,
+      "boot": false
+    }
+  ],
+  "races": [
+    {
+      "circuitId": "coastal-launch",
+      "circuitName": "Newport Island",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Medium",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T14:51:48.334Z",
+      "frames": {
+        "sessionStartLevel": "Medium",
+        "level": "Medium",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.5,
+        "renderWidth": 660,
+        "renderHeight": 1434,
+        "peakDrawCalls": 64,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 166,
+        "totalFrames": 166,
+        "truncated": false,
+        "frameP50Ms": 16.681,
+        "frameP95Ms": 17.294,
+        "frameP99Ms": 29.73,
+        "frameMaxMs": 100.34,
+        "racingMs": 2850,
+        "over20Frames": 2,
+        "over34Frames": 1,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Medium",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 58.2,
+      "racingMsBefore": 0,
+      "start": {
+        "epochMs": 1797432705383,
+        "racingMs": 0,
+        "thermalState": "nominal",
+        "physFootprintBytes": 261179304,
+        "availableBytes": 3278813272,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 1499136
+      },
+      "end": {
+        "epochMs": 1797432708334,
+        "racingMs": 2850,
+        "thermalState": "nominal",
+        "physFootprintBytes": 311298032,
+        "availableBytes": 3228694544,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14168064
+      },
+      "inProgress": false
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "circuitName": "Snowy Tahoe",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Medium",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T14:51:49.899Z",
+      "frames": {
+        "sessionStartLevel": "Medium",
+        "level": "Medium",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.5,
+        "renderWidth": 660,
+        "renderHeight": 1434,
+        "peakDrawCalls": 57,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 76,
+        "totalFrames": 76,
+        "truncated": false,
+        "frameP50Ms": 16.683,
+        "frameP95Ms": 19.839,
+        "frameP99Ms": 288.57,
+        "frameMaxMs": 288.57,
+        "racingMs": 1547,
+        "over20Frames": 3,
+        "over34Frames": 1,
+        "slowFrames": 1,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Medium",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 49.1,
+      "racingMsBefore": 2850,
+      "start": {
+        "epochMs": 1797432708334,
+        "racingMs": 2850,
+        "thermalState": "nominal",
+        "physFootprintBytes": 311298032,
+        "availableBytes": 3228694544,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14168064
+      },
+      "end": {
+        "epochMs": 1797432709899,
+        "racingMs": 4397,
+        "thermalState": "nominal",
+        "physFootprintBytes": 364365808,
+        "availableBytes": 3175626768,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14368768
+      },
+      "inProgress": false
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "circuitName": "Snowy Tahoe",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "High",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T14:51:50.335Z",
+      "frames": {
+        "sessionStartLevel": "High",
+        "level": "High",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.667,
+        "renderWidth": 880,
+        "renderHeight": 1912,
+        "peakDrawCalls": 49,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 25,
+        "totalFrames": 25,
+        "truncated": false,
+        "frameP50Ms": 16.693,
+        "frameP95Ms": 18.947,
+        "frameP99Ms": 21.78,
+        "frameMaxMs": 21.78,
+        "racingMs": 418,
+        "over20Frames": 1,
+        "over34Frames": 0,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "High",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 59.8,
+      "racingMsBefore": 4397,
+      "start": {
+        "epochMs": 1797432709899,
+        "racingMs": 4397,
+        "thermalState": "nominal",
+        "physFootprintBytes": 364365808,
+        "availableBytes": 3175626768,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14368768
+      },
+      "end": {
+        "epochMs": 1797432710335,
+        "racingMs": 4815,
+        "thermalState": "nominal",
+        "physFootprintBytes": 400066544,
+        "availableBytes": 3139926032,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14532608
+      },
+      "inProgress": false
+    },
+    {
+      "circuitId": "snowy-tahoe",
+      "circuitName": "Snowy Tahoe",
+      "mode": "rendering-only-replay-4",
+      "laps": null,
+      "cars": null,
+      "camera": "fixed",
+      "orientation": "portrait",
+      "choice": "Low",
+      "renderer": "metal",
+      "endedAt": "2026-12-16T15:04:04.917Z",
+      "frames": {
+        "sessionStartLevel": "Low",
+        "level": "Low",
+        "changesDuring": [],
+        "stepDownPending": null,
+        "scale": 0.333,
+        "renderWidth": 440,
+        "renderHeight": 956,
+        "peakDrawCalls": 55,
+        "cssWidth": 440,
+        "cssHeight": 956,
+        "devicePixelRatio": 3,
+        "frames": 44070,
+        "totalFrames": 44070,
+        "truncated": false,
+        "frameP50Ms": 16.651,
+        "frameP95Ms": 17.122,
+        "frameP99Ms": 17.41,
+        "frameMaxMs": 23.077,
+        "racingMs": 734566,
+        "over20Frames": 2,
+        "over34Frames": 0,
+        "slowFrames": 0,
+        "countdownFrames": null,
+        "otherFrames": null,
+        "hiddenIntervals": 0,
+        "loadingIntervals": 0,
+        "coveredFrames": null,
+        "coveredMs": null,
+        "lateStart": null,
+        "lateVisible": null,
+        "resized": false,
+        "levelAtStart": "Low",
+        "changesBefore": [],
+        "targetFrameRate": 60
+      },
+      "effectiveFps": 60,
+      "racingMsBefore": 4815,
+      "start": {
+        "epochMs": 1797432710335,
+        "racingMs": 4815,
+        "thermalState": "nominal",
+        "physFootprintBytes": 400066544,
+        "availableBytes": 3139926032,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 14532608
+      },
+      "end": {
+        "epochMs": 1797433444917,
+        "racingMs": 739381,
+        "thermalState": "nominal",
+        "physFootprintBytes": 318752752,
+        "availableBytes": 3221239824,
+        "lowPowerMode": false,
+        "memoryWarnings": 0,
+        "managedHeapBytes": 4329472
+      },
+      "inProgress": false
+    }
+  ],
+  "racingMs": 739381,
+  "probes": [
+    {
+      "epochMs": 1797432705383,
+      "racingMs": 0,
+      "thermalState": "nominal",
+      "physFootprintBytes": 261179304,
+      "availableBytes": 3278813272,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 1499136
+    },
+    {
+      "epochMs": 1797432708334,
+      "racingMs": 2850,
+      "thermalState": "nominal",
+      "physFootprintBytes": 311298032,
+      "availableBytes": 3228694544,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14168064
+    },
+    {
+      "epochMs": 1797432708334,
+      "racingMs": 2850,
+      "thermalState": "nominal",
+      "physFootprintBytes": 311298032,
+      "availableBytes": 3228694544,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14168064
+    },
+    {
+      "epochMs": 1797432709899,
+      "racingMs": 4397,
+      "thermalState": "nominal",
+      "physFootprintBytes": 364365808,
+      "availableBytes": 3175626768,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14368768
+    },
+    {
+      "epochMs": 1797432709899,
+      "racingMs": 4397,
+      "thermalState": "nominal",
+      "physFootprintBytes": 364365808,
+      "availableBytes": 3175626768,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14368768
+    },
+    {
+      "epochMs": 1797432710335,
+      "racingMs": 4815,
+      "thermalState": "nominal",
+      "physFootprintBytes": 400066544,
+      "availableBytes": 3139926032,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14532608
+    },
+    {
+      "epochMs": 1797432710335,
+      "racingMs": 4815,
+      "thermalState": "nominal",
+      "physFootprintBytes": 400066544,
+      "availableBytes": 3139926032,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 14532608
+    },
+    {
+      "epochMs": 1797432725351,
+      "racingMs": 19831,
+      "thermalState": "nominal",
+      "physFootprintBytes": 327682032,
+      "availableBytes": 3212310544,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 15118336
+    },
+    {
+      "epochMs": 1797432740353,
+      "racingMs": 34833,
+      "thermalState": "nominal",
+      "physFootprintBytes": 328779760,
+      "availableBytes": 3211212816,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4005888
+    },
+    {
+      "epochMs": 1797432755354,
+      "racingMs": 49834,
+      "thermalState": "nominal",
+      "physFootprintBytes": 329631728,
+      "availableBytes": 3210360848,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4096000
+    },
+    {
+      "epochMs": 1797432770355,
+      "racingMs": 64835,
+      "thermalState": "nominal",
+      "physFootprintBytes": 330319856,
+      "availableBytes": 3209672720,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4173824
+    },
+    {
+      "epochMs": 1797432785356,
+      "racingMs": 79837,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318048240,
+      "availableBytes": 3221944336,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3854336
+    },
+    {
+      "epochMs": 1797432800358,
+      "racingMs": 94838,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318097392,
+      "availableBytes": 3221895184,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3878912
+    },
+    {
+      "epochMs": 1797432815359,
+      "racingMs": 109840,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318048240,
+      "availableBytes": 3221944336,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3903488
+    },
+    {
+      "epochMs": 1797432830360,
+      "racingMs": 124841,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318048240,
+      "availableBytes": 3221944336,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3932160
+    },
+    {
+      "epochMs": 1797432845362,
+      "racingMs": 139842,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318064624,
+      "availableBytes": 3221927952,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3964928
+    },
+    {
+      "epochMs": 1797432860363,
+      "racingMs": 154844,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4190208
+    },
+    {
+      "epochMs": 1797432875364,
+      "racingMs": 169845,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318212080,
+      "availableBytes": 3221780496,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3981312
+    },
+    {
+      "epochMs": 1797432890366,
+      "racingMs": 184847,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318277616,
+      "availableBytes": 3221714960,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4014080
+    },
+    {
+      "epochMs": 1797432905367,
+      "racingMs": 199848,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318277616,
+      "availableBytes": 3221714960,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4009984
+    },
+    {
+      "epochMs": 1797432920368,
+      "racingMs": 214849,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318277616,
+      "availableBytes": 3221714960,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3977216
+    },
+    {
+      "epochMs": 1797432935370,
+      "racingMs": 229851,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318064624,
+      "availableBytes": 3221927952,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4022272
+    },
+    {
+      "epochMs": 1797432950371,
+      "racingMs": 244852,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318064624,
+      "availableBytes": 3221927952,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4046848
+    },
+    {
+      "epochMs": 1797432965373,
+      "racingMs": 259854,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318081008,
+      "availableBytes": 3221911568,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4087808
+    },
+    {
+      "epochMs": 1797432980374,
+      "racingMs": 274855,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318081008,
+      "availableBytes": 3221911568,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4136960
+    },
+    {
+      "epochMs": 1797432995375,
+      "racingMs": 289856,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318343152,
+      "availableBytes": 3221649424,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4268032
+    },
+    {
+      "epochMs": 1797433010376,
+      "racingMs": 304858,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318375920,
+      "availableBytes": 3221616656,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4292608
+    },
+    {
+      "epochMs": 1797433025377,
+      "racingMs": 319859,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318425072,
+      "availableBytes": 3221567504,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3923968
+    },
+    {
+      "epochMs": 1797433040379,
+      "racingMs": 334860,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318474224,
+      "availableBytes": 3221518352,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3944448
+    },
+    {
+      "epochMs": 1797433055380,
+      "racingMs": 349862,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318474224,
+      "availableBytes": 3221518352,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 3977216
+    },
+    {
+      "epochMs": 1797433070381,
+      "racingMs": 364863,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4022272
+    },
+    {
+      "epochMs": 1797433085383,
+      "racingMs": 379865,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4055040
+    },
+    {
+      "epochMs": 1797433100384,
+      "racingMs": 394866,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4100096
+    },
+    {
+      "epochMs": 1797433115386,
+      "racingMs": 409867,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4136960
+    },
+    {
+      "epochMs": 1797433130387,
+      "racingMs": 424869,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4136960
+    },
+    {
+      "epochMs": 1797433145388,
+      "racingMs": 439870,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4169728
+    },
+    {
+      "epochMs": 1797433160389,
+      "racingMs": 454871,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318195696,
+      "availableBytes": 3221796880,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4210688
+    },
+    {
+      "epochMs": 1797433175391,
+      "racingMs": 469873,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318425072,
+      "availableBytes": 3221567504,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4186112
+    },
+    {
+      "epochMs": 1797433190393,
+      "racingMs": 484874,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318474224,
+      "availableBytes": 3221518352,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4239360
+    },
+    {
+      "epochMs": 1797433205396,
+      "racingMs": 499876,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318441456,
+      "availableBytes": 3221551120,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4272128
+    },
+    {
+      "epochMs": 1797433220397,
+      "racingMs": 514877,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318343152,
+      "availableBytes": 3221649424,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4050944
+    },
+    {
+      "epochMs": 1797433235399,
+      "racingMs": 529878,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318375920,
+      "availableBytes": 3221616656,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4071424
+    },
+    {
+      "epochMs": 1797433250400,
+      "racingMs": 544879,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318408688,
+      "availableBytes": 3221583888,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4100096
+    },
+    {
+      "epochMs": 1797433265402,
+      "racingMs": 559881,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318949360,
+      "availableBytes": 3221043216,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4210688
+    },
+    {
+      "epochMs": 1797433280403,
+      "racingMs": 574883,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318851056,
+      "availableBytes": 3221141520,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4259840
+    },
+    {
+      "epochMs": 1797433295404,
+      "racingMs": 589884,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318851056,
+      "availableBytes": 3221141520,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4280320
+    },
+    {
+      "epochMs": 1797433305522,
+      "racingMs": 600002,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318851056,
+      "availableBytes": 3221141520,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4505600
+    },
+    {
+      "epochMs": 1797433320523,
+      "racingMs": 615003,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4530176
+    },
+    {
+      "epochMs": 1797433335524,
+      "racingMs": 630004,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4542464
+    },
+    {
+      "epochMs": 1797433350525,
+      "racingMs": 645006,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4558848
+    },
+    {
+      "epochMs": 1797433365527,
+      "racingMs": 660007,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4493312
+    },
+    {
+      "epochMs": 1797433380528,
+      "racingMs": 675009,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4468736
+    },
+    {
+      "epochMs": 1797433395529,
+      "racingMs": 690010,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4444160
+    },
+    {
+      "epochMs": 1797433410530,
+      "racingMs": 705011,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4456448
+    },
+    {
+      "epochMs": 1797433425532,
+      "racingMs": 720013,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318572528,
+      "availableBytes": 3221420048,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4403200
+    },
+    {
+      "epochMs": 1797433440533,
+      "racingMs": 735014,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318703600,
+      "availableBytes": 3221288976,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4444160
+    },
+    {
+      "epochMs": 1797433444917,
+      "racingMs": 739381,
+      "thermalState": "nominal",
+      "physFootprintBytes": 318752752,
+      "availableBytes": 3221239824,
+      "lowPowerMode": false,
+      "memoryWarnings": 0,
+      "managedHeapBytes": 4329472
+    }
+  ],
+  "tenMinute": {
+    "epochMs": 1797433305522,
+    "racingMs": 600002,
+    "thermalState": "nominal",
+    "physFootprintBytes": 318851056,
+    "availableBytes": 3221141520,
+    "lowPowerMode": false,
+    "memoryWarnings": 0,
+    "managedHeapBytes": 4505600
+  },
+  "thermalChanges": [
+    {
+      "epochMs": 1797432705383,
+      "state": "nominal"
+    }
+  ],
+  "unavailable": [
+    {
+      "path": "launches[].pageToHomeMs",
+      "reason": "The Unity skeleton has no Home screen."
+    },
+    {
+      "path": "races[].laps",
+      "reason": "The bootstrap scene has no race."
+    },
+    {
+      "path": "races[].cars",
+      "reason": "The bootstrap scene has no cars."
+    },
+    {
+      "path": "races[].frames.stepDownPending",
+      "reason": "Unity has no Auto graphics tier."
+    },
+    {
+      "path": "races[].frames.countdownFrames",
+      "reason": "The skeleton has no countdown phase."
+    },
+    {
+      "path": "races[].frames.otherFrames",
+      "reason": "The skeleton has no other race phases."
+    },
+    {
+      "path": "races[].frames.coveredFrames",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.coveredMs",
+      "reason": "The skeleton has no full-screen panels over a race."
+    },
+    {
+      "path": "races[].frames.lateStart",
+      "reason": "The skeleton has no race countdown to start late."
+    },
+    {
+      "path": "races[].frames.lateVisible",
+      "reason": "The skeleton has no race countdown to start late."
+    }
+  ]
+}
