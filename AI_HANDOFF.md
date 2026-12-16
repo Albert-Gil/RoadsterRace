@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-16 | U1.9 prep: answer U1.8 review F1–F5, F7, F8, F10; queue | AI_HANDOFF.md, docs/plans/PROGRESS.md, docs/plans/pending/unity-u0-u1-delivery.md, docs/plans/pending/native-unity-migration.md, docs/reviews/2026-12-16-claude-u1-8.md, docs/adr/0012-unity-ios-baseline.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (PM) — U1.8 answered; U1.9 owner gate prepared
+
+- **Commits.** Claim `56ce835` (published by plain non-force push), planning commit and release below. All `[skip ci]`, docs only; no Pages, Render or IPA deployment.
+- **Done.** [PM response](docs/reviews/2026-12-16-claude-u1-8.md#response-by-the-authors-of-the-reviewed-work): F1–F5, F7, F8, F10 accepted; F6 and F9 assigned to Unity. Blocking conditions F1 and F2 resolved in plan text (not owner acceptance). Queue: U1.8 closed; U1.9 is row 1; U1.9.1, U2.0 and U2.1-G queued behind it. Added: [U1.9 record](docs/plans/pending/unity-u0-u1-delivery.md#u19-record-pm-2026-12-16), [ADR-0012 configuration record](docs/adr/0012-unity-ios-baseline.md#u19-configuration-record-proposed-2026-12-16) marked proposed, U1/U2 gate notes and the F10 rule in the [migration plan](docs/plans/pending/native-unity-migration.md).
+- **Owner decisions needed (U1.9).** Q152 approve the ADR-0012 configuration (A recommended: Medium, 60 fps, ProMotion on). Q153 approve device targets as rendering budgets only, with U2.1-G mandatory before U3 (A). Q154 accept the deferrals: iPad to U1.7.2 or U5, signing to U5, follow camera to U3 (A). Q155 close U1 and start U2 (A). No approval inferred.
+- **Preserved.** GAME-06.5.1–.3 still proposed; `ref-u0`, all benchmark evidence, iPad deferral, OI-15 and OI-16 unchanged. No code, suites, builds or deployment. No helpers, skills or delegates used; the GitHub MCP server was unavailable (400), so plain git was used.
+- **Unresolved.** Unity author responses to F6 and F9; U1.9 not approved; U2 and NET-02 not started.
+- **Next action.** Owner answers Q152–Q155. Then NET-02.1 (Netcode, Claude Code), U1.9.1 (Unity, docs only), U2.0 (Unity).
 
 ### 2026-12-16 — Claude Code (Reviewer) — U1.8 independent U1 feasibility review
 

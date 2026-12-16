@@ -89,6 +89,21 @@ need owner approval and a safe transfer path for generated sources. Never silent
 
 > **Result (2026-12-15):** the hybrid route is verified and U1.2 is closed ([closure record](../plans/pending/unity-u0-u1-delivery.md#u12-and-u122-closure-2026-12-15)). It is the standard build route; the full Mac build stays an optional fallback and U1.2.1 stays deferred.
 
+## U1.9 configuration record (proposed 2026-12-16)
+
+**Status: proposed, pending owner approval (Q152). Not approved.** Responds to [U1.8 F8](../reviews/2026-12-16-claude-u1-8.md).
+Evidence: [U1.5](../benchmarks/2026-12-16-u1-5-mobile-rendering.md), [U1.7](../benchmarks/2026-12-16-u1-7-capped-results.md).
+
+| Area | Proposed configuration |
+| --- | --- |
+| Refresh | ProMotion support on (`appleEnableProMotion: 1`, pinned by a test). Default target 60 fps (`capped-60`). Native maximum is a diagnostic only; the ink proxy shows no latency advantage. |
+| URP tiers | Low / Medium / High: render scale 1/3, 1/2, 2/3; MSAA 1, 1, 4; main shadow map 1024, 2048, 2048 (`MobileRendering.cs`). |
+| Default | Medium, provisional. High is unqualified for sustained use (short runs only). |
+| Scope | **Rendering feasibility budgets only** (replayed trajectories; no C# simulation, CPU drivers, contacts or race camera). Gameplay performance is gated by U2.1-G before U3. |
+| Deferred | iPad (U1.7.2 or U5), distribution signing (U5), racing follow camera (U3). |
+| Open observation | Launch / first-venue stall of about 285–297 ms, cause unproven; warm-up work in U3. |
+| Regression rule | Any Unity or Xcode version change reruns the iPhone math probe before acceptance; Android IL2CPP probe before U7 acceptance; NET-02.3 remains the determinism gate. |
+
 ## Consequences
 
 Q45 places U1.2 between DOC-02 and U0.5. Approval permits skeleton work.
