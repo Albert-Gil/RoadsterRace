@@ -79,6 +79,71 @@ after the transition and includes HUD and render passes. A missing counter is ma
 Record scene-only calls separately if the total cannot establish the budget. The rendering-only
 probe has no live sand or impact stress test. U1.7 retains its separate ten-minute procedure.
 
+### U1.5 verification on Windows
+
+2026-12-16, `5901f2c`. These short Editor samples are for checking configuration only.
+Before and after samples used the same Windows Editor, 1284 × 2778 portrait Game View,
+four-car loop and 60 fps target. Pipeline eval sampled `UnityStats.drawCalls` and `Time.unscaledDeltaTime`
+once per frame for 120 consecutive frames. Values are median draws including the HUD, then
+nearest-rank p50 and p95 intervals in ms. The before row used the temporary Medium density above.
+Background workload varied. No speed or device-budget conclusion follows from this sample.
+
+| Setting | Newport Island draws | p50 / p95 ms | Snowy Tahoe draws | p50 / p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Before at 1/2 | 57 | 16.69 / 18.21 | 49 | 16.66 / 17.40 |
+| Low | 63 | 16.72 / 17.94 | 55 | 16.64 / 17.13 |
+| Medium | 63 | 16.62 / 18.24 | 55 | 16.66 / 17.17 |
+| High | 63 | 16.65 / 17.94 | 55 | 16.68 / 17.12 |
+
+Four-car shadow caster counts were 8 and 6. One-car Low spot checks showed 39 and 31 draws
+respectively. The full-frame ProfilerRecorder used by the player can include extra Editor work
+in Play Mode. Do not equate its peak with the Game View median.
+
+- Pipeline ran 103/103 tests including touch-driven tier changes, distinct runs, preservation
+  of camera pose and isolated settings. Temporary eval calls to `SendMessage` selected the
+  wrong overload when passing zero for load time. Corrected the probe to invoke the method
+  directly and repeated measurements. Final live console had zero errors and warnings.
+  Restored Free Aspect, background override and auto-tick, then closed the Editor.
+- pnpm typecheck, test (1,792 passed, 19 skipped), build and legacy (30/30) passed.
+  The initial Vite watcher hit locked Unity files and browser navigation timed out.
+  Six graphics checks and the Tahoe drawing check passed with file watching disabled. On D3D11,
+  Tahoe Solo Race and Time Trial passed. The stock four-player spec finished the race and timed
+  out at its exact `Home` button locator. The results header now exposes the `Roadster Race home`
+  link. A supplemental D3D11 run used the current results link and tour exit flow and passed all four
+  finishes, Full Tour creation and six-round save resume. The committed browser spec still has
+  the outdated locators. Hybrid regressions passed 49/49.
+  Duel suites and rules generation were outside the changed areas.
+- `export_ios.py` passed a clean import, 89 EditMode tests and 14 PlayMode tests with zero
+  skips. The iOS BuildReport succeeded with zero errors and warnings. The verified archive for
+  `5901f2c` is `unity/Builds/hybrid-52enwvor/export.zip` (265,656,783 bytes, ignored).
+  SHA-256 `74d43568d8c11dd9df5bf8111c128549e745f63d948ea9e37a18d4f19c87e20c`.
+- The [hosted Xcode run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49775786390)
+  passed authorize, transfer and build. The transfer script confirmed draft deletion and GitHub
+  listed only the [unsigned IPA and its evidence](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49775786390/artifacts/16989021031).
+  The artifact expires 2026-12-17 10:40 UTC. The verified local IPA is
+  `unity/Builds/U1.5-49775786390/RoadsterRaceU1-unsigned.ipa` (42,937,078 bytes, ignored).
+  SHA-256 `4d4c89e1c6de60409c3c195b8735a6f10641ee431bcc64244dbbbbdb15c873b8`.
+  Xcode 26.6 (17F113), iPhoneOS SDK 26.5. Local validation matched commit, archive and IPA hashes,
+  all 48 ZIP entries, the iOS 26.0 minimum and both unsigned ARM64 binaries.
+
+**Tool use.** Searched the advertised skill catalog, plugin directory, connectors and MCP resources
+for Unity, browser and GitHub work. The shell's Codex inventory reported no marketplace plugins
+or configured MCP servers. The client exposed Unity skills and the GitHub connector. Read and
+applied plugin-management, Unity's `using-unity`, `unity-cli`, `unity-pipeline`, `urp-postprocessing`
+(camera and LDR checks), `migrate-birp-to-urp` (pipeline and quality reference only), and the
+separately installed official `light-scene` skill (`optimize.md`, absent from the bundled index).
+Used CLI 1.3.0 and local Pipeline 1.1.0 for status, eval, recompile, tests and captures.
+Consulted the CLI integration, project, common workflow, Play Mode and build/test references and
+Pipeline connection, lifecycle, scripts, runtime, build, profiling and capture pages.
+Unity 6000.3 manual fallback pages covered [pipeline selection](https://docs.unity3d.com/6000.3/Documentation/Manual/srp-setting-render-pipeline-asset.html),
+[URP settings](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/universalrp-asset.html),
+[post-processing](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/add-post-processing.html)
+and [custom shadows](https://docs.unity3d.com/6000.3/Documentation/Manual/urp/use-built-in-shader-methods-shadows.html).
+Checked the installed URP 17.3 APIs. Read the Playwright skill and CLI reference, used the
+repository's pinned Playwright and local Chrome for browser checks and captures. Used Git,
+GitHub CLI, the GitHub connector and the repository build scripts. No installs, delegation, runtime server
+or publishing service changes.
+
 ## U1.4.2 Snowy Tahoe
 
 The same Bootstrap scene now offers **Tahoe** on Newport and **Newport** on Tahoe. Switching

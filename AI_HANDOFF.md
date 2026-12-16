@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Graphics) | 2026-12-16 | U1.5 Newport Island and Snowy Tahoe mobile URP tiers and comparison | unity/** (rendering, checks and evidence), AI_HANDOFF.md |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (Graphics) — U1.5 mobile URP tiers ready for device measurement
+
+- **Commits.** Claim `401c746`, [Unity implementation and captures](https://github.com/Albert-Gil/RoadsterRace/commit/5901f2c57f053eab3809c59c68ea15fe53b1c4f0) `5901f2c`, then this release. `[skip ci]` on all three. No Pages or Render deployment. [Hosted Xcode run 49775786390](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49775786390) passed and produced the verified unsigned ARM64 test IPA.
+- **Verified.** Newport Island and Snowy Tahoe share three fixed URP tiers. Medium starts at half scale, with 1/3 Low and 2/3 High (4× MSAA). Four-car Editor views showed 63/55 draws including HUD. Same-camera screenshots, tier tradeoffs, tools and checks are in the [U1.5 evidence](unity/README.md#u15-mobile-rendering).
+- **Checks.** Windows Unity export passed 89 EditMode and 14 PlayMode tests. Hybrid tests 49/49. pnpm typecheck, test (1,792 passed, 19 skipped), build and legacy (30/30) passed. Browser graphics, Tahoe drawing and Solo/Time Trial passed. The stock Tahoe multiplayer spec failed on outdated locators. A supplemental D3D11 check passed the four-car race, Full Tour and six-round resume through the current UI. Duel suites and rules generation were outside scope.
+- **Open.** U1.5 stays open pending iPhone measurements for both venues at all three tiers. U1.7–U1.9 retain their gates. [OI-16](docs/OPEN_ISSUES.md) remains open under its observation rule.
+- **Next action.** Install the verified U1.5 IPA and record the six runs on iPhone 16 Pro Max using the [U1.5 measurement procedure](unity/README.md#u15-measurement-procedure). For Graphics evidence review, use Codex CLI, GPT-6.3 Astra, Medium.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — Consolidated U1 closures and U1.5 assignment
 
