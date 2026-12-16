@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-16 | Consolidated U1.7.3 / U1.7 and GAME-06.5 planning | AI_HANDOFF.md, docs/plans/PROGRESS.md, applicable plans and U1.7 procedure |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — ChatGPT/Codex (PM) — U1.7.3 closure and GAME-06.5 follow-up planning
+
+- **Commits.** Claim `54101d8`, consolidated planning `4e9de3f`, then this release. All docs-only `[skip ci]`; no executable change, deployment or new build initiated.
+- **Closed engineering U1.7.3.** Reviewed `8dd6fec` diagnostic/proxy and `25f229e` ProMotion configuration; GitHub [49853817810](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49853817810) completed success at the latter revision, authorize/transfer/build green. Reused the committed IPA inspection and 100 EditMode/16 PlayMode plus web typecheck/test/build evidence (not rerun). Superseded 49848901873; corrected build `unity-0.1.0-312afb16` only for remaining owner gates. No measured 120 FPS or display latency.
+- **U1.7 remains open.** [Procedure](docs/benchmarks/2026-12-16-u1-7-procedure.md) and [capped evidence](docs/benchmarks/2026-12-16-u1-7-capped-results.md) updated; preserve four original captures, 138.1 MB installed App Size on original build, Medium provisional. Recommend supplemental three-minute capped Tahoe Medium control on corrected IPA; 15-minute rests and separate required native-max and camera/proxy evidence. Owner must explicitly accept shortened historical rests or repeat. No new physical evidence.
+- **GAME-06.5.** Accepted independent review, responses still pending. [Three separate proposed tasks](docs/plans/pending/starting-ghost-duration.md#game-065-follow-up-plan-2026-12-16): .1 Developer F1 binding docs, .2 Developer F2/F3 focused browser tests and Tahoe locators only if explicitly approved, .3 Netcode F4 sustained checkpoint traffic measurement before any production change. All require explicit owner approval; no corrections implemented, no prediction limits changed. Preserve GAME-06.3 and all existing technical issues.
+- **Checks/tools.** Read complete AGENTS, PM role, current holder and applicable linked rules, queue, relevant plan sections, review and routing; searched available skill and connector catalog. Connected GitHub exact-head claim/tree/commit/non-force ref updates, commit patches, hosted run metadata and jobs, scoped compare and five edited-document read-backs. No specialist skill, plugin installation, local checkout, delegates, builds, suites or device tests; reused committed evidence (not independent IPA reinspection). Only the five planning/evidence docs and handoff changed; native migration plan, OPEN_ISSUES, raw captures and downstream U1.7.1/2, U1.8/9 unchanged. No owner approval inferred.
+- **Next engineering action.** Owner approves GAME-06.5.1 scope, then from the repository use `./tools/launch-codex.ps1 -Agent developer -Task GAME-06.5.1 -Model gpt-6.2-sol -Effort high`. Owner U1.7 measurements remain independently available via the corrected-build procedure.
 
 ### 2026-12-16 — Claude Code (Unity) — U1.7.3 max-refresh diagnostic and ink-submission proxy
 
