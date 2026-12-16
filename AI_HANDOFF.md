@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-16 | U1.7.3 max-refresh diagnostic mode | AI_HANDOFF.md, unity/** |
+| none | 2026-12-16 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-16 — Claude Code (Unity) — U1.7.3 max-refresh diagnostic and ink-submission proxy
+
+- **Commits.** Claim `2be345b`; engineering `8dd6fec` and `25f229e` (ProMotion fix); evidence and owner procedure `9bc7527`; then this release. All `[skip ci]`: no Pages, Render or web deployment. The hosted run built an unsigned IPA only (unpublished transfer draft deleted).
+- **Done.** Default stays `capped-60` at 60. **Stats › Rate** toggles `native-max` (target = `UIScreen.maximumFramesPerSecond`, never below 60); each run exports `races[].refresh.mode` and `.targetFrameRate`. Input-to-ink submission proxy (first ink point per stroke: touch timestamp to ink update and to render submission), exported as `inkLatencyProxy` and labelled not display latency. Owner procedure and evidence: [unity/README.md](unity/README.md#u173-maximum-refresh-diagnostic-and-ink-submission-proxy). No gameplay, physics, art or graphics-default change.
+- **Finding (verified in the IPA).** Every earlier build had `appleEnableProMotion` 0, so `CADisableMinimumFrameDurationOnPhone` was false and iPhone could not leave 60 Hz at any target. The first U1.7.3 IPA (run 49848901873, `8dd6fec`) had the same flaw and is superseded. `25f229e` turns it on (test pinned). The default still requests 60, but the U1.5 and capped U1.7 records were measured with ProMotion support off: a short capped repeat on the new build is the like-for-like control if the PM wants one (owner/PM decision).
+- **Verified.** Clean import: EditMode 100/100, PlayMode 16/16, no drift. `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build` passed on `8dd6fec` (no web change). Hosted [run 49853817810](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49853817810) on `25f229e`: all three jobs green, `result: PASS`, IPA 42,962,314 bytes, SHA-256 `97eca821effd49d39b44ff5f3c5d483ab3c79d02435869ece38b71a1f6bf2d5b`, plist key true, build ID `unity-0.1.0-312afb16`. The artifact expires after one day; private copy in `unity/Builds/U1.7.3-49853817810/`.
+- **Not run / assumed.** No device run: no 120 Hz achievement and no latency number exist. Render-submission timing and the display maximum need the device. The proxy excludes GPU, scan-out and panel time. `pnpm test:legacy`, browser and duel suites not run (no web change).
+- **Open.** U1.7 and U1 stay open: owner Run A (Tahoe Medium, native max, 12 min) and optional Run B (proxy, unless a high-speed camera is used), App Size unchanged unless re-checked, and owner disposition of the shortened rests. PM: update queue row 3 and the U1.7 procedure to point at the new procedure (outside the Unity file list, not edited). U1.7.1, U1.7.2, U1.8, U1.9 and OI-16 unchanged.
+- **Next action.** Owner: install the IPA from run 49853817810 and follow the [U1.7.3 owner procedure](unity/README.md#u173-owner-procedure-iphone-16-pro-max); send the exports to the PM.
 
 ### 2026-12-16 — ChatGPT/Codex (PM) — U1.7 installed App Size recorded
 
