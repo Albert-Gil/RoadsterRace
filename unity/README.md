@@ -64,6 +64,48 @@ the shared geometry and scale. The Editor reported the last rendered frame durin
 Frame count and replay time advanced separately. After correcting the overlapping lake decals
 and shoulder colours at steep bends, both views and a return to Newport were inspected.
 
+### U1.4.2 build and checks
+
+2026-12-16 on main, bake `c957f29` and scene, tests and captures `64a9286`.
+[Hosted run 49708320202](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49708320202)
+passed authorize, transfer and build on attempt 1. The [unsigned IPA artifact](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49708320202/artifacts/16959267060)
+expires 2026-12-17 03:25 UTC. The verified local copy is
+`unity/Builds/U1.4.2-49708320202/RoadsterRaceU1-unsigned.ipa` (ignored).
+
+- Windows `export_ios.py` imported the committed project with Unity 6000.3.30f1. NUnit XML passed
+  89 EditMode and 13 PlayMode tests, none skipped. No project drift. BuildReport succeeded with
+  zero errors and warnings. UnityLinker took 6 s (OI-15 did not recur). Export SHA-256
+  `c8205bfe97c7172017f9936fa330d001b1dd5fa9d973057779f3dad2f2417662`.
+- `probe_transfer.py` ran with the U1.2.4 relay. No retry lines in either job, so OI-16 stays open.
+  Draft 484208085 was deleted. GitHub showed no drafts and only the final artifact for the run.
+  The hosted build used Xcode 26.6 (17F113) and iPhoneOS SDK 26.5.
+- The downloaded IPA is 42,927,513 bytes, SHA-256
+  `64d816d347b3d6ae995539f81267fda84d22aea8d64fcf5c9bf249c93c0220c9`.
+  Local Python checked the three expected files, fixed provenance fields, commit, archive and IPA
+  digests, test totals and seven successful stages plus PASS. All 48 ZIP entries passed CRC.
+  One iPhoneOS app, `com.albertgil.roadsterrace.u1`, minimum 26.0, unsigned ARM64 executable
+  and UnityFramework, no embedded profile. Both course files, both scenery streams and Roadster
+  matched the committed bytes inside `resources.assets`.
+- Editor Pipeline passed 102/102 in Free Aspect. Initial projection failures came from a clamped
+  fractional Editor viewport. The tests now use explicit render targets, detach before disposal
+  and simulate focus for touch input. The final console had zero errors and warnings.
+  Verified same-count circuit changes, replay counts, return to Newport, released meshes, safe
+  insets, orientation, touch history and file export. The 464-event U0.4 lap matched the original
+  TypeScript compile. Bake check, 49 hybrid tests, pnpm typecheck, test (1,792 passed, 19 skipped),
+  build and legacy (30) passed. Browser, duel and rules generation omitted with no changes to
+  web, server or tuning. No physical test or performance claim.
+- Tool discovery used plugin-management, the advertised skills and connector/MCP inventories.
+  Read the official `using-unity` index, `unity-cli` and `unity-pipeline` skills. CLI references
+  used were `common-workflows.md`, `diagnostics-maintenance.md`, `projects-templates.md`,
+  `integration-advanced.md`, `playmode-verification-loop.md` and `build-run-test.md`.
+  Local Pipeline references used were `connectivity.md` and the command pages `scripts.md`,
+  `editor-lifecycle-and-observability.md`, `runtime.md`, `build-and-compilation.md` and `capture.md`.
+  Invoked Unity CLI 1.3.0 with Editor Pipeline 1.1.0 for status, compile, tests, eval, playback
+  and captures. Restored Free Aspect and auto-tick off, stopped Play Mode and closed the Editor.
+  Runtime server stayed off. No Unity MCP or installation needed. Used git and gh for publication,
+  transfer, watch and download, plus GitHub connector reads for ownership, job results, relay
+  logs and artifact inventory. No delegation or production deployment.
+
 ## U1.4 Newport Island
 
 **Accepted by the owner.** Bootstrap loads Newport v8 and loops the U0.3
