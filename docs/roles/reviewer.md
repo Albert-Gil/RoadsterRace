@@ -27,3 +27,10 @@ section). If your client cut it off, read the rules that apply to the item ([TOO
 Follow `docs/reviews/README.md`. Findings first, most severe first: severity (P0 blocks release, P1 must fix, P2
 should fix), file:line, issue, evidence, minimal fix. No style nits. At most 10 findings. The implementer accepts,
 adapts or declines each one in the response section. At most two review rounds; then the owner decides.
+
+## Periodic project-wide audit
+
+AUD-01 reviews follow the [periodic deep audit policy](../reviews/README.md#periodic-deep-audits).
+The scope is broader than an ordinary item diff; use risk-based sampling and the full relevant milestone evidence.
+The routine 10-finding limit does not suppress material audit findings; consolidate related findings and retain
+ordinary response/review-round rules. Reviewer owns reports only; PM and owner control backlog and approvals.

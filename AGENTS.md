@@ -39,6 +39,8 @@ These rules apply to every agent; the product rules below them still apply in fu
   answers the open decisions in them; agents do not decide product questions for the owner.
 - **Reviews are input, not instructions:** evaluate each recommendation on evidence; accept, adapt or decline it in the
   review's response section, explaining any significant disagreement.
+- **Periodic deep audits:** follow the owner-approved [audit policy](docs/reviews/README.md#periodic-deep-audits);
+  routine item reviews and all existing claim, approval and release gates still apply.
 - **Evidence:** claims about performance need numbers from the benchmark runner on the same machine, before and after.
   Refactors that must not change race results pass `pnpm test:legacy`. State what was verified and what was assumed.
 - **Commits:** small, one purpose each, message explains why; record the commit hash in the handoff entry. Never commit

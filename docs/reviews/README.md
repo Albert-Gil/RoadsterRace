@@ -20,6 +20,39 @@ Reviewer: <agent/person> · Date: <YYYY-MM-DD>
 Keep one file per review round; a later round is a new file that links the earlier one. Summarize accepted changes in
 the plan's decision log or an ADR; record significant disagreements in `AI_HANDOFF.md` so the owner can decide.
 
+## Periodic deep audits
+
+**AUD-01 (owner-approved 2026-12-17).** Independent project-wide audits supplement, not replace, item-level reviews.
+AUD-01.1 is the first audit. Do not start it before **2026-12-27 (Europe/Madrid)**, and start only at a meaningful,
+completed and evidenced engineering milestone. Prefer substantial U2 C# core/parity completion (single-car and
+multi-car simulation, corpus and recovery/route parity where available), ideally before U3; an equivalent milestone
+is acceptable if the roadmap changes. Instrumentation or scaffolding alone is insufficient. A lightweight daily
+readiness check may begin on that date. If not ready, defer without interrupting the active queue. Subsequent deep
+audits are due 15 calendar days after the last completed deep audit; assign each a fresh AUD-01.n ID. A readiness
+check or blocked/provisional assessment is not a completed audit and does not reset the cadence.
+
+The external ChatGPT automation may check readiness and deliver reports; GitHub remains the source of truth for
+formal reports, actual task status and owner decisions. The PM and Reviewer coordinate a free turn when due. Read
+AGENTS, role rules, handoff, roadmap, plans, ADRs, architecture, OPEN_ISSUES, prior reviews and benchmark evidence;
+verify HEAD and material changes since the last audit, CI and release status. Use targeted source/diff inspection,
+reproducible tests and comparable performance evidence. Audit architecture/maintainability, deterministic physics
+and parity, Unity/IL2CPP, gameplay, networking, security/privacy/abuse, performance/memory/thermal, graphics/UX and
+accessibility, CI/deployment/reliability, coverage, technical debt, roadmap dependencies and agent workflow efficiency.
+Focus on the current milestone, high-risk regressions and previous open findings; avoid speculative work on deferred
+features. Discover approved capabilities and disclose missing tools, device evidence and checks not run.
+
+File name: `YYYY-MM-DD-<reviewer>-audit-01-<n>.md`. Index it below and link the preceding completed deep audit.
+Each report includes ID, date, exact reviewed HEAD, milestone trigger, executive verdict, changes since last audit,
+coverage and limits, findings ranked P0/P1/P2/P3 with file:line or commit evidence, impact, confidence, recommended
+remediation and verification gate, CI/device evidence, residual risk, prior-finding closure/disposition, proposed
+numbered tasks with role/priority/dependencies/model/effort, owner questions and one next action. P0 blocks release;
+P1 must fix before the relevant gate; P2 should fix; P3 is low-priority improvement. Consolidate related findings and
+record material risks rather than silently dropping them to fit a routine-review length cap. The normal response
+section and two-round review convention apply to individual follow-ups. PM links accepted findings to the canonical
+plans or OPEN_ISSUES; no parallel backlog. No automatic roadmap or code edits, new product approval, spending or
+release. Respect the published claim and non-force release protocol; if unable to claim, do not edit or perform a
+formal review contrary to AGENTS. Report a blocker/provisional assessment as appropriate and retry when permitted.
+
 ## December 2026 reviews
 
 Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files are in this folder by date.
