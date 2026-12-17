@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-18 | U2.R.2 — Q146 JavaScript twin, isolated canonical-track harness and probe coverage | `tools/determinism/**`, `tests/unit/determinism-*`, JS and C# MathProbe, U2 plan and queue, `AI_HANDOFF.md` |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,31 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Developer) — U2.R.2 validated
+
+- **Commits.** Claim `f194e00`, implementation and plan `f7403af`, then this handoff release. The implementation push
+  started the [Pages verification and test-site deployment](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50185343010)
+  and [unsigned Capacitor IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50185342948) workflows. Both were
+  in progress at handoff. The matching server inputs stayed byte-identical. This handoff is docs-only, `[skip ci]`.
+- **Validated.** All eight Q146 functions now have a JavaScript twin. All ten track SHA-256 checks and the index passed
+  before and after the isolated worker's route, race and CPU exercise. The altered Tahoe heightfield was rejected.
+  Windows Node and .NET probe version 2 matched Q146 input and output hashes and sampled bits across 3,145,728 results,
+  plus the native JavaScript round diagnostic. The scoped diff confirms byte-identical live web and historical fixtures.
+  [U2.R.2 evidence](docs/plans/pending/unity-u2-delivery.md#u2r2-verification-2026-12-18)
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,784 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
+  JS probe self-test (12/12), .NET probe build and Windows .NET core tests (26/26) passed. The
+  [Linux .NET locked restore, build and test](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50185342882) passed.
+  Standalone browser and duel suites were skipped locally because this turn touched only offline tooling and the probe.
+- **Tools.** Read and applied plugin-management for directory search and consulted the official `unity:using-unity` index.
+  The client exposed the GitHub connector, and the CLI listed zero configured MCP servers. The U2 engine-free route used
+  Node, Vitest, .NET, `git` and `gh`. The sandbox denied Git index writes and returned NuGet TLS error `NU1301`.
+  Managed escalation enabled Git writes and the .NET restore. GitHub commit and file readback confirmed the claim.
+- **Open.** Shared vectors and JS/.NET validation on Linux x64 remain U2.R.3. Corpus-2 remains U2.R.4. Unity Editor,
+  IL2CPP and device testing were outside this check, with NET-02.3.2 and F10 still open. Q149 and
+  [OI-16](docs/OPEN_ISSUES.md) retain their existing gates.
+- **Next action.** U2.R.3, Netcode, Claude Code CLI with Sonnet at High effort.
+  [Approved U2 plan](docs/plans/pending/unity-u2-delivery.md#u2r--shared-deterministic-math-q146-a)
 
 ### 2026-12-17 — ChatGPT/Codex (PM) — U2.R.1 and CI-01.1 closed
 
