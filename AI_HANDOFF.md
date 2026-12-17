@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-17 | U2.R.0 `Math.*` inventory (docs only) | `AI_HANDOFF.md`, `docs/benchmarks/**` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,30 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (Netcode) — U2.R.0: `Math.*` inventory; `hypot` and `round` found beyond Q146
+
+- **Commits.** Claim `1a901b9` (plain push, holder confirmed on GitHub), work `f170944`, then this release (`[skip ci]`, so no Pages or Render deploy; docs only).
+- **Done.** [Inventory record](docs/benchmarks/2026-12-17-u2-r0-math-inventory.md): 625 `Math.*` uses in the 64 `src/core` files (583 calls + 42 constants; 527 reachable from the generator), 641 with `circuits.ts` and the recorder; a dynamic census of all 46 corpus races (1,623,288,017 calls, every race matching `fixtures/net/corpus/index.json`); per-function table, per-file matrix, locations, risks R1–R10. Evidence in `docs/benchmarks/results/u2-r0/` (`math-sites.tsv`, `census-corpus.json`, four scripts).
+- **Findings (verified unless noted).**
+  1. **Beyond Q146: `hypot` and `round`.** `hypot` is 16.1% of calls (260.7M, all two-argument) and V8's differs from `sqrt(x*x+z*z)` by up to 2 ulp (U1.6), so no corpus-2 tick can match without a shared one. `round` is 5.1% and differs by meaning (JS ties toward +∞ and `-0`; .NET ties to even). Not in the plan, ADR-0011, `dotnet/README.md` or the protocol doc. `tan`, `sign` run only at track build (deferred); `imul` is CPU only; `abs`, `floor`, `ceil`, `sqrt` are exact.
+  2. The six cover 64.3% of calls. `max`/`min` are 62.7%. Signed zeros are real: 103,571 `max` and 137 `min` calls got `+0` and `-0` together; `atan2(+0, x<0)` 166,559 times; every `exp` zero argument is `-0`. Ranges: `sin` ±222 rad, `cos` ±11.3, `exp` [-49.5, -0]; no NaN, no `atan2(0,0)`.
+  3. **Twin versus track build.** The track contract was exported on native V8 math; a twin installed before `src/core` loads would change track geometry by ulps (90.2M build-phase calls), so corpus-2 and the C# import would disagree. Install the twin after all circuits and lazy fields are realized, or regenerate the contract (U2.R.2 / NET-02.2a.2 call).
+  4. `**` is always exponent 2 (7 lines); `x**2 === x*x` on V8 for 40M samples. Min/max need 2, 3, 5-argument and array forms (spreads up to 626). 9 `.sort` sites need a stable sort in C# (out of Math scope; not analysed).
+  5. `record-net-corpus.mjs` writes to a fixed `fixtures/net/corpus/`; U2.R.4 needs an output option. Not run here (it would overwrite the historical corpus).
+- **Owner notice (Q146 scope).** The exit gate says functions beyond the six are added under Q146 with owner notice: **`hypot` and `round`** are reported for that. The PM records the wording; no product decision is needed, but the owner should see it.
+- **Preserved.** Live web math, `src/**`, `fixtures/**` (historical corpus), `server/**` and `ref-u0` (`a5ec9a2`) are untouched (`git diff --stat` over the turn: `AI_HANDOFF.md` and `docs/benchmarks/**` only). Plan and queue rows left for the PM to close; Q146 wording not edited.
+- **Checks run.** Scanner cross-checked against `rg` per-function counts (identical); committed scripts re-run from `docs/benchmarks/results/u2-r0/` (identical scan output); census wrappers verified neutral (all 46 races match the index); relative links in the record resolve. **Not run:** `pnpm typecheck`, `pnpm test`, `pnpm build`, duel suites (no code, fixture or workflow change). Census not run on the 1p subset alone; `server/**`, `src/online/**`, `src/duels/**` Math use not counted.
+- **Tools.** git, `rg`, Node scripts, no helper agents (the scan was one pass; nothing to delegate). No specialist skill applies (TypeScript inventory). The GitHub MCP server was not needed.
+- **Next action.** PM records the Q146 additions and updates the U2.R.1–U2.R.3 scopes, then **U2.R.1** (Netcode, Claude Opus High): shared C# `Sin`, `Cos`, `Atan2`, `Exp`, `Hypot` (2 args), `Round` (JS semantics), `Min`/`Max` (2, 3, 5 and array forms) in `Determinism/**` with the R6 domains, algorithm spec in `dotnet/README.md`.
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+git log -1 --format='%h %s'
+Select-String -Path AI_HANDOFF.md -Pattern '^\| none' | Select-Object -First 1
+claude --agent netcode --model opus
+```
 
 ### 2026-12-17 — Claude Code (Developer) — CI-01: C#-only pushes skip Pages and the Capacitor IPA
 
