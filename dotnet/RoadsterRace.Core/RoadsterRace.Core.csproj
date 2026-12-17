@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NET-02.1: the Unity Core assembly (unity/Assets/RoadsterRace/Core) built as a plain .NET library with no Unity.
+    The Unity sources stay the single source of truth and are compiled in place. netstandard2.1 is the API level Unity
+    uses on device (ADR-0012), so using an API Unity does not have fails this build. C# 9 is Unity 6's language level.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>RoadsterRace.Core</RootNamespace>
+    <AssemblyName>RoadsterRace.Core</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../unity/Assets/RoadsterRace/Core/**/*.cs" LinkBase="Core" />
+  </ItemGroup>
+</Project>

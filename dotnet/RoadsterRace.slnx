@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="RoadsterRace.Core/RoadsterRace.Core.csproj" />
+  <Project Path="RoadsterRace.Core.Tests/RoadsterRace.Core.Tests.csproj" />
+</Solution>
