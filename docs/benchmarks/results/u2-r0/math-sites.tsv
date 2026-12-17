@@ -1,0 +1,642 @@
+file	line	function	args	reachable_from_generator
+src/content/circuits.ts	28	round	1	Y
+src/content/circuits.ts	31	round	1	Y
+src/content/circuits.ts	34	round	1	Y
+src/content/circuits.ts	37	round	1	Y
+src/content/circuits.ts	40	round	1	Y
+src/content/circuits.ts	43	round	1	Y
+src/content/circuits.ts	45	round	1	Y
+src/content/circuits.ts	47	round	1	Y
+src/content/circuits.ts	48	round	1	Y
+src/content/circuits.ts	49	round	1	Y
+src/content/circuits.ts	67	min	spread	Y
+src/content/circuits.ts	67	max	spread	Y
+src/content/circuits.ts	67	min	spread	Y
+src/content/circuits.ts	67	max	spread	Y
+src/content/circuits.ts	68	min	2	Y
+src/core/barriers.ts	13	min	spread	Y
+src/core/barriers.ts	13	max	spread	Y
+src/core/barriers.ts	13	min	spread	Y
+src/core/barriers.ts	13	max	spread	Y
+src/core/barriers.ts	35	abs		Y
+src/core/barriers.ts	67	sin	1	Y
+src/core/barriers.ts	67	cos	1	Y
+src/core/barriers.ts	70	max	2	Y
+src/core/barriers.ts	70	min	2	Y
+src/core/barriers.ts	70	max	2	Y
+src/core/barriers.ts	70	min	2	Y
+src/core/barriers.ts	85	hypot	2	Y
+src/core/barriers.ts	87	abs		Y
+src/core/barriers.ts	105	hypot	2	Y
+src/core/barriers.ts	120	abs		Y
+src/core/barriers.ts	121	max	2	Y
+src/core/barriers.ts	121	ceil		Y
+src/core/barriers.ts	129	min	2	Y
+src/core/barriers.ts	130	max	2	Y
+src/core/barriers.ts	132	min	2	Y
+src/core/barriers.ts	134	min	2	Y
+src/core/barriers.ts	147	min	2	Y
+src/core/barriers.ts	147	max	2	Y
+src/core/barriers.ts	148	min	2	Y
+src/core/barriers.ts	148	max	2	Y
+src/core/barriers.ts	156	atan2	2	Y
+src/core/barriers.ts	156	max	2	Y
+src/core/barriers.ts	156	ceil		Y
+src/core/barriers.ts	159	abs		Y
+src/core/barriers.ts	174	max	2	Y
+src/core/barriers.ts	174	min	2	Y
+src/core/barriers.ts	174	atan2	2	Y
+src/core/barriers.ts	175	abs		Y
+src/core/bridge.ts	4	hypot	2	N
+src/core/bridge.ts	5	abs		N
+src/core/computer.ts	37	ceil		N
+src/core/computer.ts	41	min	2	N
+src/core/computer.ts	41	floor		N
+src/core/computer.ts	42	min	2	N
+src/core/computer.ts	47	imul		N
+src/core/computer.ts	49	max	2	N
+src/core/computer.ts	49	min	2	N
+src/core/computer.ts	51	sin	1	N
+src/core/computer.ts	51	PI		N
+src/core/computer.ts	60	sqrt		N
+src/core/computer.ts	60	max	2	N
+src/core/computer.ts	60	abs		N
+src/core/computer.ts	60	min	2	N
+src/core/computer.ts	61	max	2	N
+src/core/computer.ts	64	min	2	N
+src/core/computer.ts	66	min	2	N
+src/core/computer.ts	71	min	2	N
+src/core/computer.ts	71	sqrt		N
+src/core/computer.ts	80	atan2	2	N
+src/core/computer.ts	81	sin	1	N
+src/core/computer.ts	81	cos	1	N
+src/core/computer.ts	86	abs		N
+src/core/computer.ts	88	abs		N
+src/core/computer.ts	92	abs		N
+src/core/computer.ts	92	abs		N
+src/core/computer.ts	93	max	2	N
+src/core/computer.ts	93	max	2	N
+src/core/computer.ts	103	abs		N
+src/core/computer.ts	104	max	2	N
+src/core/computer.ts	104	min	2	N
+src/core/computer.ts	109	min	2	N
+src/core/computer.ts	109	max	2	N
+src/core/computer.ts	118	abs		N
+src/core/computer.ts	121	min	2	N
+src/core/computer.ts	124	max	2	N
+src/core/computer.ts	130	min	2	N
+src/core/computer.ts	130	sqrt		N
+src/core/computer.ts	130	max	2	N
+src/core/computer.ts	130	abs		N
+src/core/computer.ts	131	max	2	N
+src/core/computer.ts	132	min	2	N
+src/core/computer.ts	132	sqrt		N
+src/core/computer.ts	142	abs		N
+src/core/computer.ts	148	abs		N
+src/core/computer.ts	148	abs		N
+src/core/computer.ts	164	abs		N
+src/core/computer.ts	164	abs		N
+src/core/computer.ts	164	atan2	2	N
+src/core/computer.ts	164	PI		N
+src/core/decks.ts	9	min	spread	Y
+src/core/decks.ts	9	max	spread	Y
+src/core/decks.ts	9	min	spread	Y
+src/core/decks.ts	9	max	spread	Y
+src/core/decks.ts	19	max	2	Y
+src/core/decks.ts	19	max	2	Y
+src/core/decks.ts	22	abs		Y
+src/core/decks.ts	24	abs		Y
+src/core/decks.ts	29	sin	1	Y
+src/core/decks.ts	29	cos	1	Y
+src/core/decks.ts	29	cos	1	Y
+src/core/decks.ts	29	sin	1	Y
+src/core/decks.ts	34	abs		Y
+src/core/decks.ts	37	abs		Y
+src/core/decks.ts	37	atan2	2	Y
+src/core/decks.ts	38	abs		Y
+src/core/drawing-pace.ts	20	max	2	Y
+src/core/drawing-pace.ts	21	max	2	Y
+src/core/drawing-pace.ts	29	max	2	Y
+src/core/drawing-pace.ts	39	max	2	Y
+src/core/drawing-pace.ts	39	ceil		Y
+src/core/drawing-pace.ts	48	max	2	Y
+src/core/drawing-pace.ts	48	min	2	Y
+src/core/drawing-pace.ts	50	max	2	Y
+src/core/drawing-sectors.ts	27	atan2	2	N
+src/core/drawing-sectors.ts	27	atan2	2	N
+src/core/drawing-sectors.ts	28	abs		N
+src/core/drawing-sectors.ts	28	atan2	2	N
+src/core/drawing-sectors.ts	28	sin		N
+src/core/drawing-sectors.ts	28	cos	1	N
+src/core/drawing-sectors.ts	33	max	2	N
+src/core/drawing-sectors.ts	33	min	2	N
+src/core/drawing-sectors.ts	33	round	1	N
+src/core/drawing-sectors.ts	43	abs		N
+src/core/drawing-sectors.ts	43	abs		N
+src/core/drawing-sectors.ts	50	abs		N
+src/core/drawing-sectors.ts	50	abs		N
+src/core/drawing-sectors.ts	88	min	2	N
+src/core/drawing-sectors.ts	106	max	2	N
+src/core/drawing-sectors.ts	118	max	2	N
+src/core/drawing-sectors.ts	118	min	2	N
+src/core/elevation.ts	15	min	2	Y
+src/core/elevation.ts	15	max	2	Y
+src/core/elevation.ts	16	min	2	Y
+src/core/elevation.ts	16	max	2	Y
+src/core/elevation.ts	25	floor		Y
+src/core/elevation.ts	25	floor		Y
+src/core/elevation.ts	32	min	2	Y
+src/core/elevation.ts	32	max	2	Y
+src/core/elevation.ts	33	min	2	Y
+src/core/elevation.ts	33	max	2	Y
+src/core/elevation.ts	79	min	spread	Y
+src/core/elevation.ts	79	max	spread	Y
+src/core/elevation.ts	79	min	spread	Y
+src/core/elevation.ts	79	max	spread	Y
+src/core/elevation.ts	95	round	1	Y
+src/core/elevation.ts	95	abs		Y
+src/core/elevation.ts	98	round	1	Y
+src/core/elevation.ts	99	abs		Y
+src/core/elevation.ts	100	max	2	Y
+src/core/elevation.ts	103	min	2	Y
+src/core/elevation.ts	110	floor		Y
+src/core/elevation.ts	115	floor		Y
+src/core/elevation.ts	119	floor		Y
+src/core/elevation.ts	119	floor		Y
+src/core/elevation.ts	138	max	2	Y
+src/core/elevation.ts	152	hypot	2	Y
+src/core/elevation.ts	164	min	2	Y
+src/core/elevation.ts	164	max	2	Y
+src/core/elevation.ts	169	max	2	Y
+src/core/elevation.ts	170	hypot	3	Y
+src/core/elevation.ts	172	min	2	Y
+src/core/elevation.ts	184	round	1	Y
+src/core/elevation.ts	184	abs		Y
+src/core/elevation.ts	185	hypot	2	Y
+src/core/elevation.ts	186	abs		Y
+src/core/elevation.ts	189	hypot	2	Y
+src/core/elevation.ts	190	round	1	Y
+src/core/elevation.ts	191	max	2	Y
+src/core/elevation.ts	191	abs		Y
+src/core/geometry.ts	3	max	2	Y
+src/core/geometry.ts	3	min	2	Y
+src/core/geometry.ts	4	hypot	2	Y
+src/core/geometry.ts	10	PI		Y
+src/core/geometry.ts	10	PI		Y
+src/core/geometry.ts	10	PI		Y
+src/core/geometry.ts	23	max	2	Y
+src/core/geometry.ts	31	hypot	2	Y
+src/core/hazards.ts	15	ceil		Y
+src/core/hazards.ts	31	floor		Y
+src/core/hazards.ts	33	ceil		Y
+src/core/hazards.ts	35	max	2	Y
+src/core/hop-shortcuts.ts	13	atan2	2	Y
+src/core/hop-shortcuts.ts	23	abs		Y
+src/core/hop-shortcuts.ts	28	abs		Y
+src/core/hop-shortcuts.ts	28	sin	1	Y
+src/core/hop-shortcuts.ts	35	min	spread	Y
+src/core/hop-shortcuts.ts	36	max	spread	Y
+src/core/hop-shortcuts.ts	37	min	spread	Y
+src/core/hop-shortcuts.ts	38	max	spread	Y
+src/core/hop-shortcuts.ts	42	max	2	Y
+src/core/hop-shortcuts.ts	42	min	2	Y
+src/core/hop-shortcuts.ts	42	max	2	Y
+src/core/hop-shortcuts.ts	42	min	2	Y
+src/core/hop-shortcuts.ts	45	max	2	Y
+src/core/hop-shortcuts.ts	45	ceil		Y
+src/core/hop-shortcuts.ts	66	atan2	2	Y
+src/core/hop-shortcuts.ts	66	max	2	Y
+src/core/hop-shortcuts.ts	66	ceil		Y
+src/core/hop-shortcuts.ts	70	max	2	Y
+src/core/hop-shortcuts.ts	87	cos	1	Y
+src/core/hop-shortcuts.ts	87	atan2	2	Y
+src/core/hop-shortcuts.ts	94	atan2	2	Y
+src/core/hop-shortcuts.ts	94	max	2	Y
+src/core/hop-shortcuts.ts	94	ceil		Y
+src/core/hop-shortcuts.ts	97	abs		Y
+src/core/hop-shortcuts.ts	135	atan2	2	Y
+src/core/hop-shortcuts.ts	137	cos	1	Y
+src/core/hop-shortcuts.ts	154	hypot	2	Y
+src/core/hop-shortcuts.ts	156	max	2	Y
+src/core/lap-replay.ts	14	max	2	N
+src/core/lap-replay.ts	29	max	2	N
+src/core/local-race.ts	21	floor		Y
+src/core/local-race.ts	22	atan2	2	Y
+src/core/local-race.ts	23	max	2	Y
+src/core/local-race.ts	24	max	2	Y
+src/core/local-race.ts	25	sin	1	Y
+src/core/local-race.ts	25	cos	1	Y
+src/core/local-race.ts	25	cos	1	Y
+src/core/local-race.ts	25	sin	1	Y
+src/core/local-race.ts	59	max	2	Y
+src/core/local-race.ts	60	min	2	Y
+src/core/local-race.ts	61	min	2	Y
+src/core/local-race.ts	75	ceil		Y
+src/core/local-race.ts	76	abs		Y
+src/core/local-race.ts	76	abs		Y
+src/core/local-race.ts	79	floor		Y
+src/core/local-race.ts	79	floor		Y
+src/core/local-race.ts	80	abs		Y
+src/core/local-race.ts	121	max	2	Y
+src/core/local-race.ts	124	max	2	Y
+src/core/local-race.ts	129	max	2	Y
+src/core/local-race.ts	145	floor		Y
+src/core/local-race.ts	147	min	2	Y
+src/core/local-race.ts	147	floor		Y
+src/core/local-race.ts	153	round	1	Y
+src/core/local-race.ts	162	abs		Y
+src/core/nearest.ts	16	min	2	Y
+src/core/nearest.ts	16	max	2	Y
+src/core/nearest.ts	16	min	2	Y
+src/core/nearest.ts	16	max	2	Y
+src/core/nearest.ts	18	floor		Y
+src/core/nearest.ts	18	floor		Y
+src/core/nearest.ts	20	floor		Y
+src/core/nearest.ts	20	min	2	Y
+src/core/nearest.ts	20	floor		Y
+src/core/nearest.ts	20	max	2	Y
+src/core/nearest.ts	21	floor		Y
+src/core/nearest.ts	21	min	2	Y
+src/core/nearest.ts	21	floor		Y
+src/core/nearest.ts	21	max	2	Y
+src/core/nearest.ts	29	floor		Y
+src/core/nearest.ts	29	floor		Y
+src/core/nearest.ts	41	min	2	Y
+src/core/nearest.ts	41	hypot	2	Y
+src/core/nearest.ts	56	max	2	Y
+src/core/nearest.ts	70	hypot	2	Y
+src/core/nearest.ts	75	min	2	Y
+src/core/nearest.ts	75	max	2	Y
+src/core/nearest.ts	75	min	2	Y
+src/core/nearest.ts	75	max	2	Y
+src/core/nearest.ts	90	max	2	Y
+src/core/nearest.ts	99	max	3	Y
+src/core/nearest.ts	99	max	3	Y
+src/core/nearest.ts	105	floor		Y
+src/core/nearest.ts	105	floor		Y
+src/core/partial-line.ts	21	max	2	N
+src/core/ramp-clearing.ts	28	atan2	2	N
+src/core/ramp-clearing.ts	51	min	2	N
+src/core/ramp-clearing.ts	75	abs		N
+src/core/ramp-clearing.ts	96	round	1	N
+src/core/ramp-warnings.ts	35	min	2	N
+src/core/road-geometry.ts	6	abs		Y
+src/core/road-geometry.ts	12	atan2	2	Y
+src/core/road-geometry.ts	12	tan	1	Y
+src/core/road-geometry.ts	12	abs		Y
+src/core/road-geometry.ts	14	min	3	Y
+src/core/road-geometry.ts	14	sign	1	Y
+src/core/road-geometry.ts	16	atan2	2	Y
+src/core/road-geometry.ts	16	max	2	Y
+src/core/road-geometry.ts	16	ceil		Y
+src/core/road-geometry.ts	16	abs		Y
+src/core/road-geometry.ts	17	cos	1	Y
+src/core/road-geometry.ts	17	sin	1	Y
+src/core/road-geometry.ts	21	max	2	Y
+src/core/road-geometry.ts	21	ceil		Y
+src/core/road-geometry.ts	34	max	2	Y
+src/core/road-geometry.ts	35	min	2	Y
+src/core/road-geometry.ts	39	hypot	2	Y
+src/core/road-geometry.ts	40	abs		Y
+src/core/road-geometry.ts	41	max	2	Y
+src/core/road-geometry.ts	51	abs		Y
+src/core/road-geometry.ts	52	min	2	Y
+src/core/route-cleanup.ts	15	min	2	Y
+src/core/route-cleanup.ts	19	min	2	Y
+src/core/route-cleanup.ts	19	max	2	Y
+src/core/route-cleanup.ts	20	min	2	Y
+src/core/route-cleanup.ts	20	max	2	Y
+src/core/route-cleanup.ts	28	max	5	Y
+src/core/route-cleanup.ts	33	max	2	Y
+src/core/route-cleanup.ts	40	hypot	2	Y
+src/core/route-cleanup.ts	42	round	1	Y
+src/core/route-cleanup.ts	46	max	2	Y
+src/core/route-cleanup.ts	47	max	2	Y
+src/core/route-cleanup.ts	47	max	2	Y
+src/core/route-cleanup.ts	48	abs		Y
+src/core/route-cleanup.ts	70	round	1	Y
+src/core/route-cleanup.ts	74	max	2	Y
+src/core/route-cleanup.ts	75	max	2	Y
+src/core/route-cleanup.ts	75	max	2	Y
+src/core/route-cleanup.ts	76	abs		Y
+src/core/route-cleanup.ts	87	abs		Y
+src/core/route-cleanup.ts	107	abs		Y
+src/core/route-cleanup.ts	108	floor		Y
+src/core/route-cleanup.ts	117	abs		Y
+src/core/route-cleanup.ts	152	round	1	Y
+src/core/route-cleanup.ts	152	max	2	Y
+src/core/route-cleanup.ts	152	min	2	Y
+src/core/route-cleanup.ts	153	max	2	Y
+src/core/route-cleanup.ts	161	max	2	Y
+src/core/route-cleanup.ts	165	max	2	Y
+src/core/route-cleanup.ts	165	max	2	Y
+src/core/route.ts	7	max	2	Y
+src/core/route.ts	7	min	2	Y
+src/core/route.ts	7	atan2	2	Y
+src/core/route.ts	66	hypot	2	Y
+src/core/route.ts	99	max	2	Y
+src/core/route.ts	99	ceil		Y
+src/core/route.ts	104	max	2	Y
+src/core/route.ts	116	min	2	Y
+src/core/route.ts	116	max	2	Y
+src/core/route.ts	125	max	2	Y
+src/core/route.ts	125	round	1	Y
+src/core/route.ts	129	abs		Y
+src/core/route.ts	140	max	2	Y
+src/core/route.ts	149	abs		Y
+src/core/route.ts	149	max	2	Y
+src/core/route.ts	163	floor		Y
+src/core/route.ts	165	atan2	2	Y
+src/core/rules.ts	9	PI		Y
+src/core/rules.ts	9	PI		Y
+src/core/seat-limits.ts	20	min	2	Y
+src/core/seat-limits.ts	20	max	2	Y
+src/core/series.ts	37	round	1	N
+src/core/series.ts	37	round	1	N
+src/core/series.ts	39	round	1	N
+src/core/series.ts	39	round	1	N
+src/core/series.ts	49	round	1	N
+src/core/simulation.ts	19	abs		Y
+src/core/simulation.ts	20	max	2	Y
+src/core/simulation.ts	69	max	2	Y
+src/core/simulation.ts	96	abs		Y
+src/core/simulation.ts	128	floor		Y
+src/core/simulation.ts	157	abs		Y
+src/core/simulation.ts	160	max	2	Y
+src/core/simulation.ts	162	max	2	Y
+src/core/simulation.ts	164	floor		Y
+src/core/simulation.ts	169	min	2	Y
+src/core/simulation.ts	172	min	2	Y
+src/core/simulation.ts	172	floor		Y
+src/core/simulation.ts	189	floor		Y
+src/core/simulation.ts	191	ceil		Y
+src/core/simulation.ts	191	ceil		Y
+src/core/simulation.ts	191	max	2	Y
+src/core/simulation.ts	195	hypot	2	Y
+src/core/simulation.ts	222	abs		Y
+src/core/simulation.ts	238	min	2	Y
+src/core/simulation.ts	238	exp	1	Y
+src/core/simulation.ts	240	abs		Y
+src/core/simulation.ts	255	atan2	2	Y
+src/core/simulation.ts	257	exp	1	Y
+src/core/simulation.ts	261	atan2	2	Y
+src/core/simulation.ts	266	max	2	Y
+src/core/simulation.ts	266	max	2	Y
+src/core/simulation.ts	269	max	2	Y
+src/core/simulation.ts	269	exp	1	Y
+src/core/simulation.ts	270	sin	1	Y
+src/core/simulation.ts	270	cos	1	Y
+src/core/simulation.ts	271	sin	1	Y
+src/core/simulation.ts	271	cos	1	Y
+src/core/simulation.ts	272	hypot	2	Y
+src/core/simulation.ts	278	hypot	2	Y
+src/core/simulation.ts	295	max	2	Y
+src/core/simulation.ts	304	max	2	Y
+src/core/simulation.ts	320	max	2	Y
+src/core/simulation.ts	321	atan2	2	Y
+src/core/simulation.ts	321	atan2	2	Y
+src/core/simulation.ts	327	atan2	2	Y
+src/core/simulation.ts	328	cos	1	Y
+src/core/simulation.ts	329	hypot	2	Y
+src/core/simulation.ts	330	sin	1	Y
+src/core/simulation.ts	330	cos	1	Y
+src/core/simulation.ts	335	atan2	2	Y
+src/core/simulation.ts	338	sin	1	Y
+src/core/simulation.ts	338	cos	1	Y
+src/core/simulation.ts	339	hypot	2	Y
+src/core/simulation.ts	344	abs		Y
+src/core/simulation.ts	349	abs		Y
+src/core/simulation.ts	355	abs		Y
+src/core/simulation.ts	367	max	2	Y
+src/core/simulation.ts	374	hypot	2	Y
+src/core/simulation.ts	381	abs		Y
+src/core/simulation.ts	388	abs		Y
+src/core/simulation.ts	398	hypot	2	Y
+src/core/simulation.ts	399	atan2	2	Y
+src/core/simulation.ts	401	abs		Y
+src/core/simulation.ts	402	abs		Y
+src/core/simulation.ts	421	max	2	Y
+src/core/simulation.ts	421	min	2	Y
+src/core/simulation.ts	421	min	2	Y
+src/core/simulation.ts	424	max	2	Y
+src/core/simulation.ts	428	abs		Y
+src/core/simulation.ts	440	max	2	Y
+src/core/simulation.ts	463	ceil		Y
+src/core/start-finish.ts	27	abs		Y
+src/core/start-finish.ts	37	abs		Y
+src/core/start-finish.ts	86	abs		Y
+src/core/start-finish.ts	90	max	2	Y
+src/core/start-finish.ts	91	max	2	Y
+src/core/start-finish.ts	103	min	2	Y
+src/core/start-finish.ts	115	min	2	Y
+src/core/start-finish.ts	118	abs		Y
+src/core/start-finish.ts	118	abs		Y
+src/core/stepping.ts	82	hypot	2	Y
+src/core/stepping.ts	99	min	2	Y
+src/core/stepping.ts	111	hypot	2	Y
+src/core/stepping.ts	121	min	2	Y
+src/core/stepping.ts	121	max	2	Y
+src/core/stepping.ts	122	min	2	Y
+src/core/stepping.ts	122	max	2	Y
+src/core/stepping.ts	136	hypot	2	Y
+src/core/stepping.ts	138	hypot	2	Y
+src/core/support.ts	14	min	spread	Y
+src/core/support.ts	14	max	spread	Y
+src/core/support.ts	14	min	spread	Y
+src/core/support.ts	14	max	spread	Y
+src/core/support.ts	25	abs		Y
+src/core/support.ts	43	sin	1	Y
+src/core/support.ts	43	cos	1	Y
+src/core/support.ts	43	cos	1	Y
+src/core/support.ts	43	sin	1	Y
+src/core/support.ts	46	sin	1	Y
+src/core/support.ts	46	cos	1	Y
+src/core/support.ts	46	cos	1	Y
+src/core/support.ts	46	sin	1	Y
+src/core/support.ts	52	abs		Y
+src/core/support.ts	56	abs		Y
+src/core/support.ts	64	abs		Y
+src/core/support.ts	67	abs		Y
+src/core/support.ts	72	max	2	Y
+src/core/support.ts	72	min	2	Y
+src/core/support.ts	72	atan2	2	Y
+src/core/support.ts	77	abs		Y
+src/core/support.ts	79	abs		Y
+src/core/support.ts	88	abs		Y
+src/core/support.ts	100	abs		Y
+src/core/support.ts	106	abs		Y
+src/core/support.ts	110	sin	1	Y
+src/core/support.ts	110	cos	1	Y
+src/core/support.ts	110	cos	1	Y
+src/core/support.ts	110	sin	1	Y
+src/core/support.ts	111	abs		Y
+src/core/support.ts	122	abs		Y
+src/core/support.ts	133	min	2	Y
+src/core/support.ts	133	max	2	Y
+src/core/support.ts	133	min	2	Y
+src/core/support.ts	133	max	2	Y
+src/core/support.ts	138	max	3	Y
+src/core/support.ts	138	max	3	Y
+src/core/support.ts	139	hypot	2	Y
+src/core/terrain.ts	11	floor		Y
+src/core/terrain.ts	11	floor		Y
+src/core/tournament.ts	27	round	1	N
+src/core/tournament.ts	27	round	1	N
+src/core/tournament.ts	29	round	1	N
+src/core/tournament.ts	29	round	1	N
+src/core/tracks/canyon-south-rim.ts	38	sin	1	Y
+src/core/tracks/fleet-rail-geometry.ts	8	ceil		N
+src/core/tracks/fleet-rail-geometry.ts	8	hypot	2	N
+src/core/tracks/fleet-rail-geometry.ts	8	hypot	2	N
+src/core/tracks/fleet-rail-geometry.ts	8	hypot	2	N
+src/core/tracks/golden-gate.ts	24	max	2	Y
+src/core/tracks/golden-gate.ts	24	min	2	Y
+src/core/tracks/grand-canyon.ts	25	ceil		N
+src/core/tracks/grand-canyon.ts	25	PI		N
+src/core/tracks/grand-canyon.ts	25	PI		N
+src/core/tracks/grand-canyon.ts	25	cos	1	N
+src/core/tracks/grand-canyon.ts	25	sin	1	N
+src/core/tracks/grand-canyon.ts	27	ceil		N
+src/core/tracks/grand-canyon.ts	27	hypot	2	N
+src/core/tracks/grand-canyon.ts	29	SQRT1_2		N
+src/core/tracks/grand-canyon.ts	29	SQRT1_2		N
+src/core/tracks/la-nights.ts	23	cos	1	Y
+src/core/tracks/la-nights.ts	23	sin	1	Y
+src/core/tracks/la-nights.ts	24	PI		Y
+src/core/tracks/la-nights.ts	24	PI		Y
+src/core/tracks/la-nights.ts	24	PI		Y
+src/core/tracks/la-nights.ts	24	PI		Y
+src/core/tracks/lax.ts	46	PI		Y
+src/core/tracks/lax.ts	47	PI		Y
+src/core/tracks/lax.ts	47	PI		Y
+src/core/tracks/lax.ts	54	cos	1	Y
+src/core/tracks/lax.ts	54	sin	1	Y
+src/core/tracks/lax.ts	54	sin	1	Y
+src/core/tracks/lax.ts	54	cos	1	Y
+src/core/tracks/lax.ts	63	sign	1	Y
+src/core/tracks/lax.ts	63	PI		Y
+src/core/tracks/lax.ts	69	PI		Y
+src/core/tracks/lax.ts	90	min	2	Y
+src/core/tracks/lax.ts	93	sign	1	Y
+src/core/tracks/lax.ts	93	sqrt		Y
+src/core/tracks/lax.ts	94	min	spread	Y
+src/core/tracks/lax.ts	98	min	2	Y
+src/core/tracks/lax.ts	100	hypot	2	Y
+src/core/tracks/orbital.ts	19	cos	1	Y
+src/core/tracks/orbital.ts	19	sin	1	Y
+src/core/tracks/orbital.ts	21	PI		Y
+src/core/tracks/orbital.ts	23	PI		Y
+src/core/tracks/orbital.ts	35	cos	1	Y
+src/core/tracks/orbital.ts	35	PI		Y
+src/core/tracks/orbital.ts	35	sin	1	Y
+src/core/tracks/orbital.ts	35	PI		Y
+src/core/tracks/orbital.ts	45	sin	1	Y
+src/core/tracks/orbital.ts	45	PI		Y
+src/core/tracks/orbital.ts	45	cos	1	Y
+src/core/tracks/orbital.ts	45	PI		Y
+src/core/tracks/orbital.ts	93	cos	1	Y
+src/core/tracks/orbital.ts	93	PI		Y
+src/core/tracks/orbital.ts	93	sin	1	Y
+src/core/tracks/orbital.ts	93	PI		Y
+src/core/tracks/orbital.ts	101	cos	1	Y
+src/core/tracks/orbital.ts	101	PI		Y
+src/core/tracks/orbital.ts	101	sin	1	Y
+src/core/tracks/orbital.ts	101	PI		Y
+src/core/tracks/outcrop.ts	5	PI		Y
+src/core/tracks/outcrop.ts	5	sin	1	Y
+src/core/tracks/outcrop.ts	5	sin	1	Y
+src/core/tracks/outcrop.ts	5	sin	1	Y
+src/core/tracks/outcrop.ts	6	cos	1	Y
+src/core/tracks/outcrop.ts	6	sin	1	Y
+src/core/tracks/outcrop.ts	7	cos	1	Y
+src/core/tracks/outcrop.ts	7	sin	1	Y
+src/core/tracks/outcrop.ts	7	sin	1	Y
+src/core/tracks/outcrop.ts	7	cos	1	Y
+src/core/tracks/outcrop.ts	13	sin	1	Y
+src/core/tracks/outcrop.ts	13	cos	1	Y
+src/core/tracks/san-diego-fleet.ts	8	cos	1	Y
+src/core/tracks/san-diego-fleet.ts	8	sin	1	Y
+src/core/tracks/san-diego-fleet.ts	10	hypot	2	Y
+src/core/tracks/san-diego-fleet.ts	17	hypot	2	Y
+src/core/tracks/san-diego-fleet.ts	17	hypot	2	Y
+src/core/tracks/san-diego-fleet.ts	20	sqrt		Y
+src/core/tracks/san-diego-fleet.ts	22	SQRT1_2		Y
+src/core/tracks/san-diego-fleet.ts	22	sqrt		Y
+src/core/tracks/san-diego-fleet.ts	22	sqrt		Y
+src/core/tracks/san-diego-fleet.ts	47	sqrt		Y
+src/core/tracks/santa-monica.ts	31	sin	1	Y
+src/core/tracks/santa-monica.ts	38	max	2	Y
+src/core/tracks/santa-monica.ts	53	min	2	Y
+src/core/tracks/snowy-tahoe.ts	52	min	spread	Y
+src/core/tracks/snowy-tahoe.ts	53	max	spread	Y
+src/core/tracks/tahoe-terrain.ts	6	sin	1	Y
+src/core/tracks/tahoe-terrain.ts	6	sin	1	Y
+src/core/tracks/tahoe-terrain.ts	19	ceil		Y
+src/core/tracks/tahoe-terrain.ts	20	min	2	Y
+src/core/tracks/tahoe-terrain.ts	32	min	2	Y
+src/core/tracks/tahoe-terrain.ts	32	floor		Y
+src/core/tracks/tahoe-terrain.ts	35	exp	1	Y
+src/core/tracks/tahoe-terrain.ts	43	min	2	Y
+src/core/tracks/tahoe-terrain.ts	43	hypot	2	Y
+src/core/tracks/yosemite-terrain.ts	10	ceil		Y
+src/core/tracks/yosemite-terrain.ts	10	min	2	Y
+src/core/tracks/yosemite-terrain.ts	10	max	spread	Y
+src/core/tracks/yosemite-terrain.ts	11	min	2	Y
+src/core/tracks/yosemite-terrain.ts	11	floor		Y
+src/core/tracks/yosemite-terrain.ts	12	exp	1	Y
+src/core/tracks/yosemite-terrain.ts	14	min	2	Y
+src/core/tracks/yosemite-terrain.ts	14	hypot	2	Y
+src/core/tracks/yosemite-terrain.ts	17	min	spread	Y
+src/core/tracks/yosemite-terrain.ts	17	max	spread	Y
+src/core/tracks/yosemite-terrain.ts	17	min	spread	Y
+src/core/tracks/yosemite-terrain.ts	17	max	spread	Y
+src/core/tracks/yosemite-terrain.ts	18	min	spread	Y
+src/core/tracks/yosemite-terrain.ts	18	max	spread	Y
+src/core/tracks/yosemite-terrain.ts	18	min	spread	Y
+src/core/tracks/yosemite-terrain.ts	18	max	spread	Y
+src/core/tracks/yosemite-water.ts	9	PI		Y
+src/core/tracks/yosemite-water.ts	10	PI		Y
+src/core/tracks/yosemite-water.ts	12	PI		Y
+src/core/tracks/yosemite-water.ts	13	PI		Y
+src/core/tracks/yosemite-water.ts	17	cos	1	Y
+src/core/tracks/yosemite-water.ts	17	sin	1	Y
+src/core/tracks/yosemite-water.ts	19	abs		Y
+src/core/tracks/yosemite-water.ts	21	min	2	Y
+src/core/tracks/yosemite-water.ts	50	PI		Y
+src/core/tracks/yosemite-water.ts	53	PI		Y
+src/core/tracks/yosemite-water.ts	54	PI		Y
+src/core/tracks/yosemite-water.ts	56	PI		Y
+src/core/tracks/yosemite-water.ts	57	cos	1	Y
+src/core/tracks/yosemite-water.ts	57	sin	1	Y
+src/core/tracks/yosemite-water.ts	59	atan2	2	Y
+src/core/tracks/yosemite-water.ts	63	PI		Y
+src/core/tracks/yosemite-water.ts	63	sin	1	Y
+src/core/tracks/yosemite-water.ts	63	sin	1	Y
+src/core/tracks/yosemite-water.ts	63	cos	1	Y
+src/core/tracks/yosemite-water.ts	63	sin	1	Y
+src/core/tracks/yosemite-water.ts	64	sin	1	Y
+src/core/tracks/yosemite-water.ts	64	cos	1	Y
+src/core/tracks/yosemite-water.ts	64	cos	1	Y
+src/core/tracks/yosemite-water.ts	64	sin	1	Y
+src/core/tracks/yosemite-water.ts	65	hypot	2	Y
+src/core/tracks/yosemite-water.ts	65	atan2	2	Y
+src/core/tracks/yosemite-water.ts	72	PI		Y
+src/core/tracks/yosemite-water.ts	72	floor		Y
+src/core/tracks/yosemite-water.ts	74	hypot	2	Y
+src/core/tracks/yosemite-water.ts	74	atan2	2	Y
+src/core/vehicle-contact.ts	17	sin	1	Y
+src/core/vehicle-contact.ts	17	cos	1	Y
+src/core/vehicle-contact.ts	22	abs		Y
+src/core/vehicle-contact.ts	27	abs		Y
+src/core/vehicle-contact.ts	29	hypot	2	Y
+src/core/vehicle-contact.ts	36	abs		Y
+src/core/vehicle-contact.ts	38	hypot	2	Y
+src/core/vehicle-contact.ts	39	cos	1	Y
+src/core/vehicle-contact.ts	39	sin	1	Y
+src/core/vehicle-contact.ts	44	max	2	Y
+src/core/vehicle-contact.ts	44	ceil		Y
+src/core/vehicle-contact.ts	44	hypot	2	Y
+src/core/vehicle-contact.ts	44	hypot	2	Y
+src/core/vehicle-contact.ts	44	abs		Y
+src/core/vehicle-contact.ts	44	abs		Y
+tools/duel-audit/record-net-corpus.mjs	20	round	1	Y

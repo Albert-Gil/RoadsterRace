@@ -1,0 +1,570 @@
+{
+ "node": "v24.20.0",
+ "scenarios": 46,
+ "totalMs": 427127,
+ "loadSnapshot": {
+  "abs": {
+   "load": 85795
+  },
+  "hypot": {
+   "load": 28952569
+  },
+  "atan2": {
+   "load": 587
+  },
+  "tan": {
+   "load": 168
+  },
+  "min": {
+   "load": 31526053
+  },
+  "sign": {
+   "load": 169
+  },
+  "ceil": {
+   "load": 2333
+  },
+  "max": {
+   "load": 29180861
+  },
+  "cos": {
+   "load": 9500
+  },
+  "sin": {
+   "load": 134944
+  },
+  "floor": {
+   "load": 105278
+  },
+  "round": {
+   "load": 73921
+  },
+  "sqrt": {
+   "load": 46
+  },
+  "exp": {
+   "load": 176374
+  }
+ },
+ "checks": [
+  {
+   "id": "coastal-launch-1p-1l",
+   "ticks": 1246,
+   "matchesIndex": true,
+   "ms": 626
+  },
+  {
+   "id": "coastal-launch-2p-1l",
+   "ticks": 1856,
+   "matchesIndex": true,
+   "ms": 1509
+  },
+  {
+   "id": "coastal-launch-4p-1l",
+   "ticks": 1519,
+   "matchesIndex": true,
+   "ms": 2258
+  },
+  {
+   "id": "coastal-launch-6p-1l",
+   "ticks": 1892,
+   "matchesIndex": true,
+   "ms": 4594
+  },
+  {
+   "id": "orbital-launchyard-1p-1l",
+   "ticks": 1555,
+   "matchesIndex": true,
+   "ms": 1334
+  },
+  {
+   "id": "orbital-launchyard-2p-1l",
+   "ticks": 2616,
+   "matchesIndex": true,
+   "ms": 3751
+  },
+  {
+   "id": "orbital-launchyard-4p-1l",
+   "ticks": 2379,
+   "matchesIndex": true,
+   "ms": 5927
+  },
+  {
+   "id": "orbital-launchyard-6p-1l",
+   "ticks": 2637,
+   "matchesIndex": true,
+   "ms": 8401
+  },
+  {
+   "id": "golden-gate-1p-1l",
+   "ticks": 2022,
+   "matchesIndex": true,
+   "ms": 1053
+  },
+  {
+   "id": "golden-gate-2p-1l",
+   "ticks": 2396,
+   "matchesIndex": true,
+   "ms": 2037
+  },
+  {
+   "id": "golden-gate-4p-1l",
+   "ticks": 2417,
+   "matchesIndex": true,
+   "ms": 4400
+  },
+  {
+   "id": "golden-gate-6p-1l",
+   "ticks": 2429,
+   "matchesIndex": true,
+   "ms": 5998
+  },
+  {
+   "id": "santa-monica-1p-1l",
+   "ticks": 2935,
+   "matchesIndex": true,
+   "ms": 1494
+  },
+  {
+   "id": "santa-monica-2p-1l",
+   "ticks": 3341,
+   "matchesIndex": true,
+   "ms": 2992
+  },
+  {
+   "id": "santa-monica-4p-1l",
+   "ticks": 2485,
+   "matchesIndex": true,
+   "ms": 4566
+  },
+  {
+   "id": "santa-monica-6p-1l",
+   "ticks": 2641,
+   "matchesIndex": true,
+   "ms": 7135
+  },
+  {
+   "id": "canyon-south-rim-1p-1l",
+   "ticks": 2516,
+   "matchesIndex": true,
+   "ms": 2416
+  },
+  {
+   "id": "canyon-south-rim-2p-1l",
+   "ticks": 3929,
+   "matchesIndex": true,
+   "ms": 6740
+  },
+  {
+   "id": "canyon-south-rim-4p-1l",
+   "ticks": 3441,
+   "matchesIndex": true,
+   "ms": 10110
+  },
+  {
+   "id": "canyon-south-rim-6p-1l",
+   "ticks": 3311,
+   "matchesIndex": true,
+   "ms": 14980
+  },
+  {
+   "id": "la-nights-1p-1l",
+   "ticks": 2803,
+   "matchesIndex": true,
+   "ms": 1841
+  },
+  {
+   "id": "la-nights-2p-1l",
+   "ticks": 2878,
+   "matchesIndex": true,
+   "ms": 5498
+  },
+  {
+   "id": "la-nights-4p-1l",
+   "ticks": 2825,
+   "matchesIndex": true,
+   "ms": 9075
+  },
+  {
+   "id": "la-nights-6p-1l",
+   "ticks": 2899,
+   "matchesIndex": true,
+   "ms": 13305
+  },
+  {
+   "id": "snowy-tahoe-1p-1l",
+   "ticks": 1685,
+   "matchesIndex": true,
+   "ms": 3658
+  },
+  {
+   "id": "snowy-tahoe-2p-1l",
+   "ticks": 2321,
+   "matchesIndex": true,
+   "ms": 9918
+  },
+  {
+   "id": "snowy-tahoe-4p-1l",
+   "ticks": 2382,
+   "matchesIndex": true,
+   "ms": 17528
+  },
+  {
+   "id": "snowy-tahoe-6p-1l",
+   "ticks": 2713,
+   "matchesIndex": true,
+   "ms": 27133
+  },
+  {
+   "id": "capitan-yosemite-1p-1l",
+   "ticks": 2465,
+   "matchesIndex": true,
+   "ms": 5467
+  },
+  {
+   "id": "capitan-yosemite-2p-1l",
+   "ticks": 2051,
+   "matchesIndex": true,
+   "ms": 10384
+  },
+  {
+   "id": "capitan-yosemite-4p-1l",
+   "ticks": 3410,
+   "matchesIndex": true,
+   "ms": 26337
+  },
+  {
+   "id": "capitan-yosemite-6p-1l",
+   "ticks": 2505,
+   "matchesIndex": true,
+   "ms": 31478
+  },
+  {
+   "id": "san-diego-fleet-1p-1l",
+   "ticks": 2182,
+   "matchesIndex": true,
+   "ms": 1752
+  },
+  {
+   "id": "san-diego-fleet-2p-1l",
+   "ticks": 2432,
+   "matchesIndex": true,
+   "ms": 2675
+  },
+  {
+   "id": "san-diego-fleet-4p-1l",
+   "ticks": 2433,
+   "matchesIndex": true,
+   "ms": 5880
+  },
+  {
+   "id": "san-diego-fleet-6p-1l",
+   "ticks": 2863,
+   "matchesIndex": true,
+   "ms": 8541
+  },
+  {
+   "id": "lax-1p-1l",
+   "ticks": 3384,
+   "matchesIndex": true,
+   "ms": 2423
+  },
+  {
+   "id": "lax-2p-1l",
+   "ticks": 4424,
+   "matchesIndex": true,
+   "ms": 6567
+  },
+  {
+   "id": "lax-4p-1l",
+   "ticks": 4066,
+   "matchesIndex": true,
+   "ms": 11922
+  },
+  {
+   "id": "lax-6p-1l",
+   "ticks": 4079,
+   "matchesIndex": true,
+   "ms": 18018
+  },
+  {
+   "id": "coastal-launch-3p-1l",
+   "ticks": 1832,
+   "matchesIndex": true,
+   "ms": 2021
+  },
+  {
+   "id": "coastal-launch-5p-1l",
+   "ticks": 1856,
+   "matchesIndex": true,
+   "ms": 3563
+  },
+  {
+   "id": "golden-gate-3p-1l",
+   "ticks": 2182,
+   "matchesIndex": true,
+   "ms": 2395
+  },
+  {
+   "id": "golden-gate-5p-1l",
+   "ticks": 3083,
+   "matchesIndex": true,
+   "ms": 4210
+  },
+  {
+   "id": "coastal-launch-4p-2l",
+   "ticks": 2683,
+   "matchesIndex": true,
+   "ms": 3238
+  },
+  {
+   "id": "coastal-launch-2p-1l-hazard",
+   "ticks": 1438,
+   "matchesIndex": true,
+   "ms": 99980
+  }
+ ],
+ "stats": {
+  "abs": {
+   "calls": {
+    "load": 85795,
+    "setup": 102711302,
+    "sim": 54900258
+   },
+   "nan": 0,
+   "inf": 70,
+   "zero": 4205610,
+   "negZero": 2749,
+   "min": -13552,
+   "max": 25740,
+   "extra": {}
+  },
+  "hypot": {
+   "calls": {
+    "load": 28952569,
+    "setup": 89269306,
+    "sim": 142442087
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 22855734,
+   "negZero": 156,
+   "min": -420.678828502564,
+   "max": 412.94397184752796,
+   "extra": {
+    "arity2": 260663962,
+    "anyZeroArg": 20240697,
+    "allZero": 2615037,
+    "oppositeSignedZeros": 48
+   }
+  },
+  "atan2": {
+   "calls": {
+    "load": 587,
+    "setup": 692765,
+    "sim": 4581571
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 340157,
+   "negZero": 0,
+   "min": -39.92431385158163,
+   "max": 43,
+   "extra": {
+    "xZero yNonzero": 528468,
+    "branchCut y+0 x<0": 166559
+   }
+  },
+  "tan": {
+   "calls": {
+    "load": 168
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 6,
+   "negZero": 0,
+   "min": 0,
+   "max": 1.0500853523566875,
+   "extra": {}
+  },
+  "min": {
+   "calls": {
+    "load": 31526053,
+    "setup": 84241378,
+    "sim": 223056228
+   },
+   "nan": 0,
+   "inf": 5495379,
+   "zero": 3880569,
+   "negZero": 103963,
+   "min": -1000,
+   "max": 800000000,
+   "extra": {
+    "arity3": 161,
+    "arity2": 338820680,
+    "anyZeroArg": 3830810,
+    "arity42": 6,
+    "arity8": 16,
+    "arity4": 2028,
+    "arity5": 42,
+    "arity6": 16,
+    "arity14": 424,
+    "arity626": 4,
+    "arity572": 4,
+    "arity594": 4,
+    "arity64": 28,
+    "arity10": 16,
+    "arity20": 10,
+    "oppositeSignedZeros": 137,
+    "arity68": 2,
+    "arity105": 2,
+    "arity16": 8,
+    "arity18": 36,
+    "arity12": 172
+   }
+  },
+  "sign": {
+   "calls": {
+    "load": 169
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 0,
+   "negZero": 0,
+   "min": -45.5,
+   "max": 45.5,
+   "extra": {}
+  },
+  "ceil": {
+   "calls": {
+    "load": 2333,
+    "setup": 5202,
+    "sim": 39053594
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 177517,
+   "negZero": 0,
+   "min": 0,
+   "max": 1874.6986723335422,
+   "extra": {}
+  },
+  "max": {
+   "calls": {
+    "load": 29180861,
+    "setup": 313579655,
+    "sim": 335193562
+   },
+   "nan": 0,
+   "inf": 474,
+   "zero": 568003252,
+   "negZero": 103832,
+   "min": -1104.029671615263,
+   "max": 1875,
+   "extra": {
+    "arity2": 519929100,
+    "anyZeroArg": 559604119,
+    "oppositeSignedZeros": 103571,
+    "arity8": 16,
+    "arity4": 2028,
+    "arity5": 60658384,
+    "arity3": 97363820,
+    "arity6": 16,
+    "arity14": 424,
+    "arity626": 4,
+    "arity572": 4,
+    "arity594": 4,
+    "arity64": 28,
+    "arity10": 16,
+    "arity20": 10,
+    "arity68": 2,
+    "arity105": 2,
+    "arity16": 8,
+    "arity18": 36,
+    "arity12": 172,
+    "arity42": 4
+   }
+  },
+  "cos": {
+   "calls": {
+    "load": 9500,
+    "setup": 1463460,
+    "sim": 8002093
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 114346,
+   "negZero": 0,
+   "min": -11.266464787916004,
+   "max": 8.93825511220144,
+   "extra": {}
+  },
+  "sin": {
+   "calls": {
+    "load": 134944,
+    "setup": 1471732,
+    "sim": 7903526
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 101170,
+   "negZero": 0,
+   "min": -219,
+   "max": 222,
+   "extra": {}
+  },
+  "floor": {
+   "calls": {
+    "load": 105278,
+    "setup": 13484814,
+    "sim": 27150593
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 191587,
+   "negZero": 0,
+   "min": -84.78168344071481,
+   "max": 1874.9919679548038,
+   "extra": {}
+  },
+  "round": {
+   "calls": {
+    "load": 73921,
+    "setup": 35778457,
+    "sim": 46184297
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 1669734,
+   "negZero": 0,
+   "min": -1.0097159426785702,
+   "max": 427126.73199999996,
+   "extra": {}
+  },
+  "sqrt": {
+   "calls": {
+    "load": 46
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 0,
+   "negZero": 0,
+   "min": 3,
+   "max": 834.25,
+   "extra": {}
+  },
+  "exp": {
+   "calls": {
+    "load": 176374,
+    "sim": 1873539
+   },
+   "nan": 0,
+   "inf": 0,
+   "zero": 484323,
+   "negZero": 484323,
+   "min": -49.53798185941043,
+   "max": 0,
+   "extra": {}
+  }
+ }
+}
