@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-17 | U2.0 engineering closure; CI-01 queue | AI_HANDOFF.md, docs/plans/** |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — ChatGPT/Codex (PM) — U2.0 engineering closed; CI-01 next
+
+- **Commits.** Claim `7fa3a16` (confirmed on GitHub), planning `2e0d0ac`, then this release. All docs-only `[skip ci]`; no build or deployment initiated.
+- **Closed.** U2.0 engineering, not device acceptance: [record](docs/plans/pending/unity-u2-delivery.md#u20-engineering-closure-2026-12-17). Verified main ancestry of `92ed083`, `c4c6a4a`, `42ea1eb`; F6 answered. Committed Windows evidence and handoff agree on 126/126 EditMode + 20/20 PlayMode (146/146), no skips/drift or export errors. Original local NUnit XML/archive not available in this evidence check; no rerun.
+- **Hosted evidence verified.** On `c4c6a4a`: .NET 50057626807, Pages 50057626729 (including deploy/public-smoke), Capacitor IPA 50057626809 all completed successfully; job/step metadata checked. None compiles the new Unity plugin.
+- **Outstanding, pre-U2.1-G only.** U2.0.1 hosted Unity Xcode compile and iPhone 16 Pro Max presentation timing; U2.0.2 [first-stable-frame measurement readiness](docs/plans/pending/unity-u2-delivery.md#first-stable-frame-measurement-u202): process start to earliest eligible non-splash presented frame followed by 60 consecutive intervals <=25 ms at capped 60. Report only; no new threshold. Aggregate JSON cannot establish it; capture a launch trace later or obtain explicit owner disposition. Neither item blocks CI-01 or simulation development.
+- **Preserved.** NET-02.3.3 and U2.2.3 dependencies, Q146/Q149/Q157/Q158 and F10, U2 reviews, GAME-06.5 approvals, AUD-01.1 (no earlier than 2026-12-27 and meaningful milestone), all OIs including OI-15/OI-16, iPad deferral and raw benchmark evidence.
+- **Checks/tools.** Read mandatory AGENTS, PM role/roster, relevant handoff, routing and plans/review; discovered available skills/connectors. Used connected GitHub under owner's explicit request for exact-head tree/commit and non-force ref updates, remote claim confirmation, scoped diff and Actions evidence. No specialist skill, install, delegate, local tests, builds or device check; documentation only.
+- **Next action.** CI-01, Developer, Codex GPT-6.2 Sol High:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+.\tools\launch-codex.ps1 -Agent developer -Task CI-01
+```
 
 ### 2026-12-17 — Claude Code (Unity) — U2.0 performance instrumentation; U1.8 F6 answered
 
