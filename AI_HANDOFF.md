@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-17 | U2.R.1 shared C# math (Q146, eight functions) | `unity/Assets/RoadsterRace/Core/Determinism/**`, `dotnet/**` (tests, README), `AI_HANDOFF.md` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,28 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (Netcode) — U2.R.1: shared C# math, eight functions
+
+- **Commits.** Claim `80507b5` (holder confirmed on GitHub), work `4c185f6`, then this release (`[skip ci]`). Nothing deployed: no Pages, no Render.
+- **Done.** [`SharedMath.cs`](unity/Assets/RoadsterRace/Core/Determinism/SharedMath.cs): `Sin`, `Cos`, `Atan2`, `Exp`, two-argument `Hypot`, JavaScript `Round`, `Min`/`Max` (2, 3, 5 arguments and span/array, empty identity). Only IEEE basic operations, `sqrt`, `floor`, `abs` and exact integer work. Specification and accuracy table: [`dotnet/README.md`](dotnet/README.md#shared-math-u2r1-q146). 15 new tests.
+- **Accuracy (measured maxima, 1,000,000 samples per range, Windows x64).** `Sin` 0.78, `Cos` 0.77, `Exp` 0.88, `Hypot` 1.17, `Atan2` 1.43 ulp over the R6 ranges and wider domains (sin and cos to 2^1023). The reference is 256-bit integer arithmetic; a negative control shows it detects a 3-ulp error.
+- **Edge cases.** ±0, subnormal, huge, infinities, NaN, round ties, mixed-zero min/max, arrays up to 626. The 92 rows of the `atan2`, `hypot` and `round` tables were also checked against V8: all equal.
+- **Same bits on Windows and Linux x64.** A hash of 2,400,000 outputs recorded on Windows passes on Linux CI. iPhone not measured (NET-02.3.2).
+- **CI-01.1 observed as expected.** Normal push `80507b5..4c185f6`, five files, all under `dotnet/**` and `unity/Assets/RoadsterRace/Core/Determinism/**`. [Core on Linux .NET 50094891853](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50094891853) succeeded, 26 of 26; it is the only run for that SHA, so Pages and the Capacitor IPA were skipped. PM can close the row.
+- **For U2.R.2 (twin).** Copy the operation order exactly. 2^k is built from exponent bits: use a typed array, not `**`. In `ReduceLarge` use multiplication and `Math.floor` for shifts past 32 bits (values stay below 2^53). `double.NaN` and JavaScript's NaN have different bits: compare NaNs as equal. `MathProbe` is unchanged; its new rows are U2.R.2's.
+- **Preserved.** `src/**`, `fixtures/**`, `server/**`, canonical tracks and live web math untouched. Plan and queue rows left for the PM.
+- **Checks run.** .NET build (0 warnings) and 26 of 26 tests on Windows and Linux; `pnpm typecheck`, `pnpm test` (1,777 passed, 19 skipped), `pnpm build`. **Not run:** browser and duel suites, `pnpm test:legacy` (no web or server change); a Unity Editor or IL2CPP compile (the netstandard2.1, C# 9 build stands in); speed was not measured.
+- **Tools.** Routing row U2: pure C#, `dotnet test`, `git`, `gh`, Node. `csharp-ls` is not installed and was not needed. GitHub MCP failed to connect (400). No specialist skill or helper used.
+- **Next action.** PM closes U2.R.1 and CI-01.1. Then **U2.R.2** (Developer, Codex GPT-6.2 Sol High), the JavaScript twin in the [U2 plan](docs/plans/pending/unity-u2-delivery.md#u2r--shared-deterministic-math-q146-a):
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+git log -1 --format='%h %s'
+Select-String -Path AI_HANDOFF.md -Pattern '^\| none' | Select-Object -First 1
+.\tools\launch-codex.ps1 -Agent developer -Task U2.R.2
+```
 
 ### 2026-12-17 — ChatGPT/Codex (PM) — CI-01 and U2.R.0 closed; Q146 extended
 
