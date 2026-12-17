@@ -15,11 +15,18 @@ namespace RoadsterRace.Core.Determinism
             Run = run;
         }
 
+        public ProbeOperation(string id, int arity, int minExponent, int maxExponent, Func<double[], double> run)
+            : this(id, arity, minExponent, maxExponent, (Func<double, double, double, double, double>)null)
+        {
+            RunArray = run;
+        }
+
         public string Id { get; }
         public int Arity { get; }
         public int MinExponent { get; }
         public int MaxExponent { get; }
         public Func<double, double, double, double, double> Run { get; }
+        internal Func<double[], double> RunArray { get; }
     }
 
     /// <summary>Output of one operation: a hash of every input, a hash per block of outputs, and the first outputs as raw bits.</summary>
@@ -48,7 +55,7 @@ namespace RoadsterRace.Core.Determinism
     /// </summary>
     public static class MathProbe
     {
-        public const int Version = 1;
+        public const int Version = 2;
         public const int BlockSize = 4096;
         public const int Blocks = 64;
         public const int SampleSize = 2048;
@@ -77,6 +84,24 @@ namespace RoadsterRace.Core.Determinism
             0x7FF8000000000000L,
         };
 
+        private static readonly double[] Q146Edges = CreateQ146Edges();
+
+        private static double[] CreateQ146Edges()
+        {
+            long[] extraBits =
+            {
+                unchecked((long)0x8000000000000001UL), 0x3FDFFFFFFFFFFFFFL, unchecked((long)0xBFDFFFFFFFFFFFFFUL),
+                unchecked((long)0xBFE0000000000001UL), 0x3FF8000000000000L, unchecked((long)0xBFF8000000000000UL),
+                unchecked((long)0xFFF0000000000000UL), 0x7FEFFFFFFFFFFFFFL, 0x0010000000000000L, 0x3FE921FB54442D18L,
+            };
+            double[] boundaries = { 1647098.9999999998, 1647099, -745.1332191019411, 709.782712893384 };
+            var edges = new double[EdgeBits.Length + extraBits.Length + boundaries.Length];
+            Array.ConvertAll(EdgeBits, BitConverter.Int64BitsToDouble).CopyTo(edges, 0);
+            Array.ConvertAll(extraBits, BitConverter.Int64BitsToDouble).CopyTo(edges, EdgeBits.Length);
+            boundaries.CopyTo(edges, EdgeBits.Length + extraBits.Length);
+            return edges;
+        }
+
         public static readonly string[] WitnessNames = { "madd", "maddCast", "maddCall", "lerp", "dotFirst", "dotSecond" };
 
         public static readonly ProbeOperation[] Operations =
@@ -89,7 +114,7 @@ namespace RoadsterRace.Core.Determinism
             new ProbeOperation("sqrt", 1, -20, 20, (a, b, c, d) => Math.Sqrt(Math.Abs(a))),
             new ProbeOperation("floor", 1, -4, 20, (a, b, c, d) => Math.Floor(a)),
             new ProbeOperation("ceil", 1, -4, 20, (a, b, c, d) => Math.Ceiling(a)),
-            new ProbeOperation("round", 1, -4, 20, (a, b, c, d) => RoundHalfUp(a)),
+            new ProbeOperation("round", 1, -4, 20, (a, b, c, d) => SharedMath.Round(a)),
             new ProbeOperation("min", 2, -12, 12, (a, b, c, d) => Math.Min(a, b)),
             new ProbeOperation("max", 2, -12, 12, (a, b, c, d) => Math.Max(a, b)),
             new ProbeOperation("madd", 3, -8, 8, (a, b, c, d) => a * b + c),
@@ -107,6 +132,18 @@ namespace RoadsterRace.Core.Determinism
             new ProbeOperation("exp", 1, -12, 2, (a, b, c, d) => Math.Exp(a)),
             new ProbeOperation("sinShared", 1, -12, 5, (a, b, c, d) => SharedSin(a)),
             new ProbeOperation("sinSharedStrict", 1, -12, 5, (a, b, c, d) => SharedSinStrict(a)),
+            new ProbeOperation("q146Sin", 1, -1022, 1023, (a, b, c, d) => SharedMath.Sin(a)),
+            new ProbeOperation("q146Cos", 1, -1022, 1023, (a, b, c, d) => SharedMath.Cos(a)),
+            new ProbeOperation("q146Atan2", 2, -1022, 1023, (a, b, c, d) => SharedMath.Atan2(a, b)),
+            new ProbeOperation("q146Exp", 1, -12, 9, (a, b, c, d) => SharedMath.Exp(a)),
+            new ProbeOperation("q146Hypot", 2, -1022, 1023, (a, b, c, d) => SharedMath.Hypot(a, b)),
+            new ProbeOperation("q146Round", 1, -52, 52, (a, b, c, d) => SharedMath.Round(a)),
+            new ProbeOperation("q146Min", 2, -12, 12, (a, b, c, d) => SharedMath.Min(a, b)),
+            new ProbeOperation("q146Max", 2, -12, 12, (a, b, c, d) => SharedMath.Max(a, b)),
+            new ProbeOperation("q146MinArray", 5, -12, 12, values => SharedMath.Min(values)),
+            new ProbeOperation("q146MaxArray", 5, -12, 12, values => SharedMath.Max(values)),
+            new ProbeOperation("q146MinEmpty", 0, 0, 0, values => SharedMath.Min(values)),
+            new ProbeOperation("q146MaxEmpty", 0, 0, 0, values => SharedMath.Max(values)),
         };
 
         public static ProbeResult Run()
@@ -131,8 +168,11 @@ namespace RoadsterRace.Core.Determinism
             var inputs = new ProbeHash(0);
             var blocks = new string[Blocks];
             var sample = new long[SampleSize];
-            var v = new double[4];
-            int edgeCases = operation.Arity == 1 ? EdgeBits.Length : operation.Arity == 2 ? EdgeBits.Length * EdgeBits.Length : 0;
+            var v = new double[operation.RunArray == null ? 4 : operation.Arity];
+            bool q146 = operation.Id.StartsWith("q146", StringComparison.Ordinal);
+            double[] edges = q146 ? Q146Edges : Array.ConvertAll(EdgeBits, BitConverter.Int64BitsToDouble);
+            int edgeCases = operation.Arity == 1 ? edges.Length
+                : operation.Arity == 2 || (q146 && operation.Arity > 2) ? edges.Length * edges.Length : 0;
             int n = 0;
             for (int block = 0; block < Blocks; block++)
             {
@@ -143,7 +183,7 @@ namespace RoadsterRace.Core.Determinism
                     {
                         if (n < edgeCases)
                         {
-                            v[k] = BitConverter.Int64BitsToDouble(EdgeBits[k == 0 ? n % EdgeBits.Length : n / EdgeBits.Length]);
+                            v[k] = edges[k == 0 ? n % edges.Length : k == 1 ? n / edges.Length : k % 2];
                         }
                         else
                         {
@@ -151,7 +191,7 @@ namespace RoadsterRace.Core.Determinism
                         }
                         inputs.Add(Bits(v[k]));
                     }
-                    long result = Bits(operation.Run(v[0], v[1], v[2], v[3]));
+                    long result = Bits(operation.RunArray == null ? operation.Run(v[0], v[1], v[2], v[3]) : operation.RunArray(v));
                     outputs.Add(result);
                     if (n < SampleSize)
                     {
@@ -216,14 +256,6 @@ namespace RoadsterRace.Core.Determinism
         private static double Product(double a, double b)
         {
             return a * b;
-        }
-
-        /// <summary>JavaScript's Math.round, including its negative zero.</summary>
-        private static double RoundHalfUp(double value)
-        {
-            double floor = Math.Floor(value);
-            double rounded = value - floor >= 0.5 ? floor + 1 : floor;
-            return rounded == 0 && (value < 0 || BitConverter.DoubleToInt64Bits(value) < 0) ? -0.0 : rounded;
         }
 
         internal static double AngleDelta(double from, double to)

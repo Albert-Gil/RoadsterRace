@@ -6,8 +6,9 @@
 //   node tools/duel-audit/math-probe.mjs selftest                    breaks one thing at a time and checks the comparer reports it
 import { readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { sharedMath } from '../determinism/shared-math.ts';
 
-const VERSION = 1, BLOCK = 4096, BLOCKS = 64, SAMPLE = 2048;
+const VERSION = 2, BLOCK = 4096, BLOCKS = 64, SAMPLE = 2048;
 const view = new DataView(new ArrayBuffer(8));
 const fromWords = (hi, lo) => { view.setUint32(0, hi); view.setUint32(4, lo); return view.getFloat64(0); };
 const fromHex = hex => fromWords(parseInt(hex.slice(0, 8), 16), parseInt(hex.slice(8), 16));
@@ -30,6 +31,10 @@ const CONSTANTS = [Math.PI, 1 / 60, 0.1, 45, 0.12, S1, S2, S3, S4, S5, S6, C1, C
 const EDGES = ['0000000000000000', '8000000000000000', '3ff0000000000000', 'bff0000000000000', '3fe0000000000000', 'bfe0000000000000',
   '3ff921fb54442d18', '400921fb54442d18', 'c00921fb54442d18', '0000000000000001', '3ff0000000000001', '7fe0000000000000', '7ff0000000000000',
   '7ff8000000000000'].map(fromHex);
+const Q146_EDGES = [...EDGES, ...[
+  '8000000000000001', '3fdfffffffffffff', 'bfdfffffffffffff', 'bfe0000000000001', '3ff8000000000000',
+  'bff8000000000000', 'fff0000000000000', '7fefffffffffffff', '0010000000000000', '3fe921fb54442d18',
+].map(fromHex), 1647098.9999999998, 1647099, -745.1332191019411, 709.782712893384];
 
 const angleDelta = (from, to) => { const v = to - from + Math.PI, n = Math.PI * 2; return ((v % n) + n) % n - Math.PI; };
 const sharedSin = x => {
@@ -43,7 +48,7 @@ const sharedSin = x => {
 const madd = (a, b, c) => a * b + c, lerp = (a, b, t) => a + (b - a) * t, dot = (a, b, c, d) => a * b + c * d;
 const root = (a, b) => Math.sqrt(a * a + b * b);
 /** id, arity, exponent range and formula, in the C# order (the position seeds the inputs). */
-const OPERATIONS = [
+const LEGACY_OPERATIONS = [
   ['add', 2, -12, 12, (a, b) => a + b], ['sub', 2, -12, 12, (a, b) => a - b], ['mul', 2, -12, 12, (a, b) => a * b], ['div', 2, -12, 12, (a, b) => a / b],
   ['rem', 2, -8, 9, (a, b) => a % b], ['sqrt', 1, -20, 20, a => Math.sqrt(Math.abs(a))], ['floor', 1, -4, 20, Math.floor], ['ceil', 1, -4, 20, Math.ceil],
   ['round', 1, -4, 20, Math.round], ['min', 2, -12, 12, (a, b) => Math.min(a, b)], ['max', 2, -12, 12, (a, b) => Math.max(a, b)],
@@ -51,6 +56,15 @@ const OPERATIONS = [
   ['angleDelta', 2, -8, 5, angleDelta], ['hypotSqrt', 2, -8, 9, root], ['hypot', 2, -8, 9, (a, b) => Math.hypot(a, b)],
   ['sin', 1, -12, 5, Math.sin], ['cos', 1, -12, 5, Math.cos], ['atan2', 2, -8, 9, Math.atan2], ['exp', 1, -12, 2, Math.exp],
   ['sinShared', 1, -12, 5, sharedSin], ['sinSharedStrict', 1, -12, 5, sharedSin],
+];
+const OPERATIONS = [
+  ...LEGACY_OPERATIONS,
+  ['q146Sin', 1, -1022, 1023, sharedMath.sin], ['q146Cos', 1, -1022, 1023, sharedMath.cos],
+  ['q146Atan2', 2, -1022, 1023, sharedMath.atan2], ['q146Exp', 1, -12, 9, sharedMath.exp],
+  ['q146Hypot', 2, -1022, 1023, sharedMath.hypot], ['q146Round', 1, -52, 52, sharedMath.round],
+  ['q146Min', 2, -12, 12, sharedMath.min], ['q146Max', 2, -12, 12, sharedMath.max],
+  ['q146MinArray', 5, -12, 12, sharedMath.min], ['q146MaxArray', 5, -12, 12, sharedMath.max],
+  ['q146MinEmpty', 0, 0, 0, sharedMath.min], ['q146MaxEmpty', 0, 0, 0, sharedMath.max],
 ];
 
 function runOperation([id, arity, min, max, fn], index) {
@@ -61,16 +75,23 @@ function runOperation([id, arity, min, max, fn], index) {
     const exponent = 1023 + min + (first & 0x7fffffff) % (max - min + 1);
     return fromWords(((first & 0x80000000) | (exponent << 20) | (high & 0xfffff)) >>> 0, low);
   };
-  const edgeCases = arity === 1 ? EDGES.length : arity === 2 ? EDGES.length ** 2 : 0, v = [0, 0, 0, 0], inputs = new Hash();
+  const q146 = id.startsWith('q146'), edges = q146 ? Q146_EDGES : EDGES;
+  const edgeCases = arity === 1 ? edges.length : arity === 2 || (q146 && arity > 2) ? edges.length * edges.length : 0;
+  const v = new Array(arity), inputs = new Hash();
   let blocks = '', sample = '', n = 0;
   for (let block = 0; block < BLOCKS; block++) {
     const outputs = new Hash();
     for (let i = 0; i < BLOCK; i++, n++) {
       for (let k = 0; k < arity; k++) {
-        v[k] = n < edgeCases ? EDGES[k === 0 ? n % EDGES.length : Math.floor(n / EDGES.length)] : draw();
+        if (n < edgeCases) {
+          // Array tails are signed zeros, exposing mixed-zero pairs in the first two slots.
+          v[k] = k === 0 ? edges[n % edges.length] : k === 1 ? edges[Math.floor(n / edges.length)] : edges[k % 2];
+        } else {
+          v[k] = draw();
+        }
         inputs.add(v[k]);
       }
-      const result = fn(v[0], v[1], v[2], v[3]);
+      const result = fn(...v);
       outputs.add(result);
       if (n < SAMPLE) sample += toHex(result);
     }
@@ -125,9 +146,11 @@ const WITNESS = { '0000000000000000': 'rounded', '3c90000000000000': 'FUSED' };
 
 /** Everything that differs between two exports; `equal` only when no bit does. */
 export function compare(reference, other) {
+  const version = reference.probeVersion;
+  const ids = (version === 1 ? LEGACY_OPERATIONS : OPERATIONS).map(o => o[0]).join();
   for (const p of [reference, other]) {
-    if (p.schema !== 1 || p.source !== 'u1.6-math-probe' || p.probeVersion !== VERSION || p.blockSize !== BLOCK) throw new Error(`${p.runtime?.label}: not a version ${VERSION} math probe export`);
-    if (p.operations.map(o => o.id).join() !== OPERATIONS.map(o => o[0]).join()) throw new Error(`${p.runtime.label}: different operations`);
+    if ((version !== 1 && version !== VERSION) || p.schema !== 1 || p.source !== 'u1.6-math-probe' || p.probeVersion !== version || p.blockSize !== BLOCK) throw new Error(`${p.runtime?.label}: incompatible math probe version ${p.probeVersion} (reference ${version})`);
+    if (p.operations.map(o => o.id).join() !== ids) throw new Error(`${p.runtime.label}: different operations`);
     for (const o of p.operations) if (o.blocks.length !== BLOCKS * 16 || o.sample.length !== SAMPLE * 16) throw new Error(`${p.runtime.label}: ${o.id} is incomplete`);
     if (p.drift.states.length !== 16 * 60 * 5 * 16) throw new Error(`${p.runtime.label}: drift is incomplete`);
   }
@@ -203,7 +226,9 @@ function selftest() {
   const moved = broken(p => { p.drift.states = flip(p.drift.states, p.drift.states.length - 16 * 5 + 10); });
   check('a drift change is measured in its second', !moved.equal && moved.seconds[59] > 0 && moved.seconds[58] === 0);
   check('a truncated export is refused', throws(p => { p.operations[1].sample = p.operations[1].sample.slice(16); }));
-  check('another probe version is refused', throws(p => { p.probeVersion = 2; }));
+  check('another probe version is refused', throws(p => { p.probeVersion = 1; }));
+  const legacy = { ...base, probeVersion: 1, operations: base.operations.slice(0, LEGACY_OPERATIONS.length) };
+  check('version 1 exports still compare', compare(legacy, structuredClone(legacy)).equal);
   check('V8 rounds between multiply and add', Object.values(base.witnesses).every(w => w === '0000000000000000'));
   return checks.every(Boolean);
 }
