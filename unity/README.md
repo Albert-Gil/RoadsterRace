@@ -20,6 +20,94 @@ Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS B
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
 
+## U2.0 performance instrumentation
+
+[Plan row](../docs/plans/pending/unity-u2-delivery.md#foundations) · [U2.1-G gate and Q157 semantics](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) ·
+[U1.8 finding F6](../docs/reviews/2026-12-16-claude-u1-8.md). Measures only: no simulation, graphics tier, replay or frame-cap change.
+
+| Part | What it does |
+| --- | --- |
+| `Runtime/Plugins/iOS/RoadsterPresentProbe.mm` | Display times. Registers Unity's own `RenderPluginDelegate`; `onFrameResolved` runs just before `presentDrawable` and adds a presented handler to the drawable. `MTLDrawable.presentedTime` is when the frame appeared on screen. The trampoline is not patched |
+| `Core/Diagnostics/PresentSampler.cs` | Present-to-present intervals. Reports arrive a few frames late, so a frame belongs to the state in force when it was submitted |
+| `Runtime/Diagnostics/FrameSources.cs`, `Core/Diagnostics/FrameWorkSampler.cs` | CPU and GPU frame times from `FrameTimingManager`. `ProjectSetup` turns on **Frame Timing Stats**, which release players need; a test pins it |
+| `Core/Diagnostics/FrameSampler.cs` | Adds missed frames (over 1.5 target periods: 25 ms at 60, 12.5 ms at 120) and a time stamp for each interval over 100 ms |
+| `Core/Diagnostics/MemorySummary.cs` | Q157 footprint figures from the U1.7 readings (every 15 s of active time) |
+| `DiagnosticsRecorder.SetGameplay` | For U2.2.2: call with false while menus or results show. That time is excluded and the run continues, so one run covers back-to-back races. The replay scenes never call it |
+
+**Export.** Schema 1, source and every U1.7 field, name and definition are unchanged. A U2.0 file has `instrumentation.version`
+`u2.0` and carries its own definitions there. Per run (`races[]`):
+
+| Q157 or F6 figure | Field |
+| --- | --- |
+| Effective FPS, frame interval p95 and p99 | `presentation.effectiveFps`, `frameP95Ms`, `frameP99Ms` (present-to-present) |
+| Missed frames | `presentation.missedFrames`; `frames.missedFrames` for Update |
+| Intervals over 100 ms | `presentation.stalls[]` and `frames.stalls[]`: `runMs`, `epochMs`, `ms` (first 256, then `stallsDropped`) |
+| CPU and GPU p50, p95 | `cpuGpu.cpuMainThread`, `cpuRenderThread`, `gpu` (also `cpuFrame`, `cpuPresentWait`) |
+| Sustained footprint; peak; leak check | `memory.sustainedBytes`; `peakBytes`; `growthBytes`, `growthFlagged` |
+| Memory warnings | `memory.memoryWarnings`; time and footprint of each in the top-level `memoryWarnings[]` |
+| Ten-minute reading of this run | `tenMinute` (the top-level one still follows the whole record, as in U1.7) |
+
+**`frames` is Update cadence, never display timing.** It is marked `intervalSource: update-cadence`. When a platform has no display
+times (Editor, or another plugin owns the render delegate), `presentation` is null and says why; nothing is substituted.
+The Stats overlay shows `shown <fps>` from display times, or `shown n/a`. **Check it before a gate run.**
+
+**Limits.**
+
+- `presentedTime` is when iOS put the frame on screen, not panel response or touch latency.
+- The last few frames of a run are reported after it ends and are not counted. CPU/GPU reports lag four frames, so the first five of a
+  run or after a resume are skipped. A missing GPU time is counted in `gpuMissing`, never read as 0 ms.
+- `cpuFrame` includes waiting, so it follows the frame cap. Headroom is in `cpuMainThread`, `cpuRenderThread` and `gpu`.
+- Memory windows need enough run time: `sustainedBytes` two minutes, `growthBytes` twelve.
+- The U1.7 `frames.slowFrames`, `over20Frames` and `over34Frames` keep their fixed thresholds for comparison with U1.7.
+- "First stable frame" has no agreed definition, so there is no field for it. The launch stall and its time are in `stalls[]`.
+
+**If display timing fails on the device,** the fallback is Xcode Instruments (Metal System Trace) on the owner's Mac for the same
+build. Update cadence is not an acceptable replacement under Q157.
+
+The U1.7 field list in `Tests/EditMode/Fixtures/u17-fields.txt` is the union of names and JSON types over the seven captures in
+`docs/benchmarks/results/u1-7/`; `u17-ink-proxy-capped-60.json` is a copy of one of them.
+
+### U2.0 evidence (2026-12-17, automated only, no device)
+
+- **Clean export passed** (`export_ios.py`, run `hybrid-84jdjn_7`, code commit `92ed083`): EditMode 126/126, PlayMode 20/20, none
+  skipped, no project drift, BuildReport 0 errors and 0 warnings. Archive SHA-256
+  `e37a909f0cb3d85ce8c693645b8ef1c8bed557121427905fdf3db5dcedbfa395`. The Xcode project compiles `RoadsterPresentProbe.mm` in its
+  sources list, the generated IL2CPP code declares its three functions, and both Unity call sites of `onFrameResolved` are present.
+- **Live Editor, Windows, Direct3D 12** (Unity CLI and Pipeline, `Bootstrap` in Play Mode, 36 s). `FrameTimingManager` reported 2,166
+  frames for 2,171 Update intervals, the five skipped ones apart. At the 60 fps cap `cpuFrame` p50 was 16.676 ms while the main thread
+  was 1.860 ms, the render thread 0.844 ms and the GPU 0.879 ms. The 973 ms start-up stall was stamped. Console 0 errors. These
+  show the instrument works; they are not iPhone figures.
+- **Found and fixed by that check:** the engine's frame history from before the first run was counted in it. A PlayMode test covers it.
+- **Negative controls** (six faults at once, then restored): submission times used as display times, a 2.0 period threshold, a missing
+  GPU time read as 0, minute 1 included in the sustained footprint, no ten-minute reading per run, and a renamed U1.7 field. Twelve
+  EditMode tests failed, at least one for each.
+- **Other checks:** `pnpm typecheck`, `pnpm test` (1,777 passed, 19 skipped), `pnpm build`, `dotnet test` (11/11). No web file changed.
+- **Not verified:** Xcode has not compiled the plugin, and no display time has been read on a device. `-nographics` tests use a fake
+  display source. The cost of the instruments on the iPhone is not measured.
+
+### U2.0 owner check (hosted build, then iPhone 16 Pro Max)
+
+Needed before U2.1-G, not before CI-01. It compiles the plugin and shows that display times arrive. Run it in PowerShell; keep the
+window open until it finishes.
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+git pull --ff-only origin main
+git status --short
+$python = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
+& $python -B unity/Tools/export_ios.py
+$folder = (Get-ChildItem unity/Builds -Directory -Filter "hybrid-*" | Sort-Object LastWriteTime | Select-Object -Last 1).Name
+$hash = (Get-FileHash "unity/Builds/$folder/export.zip" -Algorithm SHA256).Hash.ToLower()
+"$folder $hash"
+& $python -B unity/Tools/probe_transfer.py --owner-quota-confirmed --build $folder $hash
+gh run list --workflow unity-ios-hybrid.yml --limit 1
+```
+
+When the run is green, install the IPA with Sideloadly as [before](#owner-gate-mac-build-and-sideloadly-install-u12). Then:
+
+1. Open the app, tap **Stats** and wait a minute. The first line must read `shown` with a number near 60, not `n/a`.
+2. Switch to Tahoe, four cars, Medium. Leave it two minutes, then tap **Export JSON** and send the file.
+
 ## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
 
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
@@ -672,7 +760,7 @@ node -e "const fs=require('fs'),s=new Set();const w=(o,p)=>{if(Array.isArray(o))
 ```
 
 **Limits.** Frame times are main-loop intervals at `Application.targetFrameRate` 60 (unless the U1.7.3 diagnostic Rate switch is on; see `refresh` in each run), not GPU or display-presentation
-times. Thermal changes are stamped within about one second. One record per launch: relaunching starts a new record (the
+times; since U2.0 those are separate fields ([U2.0](#u20-performance-instrumentation)). Thermal changes are stamped within about one second. One record per launch: relaunching starts a new record (the
 autosave file is overwritten). The skeleton has no simulation, so these are skeleton numbers; U1.7 measures the U1.4/U1.5
 scenes. iPad is untested (U1.7.2).
 
