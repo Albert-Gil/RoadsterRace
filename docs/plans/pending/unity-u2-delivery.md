@@ -1,8 +1,8 @@
 # U2 · Portable core delivery plan (C# simulation, gameplay performance gate)
 
-Status: **proposed, written by Netcode in the NET-02.1 turn (2026-12-17); the PM reviews and queues the rows.** U2 started
-when the owner closed U1 (Q155 A, 2026-12-17). This plan does not change rules, compiler, track versions, the live room
-protocol or `src/core`.
+Status: **approved by the owner 2026-12-17 ("recommended": plan, Q157 A, Q158 A); NET-02.1 closed.** Written by Netcode in
+the NET-02.1 turn, broken down by the PM on 2026-12-17. U2 started when the owner closed U1 (Q155 A). This plan does not
+change rules, compiler, track versions, the live room protocol or `src/core`.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U2 and
 [NET-02](native-unity-migration.md#net-02--deterministic-c-core-part-of-u2). Related:
 [U0/U1 delivery](unity-u0-u1-delivery.md), [U1.8 review](../../reviews/2026-12-16-claude-u1-8.md),
@@ -15,37 +15,107 @@ Port the authoritative offline simulation to C# in the engine-free `RoadsterRace
 .NET room server and Linux CI all run the same code, and prove on the iPhone that the real simulation fits the
 performance budgets before any presentation work (U3) starts. Unity rigid-body behaviour is never substituted.
 
+## Standing decisions (preserved, not reopened)
+
+- **Q146 A (shared math).** Shared C# `sin`, `cos`, `atan2`, `exp`, `Min`, `Max` on phones and server; JavaScript twins
+  generate the re-recorded reference; the historical corpus `fixtures/net/corpus/` stays unmodified; the live web game
+  keeps its own math. **U2.R completes before NET-02.2a** (every NET-02.2a.* row waits for U2.R.4).
+- **Q149 A (target contact ruleset).** Decided at NET-02.2b.1, not before. Neither contact v2 nor v3 is chosen here.
+  Fact to start from: `fixtures/net/corpus` already carries `contact: 3`, `rules: 22`, `compiler: 21` (changed in GAME-06,
+  `36e0c77`); `ref-u0` (`a5ec9a2`) keeps the five-second, contact v2 reference. Single-car races have no contact
+  rule, so U2.R.4 re-records only the 1p races; multi-car re-recording waits for the Q149 decision.
+- **Floats versus fixed-point (Q-NET-4).** Decided at NET-02.3.3 on the **full** corpus (single-car, multi-car, CPU,
+  rules), so it depends on every port row, not only NET-02.2a.
+- **F10 rule** (below) and the Android IL2CPP U7 entry criterion are preserved.
+
+## Conventions
+
+Agent codes: **Son-H** Claude Code Sonnet High (routine Netcode); **Opus-H** Claude Code Opus High (numerical,
+physics, architecture, determinism); **Sol-H** Codex GPT-6.2 Sol High (standard Codex); **Astra-H** Codex GPT-6.3 Astra
+High (independent deep review, per [tool routing](../../ai/tool-routing.md#choose-the-platform-model-and-effort)).
+Graphics would use Astra Medium; U2 has no Graphics rows. File scopes are indicative; the turn's plan confirms them and
+the PM names any scope outside the role file. Directories are under `unity/Assets/RoadsterRace/Core/` unless stated.
+Compare against the U0.2 manifest tolerances for `fixtures/reference/**` (recorded with native math); the corpus-2
+fixtures (see U2.R.4) are compared exactly.
+
 ## Tasks
 
-IDs follow the existing codes; rows already defined elsewhere are linked, not restated.
+IDs follow the existing codes; subtasks use dot numbers. Established IDs are kept.
 
-| ID | Role | Work | Verification | Blocked by |
+### Foundations
+
+| ID | Role · agent | Work and scope | Exit gate | Blocked by |
 | --- | --- | --- | --- | --- |
-| NET-02.1 | Netcode | Pure C# library and .NET test project on Linux CI. **Implemented 2026-12-17** (see [NET-02.1 record](#net-021-record-2026-12-17)). | CI job `Core on Linux .NET (NET-02.1)` green | U1 |
-| U2.0 | Unity | Instrumentation (U1.8 F6), [row in the U0/U1 plan](unity-u0-u1-delivery.md#u1-tasks--feasibility). Starts after NET-02.1 (Q155 A). | EditMode tests; exports carry the new fields | NET-02.1 |
-| NET-02.2a | Netcode | Port one car ([migration plan row](native-unity-migration.md#net-02--deterministic-c-core-part-of-u2)). Needs the re-recorded corpus reference below. | Single-car corpus matches tick by tick | NET-01.3, NET-02.1, U2.R |
-| NET-02.2b | Netcode | Multi-car stepping and contacts; decides contact v3 and the 3 s ghost for the corpus (Q149 A); carries [GAME-06.3](starting-ghost-duration.md). | Multi-car corpus matches | NET-02.2a |
-| NET-02.2c | Netcode | Race rules: laps, finish, standings, points, GP rounds. | Corpus results and standings match | NET-02.2b |
-| NET-02.4 | Netcode | State hash and compact checkpoint format per NET-01.2. | Round-trip and size tests (under 1.5 KB) | NET-02.2b |
-| U2.R | Netcode (with Developer for the JavaScript twin) | Re-record the corpus reference from a JavaScript twin of the shared C# `sin`, `cos`, `atan2`, `exp`, `Min`, `Max` (Q146 A). The live web game keeps its own math. | Twin and C# agree bit for bit on the U1.6 probe; corpus committed under `fixtures/net/` | NET-02.1 |
-| U2.1-G | PM + Owner (Unity runs) | Mandatory gameplay performance gate before U3, [row in the U0/U1 plan](unity-u0-u1-delivery.md#u1-tasks--feasibility). | Owner decision recorded; failure blocks U3 | U2.0, NET-02.2a–c |
-| NET-02.3 | Netcode / Owner | Cross-device determinism probe; floats versus fixed-point by the Q-NET-4 rule; F10 wording below. | Divergence report per device; owner decision recorded | NET-02.2a, U1 |
+| NET-02.1 | Netcode | **Closed 2026-12-17** ([record](#net-021-record-2026-12-17)). | CI `49942594926`, Pages `49942594713`, IPA `49942594778` green on `2915c5c` | U1 |
+| U2.0 | Unity · Sol-H | Instrumentation (U1.8 F6), [U0/U1 row](unity-u0-u1-delivery.md#u1-tasks--feasibility). `unity/**`. Also export what [Q157](#u21-g-gate) measures: p99 frame interval, memory-warning count, process-footprint sampling (the U1.7 sampler). | EditMode tests pass; exports carry the fields; U1.7 exports still parse; F6 author response written | none |
+| CI-01 | Developer · Sol-H | Skip Pages and Capacitor IPA on C#-only pushes (Q158 A). Files: `.github/workflows/pages.yml`, `.github/workflows/ios.yml` only. Add `dotnet/**` and `unity/Assets/**` to push `paths-ignore`; keep the root-tree release filter in `pages.yml` aligned (needs a nested rule for `unity/Assets`). Do **not** ignore `unity/**` as a whole or `fixtures/**`: web unit tests read `unity/Tools`, `unity/.gitignore`, `unity/ProjectSettings` and the fixtures. `dotnet-core.yml` and PR triggers unchanged. | Push touching only `dotnet/**` or `unity/Assets/**` skips both workflows while `dotnet-core.yml` runs; a push touching `src/**` or `unity/Tools/**` still runs all; mixed commits run all | none |
 
-**Not yet broken down (PM, before queuing):** the CPU drivers (`COMPUTER_VERSION` 4), route compilation (compiler 21),
-track and collision-footprint data import, and recovery and hazards parity. The migration plan's U2 row includes them
-but no NET-02 row covers them, so each needs its own ID, fixtures and parity-matrix rows before U2.1-G can claim "the
-real simulation and CPU drivers".
+### U2.R · shared deterministic math (Q146 A)
 
-## U2.1-G gate (carried from the migration plan, U1.8 F1 and F4)
+| ID | Role · agent | Work and scope | Exit gate | Blocked by |
+| --- | --- | --- | --- | --- |
+| U2.R.0 | Netcode · Son-H | Inventory every `Math.*` call reachable from `src/core` and the corpus generator. Record in `docs/benchmarks/`. | Table with call counts; any function beyond Q146's six is reported (added under Q146 with owner notice) | CI-01 recommended |
+| U2.R.1 | Netcode · Opus-H | Shared C# `sin`, `cos`, `atan2`, `exp`, `Min`, `Max` in `Determinism/**`, built from IEEE basic operations; algorithm spec in `dotnet/README.md`. `dotnet/**`. | Error vs a high-precision reference stated; edge cases (±0, subnormal, huge, NaN) covered; .NET tests green on Linux CI | U2.R.0 |
+| U2.R.2 | Developer · Sol-H | JavaScript twin and Math-injection harness (patches `Math.*` before loading `src/core`; no `src/**` change) in `tools/determinism/**`; `tests/unit/determinism-*`; the shared `tools/duel-audit/math-probe.mjs` changed together with the C# probe. | Twin unit tests; `pnpm test` unchanged; no `src/**` diff | U2.R.1 |
+| U2.R.3 | Netcode · Son-H | Shared vectors `fixtures/net/math-vectors/`; .NET test and Node test read the same file. | 0 bit mismatches over at least 10^6 vectors including arguments captured from the corpus; negative control fails; no FMA-sensitive divergence on Linux x64 (iPhone leg is NET-02.3.2) | U2.R.2 |
+| U2.R.4 | Netcode · Son-H | Corpus-2: re-record the 1p races under the twin into `fixtures/net/corpus-u2/` (the NET-01.3 generator; its location is confirmed in the turn). The historical `fixtures/net/corpus/**` is read-only. | Index records the math set; a test asserts the historical corpus is byte-identical; report of differences vs the historical 1p corpus | U2.R.3 |
 
-- **Protocol:** the U1.7 protocol (12 minutes, Tahoe Medium, four cars, portrait, ProMotion-on `capped-60` build) with
-  the ported C# simulation and CPU drivers moving the cars, not replayed trajectories.
-- **Evidence:** frame timing, CPU and GPU timing (U2.0 instrumentation), ten-minute memory, thermal state, cold launch
-  (U1 baseline 2609–2775 ms) and time to first stable frame. Compared with the U1 rendering budgets (Medium, 60 fps,
-  245–346 MiB, nominal thermal) and the U0.10 web Tahoe Medium figure (48.3 fps). Record in `docs/benchmarks/`.
-- **Failure blocks U3.** The gate is passed only by an owner decision recorded in the decision log.
-- **Owner question (PM assigns the Q number):** the U1 budgets are rendering-only. State the gameplay pass thresholds
-  before the run (for example "no worse than the U1 budgets"); Netcode proposes none and does not infer them.
+### NET-02.2a · single car
+
+| ID | Role · agent | Work and scope | Exit gate | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-02.2a.1 | Netcode · Son-H | State model and `stateHash` v1 (moved here from NET-02.4: the hash is needed for every tick match). `State/**`, `fixtures/net/hash-vectors/`. | Hash vectors generated by the TS hash function match | U2.R.4 |
+| NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). `Track/**`. | Canonical-content checksum of each circuit equals the index | NET-02.2a.1 |
+| NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | Query vectors from TS under the twin match exactly | NET-02.2a.2, U2.R.3 |
+| NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`. | U0.4 drawing fixtures match within manifest tolerances | NET-02.2a.3 |
+| NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
+| NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | Per-tick hashes match on 1p races | NET-02.2a.3 |
+| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
+| NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
+| NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
+| U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
+
+### NET-02.2b · multi-car, then CPU, rules, checkpoints
+
+| ID | Role · agent | Work and scope | Exit gate | Blocked by |
+| --- | --- | --- | --- | --- |
+| NET-02.2b.1 | Netcode · Son-H, **owner decides** | Q149 decision memo: options for the target contact ruleset and ghost (3 s, [GAME-06.3](starting-ghost-duration.md)) with evidence. Chooses nothing. | Memo filed; owner decision recorded (next free Q number) | NET-02.2a |
+| NET-02.2b.2 | Netcode · Son-H | Multi-car stepping order, grid allocation, ghost timer, finished and recovering occupancy. | Grid and ghost tests match TS | NET-02.2b.1 answered |
+| NET-02.2b.3 | Netcode · Opus-H | Swept contacts, impulses and scrapes, overlap correction awards no distance. | Contact vectors match | NET-02.2b.2 |
+| NET-02.2b.4 | Netcode · Son-H | Re-record multi-car corpus-2 at the Q149 ruleset (historical kept). | All 36 multi-car races match tick by tick; 4-car µs per step recorded | NET-02.2b.3 |
+| NET-02.5.1 | Developer · Sol-H | CPU route fixtures from `src/core/computer.ts` under the twin (`COMPUTER_VERSION` 4; no existing corpus entry appears to exercise it, to be verified). `tools/`, `fixtures/net/cpu/`. | Fixtures for all ten circuits and three drivers; historical files untouched | U2.R.2 |
+| NET-02.5.2 | Netcode · Opus-H | CPU planner port, driver profiles, conservative planned-grip caches (actual forces use real surface queries). `Computer/**`. | CPU lines match the fixtures | NET-02.5.1, NET-02.2a |
+| NET-02.5.3 | Netcode · Son-H | Solo parity: one human plus three CPU races at the Q149 ruleset. | Races match tick by tick | NET-02.5.2, NET-02.2b.4 |
+| NET-02.2c.1 | Netcode · Son-H | Laps, finish, standings, shared ranks. `Rules/**`. | Corpus results match | NET-02.2b.4 |
+| NET-02.2c.2 | Netcode · Son-H | Points 10/6/4/0, shared ranks, GP and tournament round scoring. `Rules/**`. | Corpus standings and points match | NET-02.2c.1 |
+| NET-02.4 | Netcode · Son-H | Compact checkpoint format and restore per NET-01.2 (the hash is NET-02.2a.1). | Round-trip; a restored run keeps identical hashes; checkpoint under 1.5 KB | NET-02.2b.4 |
+| U2.REV-2 | Reviewer · Astra-H | Independent review of multi-car, CPU and rules. | Review filed; findings answered | NET-02.2c.2, NET-02.5.3 |
+
+### Determinism evidence, Unity integration, gate
+
+| ID | Role · agent | Work and scope | Exit gate | Blocked by |
+| --- | --- | --- | --- | --- |
+| U2.2.1 | Unity · Sol-H | Host adapter: 60 Hz fixed-step accumulator, state to view interpolation, no Unity physics. `unity/**`. | One car runs in the Tahoe scene; EditMode tests | NET-02.2a |
+| U2.2.2 | Unity · Sol-H | Four-car Tahoe Medium scenario: one scripted line plus three CPU drivers, back-to-back races (Unity confirms the arrangement). | Runs headless in the Editor; sim step time exported | U2.2.1, NET-02.5.3, NET-02.2c.1, U2.0 |
+| U2.2.3 | Unity · Sol-H | On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes | U2.2.2 |
+| NET-02.3.1 | Netcode · Son-H | Full-corpus runner and divergence report: Linux x64 and **arm64** CI legs (NET-02.1 covered x64 only). | Report per leg; 0 divergence or listed | NET-02.4, NET-02.2c.2, NET-02.5.3 |
+| NET-02.3.2 | Owner runs, Unity builds | iPhone IL2CPP ARM64 full-corpus run. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
+| NET-02.3.3 | Netcode · Opus-H, **owner decides** | Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. | Owner decision recorded | NET-02.3.2 |
+| U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. **Now waits for NET-02.3.3**: a fixed-point outcome would invalidate the measured performance. | Owner decision recorded; failure blocks U3 | U2.0, NET-02.3.3, U2.2.3 |
+
+Outside U2 (not in the migration plan's U2 row, so not queued here): Time Trial ghosts and records, cups and progression, saves, drawing-sector UI (U3/U4 per the [parity matrix](../../unity/PARITY_MATRIX.md)).
+
+**Owner involvement:** NET-02.2b.1 (Q149), NET-02.3.2 (one iPhone run), NET-02.3.3 (floats or fixed-point), U2.1-G (run and decision), and the standing GAME-06.5.1–.3 approvals. Nothing else.
+
+## U2.1-G gate
+
+Carried from the migration plan, U1.8 F1 and F4; thresholds approved as **Q157 A (2026-12-17)**.
+
+- **Setup.** iPhone 16 Pro Max, hosted `capped-60` IPA with ProMotion on and one IL2CPP build digest throughout; Snowy Tahoe, Medium, four cars; the ported C# simulation and CPU drivers move the cars, not replayed trajectories.
+- **Pass (all required):** effective FPS at least 59; frame interval p95 at most 18 ms and p99 at most 20 ms; sustained process footprint at most 400 MiB; thermal state nominal throughout; zero memory warnings; cold launch at most 3000 ms in each of three launches; per-race state hash equal to the Linux hash, no divergence, all cars finish, no NaN.
+- **Semantics.** Frame metrics cover 720 s of accumulated active gameplay (countdown and racing) over back-to-back races; menus and results are logged but excluded from the percentiles. Intervals are present-to-present from U2.0, not `deltaTime`. Effective FPS is presented frames over wall seconds in the window. Sustained footprint is the highest 60 s rolling mean after minute 1, same metric and sampler as U1.7; peak is reported, not gated; growth between the minute 2–4 and 10–12 means above 10 MiB is flagged as a leak check, not a gate. Cold launch uses the U1 field definition (U1 baseline 2609–2775 ms).
+- **Memory allowance.** The U1 rendering-only range was 245–346 MiB. 400 MiB is about 54 MiB (16%) above its upper end, for the simulation: Tahoe track and geometry grids, compiled and CPU routes, managed heap, hash buffers and instrumentation. A budget, not an OS limit.
+- **One run decides.** A re-run is allowed only for a recording fault, not a product failure. Compare with the U1 budgets and the U0.10 web Tahoe Medium figure (48.3 fps); record in `docs/benchmarks/`. **Failure blocks U3.** The gate passes only by an owner decision in the decision log.
 
 ## F10 determinism rule (U1.8, accepted by the PM 2026-12-16)
 
@@ -53,20 +123,25 @@ real simulation and CPU drivers".
 - An Android IL2CPP probe run is a U7 entry criterion.
 - Any Unity or Xcode version change reruns the iPhone math probe before it is accepted (the probe and its comparison
   tool are `unity-math-probe.yml` and `tools/duel-audit/math-probe.mjs`).
-- Netcode confirms this wording when it takes NET-02.3.
+- Netcode confirms this wording at NET-02.3.3.
 
 ## NET-02.1 record (2026-12-17)
+
+**Closed by the PM 2026-12-17.** Implementation `2915c5c`; hosted runs, all `success` on that commit: Linux .NET CI
+[49942594926](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49942594926), GitHub Pages `49942594713`, Capacitor
+IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 skipped).
 
 - **Where:** top-level [`dotnet/`](../../../dotnet/README.md): `RoadsterRace.Core` (`netstandard2.1`, C# 9) compiles
   `unity/Assets/RoadsterRace/Core/**` in place, so Unity and CI share one source; `RoadsterRace.Core.Tests` (`net10.0`,
   xunit). Nothing under `unity/` changed.
 - **Pin (ADR-0011, Q-NET-3):** .NET 10 LTS; CI `10.0.x`; NuGet versions pinned with lock files and a locked-mode
-  restore; no `global.json` (explained in the README).
+  restore; no `global.json` (explained in the README). Local SDK is 11.0.101 (runtime 10.0.16); CI SDK 10.0.x is the pin of record.
 - **CI:** `.github/workflows/dotnet-core.yml` (restore locked, build with warnings as errors, test; no secrets, no
   deployment; runs on `dotnet/**`, the Core sources and the workflow file).
-- **Tests (11):** library identity; no `UnityEngine` or `UnityEditor` reference in Core sources, and the asmdef keeps
+- **Tests (11 of 11):** library identity; no `UnityEngine` or `UnityEditor` reference in Core sources, and the asmdef keeps
   `noEngineReferences`; the math probe is repeatable in one process; probe hash order sensitivity; `DrawingTrace`
-  encoding and invalid sequences; `Replay` interpolation and invalid columns. Negative controls: a `UnityEngine`
+  encoding and invalid sequences; `Replay` interpolation and invalid columns. Negative controls (reverted): a `UnityEngine`
   string literal fails the guard test and a `using UnityEngine;` fails the `netstandard2.1` build.
+- **Validation scope:** Linux x64 only. **Outstanding: ARM64 and cross-device validation** (NET-02.3.1 and NET-02.3.2); not run: duel suites, `pnpm test:legacy` (no core change).
 - **Adding files (NET-02.2 onward):** new Core files go in `unity/Assets/RoadsterRace/Core/` with a Unity `.meta` file;
   they are compiled by Unity and by `dotnet/` automatically.
