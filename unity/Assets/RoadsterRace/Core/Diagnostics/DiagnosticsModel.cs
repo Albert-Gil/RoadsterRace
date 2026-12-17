@@ -77,6 +77,15 @@ namespace RoadsterRace.Core.Diagnostics
         public long? ManagedHeapBytes;
     }
 
+    /// <summary>One memory warning from iOS (Application.lowMemory).</summary>
+    public struct MemoryWarningEvent
+    {
+        public long EpochMs;
+        /// <summary>Accumulated active time of the record at the warning (ms).</summary>
+        public long ActiveMs;
+        public long? PhysFootprintBytes;
+    }
+
     public struct ThermalChange
     {
         public long EpochMs;
@@ -147,6 +156,13 @@ namespace RoadsterRace.Core.Diagnostics
         public long ActiveMsBefore;
         public Probe Start;
         public Probe End;
+        /// <summary>The first reading at or after ten minutes of this run's own active time (U1.8 F6).</summary>
+        public Probe TenMinute;
+        /// <summary>Present-to-present statistics; null when the platform gives no display times.</summary>
+        public PresentSummary Presentation;
+        /// <summary>CPU and GPU frame times; null when the engine reported none.</summary>
+        public FrameWorkSummary Work;
+        public MemorySummary Memory;
         /// <summary>True when this entry was taken from a run still going (an autosave), not ended by the owner.</summary>
         public bool InProgress;
     }
@@ -167,6 +183,7 @@ namespace RoadsterRace.Core.Diagnostics
         public readonly List<Probe> Probes = new List<Probe>();
         public Probe TenMinute;
         public readonly List<ThermalChange> ThermalChanges = new List<ThermalChange>();
+        public readonly List<MemoryWarningEvent> MemoryWarnings = new List<MemoryWarningEvent>();
         /// <summary>U1.7.3 input-to-ink submission proxy (not display latency); one per launch.</summary>
         public InkLatencyProbe InkLatency = new InkLatencyProbe();
     }

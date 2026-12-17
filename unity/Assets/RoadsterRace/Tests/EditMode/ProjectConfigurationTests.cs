@@ -87,6 +87,13 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void ReleasePlayersReportFrameTimings()
+        {
+            // U2.0: FrameTimingManager returns nothing in a release player without this.
+            Assert.IsTrue(PlayerSettings.enableFrameTimingStats);
+        }
+
+        [Test]
         public void UrpIsAssignedInGraphicsAndEveryQualityLevel()
         {
             var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(ProjectSetup.PipelineAssetPath);

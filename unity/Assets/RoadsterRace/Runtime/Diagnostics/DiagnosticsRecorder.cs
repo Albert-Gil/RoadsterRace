@@ -50,6 +50,10 @@ namespace RoadsterRace.Runtime.Diagnostics
         private int _lastWidth;
         private int _lastHeight;
         private double _nextPollMs;
+        private IPresentSource _presentSource;
+        private IFrameWorkSource _workSource;
+        private readonly PresentSample[] _presentBuffer = new PresentSample[64];
+        private readonly FrameWork[] _workBuffer = new FrameWork[8];
         private int _runNumber;
         private int _cars;
         private string _circuitId = "bootstrap", _circuitName = "Bootstrap skeleton";
@@ -75,11 +79,22 @@ namespace RoadsterRace.Runtime.Diagnostics
         {
             if (mode == _refreshMode && target == Application.targetFrameRate) return;
             bool running = _firstFrameSeen && _session.Running;
-            if (running) _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            if (running) EndRun(_epochMs());
             Application.targetFrameRate = target;
             _refreshMode = mode;
             if (running) BeginRun();
             if (_session != null) _status = StatusLine();
+        }
+
+        /// <summary>
+        /// Q157: frame metrics cover active gameplay (countdown and racing). A host with menus or results calls this with false
+        /// while they show; that time is counted as excluded and the run continues, so one run can cover back-to-back races.
+        /// The replay scenes never call it: everything there is active.
+        /// </summary>
+        public void SetGameplay(bool active)
+        {
+            EnsureInitialized();
+            _session.SetGameplay(active, PresentNow());
         }
 
         public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0)
@@ -87,7 +102,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             bool changed = _circuitId != id;
             if (!changed && _cars == cars && tier == _tier && scale == _renderScale) return;
             bool running = _firstFrameSeen && _session.Running;
-            if (running) _session.EndRun(ReadNow(), MakeEnvironment(), _epochMs());
+            if (running) EndRun(_epochMs());
             _tier = tier;
             _renderScale = scale;
             _cars = cars;
@@ -164,6 +179,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         private void OnLowMemory()
         {
             _memoryWarnings++;
+            _session?.NoteMemoryWarning(_platform.Read().PhysFootprintBytes, _epochMs());
         }
 
         /// <summary>
@@ -187,6 +203,13 @@ namespace RoadsterRace.Runtime.Diagnostics
             _lastWidth = Screen.width;
             _lastHeight = Screen.height;
             _nextPollMs = _clockMs() + PollIntervalMs;
+            _presentSource = _platform.StartPresentSource();
+            _workSource = _platform.StartFrameWorkSource();
+        }
+
+        private double? PresentNow()
+        {
+            return _presentSource?.NowMs;
         }
 
         private void EnsureInitialized()
@@ -231,6 +254,8 @@ namespace RoadsterRace.Runtime.Diagnostics
                 _lastHeight = Screen.height;
                 _session.MarkResized();
             }
+            if (hidden) _session.Resume(PresentNow());
+            DrainFrameSources();
             _session.Frame(now, hidden);
             // The counter describes the previous frame. Skip the transition
             // and first complete frame to avoid charging the previous tier.
@@ -276,20 +301,59 @@ namespace RoadsterRace.Runtime.Diagnostics
             BeginRun();
         }
 
+        /// <summary>Display and CPU/GPU reports of finished frames. Each carries its own time, so reading them late is harmless.</summary>
+        private void DrainFrameSources()
+        {
+            if (_presentSource != null)
+            {
+                int count;
+                do
+                {
+                    int lost;
+                    count = _presentSource.Drain(_presentBuffer, out lost);
+                    for (int i = 0; i < count; i++) _session.Present(_presentBuffer[i]);
+                    _session.PresentGap(lost);
+                }
+                while (count == _presentBuffer.Length);
+            }
+            if (_workSource != null)
+            {
+                int count = _workSource.Drain(_workBuffer);
+                for (int i = 0; i < count; i++) _session.Work(_workBuffer[i]);
+            }
+        }
+
+        private void SyncClocks()
+        {
+            long epoch = _epochMs();
+            double? present = PresentNow();
+            _session.SetEpochOffsets(epoch - _clockMs(), present.HasValue ? epoch - present.Value : (double?)null);
+        }
+
+        private void EndRun(long epochMs)
+        {
+            DrainFrameSources();
+            _session.EndRun(ReadNow(), MakeEnvironment(), epochMs);
+        }
+
         private void BeginRun()
         {
+            // Frames finished before the run (the engine keeps a short history from launch) are not part of it.
+            DrainFrameSources();
             _peakDrawCalls = null;
             _firstSample = Time.frameCount + 2;
             _runNumber++;
-            _session.BeginRun(MakeContext(), ReadNow(), MakeEnvironment(), _epochMs());
+            _session.BeginRun(MakeContext(), ReadNow(), MakeEnvironment(), _epochMs(), PresentNow());
+            SyncClocks();
         }
 
         /// <summary>Thermal state is polled once a second (iOS has a notification, but this keeps the plugin to plain calls).</summary>
         private void Poll()
         {
-            PlatformReading reading = _platform.Read();
-            reading.MemoryWarnings = _memoryWarnings;
+            PlatformReading reading = ReadNow();
             _lastReading = reading;
+            _session.NoteFootprint(reading.PhysFootprintBytes);
+            SyncClocks();
             if (reading.Thermal.HasValue)
             {
                 _session.NoteThermal(reading.Thermal.Value, _epochMs());
@@ -313,9 +377,12 @@ namespace RoadsterRace.Runtime.Diagnostics
             string memory = _lastReading.PhysFootprintBytes.HasValue
                 ? (_lastReading.PhysFootprintBytes.Value / 1048576.0).ToString("0") + " MB"
                 : "n/a";
+            string shown = _session.PresentedFrames.HasValue && _session.PresentedMs > 0
+                ? (_session.PresentedFrames.Value / _session.PresentedMs * 1000.0).ToString("0.0")
+                : "n/a";
             return "Run " + _runNumber + " · " + Mathf.FloorToInt((float)(seconds / 60)).ToString("00") + ":" + Mathf.FloorToInt((float)(seconds % 60)).ToString("00")
-                + " active · " + fps.ToString("0.0") + " fps\nrefresh " + _refreshMode + " @ " + Application.targetFrameRate + " · ink proxy " + InkLatency.Samples.Count
-                + "\nthermal " + thermal + " · memory " + memory
+                + " active · " + fps.ToString("0.0") + " fps · shown " + shown + "\nrefresh " + _refreshMode + " @ " + Application.targetFrameRate + " · ink proxy " + InkLatency.Samples.Count
+                + "\nthermal " + thermal + " · memory " + memory + " · warn " + _memoryWarnings
                 + (_lastExport.Length > 0 ? "\n" + _lastExport : string.Empty);
         }
 
@@ -366,7 +433,7 @@ namespace RoadsterRace.Runtime.Diagnostics
                 return;
             }
             // The interval across the pause is not active time; and write what has been measured, in case the app is ended in the background.
-            _pendingHidden = true;
+            Hide();
             Autosave();
         }
 
@@ -374,8 +441,14 @@ namespace RoadsterRace.Runtime.Diagnostics
         {
             if (!focused)
             {
-                _pendingHidden = true;
+                Hide();
             }
+        }
+
+        private void Hide()
+        {
+            _pendingHidden = true;
+            _session?.Suspend(PresentNow());
         }
 
         /// <summary>
@@ -392,7 +465,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             long epoch = _epochMs();
             if (_session.Running)
             {
-                _session.EndRun(ReadNow(), MakeEnvironment(), epoch);
+                EndRun(epoch);
             }
             string json = DiagnosticsExport.ToJson(_session.Record);
             string path = Path.Combine(Application.persistentDataPath, DiagnosticsExport.FileName(_session.Record, epoch));

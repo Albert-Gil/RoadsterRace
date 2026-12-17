@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace RoadsterRace.Core.Diagnostics
 {
@@ -22,6 +23,14 @@ namespace RoadsterRace.Core.Diagnostics
         private Probe _start;
         private bool _resized;
         private double _lastProbeMs;
+        private PresentSampler _presents;
+        private FrameWorkSampler _work;
+        private readonly List<Probe> _runProbes = new List<Probe>();
+        private Probe _runTenMinute;
+        private long? _peakFootprint;
+        private bool _gameplay = true;
+        private bool _suspended;
+        private bool _excludeInterval;
 
         public DiagnosticsSession(string buildId, long nowEpochMs)
         {
@@ -45,7 +54,16 @@ namespace RoadsterRace.Core.Diagnostics
         /// <summary>Active intervals counted in the run now going (0 when none).</summary>
         public int ActiveFrames => _sampler != null ? _sampler.ActiveFrames : 0;
 
-        public bool ProbeDue => Running && ActiveMs >= NextProbeDue(_lastProbeMs);
+        /// <summary>Due every 15 s, at ten minutes of the record's active time and at ten minutes of the run's own.</summary>
+        public bool ProbeDue => Running && (ActiveMs >= NextProbeDue(_lastProbeMs)
+            || (_runTenMinute == null && _sampler.ActiveElapsedMs >= TenMinutesMs));
+
+        /// <summary>False while menus or results are on screen: that time is counted as excluded, never measured (Q157).</summary>
+        public bool Gameplay => _gameplay;
+
+        /// <summary>Display intervals measured in the run now going; null when the platform gives no display times.</summary>
+        public int? PresentedFrames => _presents?.ActiveFrames;
+        public double PresentedMs => _presents != null ? _presents.ActiveElapsedMs : 0;
 
         private static DiagnosticsRecord Fresh(string buildId, long nowEpochMs)
         {
@@ -87,13 +105,23 @@ namespace RoadsterRace.Core.Diagnostics
             }
         }
 
-        public void BeginRun(RunContext context, PlatformReading start, RunEnvironment environment, long epochMs)
+        /// <param name="presentMs">Now on the display's host clock, or null when the platform gives no display times.</param>
+        public void BeginRun(RunContext context, PlatformReading start, RunEnvironment environment, long epochMs, double? presentMs = null)
         {
             if (Running)
             {
                 throw new InvalidOperationException("A run is already going.");
             }
-            _sampler = new FrameSampler();
+            int? target = environment != null ? environment.TargetFrameRate : null;
+            _sampler = new FrameSampler(target);
+            _work = new FrameWorkSampler();
+            _presents = presentMs.HasValue ? new PresentSampler(target) : null;
+            _runProbes.Clear();
+            _runTenMinute = null;
+            _peakFootprint = null;
+            _suspended = false;
+            _excludeInterval = false;
+            MarkState(presentMs);
             _context = context;
             _startEnvironment = environment;
             _resized = false;
@@ -106,8 +134,89 @@ namespace RoadsterRace.Core.Diagnostics
         {
             if (_sampler != null)
             {
-                _sampler.Frame(nowMs, hidden, loading);
+                _sampler.Frame(nowMs, hidden, loading, _excludeInterval || !_gameplay);
+                _excludeInterval = false;
             }
+        }
+
+        /// <summary>
+        /// Active gameplay (countdown and racing) starts or stops. The intervals across a change are excluded. Outlives the run:
+        /// a run begun outside gameplay starts excluded.
+        /// </summary>
+        public void SetGameplay(bool active, double? presentMs = null)
+        {
+            if (active == _gameplay)
+            {
+                return;
+            }
+            _gameplay = active;
+            _excludeInterval = true;
+            MarkState(presentMs);
+        }
+
+        /// <summary>The app lost focus or went to the background; frames submitted from now on are hidden until <see cref="Resume"/>.</summary>
+        public void Suspend(double? presentMs = null)
+        {
+            _suspended = true;
+            MarkState(presentMs);
+        }
+
+        public void Resume(double? presentMs = null)
+        {
+            _suspended = false;
+            MarkState(presentMs);
+        }
+
+        private void MarkState(double? presentMs)
+        {
+            if (!Running)
+            {
+                return;
+            }
+            _work.SetActive(_gameplay && !_suspended);
+            if (_presents != null && presentMs.HasValue)
+            {
+                _presents.Mark(presentMs.Value, _suspended ? IntervalKind.Hidden : _gameplay ? IntervalKind.Active : IntervalKind.Excluded);
+            }
+        }
+
+        /// <summary>A display report (see <see cref="PresentSampler.Add"/>). No-op when the run measures no display times.</summary>
+        public void Present(PresentSample sample)
+        {
+            _presents?.Add(sample);
+        }
+
+        public void PresentGap(int lost)
+        {
+            _presents?.Gap(lost);
+        }
+
+        /// <summary>The engine's CPU and GPU times of one finished frame.</summary>
+        public void Work(FrameWork work)
+        {
+            _work?.Add(work);
+        }
+
+        /// <summary>Wall-clock epoch ms minus the frame clock and minus the display clock, to stamp stalls.</summary>
+        public void SetEpochOffsets(double frameClock, double? presentClock)
+        {
+            if (_sampler != null) _sampler.EpochOffsetMs = frameClock;
+            if (_presents != null) _presents.EpochOffsetMs = presentClock;
+        }
+
+        /// <summary>A footprint read between readings, for the peak only.</summary>
+        public void NoteFootprint(long? bytes)
+        {
+            if (Running && bytes.HasValue && !(bytes <= _peakFootprint))
+            {
+                _peakFootprint = bytes;
+            }
+        }
+
+        public void NoteMemoryWarning(long? footprintBytes, long epochMs)
+        {
+            NoteFootprint(footprintBytes);
+            _record.MemoryWarnings.Add(new MemoryWarningEvent { EpochMs = epochMs, ActiveMs = (long)Math.Round(ActiveMs), PhysFootprintBytes = footprintBytes });
         }
 
         /// <summary>Takes a reading on the active clock and adds it; the first one at or after ten minutes is the ten-minute reading.</summary>
@@ -120,6 +229,14 @@ namespace RoadsterRace.Core.Diagnostics
             {
                 _record.TenMinute = probe;
             }
+            if (Running)
+            {
+                _runProbes.Add(probe);
+                if (_runTenMinute == null && _sampler.ActiveElapsedMs >= TenMinutesMs)
+                {
+                    _runTenMinute = probe;
+                }
+            }
             return probe;
         }
 
@@ -130,12 +247,13 @@ namespace RoadsterRace.Core.Diagnostics
             {
                 throw new InvalidOperationException("No run is going.");
             }
-            RunRecord run = Materialize(environment, epochMs, false);
-            Probe endProbe = AddProbe(end, epochMs);
-            run.End = endProbe;
+            AddProbe(end, epochMs);
+            RunRecord run = Materialize(environment, epochMs, false, _runProbes);
             _record.Runs.Add(run);
             _record.ActiveMs += (long)Math.Round(run.Frames.ActiveMs);
             _sampler = null;
+            _presents = null;
+            _work = null;
             _context = null;
             _start = null;
             _startEnvironment = null;
@@ -163,17 +281,19 @@ namespace RoadsterRace.Core.Diagnostics
             copy.Runs.AddRange(_record.Runs);
             copy.Probes.AddRange(_record.Probes);
             copy.ThermalChanges.AddRange(_record.ThermalChanges);
+            copy.MemoryWarnings.AddRange(_record.MemoryWarnings);
             if (Running)
             {
-                RunRecord open = Materialize(environment, epochMs, true);
-                open.End = MakeProbe(current, epochMs, ActiveMs);
+                var probes = new List<Probe>(_runProbes) { MakeProbe(current, epochMs, ActiveMs) };
+                RunRecord open = Materialize(environment, epochMs, true, probes);
                 copy.Runs.Add(open);
                 copy.ActiveMs += (long)Math.Round(open.Frames.ActiveMs);
             }
             return copy;
         }
 
-        private RunRecord Materialize(RunEnvironment environment, long epochMs, bool inProgress)
+        /// <param name="probes">The run's readings, ending with its end reading.</param>
+        private RunRecord Materialize(RunEnvironment environment, long epochMs, bool inProgress, List<Probe> probes)
         {
             return new RunRecord
             {
@@ -185,6 +305,11 @@ namespace RoadsterRace.Core.Diagnostics
                 Resized = _resized,
                 ActiveMsBefore = _record.ActiveMs,
                 Start = _start,
+                End = probes[probes.Count - 1],
+                TenMinute = _runTenMinute,
+                Presentation = _presents?.Summary(),
+                Work = _work.Summary(),
+                Memory = MemorySummary.From(probes, _record.ActiveMs, _peakFootprint),
                 InProgress = inProgress,
             };
         }

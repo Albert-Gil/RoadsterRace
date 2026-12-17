@@ -109,6 +109,48 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void EachRunHasItsOwnTenMinuteReading()
+        {
+            // U1.8 F6: the session mark fell 10 to 15 s off in the second run and the reading had to be found by hand.
+            DiagnosticsSession session = Started();
+            double t = Drive(session, 0, 12_300);
+            RunRecord warmUp = session.EndRun(Reading(), Environment(), EpochBase + (long)t);
+            session.BeginRun(Context(), Reading(), Environment(), EpochBase + (long)t);
+            session.Frame(t);
+            t = Drive(session, t, 720_000);
+            RunRecord run = session.EndRun(Reading(), Environment(), EpochBase + (long)t);
+
+            Assert.IsNull(warmUp.TenMinute);
+            long atRun = run.TenMinute.ActiveMs - run.ActiveMsBefore;
+            Assert.GreaterOrEqual(atRun, TenMinutes - 1);
+            Assert.LessOrEqual(atRun, TenMinutes + Step60Hz + 1);
+            Assert.Less(session.Record.TenMinute.ActiveMs, run.TenMinute.ActiveMs, "the record's own mark is unchanged and comes first");
+            CollectionAssert.Contains(session.Record.Probes, run.TenMinute);
+        }
+
+        [Test]
+        public void TimeOutsideGameplayIsExcludedIncludingBothEdges()
+        {
+            DiagnosticsSession session = Started();
+            double t = Drive(session, 0, 1_000);
+            double active = session.ActiveMs;
+            session.SetGameplay(false);
+            t = Drive(session, t, 600_000);
+            Assert.AreEqual(active, session.ActiveMs, "menus never advance active time");
+            session.SetGameplay(true);
+            Drive(session, t, 1_000);
+            RunRecord run = session.EndRun(Reading(), Environment(), EpochBase);
+            Assert.AreEqual(600_000, run.Frames.ExcludedMs, 3 * Step60Hz);
+            Assert.AreEqual(2_000, run.Frames.ActiveMs, 3 * Step60Hz);
+
+            session.SetGameplay(false);
+            session.BeginRun(Context(), Reading(), Environment(), EpochBase);
+            session.Frame(0);
+            Drive(session, 0, 1_000);
+            Assert.AreEqual(0, session.ActiveFrames, "a run begun in a menu starts excluded");
+        }
+
+        [Test]
         public void EndingARunAddsItsRecordAndItsEndReading()
         {
             DiagnosticsSession session = Started(Reading(footprint: 111));

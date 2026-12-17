@@ -32,6 +32,12 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         /// <summary>Opens the platform share sheet for a file. False when there is none.</summary>
         bool Share(string path);
+
+        /// <summary>Starts and returns the display-time source; null when the platform has none.</summary>
+        IPresentSource StartPresentSource();
+
+        /// <summary>The CPU and GPU frame times; null when the platform has none.</summary>
+        IFrameWorkSource StartFrameWorkSource();
     }
 
     public static class DiagnosticsPlatforms
@@ -101,6 +107,16 @@ namespace RoadsterRace.Runtime.Diagnostics
         {
             return false;
         }
+
+        public IPresentSource StartPresentSource()
+        {
+            return null;
+        }
+
+        public IFrameWorkSource StartFrameWorkSource()
+        {
+            return new UnityFrameWorkSource();
+        }
     }
 
 #if UNITY_IOS && !UNITY_EDITOR
@@ -123,6 +139,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         [DllImport("__Internal")] private static extern int RRDiag_PointsWidth();
         [DllImport("__Internal")] private static extern int RRDiag_PointsHeight();
         [DllImport("__Internal")] private static extern int RRDiag_Share(string path);
+        [DllImport("__Internal")] private static extern int RRDiag_PresentStart();
 
         public DeviceInfo ReadDevice()
         {
@@ -178,6 +195,16 @@ namespace RoadsterRace.Runtime.Diagnostics
             return RRDiag_Share(path) != 0;
         }
 
+        public IPresentSource StartPresentSource()
+        {
+            return RRDiag_PresentStart() != 0 ? new IosPresentSource() : null;
+        }
+
+        public IFrameWorkSource StartFrameWorkSource()
+        {
+            return new UnityFrameWorkSource();
+        }
+
         private static string Text(IntPtr pointer)
         {
             string value = pointer == IntPtr.Zero ? null : Marshal.PtrToStringAnsi(pointer);
@@ -187,6 +214,27 @@ namespace RoadsterRace.Runtime.Diagnostics
         private static int? Positive(int value)
         {
             return value > 0 ? value : (int?)null;
+        }
+    }
+
+    /// <summary>MTLDrawable.presentedTime through Plugins/iOS/RoadsterPresentProbe.mm.</summary>
+    public sealed class IosPresentSource : IPresentSource
+    {
+        [DllImport("__Internal")] private static extern double RRDiag_HostTimeMs();
+        [DllImport("__Internal")] private static extern int RRDiag_PresentDrain([Out] double[] pairs, int capacity, out int lost);
+
+        private readonly double[] _pairs = new double[128];
+
+        public double NowMs => RRDiag_HostTimeMs();
+
+        public int Drain(PresentSample[] buffer, out int lost)
+        {
+            int count = RRDiag_PresentDrain(_pairs, Math.Min(buffer.Length, _pairs.Length / 2), out lost);
+            for (int i = 0; i < count; i++)
+            {
+                buffer[i] = new PresentSample { SubmittedMs = _pairs[2 * i], PresentedMs = _pairs[2 * i + 1] };
+            }
+            return count;
         }
     }
 #endif

@@ -74,12 +74,16 @@ namespace RoadsterRace.Tests.EditMode
             };
         }
 
-        /// <summary>A session with a run begun at the fake time 0. The first frame (time 0) is already given.</summary>
-        public static DiagnosticsSession Started(PlatformReading start = null)
+        /// <summary>
+        /// A session with a run begun at the fake time 0. The first frame (time 0) is already given. With
+        /// <paramref name="display"/> the platform also reports display times (on the same fake clock) and CPU/GPU times.
+        /// </summary>
+        public static DiagnosticsSession Started(PlatformReading start = null, bool display = false)
         {
             var session = new DiagnosticsSession("unity-test", EpochBase);
             session.SetDevice(Device());
-            session.BeginRun(Context(), start ?? Reading(), Environment(), EpochBase);
+            session.BeginRun(Context(), start ?? Reading(), Environment(), EpochBase, display ? 0 : (double?)null);
+            session.SetEpochOffsets(EpochBase, EpochBase);
             session.Frame(0);
             return session;
         }
@@ -89,7 +93,7 @@ namespace RoadsterRace.Tests.EditMode
         /// taking a reading whenever one is due, exactly as the recorder does. Returns the fake time reached.
         /// </summary>
         public static double Drive(DiagnosticsSession session, double from, double durationMs, double stepMs = Step60Hz,
-            ThermalState thermal = ThermalState.Nominal)
+            ThermalState thermal = ThermalState.Nominal, bool display = false)
         {
             double t = from;
             double end = from + durationMs;
@@ -97,6 +101,11 @@ namespace RoadsterRace.Tests.EditMode
             {
                 t += stepMs;
                 session.Frame(t);
+                if (display)
+                {
+                    session.Present(new PresentSample { SubmittedMs = t + 5, PresentedMs = t + 30 });
+                    session.Work(new FrameWork { CpuFrameMs = stepMs, CpuMainThreadMs = 4, CpuPresentWaitMs = 0, CpuRenderThreadMs = 3, GpuMs = 6 });
+                }
                 if (session.ProbeDue)
                 {
                     session.AddProbe(Reading(thermal), EpochBase + (long)t);
@@ -114,11 +123,11 @@ namespace RoadsterRace.Tests.EditMode
         /// <summary>A twelve-minute record from a device: one run, every reading present.</summary>
         public static DiagnosticsRecord TwelveMinuteRecord()
         {
-            DiagnosticsSession session = Started();
+            DiagnosticsSession session = Started(display: true);
             session.AddLaunch(Launch());
             session.AddCircuitLoad(new LoadRecord { CircuitId = "bootstrap", Choice = "Mobile", Ms = 950, Boot = true });
             session.NoteThermal(ThermalState.Nominal, EpochBase);
-            double t = Drive(session, 0, 12 * 60 * 1000);
+            double t = Drive(session, 0, 12 * 60 * 1000, display: true);
             session.NoteThermal(ThermalState.Fair, EpochBase + (long)t);
             session.EndRun(Reading(ThermalState.Fair), Environment(), EpochBase + (long)t);
             return session.Record;

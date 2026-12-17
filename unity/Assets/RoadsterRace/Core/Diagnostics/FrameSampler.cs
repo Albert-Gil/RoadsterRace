@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace RoadsterRace.Core.Diagnostics
 {
@@ -11,6 +12,18 @@ namespace RoadsterRace.Core.Diagnostics
         Hidden,
         /// <summary>Opened by loading. Counted, never in the statistics.</summary>
         Loading,
+        /// <summary>Touches time outside active gameplay (menus, results; Q157). Counted with its length, never in the statistics.</summary>
+        Excluded,
+    }
+
+    /// <summary>One active interval over <see cref="FrameSampler.StallMs"/>, stamped at its end.</summary>
+    public struct FrameStall
+    {
+        /// <summary>The run's active time at the end of the interval (ms, the interval included).</summary>
+        public double RunMs;
+        /// <summary>Wall-clock time at the end of the interval; null when the caller gave no clock offset.</summary>
+        public long? EpochMs;
+        public double Ms;
     }
 
     /// <summary>One run's frame statistics (U0.10 `frames` object, plus the maximum interval).</summary>
@@ -32,6 +45,15 @@ namespace RoadsterRace.Core.Diagnostics
         public int SlowFrames;
         public int HiddenIntervals;
         public int LoadingIntervals;
+        public int ExcludedIntervals;
+        /// <summary>Total length of the excluded intervals (ms).</summary>
+        public double ExcludedMs;
+        /// <summary>Active intervals over 1.5 target frame periods; null when the run had no frame-rate target.</summary>
+        public int? MissedFrames;
+        public double? MissedThresholdMs;
+        /// <summary>The first <see cref="FrameSampler.MaxStalls"/> active intervals over <see cref="FrameSampler.StallMs"/>.</summary>
+        public FrameStall[] Stalls;
+        public int StallsDropped;
     }
 
     /// <summary>
@@ -48,47 +70,69 @@ namespace RoadsterRace.Core.Diagnostics
         public const double Jank60Ms = 20;
         /// <summary>Over 34 ms the frame rate fell below 30 Hz.</summary>
         public const double Jank30Ms = 34;
+        /// <summary>An active interval over this length is stamped with the time it ended (U1.8 F6).</summary>
+        public const double StallMs = 100;
+        public const int MaxStalls = 256;
+        /// <summary>An active interval over this many target frame periods missed at least one frame.</summary>
+        public const double MissedPeriods = 1.5;
         /// <summary>One hour at 60 Hz, half an hour at 120 Hz.</summary>
-        public const int MaxSamples = 216000;
+        public const int MaxSamples = SampleSeries.MaxSamples;
 
-        private double[] _samples = new double[1024];
-        private int _count;
-        private int _total;
+        private readonly SampleSeries _samples = new SampleSeries();
+        private readonly double? _missedMs;
+        private readonly List<FrameStall> _stalls = new List<FrameStall>(16);
+        private int _stallsDropped;
+        private int _missed;
+        private int _excluded;
+        private double _excludedMs;
         private int _slow;
         private int _over20;
         private int _over34;
         private int _hidden;
         private int _loading;
         private double _activeMs;
-        private double _maxMs;
         private bool _hasLast;
         private double _lastTime;
         private bool _openLoading;
+
+        /// <param name="targetFps">The run's frame-rate target, for the missed-frame count. Null or not positive: no count.</param>
+        public FrameSampler(double? targetFps = null)
+        {
+            _missedMs = targetFps > 0 ? MissedPeriods * 1000.0 / targetFps : null;
+        }
+
+        /// <summary>Wall-clock epoch ms minus this sampler's clock, to stamp stalls. The caller keeps it current.</summary>
+        public double? EpochOffsetMs { get; set; }
 
         /// <summary>Active time recorded so far (ms, unrounded), readable while the run goes on.</summary>
         public double ActiveElapsedMs => _activeMs;
 
         /// <summary>Active intervals counted so far.</summary>
-        public int ActiveFrames => _total;
+        public int ActiveFrames => _samples.Total;
 
         /// <summary>
         /// A frame drawn at <paramref name="nowMs"/>. <paramref name="hidden"/>: the interval this frame closes spans a
         /// visibility change. <paramref name="loading"/>: loading is under way, which marks the interval this frame opens.
+        /// <paramref name="excluded"/>: any part of the interval this frame closes was outside active gameplay.
         /// The first frame only opens an interval.
         /// </summary>
-        public void Frame(double nowMs, bool hidden = false, bool loading = false)
+        public void Frame(double nowMs, bool hidden = false, bool loading = false, bool excluded = false)
         {
             if (_hasLast)
             {
-                Record(nowMs - _lastTime, hidden ? IntervalKind.Hidden : _openLoading ? IntervalKind.Loading : IntervalKind.Active);
+                Record(nowMs - _lastTime, hidden ? IntervalKind.Hidden : _openLoading ? IntervalKind.Loading
+                    : excluded ? IntervalKind.Excluded : IntervalKind.Active, nowMs);
             }
             _hasLast = true;
             _lastTime = nowMs;
             _openLoading = loading;
         }
 
-        /// <summary>Records one interval directly. Zero, negative and NaN lengths are ignored.</summary>
-        public void Record(double ms, IntervalKind kind)
+        /// <summary>
+        /// Records one interval directly. Zero, negative and NaN lengths are ignored. <paramref name="endMs"/> is its end on
+        /// the sampler's clock, used only to stamp a stall.
+        /// </summary>
+        public void Record(double ms, IntervalKind kind, double? endMs = null)
         {
             if (!(ms > 0))
             {
@@ -104,54 +148,66 @@ namespace RoadsterRace.Core.Diagnostics
                 _loading++;
                 return;
             }
+            if (kind == IntervalKind.Excluded)
+            {
+                _excluded++;
+                _excludedMs += ms;
+                return;
+            }
 
-            _total++;
             _activeMs += ms;
-            if (ms > _maxMs) _maxMs = ms;
+            if (ms > _missedMs) _missed++;
+            if (ms > StallMs)
+            {
+                if (_stalls.Count < MaxStalls)
+                {
+                    _stalls.Add(new FrameStall
+                    {
+                        RunMs = _activeMs, Ms = ms,
+                        EpochMs = endMs.HasValue && EpochOffsetMs.HasValue ? (long)Math.Round(endMs.Value + EpochOffsetMs.Value) : (long?)null,
+                    });
+                }
+                else
+                {
+                    _stallsDropped++;
+                }
+            }
             if (ms > SlowFrameMs) _slow++;
             if (ms > Jank60Ms) _over20++;
             if (ms > Jank30Ms) _over34++;
-            if (_count < MaxSamples)
-            {
-                if (_count == _samples.Length)
-                {
-                    Array.Resize(ref _samples, Math.Min(MaxSamples, _samples.Length * 2));
-                }
-                _samples[_count++] = ms;
-            }
+            _samples.Add(ms);
         }
 
         /// <summary>Nearest-rank percentile of sorted values (null when empty).</summary>
         public static double? Percentile(double[] sorted, int count, double q)
         {
-            if (count == 0)
-            {
-                return null;
-            }
-            int rank = (int)Math.Ceiling(count * q) - 1;
-            return sorted[Math.Min(count - 1, Math.Max(0, rank))];
+            return SampleSeries.Percentile(sorted, count, q);
         }
 
         public FrameSummary Summary()
         {
-            var sorted = new double[_count];
-            Array.Copy(_samples, sorted, _count);
-            Array.Sort(sorted);
+            SeriesSummary series = _samples.Summary();
             return new FrameSummary
             {
-                Frames = _count,
-                TotalFrames = _total,
-                Truncated = _total > _count,
-                P50Ms = Percentile(sorted, _count, 0.5),
-                P95Ms = Percentile(sorted, _count, 0.95),
-                P99Ms = Percentile(sorted, _count, 0.99),
-                MaxMs = _total > 0 ? _maxMs : (double?)null,
+                Frames = series.Kept,
+                TotalFrames = series.Count,
+                Truncated = series.Count > series.Kept,
+                P50Ms = series.P50,
+                P95Ms = series.P95,
+                P99Ms = series.P99,
+                MaxMs = series.Max,
                 ActiveMs = _activeMs,
                 Over20Frames = _over20,
                 Over34Frames = _over34,
                 SlowFrames = _slow,
                 HiddenIntervals = _hidden,
                 LoadingIntervals = _loading,
+                ExcludedIntervals = _excluded,
+                ExcludedMs = _excludedMs,
+                MissedFrames = _missedMs.HasValue ? _missed : (int?)null,
+                MissedThresholdMs = _missedMs,
+                Stalls = _stalls.ToArray(),
+                StallsDropped = _stallsDropped,
             };
         }
     }

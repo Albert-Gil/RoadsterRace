@@ -58,6 +58,8 @@ namespace RoadsterRace.Tests.PlayMode
                 Shared.Add(path);
                 return true;
             }
+            public IPresentSource StartPresentSource() => null;
+            public IFrameWorkSource StartFrameWorkSource() => null;
         }
 
         [UnityTest]

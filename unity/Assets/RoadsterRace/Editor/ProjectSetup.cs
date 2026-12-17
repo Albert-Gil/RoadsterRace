@@ -145,6 +145,8 @@ namespace RoadsterRace.EditorTools
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
             PlayerSettings.allowedAutorotateToLandscapeRight = true;
             PlayerSettings.useAnimatedAutorotation = true;
+            // U2.0: release players report CPU and GPU frame times only with Frame Timing Stats on.
+            PlayerSettings.enableFrameTimingStats = true;
 
             var player = new SerializedObject(LoadProjectSettings("ProjectSettings/ProjectSettings.asset"));
             player.FindProperty("activeInputHandler").intValue = InputSystemOnly;

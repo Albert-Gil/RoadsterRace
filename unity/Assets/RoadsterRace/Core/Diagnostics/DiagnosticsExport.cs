@@ -16,6 +16,8 @@ namespace RoadsterRace.Core.Diagnostics
     public static class DiagnosticsExport
     {
         public const string Source = "unity-u1.3";
+        /// <summary>The U2.0 additions. The U1 fields, their names and their meanings are unchanged.</summary>
+        public const string Instrumentation = "u2.0";
 
         public static readonly string ScopeMemory =
             "physFootprintBytes is the whole Unity app process (task_vm_info.phys_footprint, what Xcode and jetsam count). "
@@ -42,7 +44,31 @@ namespace RoadsterRace.Core.Diagnostics
             + "(submitMs). CPU-side clocks on one timeline; GPU work, scan-out and panel response are excluded, so a camera measurement "
             + "is always larger.";
 
+        public static readonly string ScopePresentation =
+            "races[].presentation: intervals between the times consecutive drawables appeared on the display (MTLDrawable.presentedTime). "
+            + "This is the Q157 frame interval. races[].frames stays the interval between Update calls and is not a substitute: when "
+            + "presentation is null there is no display timing. effectiveFps is displayed intervals over their summed length. A frame "
+            + "belongs to a run by its submission time. The last few frames of a run are reported after it ends and are not counted.";
+        public static readonly string ScopeCpuGpu =
+            "races[].cpuGpu: Unity FrameTimingManager. cpuFrame is the time between the ends of two frames and includes waiting, so it follows "
+            + "the frame cap. Use cpuMainThread, cpuRenderThread and gpu for headroom. cpuPresentWait is main-thread time waiting for Present. "
+            + "Reports lag four frames: the first five after a start or resume are skipped. A missing GPU time is counted, never read as 0 ms.";
+        public static readonly string ScopeMissed =
+            "missedFrames: active intervals over 1.5 target frame periods (missedThresholdMs), in frames for Update and in presentation for display. "
+            + "stalls: each active interval over 100 ms; runMs is the run's active time and epochMs the wall clock, both at its end.";
+        public static readonly string ScopeRunMemory =
+            "races[].memory: physFootprintBytes from the readings every 15 s of active time, as in U1.7. sustainedBytes is the highest mean of "
+            + "any 60 s window starting after minute 1. growthBytes is the minute 10-12 mean minus the minute 2-4 mean; growthFlagged means over 10 MiB, "
+            + "a leak check and not a gate. peakBytes also includes the once-a-second polls. memoryWarnings counts Application.lowMemory during the run.";
+        public static readonly string ScopeGameplay =
+            "Frame metrics and active time cover active gameplay (countdown and racing). Intervals touching menus or results are counted in "
+            + "excludedIntervals and excludedMs only. The replay scenes have no menus, so there everything is active.";
+
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
+
+        private const string NoPresent = "No display interval was recorded in this run.";
+        private const string NoGpu = "No GPU time was reported in this run.";
+        private const string NoWindow = "The run was too short for this window, or the platform reports no footprint.";
 
         private static readonly Dictionary<string, string> Reasons = new Dictionary<string, string>
         {
@@ -63,6 +89,27 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].frames.coveredMs"] = "The skeleton has no full-screen panels over a race.",
             ["races[].frames.lateStart"] = "The skeleton has no race countdown to start late.",
             ["races[].frames.lateVisible"] = "The skeleton has no race countdown to start late.",
+            ["races[].frames.missedFrames"] = "The run had no frame-rate target.",
+            ["races[].frames.missedThresholdMs"] = "The run had no frame-rate target.",
+            ["races[].tenMinute"] = "Fewer than ten minutes of active time were recorded in this run.",
+            ["races[].presentation"] = "No display timestamps on this platform. races[].frames is Update cadence, not a substitute.",
+            ["races[].presentation.effectiveFps"] = NoPresent,
+            ["races[].presentation.frameP50Ms"] = NoPresent,
+            ["races[].presentation.frameP95Ms"] = NoPresent,
+            ["races[].presentation.frameP99Ms"] = NoPresent,
+            ["races[].presentation.frameMaxMs"] = NoPresent,
+            ["races[].presentation.missedFrames"] = "The run had no frame-rate target.",
+            ["races[].presentation.missedThresholdMs"] = "The run had no frame-rate target.",
+            ["races[].cpuGpu"] = "Unity's FrameTimingManager reported no frame in this run.",
+            ["races[].cpuGpu.gpu.p50Ms"] = NoGpu,
+            ["races[].cpuGpu.gpu.p95Ms"] = NoGpu,
+            ["races[].cpuGpu.gpu.p99Ms"] = NoGpu,
+            ["races[].cpuGpu.gpu.maxMs"] = NoGpu,
+            ["races[].memory.sustainedBytes"] = NoWindow,
+            ["races[].memory.earlyMeanBytes"] = NoWindow,
+            ["races[].memory.lateMeanBytes"] = NoWindow,
+            ["races[].memory.growthBytes"] = NoWindow,
+            ["races[].memory.growthFlagged"] = NoWindow,
             ["inkLatencyProxy.samples[].submitMs"] = "The render pipeline reported no end of submission for that frame.",
         };
 
@@ -144,6 +191,12 @@ namespace RoadsterRace.Core.Diagnostics
                 thermal.Add(new JObj().Add("epochMs", change.EpochMs).Add("state", ThermalStates.Name(change.State)));
             }
 
+            var warnings = new List<object>();
+            foreach (MemoryWarningEvent warning in r.MemoryWarnings)
+            {
+                warnings.Add(new JObj().Add("epochMs", warning.EpochMs).Add("racingMs", warning.ActiveMs).Add("physFootprintBytes", warning.PhysFootprintBytes));
+            }
+
             return new JObj()
                 .Add("schema", DiagnosticsRecord.Schema)
                 .Add("source", Source)
@@ -163,7 +216,15 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("probes", probes)
                 .Add("tenMinute", r.TenMinute != null ? BuildProbe(r.TenMinute) : null)
                 .Add("thermalChanges", thermal)
-                .Add("inkLatencyProxy", BuildInkLatency(r.InkLatency));
+                .Add("inkLatencyProxy", BuildInkLatency(r.InkLatency))
+                .Add("memoryWarnings", warnings)
+                .Add("instrumentation", new JObj()
+                    .Add("version", Instrumentation)
+                    .Add("gameplay", ScopeGameplay)
+                    .Add("presentation", ScopePresentation)
+                    .Add("cpuGpu", ScopeCpuGpu)
+                    .Add("missedAndStalls", ScopeMissed)
+                    .Add("memory", ScopeRunMemory));
         }
 
         private static JObj BuildInkLatency(InkLatencyProbe probe)
@@ -273,7 +334,9 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("resized", run.Resized)
                 .Add("levelAtStart", start.QualityLevel)
                 .Add("changesBefore", new List<object>())
-                .Add("targetFrameRate", end.TargetFrameRate);
+                .Add("targetFrameRate", end.TargetFrameRate)
+                .Add("intervalSource", "update-cadence");
+            AddPacing(frames, f);
 
             return new JObj()
                 .Add("circuitId", c.CircuitId)
@@ -292,7 +355,94 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("racingMsBefore", run.ActiveMsBefore)
                 .Add("start", run.Start != null ? BuildProbe(run.Start) : null)
                 .Add("end", run.End != null ? BuildProbe(run.End) : null)
-                .Add("inProgress", run.InProgress);
+                .Add("inProgress", run.InProgress)
+                .Add("tenMinute", run.TenMinute != null ? BuildProbe(run.TenMinute) : null)
+                .Add("presentation", BuildPresentation(run.Presentation))
+                .Add("cpuGpu", BuildWork(run.Work))
+                .Add("memory", BuildMemory(run.Memory ?? new MemorySummary()));
+        }
+
+        /// <summary>The U2.0 fields the Update and display intervals share.</summary>
+        private static JObj AddPacing(JObj target, FrameSummary f)
+        {
+            var stalls = new List<object>();
+            foreach (FrameStall stall in f.Stalls ?? Array.Empty<FrameStall>())
+            {
+                var entry = new JObj().Add("runMs", Round(stall.RunMs)).Add("ms", Round(stall.Ms));
+                if (stall.EpochMs.HasValue) entry.Add("epochMs", stall.EpochMs.Value);
+                stalls.Add(entry);
+            }
+            return target
+                .Add("missedFrames", f.MissedFrames)
+                .Add("missedThresholdMs", Round(f.MissedThresholdMs))
+                .Add("excludedIntervals", f.ExcludedIntervals)
+                .Add("excludedMs", Round(f.ExcludedMs))
+                .Add("stalls", stalls)
+                .Add("stallsDropped", f.StallsDropped);
+        }
+
+        private static JObj BuildPresentation(PresentSummary p)
+        {
+            if (p == null)
+            {
+                return null;
+            }
+            FrameSummary f = p.Intervals;
+            return AddPacing(new JObj()
+                .Add("intervalSource", "present-to-present")
+                .Add("clock", "MTLDrawable.presentedTime")
+                .Add("effectiveFps", f.ActiveMs > 0 ? Round(f.TotalFrames / (f.ActiveMs / 1000.0)) : null)
+                .Add("activeMs", Round(f.ActiveMs))
+                .Add("intervals", f.TotalFrames)
+                .Add("truncated", f.Truncated)
+                .Add("frameP50Ms", Round(f.P50Ms))
+                .Add("frameP95Ms", Round(f.P95Ms))
+                .Add("frameP99Ms", Round(f.P99Ms))
+                .Add("frameMaxMs", Round(f.MaxMs))
+                .Add("hiddenIntervals", f.HiddenIntervals)
+                .Add("notShown", p.NotShown)
+                .Add("outOfOrder", p.OutOfOrder)
+                .Add("lostReports", p.Lost), f);
+        }
+
+        private static JObj BuildWork(FrameWorkSummary w)
+        {
+            if (w == null)
+            {
+                return null;
+            }
+            return new JObj()
+                .Add("source", "FrameTimingManager")
+                .Add("frames", w.Frames)
+                .Add("cpuFrame", BuildSeries(w.CpuFrame))
+                .Add("cpuMainThread", BuildSeries(w.CpuMainThread))
+                .Add("cpuPresentWait", BuildSeries(w.CpuPresentWait))
+                .Add("cpuRenderThread", BuildSeries(w.CpuRenderThread))
+                .Add("gpu", BuildSeries(w.Gpu))
+                .Add("gpuMissing", w.GpuMissing);
+        }
+
+        private static JObj BuildSeries(SeriesSummary s)
+        {
+            return new JObj()
+                .Add("count", s.Count)
+                .Add("p50Ms", Round(s.P50))
+                .Add("p95Ms", Round(s.P95))
+                .Add("p99Ms", Round(s.P99))
+                .Add("maxMs", Round(s.Max));
+        }
+
+        private static JObj BuildMemory(MemorySummary m)
+        {
+            return new JObj()
+                .Add("samples", m.Samples)
+                .Add("peakBytes", m.PeakBytes)
+                .Add("sustainedBytes", m.SustainedBytes)
+                .Add("earlyMeanBytes", m.EarlyMeanBytes)
+                .Add("lateMeanBytes", m.LateMeanBytes)
+                .Add("growthBytes", m.GrowthBytes)
+                .Add("growthFlagged", m.GrowthFlagged)
+                .Add("memoryWarnings", m.Warnings);
         }
 
         private static double? Round(double? value)

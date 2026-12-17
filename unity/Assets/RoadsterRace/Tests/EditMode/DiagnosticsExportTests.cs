@@ -102,6 +102,133 @@ namespace RoadsterRace.Tests.EditMode
             }
         }
 
+        private static string JsonType(object value)
+        {
+            return value == null ? "null" : value is string ? "string" : value is bool ? "boolean" : value is double ? "number"
+                : value is List<object> ? "array" : "object";
+        }
+
+        private static void CollectTypes(object node, string path, Dictionary<string, HashSet<string>> types)
+        {
+            if (path.Length > 0)
+            {
+                HashSet<string> found;
+                if (!types.TryGetValue(path, out found)) types[path] = found = new HashSet<string>();
+                found.Add(JsonType(node));
+            }
+            if (node is Dictionary<string, object> obj)
+            {
+                foreach (KeyValuePair<string, object> item in obj) CollectTypes(item.Value, path.Length == 0 ? item.Key : path + "." + item.Key, types);
+            }
+            else if (node is List<object> list)
+            {
+                foreach (object value in list) CollectTypes(value, path + "[]", types);
+            }
+        }
+
+        [Test]
+        public void EveryU17FieldKeepsItsNameAndType()
+        {
+            DiagnosticsRecord record = TwelveMinuteRecord();
+            record.Runs[0].EndEnvironment.PeakDrawCalls = 120;
+            record.InkLatency.Begin(1);
+            record.InkLatency.InkUpdated(1.01);
+            record.InkLatency.Submitted(1.02);
+            var now = new Dictionary<string, HashSet<string>>();
+            CollectTypes(Parse(DiagnosticsExport.ToJson(record)), string.Empty, now);
+
+            int compared = 0;
+            foreach (string line in File.ReadAllLines(Path.Combine(Application.dataPath, "RoadsterRace/Tests/EditMode/Fixtures/u17-fields.txt")))
+            {
+                if (line.Length == 0 || line[0] == '#') continue;
+                string[] parts = line.Split(' ');
+                Assert.IsTrue(now.ContainsKey(parts[0]), "U1.7 field missing: " + parts[0]);
+                if (parts[1] == "null") continue;
+                var before = new HashSet<string>(parts[1].Split('|')) { "null" };
+                CollectionAssert.IsSubsetOf(now[parts[0]], before, parts[0]);
+                compared++;
+            }
+            Assert.Greater(compared, 80);
+        }
+
+        [Test]
+        public void ARealU17ExportStillParsesAndItsDefinitionsStand()
+        {
+            string json = File.ReadAllText(Path.Combine(Application.dataPath, "RoadsterRace/Tests/EditMode/Fixtures/u17-ink-proxy-capped-60.json"));
+            Dictionary<string, object> before = Parse(json);
+            Dictionary<string, object> now = Parse(DiagnosticsExport.ToJson(TwelveMinuteRecord()));
+            Assert.AreEqual(before["schema"], now["schema"]);
+            Assert.AreEqual(before["source"], now["source"]);
+            Assert.IsFalse(before.ContainsKey("instrumentation"), "how a reader tells a U2.0 file from a U1.7 one");
+            Assert.AreEqual("u2.0", At(now, "instrumentation", "version"));
+            foreach (string scope in ((Dictionary<string, object>)before["scope"]).Keys)
+            {
+                Assert.AreEqual(At(before, "scope", scope), At(now, "scope", scope), "a U1.7 definition changed: " + scope);
+            }
+            Assert.Greater((double)At(before, "races", 0, "frames", "frameP95Ms"), 0);
+        }
+
+        [Test]
+        public void TheGateFiguresAreExportedPerRun()
+        {
+            Dictionary<string, object> root = Parse(DiagnosticsExport.ToJson(TwelveMinuteRecord()));
+            object run = At(root, "races", 0);
+            Assert.AreEqual("update-cadence", At(run, "frames", "intervalSource"));
+            Assert.AreEqual(0.0, At(run, "frames", "missedFrames"));
+            Assert.AreEqual(25.0, At(run, "frames", "missedThresholdMs"));
+
+            Assert.AreEqual("present-to-present", At(run, "presentation", "intervalSource"));
+            Assert.AreEqual(60.0, (double)At(run, "presentation", "effectiveFps"), 1e-3);
+            Assert.AreEqual(16.667, (double)At(run, "presentation", "frameP95Ms"), 1e-9);
+            Assert.AreEqual(16.667, (double)At(run, "presentation", "frameP99Ms"), 1e-9);
+            Assert.AreEqual(0.0, At(run, "presentation", "missedFrames"));
+            Assert.AreEqual(0, ((List<object>)At(run, "presentation", "stalls")).Count);
+
+            Assert.AreEqual(4.0, At(run, "cpuGpu", "cpuMainThread", "p50Ms"));
+            Assert.AreEqual(3.0, At(run, "cpuGpu", "cpuRenderThread", "p95Ms"));
+            Assert.AreEqual(6.0, At(run, "cpuGpu", "gpu", "p95Ms"));
+            Assert.AreEqual(0.0, At(run, "cpuGpu", "gpuMissing"));
+
+            Assert.AreEqual(300_000_000.0, At(run, "memory", "sustainedBytes"));
+            Assert.AreEqual(0.0, At(run, "memory", "growthBytes"));
+            Assert.AreEqual(false, At(run, "memory", "growthFlagged"));
+            Assert.AreEqual(0.0, At(run, "memory", "memoryWarnings"));
+            Assert.AreEqual(At(root, "tenMinute", "racingMs"), At(run, "tenMinute", "racingMs"));
+        }
+
+        [Test]
+        public void StallsAreExportedWithTheirTimes()
+        {
+            DiagnosticsSession session = Started(display: true);
+            double t = Drive(session, 0, 1_000, display: true) + 285;
+            session.Frame(t);
+            session.EndRun(Reading(), Environment(), EpochBase + (long)t);
+            object run = At(Parse(DiagnosticsExport.ToJson(session.Record)), "races", 0);
+            Assert.AreEqual(285.0, (double)At(run, "frames", "stalls", 0, "ms"), 1e-9);
+            Assert.AreEqual(t, (double)At(run, "frames", "stalls", 0, "runMs"), 1e-2);
+            Assert.AreEqual(EpochBase + t, (double)At(run, "frames", "stalls", 0, "epochMs"), 1);
+            Assert.AreEqual(1.0, At(run, "frames", "missedFrames"));
+        }
+
+        [Test]
+        public void WithoutDisplayTimesPresentationIsNullAndSaysWhy()
+        {
+            DiagnosticsSession session = Started();
+            Drive(session, 0, 1_000);
+            session.NoteMemoryWarning(null, EpochBase + 500);
+            session.EndRun(Reading(warnings: 1), Environment(), EpochBase + 1_000);
+            string json = DiagnosticsExport.ToJson(session.Record);
+            AssertEveryFieldFilledOrMarked(json);
+            Dictionary<string, object> root = Parse(json);
+            Assert.IsNull(At(root, "races", 0, "presentation"));
+            Assert.IsNull(At(root, "races", 0, "cpuGpu"));
+            Assert.AreEqual(1.0, At(root, "races", 0, "memory", "memoryWarnings"));
+            Assert.AreEqual((double)(EpochBase + 500), At(root, "memoryWarnings", 0, "epochMs"));
+            string reason = ((List<object>)root["unavailable"]).Cast<Dictionary<string, object>>()
+                .Where(u => (string)u["path"] == "races[].presentation").Select(u => (string)u["reason"]).Single();
+            StringAssert.Contains("not a substitute", reason);
+        }
+
         private static object At(object node, params object[] path)
         {
             foreach (object step in path)

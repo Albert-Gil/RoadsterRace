@@ -60,6 +60,49 @@ namespace RoadsterRace.Tests.PlayMode
                 Shared.Add(path);
                 return true;
             }
+
+            public FakePresents Presents;
+            public FakeWork Work;
+            public IPresentSource StartPresentSource() => Presents;
+            public IFrameWorkSource StartFrameWorkSource() => Work;
+        }
+
+        /// <summary>A display on its own clock, 1,000 s ahead of the recorder's.</summary>
+        private sealed class FakePresents : IPresentSource
+        {
+            private const double Ahead = 1_000_000;
+            private readonly System.Collections.Generic.Queue<PresentSample> _waiting = new System.Collections.Generic.Queue<PresentSample>();
+            public Func<double> Clock;
+            public double NowMs => Clock() + Ahead;
+
+            public void Show(double submitted, double presented) =>
+                _waiting.Enqueue(new PresentSample { SubmittedMs = submitted + Ahead, PresentedMs = presented + Ahead });
+
+            public int Drain(PresentSample[] buffer, out int lost)
+            {
+                int count = 0;
+                while (count < buffer.Length && _waiting.Count > 0) buffer[count++] = _waiting.Dequeue();
+                lost = 0;
+                return count;
+            }
+        }
+
+        private sealed class FakeWork : IFrameWorkSource
+        {
+            private bool _backlogRead;
+
+            public int Drain(FrameWork[] buffer)
+            {
+                if (!_backlogRead)
+                {
+                    // What Unity's history holds at the first Update: frames from before any run.
+                    _backlogRead = true;
+                    for (int i = 0; i < buffer.Length; i++) buffer[i] = new FrameWork { CpuFrameMs = 4_570, CpuMainThreadMs = 400, GpuMs = 99 };
+                    return buffer.Length;
+                }
+                buffer[0] = new FrameWork { CpuFrameMs = 16, CpuMainThreadMs = 5, CpuRenderThreadMs = 4, GpuMs = 7 };
+                return 1;
+            }
         }
 
         private FakePlatform _platform;
@@ -77,6 +120,11 @@ namespace RoadsterRace.Tests.PlayMode
             }
             _platform = new FakePlatform();
             _now = 5_000;
+            CreateRecorder();
+        }
+
+        private void CreateRecorder()
+        {
             // Inactive until the test starts it, so no Update runs between SetUp and the test body.
             var host = new GameObject("DiagnosticsTest");
             host.SetActive(false);
@@ -206,6 +254,102 @@ namespace RoadsterRace.Tests.PlayMode
             // The new run opens on its first frame, so the interval spanning the export is in neither run.
             Assert.AreEqual(3_900, session.ActiveMs, 1);
             Assert.AreEqual(3_000, session.Record.ActiveMs, 1, "the first run is carried");
+        }
+
+        /// <summary>Starts over with a platform that reports display and CPU/GPU times.</summary>
+        private FakePresents WithDisplay()
+        {
+            UnityEngine.Object.DestroyImmediate(_recorder.gameObject);
+            _platform.Presents = new FakePresents { Clock = () => _now };
+            _platform.Work = new FakeWork();
+            CreateRecorder();
+            return _platform.Presents;
+        }
+
+        /// <summary>Frames each submitted 1 ms after its Update, shown 30 ms later and reported in the next frame.</summary>
+        private IEnumerator ShownFrames(FakePresents display, int frames, double stepMs)
+        {
+            for (int i = 0; i < frames; i++)
+            {
+                yield return Frames(1, stepMs);
+                display.Show(_now + 1, _now + 31);
+            }
+        }
+
+        private RunRecord EndedRun()
+        {
+            _files.Add(_recorder.Export(false).Path);
+            return _recorder.Session.Record.Runs[0];
+        }
+
+        [UnityTest]
+        public IEnumerator DisplayTimesAreMeasuredApartFromUpdateAndPausesAreExcluded()
+        {
+            FakePresents display = WithDisplay();
+            yield return ShownFrames(display, 11, 100);
+            _now += 10;
+            _recorder.SendMessage("OnApplicationPause", true);
+            _recorder.SendMessage("OnApplicationPause", false);
+            yield return ShownFrames(display, 1, 3_600_000);
+            yield return ShownFrames(display, 10, 50);
+            RunRecord run = EndedRun();
+
+            Assert.AreEqual(20, run.Presentation.Intervals.TotalFrames, "ten either side of the pause");
+            Assert.AreEqual(1_500, run.Presentation.Intervals.ActiveMs, 1e-3);
+            Assert.AreEqual(1, run.Presentation.Intervals.HiddenIntervals);
+            Assert.AreEqual(1, run.Frames.HiddenIntervals);
+            Assert.AreEqual(5, run.Work.CpuMainThread.P50);
+            Assert.AreEqual(7, run.Work.Gpu.P95);
+            Assert.AreEqual(16, run.Work.CpuFrame.Max, "the engine's history from before the run is not in it");
+        }
+
+        [UnityTest]
+        public IEnumerator MenusAreExcludedFromUpdateAndDisplayIntervals()
+        {
+            FakePresents display = WithDisplay();
+            yield return ShownFrames(display, 11, 100);
+            _now += 10;
+            _recorder.SetGameplay(false);
+            yield return ShownFrames(display, 20, 100);
+            _now += 10;
+            _recorder.SetGameplay(true);
+            yield return ShownFrames(display, 11, 100);
+            RunRecord run = EndedRun();
+
+            Assert.AreEqual(20, run.Frames.TotalFrames);
+            Assert.AreEqual(21, run.Frames.ExcludedIntervals, "twenty that open or stay in the menu and the one that leaves it");
+            Assert.AreEqual(2_000, run.Frames.ActiveMs, 1e-3);
+            Assert.AreEqual(20, run.Presentation.Intervals.TotalFrames);
+            Assert.AreEqual(21, run.Presentation.Intervals.ExcludedIntervals);
+        }
+
+        [UnityTest]
+        public IEnumerator StallsCarryTheWallClockAndMemoryWarningsAreRecorded()
+        {
+            FakePresents display = WithDisplay();
+            yield return ShownFrames(display, 3, 16);
+            yield return ShownFrames(display, 1, 285);
+            double stalled = _now;
+            yield return ShownFrames(display, 2, 16);
+            _recorder.SendMessage("OnLowMemory");
+            RunRecord run = EndedRun();
+
+            Assert.AreEqual(1, run.Frames.Stalls.Length);
+            Assert.AreEqual(285, run.Frames.Stalls[0].Ms, 1e-6);
+            Assert.AreEqual(2_000_000 + stalled, run.Frames.Stalls[0].EpochMs.Value, 1);
+            Assert.AreEqual(2_000_000 + stalled + 31, run.Presentation.Intervals.Stalls[0].EpochMs.Value, 1);
+            Assert.AreEqual(1, run.Memory.Warnings);
+            Assert.AreEqual(250_000_000, _recorder.Session.Record.MemoryWarnings[0].PhysFootprintBytes);
+        }
+
+        [UnityTest]
+        public IEnumerator WithoutDisplayTimesNoneAreExportedRatherThanUpdateTimes()
+        {
+            yield return Frames(21, 100);
+            StringAssert.Contains(" fps · shown n/a", _recorder.Status);
+            RunRecord run = EndedRun();
+            Assert.AreEqual(20, run.Frames.TotalFrames);
+            Assert.IsNull(run.Presentation);
         }
 
         [UnityTest]
