@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-17 | — | — |
+| ChatGPT/Codex (PM) | 2026-12-17 | AUD-01 recurring audit policy | AGENTS.md, docs/plans/PROGRESS.md, docs/roles/reviewer.md, docs/reviews/README.md, AI_HANDOFF.md |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
