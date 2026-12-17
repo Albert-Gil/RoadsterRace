@@ -35,7 +35,9 @@ Roadster Radio (`server/voice.ts`) issues listen-only grants for the whole open 
 Version gates: physics (`RULES.version`), compiler (`COMPILER_VERSION`), per-track versions, release contract hash.
 
 Release: `.github/workflows/pages.yml` runs unit, browser, duel and per-circuit checks, deploys Pages, redeploys the
-Render service only when the server contract hash changes, then smoke-tests create/join on the live site. Server flags
+Render service only when the server contract hash changes, then smoke-tests create/join on the live site. Pushes to
+`main` that change only `AI_HANDOFF.md`, `docs/`, `dotnet/` or `unity/Assets/` skip it and the Capacitor IPA build (CI-01);
+the release-tree filter in its deploy job must list the same paths. Server flags
 are Render environment variables (`DUEL_EXTRA_VENUES`, `DUEL_MAX_ROOMS`, `DUEL_CAPACITY`, `DUEL_WEIGHTS`,
 `DATABASE_URL`); secrets never enter the repository.
 

@@ -9,6 +9,9 @@ on:
     paths-ignore:
       - AI_HANDOFF.md
       - 'docs/**'
+      # C#-only pushes (CI-01). Not all of unity/: web unit tests read other folders there, and fixtures/.
+      - 'dotnet/**'
+      - 'unity/Assets/**'
   pull_request:
     branches: [main]
   workflow_dispatch:

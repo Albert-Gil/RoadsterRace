@@ -24,7 +24,8 @@ GitHub builds it on a hosted Mac (`.github/workflows/ios.yml`, macOS 26 image wi
 which Capacitor 8 requires). Hosted runners are free for public repositories.
 
 1. Push a branch and open a pull request into `main`, push to `main`, or start the workflow by
-   hand: GitHub → **Actions** → **iOS test app (unsigned IPA)** → **Run workflow**.
+   hand: GitHub → **Actions** → **iOS test app (unsigned IPA)** → **Run workflow**. A push to `main` that changes only
+   the handoff, `docs/`, `dotnet/` or `unity/Assets/` does not build one.
 2. When the run is green, open it and download the artifact
    **RoadsterRace-unsigned-ipa-N** (a .zip). Unzip it to get `RoadsterRace-unsigned.ipa`.
 

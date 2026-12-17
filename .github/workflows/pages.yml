@@ -6,6 +6,9 @@ on:
     paths-ignore:
       - AI_HANDOFF.md
       - 'docs/**'
+      # C#-only pushes (CI-01). Not all of unity/: web unit tests read other folders there, and fixtures/.
+      - 'dotnet/**'
+      - 'unity/Assets/**'
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -183,17 +186,23 @@ jobs:
             verified_tree="$(git rev-parse "$GITHUB_SHA^{tree}")"
             latest_tree="$(gh api "repos/$GITHUB_REPOSITORY/git/commits/$latest" --jq .tree.sha)"
             release_tree() {
-              # Keep this root tree filter aligned with push.paths-ignore above.
-              gh api "repos/$GITHUB_REPOSITORY/git/trees/$1" --jq '[.tree[] | select((.path != "AI_HANDOFF.md" or .type == "tree") and (.path != "docs" or .type != "tree")) | [.path, .mode, .sha]] | sort_by(.[0]) | @json'
+              # Keep this filter aligned with push.paths-ignore above. unity/ is compared one level down, without Assets.
+              # "|| return 1" is required: command substitution does not inherit "set -e".
+              local trees="repos/$GITHUB_REPOSITORY/git/trees" unity
+              unity="$(gh api "$trees/$1" --jq '.tree[] | select(.path == "unity" and .type == "tree") | .sha')" || return 1
+              gh api "$trees/$1" --jq '[.tree[] | select((.path != "AI_HANDOFF.md" or .type == "tree") and ((.path != "docs" and .path != "dotnet" and .path != "unity") or .type != "tree")) | [.path, .mode, .sha]] | sort_by(.[0]) | @json' || return 1
+              if [ -n "$unity" ]; then
+                gh api "$trees/$unity" --jq '[.tree[] | select(.path != "Assets" or .type != "tree") | [.path, .mode, .sha]] | sort_by(.[0]) | @json' || return 1
+              fi
             }
             verified_release="$(release_tree "$verified_tree")"
             latest_release="$(release_tree "$latest_tree")"
             if [ "$verified_release" != "$latest_release" ]; then
-              echo "::notice::Main changed outside the handoff and docs ($latest). This release will not publish."
+              echo "::notice::Main changed outside the ignored paths ($latest). This release will not publish."
               echo "current=false" >> "$GITHUB_OUTPUT"
               exit 0
             fi
-            echo "::notice::Newer main changes only affect the handoff or docs. Publishing the verified release."
+            echo "::notice::Newer main changes only affect ignored paths (handoff, docs, C#). Publishing the verified release."
           fi
           echo "current=true" >> "$GITHUB_OUTPUT"
       - name: Build the room server contract
