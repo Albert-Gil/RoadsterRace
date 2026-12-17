@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-17 | U2.R.1 and CI-01.1 closure | AI_HANDOFF.md, docs/plans/** |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — ChatGPT/Codex (PM) — U2.R.1 and CI-01.1 closed
+
+- **Commits.** Claim `07248a7`, planning `823bbac`, then release. Docs only, `[skip ci]`; no builds or deployments initiated.
+- **Closed.** U2.R.1 on `4c185f6` and release `0ccb013`: eight shared Q146 C# functions, published accuracy and edge-case evidence, Windows/Linux output hash agreement (2.4M outputs); Linux job log independently confirms 26/26, no warnings/errors. [Record](docs/plans/pending/unity-u2-delivery.md#u2r1-closure-2026-12-17).
+- **Closed.** CI-01.1: verified normal push `80507b5..4c185f6` changed five files only under ignored paths, sole push run 50094891853 (.NET) succeeded; Pages/Capacitor IPA absent. [Record](docs/plans/pending/unity-u2-delivery.md#ci-011-closure-2026-12-17). Q158 unchanged.
+- **Preserved.** Canonical tracks, historical fixtures, live web math, all OIs, owner decisions and audit triggers. U2.R.2 retains native realization before injection; operation order and NaN class equivalence clarified from published spec, signed zero and other bits exact. U2.R.3 shared vectors and NET-02.3.2 device checks remain pending; no Unity/IL2CPP compilation claimed.
+- **Checks/tools.** Reused complete unchanged AGENTS and routing/PM guidance, verified remote claim, ancestry, file scope, Actions jobs/log and plan changes with connected GitHub. Ref update with expected SHA failed twice; confirmed main still unchanged, local git fallback unavailable (DNS), then used normal non-force ref updates from exact parent. No rerun of local accuracy sweep or web/Unity tests; no specialist skill/install/delegate.
+- **Next action.** U2.R.2, Developer, Codex GPT-6.2 Sol High:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+.\tools\launch-codex.ps1 -Agent developer -Task U2.R.2
+```
 
 ### 2026-12-17 — Claude Code (Netcode) — U2.R.1: shared C# math, eight functions
 
