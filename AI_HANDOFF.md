@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-17 | — | — |
+| Claude Code (Unity) | 2026-12-17 | U2.0 performance instrumentation (U1.8 F6, Q157 fields) | `AI_HANDOFF.md`, `unity/**`, F6 response in `docs/reviews/2026-12-16-claude-u1-8.md`, U2.0 rows in `docs/plans/**` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
