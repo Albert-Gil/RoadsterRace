@@ -34,13 +34,48 @@ dotnet build RoadsterRace.slnx -c Release --no-restore
 dotnet test RoadsterRace.slnx -c Release --no-build
 ```
 
-Expected last line: `Passed!  - Failed: 0, Passed: 11 ...`.
+Expected last line: `Passed!  - Failed: 0, Passed: 26 ...`.
 
 ## Rules for NET-02.2 onward
 
 - **Determinism (F10, U1.8):** corpus hashes must match tick by tick. NET-02.3 is the simulation determinism gate. An
   Android IL2CPP probe run is a U7 entry criterion, and any Unity or Xcode version change reruns the iPhone math probe
   before it is accepted. The cross-machine math probe stays in `unity-math-probe.yml`.
-- Use the shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max` from the
-  [U1.6 report](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md) (Q146 A), never the platform's.
+- Use [`SharedMath`](#shared-math-u2r1-q146) for `sin`, `cos`, `atan2`, `exp`, `hypot`, `round`, `min` and `max`, never the platform's
+  (Q146 A, [why](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md)). `Math.Sqrt`, `Abs`, `Floor` and `Ceiling` are exact
+  and stay. `tan` and `sign` are used only to build tracks, which are imported, not rebuilt.
 - Unity may be absent from CI forever: nothing here may reference `UnityEngine` (a test enforces it).
+
+## Shared math (U2.R.1, Q146)
+
+[`SharedMath.cs`](../unity/Assets/RoadsterRace/Core/Determinism/SharedMath.cs) is the specification; this section explains it.
+The JavaScript twin (U2.R.2) repeats it operation by operation. Reordering a sum or changing a constant changes results,
+so it means new vectors and a new corpus. Only `+ - * /`, `sqrt`, `floor`, `abs`, comparisons and exact integer work are
+used: no platform library function, no fused multiply-add. A test checks the source for other `Math` calls.
+
+| Function | Method | Edge cases |
+| --- | --- | --- |
+| `Sin`, `Cos` | Up to π/4: fdlibm polynomials (`Sin` returns x below 2^-27). Up to 1,647,099: subtract n·π/2, with π/2 in three 33-bit parts plus a tail, keeping the rounding errors (TwoSum). Above: Payne–Hanek with 2/π in base 2^24 digits. `Sin` works on \|x\| and restores the sign. | `Sin(±0) = ±0`; ±∞ and NaN give NaN |
+| `Atan2(y, x)` | fdlibm arctangent of \|y / x\| in five intervals; π − angle for x < 0; π/2 when the ratio passes 2^60. | y = ±0: ±0 for x > 0 or +0, ±π for x < 0 or -0; infinities as in ECMAScript; any NaN gives NaN |
+| `Exp` | n = floor(x / ln 2 + 0.5), fdlibm rational form on the rest, scaled by an exact 2^n. | `Exp(±0) = 1`; overflow gives +∞, underflow 0; subnormal results round once more |
+| `Hypot(x, z)` | `sqrt(x*x + z*z)`; rescaled by 2^±600 only when the sum of squares is outside [1e-270, 1e300]. | An infinity beats a NaN; zeros give +0 |
+| `Round` | JavaScript `Math.round`: floor, plus 1 if the rest is at least 0.5; \|x\| ≥ 2^52 unchanged. | Ties go toward +∞; [-0.5, -0] gives -0 |
+| `Min`, `Max` | Comparisons; 2, 3 and 5 arguments and `ReadOnlySpan<double>` (arrays convert), folded from the left. | -0 is below +0; any NaN gives NaN; no values give +∞ for `Min`, -∞ for `Max` |
+
+Every NaN returned is `double.NaN`; compare NaNs as equal, not by their bits (.NET and V8 store different signs).
+
+**Accuracy.** Largest error against a 256-bit integer reference (`HighPrecision.cs`), 1,000,000 random samples per row,
+Windows x64, 2026-12-17. These are measured maxima, not proven bounds. The tests run 20,000 samples per row and fail at 1 ulp
+(`Sin`, `Cos`, `Exp`), 1.25 ulp (`Hypot`) and 1.5 ulp (`Atan2`). Set `SHARED_MATH_SAMPLES` for a longer run.
+
+| Function | Race range (U2.R.0) | Max error, ulp | Whole domain | Max error, ulp |
+| --- | --- | ---: | --- | ---: |
+| `Sin` | ±222 rad | 0.78 | up to 2^1023 | 0.77 |
+| `Cos` | ±11.3 rad | 0.76 | up to 2^1023 | 0.77 |
+| `Sin`, `Cos` within 3 ulp of n·π/2 | n up to 142 | 0.50 | n up to 1,100,000 | 0.50 |
+| `Atan2` | both ±43 | 1.43 | both 2^-60 to 2^60 | 1.36 |
+| `Exp` | -49.6 to 0 | 0.88 | -745.1 to 709.78 | 0.88 |
+| `Hypot` | both ±421 m | 1.17 | 2^-1022 to 2^1022 | 1.17 |
+
+`OutputBitsAreFixed` hashes 2,400,000 outputs against a value recorded on Windows, so a green Linux CI run shows both give
+the same bits. The iPhone leg is NET-02.3.2; the full shared vectors are U2.R.3.
