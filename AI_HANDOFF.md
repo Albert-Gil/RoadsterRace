@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-17 | NET-02.1 and U1.9.1 closure; U2 breakdown; Q157, Q158 | `AI_HANDOFF.md`, `docs/plans/**` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (PM) — NET-02.1 and U1.9.1 closed; U2 broken down; Q157, Q158
+
+- **Commits.** Claim `8d437f5` (plain push, holder confirmed on GitHub), planning `3178a8f`, then this release. All `[skip ci]`, docs only; no Pages, Render or IPA deployment.
+- **Closed.** NET-02.1: hosted runs 49942594926 (.NET), 49942594713 (Pages) and 49942594778 (IPA) all success on `2915c5c`; record in the [U2 plan](docs/plans/pending/unity-u2-delivery.md#net-021-record-2026-12-17); ARM64 and cross-device legs move to NET-02.3.1/.2. U1.9.1: `d90b2ca` verified, F9 answered. Stale U1.8/U1.9 wording fixed in PROGRESS, the migration plan and the U0/U1 plan; the U1 closure is unchanged.
+- **Owner decisions ("recommended").** Q157 A: provisional U2.1-G thresholds approved ([gate](docs/plans/pending/unity-u2-delivery.md#u21-g-gate)). Q158 A: CI-01 scope `pages.yml` and `ios.yml`. U2 breakdown, U2.REV-1/2 and U2.1-G waiting for NET-02.3.3 approved.
+- **Plan.** [U2 plan](docs/plans/pending/unity-u2-delivery.md) now has IDs, roles, agents, scopes, gates and dependencies for every remaining row. Queue: 1 U2.0, 2 CI-01, 3 U2.R.0–.4, 4 NET-02.2a.1–.8 and NET-02.2a, 5 the remaining U2 rows, 6–8 GAME-06.5.1–.3 (still proposed). Q146, Q149 (decided at NET-02.2b.1, not chosen), the NET-02.3.3 floats-versus-fixed decision and the F10 rule are preserved. U2.R precedes every NET-02.2a row.
+- **Findings.** The state hash moves to NET-02.2a.1 (it was behind NET-02.4). `fixtures/net/corpus` already carries `contact: 3` (GAME-06); the migration plan's "contact v2" text is corrected. U1.6 probed six functions, not real `Math.*` use: U2.R.0 inventories it. Web unit tests read `unity/Tools`, `unity/.gitignore`, `unity/ProjectSettings` and the fixtures, so CI-01 ignores only `dotnet/**` and `unity/Assets/**`.
+- **Preserved.** GAME-06.5.1–.3 (approval required), AUD-01 (first audit no earlier than 2026-12-27, expected milestone NET-02.2a plus U2.REV-1), OI-15, OI-16, iPad deferral, `ref-u0`, benchmark evidence, production and deployment configuration.
+- **Tools.** Repo files, git and read-only `gh run view`/`gh api`; no helpers, skills or delegates. The GitHub MCP server returned 400, so plain git was used. No suites, builds or deployments. Not verified: location of the NET-01.3 corpus generator; whether any corpus entry exercises `computer.ts`.
+- **Unresolved.** Q149 (at NET-02.2b.1), floats versus fixed-point (NET-02.3.3), U2.1-G run and decision, GAME-06.5.1–.3 approvals.
+- **Next action.** Unity takes U2.0: `codex` in the repo (Unity role, GPT-6.2 Sol High), or `claude --agent unity`, then "Work as the Unity role on U2.0". CI-01 (Developer, Sol High) follows before the C#-heavy U2.R rows.
 
 ### 2026-12-17 -- ChatGPT/Codex (PM, owner-assisted) -- AUD-01 recurring deep audits
 
