@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-17 | NET-02.1 pure C# library and .NET test project | `dotnet/**`, `.github/workflows/dotnet-core.yml`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/native-unity-migration.md`, `AI_HANDOFF.md` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (Netcode) — NET-02.1 pure C# Core library and .NET tests on Linux CI
+
+- **Commits.** Claim `5d1ba3d` (published by plain non-force push, holder confirmed on GitHub), implementation `2915c5c`, then this release (`[skip ci]`).
+- **Deploys.** The implementation push was not `[skip ci]` so the new job could run. It redeployed GitHub Pages with an identical web build (run 49942594713 was still in progress when this entry was written; check it finishes green). No `server/` change, so no Render deploy. No IPA built by hand (the `iOS test app` workflow ran on the push and passed).
+- **Done.** [`dotnet/`](dotnet/README.md): `RoadsterRace.Core` (`netstandard2.1`, C# 9) compiles `unity/Assets/RoadsterRace/Core/**` in place; `RoadsterRace.Core.Tests` (`net10.0`, xunit, 11 tests); NuGet lock files with locked-mode restore; `.github/workflows/dotnet-core.yml`. .NET pinned at 10 LTS (ADR-0011, Q-NET-3), explained in the README; no `global.json` because this machine has only SDK 11 and a strict 10.0 pin would break it. [U2 plan](docs/plans/pending/unity-u2-delivery.md) written with U2.1-G and the F10 rule. Nothing under `unity/`, `src/` or `server/` changed.
+- **Verified.** [CI run 49942594926](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49942594926) green on ubuntu-24.04: locked restore, build with warnings as errors, 11 of 11 tests. Locally the same (SDK 11.0.101, runtime 10.0.16). Negative controls, then reverted (`git status unity` clean): a `UnityEngine` string literal in a Core file fails the guard test, and `using UnityEngine;` fails the `netstandard2.1` build. `pnpm typecheck`, `pnpm test` (151 files passed, 1 skipped; 1,777 tests passed, 19 skipped) and `pnpm build` pass (run by the `test-runner` helper).
+- **Not run.** Duel browser suites and `pnpm duel:build` (no room, client or `server/` change), `pnpm test:legacy` (no core change), any device, cross-platform math or determinism run (NET-02.3), the arm64 job.
+- **Assumed.** CI is Linux x64 only. The test project targets `net10.0` while this machine's SDK is 11; CI uses 10.0.x, so CI is the pin of record.
+- **Unresolved / for the PM.** (1) Close the NET-02.1 row and queue U2.0. (2) Add **U2.R**, the corpus reference re-record from the JavaScript math twin (Q146 A), before NET-02.2a. (3) Break down the CPU drivers, route compiler 21, track and footprint import and recovery parity, which no NET-02 row covers ([plan](docs/plans/pending/unity-u2-delivery.md#tasks)). (4) Owner question, PM assigns the Q number: the gameplay pass thresholds for U2.1-G (the U1 budgets are rendering-only; none was invented). (5) Optional: add `dotnet/**` to the `pages.yml` ignore list if redeploying Pages on C# changes is unwanted (not done; outside this role). OI-15 and OI-16 unchanged.
+- **Next action.** PM takes the queue refresh:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+git log -1 --format='%h %s'
+claude --agent pm
+```
+
+  Then "Close NET-02.1 and queue U2.0 and U2.R".
 
 ### 2026-12-17 — ChatGPT/Codex (Unity) — U1.9.1 documentation correction
 

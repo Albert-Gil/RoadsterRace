@@ -58,7 +58,7 @@ Implementation plan: [net-01-contracts.md](../archive/net-01-contracts.md) (appr
 
 | Code | Task / deliverable | Size | Verification | Blocked by |
 | --- | --- | --- | --- | --- |
-| NET-02.1 | Pure C# library and .NET test project; builds and tests on Linux CI with no Unity. | S | CI job green. | U1 |
+| NET-02.1 | Pure C# library and .NET test project; builds and tests on Linux CI with no Unity. **Implemented 2026-12-17** (`2915c5c`): [`dotnet/`](../../../dotnet/README.md), .NET 10 LTS pinned, [CI run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/49942594926) green; see the [U2 plan](unity-u2-delivery.md#net-021-record-2026-12-17). | S | CI job green. | U1 |
 | NET-02.2a | Port one car: route, 60 Hz physics, Hop/Thrust, recovery. **Math (Q146 A, 2026-12-16):** use the shared C# `sin`, `cos`, `atan2`, `exp`, `Min` and `Max` of the [U1.6 report](../../benchmarks/2026-12-15-u1-6-float-determinism.md#for-the-owner-and-pm-before-net-02); the corpus reference is re-recorded from a JavaScript twin of those functions before this row starts (a prerequisite to queue with NET-02.1; the live web game keeps its own math). Target ruleset: whether the corpus is regenerated at contact v3 and the 3 s ghost is decided at NET-02.2b (Q149 A); `ref-u0` stays the historical reference. | M | Single-car corpus races match the TS hashes tick by tick; first-divergence report tool. | NET-01.3, NET-02.1 |
 | NET-02.2b | Port multi-car stepping and contacts (contact rules v2, ghost start). | M | Multi-car corpus matches. | NET-02.2a |
 | NET-02.2c | Port race rules: laps, finish, standings, points, GP rounds. | M | Corpus results and standings match. | NET-02.2b |
