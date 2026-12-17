@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-17 | AUD-01 recurring audit policy | AGENTS.md, docs/plans/PROGRESS.md, docs/roles/reviewer.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 -- ChatGPT/Codex (PM, owner-assisted) -- AUD-01 recurring deep audits
+
+- **Commits.** Claim `d609e69`, policy `560bbda`, then this release. All docs-only `[skip ci]`; no deployment intended.
+- **Decision.** Q156 A, owner 2026-12-17: [AUD-01 policy](docs/reviews/README.md#periodic-deep-audits), first audit no earlier than 2026-12-27 at a meaningful evidenced milestone; then every 15 days from last completed audit. External automation is separate from GitHub. No audit has been performed by this turn.
+- **Checks.** Claim and policy confirmed on remote main, scoped diff and whitespace check, AGENTS.md size and document blob read-back. No runtime tests, device checks or builds: documentation only. Owner-assisted local Git transport; no plugin installation or delegate.
+- **Preserved.** Implementation queue, existing reviews, owner gates and unresolved issues unchanged. No source, CI or production changes.
+- **Next action.** Resume the existing PM queue refresh (close NET-02.1 and queue U2.0/U2.R if still pending); AUD-01.1 waits on its trigger.
 
 ### 2026-12-17 — Claude Code (Netcode) — NET-02.1 pure C# Core library and .NET tests on Linux CI
 
