@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-17 | CI-01 and U2.R.0 closure | AI_HANDOFF.md, docs/plans/**, ADR-0011 |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — ChatGPT/Codex (PM) — CI-01 and U2.R.0 closed; Q146 extended
+
+- **Commits.** Claim `e8a0e94` (confirmed on GitHub), planning `5dfcc7a`, then this release. Documentation only, `[skip ci]`; no build or deployment initiated.
+- **Closed.** CI-01 engineering `6860bc2`: verified Pages run 50072663082 (all 26 jobs, deploy and public-smoke) and Capacitor IPA run 50072662970 successful. Published filter-test evidence accepted; **CI-01.1 live skip still pending**, observe on first eligible normal C#-only push with .NET CI; no dummy push, no expanded ignores. [Record](docs/plans/pending/unity-u2-delivery.md#ci-01-closure-2026-12-17).
+- **Closed.** U2.R.0 `f170944`, release `62f9de8`: published inventory and 46/46 matching corpus races; 1.623B dynamic calls. Owner-directed Q146 scope amendment adds two-argument hypot and JavaScript round to the six; signed zero, arity and R6 domains in U2.R.1–.3. [Record](docs/plans/pending/unity-u2-delivery.md#u2r0-closure-2026-12-17), [ADR-0011](docs/adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md). Canonical track realization with native V8 math before injection; verify all ten checksums, preserve historical fixtures and live web math. U2.R.4 generator output separated; NET-02.2a.2 and CPU fixture preparation clarified.
+- **Preserved.** Q149, Q157/Q158, NET-02.3.3 floats/fixed decision, F10, U2.0.1/.2, U2.1-G, U2 reviews, GAME-06.5 approvals, AUD-01.1 milestone/date, all OIs and historical evidence. No new product decision.
+- **Checks/tools.** Read AGENTS, PM role, roster, relevant handoff, plan/ADR, inventory and routing guidance (reused unchanged routing); discovered skills/connectors, no specialist skill required. Connected GitHub exact-head tree/commit and non-force ref updates under owner request; ancestry, Actions job metadata, scoped diff and queue/dependency read-back checked. No independent census/filter-test rerun or local pnpm/Unity tests/builds; no installs or delegates.
+- **Next action.** U2.R.1, Netcode, Claude Opus High:
+
+```cmd
+cd /d "C:\Users\alber\Documents\ChatGPT\RoadsterRace"
+git pull --ff-only origin main
+claude --agent netcode --model opus --effort high "Work on U2.R.1 in the approved U2 plan. Read mandatory instructions, claim the turn, implement the eight Q146 functions, verify, hand off and release. Observe CI-01.1 only if the push qualifies. Minimize tokens."
+```
 
 ### 2026-12-17 — Claude Code (Netcode) — U2.R.0: `Math.*` inventory; `hypot` and `round` found beyond Q146
 
