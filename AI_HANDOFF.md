@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-17 | CI-01: skip Pages and Capacitor IPA on C#-only pushes | `.github/workflows/pages.yml`, `.github/workflows/ios.yml`, matching CI wording in docs |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,27 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (Developer) — CI-01: C#-only pushes skip Pages and the Capacitor IPA
+
+- **Commits.** Claim `3186742` (plain push, holder confirmed on GitHub), work `6860bc2`, then this release (`[skip ci]`).
+- **Deploys.** `6860bc2` changes workflow files, so it runs both workflows and redeploys GitHub Pages with an unchanged web build. No `server/` change, so no Render deploy expected.
+- **Done.** `dotnet/**` and `unity/Assets/**` added to push `paths-ignore` in `pages.yml` and `ios.yml`. The release-tree filter in `pages.yml` ignores the same paths and compares `unity/` one level down, so a C#-only push no longer blocks a web release in progress. A failed tree lookup stops the job instead of comparing partial output. PR triggers and `dotnet-core.yml` unchanged. CI wording updated in [ARCHITECTURE](docs/ARCHITECTURE.md) and [IOS_APP](docs/IOS_APP.md).
+- **Checks run.** The step script extracted from `pages.yml`, run under `bash -e` with real GitHub tree responses: 5 real cases, 9 simulated changes (dotnet, Assets and docs publish; Tools, ProjectSettings, `.gitignore`, fixtures, src and `.github` do not) and one API failure (stops), all as expected. `pnpm typecheck`, `pnpm test` (1,777 passed, 19 skipped), `pnpm build`.
+- **Not run.** Local browser and duel suites and `pnpm test:legacy` (no app, core or server change). No dummy C# push was made: the live skip is **not yet observed**; check it on the first C#-only push.
+- **In progress at release.** Hosted runs on `6860bc2`: Pages 50072663082, IPA 50072662970. Both started, so GitHub accepts the files; results not yet known.
+- **Finding (PM).** No existing commit touches only the ignored paths. `unity/README.md` is the only extra file in 4 recent C# commits, and any push containing it still runs both workflows, as Q158 A specifies. Keep it out of C# pushes, or ask the owner whether to ignore that one file too.
+- **Preserved.** All dependencies, owner decisions, OIs, U2.0.1/U2.0.2, GAME-06.5 approvals and the AUD-01 trigger. Plan and queue rows left for PM to close.
+- **Tools.** git, read-only `gh`, `test-runner` helper. No specialist skill applies. The GitHub MCP server returned 400, so `gh` was used.
+- **Next action.** PM closes the CI-01 row after checking the two runs. Then **U2.R.0** (Netcode, Claude Sonnet High), the `Math.*` inventory in the [U2 plan](docs/plans/pending/unity-u2-delivery.md#u2r--shared-deterministic-math-q146-a):
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+git log -1 --format='%h %s'
+gh run list --commit 6860bc260750e436f2edac4ddcaf3b7ba98440c4 --json workflowName,status,conclusion
+claude --agent netcode --model sonnet
+```
 
 ### 2026-12-17 — ChatGPT/Codex (PM) — U2.0 engineering closed; CI-01 next
 
