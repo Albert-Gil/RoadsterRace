@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-17 | — | — |
+| ChatGPT/Codex (Developer) | 2026-12-18 | U2.R.2 — Q146 JavaScript twin, isolated canonical-track harness and probe coverage | `tools/determinism/**`, `tests/unit/determinism-*`, JS and C# MathProbe, U2 plan and queue, `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
