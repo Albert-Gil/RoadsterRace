@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-17 | U2.0 performance instrumentation (U1.8 F6, Q157 fields) | `AI_HANDOFF.md`, `unity/**`, F6 response in `docs/reviews/2026-12-16-claude-u1-8.md`, U2.0 rows in `docs/plans/**` |
+| none | 2026-12-17 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-17 — Claude Code (Unity) — U2.0 performance instrumentation; U1.8 F6 answered
+
+- **Commits.** Claim `5412bd2` (plain push, holder confirmed on GitHub), code `92ed083`, docs `c4c6a4a`, then this release (`[skip ci]`).
+- **Deploys.** The work push ran CI and redeployed GitHub Pages with an unchanged web build. No `server/` change, so no Render deploy. Hosted runs on `c4c6a4a`, all success: Linux .NET 50057626807, Pages 50057626729, Capacitor IPA 50057626809.
+- **Done.** [Instrumentation, fields and limits](unity/README.md#u20-performance-instrumentation); [F6 response](docs/reviews/2026-12-16-claude-u1-8.md#response-by-the-authors-of-the-reviewed-work). Per run: CPU main/render thread and GPU p50/p95, display p95/p99 and effective FPS, missed frames over 1.5 target periods, stamped intervals over 100 ms, own ten-minute reading, Q157 footprint windows, memory warnings. `SetGameplay` excludes menus and results for U2.2.2.
+- **Finding: display timing is accessible.** `MTLDrawable.presentedTime` through Unity's own `RenderPluginDelegate`, no trampoline patch. It is exported as `presentation`, apart from `frames`, which stays labelled Update cadence. With no display times `presentation` is null; nothing replaces it.
+- **Preserved.** Schema 1 and every U1.7 field, name, type and definition (checked against all seven captures' fields and one real file). Replay, tiers and the 60 fps default unchanged. One project setting changed: Frame Timing Stats on.
+- **Checks run.** Exact-commit clean import: EditMode 126/126, PlayMode 20/20, no drift, Xcode export 0 errors. Live Editor run through the Unity CLI and Pipeline (found and fixed one bug: pre-run frames counted in the first run). Six negative controls caught. `pnpm typecheck`, `pnpm test` (1,777 passed, 19 skipped), `pnpm build`, `dotnet test` 11/11.
+- **Not run.** Xcode compile of the new plugin, any device run, browser and duel suites and `pnpm test:legacy` (no web, core or server change).
+- **Tools.** Skills `using-unity`, `unity-cli`, `unity-pipeline` read and applied; Unity CLI 1.3.0 (docs, open, status, eval, Play Mode, close); `export_ios.py`; `gh` read-only. No helpers or delegates. The GitHub MCP server returned 400, so git and `gh` were used.
+- **Unresolved.** Hosted build and a two-minute iPhone check ([owner steps](unity/README.md#u20-owner-check-hosted-build-then-iphone-16-pro-max)), needed before U2.1-G only. "First stable frame" has no definition, so it has no field (PM). OI-15 and OI-16 unchanged.
+- **Next action.** PM closes the U2.0 queue row. Then **CI-01** (Developer, Codex Sol High), before the C#-heavy U2.R rows:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+git log -1 --format='%h %s'
+.\tools\launch-codex.ps1 -Agent developer -Task CI-01
+```
 
 ### 2026-12-17 — Claude Code (PM) — NET-02.1 and U1.9.1 closed; U2 broken down; Q157, Q158
 
