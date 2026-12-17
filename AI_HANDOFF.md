@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-17 | — | — |
+| Claude Code (Netcode) | 2026-12-17 | U2.R.1 shared C# math (Q146, eight functions) | `unity/Assets/RoadsterRace/Core/Determinism/**`, `dotnet/**` (tests, README), `AI_HANDOFF.md` |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
