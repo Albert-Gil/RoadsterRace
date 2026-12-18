@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.3 geometry queries | Core, query vectors, tests, U2 plan, queue and handoff |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.3 validated
+
+- **Commits.** Claim `f5120d8`, Core queries, vectors, tests and plan `e24e576`, then this docs-only release
+  (`[skip ci]`). [Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008657) and
+  [unsigned IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008651) started on the implementation.
+  Pages publishes after its gates. No server contract change or Render redeploy expected.
+- **Evidence.** [NET-02.2a.3](docs/plans/pending/unity-u2-delivery.md#net-022a3-verification-2026-12-18)
+  matched 1,437 Q146 probes including 855 contacts and 88 additional edge pairs across all ten tracks.
+  Binary64 comparisons include signed zero. Historical fixtures and canonical tracks are unchanged.
+- **Checks.** Windows locked restore, Release build and 37/37 tests passed. [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008580)
+  passed. Vector reproduction, pnpm typecheck, test (1,792 passed, 19 skipped after separating the U2 set from the
+  historical scan), build and test:legacy (30/30) passed. No local browser, duel, Unity Editor or device runs.
+- **Unresolved.** NET-02.2a retains per-tick replay. Q149 gates multi-car re-recording. NET-02.3.2 and F10 retain
+  iPhone checks. U2.0.1 and U2.0.2 gate U2.1-G. [OI-16](docs/OPEN_ISSUES.md) remains open.
+- **Next action.** NET-02.2a.4, Netcode, implement [compiler v21 stage A](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)
+  and compare U0.4 drawings against manifest tolerances.
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.2 validated
 
