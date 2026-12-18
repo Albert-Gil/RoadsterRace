@@ -163,7 +163,11 @@ export function raceSnapshot(race: LocalRace) {
 }
 
 export function stateHash(race: LocalRace): string {
-  const snapshot = raceSnapshot(race), hash = new Fnv64();
+  return hashSnapshot(raceSnapshot(race));
+}
+
+export function hashSnapshot(snapshot: RaceSnapshot): string {
+  const hash = new Fnv64();
   feed(hash, snapshot.tick);
   feed(hash, snapshot.contacts.count); feed(hash, snapshot.contacts.lastImpact); feed(hash, snapshot.contacts.lastScrape);
   feed(hash, snapshot.contacts.ghostPairs);

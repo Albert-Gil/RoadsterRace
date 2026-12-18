@@ -13,5 +13,7 @@
   <ItemGroup>
     <ProjectReference Include="../RoadsterRace.Core/RoadsterRace.Core.csproj" />
     <None Include="../../fixtures/net/math-vectors/q146-v1.bin.gz" Link="q146-v1.bin.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/net/hash-vectors/statehash-v1.json" Link="statehash-v1.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/net/corpus-u2/*-1p-1l.json.gz" Link="corpus-u2/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
