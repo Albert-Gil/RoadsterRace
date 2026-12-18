@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-18 | — | — |
+| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.1 state model and stateHash v1 | `unity/Assets/RoadsterRace/Core/State/`, `dotnet/`, `fixtures/net/hash-vectors/`, `tools/duel-audit/`, U2 plan and queue |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
