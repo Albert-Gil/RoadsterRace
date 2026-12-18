@@ -216,5 +216,7 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   row, and both checkers rejected zero-sign and NaN-class changes. .NET also checked the min/max span paths against
   the same expected bits for the fixed 2-, 3- and 5-argument rows.
 - All 127 tracked canonical and historical files under `fixtures/reference/` and `fixtures/net/corpus/` match the
-  claim baseline. Live application, server and Unity assets match the same baseline. Linux x64 evidence is pending
-  the GitHub Actions Node and .NET runs. NET-02.3.2 and F10 retain the device/IL2CPP checks.
+  claim baseline. The offline U0.2 manifest scanner excludes the new U2 vector set so the historical manifest and
+  its negative controls still cover the original fixture sets. Live application, server and Unity assets match the
+  same baseline. Linux x64 evidence is pending the GitHub Actions Node and .NET runs. NET-02.3.2 and F10 retain the
+  device/IL2CPP checks.

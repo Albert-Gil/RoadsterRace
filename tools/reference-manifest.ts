@@ -126,6 +126,8 @@ export function fixtureHashes(): Record<string, { files: number; sha256: string 
     if (!existsSync(new URL(`${base}/`, root))) continue;
     for (const name of readdirSync(new URL(`${base}/`, root)).sort()) {
       const dir = `${base}/${name}`;
+      // U2 math vectors have their own parity tests and do not belong to the historical U0.2 manifest.
+      if (dir === 'fixtures/net/math-vectors') continue;
       if (!statSync(new URL(dir, root)).isDirectory()) continue;
       sets[dir] = hashFixtureSet(new URL(`${dir}/`, root), f => `${dir}/${f}` === MANIFEST_PATH);
     }
