@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-18 | — | — |
+| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.4 — compiler v21 stage A | unity/Assets/RoadsterRace/Core/Route/** and Route.meta, dotnet tests, U2 plan, PROGRESS, AI_HANDOFF |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
