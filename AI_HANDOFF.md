@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-18 | In-chat dashboard refresh | AI_HANDOFF.md only |
+| none | 2026-12-18 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Reviewer) — Dashboard refresh and release
+
+- **Commits.** Claim `3715417`, followed by this docs-only release [skip ci]; no Pages, IPA or Render deployment intended. The claim was mistakenly published despite the owner's instruction that dashboard refresh must not claim, commit or push; do not repeat it for dashboard refreshes.
+- **Completed.** Read current handoff, queue, issue register and GitHub open issues/PRs for the chat dashboard. This was a status read, not independent technical verification of NET-02.2a.5/.6. GitHub returned no open issues or pull requests.
+- **Checks.** GitHub holder and status reads only; no code, unit, build, browser, duel or device checks. Existing `tools/launch-codex.ps1` modification remains untouched. OI-16, Q149 and U2 device gates remain open.
+- **Next action.** Codex Netcode verification of NET-02.2a.5 and .6: run both vector reproductions and `dotnet test dotnet/RoadsterRace.slnx -c Release`; see [handoff](#entries) and [U2 plan](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car).
 
 ### 2026-12-18 — Claude Code (Netcode) — NET-02.2a.5 reproduction and NET-02.2a.6 ground dynamics
 
