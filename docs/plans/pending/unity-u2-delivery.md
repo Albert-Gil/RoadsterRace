@@ -363,3 +363,10 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   is the Q146 reference. NET-02.2a integration replays the Fleet race and will show whether this affects the race.
 - NET-02.2a.8 consumes the hazard spans; NET-02.2a retains tick-by-tick replay. Unity Editor, iPhone IL2CPP and
   devices were not run (NET-02.3.2 retains the iPhone leg).
+- **Reproduction 2026-12-18 (Claude Code, Netcode; not independent, owner D4 A).** On `06a60aa`,
+  `drawing-route.mjs` without `--write` exited 0. Its staleness assertion and the canonical track checksums before
+  and after the Q146 install both pass. It reports 153 compiles, 103 accepted, 18 hazard routes and 103,849 points.
+  Windows locked restore, a Release build with 0 warnings and all 45 .NET tests passed. Negative control: one hex digit
+  changed in the `coastal-launch/clean#0` digest failed `MatchesEveryU04CompileRequestUnderSharedMath` as intended. The
+  original file was restored and passed again, unchanged in Git. The independent check stays with Codex (or U2.REV-1),
+  so the row remains review pending.
