@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.4 — compiler v21 stage A | unity/Assets/RoadsterRace/Core/Route/** and Route.meta, Core/Geometry/SegmentGrid.cs (owner-approved branch progress fix), dotnet tests, U2 plan, PROGRESS, AI_HANDOFF |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.4 validated
+
+- **Commits.** Claim `d1010a7`, owner-approved shared index extension `051ba27`, stage A and tests `7f31334`,
+  then this docs-only release (`[skip ci]`). Only [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50297997166)
+  ran on the implementation. No Pages, Capacitor IPA or Render deployment.
+- **Evidence.** [Owner accepted exact Q146 parity and measured native differences](docs/plans/pending/unity-u2-delivery.md#net-022a4-verification-2026-12-18).
+  All 163 U0.4 traces replayed in TypeScript. C# matched 123 counted strokes and 77,348 samples.
+  The shared index preserves Tahoe branch stations and keeps LAX main-road annotations out of branch distances.
+- **Checks.** Windows locked restore, Release build and 42/42 tests passed. Linux restore, build and test passed.
+  Node vector reproduction, pnpm typecheck, test (1,792 passed, 19 skipped), build and test:legacy (30/30) passed.
+  No browser, duel, server build, Unity Editor or device runs. Web, server and historical fixtures unchanged.
+- **Routing.** Read and applied the advertised plugin-management skill for directory searches. Checked skill,
+  connector and MCP inventories. GitHub was advertised, Q71 used Git and gh. No C# LSP exposed.
+  Used .NET compiler diagnostics and xUnit, Node 24 and pnpm. Sandboxed fetch lacked FETCH_HEAD write access
+  and NuGet TLS authentication failed. Both passed on authorized retry. Unity CLI available as fallback, unused.
+- **Open.** NET-02.2a retains per-tick replay, Q149 gates multi-car recording, NET-02.3.2/F10 retain device
+  checks, U2.0.1/.2 gate U2.1-G. [OI-16](docs/OPEN_ISSUES.md) remains open.
+- **Next action.** NET-02.2a.5, Netcode, Claude Code CLI, Opus High. Implement
+  [compiler v21 stage B](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car) against drawing and hazard fixtures.
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.3 validated
 

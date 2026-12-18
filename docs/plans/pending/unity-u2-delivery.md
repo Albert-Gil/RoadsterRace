@@ -68,7 +68,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.1 | Netcode · Son-H | State model and `stateHash` v1 (moved here from NET-02.4: the hash is needed for every tick match). `State/**`, `fixtures/net/hash-vectors/`. | **Validated.** [TypeScript vectors and stored corpus-2 snapshots match](#net-022a1-verification-2026-12-18). | U2.R.4 |
 | NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). Preserve published geometry, float32 terrain height storage and widening on read (R8). `Track/**`. | **Validated.** [All ten canonical-content checksums match the corpus-2 index](#net-022a2-verification-2026-12-18). | NET-02.2a.1 |
 | NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | **Validated.** [Exact TypeScript twin query matches](#net-022a3-verification-2026-12-18). | NET-02.2a.2, U2.R.3 |
-| NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Implemented.** [Exact Q146 match and native U0.4 differences](#net-022a4-verification-2026-12-18). The manifest specifies no numeric tolerances. | NET-02.2a.3 |
+| NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | Per-tick hashes match on 1p races | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
@@ -325,6 +325,8 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   tolerances. Against native V8, absolute differences were at most 2.28e-13 m per horizontal coordinate,
   1.07e-13 m elevation, 1.03e-12 m progress, 1.28e-11 ms gesture time, 1.02e-12 m/s speed and 1.78e-15 s
   removed time. Sample counts, section IDs, input timestamps, durations and removed point counts matched.
+  The owner accepted exact Q146 agreement and these documented native differences as validation for
+  NET-02.2a.4 on 2026-12-18. This decision sets no tolerance for later items.
 - Owner-approved scope extension `051ba27` covers [SegmentGrid](../../../unity/Assets/RoadsterRace/Core/Geometry/SegmentGrid.cs).
   Recomputing native branch stations under Q146 shifted five Tahoe forestry progress values by one bit.
   The index now uses imported stations when the entire branch agrees with its distance mapping within 1e-9 m.
