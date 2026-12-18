@@ -69,7 +69,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). Preserve published geometry, float32 terrain height storage and widening on read (R8). `Track/**`. | **Validated.** [All ten canonical-content checksums match the corpus-2 index](#net-022a2-verification-2026-12-18). | NET-02.2a.1 |
 | NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | **Validated.** [Exact TypeScript twin query matches](#net-022a3-verification-2026-12-18). | NET-02.2a.2, U2.R.3 |
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
-| NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
+| NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18). | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | Per-tick hashes match on 1p races | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
 | NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
@@ -332,3 +332,34 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   The index now uses imported stations when the entire branch agrees with its distance mapping within 1e-9 m.
   LAX shares nine annotations with the main road, so its branch keeps the distance mapping. The focused
   test and Tahoe digest failed before the fix and passed afterward. Original tracks and fixtures are unchanged.
+
+## NET-02.2a.5 verification (2026-12-18)
+
+- [RouteCompiler.Compile](../../../unity/Assets/RoadsterRace/Core/Route/RouteCompiler.cs) ports `compileRoute`
+  after the input checks: gate trimming and lap closure ([StartFinish](../../../unity/Assets/RoadsterRace/Core/Route/StartFinish.cs)),
+  stage A, 72% lap validation, joining, seam blend, resampling, 0.8 m direction filter, gate-anchor lock, pace filter,
+  curvature, supports and deck crossings, Hop lane approvals, route contacts and hazard spans. Owner decisions:
+  D1 A (helpers stay in `Route/**`; no Geometry edits), D2 A (one item), D3 A (the .4 acceptance standard).
+  Barrier checks on a filtered barrier set use a cached `TrackQueries` over a track copy, because only the
+  existence of a contact matters there. No rules, track, compiler or protocol version changed.
+- [drawing-route.mjs](../../../dotnet/RoadsterRace.Core.Tests/drawing-route.mjs) replays all 163 U0.4 traces with
+  native Math and captures every compile request (153). The isolated Q146 worker compiles each request with
+  `compileRoute` after native track realization and checks. It writes the outcome, message, trim, every route point field, jumps,
+  crossings, Hop traversals and hazard spans into one SHA-256 digest per compile (`drawing-route.json.gz`, 1.09 MB).
+  Reproduce with `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/drawing-route.mjs`.
+- [RouteCompilerTests](../../../dotnet/RoadsterRace.Core.Tests/RouteCompilerTests.cs) matched all 153 digests:
+  103 accepted routes (103,849 points) and 50 rejections with identical messages. 18 routes carry hazards.
+  Hazard counts, approved jumps and Hop lane IDs also match the [U0.4 index](../../../fixtures/reference/drawing/index.json)
+  for each case's final route. Two negative controls fail as intended: a one-bit change to a route point or hazard
+  in the digest, and a 1e-9 change to the hazard course value in the code (since reverted). Windows locked restore, Release build and 45/45 .NET tests
+  passed. Web typecheck, test (1,792 passed, 19 skipped), build and 30/30 legacy checks passed. Fixtures, web and
+  server sources are unchanged.
+- **Native V8 differences (documented, no tolerance set).** Outcomes, messages and hazard, jump, crossing and
+  Hop IDs and counts match native exactly. Numeric differences are at most 1.31e-12 m per coordinate,
+  7.8e-13 m elevation, 1.48e-12 m distance, 1.36e-12 m route length, 1.19e-12 m/s speed, 5.9e-14 curvature,
+  3.4e-13 m hazard spans and 6.8e-13 m Hop traversals. One exception: on San Diego Fleet, route points about
+  9–21 m after the start take a different nearest-road position under the twin, so `courseProgress` differs
+  by up to 2.55 m. Positions, elevations and section IDs agree there. The C# port matches the twin, which
+  is the Q146 reference. NET-02.2a integration replays the Fleet race and will show whether this affects the race.
+- NET-02.2a.8 consumes the hazard spans; NET-02.2a retains tick-by-tick replay. Unity Editor, iPhone IL2CPP and
+  devices were not run (NET-02.3.2 retains the iPhone leg).
