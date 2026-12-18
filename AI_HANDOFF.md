@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-18 | Owner-approved local dashboard | Dashboard files and matching plan/docs |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Developer) — DASH-01 local dashboard
+
+- **Commits.** Claim `f080c47`; dashboard and plan `860aa38`; this docs-only release [skip ci]. The implementation push may run Pages and IPA workflows; no game or server contract changes, so no Render change expected.
+- **Completed.** Owner approved and prioritized DASH-01; local read-only dashboard, cached GitHub fallback, usage guide and focused tests delivered ([plan and evidence](docs/plans/archive/local-dashboard.md)). Pre-existing `tools/launch-codex.ps1` modification remains uncommitted.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build`, dashboard tests (4 passed), and desktop/mobile-width Chrome refresh/layout checks passed. Direct Node GitHub request failed here; read-only gh fallback succeeded. Initial sandbox pnpm download failed; authorized retry passed. Bundled Chromium unavailable; installed Chrome used. No physical device, game browser, duel or legacy suite run; no game or physics changes.
+- **Open.** OI-16 and the existing owner decisions and U2 device gates remain as recorded in the queue and plans. Pages/IPA results from the implementation push are not yet verified.
+- **Next action.** NET-02.2a.5, Netcode, Claude Code CLI, Opus High: implement [compiler v21 stage B](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car).
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.4 validated
 
