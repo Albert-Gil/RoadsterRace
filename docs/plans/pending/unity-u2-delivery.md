@@ -67,7 +67,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | --- | --- | --- | --- | --- |
 | NET-02.2a.1 | Netcode · Son-H | State model and `stateHash` v1 (moved here from NET-02.4: the hash is needed for every tick match). `State/**`, `fixtures/net/hash-vectors/`. | **Validated.** [TypeScript vectors and stored corpus-2 snapshots match](#net-022a1-verification-2026-12-18). | U2.R.4 |
 | NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). Preserve published geometry, float32 terrain height storage and widening on read (R8). `Track/**`. | **Validated.** [All ten canonical-content checksums match the corpus-2 index](#net-022a2-verification-2026-12-18). | NET-02.2a.1 |
-| NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | Query vectors from TS under the twin match exactly | NET-02.2a.2, U2.R.3 |
+| NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | **Validated.** [Exact TypeScript twin query matches](#net-022a3-verification-2026-12-18). | NET-02.2a.2, U2.R.3 |
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`. | U0.4 drawing fixtures match within manifest tolerances | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | Per-tick hashes match on 1p races | NET-02.2a.3 |
@@ -283,5 +283,26 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   version mismatch were rejected. A CRLF checkout produced all ten expected digests.
 - All 138 files under `fixtures/reference`, `fixtures/net/corpus` and `fixtures/net/corpus-u2` matched the claim
   baseline byte for byte. The full fixture trees and web and server sources also matched the baseline in Git.
-- NET-02.2a.3 takes the geometry queries next. NET-02.2a retains tick-by-tick integration verification.
+- NET-02.2a retains tick-by-tick integration verification.
   Unity Editor, iPhone IL2CPP and physical devices were outside this check.
+
+## NET-02.2a.3 verification (2026-12-18)
+
+- [TrackQueries and SegmentGrid](../../../unity/Assets/RoadsterRace/Core/Geometry/) use the imported tracks and
+  Q146 math. The 16 m grid resolves equal distances in course order. Hinted locations visit progress bins across
+  the lap boundary. Physical terrain ignores progress. Deck flight guides contribute planning height only.
+- [TypeScript probes](../../../tools/determinism/query-vectors.ts) ran in the isolated worker after native track
+  realization. All ten track checksums passed before and after injection. Run
+  `node --experimental-transform-types tools/determinism/record-query-vectors.mjs` to verify the checked-in
+  [vectors](../../../fixtures/net/query-vectors/). Append `--write` only for intentional regeneration.
+  The first web test run detected the new directory in the historical U0.2 manifest scan. Like the other
+  U2 datasets it now has its own [reproduction test](../../../tests/unit/determinism-query-vectors.test.ts)
+  and is excluded from that scan. The historical manifest and its existing sets are unchanged.
+- [GeometryTests](../../../dotnet/RoadsterRace.Core.Tests/GeometryTests.cs) matched all 32 outputs per probe
+  across 1,437 positions (855 contacts) and 88 pairs of road edge samples. The probes include every barrier,
+  Hop branches, ramps, deck and terrain samples, and section transitions. Numeric comparison uses binary64 bits.
+  Negative controls rejected a one-bit change and a zero sign change. An adjacent-cell tie selected the earlier segment.
+- Windows locked restore from cached packages (NuGet audit disabled), Release build and all 37 .NET tests passed.
+  The 138 canonical and corpus files matched the baseline after text line-ending normalization. No web or server
+  sources changed. These are sampled queries. NET-02.2a retains full race replay and NET-02.3.2 retains iPhone IL2CPP.
+- NET-02.2a.4 follows with compiler v21 stage A and U0.4 drawing fixture checks.
