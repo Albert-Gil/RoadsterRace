@@ -68,7 +68,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.1 | Netcode · Son-H | State model and `stateHash` v1 (moved here from NET-02.4: the hash is needed for every tick match). `State/**`, `fixtures/net/hash-vectors/`. | **Validated.** [TypeScript vectors and stored corpus-2 snapshots match](#net-022a1-verification-2026-12-18). | U2.R.4 |
 | NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). Preserve published geometry, float32 terrain height storage and widening on read (R8). `Track/**`. | **Validated.** [All ten canonical-content checksums match the corpus-2 index](#net-022a2-verification-2026-12-18). | NET-02.2a.1 |
 | NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | **Validated.** [Exact TypeScript twin query matches](#net-022a3-verification-2026-12-18). | NET-02.2a.2, U2.R.3 |
-| NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`. | U0.4 drawing fixtures match within manifest tolerances | NET-02.2a.3 |
+| NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Implemented.** [Exact Q146 match and native U0.4 differences](#net-022a4-verification-2026-12-18). The manifest specifies no numeric tolerances. | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | Per-tick hashes match on 1p races | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
@@ -305,4 +305,28 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
 - Windows locked restore from cached packages (NuGet audit disabled), Release build and all 37 .NET tests passed.
   The 138 canonical and corpus files matched the baseline after text line-ending normalization. No web or server
   sources changed. These are sampled queries. NET-02.2a retains full race replay and NET-02.3.2 retains iPhone IL2CPP.
-- NET-02.2a.4 follows with compiler v21 stage A and U0.4 drawing fixture checks.
+
+## NET-02.2a.4 verification (2026-12-18)
+
+- [DrawingCompiler.Prepare](../../../unity/Assets/RoadsterRace/Core/Route/DrawingCompiler.cs) takes the counted
+  samples in gate-relative milliseconds. It bounds pauses, annotates connected roads, removes loops and backward
+  corrections, then resamples at ≤1 m and computes 5 m radius gesture speeds. NET-02.2a.5 owns gate trimming,
+  validation, joining, final route filtering and hazards. No rules, track, compiler or protocol version changed.
+- [Replay and vector generator](../../../dotnet/RoadsterRace.Core.Tests/drawing-stage.mjs) reproduced all 163
+  U0.4 traces exactly with native TypeScript. Of these, 10 stopped at begin and 30 stopped before preparation.
+  The remaining 123 include all 103 accepted drawings and 20 later rejections. The test data contains counted
+  inputs and per-stroke SHA-256 digests from the isolated Q146 worker, with native track checks before and after.
+  Reproduce with `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/drawing-stage.mjs`.
+- [Windows .NET tests](../../../dotnet/RoadsterRace.Core.Tests/DrawingCompilerTests.cs) matched every Q146
+  digest across ten circuits and 77,348 samples, including both clocks where present, position, elevation,
+  section, progress, speed, duration and cleanup (64 repaired strokes). Locked restore, Release build and
+  42/42 tests passed. Web typecheck, test (1,792 passed, 19 skipped), build and 30/30 legacy checks passed.
+- [U0.2 manifest](../../../fixtures/reference/manifest.json) records hashes and versions without numeric
+  tolerances. Against native V8, absolute differences were at most 2.28e-13 m per horizontal coordinate,
+  1.07e-13 m elevation, 1.03e-12 m progress, 1.28e-11 ms gesture time, 1.02e-12 m/s speed and 1.78e-15 s
+  removed time. Sample counts, section IDs, input timestamps, durations and removed point counts matched.
+- Owner-approved scope extension `051ba27` covers [SegmentGrid](../../../unity/Assets/RoadsterRace/Core/Geometry/SegmentGrid.cs).
+  Recomputing native branch stations under Q146 shifted five Tahoe forestry progress values by one bit.
+  The index now uses imported stations when the entire branch agrees with its distance mapping within 1e-9 m.
+  LAX shares nine annotations with the main road, so its branch keeps the distance mapping. The focused
+  test and Tahoe digest failed before the fix and passed afterward. Original tracks and fixtures are unchanged.

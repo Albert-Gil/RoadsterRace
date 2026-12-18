@@ -55,7 +55,19 @@ namespace RoadsterRace.Core.Geometry
                 var ds = new double[h.Branch.Count];
                 for (int i = 1; i < ds.Length; i++)
                     ds[i] = ds[i - 1] + Distance(h.Branch[i - 1], h.Branch[i]);
-                double At(int i) => Lerp(h.EntryProgress, h.ExitProgress, ds[i] / ds[ds.Length - 1]);
+                // Terrain construction caches the branch stations under native V8
+                // math before Q146 injection. Preserve those imported bits when
+                // the entire annotation describes this branch. At shared forks
+                // (LAX) some points are annotated with main-road progress instead.
+                double Station(int i) => Lerp(h.EntryProgress, h.ExitProgress, ds[i] / ds[ds.Length - 1]);
+                bool canonical = true;
+                for (int i = 0; i < ds.Length; i++)
+                {
+                    if (h.Branch[i].CourseProgress is double s && Math.Abs(s - Station(i)) <= 1e-9) continue;
+                    canonical = false;
+                    break;
+                }
+                double At(int i) => canonical ? h.Branch[i].CourseProgress.Value : Station(i);
                 for (int i = 1; i < ds.Length; i++)
                     segments.Add((h.Branch[i - 1], h.Branch[i], At(i - 1), At(i), h));
             }
