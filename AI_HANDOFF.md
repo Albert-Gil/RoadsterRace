@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.2 canonical track import | `unity/Assets/RoadsterRace/Core/Track/**`, `dotnet/**`, U2 plan and Next queue |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.2 validated
+
+- **Commits.** Claim `e83d951`, track importer, tests and U2 plan `ddc6eed`, then this docs-only release
+  (`[skip ci]`). The implementation push ran Linux .NET CI only. GitHub Pages, Capacitor IPA and Render did not deploy.
+- **Validated.** All ten imported U0.5 contracts match the corpus-2 SHA-256 index, including 783 ordered barrier
+  footprints. An independent JSON comparison matched every imported field and both float32 heightfields.
+  The one-coordinate mutation and registry version mismatch were rejected. Canonical tracks and historical fixtures
+  matched their claim baseline. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a2-verification-2026-12-18)
+- **Checks.** Windows and [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50288104679) locked
+  restore, Release build and all 34 tests passed. `pnpm typecheck`, `pnpm test` (1,791 passed, 19 skipped),
+  `pnpm build` and `pnpm test:legacy` (30/30) passed. Browser, duel, Unity Editor and device suites were outside
+  this Core import check.
+- **Unresolved.** Tick-by-tick replay remains the NET-02.2a integration gate. Q149 gates multi-car re-recording.
+  NET-02.3.2 and F10 retain iPhone IL2CPP checks. U2.0.1 and U2.0.2 still gate U2.1-G.
+  [OI-16](docs/OPEN_ISSUES.md) stays open.
+- **Next action.** NET-02.2a.3, Netcode, implement the geometry queries and match the TypeScript query vectors.
+  [Approved single-car port](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.1 validated
 
