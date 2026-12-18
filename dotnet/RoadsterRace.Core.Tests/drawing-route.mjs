@@ -15,7 +15,7 @@ const KEYS = new Set(['x', 'z', 'time', 'inputTime', 'y', 'courseProgress', 'sec
 const value = v => v ?? null;
 
 // Plain arrays in output order. Optional members are null when TypeScript omits them.
-function summary(result) {
+export function summary(result) {
   if (!result.ok) return { ok: false, message: result.message, point: result.point ? [result.point.x, result.point.z] : null };
   const r = result.route, d = result.drawing, xzt = p => [p.x, p.z, p.time];
   return {
@@ -78,7 +78,7 @@ function collect() {
 
 // IEEE doubles in order, null as canonical quiet NaN; strings are length-prefixed UTF-8;
 // absent lists are -1. RouteCompilerTests.Fingerprint writes the same stream.
-function fingerprint(s) {
+export function fingerprint(s) {
   const hash = createHash('sha256'), bytes = Buffer.alloc(8);
   const number = n => { bytes.writeDoubleLE(n ?? NaN); hash.update(bytes); };
   const text = t => { const b = Buffer.from(t ?? ''); number(b.length); hash.update(b); };

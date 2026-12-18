@@ -15,10 +15,10 @@ namespace RoadsterRace.Core.Tests
     // NET-02.2a.5: compiler v21 stage B against every U0.4 compile request (drawing-route.mjs).
     public sealed class RouteCompilerTests
     {
-        private static string Read(string dir, string file) =>
+        internal static string Read(string dir, string file) =>
             File.ReadAllText(Path.Combine(AppContext.BaseDirectory, dir, file));
 
-        private static Dictionary<string, RouteCompiler> Compilers()
+        internal static Dictionary<string, RouteCompiler> Compilers()
         {
             using var index = JsonDocument.Parse(Read("corpus-u2", "index.json"));
             var hashes = index.RootElement.GetProperty("trackChecksums").EnumerateObject()
@@ -27,7 +27,7 @@ namespace RoadsterRace.Core.Tests
             return catalog.Circuits.ToDictionary(c => c.Definition.Id, c => new RouteCompiler(c.Definition));
         }
 
-        private static DrawSample Decode(JsonElement row)
+        internal static DrawSample Decode(JsonElement row)
         {
             double? Optional(int i) => row[i].ValueKind == JsonValueKind.Null ? null : row[i].GetDouble();
             var point = new TrackPoint(row[0].GetDouble(), row[1].GetDouble(), Optional(4), row[6].GetString(), Optional(5));
@@ -35,7 +35,7 @@ namespace RoadsterRace.Core.Tests
         }
 
         // Same byte stream as fingerprint() in drawing-route.mjs.
-        private static string Fingerprint(RouteResult result, Func<RoutePoint, RoutePoint> point = null,
+        internal static string Fingerprint(RouteResult result, Func<RoutePoint, RoutePoint> point = null,
             Func<RouteHazard, double> hazardFrom = null)
         {
             using var bytes = new MemoryStream();
