@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | U2.R.4 single-car corpus-2 | `tools/duel-audit/`, `tools/determinism/`, `fixtures/net/corpus-u2/`, `tests/unit/`, U2 plan and Next queue |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — U2.R.4 validated
+
+- **Commits.** Claim `248712c`, corpus, recorder and plan `ea5d1ad`, then this docs-only release (`[skip ci]`). The corpus
+  push queued the [Pages verification and test-site deployment](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50199870142)
+  and [unsigned Capacitor IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50199870030). Render inputs match the
+  claim baseline.
+- **Validated.** All ten single-car races (22,793 ticks plus initial hashes) and 82 snapshots replay exactly under Q146.
+  The index contains the math set and ten canonical track digests. A second recording reproduced all 11 output files
+  byte-for-byte, and all 127 historical and canonical files matched their original bytes. Historical tick totals, press
+  schedules and event counts match. [Inventory and per-circuit differences](docs/plans/pending/unity-u2-delivery.md#u2r4-verification-2026-12-18)
+- **Checks.** Windows `pnpm typecheck`, `pnpm test` (1,791 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
+  focused harness/recorder/manifest tests (16/16), protected-output checks and raw SHA-256 comparisons passed. Local browser
+  and duel suites were outside the offline change. The Pages workflow includes hosted browser and duel checks.
+- **Unresolved.** Q149 gates multi-car re-recording. NET-02.3.2 and F10 retain iPhone IL2CPP checks. U2.0.1 and U2.0.2
+  remain prerequisites for U2.1-G. [OI-16](docs/OPEN_ISSUES.md) stays open.
+- **Next action.** NET-02.2a.1, Netcode, implement the C# state model and `stateHash` v1.
+  [Approved single-car port](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — U2.R.3 validated
 
