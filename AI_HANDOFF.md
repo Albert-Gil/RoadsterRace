@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | NET-02.2a.1 state model and stateHash v1 | `unity/Assets/RoadsterRace/Core/State/`, `dotnet/`, `fixtures/net/hash-vectors/`, `tools/duel-audit/`, U2 plan and queue |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — NET-02.2a.1 validated
+
+- **Commits.** Claim `1a34860`, state model, hash, vectors and plan `cf46b2c`, then this docs-only release
+  (`[skip ci]`). The implementation push triggered [Pages verification and test-site deployment](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50204361917)
+  and the [unsigned Capacitor IPA build](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50204361684). Both
+  were pending at handoff. Render inputs match the claim baseline.
+- **Validated.** C# matches TypeScript for five edge vectors and all 82 stored snapshots across ten corpus-2
+  circuits. Vectors regenerate byte-for-byte. Canonical tracks, historical fixtures and corpus-2 match the claim
+  baseline. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a1-verification-2026-12-18)
+- **Checks.** Windows .NET locked restore, Release build and tests (30/30), `pnpm typecheck`, `pnpm test`
+  (1,791 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30) and focused TypeScript tests (62/62)
+  passed. [Hosted Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50204361711) passed.
+  The Pages workflow covers browser and duel checks. Those suites and `pnpm duel:build` were outside the local change scope.
+- **Unresolved.** Tick-by-tick C# replay is the NET-02.2a integration gate. Q149 gates multi-car re-recording.
+  NET-02.3.2 and F10 retain iPhone IL2CPP checks. U2.0.1 and U2.0.2 still gate U2.1-G.
+  [OI-16](docs/OPEN_ISSUES.md) stays open.
+- **Next action.** NET-02.2a.2, Netcode, import the canonical tracks and check all ten digests.
+  [Approved single-car port](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)
 
 ### 2026-12-18 — ChatGPT/Codex (Netcode) — U2.R.4 validated
 
