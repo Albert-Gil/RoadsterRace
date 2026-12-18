@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Netcode) | 2026-12-18 | U2.R.3 shared math vectors | `fixtures/net/math-vectors/`, `tools/determinism/`, Node and .NET vector tests, U2 plan and queue, `AI_HANDOFF.md` |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — ChatGPT/Codex (Netcode) — U2.R.3 validated
+
+- **Commits.** Claim `26ea8cc`, vectors and tests `bd900f8`, historical manifest scanner `08b91a4`, then this
+  docs-only release (`[skip ci]`). The implementation push started the [Pages test-site verification and deployment](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50193094239),
+  still in progress at handoff. The [unsigned Capacitor IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50193094172)
+  completed. Server inputs remained byte-identical, so Render did not redeploy.
+- **Validated.** All eight Q146 functions matched 1,059,904 vectors on Windows and Linux x64, with NaN class equivalence
+  only. Four verified historical race replays supplied 10,329 calls. The one-bit, signed-zero, NaN and fused
+  `hypot` controls rejected the altered results. Canonical and historical fixtures, including the U0.2 manifest,
+  match the claim baseline. [U2.R.3 evidence](docs/plans/pending/unity-u2-delivery.md#u2r3-verification-2026-12-18)
+- **Checks.** Windows `pnpm typecheck`, `pnpm test` (1,786 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
+  and .NET locked restore, Release build and 28/28 tests passed. Linux x64 Node vector and .NET jobs passed. Standalone
+  browser and duel suites were outside the offline changes. Unity Editor, IL2CPP and physical devices were outside the
+  check. NET-02.3.2, F10, Q149 and [OI-16](docs/OPEN_ISSUES.md) retain their gates.
+- **Tools.** Used Node, Vitest, .NET, Git and GitHub Actions. GitHub connector readback verified Linux job results and
+  logs. Managed escalation enabled Git writes and the locked NuGet restore after sandbox error `NU1301`. There was no
+  local Linux distribution available.
+- **Next action.** U2.R.4, Netcode, Claude Code CLI with Sonnet at High effort. Record the single-car corpus-2 using the
+  native-realized track harness and separate output path. [Approved U2 plan](docs/plans/pending/unity-u2-delivery.md#u2r--shared-deterministic-math-q146-a)
 
 ### 2026-12-18 — ChatGPT/Codex (Developer) — U2.R.2 validated
 
