@@ -66,7 +66,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | ID | Role · agent | Work and scope | Exit gate | Blocked by |
 | --- | --- | --- | --- | --- |
 | NET-02.2a.1 | Netcode · Son-H | State model and `stateHash` v1 (moved here from NET-02.4: the hash is needed for every tick match). `State/**`, `fixtures/net/hash-vectors/`. | **Validated.** [TypeScript vectors and stored corpus-2 snapshots match](#net-022a1-verification-2026-12-18). | U2.R.4 |
-| NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`); import existing geometry, do not rebuild or regenerate it under the twin. Preserve float32 terrain height storage and widen on read (R8). `Track/**`. | Canonical-content checksum of each circuit equals the index | NET-02.2a.1 |
+| NET-02.2a.2 | Netcode · Son-H | Canonical track and collision-footprint import for all ten circuits (U0.5 contract, `fixtures/reference/tracks`). Preserve published geometry, float32 terrain height storage and widening on read (R8). `Track/**`. | **Validated.** [All ten canonical-content checksums match the corpus-2 index](#net-022a2-verification-2026-12-18). | NET-02.2a.1 |
 | NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | Query vectors from TS under the twin match exactly | NET-02.2a.2, U2.R.3 |
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`. | U0.4 drawing fixtures match within manifest tolerances | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | Same fixtures; hazard fixtures match | NET-02.2a.4 |
@@ -270,3 +270,18 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   regenerate byte-for-byte, and canonical tracks and historical fixtures match the claim baseline.
 - NET-02.2a.2 takes track import next. Tick-by-tick simulation replay remains the NET-02.2a integration gate.
   Q149 and the NET-02.3.2/F10 device checks remain open.
+
+## NET-02.2a.2 verification (2026-12-18)
+
+- [TrackCatalog.Load](../../../unity/Assets/RoadsterRace/Core/Track/TrackCatalog.cs) reads the U0.5 registry in order
+  and checks each contract's UTF-8 SHA-256 against [corpus-2](../../../fixtures/net/corpus-u2/index.json) after
+  normalizing CRLF to LF. It imports the published geometry, including the 783 ordered barrier footprints, support
+  and surface data, gate rules, and derived road and branch edges.
+- [TrackCatalogTests](../../../dotnet/RoadsterRace.Core.Tests/TrackCatalogTests.cs) matched every imported field
+  against a separate JSON reader for all ten circuits. The Tahoe and Yosemite heightfields matched cell by cell
+  after little-endian float32 decoding and binary64 widening. A one-coordinate barrier mutation and a registry
+  version mismatch were rejected. A CRLF checkout produced all ten expected digests.
+- All 138 files under `fixtures/reference`, `fixtures/net/corpus` and `fixtures/net/corpus-u2` matched the claim
+  baseline byte for byte. The full fixture trees and web and server sources also matched the baseline in Git.
+- NET-02.2a.3 takes the geometry queries next. NET-02.2a retains tick-by-tick integration verification.
+  Unity Editor, iPhone IL2CPP and physical devices were outside this check.

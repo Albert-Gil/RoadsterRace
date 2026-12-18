@@ -34,7 +34,7 @@ dotnet build RoadsterRace.slnx -c Release --no-restore
 dotnet test RoadsterRace.slnx -c Release --no-build
 ```
 
-Expected last line: `Passed!  - Failed: 0, Passed: 26 ...`.
+The last line reports the total. The passing suite has zero failures or skips.
 
 ## Rules for NET-02.2 onward
 
@@ -45,6 +45,17 @@ Expected last line: `Passed!  - Failed: 0, Passed: 26 ...`.
   (Q146 A, [why](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md)). `Math.Sqrt`, `Abs`, `Floor` and `Ceiling` are exact
   and stay. `tan` and `sign` are used only to build tracks, which are imported, not rebuilt.
 - Unity may be absent from CI forever: nothing here may reference `UnityEngine` (a test enforces it).
+
+## Canonical tracks (NET-02.2a.2)
+
+Pass `TrackCatalog.Load` the U0.5 track index JSON, the corpus-2 index's `trackChecksums` map and a reader for the
+track filenames. The [importer](../unity/Assets/RoadsterRace/Core/Track/TrackCatalog.cs) verifies LF-normalized UTF-8
+SHA-256 before decoding each contract. It exposes the published tracks in index order with their collision footprints,
+gate rules and derived edges. Coordinates and profiles use binary64. Terrain heights use row-major float32 storage,
+with `ReadHeight(col, row)` widening to binary64.
+
+`dotnet test RoadsterRace.slnx -c Release --filter FullyQualifiedName~TrackCatalogTests` checks both indexes, every
+imported field and all heightfield cells using the same fixture files as the TypeScript harness.
 
 ## Shared math (U2.R.1, Q146)
 
