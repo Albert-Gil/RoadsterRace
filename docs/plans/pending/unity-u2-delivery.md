@@ -59,7 +59,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | U2.R.1 | Netcode · Opus-H | **Closed 2026-12-17** ([record](#u2r1-closure-2026-12-17)). Shared C# `Sin`, `Cos`, `Atan2`, `Exp`, two-argument `Hypot`, JS-semantics `Round`, `Min`/`Max` (2, 3, 5 and array/span forms, including empty identity) built from IEEE basic operations, no platform transcendental calls or FMA; `unity/Assets/RoadsterRace/Core/Determinism/**` (include .meta files), `dotnet/**` tests and algorithm spec in `dotnet/README.md` (update its Q146 list). R1–R6 in the inventory apply: JS ties toward +∞ and negative zero, signed-zero/NaN propagation, `atan2` branch cut, `Hypot` infinity takes precedence over NaN. `tan`/`sign` excluded; live web and canonical track fixtures untouched. | High-precision error over at least sin ±222 rad, cos ±11.3 rad, exp [-49.5, 0], actual hypot/atan2 domains (hypot args up to 413 m); edge cases ±0, subnormal, huge, NaN, infinities, exact round ties, empty/mixed-zero min/max and actual arities covered; .NET tests green on Linux CI | U2.R.0 |
 | U2.R.2 | Developer · Sol-H | **Validated 2026-12-18** ([record](#u2r2-verification-2026-12-18)). JavaScript twin of all eight Q146 functions and isolated Math-injection harness in `tools/determinism/**`, `tests/unit/determinism-*`; extend `tools/duel-audit/math-probe.mjs` and the matching C# probe with two-arg hypot, actual JS round and array min/max coverage. Follow the [C# implementation and specification](../../../dotnet/README.md#shared-math-u2r1-q146) operation by operation: construct powers of two from exponent bits via typed arrays, not `**`; use multiplication and floor for shifts beyond 32 bits in `ReduceLarge` (values <2^53). Compare NaN by class, not payload/sign bits; preserve exact signed-zero and all other result bits. Load and fully realize all ten canonical circuits and every lazy field with native V8 Math **before** installing the twin; check canonical-content checksums against `fixtures/reference/tracks/` before/after, prevent any late lazy track construction under the twin, use the same realized tracks in route/race/CPU harnesses. No `src/**` or historical fixture changes. | Twin unit tests; all ten canonical track checksums match contract before and after injection; a premature-injection/geometry-drift negative control fails; `pnpm test` unchanged; no live-web math or historical-fixture diff | U2.R.1 |
 | U2.R.3 | Netcode · Son-H | **Validated 2026-12-18** ([record](#u2r3-verification-2026-12-18)). Shared vectors `fixtures/net/math-vectors/`; .NET and Node tests read the same file for all eight functions, including captured corpus arguments and R1–R6 edge cases: mixed signed-zero min/max pairs, 2/3/5 and array/empty forms (spreads up to 626), atan2(±0, negative x), hypot zeros/large/small/infinity/NaN, round exact ties and [-0.5, 0). Preserve bit patterns including signed zero and explicit nonfinite encoding; NaN alone is compared by class (C# and V8 NaN sign/payload can differ), as specified by U2.R.1. | 0 bit mismatches (NaN class equivalence only) over at least 10^6 vectors including actual corpus arguments and targeted edges; negative control fails; no FMA-sensitive divergence on Linux x64 (iPhone leg NET-02.3.2); canonical track and historical fixtures unchanged | U2.R.2 |
-| U2.R.4 | Netcode · Son-H | Corpus-2: re-record the 1p races under the twin into `fixtures/net/corpus-u2/` using `tools/duel-audit/record-net-corpus.mjs` (add explicit separate output option; never invoke its historical default for corpus-2). Use fully realized canonical tracks from U2.R.2; historical `fixtures/net/corpus/**` and `fixtures/reference/**` read-only. | Index records math set and canonical track checksums; tests assert historical corpus and reference fixtures byte-identical; report differences vs historical 1p corpus | U2.R.3 |
+| U2.R.4 | Netcode · Son-H | **Validated 2026-12-18** ([record](#u2r4-verification-2026-12-18)). The recorder's explicit `--output` mode uses native-realized canonical tracks and the Q146 twin to record the ten single-car races in `fixtures/net/corpus-u2/`. | Index records math set and canonical track checksums. Historical corpus and reference fixtures match their prior bytes. Differences against historical single-car races are recorded below. | U2.R.3 |
 
 ### NET-02.2a · single car
 
@@ -224,3 +224,34 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   claim baseline. The offline U0.2 manifest scanner excludes the new U2 vector set so the historical manifest and
   its negative controls still cover the original fixture sets. Live application, server and Unity assets match the
   same baseline. Next is U2.R.4, recording the single-car corpus-2 to its separate fixture directory.
+
+## U2.R.4 verification (2026-12-18)
+
+- [Corpus-2 index](../../../fixtures/net/corpus-u2/index.json) records Q146 v1 and its eight functions, all ten canonical
+  track SHA-256 digests from the harness, and ten single-car, one-lap races (407,227 compressed bytes). The harness verifies
+  the track index and the same realized tracks before and after injecting the twin. All 22,793 ticks plus ten initial
+  hashes and every stored snapshot replay exactly under the twin on Windows x64, Node 24.20.0.
+- Run `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/record-net-corpus.mjs --output <new-directory>`
+  from the repository root. Supply a fresh path with an existing parent outside `fixtures` to reproduce a committed corpus.
+  The second recording matched all 11 output files by raw SHA-256. The CLI rejects protected directories and existing
+  output. All 127 historical and canonical files under `fixtures/net/corpus/` and `fixtures/reference/` matched their
+  pre-recording raw SHA-256 digests. The U0.2 manifest test still checks its original fixture sets.
+- Against the historical single-car recordings, drawn samples, ability schedules, versions, race lengths in ticks and
+  event totals match. Seven finish times differ by at most `1.28e-13 s`. The twin changes 20,974 of 22,803 state hashes and
+  68 of 82 stored snapshots. The first different hash for each circuit is listed here.
+
+| Circuit ID | First different tick | Different hashes |
+| --- | ---: | ---: |
+| `canyon-south-rim` | 233 | 2,284 |
+| `capitan-yosemite` | 1 | 2,212 |
+| `coastal-launch` | 1 | 1,203 |
+| `golden-gate` | 328 | 1,693 |
+| `la-nights` | 153 | 2,651 |
+| `lax` | 429 | 2,956 |
+| `orbital-launchyard` | 315 | 1,241 |
+| `san-diego-fleet` | 1 | 2,175 |
+| `santa-monica` | 0 | 2,936 |
+| `snowy-tahoe` | 1 | 1,623 |
+
+- NET-02.2a.1 starts the single-car C# port. Multi-car recording waits for the Q149 ruleset decision and its implementation.
+  NET-02.3.2 and F10 still govern iPhone IL2CPP verification. U2.1-G retains its device and presentation prerequisites.
