@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../RoadsterRace.Core/RoadsterRace.Core.csproj" />
+    <None Include="../../fixtures/net/math-vectors/q146-v1.bin.gz" Link="q146-v1.bin.gz" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
