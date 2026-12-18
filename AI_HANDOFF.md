@@ -7,8 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-18 | NET-02.2a.5 verification, then NET-02.2a.6 ground dynamics (owner-approved plan; D1–D4 A) | `unity/Assets/RoadsterRace/Core/Vehicle/**`, `dotnet/RoadsterRace.Core.Tests/**`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
-
+| none | 2026-12-18 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -31,6 +30,38 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — Claude Code (Netcode) — NET-02.2a.5 reproduction and NET-02.2a.6 ground dynamics
+
+- **Commits.** Claim `06a60aa`; .5 reproduction record `5764e32`; port, vectors and plan `a1646f4`; this docs-only release (`[skip ci]`).
+  Only [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50322740840) ran on `a1646f4` (green).
+  No Pages, Capacitor IPA or Render deployment (CI-01 ignored paths; no `server/` change). The pre-existing
+  `tools/launch-codex.ps1` change is still uncommitted.
+- **Completed.** The owner asked for both items in one session and approved D1–D4 A.
+  - **NET-02.2a.5:** I reran the vectors, the .NET tests and a negative control. This is not an independent check, so
+    the row stays review pending ([record](docs/plans/pending/unity-u2-delivery.md#net-022a5-verification-2026-12-18)).
+  - **NET-02.2a.6:** the ground path of `integrate` is ported to `unity/Assets/RoadsterRace/Core/Vehicle/`. Hop,
+    Thrust, flight and recovery throw until .7 and .8.
+    The exit gate changed to every pure-ground substep (D1 A), and per-tick hashes move to the NET-02.2a row
+    ([evidence](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18)).
+- **Findings (verified).**
+  - All 35,041 pure-ground substeps match the Q146 twin bit for bit: ten corpus-2 races with every tick hash
+    reproduced, plus six barrier races (208 contact substeps, 13 collision events).
+  - Read tracing proved 25 checkpoint fields untouched. The C# test fills them with junk values and still matches.
+  - Both negative controls fail as intended.
+  - Native V8 was not compared, and San Diego Fleet has no barrier line.
+- **Checks.**
+  - Vector reproductions: `vehicle-ground.mjs` and `drawing-route.mjs`.
+  - Windows locked restore, Release build (0 warnings), 48/48 .NET tests.
+  - `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` 30/30.
+  - Not run: duel suites and `pnpm duel:build` (no `server/`, `src/online` or `src/duels` change), Unity Editor,
+    iPhone IL2CPP, devices.
+- **Open.**
+  - The NET-02.2a.7 gate ("per-tick hashes") has the same problem as .6 had; the PM may want to restate it.
+  - Q149, NET-02.3.2/F10, U2.0.1/.2 and [OI-16](docs/OPEN_ISSUES.md) are unchanged.
+- **Next action.** Codex Netcode verification of NET-02.2a.5 and .6: run both `.mjs` reproductions in
+  `dotnet/RoadsterRace.Core.Tests/` and `dotnet test dotnet/RoadsterRace.slnx -c Release`. Then NET-02.2a.7
+  ([plan](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)).
 
 ### 2026-12-18 — Claude Code (Netcode) — NET-02.2a.5 compiler v21 stage B implemented
 
