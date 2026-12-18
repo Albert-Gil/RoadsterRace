@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-18 | NET-02.2a.5 compiler v21 stage B (owner-approved plan; D1 A, D2 A, D3 A) | `unity/Assets/RoadsterRace/Core/Route/**`, `dotnet/RoadsterRace.Core.Tests/**`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-18 | — | — |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
@@ -31,6 +31,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-18 — Claude Code (Netcode) — NET-02.2a.5 compiler v21 stage B implemented
+
+- **Commits.** Claim `bfe9919`; port, vectors and plan updates `ec88ad8`; this docs-only release (`[skip ci]`). Only
+  [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50311360806) ran on `ec88ad8` (green). No Pages,
+  Capacitor IPA or Render deployment (CI-01 ignored paths). Pre-existing `tools/launch-codex.ps1` change left uncommitted.
+- **Completed.** Owner-approved plan (D1 A, D2 A, D3 A). `RouteCompiler.Compile` in `unity/Assets/RoadsterRace/Core/Route/` ports
+  the rest of `compileRoute`: gate trim and close, lap validation, join, filters, supports and deck crossings, Hop approvals,
+  route contacts and hazard spans. No Geometry, web, server or fixture changes. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a5-verification-2026-12-18).
+- **Findings (verified).** All 153 U0.4 compile digests (103 accepted, 50 rejected, 18 hazard routes) match the Q146 twin in .NET.
+  Versus native V8: identical outcomes, messages and hazard, jump and Hop IDs; numeric differences ≤1.5e-12. Exception: San Diego Fleet
+  route points about 9–21 m after the start take a different nearest-road progress (up to 2.55 m); positions and sections agree. NET-02.2a replay will show whether it matters.
+- **Checks.** Windows locked restore, Release build (0 warnings), 45/45 .NET tests; both vector reproductions; pnpm typecheck,
+  test (1,792 passed, 19 skipped), build, test:legacy 30/30; negative controls fail as intended. Not run: duel suites and
+  `pnpm duel:build` (no `server/`, `src/online` or `src/duels` change), Unity Editor, iPhone IL2CPP, devices.
+- **Open.** Q149, NET-02.3.2/F10 device checks, U2.0.1/.2 before U2.1-G, [OI-16](docs/OPEN_ISSUES.md) unchanged.
+- **Next action.** NET-02.2a.5 verification (Codex Netcode, as for .1–.4): rerun `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/drawing-route.mjs`
+  and `dotnet test dotnet/RoadsterRace.slnx -c Release`, then NET-02.2a.6 ([plan](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)).
 
 ### 2026-12-18 — ChatGPT/Codex (Developer) — DASH-01 local dashboard
 
