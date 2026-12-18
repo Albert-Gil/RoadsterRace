@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-18 | — | — |
+| ChatGPT/Codex (Netcode) | 2026-12-18 | U2.R.4 single-car corpus-2 | `tools/duel-audit/`, `tools/determinism/`, `fixtures/net/corpus-u2/`, `tests/unit/`, U2 plan and Next queue |
 
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
