@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-18 | NET-02.2a.5 independent compiler review | docs/reviews/2026-12-18-codex-net-02-2a-5.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-19 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-19 — ChatGPT/Codex (Reviewer) — NET-02.2a.5 independent review
+
+- **Commits.** Claim `909f10a`, [review and index](docs/reviews/2026-12-18-codex-net-02-2a-5.md) `514b6a9`, then this docs-only release with `[skip ci]`. No Pages, IPA or Render deployment intended. Existing launcher edit untouched.
+- **Verdict.** Q146 parity passed for `ec88ad8`. All 153 compile digests matched, including 18 hazard routes. P2 F1 awaits author response. Both compilers reject a continuous Launchsite stroke lifted 36.46 m early. Fleet's 2.549 m native progress difference remains for NET-02.2a replay. Plans unchanged under Reviewer scope.
+- **Checks.** Stage B vectors, locked restore, Release build and 48/48 .NET tests, independent Node and C# prefix probes, pnpm typecheck, test (1,792 passed, 19 skipped), build and legacy (30/30), links and diff checks passed. Browser, duels, server build, Editor and devices outside scope. Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open.
+- **Tools.** Read and applied the advertised plugin-management skill for directory searches. Checked Work skills, connectors and MCP resources, used GitHub reads, git and gh. Local Codex CLI listed no marketplace plugins or configured MCP servers. Unity skills were advertised and CLI present. U2 uses pure .NET here. No csharp-ls on PATH, so used compiler diagnostics. Authorized retries resolved sandbox FETCH_HEAD denial and NuGet TLS error NU1301. No delegation.
+- **Next action.** NET-02.2a.6 independent ground dynamics verification on Codex CLI, GPT-6.3 Astra High, using the [U2 evidence and reproduction](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18).
 
 ### 2026-12-18 — ChatGPT/Codex (Reviewer) — Dashboard refresh and release
 
