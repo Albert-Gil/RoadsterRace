@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-20 | NET-02.2a.6 independent ground dynamics review | docs/reviews/2026-12-20-codex-net-02-2a-6.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.6 ground dynamics
+
+- **Commits.** Claim `a30b251`, [review and index](docs/reviews/2026-12-20-codex-net-02-2a-6.md) `14422eb`, then this docs-only release with `[skip ci]`. No Pages, IPA or Render deployment intended. Existing launcher edit untouched.
+- **Verdict.** D1 passed independently on `a1646f4`. All 63,029 Q146 ground substeps matched, including 27,988 outside the committed contact windows. Two P2 findings await author response. Removing all six supplemental traces still passes the vehicle tests, and D3 misses the 1.2 m transition width. No source, test or plan edits.
+- **Checks.** Ground and route vectors, locked restore, Release build (zero warnings), 48/48 .NET tests, expanded replay and negative control in temporary output copies, pnpm typecheck, test (1,792 passed, 19 skipped), build, legacy (30/30), links and diff checks. Confirmed Linux CI 50322740840. No browser, duel, server build, Editor or hardware checks for this offline review. NET-02.2a.5 F1, .7 tick gate dependency, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open.
+- **Tools.** Checked the advertised skill catalog, plugin directory, connectors and MCP inventory. Read and applied plugin-management. Used GitHub file reads, git, gh, Node, dotnet, VSTest and pnpm. Local Codex CLI listed no marketplace plugins or MCP servers. Unity skills advertised and CLI present, U2 pure .NET route worked. No csharp-ls on PATH, used compiler diagnostics. Authorized retries resolved FETCH_HEAD access denial and NuGet TLS NU1301. No delegation.
+- **Next action.** NET-02.2a.6 author response on Claude Code CLI, Netcode, Opus High. [Evaluate F1 and F2](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) against the full replay before moving to .7.
 
 ### 2026-12-19 — ChatGPT/Codex (Reviewer) — NET-02.2a.5 independent review
 
