@@ -15,6 +15,11 @@ These rules apply to every agent; the product rules below them still apply in fu
   claim gives the owner the claim bundle first and waits until GitHub shows it. A push to `main` deploys GitHub Pages
   (and Render for `server/` changes): push only after the item's checks pass and say in the handoff what it deploys.
   Release the same way: push the release commit and confirm the holder reads `none`.
+- **Read-only dashboard refresh (owner 2026-12-20):** A status-only dashboard refresh may read the published holder,
+  GitHub `main` and its project records, local files and read-only GitHub status without claiming or releasing a turn,
+  even while another agent holds it. It must not edit project records, run a formal review, commit, push or change
+  GitHub. Identify the source, revision and refresh time; flag stale, unavailable, local-only or conflicting data.
+  Any implementation, documentation change or formal review still requires the published claim and usual gates.
 - **Where things live:** plans and status in [`docs/plans/`](docs/plans/PROGRESS.md) (one plan per file, `pending/` →
   `archive/`); current architecture in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md); decisions in
   [`docs/adr/`](docs/adr/README.md); benchmarks in [`docs/benchmarks/`](docs/benchmarks/README.md); open technical issues
