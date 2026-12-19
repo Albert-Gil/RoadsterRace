@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-20 | Owner-authorized read-only dashboard refresh exception | AGENTS.md and AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — ChatGPT/Codex (PM) — Read-only dashboard refresh exception
+
+- **Commits.** Claim `c63e7e3`, owner-authorized working-agreement exception `5e72f95`, then this docs-only release [skip ci]. No Pages, IPA or Render deployment intended.
+- **Completed.** Status-only dashboard refreshes may read project records and GitHub without a claim, including while a turn is held; they cannot modify records or GitHub, commit, push or conduct a formal review. Source, revision, time and uncertainty remain explicit. Implementation and review claims are unchanged.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build`, agreement diff and 32 KiB limit passed. Browser, duel, legacy and device checks not run for this documentation-only change. Existing `tools/launch-codex.ps1` modification remains untouched.
+- **Open.** NET-02.2a.5 F1 and .6 F1/F2 await author response; Q149, the .7 tick gate, U2.0.1/.2 and OI-16 remain open. The queue's .5/.6 review status is stale versus the newer handoffs and reviews.
+- **Next action.** NET-02.2a.6 author response: Claude Code CLI, Netcode, Opus High; evaluate [F1 and F2](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) against the full replay.
 
 ### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.6 ground dynamics
 
