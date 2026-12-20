@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-20 | NET-02.2a.8 recovery review of 52c7a58 | docs/reviews/2026-12-20-codex-net-02-2a-8.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Codex (Reviewer) — NET-02.2a.8 recovery review
+
+- **Commits.** Claim `54d38b1`, index scope `e4ab259`, [review](docs/reviews/2026-12-20-codex-net-02-2a-8.md) `744ff32`
+  of `52c7a58`, then this release. Documentation only, no Pages, IPA or Render deployment. Launcher edit preserved.
+- **Verdict.** No findings. All 55 traces and 21,929 calls matched Q146, including all 18 .7 stops. Confirmed
+  71 hazard, 42 repeat and 86 back resets and the penalty holds. Separate synthetic checks agreed for blocked repeat
+  and waiting. Neither occurs in the fixture. Multi-car occupancy and release remain with NET-02.2b.
+- **Checks.** Recovery generator without `--write`, Release .NET 54/54, focused replay, independent TypeScript assertions,
+  pnpm typecheck, test (1,792 passed, 19 skipped), build, changed links and whitespace passed. Confirmed Linux run
+  [50685879263](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50685879263). No legacy, browser, duel or server
+  build (unchanged), native V8 comparison, Unity Editor, IL2CPP or device checks.
+- **Open.** NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain separate.
+- **Next action.** Netcode takes [NET-02.2a integration](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car)
+  for `commitMotion`, the grid, full single-car per-tick hashes and first-divergence reporting.
 
 ### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.8 recovery
 
