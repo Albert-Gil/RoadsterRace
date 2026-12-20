@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.8 handoff correction (CI evidence) | `AI_HANDOFF.md` |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -33,8 +33,10 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.8 recovery
 
-- **Commits.** Claim `e05971c`, implementation `52c7a58`, then this release with `[skip ci]`. The push runs only the Linux .NET CI
-  (dotnet-core.yml paths: `dotnet/**`, `unity/Assets/RoadsterRace/Core/**`). No Pages, IPA or Render deploy. Launcher edit untouched.
+- **Commits.** Claim `e05971c`, implementation `52c7a58`, release `4299984`, then a claim `e4bc63e` and this release to correct the CI note,
+  both `[skip ci]`. The release was pushed with the implementation, so its `[skip ci]` skipped the push CI. A manual dispatch of the Linux
+  .NET CI on `4299984` (implementation included) [passed](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50685879263). No Pages,
+  IPA or Render deploy. Launcher edit untouched.
 - **Preconditions confirmed on `main` (7644371).** Codex [round 2](docs/reviews/2026-12-20-codex-net-02-2a-7-round-2.md) closed .7
   F1/F2, the queue still listed .8 as next and the holder read `none`. NET-02.2a.5 F1 is still open (the hazard spans this port
   consumes come from that compiler; the port does not depend on the F1 case).
@@ -52,7 +54,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   The turn also edited `VehicleFlightTests.cs` (its 18 null-digest substeps now require a recovery, not an exception; two helpers became
   internal), the test csproj, the `CarSimulation` call sites and the .7 row and limits in the plan (confirmed closed). PROGRESS.md row 1
   only; its intro paragraph (PM text) still says .7 next.
-- **Checks.** Release build (0 warnings), .NET 54/54 (3 new), recovery and flight vectors regenerated without `--write` (byte-identical),
+- **Checks.** Linux .NET CI (manual dispatch, above), Release build (0 warnings), .NET 54/54 on Windows (3 new), recovery and flight vectors regenerated without `--write` (byte-identical),
   pnpm typecheck, test (1,792 passed, 19 skipped), build, `git diff --check`, relative links of the edited docs. Not run: legacy (no TS
   change), duel suites and `duel:build` (no online or server change), Unity Editor, IL2CPP, device, native V8.
 - **Unresolved.** Limits in the plan: `commitMotion` and per-tick hashes stay with NET-02.2a; no vector sets `recoveryWaiting` or reaches
