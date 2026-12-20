@@ -76,3 +76,4 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [NET-02.2a.5](2026-12-18-codex-net-02-2a-5.md) | Compiler v21 stage B passed Q146 parity. One inherited P2 early-lift rejection awaits author response. |
 | [NET-02.2a.6](2026-12-20-codex-net-02-2a-6.md) | All 63,029 ground substeps matched Q146. Two P2 findings on barrier coverage and surface transition checks; both accepted and fixed by the author 2026-12-20. |
 | [NET-02.2a.6 round 2](2026-12-20-codex-net-02-2a-6-round-2.md) | F1 and F2 closed. Independent replay passed and the tests detected the missing LAX trace and each width change. No new findings. |
+| [NET-02.2a.7](2026-12-20-codex-net-02-2a-7.md) | All 97,009 flight-suite digests and 19 recovery stops matched. Two P2 findings on Hop case selection and coverage assertions await response. |
