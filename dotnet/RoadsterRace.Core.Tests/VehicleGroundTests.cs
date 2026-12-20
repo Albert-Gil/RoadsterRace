@@ -116,7 +116,19 @@ namespace RoadsterRace.Core.Tests
         private sealed class Totals
         {
             public int Races, Steps, Collisions, Events;
+            public readonly Dictionary<string, int> PerRace = new Dictionary<string, int>();
         }
+
+        // Review F1 (2026-12-20): every race and its full substep count are pinned, so a dropped or truncated trace fails.
+        private static readonly Dictionary<string, int> ExpectedSteps = new Dictionary<string, int>
+        {
+            ["canyon-south-rim-1p-1l"] = 3602, ["capitan-yosemite-1p-1l"] = 3548, ["coastal-launch-1p-1l"] = 1920,
+            ["golden-gate-1p-1l"] = 3167, ["la-nights-1p-1l"] = 4130, ["lax-1p-1l"] = 5077,
+            ["orbital-launchyard-1p-1l"] = 2431, ["san-diego-fleet-1p-1l"] = 2861, ["santa-monica-1p-1l"] = 3897,
+            ["snowy-tahoe-1p-1l"] = 2702,
+            ["coastal-launch-barrier"] = 2510, ["santa-monica-barrier"] = 4337, ["canyon-south-rim-barrier"] = 5381,
+            ["snowy-tahoe-barrier"] = 4189, ["capitan-yosemite-barrier"] = 4980, ["lax-barrier"] = 8297,
+        };
 
         private Totals Replay(Func<string, JsonElement, int, bool> corrupt = null)
         {
@@ -190,6 +202,7 @@ namespace RoadsterRace.Core.Tests
                     totals.Steps++;
                     index++;
                 }
+                totals.PerRace[id] = index;
                 totals.Races++;
             }
             return totals;
@@ -201,6 +214,10 @@ namespace RoadsterRace.Core.Tests
             var totals = Replay();
             output.WriteLine($"races {totals.Races}, ground substeps {totals.Steps}, collision events {totals.Collisions}");
             Assert.Equal(16, totals.Races);
+            Assert.Equal(ExpectedSteps.OrderBy(e => e.Key, StringComparer.Ordinal),
+                totals.PerRace.OrderBy(e => e.Key, StringComparer.Ordinal));
+            Assert.Equal(63029, totals.Steps);
+            Assert.Equal(13, totals.Collisions);
         }
 
         [Fact]
@@ -230,6 +247,50 @@ namespace RoadsterRace.Core.Tests
                 Assert.Equal(profile.Loose, far.Surface);
             }
         }
+
+        // Review F2 (2026-12-20): the endpoints above clamp, so sample inside the grip transition. On a circuit with no
+        // sections, decks, paved areas, jumps or Hop branches the blend depends only on the centreline distance. Take the
+        // longest straight and step 0.6 m beyond the vehicle-clear edge on each side; a side where another part of the
+        // road is nearer is skipped. The expected blend uses VehicleRules.SurfaceTransition, so either copy changing fails.
+        [Fact]
+        public void RulesMatchTheGeometryTransitionWidth()
+        {
+            int checkedSides = 0;
+            foreach (var circuit in Circuits().Values.OrderBy(c => c.Track.Id, StringComparer.Ordinal))
+            {
+                var track = circuit.Track;
+                if (track.Sections != null || track.Decks != null || track.PavedAreas != null || track.Jumps != null ||
+                    track.HopShortcuts != null) continue;
+                var profile = VehicleRules.Surface(track);
+                double edge = (track.RoadWidth - track.CarWidth) / 2;
+                var line = track.Centerline;
+                int longest = Enumerable.Range(1, line.Count - 1)
+                    .OrderByDescending(i => Math.Sqrt(Square(line[i].X - line[i - 1].X) + Square(line[i].Z - line[i - 1].Z))).First();
+                TrackPoint a = line[longest - 1], b = line[longest];
+                double length = Math.Sqrt(Square(b.X - a.X) + Square(b.Z - a.Z));
+                foreach (int side in new[] { 1, -1 })
+                {
+                    double offset = side * (edge + .6);
+                    var p = new TrackPoint((a.X + b.X) / 2 - (b.Z - a.Z) / length * offset, (a.Z + b.Z) / 2 + (b.X - a.X) / length * offset);
+                    double excess = circuit.Queries.Centerline.Project(p).Distance - edge;
+                    if (Math.Abs(excess - .6) > 1e-9) continue;
+                    double blend = excess / VehicleRules.SurfaceTransition;
+                    Assert.InRange(blend, .4, .6);
+                    var sample = circuit.Queries.SampleSurface(p);
+                    string label = $"{track.Id} side {side}";
+                    Assert.True(blend == sample.SandAmount, $"{label}: blend {sample.SandAmount}, expected {blend}");
+                    Assert.Equal(Lerp(profile.Grip, profile.LooseGrip, blend), sample.Grip);
+                    Assert.Equal(Lerp(VehicleRules.AsphaltResponse, VehicleRules.SandResponse, blend), sample.Response);
+                    Assert.Equal(profile.Drag, sample.Drag);
+                    Assert.Equal(profile.Loose, sample.Surface);
+                    output.WriteLine($"{label}: excess {excess}, blend {blend}");
+                    checkedSides++;
+                }
+            }
+            Assert.True(checkedSides > 0, "no transition sample");
+        }
+
+        private static double Square(double v) => v * v;
 
         private static double Lerp(double a, double b, double t) => a + (b - a) * t;
 

@@ -22,7 +22,7 @@ import { runDeterministicTask } from '../../tools/determinism/harness.ts';
 const CORPUS = new URL('../../fixtures/net/corpus-u2/', import.meta.url);
 const PRIVATE = ['queuedThrust', 'queuedHop', 'lastSafeDistance', 'stuckTicks', 'lastCollisionTick', 'collisionNearbyUntil',
   'progressAnchor', 'invalidFlight', 'lastRecoveryDistance', 'gridPending', 'lapIncidents'];
-const BARRIER_TICKS = 4800, WINDOW = 60;
+const BARRIER_TICKS = 4800;
 
 // Numbers that JSON cannot carry are strings, as in the corpus snapshots.
 const encode = v => typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? (Object.is(v, -0) ? '-0' : String(v)) : v;
@@ -159,10 +159,11 @@ export default async function twin({ circuits }) {
     }
     return copy;
   };
-  // Barrier races keep only the substeps within WINDOW ticks of a barrier contact; the corpus races keep every one.
+  // Corpus races and barrier races with a barrier contact keep every substep (review F1: a contact window would miss
+  // the three-second blocked-target search); barrier races with no contact are dropped.
   const output = races.map(race => {
-    const contacts = race.steps.filter(step => step.contact).map(step => step.tick);
-    const chosen = race.source === 'corpus' ? race.steps : race.steps.filter(step => contacts.some(t => Math.abs(step.tick - t) <= WINDOW));
+    const contact = race.steps.some(step => step.contact);
+    const chosen = race.source === 'corpus' || contact ? race.steps : [];
     return { ...race, steps: chosen };
   }).filter(race => race.steps.length).map(race => {
     let last = {};

@@ -70,7 +70,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.3 | Netcode · Opus-H | Geometry queries: exact nearest-segment grid, road edges, support, terrain, elevation, surface grip, capsule vs barrier. `Geometry/**`, `fixtures/net/query-vectors/`. | **Validated.** [Exact TypeScript twin query matches](#net-022a3-verification-2026-12-18). | NET-02.2a.2, U2.R.3 |
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18); reproduced by the implementer 2026-12-18 (not independent). | NET-02.2a.4 |
-| NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review pending.** Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
+| NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
 | NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
 | NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
@@ -393,15 +393,15 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   Q146 worker after native track realization.
   - It replays the ten corpus-2 races; every tick hash must match the corpus.
   - It adds one barrier race per circuit, using the corpus recorder's inside-corner hazard search with a cheap contact
-    pre-filter and no presses. San Diego Fleet has no such line. The six barrier races that hit a barrier keep only the
-    substeps within 60 ticks of a contact.
+    pre-filter and no presses. San Diego Fleet has no such line. The six barrier races that hit a barrier keep every
+    substep (review F1, 2026-12-20; the first cut kept only ±60 ticks around each contact, 1,706 of 29,694).
   - Read tracing on every recorded call finds 25 checkpoint fields that pure-ground substeps never read or write, such
     as flight, lap and recovery fields, `time`, `lineError` and `slipAngle`.
   - Each substep stores its input as a change from the previous result over the other fields. The result is a
     stateHash v1 digest: tick `2·tick+substep`, the excluded fields masked, and the returned point's height and progress
     as two named contact entries. Events are stored verbatim.
-  - Output: `vehicle-ground.json.gz`, 997 KB, 16 races, 35,041 substeps, 208 with barrier contact and 13 collision
-    events. 23 substeps that launched or fell were left out.
+  - Output: `vehicle-ground.json.gz`, 1.69 MB (was 997 KB), 16 races, 63,029 substeps (33,335 corpus, 29,694 barrier),
+    208 with barrier contact and 13 collision events. 23 substeps that launched or fell were left out.
   - Reproduce with `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/vehicle-ground.mjs`
     (add `--write` only for regeneration).
 - **Results.** [VehicleGroundTests](../../../dotnet/RoadsterRace.Core.Tests/VehicleGroundTests.cs) recompiles every line
@@ -411,6 +411,11 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
     `canyon-south-rim-1p-1l` tick 654 (reverted).
   - A third test keeps the grip, response, drag and surface names of `SupportQueries.SampleSurface` equal to
     `VehicleRules` on all ten circuits.
+  - Review F1/F2 (2026-12-20): the replay test pins the 16 race IDs, each race's substep count, 63,029 substeps and 13
+    collision events; emptying only `lax-barrier` in an output copy fails it. A fourth test samples Newport Island's
+    longest straight 0.6 m beyond the vehicle-clear edge on both sides and expects the blend
+    excess / `VehicleRules.SurfaceTransition` (0.5); changing either 1.2 m copy alone fails it (both reverted).
+    Geometry, physics and historical fixtures are unchanged.
 - **Limits.** These are substep checks, not race replay: tick hashes stay with NET-02.2a, and native V8 was not
   compared. The NET-02.2a.7 row also gates on per-tick hashes, which need recovery and `commitMotion`; the PM may want
   to restate it as for .6. Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2).
