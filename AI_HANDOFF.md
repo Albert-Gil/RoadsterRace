@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.8 recovery, hazard penalty hold, second-recovery rule, ability refill | `unity/Assets/RoadsterRace/Core/Recovery/**`, `unity/Assets/RoadsterRace/Core/Vehicle/**` (recovery hooks only), `dotnet/RoadsterRace.Core.Tests/recovery-*`, `dotnet/RoadsterRace.Core.Tests/Recovery*Tests.cs`, `fixtures/net/**` (new recovery vectors only), U2 plan .8 section, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,36 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.8 recovery
+
+- **Commits.** Claim `e05971c`, implementation `52c7a58`, then this release with `[skip ci]`. The push runs only the Linux .NET CI
+  (dotnet-core.yml paths: `dotnet/**`, `unity/Assets/RoadsterRace/Core/**`). No Pages, IPA or Render deploy. Launcher edit untouched.
+- **Preconditions confirmed on `main` (7644371).** Codex [round 2](docs/reviews/2026-12-20-codex-net-02-2a-7-round-2.md) closed .7
+  F1/F2, the queue still listed .8 as next and the holder read `none`. NET-02.2a.5 F1 is still open (the hazard spans this port
+  consumes come from that compiler; the port does not depend on the F1 case).
+- **Completed.** [CarRecovery.cs](unity/Assets/RoadsterRace/Core/Recovery/CarRecovery.cs) ports `recover`, the hazard penalty hold,
+  the second-recovery rule, ability refill and press dropping. `CarSimulation.Recover` is public for NET-02.2a's `commitMotion`.
+  The .7 `NotSupportedException` stops are gone. [Plan section](docs/plans/pending/unity-u2-delivery.md#net-022a8-verification-2026-12-20).
+- **Evidence.** [vehicle-recovery.mjs](dotnet/RoadsterRace.Core.Tests/vehicle-recovery.mjs) records 55 races and 21,929 calls (1.32 MB):
+  33 recovering substeps, 166 direct `recover` calls, 18,639 hold substeps and 3,091 post-hold substeps. Every digest, event (with
+  penalty), press outcome and branch matches the Q146 twin. Branches: hazard 71, repeat 42, back 86. All ten circuits recover.
+  The 18 substeps .7 stopped at are covered. The vectors reproduce byte for byte on a second run.
+- **Negative controls.** 15 temporary code changes (approach, repeat window and its `<`, hold, penalty speed, search offset, clear
+  window, reset point, window bound, refill, presses, checkpoint, last safe distance), one test and three fixture edits all fail the
+  replay. Everything reverted.
+- **Scope note.** The claim named `recovery-*` and `Recovery*Tests.cs`; the files are `vehicle-recovery.*` and `VehicleRecoveryTests.cs`.
+  The turn also edited `VehicleFlightTests.cs` (its 18 null-digest substeps now require a recovery, not an exception; two helpers became
+  internal), the test csproj, the `CarSimulation` call sites and the .7 row and limits in the plan (confirmed closed). PROGRESS.md row 1
+  only; its intro paragraph (PM text) still says .7 next.
+- **Checks.** Release build (0 warnings), .NET 54/54 (3 new), recovery and flight vectors regenerated without `--write` (byte-identical),
+  pnpm typecheck, test (1,792 passed, 19 skipped), build, `git diff --check`, relative links of the edited docs. Not run: legacy (no TS
+  change), duel suites and `duel:build` (no online or server change), Unity Editor, IL2CPP, device, native V8.
+- **Unresolved.** Limits in the plan: `commitMotion` and per-tick hashes stay with NET-02.2a; no vector sets `recoveryWaiting` or reaches
+  the repeat-blocked branch; LAX has no stuck-tick crash line; the "edge" and "probe" races set the route distance directly. Also open:
+  NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16.
+- **Next action.** Codex Reviewer (Astra High) independently reviews NET-02.2a.8: rerun `vehicle-recovery.mjs` without `--write` and
+  `dotnet test dotnet/RoadsterRace.slnx -c Release`, check the branch and hold semantics against `src/core/simulation.ts` `recover`.
 
 ### 2026-12-20 — Codex (Reviewer) — NET-02.2a.7 round 2
 
