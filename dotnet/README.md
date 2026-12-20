@@ -10,8 +10,9 @@ plain .NET library on Linux, with no Unity installed. This is the base for the d
 | --- | --- |
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
+| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#single-car-race-and-first-divergence-report-net-022a) tool (`net10.0` console). |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
-| `RoadsterRace.slnx` | Both projects. |
+| `RoadsterRace.slnx` | All three projects. |
 
 New simulation files go in `unity/Assets/RoadsterRace/Core/` (with their Unity `.meta` files) and are picked up here
 automatically. Tests, tools and anything that needs a .NET-only API stay outside `Assets/`.
@@ -56,6 +57,31 @@ with `ReadHeight(col, row)` widening to binary64.
 
 `dotnet test RoadsterRace.slnx -c Release --filter FullyQualifiedName~TrackCatalogTests` checks both indexes, every
 imported field and all heightfield cells using the same fixture files as the TypeScript harness.
+
+## Single-car race and first-divergence report (NET-02.2a)
+
+[`SingleCarRace`](../unity/Assets/RoadsterRace/Core/Simulation/SingleCarRace.cs) runs one car through the same fixed step
+as a one-car `LocalRace`: integrate, four contact passes, `commitMotion` (in
+[CarCommit.cs](../unity/Assets/RoadsterRace/Core/Simulation/CarCommit.cs)) and the tick. Its `Hash()` is stateHash v1 of
+the race snapshot. [`FirstDivergence`](../unity/Assets/RoadsterRace/Core/Simulation/FirstDivergence.cs) replays a recorded
+race and stops at the first tick whose hash differs; `SnapshotDiff` names the fields that differ between two snapshots.
+Multi-car stepping and the grid allocation are NET-02.2b.
+
+The report tool, from the repository root:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay --repeat 7
+```
+
+It replays the ten single-car corpus-2 races (or `--race ID`), prints "N ticks match" or the first divergent tick with
+both hashes, and with `--repeat N` the microseconds per step (Step alone, fastest of N runs). On a divergence it writes
+the port's snapshots of that tick and the previous one (`--out DIR`) and prints two commands:
+[`reference.mjs`](RoadsterRace.Divergence/reference.mjs) writes the TypeScript snapshot of the same tick from the isolated
+Q146 worker, and `compare` lists the differing fields in hash order. Exit code 1 means a divergence.
+
+[`race-ticks.mjs`](RoadsterRace.Core.Tests/race-ticks.mjs) records the extra per-tick vectors (grid starts, further
+line races, direct contact-pass vectors); run it like the other generators, adding `--write` only to regenerate.
 
 ## Shared math (U2.R.1, Q146)
 

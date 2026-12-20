@@ -72,8 +72,8 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18); reproduced by the implementer 2026-12-18 (not independent). | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-7.md) F1/F2 fixed and [confirmed closed in round 2](../../reviews/2026-12-20-codex-net-02-2a-7-round-2.md) 2026-12-20.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
-| NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | **Implemented 2026-12-20; review pending.** Gate as .6 and .7 (every recorded call): [every recovery call, hold substep and post-hold substep of the recovery and hazard races, and the 18 substeps .7 stopped at, matches the Q146 twin](#net-022a8-verification-2026-12-20). Per-tick hashes and `commitMotion`'s stuck-tick call stay with NET-02.2a. | NET-02.2a.7, NET-02.2a.5 |
-| NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
+| NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-8.md) closed 2026-12-20 with no findings.** Gate as .6 and .7 (every recorded call): [every recovery call, hold substep and post-hold substep of the recovery and hazard races, and the 18 substeps .7 stopped at, matches the Q146 twin](#net-022a8-verification-2026-12-20). Per-tick hashes and `commitMotion`'s stuck-tick call stay with NET-02.2a. | NET-02.2a.7, NET-02.2a.5 |
+| NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, report tool in `dotnet/RoadsterRace.Divergence/` (not `tools/`, so the push stays C#-only under CI-01). | **Implemented 2026-12-20; review with U2.REV-1.** [All ten single-car corpus-2 races match tick by tick](#net-022a-integration-verification-2026-12-20): 22,803 hashes and 82 snapshots; 38.3 µs per step recorded (not gated). | NET-02.2a.1–.8, U2.R.4 |
 | U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
 
 ### NET-02.2b · multi-car, then CPU, rules, checkpoints
@@ -566,3 +566,95 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   `RecoveryWaiting` but no vector sets it. NET-02.2a.5 review F1 (a continuous Launchsite stroke lifted 36.46 m early) is
   still open; the hazard spans this port consumes come from that compiler. Native V8 was not compared. Unity Editor, iPhone
   IL2CPP and devices were not run (NET-02.3.2).
+
+## NET-02.2a integration verification (2026-12-20)
+
+- **Scope.** The integration row's own gate: per-tick stateHash v1 parity over the ten single-car corpus-2 races, and
+  .NET µs per step recorded (not gated). No rules, compiler, track, contact or protocol version changed; no TypeScript,
+  `src/**` or earlier fixture changed. The report tool lives in `dotnet/RoadsterRace.Divergence/` instead of `tools/`
+  (a `tools/` change would rebuild Pages and the Capacitor IPA; `dotnet/**` stays C#-only under CI-01).
+- **What was ported.**
+  - [CarCommit.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/CarCommit.cs) (a `partial` `CarSimulation`):
+    the `RaceSimulation` constructor's start state (now set by every `CarSimulation` constructor; a lap count from 1
+    to 6), `commitMotion` (road snap, drift, invalid-flight hold, the grid hold and its stuck-tick recovery, progress
+    credit capped at 1.5 times the motion, checkpoints, last safe distance, stuck-tick `Recover`, laps and the finish
+    with its interpolated crossing), `finishTick`, the presses and `markContact`, and one car's contact pass
+    (`separateBody` with the pass's correction and Hop permission, then the 43 m/s cap). `VehicleEvent` gains `Lap`
+    (the `lapSummary` of lap and finish events).
+  - [SingleCarRace.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/SingleCarRace.cs): a one-car `LocalRace` stepped by
+    the single-car path of `stepRacersUsing` (respawn occupancy, integrate, four contact passes, `commitMotion`, ticks),
+    its snapshot and hash, and `StartingGrid.Pose` (`gridPose`). A single car has no grid allocation: `startingGrid`,
+    `rowLayout` and `staggeredGrid` run only for two or more cars and stay with NET-02.2b.2.
+  - [FirstDivergence.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/FirstDivergence.cs): the replay that stops at
+    the first different tick hash (keeping the port's snapshots of that tick and the one before) and `SnapshotDiff`
+    (every hashed field in hash order, doubles by bits, NaN as one class, absent equal to null).
+- **Results** ([RaceReplayTests](../../../dotnet/RoadsterRace.Core.Tests/RaceReplayTests.cs)).
+  - All ten corpus-2 races replay from their stored lines and presses only. All 22,803 tick hashes match (22,793 steps
+    and the ten start hashes), and so do all 82 stored snapshots field by field. Each race ends at its recorded tick, and
+    every finish time matches bit for bit. The event totals match: 10 recoveries, 1 hazard crash, 45 Hops and 69 Thrusts.
+  - Extra per-tick vectors ([race-ticks.mjs](../../../dotnet/RoadsterRace.Core.Tests/race-ticks.mjs), isolated Q146 worker,
+    `race-ticks.json.gz` 370 KB) cover code the corpus never reaches. All 41,528 further tick hashes match.
+    - Grid: 30 races, where the corpus line's car starts at `gridPose` slots 0 and 1 with `gridPending`, as
+      `LocalRace` places a multi-car grid. Every pose matches bit for bit. Every car leaves the grid at tick 81. Ten
+      "held" races keep the car behind the line with a contact marked, and the grid hold's stuck-tick recovery runs at
+      tick 120.
+    - Line races: nine one-lap races on .6–.8 fixture lines (barrier, fall, jump and Hop lines on Capitan Yosemite, San
+      Diego Fleet and Snowy Tahoe). They were chosen because the contact pass changes the car there. The change is only
+      a speed recomputation after flight substeps (11 times), which `commitMotion` repeats at once. In no race does the
+      pass move the car: with the pass removed, all 49 recorded races still match every tick. Across the 96 line
+      variants measured, the pass changed only the speed.
+    - Contact-pass vectors: 35 cars pushed 0.3 m into a barrier, with one substep run through the real `stepRacers`
+      (`integrate` replaced by "no move" on that instance) and captured on entry to `commitMotion`. They are seven
+      grounded states from the .6 barrier lines, each also over the speed cap and with a `-0` velocity, and seven
+      Hop-lane states: in a permitted Hop above the obstacle (left in place, 7/7) and in a ramp flight (pushed out, 7/7).
+      All 35 match field by field.
+  - The report tool's own test: a changed recorded hash is reported at its tick (1234) with both snapshots. A one-bit
+    heading flip at tick 700 is reported at 700, and the diff names only `cars[0].state.heading`.
+  - The .NET suite passes 59/59 (54 earlier tests, whose `CarSimulation` now starts from the start state, plus 5).
+- **Negative controls.** Temporary code changes, each reverted, fail the replay:
+  - In the corpus: progress cap 1.5 to 1.49 (Capitan Yosemite tick 1325); checkpoint gate 0.8 to 0.5 road widths
+    (Golden Gate 595); no lap-crossing interpolation (Canyon 2516, its finish); last safe distance never updated (Canyon
+    1); no drift hysteresis (Canyon 610); an invalid flight crediting progress (Canyon 1900); no Hop permission in the
+    contact pass (Canyon 893).
+  - In the grid races: stuck threshold 120 to 119 (held race tick 119); the grid hold never released (tick 81).
+  - In the pass vectors: no flight protection, no speed cap and no `-0 + 0` velocity add each fail. Dropping the pass
+    fails the pinned speed-recomputation count.
+  - Two changes cannot be told apart for one car and pass: three contact passes instead of four (the first pass already
+    separates by depth + 2 mm), and a doubled motion budget (with no other car the budget equals the moved distance).
+    Both matter only when another car's correction moves the car (NET-02.2b).
+- **Report tool.** `dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay` reports every race
+  ([usage](../../../dotnet/README.md#single-car-race-and-first-divergence-report-net-022a)). End to end, with the drift
+  hysteresis temporarily removed, it reported Snowy Tahoe at tick 480 (expected `75c9f677c9f5b652`, actual
+  `b1bbc41727f375cd`) and wrote the port's snapshots of ticks 479 and 480.
+  [reference.mjs](../../../dotnet/RoadsterRace.Divergence/reference.mjs) wrote the TypeScript snapshot of tick 480, which
+  hashes to the recorded value. `compare` then named the one differing field, `cars[0].state.drifting`
+  (expected true).
+- **.NET µs per step (evidence, not gated).** Measured on Windows 11 (10.0.26300) with an Intel Core i7-11800H (16
+  logical processors), .NET 10.0.16 and SDK 11.0.101, Release, `replay --repeat 7`. The figure is
+  `SingleCarRace.Step` alone (presses and hashing excluded), the fastest of seven runs after the verifying replay.
+  The two runs gave 38.81 and 38.26 µs per step, step-weighted over the 22,793 steps.
+
+  | Race | Run 1 | Run 2 |
+  | --- | ---: | ---: |
+  | Newport Island (`coastal-launch`) | 6.27 | 6.45 |
+  | Golden Gate | 8.40 | 8.71 |
+  | Launchsite (`orbital-launchyard`) | 11.41 | 11.79 |
+  | LA nights | 11.57 | 11.60 |
+  | Santa Monica | 29.04 | 28.47 |
+  | Snowy Tahoe | 37.14 | 36.75 |
+  | Grand Canyon (`canyon-south-rim`) | 38.61 | 37.35 |
+  | San Diego Fleet | 41.73 | 42.04 |
+  | LAX | 42.87 | 43.84 |
+  | Capitan Yosemite | 133.27 | 128.24 |
+
+  One car at 60 Hz needs 60 steps per second, so 38 µs per step is about 0.23% of one core (Capitan Yosemite about
+  0.8%). This is a desktop JIT figure, not the iPhone IL2CPP figure that U2.1-G gates.
+- **Limits.**
+  - These are single-car races. Multi-car stepping, contacts, the grid allocation and the starting ghost period are
+    NET-02.2b, blocked by Q149.
+  - `recoveryWaiting` cannot occur with one car.
+  - The pass vectors exercise the separation directly, not through a race.
+  - Native V8 was not compared; the TypeScript reference runs under the Q146 twin.
+  - NET-02.2a.5 review F1 is still open, and the routes come from that compiler.
+  - Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2). The new Unity `.meta` files were not opened in
+    Unity.

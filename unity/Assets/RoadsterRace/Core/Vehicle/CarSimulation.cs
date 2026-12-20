@@ -21,10 +21,13 @@ namespace RoadsterRace.Core.Vehicle
         public string FlightOrigin { get; }
         /// <summary>Seconds of extra hold a drawn hazard adds to a recovery (only a hazard or repeat recovery carries it).</summary>
         public double? Penalty { get; }
+        /// <summary>The lap a "lap" or "finish" event closed (commitMotion, Simulation/CarCommit.cs).</summary>
+        public LapSummary Lap { get; }
 
         public VehicleEvent(string type, double time, TrackPoint? point = null, double? intensity = null,
-            string crossingId = null, string flightOrigin = null, double? penalty = null)
+            string crossingId = null, string flightOrigin = null, double? penalty = null, LapSummary lap = null)
         {
+            Lap = lap;
             Type = type;
             Time = time;
             Point = point;
@@ -39,8 +42,9 @@ namespace RoadsterRace.Core.Vehicle
     /// One car of RaceSimulation in src/core/simulation.ts. NET-02.2a.6 ported the ground path of integrate (surface,
     /// pace, steering, tire saturation, speed caps, barrier sweep, grounded slopes); NET-02.2a.7 adds Thrust and Hop
     /// presses, ramp, crest and ski launches, falls, and flight (guidance, gravity, approved jumps and Hop lanes,
-    /// landing); NET-02.2a.8 adds recovery (see Recovery/CarRecovery.cs). commitMotion, which credits progress and calls
-    /// <see cref="Recover"/> when the car is stuck, is NET-02.2a.
+    /// landing); NET-02.2a.8 adds recovery (see Recovery/CarRecovery.cs). NET-02.2a adds the start state, commitMotion
+    /// (which credits progress and calls <see cref="Recover"/> when the car is stuck) and the contact pass
+    /// (Simulation/CarCommit.cs); Simulation/SingleCarRace.cs runs the fixed step.
     /// </summary>
     public sealed partial class CarSimulation
     {
@@ -78,6 +82,7 @@ namespace RoadsterRace.Core.Vehicle
                 throw new ArgumentException("This route belongs to an older circuit or ruleset. Draw a new line.");
             sweep = new BarrierSweep(track, queries);
             profile = R.Surface(track);
+            Start();
         }
 
         public void SetPaceLimit(double speed = double.PositiveInfinity) => PaceLimit = Max(0, speed);
