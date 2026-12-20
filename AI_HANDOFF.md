@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-20 | NET-02.2a.7 F1/F2 confirmation | AI_HANDOFF.md, docs/reviews/2026-12-20-codex-net-02-2a-7-round-2.md, docs/reviews/README.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Codex (Reviewer) — NET-02.2a.7 round 2
+
+- **Commits.** Claim `651d69f`, report path correction `a475817`, [review and index](docs/reviews/2026-12-20-codex-net-02-2a-7-round-2.md) `8a410b1`, then this docs-only release [skip ci]. No Pages, IPA or Render deployment. Launcher edit preserved.
+- **Verdict.** F1 and F2 closed on `82aaac9`. Independent Q146 replay verified a clear and named-obstacle hit on each of ten lanes. Three generator and five C# negative controls failed as expected. No new findings.
+- **Checks.** U2 generator without `--write` reproduced the fixture. Release .NET passed 51/51 across the solution. Flight replay matched 97,201 digests with 18 expected stops in 97,219 calls. pnpm typecheck, test (1,792 passed, 19 skipped), build, links and diff checks passed. No Linux .NET push run found for the fix or its handoff. Skipped legacy, browser, duel and server builds for this offline test review. No native V8, Editor, IL2CPP or device checks.
+- **Limits.** Generator alone pins permissions and lane classification. Both in-flight corridor entries end in recovery. Tick hashes remain at NET-02.2a. Plan and queue still show .7 confirmation pending. NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open.
+- **Next action.** Netcode takes [NET-02.2a.8 recovery](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car) in a separate turn.
 
 ### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.7 review F1/F2 response
 
