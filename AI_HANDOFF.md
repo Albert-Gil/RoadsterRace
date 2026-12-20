@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-20 | NET-02.2a.6 round 2, verify F1/F2 response | docs/reviews/2026-12-20-codex-net-02-2a-6-round-2.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.6 round 2
+
+- **Commits.** Claim `cc1c0c4`, [review and index](docs/reviews/2026-12-20-codex-net-02-2a-6-round-2.md) `32f0cf7`, then this docs-only release [skip ci]. No Pages, IPA or Render deployment intended. Existing launcher edit untouched.
+- **Verdict.** F1 and F2 closed on `c6d3e1b`. All 63,029 Q146 ground substeps matched. In isolated output copies the tests caught the missing LAX trace and each independent 1.2 to 1.3 m change. No new findings.
+- **Checks.** Vector freshness and prior digest/event comparison, locked restore, Release build (0 warnings), 49/49 .NET tests, Linux CI 50556964503 verified, pnpm typecheck, test (1,792 passed, 19 skipped), build, legacy (30/30), links and diff checks passed. No browser, duel, server build, Unity Editor, IL2CPP, device or native V8 comparison for this offline test review.
+- **Tools.** Searched advertised skills, plugin directory, connectors and MCP inventory. Read and applied plugin-management. Used GitHub file and workflow reads, git, gh, Node, dotnet, VSTest and pnpm. Local Codex CLI listed no marketplace plugins or MCP servers. Unity skills advertised and CLI present, U2 pure .NET checks worked. No csharp-ls on PATH, used compiler diagnostics. Authorized Git retries resolved index and FETCH_HEAD access denials. No delegation.
+- **Open.** PM queue status for .5/.6 is stale. NET-02.2a.5 F1, .7 tick dependency, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open. Full single-car C# tick hashes stay at NET-02.2a.
+- **Next action.** PM on Codex CLI, GPT-6.2 Sol High, clarify the [NET-02.2a.7 tick gate](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car) with the owner before implementation, given its dependency on recovery and motion commits.
 
 ### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.6 review F1/F2 response
 
