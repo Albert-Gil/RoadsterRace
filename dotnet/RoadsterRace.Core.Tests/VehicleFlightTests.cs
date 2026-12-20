@@ -15,6 +15,7 @@ using G = RoadsterRace.Core.Tests.VehicleGroundTests;
 namespace RoadsterRace.Core.Tests
 {
     // NET-02.2a.7: Hop, Thrust, flight, gravity and authored jumps against every recorded substep (vehicle-flight.mjs).
+    // The 18 substeps that recover the car carry no digest here: VehicleRecoveryTests (NET-02.2a.8) checks them.
     // Owner decision 2026-12-20: the gate checks every substep, as NET-02.2a.6 did; per-tick hashes stay with NET-02.2a.
     public sealed class VehicleFlightTests
     {
@@ -46,17 +47,18 @@ namespace RoadsterRace.Core.Tests
         private static double? OptionalNumber(JsonElement e, string name) =>
             e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? v.GetDouble() : (double?)null;
 
-        private static string OptionalString(JsonElement e, string name) =>
+        internal static string OptionalString(JsonElement e, string name) =>
             e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
 
         // Every field an event carries in TypeScript, and none it does not.
-        private static void SameEvent(JsonElement expected, VehicleEvent actual, string label)
+        internal static void SameEvent(JsonElement expected, VehicleEvent actual, string label)
         {
             Assert.True(expected.GetProperty("type").GetString() == actual.Type, label + " type");
             Assert.True(expected.GetProperty("time").GetDouble() == actual.Time, label + " time");
             Assert.True(OptionalNumber(expected, "intensity") == actual.Intensity, label + " intensity");
             Assert.True(OptionalString(expected, "crossingId") == actual.CrossingId, label + " crossingId");
             Assert.True(OptionalString(expected, "flightOrigin") == actual.FlightOrigin, label + " flightOrigin");
+            Assert.True(OptionalNumber(expected, "penalty") == actual.Penalty, label + " penalty");
             if (!expected.TryGetProperty("point", out var point)) { Assert.True(actual.Point == null, label + " point"); return; }
             var p = actual.Point ?? throw new Xunit.Sdk.XunitException(label + " point missing");
             Assert.True(point.GetProperty("x").GetDouble() == p.X && point.GetProperty("z").GetDouble() == p.Z, label + " point");
@@ -108,10 +110,11 @@ namespace RoadsterRace.Core.Tests
                     totals.Steps++;
                     if (step[3].ValueKind == JsonValueKind.Null)
                     {
-                        // TypeScript recovers the car in this call: the port stops until NET-02.2a.8. The next input is a
-                        // change from this one.
-                        var stop = Assert.Throws<NotSupportedException>(() => car.Integrate(dt, now));
-                        Assert.Contains("NET-02.2a.8", stop.Message);
+                        // TypeScript recovers the car in this call, so the vectors hold no digest: NET-02.2a.8 ported recovery,
+                        // and vehicle-recovery.json.gz checks this very substep (VehicleRecoveryTests). Here the port must
+                        // recover too. The next input is a change from this one.
+                        Assert.Null(car.Integrate(dt, now));
+                        Assert.Contains(car.Events, e => e.Type == "recovery");
                         totals.Recoveries++;
                         continue;
                     }

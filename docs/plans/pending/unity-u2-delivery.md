@@ -71,8 +71,8 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18); reproduced by the implementer 2026-12-18 (not independent). | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
-| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-7.md) F1/F2 fixed 2026-12-20, confirmation pending.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
-| NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
+| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-7.md) F1/F2 fixed and [confirmed closed in round 2](../../reviews/2026-12-20-codex-net-02-2a-7-round-2.md) 2026-12-20.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
+| NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | **Implemented 2026-12-20; review pending.** Gate as .6 and .7 (every recorded call): [every recovery call, hold substep and post-hold substep of the recovery and hazard races, and the 18 substeps .7 stopped at, matches the Q146 twin](#net-022a8-verification-2026-12-20). Per-tick hashes and `commitMotion`'s stuck-tick call stay with NET-02.2a. | NET-02.2a.7, NET-02.2a.5 |
 | NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
 | U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
 
@@ -498,5 +498,71 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   a crest and an automatic ramp in the corpus races, and both end in recovery. No successful Hop over a crest or
   automatic ramp is recorded (the Fleet support Hops take off inside their ramp corridor). The Fleet support lanes have
   no miss race, since their Hop is a ramp landing. Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2).
-  The [Codex review](../../reviews/2026-12-20-codex-net-02-2a-7.md) reproduced the first version independently. Its
-  F1/F2 changes await confirmation.
+  The [Codex review](../../reviews/2026-12-20-codex-net-02-2a-7.md) reproduced the first version independently, and
+  [round 2](../../reviews/2026-12-20-codex-net-02-2a-7-round-2.md) confirmed the F1/F2 changes. The recoveries the port
+  stopped at are ported by [NET-02.2a.8](#net-022a8-verification-2026-12-20).
+
+## NET-02.2a.8 verification (2026-12-20)
+
+- **Scope.** The owner's .6 and .7 gate applies (every recorded substep or call; per-tick hashes stay with NET-02.2a,
+  because crash detection by stuck ticks, the grid and lap crediting live in `commitMotion`). No rules, compiler, track or
+  protocol version changed; no TypeScript or earlier fixture changed.
+- **What was ported.** [CarRecovery.cs](../../../unity/Assets/RoadsterRace/Core/Recovery/CarRecovery.cs) (a `partial`
+  `CarSimulation`) ports `recover`, `hazardAhead`, `clearAhead`, `settleAfterRecovery` and `dropCommands` from
+  `src/core/simulation.ts`.
+  - `Recover(now)` is public: `commitMotion` (NET-02.2a) will call it for a stuck car, and integrate calls it after a flight
+    crash, an unapproved landing or a splash. It returns the branch it took (`LastRecoveryBranch`): hazard (a drawn hazard
+    at or 12 m before the car: reset just past it, held for 1 s plus the skipped circuit distance / 20 m/s), repeat (a
+    second recovery within 15 m of the previous one: reset to the next clear, supported point, held for the distance it
+    skips), repeat-blocked (that search found no point) or back (the last safe position).
+  - Ability refill: Thrust and Hop become ready exactly when the hold ends; queued presses are dropped with the outcome
+    `unavailable`, in the hold too.
+  - `CarSimulation`: the three recovery sites in flight and the hold branch of `Integrate` no longer throw
+    `NotSupportedException`. `VehicleEvent` gains `Penalty` (the recovery event's hold penalty). `Geometry/**`, `Route/**`
+    and the rules are unchanged.
+  - [VehicleFlightTests](../../../dotnet/RoadsterRace.Core.Tests/VehicleFlightTests.cs): the 18 null-digest substeps now
+    require that the port recovers (their digests are checked here); `SameEvent` and `OptionalString` became internal and
+    `SameEvent` checks `penalty`.
+- **Vectors.** [vehicle-recovery.mjs](../../../dotnet/RoadsterRace.Core.Tests/vehicle-recovery.mjs) runs in the isolated Q146
+  worker after native track realization, with the .6/.7 encoding. Reads and writes of every field are traced (a write of the
+  value a field already holds counts). It records 55 races, 21,929 calls, 1.32 MB gzip (`vehicle-recovery.json.gz`):
+  - Four kinds of call: **i** 33 integrate substeps that recover (the whole substep, recovery included), **r** 166 direct
+    `recover` calls (commitMotion's stuck-tick recovery and probes), **h** 18,639 integrate substeps during a hold and **p**
+    3,091 substeps in the 0.25 s after one (the refill).
+  - Races: the ten corpus-u2 races (five recover); per circuit a "crash" line (the corpus hazard search's first chord whose
+    car is recovered with a hazard penalty; nine circuits, none for LAX within 60 candidates; found once with native Math and
+    pinned, and the generator asserts the crash), the .6 barrier line (it only recovers on Canyon) and the .7 support-leaving
+    "fall" line, the last two with presses mashed around every recovery ("mash"); an "edge" race calling `recover` with the
+    route distance 0.5 m outside and inside the 12 m approach, mid-hazard, at the reset point, 0.01 m beyond it and one lap
+    on; a "probe" race with direct calls at 20, 50 and 80 % of the lap with Thrust and Hop queued, a second a moment after the
+    hold, then with the previous recovery 14.9, 15 and 15.1 m behind; and the three Hop-miss races that recover.
+  - **Branches** (generator and C# both pin them, and each record names its branch): hazard 71 (20 in flight, 51 direct,
+    7 of those commitMotion stuck-tick crashes on Newport, Launchsite, Golden Gate and Tahoe), repeat 42, back 86;
+    repeat-blocked none. Events 199 recoveries, 15 collisions, 18 splashes. Press outcomes: Thrust fired 73, recharging 371,
+    unavailable 6,130; Hop fired 74, recharging 371, unavailable 6,154. Every one of the ten circuits recovers (road, support,
+    deck and section handling).
+  - **The 18 .7 stops** (substeps `vehicle-flight.json.gz` records with a null digest) are all "i" calls here: the generator
+    asserts it and `CoversEveryRecoveryTheFlightVectorsStopAt` checks it from the fixture files.
+  - Reproduce with `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/vehicle-recovery.mjs`
+    (about 100 s; add `--write` only for regeneration).
+- **Results.** [VehicleRecoveryTests](../../../dotnet/RoadsterRace.Core.Tests/VehicleRecoveryTests.cs) recompiles every
+  line, checks the route digest and hazard count, runs every call with the excluded fields set to junk values and matches
+  every digest, event (with `penalty`), press outcome and branch bit for bit. It pins the 55 race IDs with their call counts,
+  and the kinds, branches, events and outcomes from the port's own calls.
+- **Negative controls.** All fail the replay, each reverted:
+  - Temporary code changes (15): approach 12 m to 11 m, repeat window 15 to 15.2 and `<` to `<=`, hold 1 to 1.0000001 s,
+    penalty speed 20 to 21, the repeat search starting at +3 instead of +2, a clear window one metre shorter, a reset one
+    centimetre early, a hazard window ending before its reset point, Thrust ready at the recovery instead of the hold end,
+    Hop not refilled, queued Hop not dropped, the checkpoint index +1, the last safe distance not reset after a forward
+    reset, and a hold that does not drop presses.
+  - A one-bit change of the Thrust ready time in the first hold substep of the LAX probe race (a test).
+  - In the output copy of the fixture: dropping one race, dropping one hold substep of a race, relabelling one branch.
+- **Limits.** These are call checks, not race replay: tick hashes, `commitMotion` (stuck-tick detection, lap crediting after
+  a reset) and the grid stay with NET-02.2a, which will call `Recover`. The "edge" and "probe" states set the car's route
+  distance and previous recovery distance directly, then call `recover`; real driving reaches them only through
+  `commitMotion`. Only seven stuck-tick hazard crashes are recorded in races (four circuits and their mash reruns: LAX has no
+  crash line, the others crash through a flight and so are "i" calls). The repeat-blocked branch (no clear point found) and
+  `recoveryWaiting` (an occupied respawn in a multi-car race, NET-02.2b) are not exercised: the hold branch tests
+  `RecoveryWaiting` but no vector sets it. NET-02.2a.5 review F1 (a continuous Launchsite stroke lifted 36.46 m early) is
+  still open; the hazard spans this port consumes come from that compiler. Native V8 was not compared. Unity Editor, iPhone
+  IL2CPP and devices were not run (NET-02.3.2).

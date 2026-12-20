@@ -19,9 +19,11 @@ namespace RoadsterRace.Core.Vehicle
         /// <summary>Landing provenance (telemetry only): the crossing the car landed from and how its flight began.</summary>
         public string CrossingId { get; }
         public string FlightOrigin { get; }
+        /// <summary>Seconds of extra hold a drawn hazard adds to a recovery (only a hazard or repeat recovery carries it).</summary>
+        public double? Penalty { get; }
 
         public VehicleEvent(string type, double time, TrackPoint? point = null, double? intensity = null,
-            string crossingId = null, string flightOrigin = null)
+            string crossingId = null, string flightOrigin = null, double? penalty = null)
         {
             Type = type;
             Time = time;
@@ -29,6 +31,7 @@ namespace RoadsterRace.Core.Vehicle
             Intensity = intensity;
             CrossingId = crossingId;
             FlightOrigin = flightOrigin;
+            Penalty = penalty;
         }
     }
 
@@ -36,9 +39,10 @@ namespace RoadsterRace.Core.Vehicle
     /// One car of RaceSimulation in src/core/simulation.ts. NET-02.2a.6 ported the ground path of integrate (surface,
     /// pace, steering, tire saturation, speed caps, barrier sweep, grounded slopes); NET-02.2a.7 adds Thrust and Hop
     /// presses, ramp, crest and ski launches, falls, and flight (guidance, gravity, approved jumps and Hop lanes,
-    /// landing). Recovery (NET-02.2a.8) is not ported yet: a call that needs it throws <see cref="NotSupportedException"/>.
+    /// landing); NET-02.2a.8 adds recovery (see Recovery/CarRecovery.cs). commitMotion, which credits progress and calls
+    /// <see cref="Recover"/> when the car is stuck, is NET-02.2a.
     /// </summary>
-    public sealed class CarSimulation
+    public sealed partial class CarSimulation
     {
         private readonly CompiledRoute route;
         private readonly TrackDefinition track;
@@ -64,7 +68,6 @@ namespace RoadsterRace.Core.Vehicle
         // Outcome of the last evaluated press per ability ("thrust", "hop"), until taken (Private Race acknowledgments).
         private readonly Dictionary<string, string> outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
         private readonly Dictionary<HopShortcut, double[]> branchDistances = new Dictionary<HopShortcut, double[]>();
-        private const string RecoveryNotPorted = "Recovery is NET-02.2a.8.";
 
         public CarSimulation(CompiledRoute route, TrackDefinition track, TrackQueries queries)
         {
@@ -199,7 +202,7 @@ namespace RoadsterRace.Core.Vehicle
         {
             var s = State;
             if (s.Finished) return null;
-            if (now < s.RecoveringUntil || s.RecoveryWaiting) throw new NotSupportedException(RecoveryNotPorted);
+            if (now < s.RecoveringUntil || s.RecoveryWaiting) { DropCommands(); return null; }
             if (QueuedThrust && now + 1e-8 >= s.ThrustReadyAt)
             {
                 s.ThrustUntil = now + R.ThrustDuration;
@@ -542,13 +545,26 @@ namespace RoadsterRace.Core.Vehicle
                 if (track.Decks != null) s.SupportSurfaceId = queries.DeckAt(Track(s.Position))?.Id;
                 InvalidFlight = false;
             }
-            // A crash, an unapproved landing or a splash recovers the car (NET-02.2a.8).
+            // A crash, an unapproved landing or a splash recovers the car.
             if (track.Sections != null && track.Decks == null && !lands && (InvalidFlight && now - s.FlightStartedAt > .15 ||
                 jump?.Kind == "crest" && height < landingHeight && s.VerticalVelocity < 0))
-                throw new NotSupportedException(RecoveryNotPorted);
+            {
+                Events.Add(new VehicleEvent("collision", now + dt, Track(s.Position), 8));
+                Recover(now + dt);
+                return null;
+            }
             if (InvalidFlight && height <= 0 && queries.VehicleSupported(Track(s.Position), s.Heading))
-                throw new NotSupportedException(RecoveryNotPorted);
-            if (s.Elevation <= R.WaterHeight + .4) throw new NotSupportedException(RecoveryNotPorted);
+            {
+                Events.Add(new VehicleEvent("collision", now + dt, Track(s.Position), Math.Abs(s.VerticalVelocity)));
+                Recover(now + dt);
+                return null;
+            }
+            if (s.Elevation <= R.WaterHeight + .4)
+            {
+                Events.Add(new VehicleEvent("splash", now + dt, Track(s.Position)));
+                Recover(now + dt);
+                return null;
+            }
             return old;
         }
 
