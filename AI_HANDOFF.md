@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Reviewer) | 2026-12-20 | NET-02.2a.7 independent substep parity review of d557a4a | docs/reviews/**, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.7 independent review
+
+- **Commits.** Claim `1e34e29`, [review and index](docs/reviews/2026-12-20-codex-net-02-2a-7.md) `44799c2` on `d557a4a`, then this docs-only release [skip ci]. No Pages, IPA or Render deployment intended. Existing launcher edit preserved.
+- **Verdict.** The owner-approved gate passed. All 97,009 digests, 436 events, 276 ability outcomes and 19 recovery stops matched. All five negative controls failed as expected, with airborne Thrust direction diverging at 900/0 here versus the reported tick 1200.
+- **Findings.** Two P2s. The utility-wing clear hit its barrier and only three of seven miss traces showed the named obstacle hit during Hop. Some reported coverage totals are unasserted. Hop entered a crest and an automatic ramp in the corpus, both ending in recovery.
+- **Checks.** Documented flight reproduction, independent Q146 replay, Release .NET tests (51/51), pnpm typecheck, test (1,792 passed, 19 skipped), build, new links and diff checks passed. Skipped legacy, browser, duel and server builds (no TS, UI or server change), native V8 comparison, Editor, IL2CPP and devices.
+- **Open.** NET-02.2a.7 F1/F2, NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2, OI-16. Recovery stays with NET-02.2a.8 in a separate turn and full C# tick hashes with NET-02.2a.
+- **Next action.** Netcode author to [answer NET-02.2a.7 F1 and F2](docs/reviews/2026-12-20-codex-net-02-2a-7.md#response-by-the-author-of-the-reviewed-work).
 
 ### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.7 Hop, Thrust, flight, authored jumps
 
