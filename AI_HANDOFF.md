@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-20 | — | — |
+| ChatGPT/Codex (Reviewer) | 2026-12-20 | NET-02.2a.7 independent substep parity review of d557a4a | docs/reviews/**, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
