@@ -78,3 +78,4 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [NET-02.2a.6 round 2](2026-12-20-codex-net-02-2a-6-round-2.md) | F1 and F2 closed. Independent replay passed and the tests detected the missing LAX trace and each width change. No new findings. |
 | [NET-02.2a.7](2026-12-20-codex-net-02-2a-7.md) | All 97,009 flight-suite digests and 19 recovery stops matched. The author accepted both P2 findings on Hop case selection and coverage assertions. |
 | [NET-02.2a.7 round 2](2026-12-20-codex-net-02-2a-7-round-2.md) | F1 and F2 closed on `82aaac9`. All ten obstacle lanes have a verified clear and miss. All 97,201 digests matched and the replay caught five coverage changes. |
+| [NET-02.2a.8](2026-12-20-codex-net-02-2a-8.md) | All 21,929 recovery, hold and post-hold calls matched across 55 traces. Separate probes covered waiting and blocked repeat. No findings. |
