@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-20 | — | — |
+| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.7 Hop, Thrust, flight, gravity, authored jumps (owner 2026-12-20: every-substep gate, as .6) | `unity/Assets/RoadsterRace/Core/Vehicle/**`, `dotnet/RoadsterRace.Core.Tests/vehicle-*`, U2 plan NET-02.2a rows and .7 section, PROGRESS.md row 1, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
