@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.6 author response to review F1/F2 | `dotnet/RoadsterRace.Core.Tests/vehicle-ground.*`, `VehicleGroundTests.cs`, U2 plan NET-02.2a.6 section, review response, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.6 review F1/F2 response
+
+- **Commits.** Claim `897bfea`, fix `c6d3e1b`, then this release with `[skip ci]`. Push ran only Linux .NET CI
+  ([50556964503](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50556964503), success); no Pages, IPA or Render deploy. Launcher edit untouched.
+- **Completed.** [Response](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work): F1 and F2 accepted. Generator keeps every substep of races with contact; vectors 1.69 MB, 16 races, 63,029 substeps, 13 collision events, matching the reviewer's replay. Test pins race IDs, per-race counts and collisions. New transition test samples Newport Island 0.6 m past the clear edge (blend 0.5). [Plan section](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18) and review index updated. No physics, Geometry or fixture change.
+- **Negative controls.** Emptying `lax-barrier` fails the replay. `SurfaceTransition` 1.3 alone fails only the new test. Geometry divisor 1.3 alone fails it and the replay. All reverted.
+- **Checks.** Vector stale check, locked restore, Release build (0 warnings), 49/49 .NET tests, pnpm typecheck, test (1,792 passed, 19 skipped), build, diff check and new links. Not run: legacy (no TS change), duel suites and duel:build (no online or server change), Unity Editor, IL2CPP, device, native V8.
+- **Unresolved.** NET-02.2a.5 F1, .7 tick-gate dependency, Q149, NET-02.3.2/F10, U2.0.1/.2, OI-16. PROGRESS.md row 1 still says .6 review pending (PM file, not edited).
+- **Next action.** Codex Reviewer confirms the [F1/F2 response](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work), then PM decides on the .7 tick gate before NET-02.2a.7.
 
 ### 2026-12-20 — ChatGPT/Codex (PM) — Read-only dashboard refresh exception
 
