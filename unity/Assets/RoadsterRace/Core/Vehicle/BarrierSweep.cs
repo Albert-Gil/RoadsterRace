@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RoadsterRace.Core.Geometry;
 using RoadsterRace.Core.Route;
@@ -25,8 +26,8 @@ namespace RoadsterRace.Core.Vehicle
         }
     }
 
-    // sweepVehicle and blockedRouteSection from src/core/barriers.ts, for a car on the ground (no permitted barriers,
-    // no flight protection).
+    // sweepVehicle and blockedRouteSection from src/core/barriers.ts. In flight the sweep protects barrier columns and lets
+    // a manual Hop clear only the barriers it is permitted (NET-02.2a.7); blockedRouteSection is only used on the ground.
     public sealed class BarrierSweep
     {
         private readonly TrackDefinition track;
@@ -54,7 +55,7 @@ namespace RoadsterRace.Core.Vehicle
 
         /// <summary>Bounded swept capsule: samples are closer than 1/5 of its radius, including rotational motion.</summary>
         public SweepResult Sweep(TrackPoint from, TrackPoint to, double oldHeading, double heading, TrackPoint velocity,
-            double fromHeight, double toHeight)
+            double fromHeight, double toHeight, bool protectFlight = false, IReadOnlyCollection<string> permitted = null)
         {
             double angle = Polyline.AngleDelta(oldHeading, heading);
             double travel = Distance(from, to) + System.Math.Abs(angle) * track.CarLength / 2;
@@ -74,7 +75,7 @@ namespace RoadsterRace.Core.Vehicle
                 {
                     var at = new TrackPoint(x, z, from.Y, from.SectionId, from.CourseProgress);
                     var contact = queries.BarrierContact(at, oldHeading + angle * i / steps, 0,
-                        fromHeight + (toHeight - fromHeight) * i / steps);
+                        fromHeight + (toHeight - fromHeight) * i / steps, protectFlight, permitted);
                     if (!contact.HasValue) break;
                     collided = true;
                     var n = contact.Value.Normal;

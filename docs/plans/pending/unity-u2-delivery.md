@@ -71,7 +71,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18); reproduced by the implementer 2026-12-18 (not independent). | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
-| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | Per-tick hashes match on jump and Hop races | NET-02.2a.6 |
+| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; review pending.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
 | NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
 | NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
 | U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
@@ -417,5 +417,69 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
     excess / `VehicleRules.SurfaceTransition` (0.5); changing either 1.2 m copy alone fails it (both reverted).
     Geometry, physics and historical fixtures are unchanged.
 - **Limits.** These are substep checks, not race replay: tick hashes stay with NET-02.2a, and native V8 was not
-  compared. The NET-02.2a.7 row also gates on per-tick hashes, which need recovery and `commitMotion`; the PM may want
-  to restate it as for .6. Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2).
+  compared. The NET-02.2a.7 row also gated on per-tick hashes, which need recovery and `commitMotion`; the owner
+  restated it as for .6 on 2026-12-20 (see below). Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2).
+
+## NET-02.2a.7 verification (2026-12-20)
+
+- **Scope and owner decision (2026-12-20).** "Approve checking every substep for the .7 gate, like .6": the exit gate
+  is every recorded substep, not per-tick hashes, which stay with the NET-02.2a integration row (they also need
+  recovery and `commitMotion`). Recovery stays with NET-02.2a.8. No rules, compiler, track or protocol version changed.
+- **What was ported.** [CarSimulation](../../../unity/Assets/RoadsterRace/Core/Vehicle/CarSimulation.cs) now ports the rest
+  of `integrate` and all of `integrateFlight` in `src/core/simulation.ts`.
+  - Presses: Thrust and Hop with their outcomes (`fired`, `recharging`, `unavailable`, read once with `TakeOutcome`).
+    The Hop needs a supported car or a Hop-activated ramp under it. Thrust burns on the ground and in flight.
+  - Launches: ramp and crest takeoffs (`takeoffCrossing`), ski crests (`terrainTakeoffCrossing` with its minimum
+    speed) and falls off support, each interpolated inside the substep as TypeScript does.
+  - Flight: launch and in-flight guidance (`assistFlight`, `flightHeading`, `projectNear`), hop and ramp gravity
+    (72 and 36 m/s²), a manual Hop entering an authored jump corridor, jump approval (including San Diego Fleet deck
+    landings), landing at the interpolated crossing, the flight sweep with column protection, and the barriers a Hop
+    may clear (`permittedHopBarriers` and the approved-crest cliff faces). Flight constants are in
+    [VehicleRules](../../../unity/Assets/RoadsterRace/Core/Vehicle/VehicleRules.cs).
+    [BarrierSweep.Sweep](../../../unity/Assets/RoadsterRace/Core/Vehicle/BarrierSweep.cs) gains the flight arguments.
+  - A call that would recover the car (a crash, an unapproved landing or a splash, or a recovery hold) throws
+    `NotSupportedException` naming NET-02.2a.8. `Geometry/**` and `Route/**` are unchanged. The lane projection and
+    corridor test are a private copy in `CarSimulation`, because the compiler's copies are private to `RouteCompiler`.
+- **Vectors.** [vehicle-flight.mjs](../../../dotnet/RoadsterRace.Core.Tests/vehicle-flight.mjs) runs in the isolated Q146
+  worker after native track realization, with the same encoding as .6. It records 45 races:
+  - The ten corpus-2 races, replayed (every tick hash must match the corpus). Only the substeps .6 leaves out are
+    recorded: a queued press, a Thrust burn, flight, or a launch or fall during the call.
+  - Every substep of 19 jump and Hop races: seven jump races (one line through each jump branch on Santa Monica, LA
+    nights, Grand Canyon and Capitan Yosemite, and the San Diego Fleet main line with its four deck crossings) and
+    one race on each of the twelve Hop lanes. A lane race presses Hop at the
+    first searched distance before the obstacle (or Fleet support ramp) that clears it, finishes and never recovers.
+    Every race presses Thrust once per flight when it is ready. Each press repeats 30 ticks later, so the
+    "recharging" outcome is covered. On LAX center-way, Thrust during the Hop flight carries the car into the lane's
+    end, so that race uses Thrust only on its other flights.
+  - The non-ground substeps of 16 further races: a late or early Hop that meets the protected obstacle in flight on
+    seven lanes, four .6 barrier lines with a launch or fall, and a line that leaves support on five circuits.
+  - Totals: 97,028 substeps, 97,009 digests and 19 substeps that start a recovery (the port must stop there). They
+    cover 15,170 airborne substeps, 3,518 of them sweeping with a permitted Hop obstacle or crest cliff face.
+  - Events: 133 Thrust, 64 Hop, 67 takeoffs, 124 landings and 48 collisions.
+  - Launches: every authored jump (Santa Monica, LA nights, the four Fleet deck crossings and both Fleet support Hops,
+    the Grand Canyon crest, the three Yosemite creek crests), 17 ski launches on LAX and Snowy Tahoe, 62 manual Hops
+    and 15 falls.
+  - Read tracing leaves 13 fields excluded (lap, time and recovery bookkeeping such as `lastSafeDistance`, `lineError`
+    and `recoveryCount`).
+  - Output: `vehicle-flight.json.gz`, 3.18 MB. Reproduce with
+    `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/vehicle-flight.mjs`
+    (about 3.5 minutes; add `--write` only for regeneration).
+- **Results.** [VehicleFlightTests](../../../dotnet/RoadsterRace.Core.Tests/VehicleFlightTests.cs) recompiles every line
+  with the C# compiler, checks each route digest and runs every substep with the excluded fields set to junk values.
+  It matches every digest bit for bit, every event field (point with height, section and course progress, intensity,
+  `crossingId`, `flightOrigin`) and every press outcome. Each of the 19 recovery substeps must throw. The 45 race
+  IDs, per-race counts and all totals above are pinned. The .6 ground tests still pass unchanged.
+- **Negative controls.**
+  - A one-bit change of the vertical velocity in the first Hop flight substep of the LA nights backlot race fails its
+    digest (a test).
+  - Temporary code changes, each reverted, fail the replay:
+    - Hop gravity raised by 1e-9: `canyon-south-rim-1p-1l` tick 240.
+    - No Hop permission in the flight sweep: the same race, tick 892 (the crest cliff faces).
+    - Thrust in flight along the heading instead of the travel direction: tick 1200.
+    - Splash threshold 0.1 m higher: an unexpected recovery stop.
+- **Limits.** These are substep checks, not race replay: tick hashes, `commitMotion` and recovery stay with NET-02.2a.8
+  and NET-02.2a, and native V8 was not compared. A manual Hop entering a jump corridor in flight is exercised only by
+  the two Fleet support ramps (no Hop over a crest or automatic ramp). No in-flight obstacle miss was found for
+  rocket-yard-tip-hop, backlot-alley, ranger-timber-trail or the Fleet lanes. Unity Editor, iPhone IL2CPP and devices
+  were not run (NET-02.3.2). Reproduction was by the implementer only; the independent check stays with Codex (or
+  U2.REV-1).

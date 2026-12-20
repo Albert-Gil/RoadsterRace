@@ -18,6 +18,8 @@ namespace RoadsterRace.Core.Vehicle
         public const double LookAhead = 4, LookAheadSeconds = .25, SurfaceTransition = 1.2;
         public const double DriftStartAngle = .17, DriftEndAngle = .09;
         public const double DriftGripLoss = .2, DriftSaturationRange = 2, DriftScrub = .12;
+        // FLIGHT_RULES in src/core/support.ts.
+        public const double FlightGravity = 36, HopGravity = 72, RampLaunchBoost = 8, WaterHeight = -2.4;
         public const double RecoveryHold = 1, HazardApproach = 12, HazardPenaltySpeed = 20, RepeatRecoveryWindow = 15;
 
         public static readonly SurfaceProfile Asphalt = new SurfaceProfile("asphalt", "sand", AsphaltGrip, SandGrip, SandDrag);

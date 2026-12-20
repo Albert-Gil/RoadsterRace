@@ -23,21 +23,21 @@ namespace RoadsterRace.Core.Tests
         private readonly ITestOutputHelper output;
         public VehicleGroundTests(ITestOutputHelper output) => this.output = output;
 
-        private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
+        internal static readonly JsonSerializerOptions Options = new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
             Converters = { new NumberConverter() },
         };
 
-        private sealed class Circuit
+        internal sealed class Circuit
         {
             public TrackDefinition Track;
             public TrackQueries Queries;
             public RouteCompiler Compiler;
         }
 
-        private static Dictionary<string, Circuit> Circuits()
+        internal static Dictionary<string, Circuit> Circuits()
         {
             using var index = JsonDocument.Parse(RouteCompilerTests.Read("corpus-u2", "index.json"));
             var hashes = index.RootElement.GetProperty("trackChecksums").EnumerateObject()
@@ -57,7 +57,7 @@ namespace RoadsterRace.Core.Tests
             return JsonDocument.Parse(gzip);
         }
 
-        private static DrawSample[] CorpusLine(string id)
+        internal static DrawSample[] CorpusLine(string id)
         {
             using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "corpus-u2", id + ".json.gz"));
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
@@ -71,7 +71,7 @@ namespace RoadsterRace.Core.Tests
         }
 
         // "state.time" -> RaceState.Time, "lastSafeDistance" -> RacerCheckpoint.LastSafeDistance.
-        private static (object Owner, PropertyInfo Property) Field(RacerCheckpoint c, string path)
+        internal static (object Owner, PropertyInfo Property) Field(RacerCheckpoint c, string path)
         {
             object owner = c;
             string name = path;
@@ -82,7 +82,7 @@ namespace RoadsterRace.Core.Tests
         }
 
         // A value no correct ground step can read without changing the result.
-        private static object Sentinel(Type type, object current) =>
+        internal static object Sentinel(Type type, object current) =>
             type == typeof(double) ? double.NaN :
             // A checkpoint turns a non-finite nullable number into null (as TypeScript does), so use a finite one.
             type == typeof(double?) ? (double?)-7.5e7 :
@@ -92,7 +92,7 @@ namespace RoadsterRace.Core.Tests
             type == typeof(LapIncidents) ? new LapIncidents { BarrierContacts = double.NaN, CarContacts = double.NaN, Recoveries = double.NaN } :
             throw new InvalidOperationException("No sentinel for " + type);
 
-        private static bool SameSentinel(object a, object b) => a switch
+        internal static bool SameSentinel(object a, object b) => a switch
         {
             double x => b is double y && BitConverter.DoubleToInt64Bits(x) == BitConverter.DoubleToInt64Bits(y),
             double[] x => x.Length == 1 && double.IsNaN(((double[])b).Single()),
@@ -101,7 +101,7 @@ namespace RoadsterRace.Core.Tests
             _ => Equals(a, b),
         };
 
-        private static void Set(JsonObject root, string path, JsonNode value)
+        internal static void Set(JsonObject root, string path, JsonNode value)
         {
             var parts = path.Split('.');
             var node = root;
@@ -294,7 +294,7 @@ namespace RoadsterRace.Core.Tests
 
         private static double Lerp(double a, double b, double t) => a + (b - a) * t;
 
-        private sealed class NumberConverter : JsonConverter<double>
+        internal sealed class NumberConverter : JsonConverter<double>
         {
             public override double Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
             {

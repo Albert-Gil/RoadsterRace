@@ -16,20 +16,27 @@ namespace RoadsterRace.Core.Vehicle
         public double Time { get; }
         public TrackPoint? Point { get; }
         public double? Intensity { get; }
+        /// <summary>Landing provenance (telemetry only): the crossing the car landed from and how its flight began.</summary>
+        public string CrossingId { get; }
+        public string FlightOrigin { get; }
 
-        public VehicleEvent(string type, double time, TrackPoint? point = null, double? intensity = null)
+        public VehicleEvent(string type, double time, TrackPoint? point = null, double? intensity = null,
+            string crossingId = null, string flightOrigin = null)
         {
             Type = type;
             Time = time;
             Point = point;
             Intensity = intensity;
+            CrossingId = crossingId;
+            FlightOrigin = flightOrigin;
         }
     }
 
     /// <summary>
-    /// One car of RaceSimulation in src/core/simulation.ts. NET-02.2a.6 ports the ground path of integrate (surface, pace,
-    /// steering, tire saturation, speed caps, barrier sweep, grounded slopes). Hop, Thrust and flight (NET-02.2a.7) and
-    /// recovery (NET-02.2a.8) are not ported yet: a call that needs them throws <see cref="NotSupportedException"/>.
+    /// One car of RaceSimulation in src/core/simulation.ts. NET-02.2a.6 ported the ground path of integrate (surface,
+    /// pace, steering, tire saturation, speed caps, barrier sweep, grounded slopes); NET-02.2a.7 adds Thrust and Hop
+    /// presses, ramp, crest and ski launches, falls, and flight (guidance, gravity, approved jumps and Hop lanes,
+    /// landing). Recovery (NET-02.2a.8) is not ported yet: a call that needs it throws <see cref="NotSupportedException"/>.
     /// </summary>
     public sealed class CarSimulation
     {
@@ -54,6 +61,10 @@ namespace RoadsterRace.Core.Vehicle
         public LapIncidents LapIncidents { get; private set; } = new LapIncidents();
         /// <summary>A computer may lift or brake with the same pace controller; never above the drawn target.</summary>
         public double PaceLimit { get; private set; } = double.PositiveInfinity;
+        // Outcome of the last evaluated press per ability ("thrust", "hop"), until taken (Private Race acknowledgments).
+        private readonly Dictionary<string, string> outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<HopShortcut, double[]> branchDistances = new Dictionary<HopShortcut, double[]>();
+        private const string RecoveryNotPorted = "Recovery is NET-02.2a.8.";
 
         public CarSimulation(CompiledRoute route, TrackDefinition track, TrackQueries queries)
         {
@@ -67,6 +78,14 @@ namespace RoadsterRace.Core.Vehicle
         }
 
         public void SetPaceLimit(double speed = double.PositiveInfinity) => PaceLimit = Max(0, speed);
+
+        /// <summary>The outcome ("fired", "recharging", "unavailable") of the last evaluated press of an ability, once.</summary>
+        public string TakeOutcome(string ability)
+        {
+            if (!outcomes.TryGetValue(ability, out var outcome)) return null;
+            outcomes.Remove(ability);
+            return outcome;
+        }
 
         /// <summary>Restores a SYNC-01.2 checkpoint of a car on the same route, circuit and laps.</summary>
         public void Restore(RacerCheckpoint c)
@@ -89,6 +108,7 @@ namespace RoadsterRace.Core.Vehicle
                 CarContacts = c.LapIncidents.CarContacts,
                 Recoveries = c.LapIncidents.Recoveries,
             };
+            outcomes.Clear();
             Events.Clear();
         }
 
@@ -179,15 +199,47 @@ namespace RoadsterRace.Core.Vehicle
         {
             var s = State;
             if (s.Finished) return null;
-            if (now < s.RecoveringUntil || s.RecoveryWaiting)
-                throw new NotSupportedException("Recovery is NET-02.2a.8.");
-            if (QueuedThrust || QueuedHop || now < s.ThrustUntil || s.Movement == "airborne")
-                throw new NotSupportedException("Hop, Thrust and flight are NET-02.2a.7.");
+            if (now < s.RecoveringUntil || s.RecoveryWaiting) throw new NotSupportedException(RecoveryNotPorted);
+            if (QueuedThrust && now + 1e-8 >= s.ThrustReadyAt)
+            {
+                s.ThrustUntil = now + R.ThrustDuration;
+                s.ThrustReadyAt = now + R.ThrustRecharge;
+                s.ThrustCount++;
+                Events.Add(new VehicleEvent("thrust", now));
+                outcomes["thrust"] = "fired";
+            }
+            else if (QueuedThrust) outcomes["thrust"] = "recharging";
+            QueuedThrust = false;
             if (track.Sections != null || track.Terrain != null)
             {
                 s.Position = StatePoint(RoadPoint(Track(s.Position), RouteSampler.Sample(route, s.Distance).Point.CourseProgress));
                 s.SupportSectionId = s.Position.SectionId;
             }
+            var position = Track(s.Position);
+            var hopRamp = QueuedHop ? RampAt(position) : null;
+            bool groundedSupport = QueuedHop && (queries.VehicleSupported(position, s.Heading) || hopRamp != null &&
+                queries.Supported(position) &&
+                Math.Abs(TrackQueries.JumpCoordinates(position, hopRamp).Across) <= (hopRamp.Width - track.CarWidth) / 2);
+            if (QueuedHop && now + 1e-8 >= s.HopReadyAt && s.Movement == "grounded" && groundedSupport)
+            {
+                s.HopReadyAt = now + R.HopRecharge;
+                s.HopCount++;
+                s.Movement = "airborne";
+                s.FlightOrigin = "hop";
+                s.FlightStartedAt = now;
+                s.ActiveJump = hopRamp != null && RouteJump(hopRamp.Id) ? hopRamp.Id : null;
+                InvalidFlight = false;
+                s.Elevation = queries.GroundHeight(position);
+                s.VerticalVelocity = R.HopLaunchSpeed;
+                s.Acceleration = 0;
+                s.Drifting = false;
+                AssistFlight(R.FlightLaunchCorrection);
+                Events.Add(new VehicleEvent("hop", now, Track(s.Position)));
+                outcomes["hop"] = "fired";
+            }
+            else if (QueuedHop) outcomes["hop"] = now + 1e-8 < s.HopReadyAt ? "recharging" : "unavailable";
+            QueuedHop = false;
+            if (s.Movement == "airborne") return IntegrateFlight(dt, now);
 
             var surface = queries.SampleSurface(Track(s.Position));
             s.SandAmount = surface.SandAmount;
@@ -230,6 +282,11 @@ namespace RoadsterRace.Core.Vehicle
             double scrub = R.DriftScrub * saturation * saturation;
             double speed = Max(0, s.Speed + s.Acceleration * dt) * Exp(-(surface.Drag * surface.SandAmount + scrub) * dt);
             double vx = Sin(travelHeading) * speed, vz = Cos(travelHeading) * speed;
+            if (now < s.ThrustUntil)
+            {
+                vx += Sin(s.Heading) * R.ThrustAcceleration * dt;
+                vz += Cos(s.Heading) * R.ThrustAcceleration * dt;
+            }
             speed = Hypot(vx, vz);
             if (speed > R.MaxSpeed) { vx *= R.MaxSpeed / speed; vz *= R.MaxSpeed / speed; speed = R.MaxSpeed; }
 
@@ -254,12 +311,301 @@ namespace RoadsterRace.Core.Vehicle
             }
             if (track.Supports != null || track.Sections != null)
             {
-                if (Takeoff(Track(oldPosition), Track(s.Position)) || Ski(Track(oldPosition), Track(s.Position)) ||
-                    !queries.Supported(Track(s.Position)))
-                    throw new NotSupportedException("Takeoff, ski launch and falls are NET-02.2a.7.");
-                s.Elevation = nextHeight;
+                var from = Track(oldPosition);
+                var to = Track(s.Position);
+                var takeoff = Takeoff(from, to);
+                var ski = Ski(from, to);
+                if (takeoff.HasValue)
+                {
+                    var jump = takeoff.Value.Jump;
+                    double t = takeoff.Value.T;
+                    s.ActiveJump = jump.Id;
+                    s.IntendedLandingSurfaceId = jump.LandingSurfaceId;
+                    InvalidFlight = !RouteJump(jump.Id);
+                    s.FlightOrigin = jump.Kind == "crest" ? "crest" : "ramp";
+                    s.FlightStartedAt = now + dt * t;
+                    AssistFlight(R.FlightLaunchCorrection);
+                    s.Movement = "airborne";
+                    s.VerticalVelocity = (jump.LaunchBoost ?? R.RampLaunchBoost) +
+                        Max(0, s.Velocity.X * jump.Forward.X + s.Velocity.Z * jump.Forward.Z) *
+                        (jump.LaunchSlope ?? jump.LipHeight / jump.RampLength);
+                    double remaining = dt * (1 - t);
+                    s.Elevation = (track.Decks != null ? (jump.TakeoffElevation ?? 0) + jump.LipHeight :
+                        jump.TakeoffElevation ?? jump.LipHeight) + s.VerticalVelocity * remaining -
+                        R.FlightGravity * remaining * remaining / 2;
+                    s.VerticalVelocity -= R.FlightGravity * remaining;
+                    s.Acceleration = 0;
+                    s.Drifting = false;
+                    Events.Add(new VehicleEvent("takeoff", now + dt * t, Track(s.Position)));
+                }
+                else if (ski.HasValue && s.Velocity.X * ski.Value.Launch.Forward.X + s.Velocity.Z * ski.Value.Launch.Forward.Z >=
+                    ski.Value.Launch.MinimumSpeed)
+                {
+                    var launch = ski.Value.Launch;
+                    s.ActiveJump = null;
+                    InvalidFlight = false;
+                    s.FlightOrigin = "ski";
+                    s.FlightStartedAt = now + dt * ski.Value.T;
+                    AssistFlight(R.FlightLaunchCorrection);
+                    s.Movement = "airborne";
+                    s.VerticalVelocity = launch.LaunchBoost +
+                        Max(0, s.Velocity.X * launch.Forward.X + s.Velocity.Z * launch.Forward.Z) * launch.LaunchSlope;
+                    double remaining = dt * (1 - ski.Value.T);
+                    s.Elevation = queries.GroundHeight(ski.Value.Point) + s.VerticalVelocity * remaining -
+                        R.FlightGravity * remaining * remaining / 2;
+                    s.VerticalVelocity -= R.FlightGravity * remaining;
+                    s.Acceleration = 0;
+                    s.Drifting = false;
+                    Events.Add(new VehicleEvent("takeoff", s.FlightStartedAt, ski.Value.Point));
+                }
+                else if (!queries.Supported(to))
+                {
+                    s.Movement = "airborne";
+                    s.FlightOrigin = "fall";
+                    s.FlightStartedAt = now;
+                    s.ActiveJump = null;
+                    InvalidFlight = true;
+                    s.VerticalVelocity = 0;
+                    s.Acceleration = 0;
+                }
+                else s.Elevation = nextHeight;
             }
             return oldPosition;
+        }
+
+        private bool RouteJump(string id)
+        {
+            if (route.Jumps != null) foreach (var j in route.Jumps) if (j == id) return true;
+            return false;
+        }
+
+        private TrackJump FindJump(string id)
+        {
+            if (track.Jumps != null) foreach (var j in track.Jumps) if (j.Id == id) return j;
+            return null;
+        }
+
+        // rampAt in src/core/support.ts: the ramp (not a crest) whose takeoff surface is under the point.
+        private TrackJump RampAt(TrackPoint p)
+        {
+            if (track.Jumps != null) foreach (var j in track.Jumps)
+            {
+                var c = TrackQueries.JumpCoordinates(p, j);
+                if (j.Kind != "crest" && c.Along >= 0 && c.Along <= j.RampLength && Math.Abs(c.Across) <= j.Width / 2) return j;
+            }
+            return null;
+        }
+
+        /// <summary>Search only the next portion of the route, so a nearby hairpin cannot teleport progress.</summary>
+        private (double Gap, double Progress) ProjectNear(TrackPoint position)
+        {
+            var s = State;
+            var points = route.Points;
+            int count = points.Count - 1;
+            double spacing = route.Length / count, center = Math.Floor(s.Distance / spacing);
+            double bestGap = double.PositiveInfinity, bestProgress = s.Distance;
+            for (double offset = -Math.Ceiling(8 / spacing); offset <= Math.Ceiling(Max(18, s.Speed) / spacing); offset++)
+            {
+                double index = center + offset;
+                var a = points[(int)Polyline.Modulo(index, count)].Point;
+                var b = points[(int)Polyline.Modulo(index + 1, count)].Point;
+                double dx = b.X - a.X, dz = b.Z - a.Z;
+                double t = Clamp(((position.X - a.X) * dx + (position.Z - a.Z) * dz) / Nonzero(dx * dx + dz * dz), 0, 1);
+                double gap = Hypot(position.X - Lerp(a.X, b.X, t), position.Z - Lerp(a.Z, b.Z, t));
+                if (gap < bestGap) { bestGap = gap; bestProgress = (index + t) * spacing; }
+            }
+            return (bestGap, bestProgress);
+        }
+
+        /// <summary>Arcade flight guidance rotates momentum, never adding speed or rescuing reverse travel.</summary>
+        private double FlightHeading()
+        {
+            var s = State;
+            var jump = FindJump(s.ActiveJump);
+            if (jump != null) return Atan2(jump.Forward.X, jump.Forward.Z);
+            double progress = ProjectNear(Track(s.Position)).Progress;
+            var target = RouteSampler.Sample(route, progress + Max(8, s.Speed * .45)).Point;
+            return Atan2(target.X - s.Position.X, target.Z - s.Position.Z);
+        }
+
+        private void AssistFlight(double maxTurn)
+        {
+            var s = State;
+            if (s.FlightOrigin == "fall" || InvalidFlight || s.Speed < .05) return;
+            double desired = FlightHeading();
+            double travel = Atan2(s.Velocity.X, s.Velocity.Z), delta = Polyline.AngleDelta(travel, desired);
+            if (Cos(delta) <= 0) return;
+            double heading = travel + Clamp(delta, -maxTurn, maxTurn), speed = Hypot(s.Velocity.X, s.Velocity.Z);
+            s.Velocity = new StatePoint { X = Sin(heading) * speed, Z = Cos(heading) * speed };
+        }
+
+        private StatePoint? IntegrateFlight(double dt, double now)
+        {
+            var s = State;
+            var old = s.Position;
+            var oldPoint = Track(old);
+            double oldHeight = s.Elevation;
+            AssistFlight(R.FlightTurnRate * dt);
+            double oldHeading = s.Heading;
+            double travelHeading = s.Speed > .05 ? Atan2(s.Velocity.X, s.Velocity.Z) :
+                s.FlightOrigin == "hop" ? FlightHeading() : s.Heading;
+            s.Heading += Clamp(Polyline.AngleDelta(s.Heading, travelHeading), -R.SteeringRate * dt, R.SteeringRate * dt);
+            double vx = s.Velocity.X, vz = s.Velocity.Z;
+            if (now < s.ThrustUntil)
+            {
+                vx += Sin(travelHeading) * R.ThrustAcceleration * dt;
+                vz += Cos(travelHeading) * R.ThrustAcceleration * dt;
+            }
+            double speed = Hypot(vx, vz);
+            if (speed > R.MaxSpeed) { vx *= R.MaxSpeed / speed; vz *= R.MaxSpeed / speed; }
+            var proposed = RoadPoint(new TrackPoint(old.X + (s.Velocity.X + vx) * dt / 2, old.Z + (s.Velocity.Z + vz) * dt / 2),
+                old.CourseProgress);
+            // A manual hop may enter the existing authored ramp in flight, but never create a new water shortcut.
+            if (string.IsNullOrEmpty(s.ActiveJump) && s.FlightOrigin == "hop" && track.Jumps != null)
+                foreach (var j in track.Jumps)
+                {
+                    if (!RouteJump(j.Id) || (j.Kind == "crest" && !(Math.Abs((old.CourseProgress ?? 0) - j.EntryProgress) < 90))) continue;
+                    // Claim the natural-crest corridor before the airborne car's nose leaves
+                    // support. Waiting for its centre to cross the lip falsely invalidates
+                    // a manual hop made just before the crest. Ordinary ramps keep their gate.
+                    var a = TrackQueries.JumpCoordinates(oldPoint, j);
+                    var b = TrackQueries.JumpCoordinates(proposed, j);
+                    if (a.Along <= 0 && b.Along > (j.Kind == "crest" || j.Activation == "hop" ? -track.CarLength : 0) &&
+                        Math.Abs(b.Across) <= (j.Width - track.CarWidth) / 2)
+                    {
+                        s.ActiveJump = j.Id;
+                        s.IntendedLandingSurfaceId = j.LandingSurfaceId;
+                        break;
+                    }
+                }
+            var jump = FindJump(s.ActiveJump);
+            bool normalApproved = false;
+            if (jump != null && RouteJump(jump.Id))
+            {
+                var corridor = TrackQueries.JumpCoordinates(proposed, jump);
+                normalApproved = corridor.Along >= (s.FlightOrigin == "hop" ? -track.CarLength : jump.RampLength - .1) &&
+                    corridor.Along <= jump.CorridorLength && Math.Abs(corridor.Across) <= (jump.Width - track.CarWidth) / 2;
+            }
+            bool approved = normalApproved || track.Decks != null && jump != null && RouteJump(jump.Id) &&
+                queries.VehicleSupported(proposed, s.Heading, jump.LandingSurfaceId);
+            if (s.FlightOrigin == "fall" || jump != null && !approved || !queries.VehicleSupported(proposed, s.Heading) && !approved)
+                InvalidFlight = true;
+            double gravity = s.FlightOrigin == "hop" ? R.HopGravity : R.FlightGravity;
+            double height = oldHeight + s.VerticalVelocity * dt - gravity * dt * dt / 2;
+            // A heightfield crest lands on its actual local terrain. The canyon overpass
+            // retains its explicit receiving level so it cannot land on the lower road.
+            // An absent landing level compares false, as undefined does in TypeScript.
+            bool fixedLanding = jump != null && (track.Decks != null || jump.Kind == "crest" && track.Terrain == null);
+            double landingHeight = fixedLanding ? jump.LandingElevation ?? double.NaN : queries.GroundHeight(proposed);
+            // Check the support at the actual crossing, not merely at the end of the step.
+            double oldGround = fixedLanding ? jump.LandingElevation ?? double.NaN : queries.GroundHeight(oldPoint);
+            bool crossing = oldHeight >= oldGround && height <= landingHeight &&
+                (s.VerticalVelocity - gravity * dt < 0 || landingHeight > oldGround);
+            double fraction = crossing ?
+                Clamp((oldHeight - oldGround) / Max(1e-9, oldHeight - oldGround - height + landingHeight), 0, 1) : 1;
+            var plain = new TrackPoint(Lerp(old.X, proposed.X, fraction), Lerp(old.Z, proposed.Z, fraction));
+            var at = track.Sections != null ? RoadPoint(plain, proposed.CourseProgress) : plain;
+            bool lands = !InvalidFlight && crossing && queries.VehicleSupported(at, s.Heading) &&
+                (track.Decks == null || string.IsNullOrEmpty(jump?.LandingSurfaceId) ||
+                 queries.VehicleSupported(at, s.Heading, jump.LandingSurfaceId));
+            if (lands) height = landingHeight;
+            // Only a compiled manual-hop corridor can grant actual-height clearance of its authored obstacle.
+            var collision = sweep.Sweep(oldPoint, proposed, oldHeading, s.Heading, new TrackPoint(vx, vz), oldHeight, height,
+                true, AllowedHopBarriers(proposed));
+            s.Position = StatePoint(RoadPoint(collision.Position, proposed.CourseProgress));
+            s.Velocity = new StatePoint { X = collision.Velocity.X, Z = collision.Velocity.Z };
+            s.Elevation = height;
+            s.VerticalVelocity -= gravity * dt;
+            s.Speed = Hypot(s.Velocity.X, s.Velocity.Z);
+            s.Drifting = false;
+            s.SandAmount = 0;
+            s.Acceleration = 0;
+            s.SteeringRate = 0;
+            if (collision.Collided) LapIncidents.BarrierContacts++;
+            if (collision.Collided && collision.Impact > 1.5 && s.Tick - LastCollisionTick > 24)
+            {
+                LastCollisionTick = s.Tick;
+                s.CollisionCount++;
+                CollisionNearbyUntil = now + 3;
+                Events.Add(new VehicleEvent("collision", now, collision.Point, collision.Impact));
+            }
+            if (lands && queries.VehicleSupported(Track(s.Position), s.Heading))
+            {
+                Events.Add(new VehicleEvent("landing", now + fraction * dt, at, Math.Abs(s.VerticalVelocity), s.ActiveJump,
+                    s.FlightOrigin));
+                s.Movement = "grounded";
+                s.ActiveJump = null;
+                s.IntendedLandingSurfaceId = null;
+                s.FlightOrigin = null;
+                s.VerticalVelocity = 0;
+                s.Elevation = queries.GroundHeight(Track(s.Position));
+                if (track.Decks != null) s.SupportSurfaceId = queries.DeckAt(Track(s.Position))?.Id;
+                InvalidFlight = false;
+            }
+            // A crash, an unapproved landing or a splash recovers the car (NET-02.2a.8).
+            if (track.Sections != null && track.Decks == null && !lands && (InvalidFlight && now - s.FlightStartedAt > .15 ||
+                jump?.Kind == "crest" && height < landingHeight && s.VerticalVelocity < 0))
+                throw new NotSupportedException(RecoveryNotPorted);
+            if (InvalidFlight && height <= 0 && queries.VehicleSupported(Track(s.Position), s.Heading))
+                throw new NotSupportedException(RecoveryNotPorted);
+            if (s.Elevation <= R.WaterHeight + .4) throw new NotSupportedException(RecoveryNotPorted);
+            return old;
+        }
+
+        // allowedHopBarriers in simulation.ts with permittedHopBarriers in src/core/hop-shortcuts.ts: permission is local to
+        // a recorded traversal, actual corridor, forward momentum and manual flight; an approved natural crest crossing also
+        // clears the cliff faces.
+        private List<string> AllowedHopBarriers(TrackPoint to)
+        {
+            var s = State;
+            var allowed = new List<string>();
+            if (s.Movement == "airborne" && s.FlightOrigin == "hop" && route.HopShortcuts != null)
+            {
+                double progress = Polyline.Modulo(s.Distance, route.Length);
+                foreach (var traversal in route.HopShortcuts)
+                {
+                    HopShortcut shortcut = null;
+                    if (track.HopShortcuts != null)
+                        foreach (var h in track.HopShortcuts) if (h.Id == traversal.Id) { shortcut = h; break; }
+                    if (shortcut == null || string.IsNullOrEmpty(shortcut.ObstacleId) ||
+                        progress < traversal.EntryDistance - track.CarLength || progress > traversal.ExitDistance + track.CarLength)
+                        continue;
+                    double heading = s.Speed > .05 ? Atan2(s.Velocity.X, s.Velocity.Z) : s.Heading;
+                    var q = ShortcutProjection(Track(s.Position), shortcut);
+                    if (Cos(Polyline.AngleDelta(heading, q.Heading)) > 0 && InsideCorridor(heading, shortcut, q) &&
+                        InsideCorridor(heading, shortcut, ShortcutProjection(to, shortcut)))
+                        allowed.Add(shortcut.ObstacleId);
+                }
+            }
+            if (track.Sections != null && track.Jumps != null)
+                foreach (var j in track.Jumps)
+                {
+                    if (!(j.Kind == "crest" && j.Id == s.ActiveJump && RouteJump(j.Id))) continue;
+                    var c = TrackQueries.JumpCoordinates(to, j);
+                    if (c.Along >= -track.CarLength && c.Along <= j.CorridorLength && Math.Abs(c.Across) <= (j.Width - track.CarWidth) / 2)
+                        foreach (var b in track.Barriers) if (b.Kind == "cliff-face") allowed.Add(b.Id);
+                    break;
+                }
+            return allowed;
+        }
+
+        // shortcutProjection in hop-shortcuts.ts: nearest lane point, its distance along the lane and the lane heading there.
+        private (double Distance, double Progress, double Heading) ShortcutProjection(TrackPoint p, HopShortcut shortcut)
+        {
+            if (!branchDistances.TryGetValue(shortcut, out var ds))
+                branchDistances[shortcut] = ds = Polyline.Cumulative(shortcut.Branch);
+            var projection = Polyline.Project(p, shortcut.Branch, ds);
+            int i = 0;
+            while (i < ds.Length - 2 && ds[i + 1] < projection.Progress) i++;
+            return (projection.Distance, projection.Progress, Polyline.Heading(shortcut.Branch[i], shortcut.Branch[i + 1]));
+        }
+
+        // insideCorridor in hop-shortcuts.ts (SHORTCUT_RULES.clearance 0.15 m).
+        private bool InsideCorridor(double heading, HopShortcut shortcut, (double Distance, double Progress, double Heading) q)
+        {
+            double radius = track.CarWidth / 2 + (track.CarLength - track.CarWidth) / 2 *
+                Math.Abs(Sin(Polyline.AngleDelta(heading, q.Heading))) + .15;
+            return q.Distance + radius <= (shortcut.ClearanceWidth ?? shortcut.Width) / 2 + 1e-6;
         }
 
         private static double Clamp(double v, double lo, double hi) => Max(lo, Min(hi, v));
@@ -272,9 +618,9 @@ namespace RoadsterRace.Core.Vehicle
         }
 
         // takeoffCrossing in src/core/support.ts: a forward ramp or crest crossing inside the corridor.
-        private bool Takeoff(TrackPoint a, TrackPoint b)
+        private (TrackJump Jump, double T)? Takeoff(TrackPoint a, TrackPoint b)
         {
-            if (track.Jumps == null) return false;
+            if (track.Jumps == null) return null;
             foreach (var jump in track.Jumps)
             {
                 if (jump.Activation == "hop") continue;
@@ -284,16 +630,17 @@ namespace RoadsterRace.Core.Vehicle
                 if (aa.Along <= jump.RampLength && bb.Along > jump.RampLength && bb.Along > aa.Along)
                 {
                     double t = (jump.RampLength - aa.Along) / (bb.Along - aa.Along), across = Lerp(aa.Across, bb.Across, t);
-                    if (Math.Abs(across) <= (jump.Width - track.CarWidth) / 2) return true;
+                    if (Math.Abs(across) <= (jump.Width - track.CarWidth) / 2) return (jump, t);
                 }
             }
-            return false;
+            return null;
         }
 
-        // terrainTakeoffCrossing in src/core/support.ts, with the launch speed check from integrate.
-        private bool Ski(TrackPoint a, TrackPoint b)
+        // terrainTakeoffCrossing in src/core/support.ts: the first authored ski crest crossed forward inside its width.
+        // Integrate checks the launch speed.
+        private (TerrainTakeoff Launch, double T, TrackPoint Point)? Ski(TrackPoint a, TrackPoint b)
         {
-            if (track.TerrainTakeoffs == null) return false;
+            if (track.TerrainTakeoffs == null) return null;
             foreach (var launch in track.TerrainTakeoffs)
             {
                 if (Math.Abs((a.CourseProgress ?? launch.Progress) - launch.Progress) > 30) continue;
@@ -303,11 +650,10 @@ namespace RoadsterRace.Core.Vehicle
                 if (aAlong <= 0 && bAlong > 0)
                 {
                     double t = -aAlong / (bAlong - aAlong), across = Lerp(aAcross, bAcross, t);
-                    if (Math.Abs(across) <= (launch.Width - track.CarWidth) / 2)
-                        return State.Velocity.X * launch.Forward.X + State.Velocity.Z * launch.Forward.Z >= launch.MinimumSpeed;
+                    if (Math.Abs(across) <= (launch.Width - track.CarWidth) / 2) return (launch, t, DrawSample.Interpolate(a, b, t));
                 }
             }
-            return false;
+            return null;
         }
     }
 }

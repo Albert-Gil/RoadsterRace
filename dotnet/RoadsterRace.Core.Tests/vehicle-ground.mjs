@@ -45,7 +45,7 @@ const field = path => path.startsWith('state.') ? path.split('.').slice(0, 2).jo
 
 // The corpus recorder's hazard search (tools/duel-audit/net-corpus.ts, hazardCandidates): first barrier hazard >= 5 m.
 // A chord is compiled only if one of its points already touches a barrier (cheap filter; the hazard test decides).
-function barrierLine(track, createPracticeSamples, compileRoute, barrierContact) {
+export function barrierLine(track, createPracticeSamples, compileRoute, barrierContact) {
   const base = createPracticeSamples(track, 7.15), n = base.length;
   for (let span = 8; span < n / 3; span += 4) for (let i = 2; i + span < n - 2; i += 3) {
     const a = base[i], b = base[i + span];
