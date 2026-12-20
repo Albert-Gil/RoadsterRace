@@ -30,8 +30,14 @@ namespace RoadsterRace.Core.Tests
 
         private sealed class Totals
         {
-            public int Races, Steps, Digests, Recoveries;
+            public int Races, Steps, Digests, Recoveries, Airborne;
             public readonly Dictionary<string, int> PerRace = new Dictionary<string, int>();
+            // Flight branches observed in the C# port's own state transitions (NET-02.2a.7 review F2): launches
+            // (grounded to airborne), corridor entries (an airborne car acquiring an authored jump) and landings, each
+            // keyed by flight origin and crossing.
+            public readonly SortedDictionary<string, int> Launches = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            public readonly SortedDictionary<string, int> Entries = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            public readonly SortedDictionary<string, int> Landings = new SortedDictionary<string, int>(StringComparer.Ordinal);
             public readonly SortedDictionary<string, int> Events = new SortedDictionary<string, int>(StringComparer.Ordinal);
             public readonly SortedDictionary<string, int> Outcomes = new SortedDictionary<string, int>(StringComparer.Ordinal);
             public void Count(SortedDictionary<string, int> map, string key) => map[key] = map.TryGetValue(key, out var n) ? n + 1 : 1;
@@ -78,7 +84,10 @@ namespace RoadsterRace.Core.Tests
                 Assert.True(RouteCompilerTests.Fingerprint(compiled) == race.GetProperty("route").GetString(), id + " route");
                 var car = new CarSimulation(compiled.Route, circuit.Track, circuit.Queries);
                 var current = new JsonObject();
-                int index = 0;
+                int index = 0, airborne = 0;
+                var launches = new List<string>();
+                var entries = new List<string>();
+                var landings = new List<string>();
                 foreach (var step in race.GetProperty("steps").EnumerateArray())
                 {
                     double tick = step[0].GetDouble(), sub = step[1].GetDouble();
@@ -92,6 +101,7 @@ namespace RoadsterRace.Core.Tests
                     }
                     if (corrupt != null && corrupt(id, input))
                         input.State.VerticalVelocity = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(input.State.VerticalVelocity) ^ 1);
+                    string movement = input.State.Movement, activeJump = input.State.ActiveJump;
                     car.Restore(input);
                     double dt = VehicleRules.Dt / 2, now = tick * VehicleRules.Dt + sub * dt;
                     index++;
@@ -107,6 +117,12 @@ namespace RoadsterRace.Core.Tests
                     }
                     var returned = car.Integrate(dt, now);
                     var result = car.Checkpoint();
+                    var state = result.State;
+                    if (movement == "airborne" || state.Movement == "airborne") airborne++;
+                    if (movement == "grounded" && state.Movement == "airborne") launches.Add(state.FlightOrigin + ":" + (state.ActiveJump ?? "-"));
+                    if (movement == "airborne" && activeJump == null && state.Movement == "airborne" && state.ActiveJump != null)
+                        entries.Add(state.FlightOrigin + ":" + state.ActiveJump);
+                    foreach (var landing in car.Events.Where(e => e.Type == "landing")) landings.Add((landing.FlightOrigin ?? "?") + ":" + (landing.CrossingId ?? "-"));
                     foreach (var path in excluded.Keys)
                     {
                         var (owner, property) = G.Field(input, path);
@@ -144,6 +160,15 @@ namespace RoadsterRace.Core.Tests
                         if (actual != null) totals.Count(totals.Outcomes, ability + ":" + actual);
                     }
                 }
+                // The generator's per-race statistics must describe what the port actually did.
+                var stats = race.GetProperty("stats");
+                Assert.True(stats.GetProperty("airborne").GetInt32() == airborne, id + " airborne substeps");
+                foreach (var (name, observed) in new[] { ("launches", launches), ("entries", entries), ("landings", landings) })
+                    Assert.True(stats.GetProperty(name).EnumerateArray().Select(e => e.GetString()).SequenceEqual(observed), id + " " + name);
+                totals.Airborne += airborne;
+                foreach (var l in launches) totals.Count(totals.Launches, l);
+                foreach (var e in entries) totals.Count(totals.Entries, e);
+                foreach (var l in landings) totals.Count(totals.Landings, l);
                 totals.PerRace[id] = index;
                 totals.Races++;
             }
@@ -151,6 +176,8 @@ namespace RoadsterRace.Core.Tests
         }
 
         // Every recorded race and its substep count are pinned (NET-02.2a.6 review F1), so a dropped or truncated trace fails.
+        // NET-02.2a.7 review F1: each obstacle lane has a "hop" race whose Hop clears its obstacle and a "hopmiss" race whose
+        // Hop hits it (vehicle-flight.mjs selects and pins both).
         private static readonly Dictionary<string, int> ExpectedSteps = new Dictionary<string, int>
         {
             ["canyon-south-rim-1p-1l"] = 1308,
@@ -158,35 +185,38 @@ namespace RoadsterRace.Core.Tests
             ["canyon-south-rim-fall"] = 227,
             ["canyon-south-rim-hop-juniper-saddle"] = 4775,
             ["canyon-south-rim-hop-redwall-traverse"] = 4748,
-            ["canyon-south-rim-hopmiss-juniper-saddle"] = 235,
-            ["canyon-south-rim-hopmiss-redwall-traverse"] = 253,
+            ["canyon-south-rim-hopmiss-juniper-saddle"] = 300,
+            ["canyon-south-rim-hopmiss-redwall-traverse"] = 322,
             ["canyon-south-rim-jump-south-rim-crossing"] = 4994,
             ["capitan-yosemite-1p-1l"] = 1099,
             ["capitan-yosemite-barrier"] = 263,
             ["capitan-yosemite-fall"] = 272,
             ["capitan-yosemite-hop-ranger-timber-trail"] = 3990,
+            ["capitan-yosemite-hopmiss-ranger-timber-trail"] = 308,
             ["capitan-yosemite-jump-cathedral-creek-crest"] = 4456,
             ["capitan-yosemite-jump-sentinel-creek-crest"] = 4408,
             ["capitan-yosemite-jump-valley-creek-crest"] = 4447,
             ["coastal-launch-1p-1l"] = 572,
             ["golden-gate-1p-1l"] = 876,
-            ["golden-gate-hop-quayside-hop"] = 3224,
+            ["golden-gate-hop-quayside-hop"] = 3288,
             ["golden-gate-hopmiss-quayside-hop"] = 116,
             ["la-nights-1p-1l"] = 1356,
             ["la-nights-fall"] = 42,
             ["la-nights-hop-backlot-alley"] = 4412,
+            ["la-nights-hopmiss-backlot-alley"] = 122,
             ["la-nights-jump-channel-crossing"] = 4325,
             ["lax-1p-1l"] = 1691,
             ["lax-barrier"] = 180,
             ["lax-fall"] = 199,
             ["lax-hop-center-way"] = 7616,
-            ["lax-hopmiss-center-way"] = 447,
+            ["lax-hopmiss-center-way"] = 248,
             ["orbital-launchyard-1p-1l"] = 678,
             ["orbital-launchyard-hop-rocket-yard-tip-hop"] = 3545,
             ["orbital-launchyard-hop-service-hop"] = 3122,
-            ["orbital-launchyard-hop-utility-wing-hop"] = 3268,
-            ["orbital-launchyard-hopmiss-service-hop"] = 120,
-            ["orbital-launchyard-hopmiss-utility-wing-hop"] = 234,
+            ["orbital-launchyard-hop-utility-wing-hop"] = 3026,
+            ["orbital-launchyard-hopmiss-rocket-yard-tip-hop"] = 119,
+            ["orbital-launchyard-hopmiss-service-hop"] = 118,
+            ["orbital-launchyard-hopmiss-utility-wing-hop"] = 121,
             ["san-diego-fleet-1p-1l"] = 1383,
             ["san-diego-fleet-fall"] = 666,
             ["san-diego-fleet-hop-support-a-lane"] = 4526,
@@ -200,23 +230,36 @@ namespace RoadsterRace.Core.Tests
             ["snowy-tahoe-hopmiss-forestry-trail"] = 274,
         };
 
+        private static string Text(SortedDictionary<string, int> map) => string.Join(", ", map.Select(e => e.Key + " " + e.Value));
+
         [Fact]
         public void MatchesEveryFlightSubstepUnderSharedMath()
         {
             var totals = Replay();
             output.WriteLine($"races {totals.Races}, substeps {totals.Steps}, digests {totals.Digests}, recovery stops {totals.Recoveries}");
             output.WriteLine("events " + string.Join(", ", totals.Events.Select(e => e.Key + " " + e.Value)));
-            output.WriteLine("outcomes " + string.Join(", ", totals.Outcomes.Select(e => e.Key + " " + e.Value)));
+            output.WriteLine("outcomes " + Text(totals.Outcomes));
+            output.WriteLine($"airborne {totals.Airborne}; launches {Text(totals.Launches)}; entries {Text(totals.Entries)}; landings {Text(totals.Landings)}");
             foreach (var race in totals.PerRace.OrderBy(e => e.Key, StringComparer.Ordinal)) output.WriteLine($"[\"{race.Key}\"] = {race.Value},");
             Assert.Equal(ExpectedSteps.OrderBy(e => e.Key, StringComparer.Ordinal), totals.PerRace.OrderBy(e => e.Key, StringComparer.Ordinal));
-            Assert.Equal(45, totals.Races);
-            Assert.Equal(97028, totals.Steps);
-            Assert.Equal(97009, totals.Digests);
-            Assert.Equal(19, totals.Recoveries);
-            Assert.Equal("collision 48, hop 64, landing 124, takeoff 67, thrust 133",
-                string.Join(", ", totals.Events.Select(e => e.Key + " " + e.Value)));
-            Assert.Equal("hop:fired 64, hop:recharging 19, hop:unavailable 2, thrust:fired 133, thrust:recharging 58",
-                string.Join(", ", totals.Outcomes.Select(e => e.Key + " " + e.Value)));
+            Assert.Equal(48, totals.Races);
+            Assert.Equal(97219, totals.Steps);
+            Assert.Equal(97201, totals.Digests);
+            Assert.Equal(18, totals.Recoveries);
+            Assert.Equal("collision 80, hop 67, landing 126, takeoff 69, thrust 134", Text(totals.Events));
+            Assert.Equal("hop:fired 67, hop:recharging 22, hop:unavailable 2, thrust:fired 134, thrust:recharging 61", Text(totals.Outcomes));
+            // NET-02.2a.7 review F2: the flight branches the port took, from its own transitions (the generator pins the same
+            // totals and the permitted sweeps, which only TypeScript observes).
+            Assert.Equal(15518, totals.Airborne);
+            Assert.Equal("crest:cathedral-creek-crest 6, crest:sentinel-creek-crest 8, crest:south-rim-crossing 8, crest:valley-creek-crest 8, " +
+                "fall:- 11, hop:- 65, hop:support-a-hop 1, hop:support-b-hop 1, ramp:carrier-a-crossing 4, ramp:carrier-b-crossing 4, " +
+                "ramp:channel-crossing 1, ramp:destroyer-a-return 5, ramp:destroyer-b-return 5, ramp:pacific-hop 1, ramp:support-a-return 1, " +
+                "ramp:support-b-return 1, ski:- 17", Text(totals.Launches));
+            Assert.Equal("hop:destroyer-b-return 1, hop:valley-creek-crest 1", Text(totals.Entries));
+            Assert.Equal("crest:cathedral-creek-crest 6, crest:sentinel-creek-crest 8, crest:south-rim-crossing 8, crest:valley-creek-crest 7, " +
+                "hop:- 57, hop:support-a-hop 1, hop:support-b-hop 1, ramp:carrier-a-crossing 4, ramp:carrier-b-crossing 4, ramp:channel-crossing 1, " +
+                "ramp:destroyer-a-return 4, ramp:destroyer-b-return 5, ramp:pacific-hop 1, ramp:support-a-return 1, ramp:support-b-return 1, ski:- 17",
+                Text(totals.Landings));
         }
 
         [Fact]

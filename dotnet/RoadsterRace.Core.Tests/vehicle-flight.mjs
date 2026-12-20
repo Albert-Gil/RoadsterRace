@@ -9,10 +9,13 @@
 //     or fall during the call.
 //   - "jump" and "hop": one line through each authored jump branch (and the San Diego Fleet main line with its four deck
 //     crossings) and one line through each Hop lane. Every substep is recorded. A Hop lane race presses Hop at a
-//     searched distance before the lane's obstacle (or before the Fleet support ramp) so the Hop clears it; every race
+//     searched distance before the lane's obstacle (or before the Fleet support ramp) so the Hop clears it: every Hop
+//     flight takes off before the obstacle, never touches a barrier, has the obstacle permitted and lands in the lane
+//     beyond it (NET-02.2a.7 review F1; a Fleet support Hop must land on its deck crossing instead); every race
 //     presses Thrust once per flight when it is ready, so Thrust burns in flight too (a lane where that Thrust crashes
 //     the car keeps Thrust to its other flights). Each press repeats 30 ticks later for the "recharging" outcome.
-//   - "hopmiss", "barrier" and "fall": a Hop pressed too late or early that meets the lane's obstacle in flight, the
+//   - "hopmiss", "barrier" and "fall": a Hop whose manual flight hits the lane's named obstacle (a collision event on its
+//     footprint edge; other collisions do not count, and a lane without such a Hop has no hopmiss race), the
 //     NET-02.2a.6 barrier lines and, per circuit with physical support, a line that leaves support; only the
 //     non-ground substeps are recorded.
 // Substeps during a recovery hold are not recorded (NET-02.2a.8). A substep whose call starts a recovery is recorded
@@ -35,6 +38,7 @@ const PRIVATE = ['queuedThrust', 'queuedHop', 'lastSafeDistance', 'stuckTicks', 
   'progressAnchor', 'invalidFlight', 'lastRecoveryDistance', 'gridPending', 'lapIncidents'];
 const RACE_TICKS = 4800;
 const DURATION = 7;
+const MISS_LEADS = [2, 3, 4, 5, 1, 6, 8, 10, 14, 18, 22];
 
 const encode = v => typeof v === 'number' && (!Number.isFinite(v) || Object.is(v, -0)) ? (Object.is(v, -0) ? '-0' : String(v)) : v;
 const encodeDeep = value => JSON.parse(JSON.stringify(value, (_, v) => encode(v)));
@@ -119,7 +123,8 @@ export default async function twin({ circuits }) {
     }
     const airborne = before.state.movement === 'airborne' || after.state.movement === 'airborne';
     current.steps.push({ tick: s.tick, sub, before: a, after: recovered ? null : after, returned, events: this.events.slice(events),
-      outcomes: Object.keys(settled).length ? { ...settled } : null, airborne, permitted: permittedCalls > permittedBefore, recovered });
+      outcomes: Object.keys(settled).length ? { ...settled } : null, airborne, permitted: permittedCalls > permittedBefore, recovered,
+      collided: recovered || this.lapIncidents.barrierContacts !== before.lapIncidents.barrierContacts });
     return returned;
   };
 
@@ -152,10 +157,11 @@ export default async function twin({ circuits }) {
   // A single-car race with per-tick presses: Hop from `hop(state)`, Thrust once per flight when ready. Each press is
   // repeated 30 ticks later, while that ability recharges, so the "recharging" outcome is covered too (such a press
   // changes nothing else).
-  const drive = (track, route, hop, hopThrust = true) => {
+  // `probe` ends the race 3 s after its first Hop flight starts (a quick miss search; the kept race runs in full).
+  const drive = (track, route, hop, hopThrust = true, probe = false) => {
     const race = new LocalRace([route], track, 1, 0), s = race.racers[0].state;
     let thrusted = -1, repeatThrust = -1, repeatHop = -1;
-    while (!race.finished && race.tick < RACE_TICKS) {
+    while (!race.finished && race.tick < RACE_TICKS && !(probe && s.hopCount > 0 && s.tick * RULES.dt > s.flightStartedAt + 3)) {
       if (s.movement === 'airborne' && (hopThrust || s.flightOrigin !== 'hop') && thrusted !== s.flightStartedAt && s.tick * RULES.dt + 1e-8 >= s.thrustReadyAt) {
         race.pressThrust(0);
         thrusted = s.flightStartedAt;
@@ -182,7 +188,7 @@ export default async function twin({ circuits }) {
     current = null;
     return race;
   };
-  const keep = race => { races.push(race); console.error(race.id, race.steps.length, race.result ?? ''); return race; };
+  const keep = race => { races.push(race); console.error(race.id, race.steps.length, race.result ?? '', race.lead ?? '', race.flights ? JSON.stringify(race.flights) : ''); return race; };
 
   // A press policy for a Hop lane (as tests/unit/lax.test.ts): press once per lap when the car is in the lane, between
   // `lead` and `lead` - 4 metres of lane before the obstacle's centre.
@@ -202,6 +208,33 @@ export default async function twin({ circuits }) {
     const c = jumpCoordinates(s.position, jump);
     return s.movement === 'grounded' && c.along >= -lead - 0.5 && c.along <= -lead + 0.5 && Math.abs(c.across) < 5;
   };
+
+  // NET-02.2a.7 review F1: each manual Hop flight of a lane race, from its recorded substeps. A flight hits the obstacle
+  // when one of its collision events lies on the obstacle's footprint edge (within 1e-6 m) and on no other barrier's
+  // edge. It clears the obstacle when it takes off before the obstacle's first footprint point along the lane, permits
+  // it, touches no barrier at all and lands inside the lane's width beyond its last footprint point.
+  const hopFlights = (race, lane, obstacle, barriers) => {
+    const ds = cumulative(lane.branch), along = p => projectToPolyline(p, lane.branch, ds);
+    const onEdge = (p, b) => { const ring = [...b.footprint, b.footprint[0]]; return projectToPolyline(p, ring, cumulative(ring)).distance < 1e-6; };
+    const named = p => onEdge(p, obstacle) && !barriers.some(b => b !== obstacle && onEdge(p, b));
+    const span = obstacle.footprint.map(p => along(p).progress), from = Math.min(...span), to = Math.max(...span);
+    const flights = new Map();
+    for (const st of race.steps) {
+      const at = st.after?.state.flightOrigin === 'hop' ? st.after.state.flightStartedAt
+        : st.before['state.flightOrigin'] === 'hop' ? st.before['state.flightStartedAt'] : null;
+      if (at === null) continue;
+      if (!flights.has(at)) flights.set(at, { tick: st.tick, start: along({ x: st.before['state.position.x'], z: st.before['state.position.z'] }).progress, steps: [] });
+      flights.get(at).steps.push(st);
+    }
+    return [...flights.values()].map(f => {
+      const last = f.steps.at(-1), end = last.after && last.after.state.movement === 'grounded' ? along(last.after.state.position) : null;
+      const hit = f.steps.some(st => st.events.some(e => e.type === 'collision' && e.point && named(e.point)));
+      const clear = !hit && f.start < from && !!end && end.progress > to && end.distance <= lane.width / 2
+        && f.steps.some(st => st.permitted) && !f.steps.some(st => st.collided) && last.events.some(e => e.type === 'landing');
+      return { tick: f.tick, hit, clear };
+    });
+  };
+  const rampCleared = (race, ramp) => race.steps.some(st => st.events.some(e => e.type === 'landing' && e.crossingId === ramp.id && e.flightOrigin === 'hop'));
 
   try {
     for (const file of readdirSync(CORPUS).filter(f => f.endsWith('.json.gz')).sort()) {
@@ -228,10 +261,12 @@ export default async function twin({ circuits }) {
         const obstacle = lane.obstacleId ? track.barriers.find(b => b.id === lane.obstacleId) : null;
         assert.ok(ramp || obstacle, lane.id);
         const obstacleAt = obstacle && projectToPolyline(centroid(obstacle.footprint), lane.branch, cumulative(lane.branch)).progress;
-        const attempt = (lead, kind, hopThrust = true) => {
+        const attempt = (lead, kind, hopThrust = true, probe = false) => {
           const race = run(circuit + '-' + kind + '-' + lane.id, circuit, kind, 'all', line,
-            (t, route) => drive(t, route, ramp ? rampPolicy(ramp, lead) : obstaclePolicy(lane, obstacleAt, lead), hopThrust));
+            (t, route) => drive(t, route, ramp ? rampPolicy(ramp, lead) : obstaclePolicy(lane, obstacleAt, lead), hopThrust, probe));
           race.lead = lead;
+          race.hopThrust = hopThrust;
+          if (obstacle) race.flights = hopFlights(race, lane, obstacle, track.barriers);
           return race;
         };
         const leads = Array.from({ length: 41 }, (_, i) => 12 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 0.5).filter(l => l >= 2);
@@ -241,19 +276,21 @@ export default async function twin({ circuits }) {
         for (const hopThrust of [true, false]) {
           for (const lead of ramp ? [4.5, 4, 5, 3, 6, 2, 7, 8] : leads) {
             const race = attempt(lead, 'hop', hopThrust);
-            const cleared = ramp ? race.steps.some(st => st.events.some(e => e.type === 'landing' && e.crossingId === ramp.id && e.flightOrigin === 'hop'))
-              : race.permittedCalls > 0;
-            race.hopThrust = hopThrust;
+            const cleared = ramp ? rampCleared(race, ramp) : race.flights.length > 0 && race.flights.every(f => f.clear);
             if (cleared && race.result.finished && race.result.recoveries === 0) { chosen = race; break; }
           }
           if (chosen) break;
         }
         assert.ok(chosen, 'no clearing Hop on ' + lane.id);
         keep(chosen);
-        // A Hop pressed too late or too early meets the protected obstacle in flight.
-        if (!ramp) for (const lead of [2, 1, chosen.lead - 6, chosen.lead + 8, chosen.lead + 14]) {
-          const race = attempt(lead, 'hopmiss');
-          if (race.steps.some(st => st.airborne && st.events.some(e => e.type === 'collision'))) { miss = race; break; }
+        // A Hop pressed too late or too early whose flight hits the named obstacle. Short probes search the leads; the
+        // kept race reruns in full.
+        if (!ramp) search: for (const hopThrust of [true, false]) for (const lead of MISS_LEADS) {
+          if (attempt(lead, 'hopmiss', hopThrust, true).flights.some(f => f.hit)) {
+            miss = attempt(lead, 'hopmiss', hopThrust);
+            assert.ok(miss.flights.some(f => f.hit), lane.id + ' miss rerun');
+            break search;
+          }
         }
         if (miss) {
           miss.steps = miss.steps.filter(st => st.airborne || st.recovered || st.outcomes || st.events.length);
@@ -317,6 +354,11 @@ export default async function twin({ circuits }) {
       recoveries: race.steps.filter(s => s.recovered).length,
       launches: race.steps.filter(s => s.after && s.before['state.movement'] === 'grounded' && s.after.state.movement === 'airborne')
         .map(s => s.after.state.flightOrigin + ':' + (s.after.state.activeJump ?? '-')),
+      // An airborne car acquiring an authored jump corridor (a manual Hop entering a ramp or crest in flight).
+      entries: race.steps.filter(s => s.after && s.before['state.movement'] === 'airborne' && s.before['state.activeJump'] === null
+        && s.after.state.movement === 'airborne' && s.after.state.activeJump !== null).map(s => s.after.state.flightOrigin + ':' + s.after.state.activeJump),
+      landings: race.steps.filter(s => s.after).flatMap(s => s.events.filter(e => e.type === 'landing').map(e => (e.flightOrigin ?? '?') + ':' + (e.crossingId ?? '-'))),
+      ...(race.flights ? { lane: { clears: race.flights.filter(f => f.clear).map(f => f.tick), hits: race.flights.filter(f => f.hit).map(f => f.tick) } } : {}),
     };
     return { id: race.id, circuit: race.circuit, source: race.source, route: race.route, ...(race.line ? { line: race.line } : {}),
       ...(race.lead !== undefined ? { lead: race.lead, hopThrust: race.hopThrust ?? true } : {}), ...(race.result ? { result: race.result } : {}), stats, steps };
@@ -324,10 +366,46 @@ export default async function twin({ circuits }) {
   return { excluded: encodeDeep(excluded), races: output };
 }
 
+// NET-02.2a.7 review F2: the branches the vectors exercise, observed from state transitions and events, are pinned before
+// writing or comparing, so a regeneration that loses or changes a case fails here until these lines are updated on
+// purpose. VehicleFlightTests pins the same totals (except permitted sweeps) from the C# port's own transitions.
+// Fleet support Hops launch inside their ramp corridor (hop:support-*); the two in-flight corridor entries are corpus
+// races that end in recovery.
+const COVERAGE = {
+  races: 48, steps: 97219, digests: 97201, recoveries: 18, airborne: 15518, permitted: 3556,
+  launches: 'crest:cathedral-creek-crest 6, crest:sentinel-creek-crest 8, crest:south-rim-crossing 8, crest:valley-creek-crest 8, ' +
+    'fall:- 11, hop:- 65, hop:support-a-hop 1, hop:support-b-hop 1, ramp:carrier-a-crossing 4, ramp:carrier-b-crossing 4, ' +
+    'ramp:channel-crossing 1, ramp:destroyer-a-return 5, ramp:destroyer-b-return 5, ramp:pacific-hop 1, ramp:support-a-return 1, ' +
+    'ramp:support-b-return 1, ski:- 17',
+  entries: 'hop:destroyer-b-return 1, hop:valley-creek-crest 1',
+  landings: 'crest:cathedral-creek-crest 6, crest:sentinel-creek-crest 8, crest:south-rim-crossing 8, crest:valley-creek-crest 7, ' +
+    'hop:- 57, hop:support-a-hop 1, hop:support-b-hop 1, ramp:carrier-a-crossing 4, ramp:carrier-b-crossing 4, ramp:channel-crossing 1, ' +
+    'ramp:destroyer-a-return 4, ramp:destroyer-b-return 5, ramp:pacific-hop 1, ramp:support-a-return 1, ramp:support-b-return 1, ski:- 17',
+  // Lanes with a clearing Hop race and lanes with a Hop that hits the named obstacle (the Fleet support lanes are ramps).
+  clears: 'backlot-alley, center-way, forestry-trail, juniper-saddle, quayside-hop, ranger-timber-trail, redwall-traverse, ' +
+    'rocket-yard-tip-hop, service-hop, utility-wing-hop',
+  hits: 'backlot-alley, center-way, forestry-trail, juniper-saddle, quayside-hop, ranger-timber-trail, redwall-traverse, ' +
+    'rocket-yard-tip-hop, service-hop, utility-wing-hop',
+};
+
+const tallyText = list => Object.entries(list.reduce((m, k) => (m[k] = (m[k] ?? 0) + 1, m), {}))
+  .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([k, n]) => k + ' ' + n).join(', ');
+function coverage(races) {
+  const steps = races.flatMap(r => r.steps), lanes = (source, key) => races.filter(r => r.source === source && r.stats.lane?.[key].length)
+    .map(r => r.id.slice(r.id.indexOf('-' + source + '-') + source.length + 2)).sort().join(', ');
+  return {
+    races: races.length, steps: steps.length, digests: steps.filter(s => s[3]).length, recoveries: steps.filter(s => !s[3]).length,
+    airborne: races.reduce((n, r) => n + r.stats.airborne, 0), permitted: races.reduce((n, r) => n + r.stats.permitted, 0),
+    launches: tallyText(races.flatMap(r => r.stats.launches)), entries: tallyText(races.flatMap(r => r.stats.entries)),
+    landings: tallyText(races.flatMap(r => r.stats.landings)), clears: lanes('hop', 'clears'), hits: lanes('hopmiss', 'hits'),
+  };
+}
+
 if (isMainThread) {
   const { result } = await runDeterministicTask(new URL(import.meta.url));
   const json = JSON.stringify({ version: 1, rules: 22, compiler: 21, ...result });
   const path = new URL('./vehicle-flight.json.gz', import.meta.url);
+  assert.deepEqual(coverage(result.races), COVERAGE, 'Flight vector coverage changed');
   if (process.argv.includes('--write')) writeFileSync(path, gzipSync(json, { level: 9 }));
   else assert.ok(gunzipSync(readFileSync(path)).toString() === json, 'Stale flight vectors');
   const races = result.races, steps = races.flatMap(r => r.steps), events = steps.flatMap(s => s[4] ?? []);
@@ -338,6 +416,7 @@ if (isMainThread) {
     events: tally(events.map(e => e.type)),
     launches: tally(races.flatMap(r => r.stats.launches)),
     landings: tally(events.filter(e => e.type === 'landing').map(e => (e.flightOrigin ?? '?') + ':' + (e.crossingId ?? '-'))),
+    entries: tally(races.flatMap(r => r.stats.entries)),
     outcomes: tally(steps.flatMap(s => Object.entries(s[5] ?? {}).map(([k, v]) => k + ':' + v))),
     excluded: Object.keys(result.excluded), bytes: json.length,
     perRace: Object.fromEntries(races.map(r => [r.id, [r.steps.length, r.stats.airborne, r.stats.permitted, r.lead ?? null]])),

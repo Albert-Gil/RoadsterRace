@@ -71,7 +71,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.4 | Netcode · Opus-H | Route compiler v21, stage A: at most 1 m resampling, backward-hook cleanup, timestamps, resting-finger bound, pace normalization. `Route/**`, shared branch index and .NET tests. | **Validated.** [Owner accepted exact Q146 match and documented native U0.4 differences](#net-022a4-verification-2026-12-18). | NET-02.2a.3 |
 | NET-02.2a.5 | Netcode · Opus-H | Compiler v21, stage B: gate anchors, 72% lap validation, lap closure, hazards, authored jump and Hop approvals. `Route/**`. | **Implemented; review pending.** [All 153 compile digests and the 18 hazard routes match the Q146 twin](#net-022a5-verification-2026-12-18); reproduced by the implementer 2026-12-18 (not independent). | NET-02.2a.4 |
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
-| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; review pending.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
+| NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-7.md) F1/F2 fixed 2026-12-20, confirmation pending.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
 | NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | Recovery and hazard races match | NET-02.2a.7, NET-02.2a.5 |
 | NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, `tools/` report tool. | All ten single-car corpus-2 races match tick by tick; .NET µs per step recorded (not gated) | NET-02.2a.1–.8, U2.R.4 |
 | U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
@@ -441,34 +441,48 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
     `NotSupportedException` naming NET-02.2a.8. `Geometry/**` and `Route/**` are unchanged. The lane projection and
     corridor test are a private copy in `CarSimulation`, because the compiler's copies are private to `RouteCompiler`.
 - **Vectors.** [vehicle-flight.mjs](../../../dotnet/RoadsterRace.Core.Tests/vehicle-flight.mjs) runs in the isolated Q146
-  worker after native track realization, with the same encoding as .6. It records 45 races:
+  worker after native track realization, with the same encoding as .6. It records 48 races (review F1/F2 response,
+  2026-12-20; the first version recorded 45):
   - The ten corpus-2 races, replayed (every tick hash must match the corpus). Only the substeps .6 leaves out are
     recorded: a queued press, a Thrust burn, flight, or a launch or fall during the call.
   - Every substep of 19 jump and Hop races: seven jump races (one line through each jump branch on Santa Monica, LA
     nights, Grand Canyon and Capitan Yosemite, and the San Diego Fleet main line with its four deck crossings) and
     one race on each of the twelve Hop lanes. A lane race presses Hop at the
     first searched distance before the obstacle (or Fleet support ramp) that clears it, finishes and never recovers.
+    On the ten obstacle lanes "clears" means every Hop flight takes off before the named obstacle, has it permitted,
+    touches no barrier at all and lands inside the lane's width beyond it. A permitted sweep alone is not a clear
+    (review F1). A Fleet support Hop must land on its deck crossing.
     Every race presses Thrust once per flight when it is ready. Each press repeats 30 ticks later, so the
-    "recharging" outcome is covered. On LAX center-way, Thrust during the Hop flight carries the car into the lane's
-    end, so that race uses Thrust only on its other flights.
-  - The non-ground substeps of 16 further races: a late or early Hop that meets the protected obstacle in flight on
-    seven lanes, four .6 barrier lines with a launch or fall, and a line that leaves support on five circuits.
-  - Totals: 97,028 substeps, 97,009 digests and 19 substeps that start a recovery (the port must stop there). They
-    cover 15,170 airborne substeps, 3,518 of them sweeping with a permitted Hop obstacle or crest cliff face.
-  - Events: 133 Thrust, 64 Hop, 67 takeoffs, 124 landings and 48 collisions.
-  - Launches: every authored jump (Santa Monica, LA nights, the four Fleet deck crossings and both Fleet support Hops,
-    the Grand Canyon crest, the three Yosemite creek crests), 17 ski launches on LAX and Snowy Tahoe, 62 manual Hops
-    and 15 falls.
+    "recharging" outcome is covered. On LAX center-way and the Launchsite utility wing, no Hop with Thrust in its flight
+    passes the clear test, so those races use Thrust only on their other flights.
+  - The non-ground substeps of 19 further races: on all ten obstacle lanes, a late or early Hop whose flight hits the
+    named obstacle (a collision event on that obstacle's footprint edge, within 1e-6 m, and on no other barrier's
+    edge; short probes search the leads, then the kept race runs in full), four .6 barrier lines with a launch or
+    fall, and a line that leaves support on five circuits. Collisions with other barriers, and collisions during falls,
+    no longer count as a miss.
+  - Pinned, observed totals (asserted by the generator before it writes or compares, and by VehicleFlightTests from
+    the C# port's own transitions unless noted): 97,219 substeps, 97,201 digests and 18 substeps that start a recovery
+    (the port must stop there); 15,518 airborne substeps; 3,556 sweeping with a permitted Hop obstacle or crest cliff
+    face (generator only, since the port does not expose its permission list).
+  - Events (C# pinned): 134 Thrust, 67 Hop, 69 takeoffs, 126 landings and 80 collisions.
+  - Launches by origin and crossing (both pinned): every authored jump (Santa Monica, LA nights, the four Fleet deck
+    crossings and both Fleet support Hops, which take off inside their ramp corridor, the Grand Canyon crest, the three
+    Yosemite creek crests), 17 ski launches on LAX and Snowy Tahoe, 65 manual Hops and 11 falls. Landings by origin and
+    crossing are pinned the same way.
+  - Corridor entries (a manual Hop acquiring an authored jump in flight, pinned separately): two, valley-creek-crest
+    and destroyer-b-return in the corpus races, and both end in recovery.
+  - The clearing and hitting lanes are pinned too. Every per-race `stats` entry (airborne count, launches, entries,
+    landings) must equal what the port did.
   - Read tracing leaves 13 fields excluded (lap, time and recovery bookkeeping such as `lastSafeDistance`, `lineError`
     and `recoveryCount`).
-  - Output: `vehicle-flight.json.gz`, 3.18 MB. Reproduce with
+  - Output: `vehicle-flight.json.gz`, 3.23 MB. Reproduce with
     `node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/vehicle-flight.mjs`
-    (about 3.5 minutes; add `--write` only for regeneration).
+    (about 4 minutes; add `--write` only for regeneration).
 - **Results.** [VehicleFlightTests](../../../dotnet/RoadsterRace.Core.Tests/VehicleFlightTests.cs) recompiles every line
   with the C# compiler, checks each route digest and runs every substep with the excluded fields set to junk values.
   It matches every digest bit for bit, every event field (point with height, section and course progress, intensity,
-  `crossingId`, `flightOrigin`) and every press outcome. Each of the 19 recovery substeps must throw. The 45 race
-  IDs, per-race counts and all totals above are pinned. The .6 ground tests still pass unchanged.
+  `crossingId`, `flightOrigin`) and every press outcome. Each of the 18 recovery substeps must throw. The 48 race
+  IDs and per-race counts are pinned, and so are the totals above, as noted. The .6 ground tests still pass unchanged.
 - **Negative controls.**
   - A one-bit change of the vertical velocity in the first Hop flight substep of the LA nights backlot race fails its
     digest (a test).
@@ -477,9 +491,12 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
     - No Hop permission in the flight sweep: the same race, tick 892 (the crest cliff faces).
     - Thrust in flight along the heading instead of the travel direction: tick 1200.
     - Splash threshold 0.1 m higher: an unexpected recovery stop.
+  - Review F2 response: in a temporary copy of the test fixture, removing every race's `stats`, changing one launch
+    label or adding one airborne substep each fails the replay.
 - **Limits.** These are substep checks, not race replay: tick hashes, `commitMotion` and recovery stay with NET-02.2a.8
-  and NET-02.2a, and native V8 was not compared. A manual Hop entering a jump corridor in flight is exercised only by
-  the two Fleet support ramps (no Hop over a crest or automatic ramp). No in-flight obstacle miss was found for
-  rocket-yard-tip-hop, backlot-alley, ranger-timber-trail or the Fleet lanes. Unity Editor, iPhone IL2CPP and devices
-  were not run (NET-02.3.2). Reproduction was by the implementer only; the independent check stays with Codex (or
-  U2.REV-1).
+  and NET-02.2a, and native V8 was not compared. A manual Hop entering a jump corridor in flight occurs only twice, on
+  a crest and an automatic ramp in the corpus races, and both end in recovery. No successful Hop over a crest or
+  automatic ramp is recorded (the Fleet support Hops take off inside their ramp corridor). The Fleet support lanes have
+  no miss race, since their Hop is a ramp landing. Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2).
+  The [Codex review](../../reviews/2026-12-20-codex-net-02-2a-7.md) reproduced the first version independently. Its
+  F1/F2 changes await confirmation.
