@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-21 | U2.REV-1 independent single-car port review | docs/reviews/, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Codex (Reviewer) — U2.REV-1 single-car review
+
+- **Commits.** Claim `359cf63` on `1831839`, [review](docs/reviews/2026-12-21-codex-u2-rev-1.md) `81bfe83`
+  of integration `0487d44` and the single-car port, then this release. Docs and handoff only. No deployment.
+  The existing `tools/launch-codex.ps1` edit is unchanged.
+- **Verdict.** NET-02.2a parity passed. U2.REV-1 awaits answers to three P2 findings. The CLI can pass
+  truncated recordings and lose the preceding snapshot on a length mismatch. Early finishes can stall two
+  test loops. No P0/P1. The ordinary first-divergence path correctly isolated a missing Hop at tick 241.
+- **Verified.** Release 59/59 and `replay --repeat 7` matched all ten races (22,803 hashes, 82 snapshots,
+  40.90 µs/step desktop). Restored all 82 segments. Q146 replay, 11 extra multi-lap races, six vector checks,
+  Linux CI status, pnpm typecheck, test (1,792 passed, 19 skipped), build, legacy (30/30), links and diff passed.
+  No browser, duel or server build changes warranted those suites. No native V8 race, Editor, IL2CPP or device run.
+- **Open.** [NET-02.2a.5 F1](docs/reviews/2026-12-18-codex-net-02-2a-5.md) reproduced separately.
+  Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G and OI-16 remain open.
+- **Next action.** Netcode author to answer [U2.REV-1 F1–F3](docs/reviews/2026-12-21-codex-u2-rev-1.md#findings)
+  in the report's response section.
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2a single-car integration
 
