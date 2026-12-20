@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-20 | — | — |
+| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.8 recovery, hazard penalty hold, second-recovery rule, ability refill | `unity/Assets/RoadsterRace/Core/Recovery/**`, `unity/Assets/RoadsterRace/Core/Vehicle/**` (recovery hooks only), `dotnet/RoadsterRace.Core.Tests/recovery-*`, `dotnet/RoadsterRace.Core.Tests/Recovery*Tests.cs`, `fixtures/net/**` (new recovery vectors only), U2 plan .8 section, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
