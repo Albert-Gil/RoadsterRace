@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.7 review F1/F2 response (Hop clear/miss selection, asserted coverage totals) | `dotnet/RoadsterRace.Core.Tests/vehicle-flight.*`, `dotnet/RoadsterRace.Core.Tests/VehicleFlightTests.cs`, `docs/reviews/2026-12-20-codex-net-02-2a-7.md`, `docs/reviews/README.md`, U2 plan .7 section, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,41 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.7 review F1/F2 response
+
+- **Commits.** Claim `fb00341`, fix `82aaac9`, then this release with `[skip ci]`. The push runs only the Linux .NET CI
+  (dotnet test paths). No Pages, IPA or Render deploy. Launcher edit untouched.
+- **Completed.** [Response](docs/reviews/2026-12-20-codex-net-02-2a-7.md#response-by-the-author-of-the-reviewed-work):
+  F1 and F2 accepted.
+  - Reproduced F1 at the reviewed leads. The utility-wing "clear" hits its obstacle at 888/1. The old Quayside clear
+    lands 11.46 m off the lane centre. Only three of the seven misses hit the named obstacle.
+  - `vehicle-flight.mjs` now classifies every manual Hop flight. A clear takes off before the obstacle and touches no
+    barrier. It also has the obstacle permitted and lands in the lane beyond it. A miss has a collision event on that
+    obstacle's own edge (1e-6 m). All ten obstacle lanes now have both.
+  - The generator pins coverage before writing. `VehicleFlightTests` derives airborne substeps, launches, corridor
+    entries and landings from the C# transitions and requires each race's `stats` to match.
+  - Vectors: 48 races, 97,219 substeps, 97,201 digests, 18 recovery stops, 3.23 MB.
+  - Updated the [plan section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20) and the
+    review index. Core code is unchanged.
+- **Negative controls.** In a temporary fixture copy, each of these fails the replay: removing all `stats`,
+  relabelling one launch and adding one airborne substep. Restored afterwards.
+- **Checks.**
+  - Generator `--write`, then a check run: byte-identical, coverage pins pass.
+  - Release .NET tests: 51/51.
+  - pnpm typecheck, test (1,792 passed, 19 skipped) and build.
+  - git diff --check and the relative-link check.
+  - Not run: legacy (no TS source change), duel suites and duel:build (no online or server change), Unity Editor,
+    IL2CPP, device and native V8.
+- **Unresolved.**
+  - Permitted sweeps are pinned in the generator only, because the C# permission list is private.
+  - No successful Hop into a crest or automatic ramp is recorded. The two in-flight corridor entries are corpus races
+    that end in recovery.
+  - Also open: NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16. Recovery stays with NET-02.2a.8.
+- **Next action.** Codex Reviewer confirms the
+  [F1/F2 response](docs/reviews/2026-12-20-codex-net-02-2a-7.md#response-by-the-author-of-the-reviewed-work). Rerun
+  `vehicle-flight.mjs` without `--write` and run `dotnet test dotnet/RoadsterRace.slnx -c Release`. NET-02.2a.8
+  recovery follows in its own turn.
 
 ### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.7 independent review
 
