@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a single-car integration: `commitMotion`, starting grid, per-tick hash replay of the ten corpus-2 races, first-divergence report, .NET µs per step | `unity/Assets/RoadsterRace/Core/Simulation/**` (new), `unity/Assets/RoadsterRace/Core/Vehicle/**` and `Recovery/**` (integration hooks only), `dotnet/**` (integration tests, vectors, README), `tools/net-divergence/**` (new report tool), U2 plan NET-02.2a section, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,49 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2a single-car integration
+
+- **Commits.** Claim `a02f55f`, implementation `0487d44` (pushed alone, so its push ran the Linux .NET CI:
+  [50692488450](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50692488450) passed 59/59), then this release
+  `[skip ci]`. Deploys: none. Only C#, docs and the handoff changed, so there was no Pages, IPA or Render run (CI-01).
+  The launcher edit is untouched.
+- **Preconditions confirmed on `main` (`7f2627d`).** The Codex [.8 review](docs/reviews/2026-12-20-codex-net-02-2a-8.md) was
+  closed with no findings, the queue named integration next, and the holder read `none`.
+- **Completed.** `Core/Simulation/` now holds three files:
+  - `CarCommit.cs`: the start state, `commitMotion` with the grid hold, and the contact pass.
+  - `SingleCarRace.cs`: a one-car `LocalRace` with its `stepRacers` step, plus `StartingGrid.Pose`.
+  - `FirstDivergence.cs`: the first different tick, and `SnapshotDiff`.
+
+  The report tool is in `dotnet/RoadsterRace.Divergence/` with `reference.mjs`. The vectors are `race-ticks.mjs`.
+  [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a-integration-verification-2026-12-20).
+- **Findings (verified).**
+  - All ten corpus-2 races match tick by tick: 22,803 hashes, 82 snapshots, finish times and event totals.
+  - 41,528 further tick hashes match in 30 grid races and 9 line races, and all 35 direct contact-pass vectors match.
+  - Step time is 38.3 µs per step, Release, step-weighted (i7-11800H, .NET 10, Windows; not gated).
+  - A single car has no grid allocation. `startingGrid` stays with NET-02.2b.2; `gridPose` and the grid hold are ported
+    and checked.
+  - For one car, the contact pass never moves the car in a race. Only the direct vectors exercise its separation.
+  - Two changes cannot be detected with one car: 3 versus 4 passes, and the motion budget. Both matter only once other
+    cars exist (NET-02.2b).
+- **Deviation.** The plan's indicative scope put the report tool in `tools/`. It lives in `dotnet/` so that changing it
+  stays a C#-only push.
+- **Checks run.**
+  - .NET Release 59/59 on Windows and Linux.
+  - `race-ticks.mjs` reproduces byte for byte.
+  - 15 temporary code changes, each reverted; 13 fail the replay. The two left are the ones that cannot be detected with
+    one car (above).
+  - Report tool end to end.
+  - `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped) and `pnpm build`.
+  - Changed links checked. Two anchors in PROGRESS.md lines not touched this turn were flagged; they predate it.
+- **Checks not run.** `test:legacy`, browser and duel suites, and `duel:build` (no `src/` or `server/` change). The
+  earlier vector generators were not rerun (their inputs are unchanged and their C# tests pass). Native V8, Unity Editor
+  (the new `.meta` files are unopened), IL2CPP and devices were not run.
+- **Open.** NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open.
+- **Next action.** Codex Reviewer takes
+  [U2.REV-1](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car), the independent review of the single-car
+  port, starting with NET-02.2a. Reproduce with `dotnet test dotnet/RoadsterRace.slnx -c Release` and
+  `dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay --repeat 7`.
 
 ### 2026-12-20 — Codex (Reviewer) — NET-02.2a.8 recovery review
 
