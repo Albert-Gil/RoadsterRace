@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-20 | NET-02.2a.7 Hop, Thrust, flight, gravity, authored jumps (owner 2026-12-20: every-substep gate, as .6) | `unity/Assets/RoadsterRace/Core/Vehicle/**`, `dotnet/RoadsterRace.Core.Tests/vehicle-*`, U2 plan NET-02.2a rows and .7 section, PROGRESS.md row 1, AI_HANDOFF.md |
+| none | 2026-12-20 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-20 — Claude Code (Netcode) — NET-02.2a.7 Hop, Thrust, flight, authored jumps
+
+- **Commits.** Claim `3513cc3`, implementation `d557a4a`, then this release with `[skip ci]`. Push ran only Linux .NET CI
+  ([50618486257](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50618486257), success); no Pages, IPA or Render deploy. Launcher edit untouched.
+- **Owner decision 2026-12-20.** "Approve checking every substep for the .7 gate, like .6": tick hashes move to NET-02.2a. Recorded in the [U2 plan row and .7 section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20).
+- **Completed.** `CarSimulation` ports presses and outcomes, ramp, crest and ski launches, falls, and flight: guidance, gravity, jump and Fleet deck approval, landing, and Hop obstacle permission. A call that would recover the car throws until NET-02.2a.8. `vehicle-flight.mjs` records 45 races (3.18 MB): the corpus substeps .6 leaves out, every substep of 7 jump races and 12 Hop lane races, plus 16 Hop-miss, barrier and fall races. All 97,009 digests, every event and outcome, and the 19 recovery stops match; counts are pinned.
+- **Negative controls.** A one-bit vertical-velocity change (a test). Each reverted, Hop gravity +1e-9, no Hop permission, Thrust along the heading in flight and the splash threshold +0.1 m all fail the replay.
+- **Scope note.** The claim row named `vehicle-*`; the turn also edited `VehicleFlightTests.cs` (new) and made helpers in `VehicleGroundTests.cs` internal (visibility only). The lane projection and corridor test are copied into `CarSimulation` because `RouteCompiler`'s copies are private.
+- **Checks.** Flight and ground vector stale checks (byte-identical), Release build (0 warnings), 51/51 .NET tests, Linux CI above, pnpm typecheck, test (1,792 passed, 19 skipped), build, new-link and diff checks. Not run: legacy (no TS change), duel suites and duel:build (no online or server change), Unity Editor, IL2CPP, device, native V8.
+- **Unresolved.** NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2, OI-16. Coverage gaps are in the plan's limits: a manual Hop entering a corridor in flight is exercised only on the Fleet support ramps, and four lanes have no in-flight miss. The PROGRESS.md intro paragraph (PM text) still says .6 review pending; row 1 is updated.
+- **Next action.** Codex Reviewer, Astra High: independently review NET-02.2a.7 against the [verification section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20) (reproduce `vehicle-flight.mjs`, run `dotnet test dotnet/RoadsterRace.slnx -c Release`); NET-02.2a.8 can follow.
 
 ### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.6 round 2
 
