@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-20 | — | — |
+| Claude Code (Netcode) | 2026-12-20 | NET-02.2a single-car integration: `commitMotion`, starting grid, per-tick hash replay of the ten corpus-2 races, first-divergence report, .NET µs per step | `unity/Assets/RoadsterRace/Core/Simulation/**` (new), `unity/Assets/RoadsterRace/Core/Vehicle/**` and `Recovery/**` (integration hooks only), `dotnet/**` (integration tests, vectors, README), `tools/net-divergence/**` (new report tool), U2 plan NET-02.2a section, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
