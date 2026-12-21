@@ -53,6 +53,12 @@ describe('U0.4 drawing traces', () => {
         expect(file!.settings).toEqual(index.settings);
         expect(entry!.cases).toEqual(coverage(file!));
       });
+      test('notes that state a verdict agree with the stored outcome (NET-02.2a.5.1.2 F1)', () => {
+        for (const row of coverage(file!)) {
+          const verdict = file!.cases.find(c => c.id === row.case)!.note.match(/\((accepted|rejected)\b[^()]*\)\.$/)?.[1];
+          if (verdict) expect(verdict === 'accepted', row.case).toBe(row.outcome === 'accepted');
+        }
+      });
       test('stored events decode and re-encode to the same columns', () => {
         for (const item of file!.cases) expect(canonical(encodeEvents(decodeEvents(item.events))), item.id).toBe(canonical(item.events));
       });

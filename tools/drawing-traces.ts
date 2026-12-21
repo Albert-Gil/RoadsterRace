@@ -422,9 +422,14 @@ function baseCases(track: TrackDefinition): CaseSpec[] {
       const end = atRoadLeft(track, left), across = gateCoordinates(end, track).across;
       const gate = startGate(track), chord = distance(end, gatePoint(track, clamp(across, -gate.width / 2, gate.width / 2)));
       const limit = DRAWING_RULES.longestStepRoadWidths * w;
+      // NET-02.2a.5.1.2 F1: a step within the touch-step limit is an ordinary step, so the road-left limit only
+      // decides the verdict for a longer synthetic closing step (Golden Gate's 41 m case is accepted).
+      const verdict = left <= GATE_RULES.closeDistance ? 'accepted'
+        : chord <= limit ? 'accepted: a closing step within the touch-step limit is not lost contact, so the road-left limit does not apply'
+        : `rejected: more than ${GATE_RULES.closeDistance} m of road left`;
       return {
         id: `lift-road-${left}`,
-        note: `Lifts on the centerline with ${left} m of road left before the line; the closing step to the gate is ${chord.toFixed(2)} m${chord > limit ? `, over the ${limit} m touch-step limit` : `, within the ${limit} m touch-step limit on this gate`} (${left <= GATE_RULES.closeDistance ? 'accepted' : 'rejected: more than ' + GATE_RULES.closeDistance + ' m of road left'}).`,
+        note: `Lifts on the centerline with ${left} m of road left before the line; the closing step to the gate is ${chord.toFixed(2)} m${chord > limit ? `, over the ${limit} m touch-step limit` : `, within the ${limit} m touch-step limit on this gate`} (${verdict}).`,
         build: (ctx: Ctx) => lap(ctx, { to: L - left - 0.5, endPoints: [end], share: (L - left) / L }),
       };
     }),

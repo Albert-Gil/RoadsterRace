@@ -324,7 +324,7 @@
       "id": "golden-gate",
       "version": 8,
       "file": "golden-gate.json.gz",
-      "bytes": 81820,
+      "bytes": 81866,
       "cases": [
         {
           "case": "clean",
