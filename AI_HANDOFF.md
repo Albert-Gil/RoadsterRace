@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2b.1: Q149 decision memo (options and evidence for the multi-car contact ruleset and the 3 s ghost; chooses nothing) | `docs/benchmarks/2026-12-21-net-02-2b-1-q149-memo.md` (new), `docs/benchmarks/README.md` (index line only), U2 plan NET-02.2b.1 row, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
