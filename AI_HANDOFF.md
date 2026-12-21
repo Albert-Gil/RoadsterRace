@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2c.1–.2 rules and scoring + NET-02.4 compact checkpoints (Q174 A, Q173 A; plan awaiting owner approval) | `AI_HANDOFF.md` only until the plan and its file scope are approved |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2c.1–.2 rules and scoring + NET-02.4 compact checkpoints (Q174 A, Q173 A; owner approved the plan, Q181 A and Q182 A 2026-12-21) | `unity/Assets/RoadsterRace/Core/**`, `dotnet/**`, `tools/duel-audit/**`, `tools/reference-manifest.ts` (U2 exclusion list only), `fixtures/net/rules-u2/**`, `tests/unit/net-rules-u2.test.ts`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
