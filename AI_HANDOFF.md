@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2b.1: Q149 decision memo (options and evidence for the multi-car contact ruleset and the 3 s ghost; chooses nothing) | `docs/benchmarks/2026-12-21-net-02-2b-1-q149-memo.md` (new), `docs/benchmarks/README.md` (index line only), U2 plan NET-02.2b.1 row, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,37 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2b.1: Q149 decision memo filed, owner decision pending
+
+- **Commits.** Claim `e521fb0` on `c491fbb`, memo `ea7612f`, then this release. All `[skip ci]`, docs only: **no Pages or
+  Render deployment** (no `src/**`, `server/**` or fixture change). The `tools/launch-codex.ps1` edit is untouched (Q165 B).
+- **Completed.** [Q149 memo](docs/benchmarks/2026-12-21-net-02-2b-1-q149-memo.md) with three options and a trade-off table.
+  It chooses and recommends nothing. A: contact v3, 3 s (as shipped). B: contact v2, 5 s (`ref-u0`). C: a new revision
+  decided now. Index line in `docs/benchmarks/README.md`; U2 NET-02.2b.1 row and PROGRESS row 1 say "memo filed, decision
+  pending".
+- **Findings (verified at HEAD and tag `ref-u0`).**
+  - v2 and v3 differ in one constant line (`ghostStartSeconds` 5 → 3, `version` 2 → 3); stepping, contact and local-race
+    code are identical, so a C# port needs the same code for either.
+  - Same lines, different races: of the 36 multi-car races in both corpora, 33 change length (e.g. `canyon-south-rim-2p-1l`
+    3085 → 3929 ticks); contacts 405 → 536. A v2 fixture cannot verify a v3 port or the reverse.
+  - Contacts first apply at tick 180, substep 0, because `time = tick * dt` is multiplied. Accumulating `dt` would flip
+    one substep late (2.9999999999999942 at tick 180). NET-02.2b.2 must use `tick * dt`.
+  - B or C means reversing or redoing GAME-06: `DUEL_PROTOCOL` 14, Render redeploy, saved series and tournaments rejected,
+    five fixture sets, prediction-gate remeasure (3 s moved the first own-car collision from tick 720 to 325).
+  - `docs/unity/PARITY_MATRIX.md` still says contact v2 and a five-second ghost (PAR-080, PAR-081, line 189). That is
+    GAME-06.3 scope (Unity), not edited here.
+- **Owner decision pending (proposed Q173).** Pick A, B or C, and whether to take the optional A-param loader (version and
+  ghost seconds as data, so the `ref-u0` v2 corpus can also be replayed). Only NET-02.2b.2 onward waits on it.
+- **Not measured.** How far native-math historical multi-car races differ from the Q146 twin (the NET-02.2b.4 re-record finds
+  out); B and C costs come from the GAME-06 precedent, not a rehearsal. The live Render service was not contacted.
+- **Checks run.** `pnpm typecheck` pass; `pnpm test` 156 files, 1792 passed, 19 skipped, 0 failed; `pnpm build` pass
+  (all by the test-runner helper); memo reproduce commands re-run with the expected output; links and anchors in the four
+  changed docs; `git diff --check`. **Not run:** duel suites and `pnpm duel:build` (nothing under `server/` or `src/duels/`
+  changed), browser suites, `pnpm test:legacy` (no source change).
+- **Next action.** PM: record the owner's Q149 answer as Q173 in the plan, U2 row and PROGRESS (and, for A, queue the
+  PARITY_MATRIX correction under GAME-06.3). Then NET-02.2b.2 is unblocked. The next queue row after that is 2, GAME-06.5.1
+  (Developer, Codex): `docs/plans/PROGRESS.md#next-queue`.
 
 ### 2026-12-21 — Claude Code (PM) — NET-02.2a.5.1 plan approved (Q169–Q172 A)
 
