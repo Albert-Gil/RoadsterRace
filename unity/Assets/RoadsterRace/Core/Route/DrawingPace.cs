@@ -37,6 +37,8 @@ namespace RoadsterRace.Core.Route
     public static class DrawingPace
     {
         private const double MinSpeed = 9, MaxSpeed = 30.5, GestureRadius = 5;
+        /// <summary>PACE_RANGE in src/core/drawing-pace.ts (m/s); the CPU planner clamps its target speeds to it.</summary>
+        public const double PaceMin = MinSpeed, PaceMax = MaxSpeed;
         private const double PauseRadius = .35, PauseLimitMs = 400, Spacing = 1;
 
         public static double PaceToSpeed(double metresPerSecond, double trackLength)

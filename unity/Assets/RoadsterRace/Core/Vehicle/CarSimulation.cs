@@ -54,6 +54,8 @@ namespace RoadsterRace.Core.Vehicle
         private readonly BarrierSweep sweep;
         private readonly SurfaceProfile profile;
 
+        /// <summary>The compiled line this car follows (race.routes[player] in TypeScript); read by the CPU controller.</summary>
+        public CompiledRoute Route => route;
         public RaceState State { get; private set; } = new RaceState();
         public List<VehicleEvent> Events { get; } = new List<VehicleEvent>();
         public bool QueuedThrust { get; set; }

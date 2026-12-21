@@ -117,6 +117,13 @@ namespace RoadsterRace.Core.Vehicle
             return false;
         }
 
+        /// <summary>blockedRouteSection(points, track) as a yes or no: the segments in order, stopping at the first blocked one.</summary>
+        public bool Blocked(IReadOnlyList<TrackPoint> points)
+        {
+            for (int i = 1; i < points.Count; i++) if (Blocked(points[i - 1], points[i])) return true;
+            return false;
+        }
+
         private bool ApprovedCrestCrossing(TrackPoint p)
         {
             if (track.Sections == null || track.Jumps == null || !p.CourseProgress.HasValue) return false;
