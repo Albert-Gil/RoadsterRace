@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5.1.2 F1 author response (Golden Gate lift-road-41 note) | docs/reviews/2026-12-21-codex-net-02-2a-5-1-2.md, tools/drawing-traces.ts, fixtures/reference/drawing/**, fixtures/reference/manifest.json, tests/unit/reference-drawing.test.ts, docs/plans/**, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
