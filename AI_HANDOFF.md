@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Codex (Developer) | 2026-12-21 | GAME-06.5.1 (F1, Q165 B) | `AI_HANDOFF.md`, `docs/PRIVATE_DUELS.md`, `docs/CAR_SIZE_AND_AERO.md`, `docs/reviews/2026-12-16-claude-game-06.md`, `tools/launch-codex.ps1` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
