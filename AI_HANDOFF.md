@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2b.2–.4 multi-car C# port and corpus-2 re-record (Q174 A, Q173 A; owner approved the plan and one-off scope 2026-12-21) | `unity/Assets/RoadsterRace/Core/**`, `dotnet/**`, `tools/duel-audit/record-corpus-u2.ts`, `tools/duel-audit/record-net-corpus.mjs`, `fixtures/net/corpus-u2/**`, `tests/unit/net-corpus-u2.test.ts`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `dotnet/README.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
