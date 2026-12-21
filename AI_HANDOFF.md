@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | GAME-06.5.2 completion record; advance queue to NET-02.5.1 | `docs/plans/PROGRESS.md`, `docs/plans/pending/starting-ghost-duration.md`, `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,41 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — GAME-06.5.2 recorded; NET-02.5.1 is next
+
+- **Commits.** Claim `e804759` on `7a040d8`, record `f57be18`, then this release. All `[skip ci]`, docs only, **no Pages or
+  Render deployment**.
+- **Completed.** Verified GAME-06.5.2 and recorded its
+  [closure](docs/plans/pending/starting-ghost-duration.md#game-0652-closure-2026-12-21-pm). `fffc2c1` touches only the
+  approved specs, `tests/browser/ui.ts` diagnostics, the Q164 A Tahoe rider, the plan and the review: no `src/`,
+  `server/`, fixture or timeout changes. F3 is non-vacuous: a user pause asserts a positive remainder equal to
+  `ghostStartSeconds - race.time`, then expects an unchanged snapshot after 300 ms. Tahoe assertions are kept and
+  tightened (resumed rounds equal the first six). The
+  [F2/F3 responses](docs/reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work) are in;
+  F4 stays pending. Next queue: GAME-06.5.2 removed, NET-02.5.1 (unblocked since U2.R.2) is row 1, rows moved up one,
+  the AUD-01.1 "row 4" reference is now "row 3", and the GAME-06 status line and Closed-items log are updated. Four rows.
+- **Evidence.** The local `artifacts/` files are ignored by Git: `lax-v5/gameplay.webm` and
+  `snowy-tahoe/multiplayer-tour-report.json` (finished, 10 new rounds, 6 resumed rounds matching the first six).
+  The release push `7a040d8` is green: Pages run 50743385024 (`deploy` and `public-smoke` passed) and the iOS
+  unsigned IPA run 50743384729.
+- **Checks run.** On `f57be18`: `pnpm typecheck`, `pnpm test` (156 files and 1,792 tests passed, 1 file and 19 tests
+  skipped) and `pnpm build` passed. `git diff --check` passed. A scratch link-and-anchor check of `PROGRESS.md`,
+  the plan, the review and this file found 328 links and 0 problems.
+- **Checks not run.** Browser suites (the Developer's 15 passes on warmed Vite are the record), duel suites and
+  `pnpm test:legacy`. No source changed in this turn.
+- **Not done.** DOC-04.5 archiving is left for the next queue refresh, as in the previous record turn. The claimed
+  archive file was not edited.
+- **Open.** OI-12 (cold Vite over 180 s, seen again), OI-13 (cause still unknown; the new diagnostics would capture
+  it) and OI-14 are unchanged. GAME-06.3 stays with U2, and GAME-06.5.3 (F4) stays deferred under Q164 A.
+- **Next action.** Developer takes queue row 1, NET-02.5.1: CPU route fixtures for all ten circuits and three drivers
+  ([U2 plan](docs/plans/pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)).
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+git pull --ff-only origin main
+.\tools\launch-codex.ps1 -Agent developer -Task NET-02.5.1
+```
 
 ### 2026-12-21 — Codex (Developer) — GAME-06.5.2 browser checks verified
 
