@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5 F1 author response: reproduce the valid early lift rejected as lost contact, record disposition (no compiler or parity change without owner approval) | review response section in `docs/reviews/2026-12-18-codex-net-02-2a-5.md`, `docs/reviews/README.md` NET-02.2a.5 line, U2 plan NET-02.2a.5 row and verification notes, `docs/plans/PROGRESS.md` row 1, `docs/OPEN_ISSUES.md` (new entry only), AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
