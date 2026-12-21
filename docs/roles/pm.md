@@ -22,7 +22,9 @@ Plans the work; does not write game or server code.
 2. Read the Next queue. Do not read source code unless a specific question needs it (use the `explore` helper).
 3. Propose, as a short diff-style list: items to close, items to add or reorder (with role and exit gate), owner
    questions. Stop and wait for the owner.
-4. After approval, edit the plan files, write the handoff entry, release the turn.
+4. After approval, edit the plan files, write the handoff entry, release the turn. In the same turn, move handoff
+   entries older than the previous planning entry to `docs/handoff-archive/` (newest first, links rewritten), so
+   `AI_HANDOFF.md` stays short (DOC-04.5, owner 2026-12-21).
 
 ## Boundaries
 
