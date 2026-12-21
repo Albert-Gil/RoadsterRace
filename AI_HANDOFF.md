@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-21 | NET-02.2a.5.1.2 early-lift closure review | docs/reviews/**, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Codex (Reviewer) — NET-02.2a.5.1.2 early-lift review
+
+- **Commits.** Claim `68a7f6e` on `be797a2`, [review and index](docs/reviews/2026-12-21-codex-net-02-2a-5-1-2.md) `d74f93c`, then this release. Documentation only, no Pages or Render deployment.
+- **Verdict.** `f60b907` passes the runtime checks. Both compilers accepted Launchsite 448/452 and exactly 40 m on ten tracks. All 285 prior acceptances were identical. Q146 matched C# on 371 inputs per revision. OI-17 and PAR-072 stay closed. One P2 concerns the incorrect rejection note for Golden Gate's accepted 41 m fixture.
+- **Checks.** Typecheck, unit (1,799 passed, 19 skipped), build, legacy (30/30), both vector generators, 90 CPU routes, Release .NET (63/63), ten race replays, duel build, 36 server probes and local duels (31 passed, three Radio skips, manual server teardown) passed. Verified [CI including browser groups, deploy and public smoke](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50817475748) and live Render `dc13b80` against the local contract.
+- **Limits.** Used CI for drawing specs (OI-12). No Unity Editor, IL2CPP or hardware run. NET-02.2a.5.1.3 remains optional and pending in the owner iPhone session.
+- **Next action.** Netcode author to answer [NET-02.2a.5.1.2 F1](docs/reviews/2026-12-21-codex-net-02-2a-5-1-2.md#response-by-the-author-of-the-reviewed-work) before NET-02.2b.2.
 
 ### 2026-12-21 — Claude Code (PM) — Queue consolidated (Q174–Q177 A); handoff archived
 
