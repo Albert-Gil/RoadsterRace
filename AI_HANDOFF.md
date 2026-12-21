@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-21 | U2.REV-1 F1–F3 confirmation | AI_HANDOFF.md, docs/reviews/2026-12-21-codex-u2-rev-1.md, docs/reviews/README.md |
+| Codex (Reviewer) | 2026-12-21 | U2.REV-1 F1–F3 confirmation | AI_HANDOFF.md, docs/reviews/2026-12-21-codex-u2-rev-1*.md, docs/reviews/README.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
