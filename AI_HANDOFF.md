@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5.1.1 early-lift closure (OI-17) | `src/core/start-finish.ts`, `src/core/route.ts`, `tests/unit/**`, `tools/drawing-traces.ts`, `tools/current-rules.ts`, `fixtures/reference/drawing/**`, `unity/Assets/RoadsterRace/Core/Route/**`, `dotnet/**`, AGENTS.md, CURRENT_RULES, PARITY_MATRIX, OPEN_ISSUES, PROGRESS, plan, U2 plan and evidence, `AI_HANDOFF.md` (Q172 A) |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
