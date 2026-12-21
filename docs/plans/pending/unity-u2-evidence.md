@@ -819,3 +819,70 @@ the [handoff](../../../AI_HANDOFF.md).
   - `fixtures/net/solo-u2` is excluded from the historical U0.2 manifest (`tools/reference-manifest.ts`, `f90fa73`, owner
     approval outside the Q178 scope), like `corpus-u2` and `cpu`.
   - Independent review: U2.REV-2 within AUD-01.1 (Q175 A).
+
+## NET-02.2c.1–.2 and NET-02.4 verification 2026-12-21
+
+One Netcode turn under Q174 A at contact v3 with the 3 s starting ghost (Q173 A). The owner approved the turn plan with
+Q181 A (one-off scope: the C# core, `dotnet/**`, `tools/reference-manifest.ts` for the exclusion list only,
+`fixtures/net/rules-u2/`, `tests/unit/net-rules-u2.test.ts`; `tools/duel-audit/` is already the role's) and Q182 A (the
+1,500 byte gate covers every tick of the 80 recorded U2 races; a built worst case is reported, not gated). No `src/**`,
+`server/**`, protocol, rules, compiler, contact, computer or track version changed. Commits are listed in the
+[handoff](../../../AI_HANDOFF.md).
+
+- **Ported.**
+  - [Rules/RaceStandings.cs](../../../unity/Assets/RoadsterRace/Core/Rules/RaceStandings.cs): `courseProgress` and
+    `standings`. Laps, lap times and finish times were already recorded by the fixed step.
+  - [Rules/Points.cs](../../../unity/Assets/RoadsterRace/Core/Rules/Points.cs) and
+    [Rules/Series.cs](../../../unity/Assets/RoadsterRace/Core/Rules/Series.cs): both points tables, `series.ts`, and the
+    room's round ranks (`RankFinishes`).
+  - [Simulation/CompactCheckpoint.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/CompactCheckpoint.cs): encode
+    and restore, [layout](../../../dotnet/README.md#compact-checkpoint-net-024).
+  - Matching JavaScript needs the shared `Round` on hundredths (ties up) and stable sorts.
+  - Not ported: saved-series versions and migration (saves are outside U2), the v1 `tournament.ts` (the series core
+    replaced it) and the Speed Cup's millisecond ties (`src/cup`, not a tournament).
+- **Vectors** ([net-rules.ts](../../../tools/duel-audit/net-rules.ts), `fixtures/net/rules-u2`, about 130 KB), built from
+  the TypeScript code under the Q146 twin. Each replayed race must first match its recorded hashes. The room's ranks come
+  from calling `RoomMachine`'s own `score`, not a copy of it. `net-rules-u2.test.ts` regenerates and compares them.
+- **NET-02.2c.1 gate** ([RulesStandingsTests](../../../dotnet/RoadsterRace.Core.Tests/RulesStandingsTests.cs)): standings
+  match at all 194,615 ticks of the 80 races (7,012 with a shared rank): order, rank, and progress and finish time bit for
+  bit. Lap times match, as do 248 tie cases (90 of them where banker's rounding would differ).
+- **NET-02.2c.2 gate** ([RulesSeriesTests](../../../dotnet/RoadsterRace.Core.Tests/RulesSeriesTests.cs)): 342 series and
+  1,398 rounds match (140 of the series are the 70 multi-car and Solo races under both tables; 774 unfinished results,
+  12 shared titles), as do 21 refusals with their messages. Independently of the new vectors, the four stored rounds and
+  11 rule cases of `fixtures/reference/races/tournament.json` match (the twelfth is a save-version refusal).
+- **NET-02.4 gate** ([CheckpointTests](../../../dotnet/RoadsterRace.Core.Tests/CheckpointTests.cs)).
+  - 196,892 checkpoints over the 80 races: every round trip has the recorded hash and the same pace limits.
+  - 5,509 restores then stepped by themselves against the recorded hashes (2,276 with a car airborne or falling, 330 in
+    recovery, 1,064 with a finished car), 2,357 restores with queued presses, and one new race per recording restored
+    mid-race and run to the end.
+  - Size: mean 651 B. Largest by car count: 1: 242, 2: 467, 3: 640, 4: 936, 5: 1,085, **6: 1,391 B** (limit 1,500).
+  - 2,173 truncated, altered or foreign checkpoints refused with the race unchanged, including one with a recomputed
+    checksum and a wrong state hash.
+  - **The CPU pace limit is needed.** It is in neither the NET-01.2 fields nor `stateHash`. Restored without it, all 34
+    Solo races diverged.
+- **Above the limit, not gated (Q182 A).** A built six-car, six-lap state with every continuous value a full float64 is
+  **2,159 B** (the plan's estimate of 1.7 KB was too low). Two simulated six-car, six-lap races without presses peak at
+  1,214 B (Newport Island) and 1,340 B (Golden Gate), the two circuits that offer six online seats. Anything that budgets
+  1.5 KB per checkpoint for long six-car races should measure them with presses first.
+- **Negative controls** (temporary changes, each reverted): banker's rounding in the tie rule fails the tie cases; dropping
+  the online total-time tie-break fails the series vectors.
+- **All gates, on `7926152`:** `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `pnpm test:legacy`
+  (30/30 match HEAD), `dotnet build -c Release` (0 warnings), `dotnet test -c Release` (86/86), the nine earlier vector
+  generators and `record-rules-u2.mjs` in verify mode.
+- **Reproduce.**
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  dotnet test dotnet/RoadsterRace.Core.Tests -c Release --filter "FullyQualifiedName~Rules|FullyQualifiedName~Checkpoint"
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/record-rules-u2.mjs
+  ```
+
+- **Limits.**
+  - Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2). The new `.meta` files were written by hand and not
+    opened in Unity. Encode and restore time was not measured.
+  - The checkpoint has no TypeScript implementation: it is checked against the TypeScript-recorded state hashes.
+  - It does not carry the wire message's `acks` or `pending`, and the protocol still sends `state` as JSON. NET-03.1
+    decides whether to carry the bytes. The checksum finds damage, not forgery.
+  - Duel browser suites and `duel:build` were not run: `src/`, `server/` and the protocol did not change.
+  - `fixtures/net/rules-u2` is excluded from the historical U0.2 manifest, like the other U2 fixtures.
+  - Independent review: U2.REV-2 within AUD-01.1 (Q175 A).

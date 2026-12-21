@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2c.1–.2 rules and scoring + NET-02.4 compact checkpoints (Q174 A, Q173 A; owner approved the plan, Q181 A and Q182 A 2026-12-21) | `unity/Assets/RoadsterRace/Core/**`, `dotnet/**`, `tools/duel-audit/**`, `tools/reference-manifest.ts` (U2 exclusion list only), `fixtures/net/rules-u2/**`, `tests/unit/net-rules-u2.test.ts`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,35 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2c.1–.2 rules and NET-02.4 checkpoints
+
+- **Commits.** Claim `b79c186` on `23a78e4`, scope record `c4ee139`, standings `b46a746` (.2c.1), points and series
+  `52d9139` (.2c.2), compact checkpoint `7926152` (.4), then this release. The push deploys **Pages** and runs the
+  Capacitor IPA and .NET CI, because `tools/`, `tests/` and `fixtures/` changed. `src/` and `server/` are unchanged, so
+  Render does not redeploy. One turn under Q174 A at contact v3 (Q173 A), with Q181 A (one-off scope) and Q182 A (what
+  the size gate covers).
+- **Completed.** C# `Rules/` (course standings, shared ranks, both points tables, series and round ranks) and
+  `CompactCheckpoint` (lossless binary, state hash included, verified before the race changes;
+  [layout](dotnet/README.md#compact-checkpoint-net-024)). Vectors from the TypeScript code are in `fixtures/net/rules-u2`.
+  - Gates met: standings match at all 194,615 ticks of the 80 U2 races; 342 series and the stored `tournament.json`
+    results match; restored races keep identical hashes over 196,892 checkpoints.
+  - Size: largest recorded checkpoint 1,391 B (six cars; limit 1,500).
+  - The CPU pace limit is outside `stateHash` and the NET-01.2 fields but is needed: without it all 34 Solo races
+    diverged. The compact format carries it.
+  - [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022c12-and-net-024-verification-2026-12-21).
+- **Above the limit (not gated, Q182 A).** A built six-car, six-lap worst case is 2,159 B, above the plan's 1.7 KB
+  estimate. Two simulated six-car, six-lap races without presses peak at 1,340 B. NET-03 should measure long six-car
+  races before relying on 1.5 KB.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30 match
+  HEAD), `dotnet build` (0 warnings), `dotnet test -c Release` (86/86) and all ten vector generators in verify mode
+  passed. Not run: duel browser suites and `duel:build` (no `src`, `server/` or protocol change), browser specs, Unity
+  Editor/IL2CPP/device (NET-02.3.2). The new `.meta` files have not been opened in Unity.
+- **Limits.** No TypeScript checkpoint implementation; encode and restore time not measured; the wire message still
+  sends `state` as JSON and keeps `acks` and `pending` outside the checkpoint (NET-03.1 decides). Independent review:
+  U2.REV-2 within AUD-01.1 (Q175 A).
+- **Next action.** Unity: U2.2.1–.3, one turn (`claude --agent unity`,
+  [Next queue row 2](docs/plans/PROGRESS.md#next-queue)); row 1 (AUD-01.1) opens on 2026-12-27.
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.5.2–.3 CPU planner and Solo parity
 
