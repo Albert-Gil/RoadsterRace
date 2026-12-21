@@ -125,3 +125,31 @@ GAME-06.5.2 is the next Developer item (queue row 1). OI-12/13/14 remain open.
   the inspector being absent. That probe injected the reason. The historical OI-13 pause cause remains unverified.
 - **Disposition.** [F2 and F3 author response](../../reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work).
   OI-12/13/14 remain open, GAME-06.3 remains with U2, and GAME-06.5.3 remains deferred under Q164 A.
+
+## GAME-06.5.2 closure (2026-12-21, PM)
+
+**Closed.** Developer (Codex) turn: claim `bbda7fd`, browser tests and F2/F3 responses `fffc2c1`, release `7a040d8`.
+The release push ran the Pages workflow and the unsigned iOS test build; the Render server contract is unchanged.
+The PM verified the following on `e804759`:
+
+- **Scope.** `fffc2c1` changes only the approved files: `tests/browser/roadster-model.spec.ts`, `fleet-rebuild.spec.ts`,
+  `lax.spec.ts`, the phase-wait diagnostics in `tests/browser/ui.ts`, the Q164 A rider `snowy-tahoe.spec.ts`, this plan
+  and the review. No `src/`, `server/`, fixture or timeout-value change.
+- **F2.** Racing flows load `REAL_SPEED`. `waitForPhase` reports the observed phase and `pauseReason` on failure, and
+  fails fast on a non-user pause while waiting for `racing` or `results`. LAX phase waits use the same helper, and the
+  LAX solo video goes through the existing optional-video helper.
+- **F3.** The Solo Race ghost check is not vacuous. It pauses on the first live tick and asserts a `user` pause, a positive
+  remainder equal to `CONTACT_RULES.ghostStartSeconds - race.time` (clamped at zero, two decimals), and an unchanged
+  snapshot after 300 ms. It then checks expiry after Resume and a fresh `ghostStartSeconds` on Restart.
+- **Tahoe rider.** All four results Home votes, explicit Single race, Tournament and Full Tour selection, and the current
+  save-and-resume controls. The four-driver finish and six-round resume assertions are kept and tightened: the resumed
+  rounds must equal the first six of the new ten-round schedule (the spec trims the save to simulate an older schedule).
+- **Evidence (local, not in Git: `artifacts/` is ignored).** `artifacts/lax-v5/gameplay.webm` (07:21) and
+  `artifacts/snowy-tahoe/multiplayer-tour-report.json` (07:28: finished, 10 new rounds, 6 resumed rounds equal to the
+  first six). The PM did not rerun the browser suites; the 15 passes, the warmed-Vite setup and the cold-start limits are
+  the Developer's record above.
+- **Author responses.** [F2 and F3](../../reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work)
+  are answered as accepted and corrected. F4 stays `_Pending._` as GAME-06.5.3, deferred under Q164 A.
+
+**Unchanged.** OI-12 (cold Vite over 180 s, seen again in this pass), OI-13 (historical LAX pause cause still unknown;
+the new diagnostic would now capture it) and OI-14 stay open. GAME-06.3 stays with U2. NET-02.5.1 is now queue row 1.
