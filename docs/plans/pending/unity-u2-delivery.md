@@ -73,8 +73,8 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2a.6 | Netcode · Opus-H | 60 Hz ground dynamics, rules v22: grip, tire saturation, speed caps, surfaces, barriers, grounded slopes. `Vehicle/**`. | **Implemented; review round 1 answered** ([F1 and F2 fixed](../../reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work) 2026-12-20). Gate changed by owner D1 A: [every pure-ground substep of the ten corpus-2 races and six barrier races matches the Q146 twin](#net-022a6-verification-2026-12-18); per-tick hashes move to NET-02.2a. | NET-02.2a.3 |
 | NET-02.2a.7 | Netcode · Opus-H | Hop, Thrust, flight and gravity, authored jumps. `Vehicle/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-7.md) F1/F2 fixed and [confirmed closed in round 2](../../reviews/2026-12-20-codex-net-02-2a-7-round-2.md) 2026-12-20.** Gate changed by owner 2026-12-20 (as .6 D1 A): [every recorded substep of the jump and Hop races, plus the corpus substeps .6 left out, matches the Q146 twin](#net-022a7-verification-2026-12-20); per-tick hashes move to NET-02.2a. | NET-02.2a.6 |
 | NET-02.2a.8 | Netcode · Son-H | Recovery, hazard penalty hold, second-recovery rule, ability refill. `Recovery/**`. | **Implemented 2026-12-20; [review](../../reviews/2026-12-20-codex-net-02-2a-8.md) closed 2026-12-20 with no findings.** Gate as .6 and .7 (every recorded call): [every recovery call, hold substep and post-hold substep of the recovery and hazard races, and the 18 substeps .7 stopped at, matches the Q146 twin](#net-022a8-verification-2026-12-20). Per-tick hashes and `commitMotion`'s stuck-tick call stay with NET-02.2a. | NET-02.2a.7, NET-02.2a.5 |
-| NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, report tool in `dotnet/RoadsterRace.Divergence/` (not `tools/`, so the push stays C#-only under CI-01). | **Implemented 2026-12-20; review with U2.REV-1.** [All ten single-car corpus-2 races match tick by tick](#net-022a-integration-verification-2026-12-20): 22,803 hashes and 82 snapshots; 38.3 µs per step recorded (not gated). | NET-02.2a.1–.8, U2.R.4 |
-| U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered | NET-02.2a |
+| NET-02.2a | Netcode · Opus-H | Integration and the first-divergence report tool. `Simulation/**`, report tool in `dotnet/RoadsterRace.Divergence/` (not `tools/`, so the push stays C#-only under CI-01). | **Implemented 2026-12-20; U2.REV-1 parity passed 2026-12-21, report-tool F1–F3 fixed 2026-12-21.** [All ten single-car corpus-2 races match tick by tick](#net-022a-integration-verification-2026-12-20): 22,803 hashes and 82 snapshots; 38.3 µs per step recorded (not gated). | NET-02.2a.1–.8, U2.R.4 |
+| U2.REV-1 | Reviewer · Astra-H | Independent review of the single-car port in `docs/reviews/`. | Review filed; findings answered. **[Filed 2026-12-21](../../reviews/2026-12-21-codex-u2-rev-1.md): parity passed, three P2s on the report tool and test loops, all accepted and fixed 2026-12-21; reviewer confirmation pending.** | NET-02.2a |
 
 ### NET-02.2b · multi-car, then CPU, rules, checkpoints
 
@@ -628,7 +628,9 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   `b1bbc41727f375cd`) and wrote the port's snapshots of ticks 479 and 480.
   [reference.mjs](../../../dotnet/RoadsterRace.Divergence/reference.mjs) wrote the TypeScript snapshot of tick 480, which
   hashes to the recorded value. `compare` then named the one differing field, `cars[0].state.drifting`
-  (expected true).
+  (expected true). Since the [U2.REV-1 response](../../reviews/2026-12-21-codex-u2-rev-1.md#response-by-the-author-of-the-reviewed-work)
+  (2026-12-21) the tool also rejects incomplete recordings (F1), keeps the last two matched snapshots when a race ends
+  at a different tick (F2), and the replay tests stop at an early finish (F3). The .NET suite passes 62/62.
 - **.NET µs per step (evidence, not gated).** Measured on Windows 11 (10.0.26300) with an Intel Core i7-11800H (16
   logical processors), .NET 10.0.16 and SDK 11.0.101, Release, `replay --repeat 7`. The figure is
   `SingleCarRace.Step` alone (presses and hashing excluded), the fastest of seven runs after the verifying replay.

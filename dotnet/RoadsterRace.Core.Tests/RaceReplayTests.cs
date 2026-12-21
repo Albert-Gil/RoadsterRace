@@ -101,6 +101,21 @@ namespace RoadsterRace.Core.Tests
             return new SingleCarRace(compiled.Route, circuit.Track, circuit.Queries, r.Laps);
         }
 
+        /// <summary>
+        /// Steps with the recorded presses up to a target tick. A finished race no longer advances, so the loop also stops at
+        /// the finish and the target is asserted afterwards: an early finish fails at once instead of looping (U2.REV-1 F3).
+        /// </summary>
+        internal static void StepTo(SingleCarRace race, ILookup<double, string> presses, double target, string id)
+        {
+            while (!race.Finished && race.Tick < target)
+            {
+                foreach (var ability in presses[race.Tick]) { if (ability == "hop") race.PressHop(); else race.PressThrust(); }
+                race.Step();
+            }
+            Assert.True(race.Tick == target, $"{id}: reached tick {race.Tick.ToString(CultureInfo.InvariantCulture)}, not " +
+                $"{target.ToString(CultureInfo.InvariantCulture)}" + (race.Finished ? " (finished early)" : ""));
+        }
+
         [Fact]
         public void MatchesEveryTickHashOfTheTenSingleCarCorpusRaces()
         {
@@ -149,11 +164,7 @@ namespace RoadsterRace.Core.Tests
                 var presses = r.Presses.ToLookup(p => p.Tick, p => p.Ability);
                 foreach (var (tick, stored) in r.Snapshots)
                 {
-                    while (race.Tick < tick)
-                    {
-                        foreach (var ability in presses[race.Tick]) { if (ability == "hop") race.PressHop(); else race.PressThrust(); }
-                        race.Step();
-                    }
+                    StepTo(race, presses, tick, id);
                     var differences = SnapshotDiff.Compare(stored, race.Snapshot());
                     Assert.True(differences.Count == 0, $"{id} tick {tick}: " + string.Join("; ", differences.Take(8)));
                     compared++;
@@ -181,12 +192,7 @@ namespace RoadsterRace.Core.Tests
             // One bit of the car's heading flipped after tick 700: the port diverges at 701 at the latest, and the diff
             // against the clean race at the first divergent tick names the fields that differ, starting with the heading.
             var race = Build(r, circuits);
-            var presses = r.Presses.ToLookup(p => p.Tick, p => p.Ability);
-            while (race.Tick < 700)
-            {
-                foreach (var ability in presses[race.Tick]) { if (ability == "hop") race.PressHop(); else race.PressThrust(); }
-                race.Step();
-            }
+            StepTo(race, r.Presses.ToLookup(p => p.Tick, p => p.Ability), 700, r.Id);
             var corrupted = race.Snapshot();
             corrupted.Cars[0].State.Heading = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(corrupted.Cars[0].State.Heading) ^ 1);
             race.Restore(corrupted);
@@ -198,6 +204,79 @@ namespace RoadsterRace.Core.Tests
             var differences = SnapshotDiff.Compare(clean.Snapshot(), result.Divergence.Snapshot);
             Assert.Equal(new[] { "cars[0].state.heading" }, differences.Select(d => d.Path).ToArray());
             output.WriteLine(differences[0].ToString());
+        }
+
+        [Fact]
+        public void AFullRaceRequiresEveryHashAndAFinish()
+        {
+            // U2.REV-1 F1: the report tool's full-race check. The original Newport Island race (1,246 ticks) is complete.
+            var circuits = G.Circuits();
+            var r = Load("coastal-launch-1p-1l");
+            var result = FirstDivergence.ReplayFullRace(Build(r, circuits), r.Hashes, r.Presses, r.Ticks);
+            Assert.True(result.Matches, result.Incomplete ?? Report(r.Id, result.Divergence));
+
+            // Its recorded length cut to 300 with all 1,247 hashes kept: rejected before any step for the hash count.
+            var race = Build(r, circuits);
+            result = FirstDivergence.ReplayFullRace(race, r.Hashes, r.Presses, 300);
+            Assert.False(result.Matches);
+            Assert.Null(result.Divergence);
+            Assert.Equal("the recording holds 1247 tick hashes for 300 ticks (expected 301: the start and one per step)", result.Incomplete);
+            Assert.Equal(0, race.Tick);
+
+            // Hashes trimmed to the 301 of that prefix too: every hash matches but the car is still racing at 300.
+            race = Build(r, circuits);
+            result = FirstDivergence.ReplayFullRace(race, r.Hashes.Substring(0, 301 * 16), r.Presses, 300);
+            Assert.False(result.Matches);
+            Assert.Null(result.Divergence);
+            Assert.Equal("the car is still racing at tick 300, where the recording ends: a full race must finish at its last recorded tick",
+                result.Incomplete);
+            Assert.False(race.Finished);
+
+            // The library replay still checks a prefix on purpose (the tick-700 probe above).
+            Assert.True(FirstDivergence.Replay(Build(r, circuits), r.Hashes.Substring(0, 301 * 16), r.Presses, 300).Matches);
+            output.WriteLine(result.Incomplete);
+        }
+
+        [Fact]
+        public void ALengthMismatchKeepsTheTwoLastMatchedSnapshots()
+        {
+            // U2.REV-1 F2: the recording claims one more tick (1,247) and hash than Newport Island runs. The race finishes at
+            // 1,246 with every hash matching; the report keeps the snapshots of 1,246 and 1,245, each with its recorded hash.
+            var circuits = G.Circuits();
+            var r = Load("coastal-launch-1p-1l");
+            var result = FirstDivergence.ReplayFullRace(Build(r, circuits), r.Hashes + new string('0', 16), r.Presses, 1247);
+            var d = result.Divergence;
+            Assert.NotNull(d);
+            Assert.Null(result.Incomplete);
+            Assert.Equal((1246.0, "1247 ticks", "1246 ticks"), (d.Tick, d.Expected, d.Actual));
+            Assert.Equal(1246, d.Snapshot.Tick);
+            Assert.Equal(1245, d.Previous.Tick);
+            Assert.Equal(r.Hashes.Substring(1246 * 16, 16), StateHash.ComputeHex(d.Snapshot));
+            Assert.Equal(r.Hashes.Substring(1245 * 16, 16), StateHash.ComputeHex(d.Previous));
+
+            // A different start hash: only the tick-0 snapshot, with no preceding one.
+            var start = (r.Hashes[0] == '0' ? "1" : "0") + r.Hashes.Substring(1);
+            d = FirstDivergence.ReplayFullRace(Build(r, circuits), start, r.Presses, r.Ticks).Divergence;
+            Assert.Equal(0, d.Tick);
+            Assert.Equal(0, d.Snapshot.Tick);
+            Assert.Null(d.Previous);
+        }
+
+        [Fact]
+        public void SteppingToATargetStopsAtAnEarlyFinish()
+        {
+            // U2.REV-1 F3: Newport Island finishes at 1,246. A finished race no longer advances, so a target of 1,247 used to
+            // loop for ever; StepTo now fails at once, naming the race and the tick reached.
+            var circuits = G.Circuits();
+            var r = Load("coastal-launch-1p-1l");
+            var race = Build(r, circuits);
+            var presses = r.Presses.ToLookup(p => p.Tick, p => p.Ability);
+            var failure = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => StepTo(race, presses, 1247, r.Id));
+            Assert.Contains("coastal-launch-1p-1l: reached tick 1246, not 1247 (finished early)", failure.Message);
+            Assert.True(race.Finished);
+            for (int i = 0; i < 10; i++) race.Step();
+            Assert.Equal(1246, race.Tick);
+            StepTo(race, presses, 1246, r.Id);
         }
 
         [Fact]

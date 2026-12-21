@@ -38,6 +38,13 @@ namespace RoadsterRace.Core.Simulation
     public sealed class ReplayResult
     {
         public Divergence Divergence { get; internal set; }
+        /// <summary>
+        /// Set only by <see cref="FirstDivergence.ReplayFullRace"/>: why the recording is not a complete race (its hash count
+        /// is not ticks + 1, or the car is still racing where it ends), or null.
+        /// </summary>
+        public string Incomplete { get; internal set; }
+        /// <summary>No divergence, and for a full race a complete recording.</summary>
+        public bool Matches => Divergence == null && Incomplete == null;
         public double Ticks { get; internal set; }
         public List<Vehicle.VehicleEvent> Events { get; } = new List<Vehicle.VehicleEvent>();
         /// <summary>Stopwatch ticks spent in <see cref="SingleCarRace.Step"/> alone (presses, hashing and snapshots excluded).</summary>
@@ -53,6 +60,10 @@ namespace RoadsterRace.Core.Simulation
     /// </summary>
     public static class FirstDivergence
     {
+        /// <summary>
+        /// Replays up to <paramref name="ticks"/> and stops there even if the car is still racing, so a prefix of a race can be
+        /// checked (U2.REV-1 F1). Use <see cref="ReplayFullRace"/> to require a complete recorded race.
+        /// </summary>
         public static ReplayResult Replay(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
         {
             if (hashes == null || hashes.Length % 16 != 0) throw new ArgumentException("hashes must be 16 hex characters per tick");
@@ -64,7 +75,8 @@ namespace RoadsterRace.Core.Simulation
             }
             var result = new ReplayResult();
             var clock = new System.Diagnostics.Stopwatch();
-            RaceSnapshot previous = null;
+            // The last two matched snapshots: a race that ends early reports the last one and the one before it (U2.REV-1 F2).
+            RaceSnapshot previous = null, beforePrevious = null;
             bool Check()
             {
                 var snapshot = race.Snapshot();
@@ -76,6 +88,7 @@ namespace RoadsterRace.Core.Simulation
                     result.Divergence = new Divergence { Tick = race.Tick, Expected = expected, Actual = actual, Snapshot = snapshot, Previous = previous };
                     return false;
                 }
+                beforePrevious = previous;
                 previous = snapshot;
                 return true;
             }
@@ -97,8 +110,31 @@ namespace RoadsterRace.Core.Simulation
                 result.Divergence = new Divergence
                 {
                     Tick = race.Tick, Expected = ticks.ToString(CultureInfo.InvariantCulture) + " ticks",
-                    Actual = race.Tick.ToString(CultureInfo.InvariantCulture) + " ticks", Snapshot = race.Snapshot(), Previous = previous,
+                    Actual = race.Tick.ToString(CultureInfo.InvariantCulture) + " ticks", Snapshot = previous, Previous = beforePrevious,
                 };
+            return result;
+        }
+
+        /// <summary>
+        /// A complete recorded race (the report tool's check, U2.REV-1 F1): the recording must hold ticks + 1 hashes (the
+        /// start, then one per step) and the car must finish exactly at its last tick. Otherwise
+        /// <see cref="ReplayResult.Incomplete"/> says which condition failed. A hash count mismatch is reported before any
+        /// step runs.
+        /// </summary>
+        public static ReplayResult ReplayFullRace(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
+        {
+            if (hashes == null || hashes.Length % 16 != 0) throw new ArgumentException("hashes must be 16 hex characters per tick");
+            double count = hashes.Length / 16;
+            if (count != ticks + 1)
+                return new ReplayResult
+                {
+                    Incomplete = $"the recording holds {count.ToString(CultureInfo.InvariantCulture)} tick hashes for " +
+                        $"{ticks.ToString(CultureInfo.InvariantCulture)} ticks (expected {(ticks + 1).ToString(CultureInfo.InvariantCulture)}: the start and one per step)",
+                };
+            var result = Replay(race, hashes, presses, ticks);
+            if (result.Divergence == null && !race.Finished)
+                result.Incomplete = $"the car is still racing at tick {race.Tick.ToString(CultureInfo.InvariantCulture)}, where the recording " +
+                    "ends: a full race must finish at its last recorded tick";
             return result;
         }
     }

@@ -78,7 +78,11 @@ It replays the ten single-car corpus-2 races (or `--race ID`), prints "N ticks m
 both hashes, and with `--repeat N` the microseconds per step (Step alone, fastest of N runs). On a divergence it writes
 the port's snapshots of that tick and the previous one (`--out DIR`) and prints two commands:
 [`reference.mjs`](RoadsterRace.Divergence/reference.mjs) writes the TypeScript snapshot of the same tick from the isolated
-Q146 worker, and `compare` lists the differing fields in hash order. Exit code 1 means a divergence.
+Q146 worker, and `compare` lists the differing fields in hash order. When the race ends at a different tick than recorded,
+the two snapshots are its last tick and the one before (U2.REV-1 F2). A race matches only as a complete recording
+(`FirstDivergence.ReplayFullRace`, U2.REV-1 F1): ticks + 1 hashes, and the car finished at the last tick. Otherwise it
+prints `INCOMPLETE RECORDING` with the condition that failed, and the `--json` entry has an `incomplete` reason.
+`FirstDivergence.Replay` alone still checks a prefix of a race. Exit code 1 means a divergence or an incomplete recording.
 
 [`race-ticks.mjs`](RoadsterRace.Core.Tests/race-ticks.mjs) records the extra per-tick vectors (grid starts, further
 line races, direct contact-pass vectors); run it like the other generators, adding `--write` only to regenerate.

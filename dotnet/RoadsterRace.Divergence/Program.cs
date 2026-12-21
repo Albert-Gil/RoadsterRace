@@ -23,11 +23,13 @@ namespace RoadsterRace.Divergence
     //     stored lines and presses, compares the stateHash v1 of every tick and reports the first divergent tick with
     //     both hashes. On a divergence it writes the port's snapshots of that tick and the one before to DIR
     //     (default: the system temp folder) and prints the commands that produce the TypeScript snapshot of the same tick
-    //     (reference.mjs) and compare the two field by field. With --repeat N it then times SingleCarRace.Step alone
-    //     over N further runs of each race and reports microseconds per step (the fastest run, and the median).
+    //     (reference.mjs) and compare the two field by field. A race matches only as a complete recording: one hash for
+    //     the start and one per step (ticks + 1), and the car finished at the last tick (U2.REV-1 F1); otherwise it fails
+    //     with the condition that was not met. With --repeat N it then times SingleCarRace.Step alone over N further runs
+    //     of each matching race and reports microseconds per step (the fastest run, and the median).
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- compare EXPECTED.json ACTUAL.json
     //     Field-by-field differences of two snapshots in the encodeSnapshot JSON format (net-corpus.ts).
-    // Exit code: 0 when everything matches, 1 on a divergence or difference, 2 on a usage error.
+    // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
     public static class Program
     {
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
@@ -91,7 +93,7 @@ namespace RoadsterRace.Divergence
             Console.WriteLine($".NET {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
                 $"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors");
             var summary = new JsonArray();
-            int divergent = 0;
+            int divergent = 0, incomplete = 0;
             double allSteps = 0, allBest = 0;
             foreach (string id in races)
             {
@@ -100,9 +102,15 @@ namespace RoadsterRace.Divergence
                 var queries = new TrackQueries(track);
                 var compiled = new RouteCompiler(track).Compile(race.Line);
                 if (!compiled.Ok) throw new ArgumentException(id + ": the line does not compile: " + compiled.Message);
-                var result = FirstDivergence.Replay(new SingleCarRace(compiled.Route, track, queries, race.Laps), race.Hashes, race.Presses, race.Ticks);
-                var entry = new JsonObject { ["id"] = id, ["ticks"] = race.Ticks, ["match"] = result.Divergence == null };
-                if (result.Divergence != null)
+                var result = FirstDivergence.ReplayFullRace(new SingleCarRace(compiled.Route, track, queries, race.Laps), race.Hashes, race.Presses, race.Ticks);
+                var entry = new JsonObject { ["id"] = id, ["ticks"] = race.Ticks, ["match"] = result.Matches };
+                if (result.Incomplete != null)
+                {
+                    incomplete++;
+                    Console.WriteLine($"{id}: INCOMPLETE RECORDING: {result.Incomplete}");
+                    entry["incomplete"] = result.Incomplete;
+                }
+                else if (result.Divergence != null)
                 {
                     divergent++;
                     var d = result.Divergence;
@@ -111,9 +119,12 @@ namespace RoadsterRace.Divergence
                     Directory.CreateDirectory(output);
                     string at = Path.Combine(output, $"{id}-tick{tick}.csharp.json");
                     File.WriteAllText(at, Encode(d.Snapshot));
-                    if (d.Previous != null) File.WriteAllText(Path.Combine(output, $"{id}-tick{d.Previous.Tick.ToString(CultureInfo.InvariantCulture)}.csharp.json"), Encode(d.Previous));
+                    string before = d.Previous == null ? null :
+                        Path.Combine(output, $"{id}-tick{d.Previous.Tick.ToString(CultureInfo.InvariantCulture)}.csharp.json");
+                    if (before != null) File.WriteAllText(before, Encode(d.Previous));
                     string reference = Path.Combine(output, $"{id}-tick{tick}.reference.json");
                     Console.WriteLine($"  port snapshot: {at}");
+                    if (before != null) Console.WriteLine($"  preceding matched snapshot: {before}");
                     Console.WriteLine("  TypeScript snapshot of the same tick, then the field differences:");
                     Console.WriteLine($"    node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Divergence/reference.mjs {id} {tick} \"{reference}\"");
                     Console.WriteLine($"    dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- compare \"{reference}\" \"{at}\"");
@@ -137,7 +148,12 @@ namespace RoadsterRace.Divergence
             }
             if (allSteps > 0)
                 Console.WriteLine($"all {races.Count} races: {allSteps} steps, {(allBest / allSteps).ToString("F2", CultureInfo.InvariantCulture)} µs per step (fastest runs, step-weighted)");
-            Console.WriteLine(divergent == 0 ? $"{races.Count} races, every tick matches" : $"{divergent} of {races.Count} races diverge");
+            if (divergent + incomplete == 0) Console.WriteLine($"{races.Count} races, every tick matches");
+            else
+            {
+                if (divergent > 0) Console.WriteLine($"{divergent} of {races.Count} races diverge");
+                if (incomplete > 0) Console.WriteLine($"{incomplete} of {races.Count} recordings are not complete races");
+            }
             if (json != null)
                 File.WriteAllText(json, new JsonObject
                 {
@@ -145,7 +161,7 @@ namespace RoadsterRace.Divergence
                     ["architecture"] = RuntimeInformation.ProcessArchitecture.ToString(), ["processors"] = Environment.ProcessorCount,
                     ["races"] = summary,
                 }.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
-            return divergent == 0 ? 0 : 1;
+            return divergent + incomplete == 0 ? 0 : 1;
         }
 
         // Step time alone: presses, hashing and snapshots stay outside the stopwatch. The verifying replay warmed the JIT.
