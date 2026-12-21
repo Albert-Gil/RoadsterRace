@@ -6,6 +6,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import type { LocalRace } from '../../src/core/local-race.ts';
+import { LOCAL_TOURNAMENT_POINTS, ONLINE_GP_POINTS, pointsFor } from '../../src/core/points.ts';
+import { createSeries, finalizeSeriesRound, seriesStandings, type PointsTable, type SeriesFinish, type SeriesState } from '../../src/core/series.ts';
+import { RoomMachine } from '../../src/online/room-machine.ts';
 import { createRace, fnv64Hex, runRace, stateHash, type CorpusRace } from './net-corpus.ts';
 import { runSolo, type SoloRace } from './net-solo.ts';
 
@@ -115,3 +118,145 @@ export function standingsCases(): StandingsCase[] {
   }
   return cases;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// NET-02.2c.2: points, series and round scoring.
+
+export interface SeriesPlay {
+  times: (number | null)[]; finishes: { rank: number | null; finishTime: number | null }[]; points: number[];
+  standings: { seat: string; points: number; finished: number; rank: number }[];
+}
+export interface SeriesVector { name: string; table: PointsTable; seats: string[]; race?: string; rounds: SeriesPlay[] }
+export interface RejectedVector {
+  name: string; table: PointsTable; seats: string[]; schedule: number; laps: number; played: (number | null)[][];
+  attempt?: { round: number; circuit: number; version: number; finishes: SeriesFinish[] }; error: string;
+}
+
+const seatsOf = (n: number) => Array.from({ length: n }, (_, i) => 'p' + i);
+const scheduleOf = (n: number) => Array.from({ length: n }, (_, i) => ({ circuitId: 'c' + i, trackVersion: 1 }));
+
+/**
+ * One online round through the room's own `score` (private in RoomMachine), so the ranks are the server's and not a copy
+ * of them: a null time is a car that did not finish.
+ */
+function playRound(series: SeriesState, times: (number | null)[]): SeriesState {
+  const score = (RoomMachine.prototype as unknown as { score(this: unknown, f: { seat: string; finishTime: number | null }[]): void }).score;
+  const room = { series, scoredRound: -1, round: series.results.length + 1, previousRanks: new Map<string, number>(),
+    seat: () => ({ sittingOut: false, withdrawn: false }) };
+  score.call(room, series.seats.map((seat, i) => ({ seat, finishTime: times[i] })));
+  if (room.series.results.length !== series.results.length + 1) throw new Error('The room did not score the round.');
+  return room.series;
+}
+
+function seriesVector(name: string, table: PointsTable, seatCount: number, rounds: (number | null)[][], race?: string): SeriesVector {
+  const seats = seatsOf(seatCount);
+  let series = createSeries(scheduleOf(rounds.length), seats, 1, table);
+  const plays = rounds.map((times): SeriesPlay => {
+    series = playRound(series, times);
+    const result = series.results.at(-1)!;
+    return { times, finishes: result.finishes.map(f => ({ rank: f.rank, finishTime: f.finishTime })),
+      points: seats.map(seat => result.points[seat]), standings: seriesStandings(series) };
+  });
+  return { name, table, seats, ...(race ? { race } : {}), rounds: plays };
+}
+
+/** Finish times of each race by seat, after checking that the room's ranks are the race's own standings ranks. */
+function raceSeries(races: RaceStandingsVector[]): SeriesVector[] {
+  const list: SeriesVector[] = [];
+  for (const race of races.filter(r => r.final.length > 1)) {
+    const bySeat = [...race.final].sort((a, b) => a.player - b.player);
+    for (const table of ['local', 'online'] as const) {
+      const vector = seriesVector(`${race.id} ${table}`, table, bySeat.length, [bySeat.map(s => s.finishTime)], race.id);
+      if (vector.rounds[0].finishes.some((f, i) => f.rank !== bySeat[i].rank)) throw new Error(`${race.id}: room and race ranks differ`);
+      list.push(vector);
+    }
+  }
+  return list;
+}
+
+/** The four Solo tournament rounds (Q179 A) as one championship, and seeded championships with ties and DNFs. */
+function championships(races: RaceStandingsVector[]): SeriesVector[] {
+  const tour = races.filter(r => r.id.startsWith('tournament-')).sort((a, b) => a.id.localeCompare(b.id))
+    .map(r => [...r.final].sort((a, b) => a.player - b.player).map(s => s.finishTime));
+  if (tour.length !== 4) throw new Error(`expected four tournament rounds, found ${tour.length}`);
+  const list = (['local', 'online'] as const).map(table => seriesVector(`solo tournament ${table}`, table, 4, tour));
+  const random = seeded(2026122102);
+  const pick = <T>(values: readonly T[]) => values[Math.floor(random() * values.length)];
+  const times = [59.995, 60, 60.004, 60.005, 60.125, 60.13, 61, 61.0049999, 62.5];
+  for (let n = 0; n < 200; n++) {
+    const seats = 2 + Math.floor(random() * 7), count = 1 + Math.floor(random() * 12);
+    const rounds = Array.from({ length: count }, () => Array.from({ length: seats }, () =>
+      random() < 0.12 ? null : random() < 0.8 ? pick(times) : 50 + random() * 20));
+    list.push(seriesVector(`seeded ${n}`, n % 2 ? 'online' : 'local', seats, rounds));
+  }
+  return list;
+}
+
+/** Everything the series core refuses, with its message. */
+function rejections(): RejectedVector[] {
+  const list: RejectedVector[] = [];
+  const good: SeriesFinish[] = [{ seat: 'p0', rank: 1, finishTime: 60 }, { seat: 'p1', rank: 2, finishTime: 61 }];
+  const error = (run: () => unknown) => {
+    try { run(); } catch (e) { return (e as Error).message; }
+    throw new Error('A rejection case was accepted.');
+  };
+  const create = (name: string, seats: string[], schedule: number, laps: number) =>
+    list.push({ name, table: 'local', seats, schedule, laps, played: [], error: error(() => createSeries(scheduleOf(schedule), seats, laps, 'local')) });
+  create('one seat', seatsOf(1), 2, 1);
+  create('nine seats', seatsOf(9), 2, 1);
+  create('repeated seat', ['p0', 'p0'], 2, 1);
+  create('no races', seatsOf(2), 0, 1);
+  create('thirteen races', seatsOf(2), 13, 1);
+  create('no laps', seatsOf(2), 2, 0);
+  create('seven laps', seatsOf(2), 2, 7);
+  const attempt = (name: string, played: (number | null)[][], change: Partial<NonNullable<RejectedVector['attempt']>>) => {
+    const full = { round: played.length, circuit: played.length, version: 1, finishes: good, ...change };
+    let series = createSeries(scheduleOf(2), seatsOf(2), 1, 'local');
+    for (const times of played) series = playRound(series, times);
+    list.push({ name, table: 'local', seats: seatsOf(2), schedule: 2, laps: 1, played, attempt: full,
+      error: error(() => finalizeSeriesRound(series, full.round, { circuitId: 'c' + full.circuit, trackVersion: full.version }, full.finishes)) });
+  };
+  attempt('round already committed', [[60, 61]], { round: 0, circuit: 0 });
+  attempt('round skipped', [], { round: 1, circuit: 1 });
+  attempt('past the schedule', [[60, 61], [60, 61]], { round: 2, circuit: 2 });
+  attempt('another circuit', [], { circuit: 1 });
+  attempt('another track version', [], { version: 2 });
+  attempt('a seat missing', [], { finishes: good.slice(0, 1) });
+  attempt('a seat twice', [], { finishes: [good[0], good[0]] });
+  attempt('an unknown seat', [], { finishes: [good[0], { seat: 'p7', rank: 2, finishTime: 61 }] });
+  attempt('ranked without a time', [], { finishes: [good[0], { seat: 'p1', rank: 2, finishTime: null }] });
+  attempt('zero time', [], { finishes: [good[0], { seat: 'p1', rank: 2, finishTime: 0 }] });
+  attempt('negative time', [], { finishes: [good[0], { seat: 'p1', rank: 2, finishTime: -5 }] });
+  attempt('places swapped', [], { finishes: [{ seat: 'p0', rank: 2, finishTime: 60 }, { seat: 'p1', rank: 1, finishTime: 61 }] });
+  attempt('tie not shared', [], { finishes: [{ seat: 'p0', rank: 1, finishTime: 60.001 }, { seat: 'p1', rank: 2, finishTime: 60.004 }] });
+  attempt('tie at half a hundredth not shared', [], { finishes: [{ seat: 'p0', rank: 2, finishTime: 12.13 }, { seat: 'p1', rank: 1, finishTime: 12.125 }] });
+  return list;
+}
+
+/** The stored U0.3 rule cases (fixtures/reference/races/tournament.json) as the series core scores them today. */
+function referenceCases() {
+  const stored = JSON.parse(readFileSync(new URL('../../fixtures/reference/races/tournament.json', import.meta.url), 'utf8')) as {
+    ruleCases: { name: string; table?: PointsTable; players: number; rounds: number; rulesVersionDelta?: number;
+      steps: { round: number; circuit: number; finishes: { player: number; rank: number; finishTime: number | null }[] }[] }[];
+  };
+  // A rules-version mismatch is save compatibility, which this port leaves out.
+  return stored.ruleCases.filter(c => !c.rulesVersionDelta).map(c => {
+    let series = createSeries(scheduleOf(c.rounds), seatsOf(c.players), 1, c.table ?? 'local');
+    const outcomes = c.steps.map(step => {
+      const finishes = step.finishes.map(f => ({ seat: 'p' + f.player, rank: f.rank, finishTime: f.finishTime }));
+      try {
+        series = finalizeSeriesRound(series, step.round, scheduleOf(c.rounds)[step.circuit] ?? { circuitId: 'none', trackVersion: 1 }, finishes);
+        return { points: seatsOf(c.players).map(seat => series.results.at(-1)!.points[seat]), standings: seriesStandings(series) };
+      } catch (e) { return { error: (e as Error).message }; }
+    });
+    return { name: c.name, outcomes };
+  });
+}
+
+export function pointsVectors() {
+  const ranks = [null, 0, 1, 2, 3, 4, 5, 6, 7, 8];
+  return { ranks, local: ranks.map(r => pointsFor(LOCAL_TOURNAMENT_POINTS, r)), online: ranks.map(r => pointsFor(ONLINE_GP_POINTS, r)) };
+}
+
+export const seriesVectors = (races: RaceStandingsVector[]) =>
+  ({ points: pointsVectors(), series: [...raceSeries(races), ...championships(races)], rejections: rejections(), reference: referenceCases() });
