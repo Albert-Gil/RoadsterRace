@@ -18,8 +18,12 @@ performance budgets before any presentation work (U3) starts. Unity rigid-body b
 ## Standing decisions (preserved, not reopened)
 
 - **Q146 A (shared math).** Shared C# `sin`, `cos`, `atan2`, `exp`, `Min`, `Max` on phones and server; **2026-12-17 owner-directed scope update:** add two-argument `hypot` and JS-semantics `round` per [U2.R.0 inventory](../../benchmarks/2026-12-17-u2-r0-math-inventory.md) (owner notice under Q146, no new Q). JavaScript twins generate the re-recorded reference; historical `fixtures/net/corpus/`, canonical `fixtures/reference/tracks/` and other historical reference fixtures stay unmodified; the live web game keeps its own math. Use native V8 math for all canonical track construction and lazy field realization, then install the twin for route/race/CPU work; do not regenerate track geometry. `tan`/`sign` remain deferred (construction only); `sqrt`, `abs`, `floor`, `ceil` and integer `imul` use equivalent exact operations. **U2.R completes before NET-02.2a** (every NET-02.2a.* row waits for U2.R.4).
-- **Q149 A (target contact ruleset).** Decided at NET-02.2b.1, not before. Neither contact v2 nor v3 is chosen here.
-  Fact to start from: `fixtures/net/corpus` already carries `contact: 3`, `rules: 22`, `compiler: 21` (changed in GAME-06,
+- **Q149 A (target contact ruleset), decided 2026-12-21 as Q173 A: Option A, contact v3 with the 3 s (180-tick) starting
+  ghost, as shipped** ([memo](../../benchmarks/2026-12-21-net-02-2b-1-q149-memo.md)). NET-02.2b.2 to .4 and NET-02.5.3 target
+  `CONTACT_RULES` `version 3`, `ghostStartSeconds 3`, with the ghost clock computed as `tick * dt` (contacts first apply at
+  tick 180, substep 0). No web, room, protocol or save change follows; `ref-u0` stays a historical v2 reference. The memo's
+  optional "A-param" loader (version and ghost seconds as data, to replay the `ref-u0` v2 corpus) was not part of the answer
+  and is not adopted; NET-02.2b.2 may ask the owner if it wants it. Facts the decision rested on: `fixtures/net/corpus` already carries `contact: 3`, `rules: 22`, `compiler: 21` (changed in GAME-06,
   `36e0c77`); `ref-u0` (`a5ec9a2`) keeps the five-second, contact v2 reference. Single-car races have no contact
   rule, so U2.R.4 re-records only the 1p races; multi-car re-recording waits for the Q149 decision.
 - **Floats versus fixed-point (Q-NET-4).** Decided at NET-02.3.3 on the **full** corpus (single-car, multi-car, CPU,
@@ -81,8 +85,8 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 
 | ID | Role · agent | Work and scope | Exit gate | Blocked by |
 | --- | --- | --- | --- | --- |
-| NET-02.2b.1 | Netcode · Son-H, **owner decides** | **Memo filed 2026-12-21; owner decision pending (proposed Q173).** Q149 decision memo: options for the target contact ruleset and ghost (3 s, [GAME-06.3](starting-ghost-duration.md)) with evidence: [memo](../../benchmarks/2026-12-21-net-02-2b-1-q149-memo.md). Chooses nothing. | Memo filed; owner decision recorded (next free Q number) | NET-02.2a |
-| NET-02.2b.2 | Netcode · Son-H | Multi-car stepping order, grid allocation, ghost timer, finished and recovering occupancy. | Grid and ghost tests match TS | NET-02.2b.1 answered |
+| NET-02.2b.1 | Netcode · Son-H, **owner decides** | **Closed 2026-12-21: memo filed and the owner chose Option A, contact v3 with 3 s (Q173 A).** Q149 decision memo: options for the target contact ruleset and ghost (3 s, [GAME-06.3](starting-ghost-duration.md)) with evidence: [memo](../../benchmarks/2026-12-21-net-02-2b-1-q149-memo.md). The memo chose nothing; the owner decided. | Memo filed; owner decision recorded as Q173 A | NET-02.2a |
+| NET-02.2b.2 | Netcode · Son-H | Multi-car stepping order, grid allocation, ghost timer, finished and recovering occupancy. | Grid and ghost tests match TS (contact v3, 180 ticks, Q173 A) | NET-02.2b.1 (closed, Q173 A) |
 | NET-02.2b.3 | Netcode · Opus-H | Swept contacts, impulses and scrapes, overlap correction awards no distance. | Contact vectors match | NET-02.2b.2 |
 | NET-02.2b.4 | Netcode · Son-H | Re-record multi-car corpus-2 at the Q149 ruleset (historical kept). | All 36 multi-car races match tick by tick; 4-car µs per step recorded | NET-02.2b.3 |
 | NET-02.5.1 | Developer · Sol-H | CPU route fixtures from `src/core/computer.ts` under the twin after native canonical track realization (`COMPUTER_VERSION` 4; U2.R.0 confirms the existing corpus does not exercise CPU planning; preserve exact `sqrt` and JS 32-bit `imul` semantics). `tools/`, `fixtures/net/cpu/`. | Fixtures for all ten circuits and three drivers; historical files untouched | U2.R.2 |
