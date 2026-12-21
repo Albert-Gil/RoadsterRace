@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5.1.1 early-lift closure (OI-17) | `src/core/start-finish.ts`, `src/core/route.ts`, `tests/unit/**`, `tools/drawing-traces.ts`, `tools/current-rules.ts`, `fixtures/reference/drawing/**`, `unity/Assets/RoadsterRace/Core/Route/**`, `dotnet/**`, AGENTS.md, CURRENT_RULES, PARITY_MATRIX, OPEN_ISSUES, PROGRESS, plan, U2 plan and evidence, `AI_HANDOFF.md` (Q172 A) |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,33 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2a.5.1.1 early-lift closure (OI-17)
+
+- **Commits.** Claim `ae397ad` on `c09a00b`, fix and fixtures `f60b907`, evidence and status `dc13b80`, then this
+  release. **The push deployed both services:** Pages run 50817475748 (browser, duel, verify, deploy and public-smoke
+  all green), and Render redeployed because the bundled `src/core` changed. `/health` reports revision `dc13b80`,
+  contract `b45e869606734e2a5d8593a50311b57a`, compiler 21, protocol 13. Live Private Duels ended at that moment.
+- **Completed.** An early-lift closing step over 32 m now closes the lap with at most 40 m of road left. With more
+  road left the lap is rejected as "Complete one lap…". Recorded gaps stay "Part of your line is missing". The change
+  is the same in the web compiler, the room server and C# `Route/**`.
+  - Road left is the lap-progress projection followed along the stroke (`roadLeftToLine`). The nearest-only form
+    jumped to another leg for off-road lifts on LAX and LA nights.
+  - Compiler 21 kept (Q169 A): 332 of 335 compiles are identical and no accepted line changed. The only changes are
+    the three curved-gate `lift-too-early` messages (PAR-072 closed). The 90 CPU routes are also byte-identical.
+  - The Launchsite prefixes 440/444/448/451/452 give the plan's table in TypeScript and C#.
+  - U0.4 adds `lift-road-35/40/41` (193 cases). The Q146 vectors are regenerated. AGENTS.md wording per Q171, OI-17
+    deleted. [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022a511-verification-2026-12-21)
+- **Checks.**
+  - Local: `pnpm typecheck`, `pnpm test` (1,799 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30 match
+    HEAD), `dotnet test -c Release` (63 passed), and both vector generators in verify mode.
+  - Duels, local: `pnpm duel:build`, then the full duel suite in shards: 31 passed, 3 Radio specs skipped.
+  - Browser drawing specs: **not run locally** (OI-12: on this PC the dev server took over 9 min per page load, with
+    the timings recorded in the OI-12 row). By the owner's choice they ran in CI before the deploy, and all four
+    browser groups passed.
+- **Unresolved.** OI-12 (local browser specs). NET-02.2a.5.1.3 iPhone check pending (optional, not a release gate).
+- **Next action.** Codex Reviewer takes NET-02.2a.5.1.2:
+  [review task](docs/plans/pending/early-lift-closure.md#tasks).
 
 ### 2026-12-21 — ChatGPT/Codex (Developer) — NET-02.5.1 CPU fixtures validated
 
