@@ -95,7 +95,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | NET-02.2c.1 | Netcode · Son-H | Laps, finish, standings, shared ranks. `Rules/**`. | Corpus results match | NET-02.2b.4 |
 | NET-02.2c.2 | Netcode · Son-H | Points 10/6/4/0, shared ranks, GP and tournament round scoring. `Rules/**`. | Corpus standings and points match | NET-02.2c.1 |
 | NET-02.4 | Netcode · Son-H | Compact checkpoint format and restore per NET-01.2 (the hash is NET-02.2a.1). | Round-trip; a restored run keeps identical hashes; checkpoint under 1.5 KB | NET-02.2b.4 |
-| U2.REV-2 | Reviewer · Astra-H | Independent review of multi-car, CPU and rules. | Review filed; findings answered | NET-02.2c.2, NET-02.5.3 |
+| U2.REV-2 | Reviewer · Astra-H | Independent review of multi-car, CPU and rules. **Merged into AUD-01.1 (Q175 A, 2026-12-21):** one deep pass, not before 2026-12-27, whose scope includes this review. | Review filed; findings answered | NET-02.2c.2, NET-02.5.3 |
 
 ### Determinism evidence, Unity integration, gate
 
@@ -110,6 +110,14 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. **Now waits for NET-02.3.3**: a fixed-point outcome would invalidate the measured performance. | Owner decision recorded; failure blocks U3 | U2.0, U2.0.1, U2.0.2, NET-02.3.3, U2.2.3 |
 
 Outside U2 (not in the migration plan's U2 row, so not queued here): Time Trial ghosts and records, cups and progression, saves, drawing-sector UI (U3/U4 per the [parity matrix](../../unity/PARITY_MATRIX.md)).
+
+**Turn grouping (Q174 A, 2026-12-21).** To run checks, reviews and deployments less often, the remaining rows are taken in
+grouped turns. Every ID and exit gate above is unchanged; only the turn boundary moves. Each group is one claim with one
+commit per sub-task, the full gates (typecheck, test, build, `test:legacy`, `dotnet test`, and the duel suites when
+`src/core` changes) once at the end, and one push. If a sub-task's gate fails the turn stops and hands off the partial
+state without pushing. Groups: NET-02.2b.2–.4; NET-02.5.2–.3; NET-02.2c.1–.2 with NET-02.4; U2.2.1–.3 (U2.2.2 needs the
+CPU and rules groups); AUD-01.1 with U2.REV-2. The optional NET-02.2a.5.1.3 iPhone check joins one owner device session
+with U2.0.1 and NET-02.3.2. See the [Next queue](../PROGRESS.md#next-queue).
 
 **Owner involvement:** U2.0.1 (short iPhone presentation check, before U2.1-G only), NET-02.2b.1 (Q149), NET-02.3.2 (one iPhone run), NET-02.3.3 (floats or fixed-point), U2.1-G (run and decision), and the NET-02.2a.5.1 plan approval (Q162 A). GAME-06.5.1 and .2 were approved and .3 deferred on 2026-12-21 (Q164 A). Nothing else.
 
