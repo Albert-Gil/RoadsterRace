@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
+using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Geometry;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Simulation;
@@ -27,6 +28,11 @@ namespace RoadsterRace.Divergence
     //     the start and one per step (ticks + 1), and every car finished at the last tick (U2.REV-1 F1); otherwise it fails
     //     with the condition that was not met. With --repeat N it then times LocalRace.Step alone over N further runs
     //     of each matching race and reports microseconds per step (the fastest run, and the median), and per car count.
+    //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- solo [--race ID]... [--repeat N]
+    //     NET-02.5.3: replays the Solo races (fixtures/net/solo-u2; all 34 by default) from their header and human line: the
+    //     CPU routes from ComputerPlanner and the CPU decisions from ComputerController, called after the human presses and
+    //     before each step. Reports the first divergent tick, or a CPU press log that differs. With --repeat N it then times
+    //     LocalRace.Step and ComputerController.Step separately over N further runs (microseconds per tick, fastest run).
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- compare EXPECTED.json ACTUAL.json
     //     Field-by-field differences of two snapshots in the encodeSnapshot JSON format (net-corpus.ts).
     // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
@@ -44,6 +50,7 @@ namespace RoadsterRace.Divergence
             try
             {
                 if (args.Length >= 1 && args[0] == "replay") return Replay(args.Skip(1).ToArray());
+                if (args.Length >= 1 && args[0] == "solo") return Solo(args.Skip(1).ToArray());
                 if (args.Length == 3 && args[0] == "compare") return Compare(args[1], args[2]);
             }
             catch (ArgumentException e)
@@ -51,7 +58,8 @@ namespace RoadsterRace.Divergence
                 Console.Error.WriteLine(e.Message);
                 return 2;
             }
-            Console.Error.WriteLine("usage: replay [--race ID]... [--repeat N] [--out DIR] [--json FILE] | compare EXPECTED.json ACTUAL.json");
+            Console.Error.WriteLine("usage: replay [--race ID]... [--repeat N] [--out DIR] [--json FILE] | solo [--race ID]... [--repeat N] | " +
+                "compare EXPECTED.json ACTUAL.json");
             return 2;
         }
 
@@ -172,6 +180,127 @@ namespace RoadsterRace.Divergence
                     ["races"] = summary,
                 }.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             return divergent + incomplete == 0 ? 0 : 1;
+        }
+
+        private static int Solo(string[] args)
+        {
+            var races = new List<string>();
+            int repeat = 0;
+            for (int i = 0; i < args.Length; i++)
+            {
+                string value = i + 1 < args.Length ? args[i + 1] : throw new ArgumentException(args[i] + " needs a value");
+                switch (args[i])
+                {
+                    case "--race": races.Add(value); break;
+                    case "--repeat": repeat = int.Parse(value, CultureInfo.InvariantCulture); break;
+                    default: throw new ArgumentException("unknown option " + args[i]);
+                }
+                i++;
+            }
+            string root = Root(), solo = Path.Combine(root, "fixtures", "net", "solo-u2"), tracks = Path.Combine(root, "fixtures", "reference", "tracks");
+            using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(solo, "index.json")));
+            var checksums = index.RootElement.GetProperty("trackChecksums").EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetString());
+            var catalog = TrackCatalog.Load(File.ReadAllText(Path.Combine(tracks, "index.json")), checksums,
+                file => File.ReadAllText(Path.Combine(tracks, file)));
+            var circuits = catalog.Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition);
+            if (races.Count == 0)
+                races.AddRange(index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString()));
+            Console.WriteLine($".NET {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
+                $"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors");
+            int failed = 0;
+            double allTicks = 0, allStep = 0, allComputer = 0;
+            foreach (string id in races)
+            {
+                using var file = File.OpenRead(Path.Combine(solo, id + ".json.gz"));
+                using var gzip = new GZipStream(file, CompressionMode.Decompress);
+                using var doc = JsonDocument.Parse(gzip);
+                var r = doc.RootElement;
+                var track = circuits[r.GetProperty("circuit").GetString()];
+                var queries = new TrackQueries(track);
+                var compiler = new RouteCompiler(track);
+                double? Optional(JsonElement e, string name) =>
+                    e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? JsonSerializer.Deserialize<double>(v.GetRawText(), Options) : (double?)null;
+                double Number(JsonElement e, string name) => JsonSerializer.Deserialize<double>(e.GetProperty(name).GetRawText(), Options);
+                var line = r.GetProperty("line").EnumerateArray().Select(e => new DrawSample(new TrackPoint(Number(e, "x"), Number(e, "z"), Optional(e, "y"),
+                    e.TryGetProperty("sectionId", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null, Optional(e, "courseProgress")),
+                    Number(e, "time"), Optional(e, "inputTime"))).ToArray();
+                var human = compiler.Compile(line);
+                if (!human.Ok) throw new ArgumentException($"{id}: the human line does not compile: {human.Message}");
+                var difficulty = DriverProfiles.Parse(r.GetProperty("difficulty").GetString());
+                int seed = r.GetProperty("seed").GetInt32(), laps = r.GetProperty("laps").GetInt32(), rotation = r.GetProperty("gridRotation").GetInt32();
+                var routes = new[] { human.Route }.Concat(Enumerable.Range(0, 3).Select(i => ComputerPlanner.Plan(compiler, difficulty, i, seed))).ToArray();
+                var humanPresses = new List<RecordedPress>();
+                var cpu = new List<(double, int, string)>();
+                foreach (var p in r.GetProperty("presses").EnumerateArray())
+                {
+                    double tick = p.GetProperty("tick").GetDouble();
+                    int seat = p.GetProperty("seat").GetInt32();
+                    string ability = p.GetProperty("ability").GetString();
+                    if (p.GetProperty("source").GetString() == "human") humanPresses.Add(new RecordedPress(tick, ability, seat));
+                    else cpu.Add((tick, seat, ability));
+                }
+                double ticks = r.GetProperty("ticks").GetDouble();
+                var race = new LocalRace(routes, track, queries, laps, rotation);
+                var controller = new ComputerController(race);
+                var pressed = new List<(int Seat, string Ability)>();
+                var log = new List<(double, int, string)>();
+                var result = FirstDivergence.ReplayFullRace(race, r.GetProperty("hashes").GetString(), humanPresses, ticks, () =>
+                {
+                    pressed.Clear();
+                    controller.Step(pressed);
+                    foreach (var (seat, ability) in pressed) log.Add((race.Tick, seat, ability));
+                });
+                if (!result.Matches)
+                {
+                    failed++;
+                    Console.WriteLine(result.Incomplete != null ? $"{id}: INCOMPLETE RECORDING: {result.Incomplete}" :
+                        $"{id}: FIRST DIVERGENCE at tick {result.Divergence.Tick.ToString(CultureInfo.InvariantCulture)} " +
+                        $"(expected {result.Divergence.Expected}, actual {result.Divergence.Actual})");
+                    continue;
+                }
+                if (!log.SequenceEqual(cpu))
+                {
+                    failed++;
+                    Console.WriteLine($"{id}: CPU PRESSES DIFFER ({log.Count} issued, {cpu.Count} recorded)");
+                    continue;
+                }
+                string text = $"{id}: {ticks} ticks and {cpu.Count} CPU presses match";
+                if (repeat > 0)
+                {
+                    var byTick = humanPresses.ToLookup(p => p.Tick);
+                    double bestStep = double.PositiveInfinity, bestComputer = double.PositiveInfinity;
+                    for (int run = 0; run < repeat; run++)
+                    {
+                        var sim = new LocalRace(routes, track, queries, laps, rotation);
+                        var drivers = new ComputerController(sim);
+                        var step = new Stopwatch();
+                        var decide = new Stopwatch();
+                        while (!sim.Finished && sim.Tick < ticks)
+                        {
+                            foreach (var p in byTick[sim.Tick]) { if (p.Ability == "hop") sim.PressHop(p.Seat); else sim.PressThrust(p.Seat); }
+                            decide.Start();
+                            drivers.Step();
+                            decide.Stop();
+                            step.Start();
+                            sim.Step();
+                            step.Stop();
+                        }
+                        if (sim.Tick != ticks) throw new InvalidOperationException("a timing run ended at a different tick");
+                        bestStep = Math.Min(bestStep, step.Elapsed.TotalMilliseconds * 1000 / ticks);
+                        bestComputer = Math.Min(bestComputer, decide.Elapsed.TotalMilliseconds * 1000 / ticks);
+                    }
+                    text += $", step {bestStep.ToString("F2", CultureInfo.InvariantCulture)} µs, CPU controller {bestComputer.ToString("F2", CultureInfo.InvariantCulture)} µs per tick (fastest of {repeat})";
+                    allTicks += ticks;
+                    allStep += bestStep * ticks;
+                    allComputer += bestComputer * ticks;
+                }
+                Console.WriteLine(text);
+            }
+            if (allTicks > 0)
+                Console.WriteLine($"all {races.Count} Solo races: {allTicks} ticks, step {(allStep / allTicks).ToString("F2", CultureInfo.InvariantCulture)} µs, " +
+                    $"CPU controller {(allComputer / allTicks).ToString("F2", CultureInfo.InvariantCulture)} µs per tick (fastest runs, tick-weighted)");
+            Console.WriteLine(failed == 0 ? $"{races.Count} Solo races, every tick and CPU press matches" : $"{failed} of {races.Count} Solo races differ");
+            return failed == 0 ? 0 : 1;
         }
 
         // Step time alone: presses, hashing and snapshots stay outside the stopwatch. The verifying replay warmed the JIT.

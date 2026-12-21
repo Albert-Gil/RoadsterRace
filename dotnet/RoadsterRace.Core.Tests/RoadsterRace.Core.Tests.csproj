@@ -20,6 +20,7 @@
     <None Update="race-ticks.json.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Update="multi-car.json.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Update="computer.json.gz" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="controller.json.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/reference/drawing/index.json" Link="drawing-index.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/query-vectors/*.json" Link="query-vectors/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/math-vectors/q146-v1.bin.gz" Link="q146-v1.bin.gz" CopyToOutputDirectory="PreserveNewest" />
@@ -28,6 +29,8 @@
     <None Include="../../fixtures/net/corpus-u2/index.json" Link="corpus-u2/index.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/cpu/*.json.gz" Link="cpu/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/cpu/index.json" Link="cpu/index.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/net/solo-u2/*.json.gz" Link="solo-u2/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/net/solo-u2/index.json" Link="solo-u2/index.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/reference/tracks/*.json" Exclude="../../fixtures/reference/tracks/track.schema.json"
           Link="tracks/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
