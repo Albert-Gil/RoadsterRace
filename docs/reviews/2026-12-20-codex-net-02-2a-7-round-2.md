@@ -5,7 +5,7 @@ Codex · Reviewer · 2026-12-20 · [fix 82aaac9](https://github.com/Albert-Gil/R
 ## Findings
 
 **F1 and F2 closed. No new findings.** The [author response](2026-12-20-codex-net-02-2a-7.md#response-by-the-author-of-the-reviewed-work)
-resolves both P2 findings. The [U2 substep gate](../plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20)
+resolves both P2 findings. The [U2 substep gate](../plans/pending/unity-u2-evidence.md#net-022a7-verification-2026-12-20)
 passes. The diff changes the generator, fixture, replay test and documentation. Core is unchanged.
 
 ### F1 · All ten obstacle lanes have a clear and a miss

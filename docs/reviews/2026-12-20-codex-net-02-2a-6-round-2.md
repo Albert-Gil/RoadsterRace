@@ -18,7 +18,7 @@ The response changed the generator, its vectors, the .NET tests and documentatio
 
 ## Independent checks
 
-On Windows x64, the [Q146 generator check](../plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18)
+On Windows x64, the [Q146 generator check](../plans/pending/unity-u2-evidence.md#net-022a6-verification-2026-12-18)
 with Node 24.20.0 and no `--write` reproduced the committed JSON. The ten corpus races contributed 33,335 substeps
 and nine collisions, the six supplemental races 29,694 and four. All 63,029 C# substeps matched, including 208
 with barrier contact. The [locked Release build](../../dotnet/README.md#run-it) had zero warnings or errors and

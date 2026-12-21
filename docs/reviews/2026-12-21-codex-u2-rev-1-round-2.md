@@ -7,7 +7,7 @@ Codex · Reviewer · 2026-12-21 · [Fix 4fd423f](https://github.com/Albert-Gil/R
 **F1–F3 closed. No new findings.** I reviewed `4fd423f^..4fd423f` against the
 [author response](2026-12-21-codex-u2-rev-1.md#response-by-the-author-of-the-reviewed-work).
 Only the handoff changed between the fix and the published claim. The
-[single-car parity gate](../plans/pending/unity-u2-delivery.md#net-022a-integration-verification-2026-12-20)
+[single-car parity gate](../plans/pending/unity-u2-evidence.md#net-022a-integration-verification-2026-12-20)
 still passes. The separate [NET-02.2a.5 F1](2026-12-18-codex-net-02-2a-5.md) remains open.
 
 ### F1 · P2 closed · Both truncations rejected

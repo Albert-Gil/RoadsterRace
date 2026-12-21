@@ -128,7 +128,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   - `FirstDivergence.cs`: the first different tick, and `SnapshotDiff`.
 
   The report tool is in `dotnet/RoadsterRace.Divergence/` with `reference.mjs`. The vectors are `race-ticks.mjs`.
-  [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a-integration-verification-2026-12-20).
+  [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022a-integration-verification-2026-12-20).
 - **Findings (verified).**
   - All ten corpus-2 races match tick by tick: 22,803 hashes, 82 snapshots, finish times and event totals.
   - 41,528 further tick hashes match in 30 grid races and 9 line races, and all 35 direct contact-pass vectors match.
@@ -183,7 +183,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   consumes come from that compiler; the port does not depend on the F1 case).
 - **Completed.** [CarRecovery.cs](unity/Assets/RoadsterRace/Core/Recovery/CarRecovery.cs) ports `recover`, the hazard penalty hold,
   the second-recovery rule, ability refill and press dropping. `CarSimulation.Recover` is public for NET-02.2a's `commitMotion`.
-  The .7 `NotSupportedException` stops are gone. [Plan section](docs/plans/pending/unity-u2-delivery.md#net-022a8-verification-2026-12-20).
+  The .7 `NotSupportedException` stops are gone. [Plan section](docs/plans/pending/unity-u2-evidence.md#net-022a8-verification-2026-12-20).
 - **Evidence.** [vehicle-recovery.mjs](dotnet/RoadsterRace.Core.Tests/vehicle-recovery.mjs) records 55 races and 21,929 calls (1.32 MB):
   33 recovering substeps, 166 direct `recover` calls, 18,639 hold substeps and 3,091 post-hold substeps. Every digest, event (with
   penalty), press outcome and branch matches the Q146 twin. Branches: hazard 71, repeat 42, back 86. All ten circuits recover.
@@ -226,7 +226,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   - The generator pins coverage before writing. `VehicleFlightTests` derives airborne substeps, launches, corridor
     entries and landings from the C# transitions and requires each race's `stats` to match.
   - Vectors: 48 races, 97,219 substeps, 97,201 digests, 18 recovery stops, 3.23 MB.
-  - Updated the [plan section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20) and the
+  - Updated the [plan section](docs/plans/pending/unity-u2-evidence.md#net-022a7-verification-2026-12-20) and the
     review index. Core code is unchanged.
 - **Negative controls.** In a temporary fixture copy, each of these fails the replay: removing all `stats`,
   relabelling one launch and adding one airborne substep. Restored afterwards.
@@ -260,13 +260,13 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 - **Commits.** Claim `3513cc3`, implementation `d557a4a`, then this release with `[skip ci]`. Push ran only Linux .NET CI
   ([50618486257](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50618486257), success); no Pages, IPA or Render deploy. Launcher edit untouched.
-- **Owner decision 2026-12-20.** "Approve checking every substep for the .7 gate, like .6": tick hashes move to NET-02.2a. Recorded in the [U2 plan row and .7 section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20).
+- **Owner decision 2026-12-20.** "Approve checking every substep for the .7 gate, like .6": tick hashes move to NET-02.2a. Recorded in the [U2 plan row and .7 section](docs/plans/pending/unity-u2-evidence.md#net-022a7-verification-2026-12-20).
 - **Completed.** `CarSimulation` ports presses and outcomes, ramp, crest and ski launches, falls, and flight: guidance, gravity, jump and Fleet deck approval, landing, and Hop obstacle permission. A call that would recover the car throws until NET-02.2a.8. `vehicle-flight.mjs` records 45 races (3.18 MB): the corpus substeps .6 leaves out, every substep of 7 jump races and 12 Hop lane races, plus 16 Hop-miss, barrier and fall races. All 97,009 digests, every event and outcome, and the 19 recovery stops match; counts are pinned.
 - **Negative controls.** A one-bit vertical-velocity change (a test). Each reverted, Hop gravity +1e-9, no Hop permission, Thrust along the heading in flight and the splash threshold +0.1 m all fail the replay.
 - **Scope note.** The claim row named `vehicle-*`; the turn also edited `VehicleFlightTests.cs` (new) and made helpers in `VehicleGroundTests.cs` internal (visibility only). The lane projection and corridor test are copied into `CarSimulation` because `RouteCompiler`'s copies are private.
 - **Checks.** Flight and ground vector stale checks (byte-identical), Release build (0 warnings), 51/51 .NET tests, Linux CI above, pnpm typecheck, test (1,792 passed, 19 skipped), build, new-link and diff checks. Not run: legacy (no TS change), duel suites and duel:build (no online or server change), Unity Editor, IL2CPP, device, native V8.
 - **Unresolved.** NET-02.2a.5 F1, Q149, NET-02.3.2/F10, U2.0.1/.2, OI-16. Coverage gaps are in the plan's limits: a manual Hop entering a corridor in flight is exercised only on the Fleet support ramps, and four lanes have no in-flight miss. The PROGRESS.md intro paragraph (PM text) still says .6 review pending; row 1 is updated.
-- **Next action.** Codex Reviewer, Astra High: independently review NET-02.2a.7 against the [verification section](docs/plans/pending/unity-u2-delivery.md#net-022a7-verification-2026-12-20) (reproduce `vehicle-flight.mjs`, run `dotnet test dotnet/RoadsterRace.slnx -c Release`); NET-02.2a.8 can follow.
+- **Next action.** Codex Reviewer, Astra High: independently review NET-02.2a.7 against the [verification section](docs/plans/pending/unity-u2-evidence.md#net-022a7-verification-2026-12-20) (reproduce `vehicle-flight.mjs`, run `dotnet test dotnet/RoadsterRace.slnx -c Release`); NET-02.2a.8 can follow.
 
 ### 2026-12-20 — ChatGPT/Codex (Reviewer) — NET-02.2a.6 round 2
 
@@ -281,7 +281,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 - **Commits.** Claim `897bfea`, fix `c6d3e1b`, then this release with `[skip ci]`. Push ran only Linux .NET CI
   ([50556964503](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50556964503), success); no Pages, IPA or Render deploy. Launcher edit untouched.
-- **Completed.** [Response](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work): F1 and F2 accepted. Generator keeps every substep of races with contact; vectors 1.69 MB, 16 races, 63,029 substeps, 13 collision events, matching the reviewer's replay. Test pins race IDs, per-race counts and collisions. New transition test samples Newport Island 0.6 m past the clear edge (blend 0.5). [Plan section](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18) and review index updated. No physics, Geometry or fixture change.
+- **Completed.** [Response](docs/reviews/2026-12-20-codex-net-02-2a-6.md#response-by-the-author-of-the-reviewed-work): F1 and F2 accepted. Generator keeps every substep of races with contact; vectors 1.69 MB, 16 races, 63,029 substeps, 13 collision events, matching the reviewer's replay. Test pins race IDs, per-race counts and collisions. New transition test samples Newport Island 0.6 m past the clear edge (blend 0.5). [Plan section](docs/plans/pending/unity-u2-evidence.md#net-022a6-verification-2026-12-18) and review index updated. No physics, Geometry or fixture change.
 - **Negative controls.** Emptying `lax-barrier` fails the replay. `SurfaceTransition` 1.3 alone fails only the new test. Geometry divisor 1.3 alone fails it and the replay. All reverted.
 - **Checks.** Vector stale check, locked restore, Release build (0 warnings), 49/49 .NET tests, pnpm typecheck, test (1,792 passed, 19 skipped), build, diff check and new links. Not run: legacy (no TS change), duel suites and duel:build (no online or server change), Unity Editor, IL2CPP, device, native V8.
 - **Unresolved.** NET-02.2a.5 F1, .7 tick-gate dependency, Q149, NET-02.3.2/F10, U2.0.1/.2, OI-16. PROGRESS.md row 1 still says .6 review pending (PM file, not edited).
@@ -309,7 +309,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Verdict.** Q146 parity passed for `ec88ad8`. All 153 compile digests matched, including 18 hazard routes. P2 F1 awaits author response. Both compilers reject a continuous Launchsite stroke lifted 36.46 m early. Fleet's 2.549 m native progress difference remains for NET-02.2a replay. Plans unchanged under Reviewer scope.
 - **Checks.** Stage B vectors, locked restore, Release build and 48/48 .NET tests, independent Node and C# prefix probes, pnpm typecheck, test (1,792 passed, 19 skipped), build and legacy (30/30), links and diff checks passed. Browser, duels, server build, Editor and devices outside scope. Q149, NET-02.3.2/F10, U2.0.1/.2 and OI-16 remain open.
 - **Tools.** Read and applied the advertised plugin-management skill for directory searches. Checked Work skills, connectors and MCP resources, used GitHub reads, git and gh. Local Codex CLI listed no marketplace plugins or configured MCP servers. Unity skills were advertised and CLI present. U2 uses pure .NET here. No csharp-ls on PATH, so used compiler diagnostics. Authorized retries resolved sandbox FETCH_HEAD denial and NuGet TLS error NU1301. No delegation.
-- **Next action.** NET-02.2a.6 independent ground dynamics verification on Codex CLI, GPT-6.3 Astra High, using the [U2 evidence and reproduction](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18).
+- **Next action.** NET-02.2a.6 independent ground dynamics verification on Codex CLI, GPT-6.3 Astra High, using the [U2 evidence and reproduction](docs/plans/pending/unity-u2-evidence.md#net-022a6-verification-2026-12-18).
 
 ### 2026-12-18 — ChatGPT/Codex (Reviewer) — Dashboard refresh and release
 
@@ -326,11 +326,11 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   `tools/launch-codex.ps1` change is still uncommitted.
 - **Completed.** The owner asked for both items in one session and approved D1–D4 A.
   - **NET-02.2a.5:** I reran the vectors, the .NET tests and a negative control. This is not an independent check, so
-    the row stays review pending ([record](docs/plans/pending/unity-u2-delivery.md#net-022a5-verification-2026-12-18)).
+    the row stays review pending ([record](docs/plans/pending/unity-u2-evidence.md#net-022a5-verification-2026-12-18)).
   - **NET-02.2a.6:** the ground path of `integrate` is ported to `unity/Assets/RoadsterRace/Core/Vehicle/`. Hop,
     Thrust, flight and recovery throw until .7 and .8.
     The exit gate changed to every pure-ground substep (D1 A), and per-tick hashes move to the NET-02.2a row
-    ([evidence](docs/plans/pending/unity-u2-delivery.md#net-022a6-verification-2026-12-18)).
+    ([evidence](docs/plans/pending/unity-u2-evidence.md#net-022a6-verification-2026-12-18)).
 - **Findings (verified).**
   - All 35,041 pure-ground substeps match the Q146 twin bit for bit: ten corpus-2 races with every tick hash
     reproduced, plus six barrier races (208 contact substeps, 13 collision events).
@@ -357,7 +357,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   Capacitor IPA or Render deployment (CI-01 ignored paths). Pre-existing `tools/launch-codex.ps1` change left uncommitted.
 - **Completed.** Owner-approved plan (D1 A, D2 A, D3 A). `RouteCompiler.Compile` in `unity/Assets/RoadsterRace/Core/Route/` ports
   the rest of `compileRoute`: gate trim and close, lap validation, join, filters, supports and deck crossings, Hop approvals,
-  route contacts and hazard spans. No Geometry, web, server or fixture changes. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a5-verification-2026-12-18).
+  route contacts and hazard spans. No Geometry, web, server or fixture changes. [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022a5-verification-2026-12-18).
 - **Findings (verified).** All 153 U0.4 compile digests (103 accepted, 50 rejected, 18 hazard routes) match the Q146 twin in .NET.
   Versus native V8: identical outcomes, messages and hazard, jump and Hop IDs; numeric differences ≤1.5e-12. Exception: San Diego Fleet
   route points about 9–21 m after the start take a different nearest-road progress (up to 2.55 m); positions and sections agree. NET-02.2a replay will show whether it matters.
@@ -381,7 +381,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Commits.** Claim `d1010a7`, owner-approved shared index extension `051ba27`, stage A and tests `7f31334`,
   then this docs-only release (`[skip ci]`). Only [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50297997166)
   ran on the implementation. No Pages, Capacitor IPA or Render deployment.
-- **Evidence.** [Owner accepted exact Q146 parity and measured native differences](docs/plans/pending/unity-u2-delivery.md#net-022a4-verification-2026-12-18).
+- **Evidence.** [Owner accepted exact Q146 parity and measured native differences](docs/plans/pending/unity-u2-evidence.md#net-022a4-verification-2026-12-18).
   All 163 U0.4 traces replayed in TypeScript. C# matched 123 counted strokes and 77,348 samples.
   The shared index preserves Tahoe branch stations and keeps LAX main-road annotations out of branch distances.
 - **Checks.** Windows locked restore, Release build and 42/42 tests passed. Linux restore, build and test passed.
@@ -402,7 +402,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   (`[skip ci]`). [Pages verification](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008657) and
   [unsigned IPA](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008651) started on the implementation.
   Pages publishes after its gates. No server contract change or Render redeploy expected.
-- **Evidence.** [NET-02.2a.3](docs/plans/pending/unity-u2-delivery.md#net-022a3-verification-2026-12-18)
+- **Evidence.** [NET-02.2a.3](docs/plans/pending/unity-u2-evidence.md#net-022a3-verification-2026-12-18)
   matched 1,437 Q146 probes including 855 contacts and 88 additional edge pairs across all ten tracks.
   Binary64 comparisons include signed zero. Historical fixtures and canonical tracks are unchanged.
 - **Checks.** Windows locked restore, Release build and 37/37 tests passed. [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50292008580)
@@ -420,7 +420,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Validated.** All ten imported U0.5 contracts match the corpus-2 SHA-256 index, including 783 ordered barrier
   footprints. An independent JSON comparison matched every imported field and both float32 heightfields.
   The one-coordinate mutation and registry version mismatch were rejected. Canonical tracks and historical fixtures
-  matched their claim baseline. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a2-verification-2026-12-18)
+  matched their claim baseline. [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022a2-verification-2026-12-18)
 - **Checks.** Windows and [Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50288104679) locked
   restore, Release build and all 34 tests passed. `pnpm typecheck`, `pnpm test` (1,791 passed, 19 skipped),
   `pnpm build` and `pnpm test:legacy` (30/30) passed. Browser, duel, Unity Editor and device suites were outside
@@ -439,7 +439,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   were pending at handoff. Render inputs match the claim baseline.
 - **Validated.** C# matches TypeScript for five edge vectors and all 82 stored snapshots across ten corpus-2
   circuits. Vectors regenerate byte-for-byte. Canonical tracks, historical fixtures and corpus-2 match the claim
-  baseline. [Evidence](docs/plans/pending/unity-u2-delivery.md#net-022a1-verification-2026-12-18)
+  baseline. [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022a1-verification-2026-12-18)
 - **Checks.** Windows .NET locked restore, Release build and tests (30/30), `pnpm typecheck`, `pnpm test`
   (1,791 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30) and focused TypeScript tests (62/62)
   passed. [Hosted Linux .NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50204361711) passed.
@@ -459,7 +459,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Validated.** All ten single-car races (22,793 ticks plus initial hashes) and 82 snapshots replay exactly under Q146.
   The index contains the math set and ten canonical track digests. A second recording reproduced all 11 output files
   byte-for-byte, and all 127 historical and canonical files matched their original bytes. Historical tick totals, press
-  schedules and event counts match. [Inventory and per-circuit differences](docs/plans/pending/unity-u2-delivery.md#u2r4-verification-2026-12-18)
+  schedules and event counts match. [Inventory and per-circuit differences](docs/plans/pending/unity-u2-evidence.md#u2r4-verification-2026-12-18)
 - **Checks.** Windows `pnpm typecheck`, `pnpm test` (1,791 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
   focused harness/recorder/manifest tests (16/16), protected-output checks and raw SHA-256 comparisons passed. Local browser
   and duel suites were outside the offline change. The Pages workflow includes hosted browser and duel checks.
@@ -477,7 +477,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Validated.** All eight Q146 functions matched 1,059,904 vectors on Windows and Linux x64, with NaN class equivalence
   only. Four verified historical race replays supplied 10,329 calls. The one-bit, signed-zero, NaN and fused
   `hypot` controls rejected the altered results. Canonical and historical fixtures, including the U0.2 manifest,
-  match the claim baseline. [U2.R.3 evidence](docs/plans/pending/unity-u2-delivery.md#u2r3-verification-2026-12-18)
+  match the claim baseline. [U2.R.3 evidence](docs/plans/pending/unity-u2-evidence.md#u2r3-verification-2026-12-18)
 - **Checks.** Windows `pnpm typecheck`, `pnpm test` (1,786 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
   and .NET locked restore, Release build and 28/28 tests passed. Linux x64 Node vector and .NET jobs passed. Standalone
   browser and duel suites were outside the offline changes. Unity Editor, IL2CPP and physical devices were outside the
@@ -498,7 +498,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
   before and after the isolated worker's route, race and CPU exercise. The altered Tahoe heightfield was rejected.
   Windows Node and .NET probe version 2 matched Q146 input and output hashes and sampled bits across 3,145,728 results,
   plus the native JavaScript round diagnostic. The scoped diff confirms byte-identical live web and historical fixtures.
-  [U2.R.2 evidence](docs/plans/pending/unity-u2-delivery.md#u2r2-verification-2026-12-18)
+  [U2.R.2 evidence](docs/plans/pending/unity-u2-evidence.md#u2r2-verification-2026-12-18)
 - **Checks.** `pnpm typecheck`, `pnpm test` (1,784 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30),
   JS probe self-test (12/12), .NET probe build and Windows .NET core tests (26/26) passed. The
   [Linux .NET locked restore, build and test](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50185342882) passed.
