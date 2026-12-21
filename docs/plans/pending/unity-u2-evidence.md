@@ -543,7 +543,8 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
 - **Format.** The [fixture index](../../../fixtures/net/cpu/index.json) identifies each gzip JSON file and its track
   checksum. Each file repeats the circuit ID, track version and checksum and contains nine `cases` with planner
   inputs and the full route. JSON keeps round-trip decimals and signed zero. Unset optional fields are omitted.
-  The index and ten gzip files total 4,834,678 bytes. Existing fixtures are byte-identical to the base revision.
+  The index and ten gzip files total 4,834,678 bytes. The CPU set follows the other U2 fixture sets in using its own
+  index and verification. Existing fixtures and the historical U0.2 manifest are byte-identical to the base revision.
 - **Reproduction.** Two fresh recordings on Windows with Node 24.20.0 produced identical SHA-256 values for all
   eleven files. A separate read-only run matched every decompressed JSON payload and the index. The read-only
   check compares JSON bytes to allow gzip encoding differences between platforms. Add `--write` to regenerate the
