@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | U2.REV-1 F1–F3 author responses: CLI full-race validation, preceding snapshot on length mismatch, finish-guarded test loops | `unity/Assets/RoadsterRace/Core/Simulation/FirstDivergence.cs`, `dotnet/RoadsterRace.Divergence/**`, `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/README.md` (replay section), review response section, U2 plan NET-02.2a/U2.REV-1 rows, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,32 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — U2.REV-1 F1–F3 responses
+
+- **Commits.** Claim `e5406e4` on `cf31341`, claim widened to `dotnet/README.md` `ee947cc`, fixes and
+  [response](docs/reviews/2026-12-21-codex-u2-rev-1.md#response-by-the-author-of-the-reviewed-work) `4fd423f` (pushed
+  alone: Linux .NET CI [50699074054](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50699074054) passed 62/62),
+  then this release `[skip ci]`. Deploys: none (C#, docs and handoff only, so no Pages, IPA or Render run).
+  The existing `tools/launch-codex.ps1` edit is untouched and uncommitted.
+- **Completed.** All three P2s reproduced, accepted and fixed. No physics, track, fixture, version or TypeScript changed.
+  - F1: `FirstDivergence.ReplayFullRace` is now the CLI's check. It requires ticks + 1 hashes and a finished car,
+    or it prints `INCOMPLETE RECORDING` with the reason and exits 1. `Replay` still checks prefixes.
+  - F2: a race that ends at a different tick keeps its last two matched snapshots, 1246 and 1245 on Newport Island.
+    Each has its recorded hash.
+  - F3: a shared `StepTo` stops at the finish and asserts the target with the race ID. A target of 1247 fails at once.
+- **Checks run.** Before the fix, the CLI probes reproduced all three findings: exit 0 on both truncations and a single
+  snapshot file. After it, they exit 1 with each reason and write two files. A mutation check showed the F2 test fails
+  on the old assignment. Release .NET passed 62/62 (59 plus 3 regressions). `replay --repeat 7`: all ten races match
+  every tick, 39.19 µs per step. pnpm typecheck, test (1,792 passed, 19 skipped), build and test:legacy (30/30 against
+  HEAD) passed. `git diff --check` and the links in changed docs passed.
+- **Not run.** Browser and duel suites and `duel:build` (no UI, online or server change). Unity Editor, IL2CPP,
+  device and native V8 not run. The regression tests cover the library, not the CLI process.
+- **Unresolved.** The U2.REV-1 review has no line in `docs/reviews/README.md` yet, which was outside this claim.
+  Still open: NET-02.2a.5 F1, Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G and OI-16.
+- **Next action.** Codex Reviewer (Astra High) confirms the
+  [F1–F3 response](docs/reviews/2026-12-21-codex-u2-rev-1.md#response-by-the-author-of-the-reviewed-work). Rerun the
+  three CLI probes and `dotnet test dotnet/RoadsterRace.slnx -c Release`, then add the review index line.
 
 ### 2026-12-21 — Codex (Reviewer) — U2.REV-1 single-car review
 
