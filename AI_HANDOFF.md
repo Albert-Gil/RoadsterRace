@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2b.2–.4 multi-car C# port and corpus-2 re-record (Q174 A, Q173 A; owner approved the plan and one-off scope 2026-12-21) | `unity/Assets/RoadsterRace/Core/**`, `dotnet/**`, `tools/duel-audit/record-corpus-u2.ts`, `tools/duel-audit/record-net-corpus.mjs`, `fixtures/net/corpus-u2/**`, `tests/unit/net-corpus-u2.test.ts`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `dotnet/README.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,34 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2b.2–.4 multi-car C# port
+
+- **Commits.** Claim `ab7442a` on `52abd26`, corpus recording `b785222` (.4), grid, stepping, ghost and occupancy
+  `fceed18` (.2), swept contacts, impulses and scrapes `d4a69ca` (.3), replay, tool and docs `fc32144` (.4), then this
+  release. The push deploys **Pages** (and runs the Capacitor IPA and .NET CI, as `tools/`, `tests/` and `fixtures/`
+  changed). `src/core` and `server/` are unchanged, so Render does not redeploy. One turn under Q174 A, contact v3
+  with the 3 s ghost (Q173 A), with the owner-approved one-off scope, no A-param loader and the shared stepper.
+- **Completed.** `StartingGrid`, `VehicleContact` and `LocalRace`/`RaceStepper` port the multi-car grid and fixed
+  step. `SingleCarRace` is now a one-car `LocalRace`. The 36 multi-car corpus-2 races were recorded under the Q146 twin.
+  A second recording reproduced all 47 files byte for byte, and the historical corpus and manifest are unchanged.
+  - Gates met: all 36 races match every tick hash (96,693 ticks), the 342 snapshots field by field, and finish times bit
+    for bit. Grid (452), ghost (20 races), contact-function (2,040) and resolved-pair (12,642) vectors match.
+  - 4 cars run at 95–96 µs per step in .NET Release on this PC (two clean runs; desktop JIT, not the IL2CPP gate).
+  - [Evidence](docs/plans/pending/unity-u2-evidence.md#net-022b24-verification-2026-12-21) includes the negative
+    controls and the historical comparison: Grand Canyon 2-car differs by 49 ticks, the others by at most 6.8e-10 s.
+- **OI-12 (Q176 A), for the PM to put in the OI-12 row.** A fresh Vite dev server and one headless Chrome load took 419 s
+  cold (DOMContentLoaded 414 s); a second load reached `load` in 226 s. The PC had 58 GB free. The cause is still not
+  established; details are in the evidence. I did not edit OPEN_ISSUES.md.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,809 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30 match
+  HEAD), `dotnet build` of the solution (0 warnings) and `dotnet test -c Release` (70/70; each commit built and tested
+  in its own worktree: 63, 64, 68 and 70). The five vector generators passed in verify mode, and the divergence tool matched
+  all 46 races. Not run: duel suites and `duel:build` (no `src/core`, `server/` or protocol change), browser specs (OI-12),
+  Unity Editor/IL2CPP/device (NET-02.3.2). The hand-written Unity `.meta` files have not been opened in Unity.
+- **Limits.** An unstable staggered-grid sort is not detectable by the vectors (the port's sort is stable by
+  construction). Seven- and eight-car races are not covered. Independent review is U2.REV-2 within AUD-01.1 (Q175 A).
+- **Next action.** Netcode: NET-02.5.2–.3 CPU planner and Solo parity, one turn
+  ([Next queue row 1](docs/plans/PROGRESS.md#next-queue)).
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2a.5.1.2 F1 author response
 
