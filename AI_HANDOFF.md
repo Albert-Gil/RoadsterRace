@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | Correct stale GAME-06.5 status row after GAME-06.5.2 closure | `docs/plans/pending/starting-ghost-duration.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — GAME-06.5 status row corrected
+
+- **Commits.** Claim `8ba7672` on `dff2389`, then the fix, this entry and the release in one commit. `[skip ci]`, docs only, **no Pages
+  or Render deployment**.
+- **Completed.** In the [GAME-06.5 plan](docs/plans/pending/starting-ghost-duration.md) table, the GAME-06.5 row no longer
+  says "F2/F3 await GAME-06.5.2". It now says they were answered and closed by GAME-06.5.2 (`fffc2c1`) and links the
+  closure section. The owner asked for this fix after the previous record turn. No other text changed; the GAME-06.5.1
+  closure keeps its historical "next item" line.
+- **Checks run.** `pnpm typecheck`, `pnpm test` (156 files and 1,792 tests passed, 1 file and 19 tests skipped) and
+  `pnpm build` passed; `git diff --check` passed; the new `#game-0652-closure-2026-12-21-pm` anchor matches the heading.
+- **Checks not run.** Browser and duel suites and `pnpm test:legacy`. No source changed.
+- **Not done.** DOC-04.5 archiving is still left for the next queue refresh.
+- **Open.** OI-12/13/14 unchanged; GAME-06.3 stays with U2; GAME-06.5.3 (F4) stays deferred under Q164 A.
+- **Next action.** Developer takes queue row 1, NET-02.5.1
+  ([U2 plan](docs/plans/pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)).
 
 ### 2026-12-21 — Claude Code (PM) — GAME-06.5.2 recorded; NET-02.5.1 is next
 
