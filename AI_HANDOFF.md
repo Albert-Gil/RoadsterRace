@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5 F1 author response: reproduce the valid early lift rejected as lost contact, record disposition (no compiler or parity change without owner approval) | review response section in `docs/reviews/2026-12-18-codex-net-02-2a-5.md`, `docs/reviews/README.md` NET-02.2a.5 line, U2 plan NET-02.2a.5 row and verification notes, `docs/plans/PROGRESS.md` row 1, `docs/OPEN_ISSUES.md` (new entry only), AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,31 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2a.5 F1 early-lift response
+
+- **Commits.** Claim `326286d` on `e0dd6c6`, [response](docs/reviews/2026-12-18-codex-net-02-2a-5.md#response-by-the-author-of-the-reviewed-work)
+  and records `18a38ab`, then this release. All `[skip ci]`. Documentation only, no deployment. The existing
+  `tools/launch-codex.ps1` edit is untouched and uncommitted.
+- **Completed.** F1 reproduced identically in `compileRoute` and `RouteCompiler.Compile`. Launchsite `clean#0`
+  prefix 448 (36.46 m early) is rejected and prefix 452 (31.82 m) is accepted. The only step over 32 m is the closure that
+  gate trimming adds. The same check is the sole reason the three curved-gate `lift-too-early` drawings are rejected (PAR-072).
+  Owner **Q159 A**: accept F1 and defer the fix to the proposed **NET-02.2a.5.1**, because the web compiler, room
+  server and C# port must change together. Owner **Q160 A**: measure 40 m as road left to drive. Recorded as
+  [OI-17](docs/OPEN_ISSUES.md) and the [U2 plan row](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car).
+  No compiler, fixture, vector or parity reference changed.
+- **Findings (verified).** A scratch exemption of only the closure step, never committed, changed 3 of 153 compile results:
+  the curved-gate `lift-too-early` drawings became accepted. The ten `lost-contact` drawings stayed rejected. All ten
+  accepted `lift-before-line` drawings have at most 30.44 m of road left, so Q160's rule leaves them unchanged.
+- **Checks run.** TypeScript and C# reproductions (a temporary xUnit file, deleted). Release .NET 62/62 afterwards.
+  pnpm typecheck, test (1,792 passed, 19 skipped), build and test:legacy (30/30 against HEAD) passed.
+  `git diff --check` and relative links in changed docs passed. **Not run:** browser and duel suites, `duel:build`,
+  Unity Editor, IL2CPP and devices (no code change).
+- **Unresolved.** NET-02.2a.5.1 needs an approved plan covering the compiler version, 32–40 m and boundary fixtures,
+  U0.4 and Q146 regeneration, and the AGENTS.md wording. Also open: Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G and OI-16.
+- **Next action.** Codex Reviewer (Astra High) confirms the
+  [F1 disposition](docs/reviews/2026-12-18-codex-net-02-2a-5.md#response-by-the-author-of-the-reviewed-work) by rerunning
+  prefixes 448 and 452 in both compilers. The PM then drafts the NET-02.2a.5.1 plan for owner approval.
 
 ### 2026-12-21 — Codex (Reviewer) — U2.REV-1 round 2 closed
 
