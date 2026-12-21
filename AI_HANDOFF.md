@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2a.5.1.2 F1 author response (Golden Gate lift-road-41 note) | docs/reviews/2026-12-21-codex-net-02-2a-5-1-2.md, tools/drawing-traces.ts, fixtures/reference/drawing/**, fixtures/reference/manifest.json, tests/unit/reference-drawing.test.ts, docs/plans/**, AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,14 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.2a.5.1.2 F1 author response
+
+- **Commits.** Claim `331fbf0` on `68fa8a6`, fix `cc34337`, [response](docs/reviews/2026-12-21-codex-net-02-2a-5-1-2.md#response-by-the-author-of-the-reviewed-work) and queue `616119d`, then this release. The push deploys **Pages only**. `src/core` and `server/` are unchanged, so Render does not redeploy.
+- **F1 accepted and fixed** (owner Q172 A again for `tools/drawing-traces.ts`, `tests/unit/reference-drawing.test.ts` and the fixtures). Of 80 notes that state a verdict, only Golden Gate `lift-road-41` was wrong: it read rejected but is accepted, because its 29.79 m step is within the 32 m limit. The generator now accounts for the step limit, and a new test checks every stated verdict against its stored outcome; it failed on the old fixture. After regeneration only that note changed. No event, result, outcome or route digest changed, and nine circuit files are byte-identical.
+- **Closed.** NET-02.2a.5.1.2 is in the closed-items log, and the Next queue is renumbered 1–6. NET-02.2a.5.1.3 stays pending in the owner device session.
+- **Checks.** Typecheck, unit tests (1,809 passed, 19 skipped), build, legacy (30/30), both drawing vector generators in verify mode (193/183/124/18/124,156, the same as the review) and Release .NET (63/63) passed. Not run: duel suites and `duel:build` (no online or `src/core` change). Browser drawing specs are left to CI (OI-12). I did not wait to verify the CI, Pages deploy or public-smoke results for this push.
+- **Next action.** Netcode: NET-02.2b.2–.4 multi-car, one turn ([Next queue row 1](docs/plans/PROGRESS.md#next-queue)).
 
 ### 2026-12-21 — Codex (Reviewer) — NET-02.2a.5.1.2 early-lift review
 
