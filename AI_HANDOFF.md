@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | GAME-06.5.1 completion record; advance queue to GAME-06.5.2 | `docs/plans/PROGRESS.md`, `docs/plans/pending/starting-ghost-duration.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,36 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — GAME-06.5.1 recorded; GAME-06.5.2 is next
+
+- **Commits.** Claim `48ce950` on `ca98009`, record `624c7ea`, then this release. All `[skip ci]`, docs only, **no Pages or
+  Render deployment**.
+- **Completed.** Verified GAME-06.5.1 and recorded its
+  [closure](docs/plans/pending/starting-ghost-duration.md#game-0651-closure-2026-12-21-pm). F1: in `fd0e957`, both
+  passages now say 3 s/contact v3. They match `AGENTS.md` and `CONTACT_RULES` (`version: 3`, `ghostStartSeconds: 3`).
+  The commit touches only those two lines and the F1 response; F2–F4 stay pending. Launcher: `4550840` changes only
+  `tools/launch-codex.ps1` (BOM plus task-ID pattern, per Q165 B). The GAME-06.5 task row, the queue preamble and the
+  Closed-items log are updated. GAME-06.5.1 left the Next queue, rows 2–6 moved up one, and the live "row 4" and "row 5"
+  references were updated. Five rows.
+- **Findings (verified).** Remaining five-second wording is historical or unrelated, and was not edited:
+  - the rules-17 verification paragraph and the browser-check bullet in `CAR_SIZE_AND_AERO.md`;
+  - the B35.3 "final window" in `PRIVATE_DUELS.md:54`;
+  - PAR-080/PAR-081, still under GAME-06.3.
+- **Checks run.**
+  - `git diff --check`, and the diffs of `fd0e957`, `4550840` and this turn.
+  - Targeted search of current docs for five-second wording, and for inbound links to the old title anchor (none outside
+    the frozen `artifacts/` snapshot).
+  - Windows PowerShell 5.1 parse of the launcher: 0 errors. `U2.R.4` and `GAME-06.5.1` match the new pattern.
+  - A scratch link-and-anchor check of `PROGRESS.md`, the plan, the review and this file: 318 links, 0 problems.
+- **Checks not run.** `pnpm typecheck`, `pnpm test` and `pnpm build`, browser and duel suites, and `pnpm test:legacy`.
+  No source changed in this turn or in the commits it verifies.
+- **Not done.** DOC-04.5 archiving of entries older than the previous PM refresh is left for the next queue refresh;
+  this narrow record turn did not claim the archive.
+- **Open.** GAME-06.3 (Unity parity wording), OI-12/13/14, and F2/F3 under GAME-06.5.2. F4 is deferred as GAME-06.5.3
+  (Q164 A).
+- **Next action.** Developer takes queue row 1, GAME-06.5.2: the F2/F3 browser-test corrections with the Tahoe rider,
+  per the [approved follow-up](docs/plans/pending/starting-ghost-duration.md#game-065-follow-up-plan-2026-12-16).
 
 ### 2026-12-21 — Codex (Developer) — GAME-06.5.1 starting-ghost wording
 
