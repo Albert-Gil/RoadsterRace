@@ -528,3 +528,30 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
   - NET-02.2a.5 review F1 is still open, and the routes come from that compiler.
   - Unity Editor, iPhone IL2CPP and devices were not run (NET-02.3.2). The new Unity `.meta` files were not opened in
     Unity.
+
+## NET-02.5.1 verification 2026-12-21
+
+- **Source and provenance.** `computerRoute` at `c4e43b8`, using computer v4, compiler v21 and rules v22. The
+  isolated Q146 v1 worker realized all ten canonical tracks under native V8 Math and checked their contract SHA-256
+  values before injection and after recording. The task checked all eight twin bindings. Native `sqrt` and JS
+  32-bit `imul` remained in use. The baseline uses one fixed seed (`20261213`) for every case.
+- **Coverage.** Ten canonical circuits × Easy, Normal and Hard × Apex, Vector and Pulse (`opponent` 0, 1 and 2)
+  produced 90 full `CompiledRoute` records and 88,187 points. An independent read of the fixture files checked
+  the complete matrix against the canonical track index, the track checksums and route versions, finite point fields,
+  increasing route distances, matching seam pace and zero route hazards. There are 33 routes with approved jumps,
+  including nine with deck crossings, and zero routes with approved Hop shortcuts.
+- **Format.** The [fixture index](../../../fixtures/net/cpu/index.json) identifies each gzip JSON file and its track
+  checksum. Each file repeats the circuit ID, track version and checksum and contains nine `cases` with planner
+  inputs and the full route. JSON keeps round-trip decimals and signed zero. Unset optional fields are omitted.
+  The index and ten gzip files total 4,834,678 bytes. Existing fixtures are byte-identical to the base revision.
+- **Reproduction.** Two fresh recordings on Windows with Node 24.20.0 produced identical SHA-256 values for all
+  eleven files. A separate read-only run matched every decompressed JSON payload and the index. The read-only
+  check compares JSON bytes to allow gzip encoding differences between platforms. Add `--write` to regenerate the
+  fixtures in `fixtures/net/cpu/`.
+
+  ```sh
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/determinism/record-cpu-routes.mjs
+  ```
+
+- **Limits.** The corpus covers one seed on Windows. The C# CPU planner comparison belongs to NET-02.5.2.
+  CPU decisions during races, tick parity and device execution belong to NET-02.5.3 and the later U2 gates.

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "math": {
+    "set": "Q146",
+    "version": 1,
+    "functions": ["atan2", "cos", "exp", "hypot", "max", "min", "round", "sin"]
+  },
+  "versions": {"computer": 4, "compiler": 21, "rules": 22},
+  "routes": 90,
+  "circuits": [
+    {"id": "coastal-launch", "trackVersion": 8, "trackChecksum": "707bdc0b74feb1883fdc9b0329ba7deb35a245cbafa06dce1e4bba9c1e42871a", "file": "coastal-launch.json.gz", "routes": 9},
+    {"id": "orbital-launchyard", "trackVersion": 12, "trackChecksum": "59f506da3a300fe6ca84e9e4521778ff633c5e9520b9f50ae0f996e5942e33c4", "file": "orbital-launchyard.json.gz", "routes": 9},
+    {"id": "golden-gate", "trackVersion": 8, "trackChecksum": "235315d27f68c5ffdfda26b5b2c82a117735c1dc5b7c931f0bb58fa838282962", "file": "golden-gate.json.gz", "routes": 9},
+    {"id": "santa-monica", "trackVersion": 5, "trackChecksum": "5a9a443159db2c280e46ba4a9f931fbb693956a81dab5b850fcb6ab8ae4cdd35", "file": "santa-monica.json.gz", "routes": 9},
+    {"id": "canyon-south-rim", "trackVersion": 3, "trackChecksum": "7b52d46bb56ce1aedbbb91622bbb0ce28b35adf909c78f7142412f5fd0d486f0", "file": "canyon-south-rim.json.gz", "routes": 9},
+    {"id": "la-nights", "trackVersion": 5, "trackChecksum": "e89015ede36d3936cc41dbe823f47cd89372f4deb8fa9cafdb0d0e0f5147def6", "file": "la-nights.json.gz", "routes": 9},
+    {"id": "snowy-tahoe", "trackVersion": 6, "trackChecksum": "45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad", "file": "snowy-tahoe.json.gz", "routes": 9},
+    {"id": "capitan-yosemite", "trackVersion": 5, "trackChecksum": "8b61bf2940a6f73502cb574eaa580f659c69f0baa0402df7e3c8a3660d399d81", "file": "capitan-yosemite.json.gz", "routes": 9},
+    {"id": "san-diego-fleet", "trackVersion": 6, "trackChecksum": "2817b2742f1304c50803c50cc9165ee89e6eff2d63f0e729997b7366f2304f78", "file": "san-diego-fleet.json.gz", "routes": 9},
+    {"id": "lax", "trackVersion": 6, "trackChecksum": "fe5cc7d50723166a9ae1440b14f3eeedcc8f9d12bad5c3729e61dc19af06935e", "file": "lax.json.gz", "routes": 9}
+  ]
+}

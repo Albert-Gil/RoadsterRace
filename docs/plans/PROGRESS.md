@@ -2,7 +2,9 @@
 
 Canonical planning index for Claude Code, Codex and Cursor. Live ownership is in [AI_HANDOFF.md](../../AI_HANDOFF.md); technical defects in [OPEN_ISSUES.md](../OPEN_ISSUES.md). Update the relevant row and detailed plan together. Status terms: **proposed** (not approved for code), **approved**, **in progress**, **implemented**, **validated** (specified evidence obtained), **released** (confirmed deployment). Implementation alone is not release approval.
 
-PM refresh 2026-12-21 (Q161–Q166 A): the single-car C# port is validated. All ten single-car races match tick by tick ([NET-02.2a evidence](pending/unity-u2-evidence.md#net-022a-integration-verification-2026-12-20)), confirmed by the independent [U2.REV-1](../reviews/2026-12-21-codex-u2-rev-1-round-2.md). NET-02.2a.5.1 plan approved 2026-12-21 (Q169–Q172 A). Q149 decided 2026-12-21 (Q173 A: contact v3, 3 s). GAME-06.5.1 closed 2026-12-21 (`fd0e957`, launcher `4550840`); GAME-06.5.2 closed 2026-12-21 (`fffc2c1`). Next: CPU fixtures (NET-02.5.1), the OI-17 fix (NET-02.2a.5.1.1), then AUD-01.1 from 2026-12-27. The DASH-01 local dashboard was retired by the owner on 2026-12-21 (DASH-01.1, [record](archive/local-dashboard.md)).
+PM refresh 2026-12-21 (Q161–Q166 A): the single-car C# port is validated. All ten single-car races match tick by tick ([NET-02.2a evidence](pending/unity-u2-evidence.md#net-022a-integration-verification-2026-12-20)), confirmed by the independent [U2.REV-1](../reviews/2026-12-21-codex-u2-rev-1-round-2.md). NET-02.2a.5.1 plan approved 2026-12-21 (Q169–Q172 A). Q149 decided 2026-12-21 (Q173 A: contact v3, 3 s). GAME-06.5.1 closed 2026-12-21 (`fd0e957`, launcher `4550840`); GAME-06.5.2 closed 2026-12-21 (`fffc2c1`). The DASH-01 local dashboard was retired by the owner on 2026-12-21 (DASH-01.1, [record](archive/local-dashboard.md)).
+
+Developer update 2026-12-21: NET-02.5.1 CPU route fixtures are validated. The OI-17 fix (NET-02.2a.5.1.1) is next, followed by AUD-01.1 from 2026-12-27. [CPU fixture verification](pending/unity-u2-evidence.md#net-0251-verification-2026-12-21)
 
 ## Next queue
 
@@ -10,14 +12,13 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 | Order | ID | Work | Role | Preferred agent | Exit gate |
 | --- | --- | --- | --- | --- | --- |
-| 1 | NET-02.5.1 | **Unblocked (U2.R.2 validated); GAME-06.5.2 is done.** CPU route fixtures from `src/core/computer.ts` under the Q146 twin, all ten circuits and three drivers ([U2 plan](pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)). | Developer | Codex CLI, GPT-6.2 Sol High | Fixtures for all ten circuits and three drivers; historical files untouched. |
-| 2 | NET-02.2a.5.1.1–.3 | **Plan approved (Q169–Q172 A).** Fix OI-17 in the web compiler, room server and C# `Route/**` together, as the [approved plan](pending/early-lift-closure.md#tasks) sets (compiler stays 21; one-off permission for the listed Developer files), then its review (.2) and optional owner check (.3); before NET-02.2b.2 (Q162 A). | Netcode | Claude Code CLI, Opus High | [U2 row](pending/unity-u2-delivery.md#net-022a--single-car) gate plus the plan's checks and deployment. |
-| 3 | AUD-01.1 | First project-wide deep audit, **not before 2026-12-27 (Europe/Madrid)**; milestone met (Q163 A, see below). | Reviewer | Codex CLI, GPT-6.3 Astra High | Indexed report per the [audit policy](../reviews/README.md#periodic-deep-audits). |
-| 4 | NET-02.2b.2 onward, NET-02.2c, NET-02.4, NET-02.5.2–.3, NET-02.3, U2.2, U2.1-G | Remaining U2 rows in dependency order, including CPU drivers, rules, checkpoints, full-corpus determinism, Unity integration (U2.2.1 is unblocked), U2.0.1/.2 verification and the mandatory gameplay gate before U3. Queued one at a time as the earlier rows close ([U2 plan](pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)). | Netcode / Unity / Owner | see plan | Failure of U2.1-G blocks U3. |
+| 1 | NET-02.2a.5.1.1–.3 | **Plan approved (Q169–Q172 A).** Fix OI-17 in the web compiler, room server and C# `Route/**` together, as the [approved plan](pending/early-lift-closure.md#tasks) sets (compiler stays 21; one-off permission for the listed Developer files), then its review (.2) and optional owner check (.3); before NET-02.2b.2 (Q162 A). | Netcode | Claude Code CLI, Opus High | [U2 row](pending/unity-u2-delivery.md#net-022a--single-car) gate plus the plan's checks and deployment. |
+| 2 | AUD-01.1 | First project-wide deep audit, **not before 2026-12-27 (Europe/Madrid)**; milestone met (Q163 A, see below). | Reviewer | Codex CLI, GPT-6.3 Astra High | Indexed report per the [audit policy](../reviews/README.md#periodic-deep-audits). |
+| 3 | NET-02.2b.2 onward, NET-02.2c, NET-02.4, NET-02.5.2–.3, NET-02.3, U2.2, U2.1-G | Remaining U2 rows in dependency order, including CPU drivers, rules, checkpoints, full-corpus determinism, Unity integration (U2.2.1 is unblocked), U2.0.1/.2 verification and the mandatory gameplay gate before U3. Queued one at a time as the earlier rows close ([U2 plan](pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)). | Netcode / Unity / Owner | see plan | Failure of U2.1-G blocks U3. |
 
 GAME-06.5.3 (F4 sustained checkpoint traffic measurement) is deferred, not queued, until [OI-8](../OPEN_ISSUES.md) capacity or Render cost needs action again (Q164 A); it is web-only work the native cutover would retire.
 
-**AUD-01.1 -- milestone met, queued as row 3 from 2026-12-27 (Q163 A, 2026-12-21: NET-02.2a validated and U2.REV-1 closed).** Original record (owner decision Q156, 2026-12-17): First independent project-wide audit:
+**AUD-01.1 -- milestone met, queued as row 2 from 2026-12-27 (Q163 A, 2026-12-21: NET-02.2a validated and U2.REV-1 closed).** Original record (owner decision Q156, 2026-12-17): First independent project-wide audit:
 Reviewer (prefer Codex GPT-6.3 Astra High when available), no earlier than 2026-12-27 (Europe/Madrid), after
 substantial evidenced U2 core/parity or equivalent milestone. Instrumentation alone does not qualify. Not a queue
 blocker while waiting; PM queues it at a free turn when due. Exit gate: indexed report with reviewed HEAD, evidence,
@@ -173,6 +174,8 @@ Owner decisions 2026-12-12: NET-01 plan approved with Q-NET-6 A (Netcode may edi
 Owner decisions 2026-12-10: the ~110° sand slide after repeated Thrusts into a hairpin is intended handling ([replay](../benchmarks/2026-12-09-latency-reversal-replay.md)); keep improving web netcode alongside NET-01; B26.3 follow-up approved; new prefixes `REV-` (reviews) and `DOC-` (documentation); Q-NET-1–5 answered (no cross-play, the web game stays live separately until cutover; the rest as recommended, see the [Unity plan](pending/native-unity-migration.md#decision-log)). Earlier: Q10 four seats on Free (2026-12-06); Q11 keep `DUEL_CAPACITY` 9.2 (2026-12-02). Owner-only: Q14 if triggered, native scope/signing/budget.
 
 ## Closed-items log (since 2026-12-10)
+
+NET-02.5.1 validated 2026-12-21. The 90 Q146 CPU route fixtures passed the coverage and byte reproduction checks. [Evidence](pending/unity-u2-evidence.md#net-0251-verification-2026-12-21)
 
 Moved word for word from the Next queue section on 2026-12-13 (Q106 A). Relative links are unchanged because the file did not move.
 
