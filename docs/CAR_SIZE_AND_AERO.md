@@ -1,4 +1,4 @@
-# Larger cars, steel rear aero and a five-second ghost start
+# Larger cars, steel rear aero and a three-second ghost start (contact rules v3)
 
 This follow-up supersedes the smaller aero lip and the original car dimensions recorded in `VEHICLE_REFINEMENT.md`.
 
