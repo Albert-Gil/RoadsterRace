@@ -31,6 +31,7 @@
     <None Include="../../fixtures/net/cpu/index.json" Link="cpu/index.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/solo-u2/*.json.gz" Link="solo-u2/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/net/solo-u2/index.json" Link="solo-u2/index.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../fixtures/net/rules-u2/*.json.gz" Link="rules-u2/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../fixtures/reference/tracks/*.json" Exclude="../../fixtures/reference/tracks/track.schema.json"
           Link="tracks/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

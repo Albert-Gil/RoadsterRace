@@ -94,7 +94,7 @@ function routesFor(s: { difficulty: Difficulty; seed: number }, track: TrackDefi
 }
 
 /** Runs a Solo Race from its inputs, calling `onTick` with the hash before the first step and after every step. */
-function runSolo(s: { circuit: string; difficulty: Difficulty; seed: number; laps: number; gridRotation: number }, line: DrawSample[],
+export function runSolo(s: { circuit: string; difficulty: Difficulty; seed: number; laps: number; gridRotation: number }, line: DrawSample[],
   onTick: (tick: number, hash: string, race: LocalRace) => void, maxTicks = MAX_TICKS) {
   const track = findCircuit(s.circuit).track;
   if (track.id !== s.circuit) throw new Error(`unknown circuit ${s.circuit}`);
