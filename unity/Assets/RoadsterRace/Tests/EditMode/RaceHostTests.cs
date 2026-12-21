@@ -140,6 +140,63 @@ namespace RoadsterRace.Tests.EditMode
             Debug.Log(FormattableString.Invariant($"[U2.2.2] {s.Count} ticks, step us p50 {s.P50:0.0} p95 {s.P95:0.0} p99 {s.P99:0.0} max {s.Max:0.0}; planning three races {plan.ElapsedMilliseconds} ms"));
         }
 
+        private static RaceHost Run(RaceHost host, int until = int.MaxValue)
+        {
+            while (!host.Finished && host.Tick < until) host.Step();
+            return host;
+        }
+
+        [Test]
+        public void EveryRaceMatchesItsRecordedHashes()
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            foreach (var race in Script.Races)
+            {
+                var host = Host(race);
+                Assert.IsFalse(host.Check.Matches,"not before the end");
+                Run(host);
+                Assert.IsTrue(host.Check.Matches,race.Id + " first differs at " + host.Check.FirstMismatchTick);
+                Assert.IsNull(host.Check.FirstMismatchTick);
+                Assert.AreEqual(race.Hashes.Count,host.Check.Compared);
+                Assert.AreEqual(host.Race.Hash(),host.Check.Hash);
+                Assert.AreEqual(host.Check.ExpectedHash,host.Check.Hash);
+                lines.Add(race.Id + " " + host.Check.Hash);
+            }
+            Debug.Log("[U2.2.3] " + string.Join(", ",lines));
+        }
+
+        [Test]
+        public void TheCheckFindsASmallDifferenceAWrongHashAndAWrongLength()
+        {
+            var race = Script.Races[2];
+            var host = Run(Host(race),500);
+            Assert.IsNull(host.Check.FirstMismatchTick);
+            // One unit in the last place of one CPU car's speed.
+            var state = host.Race.Cars[2].State;
+            state.Speed = BitConverter.Int64BitsToDouble(BitConverter.DoubleToInt64Bits(state.Speed)+1);
+            Run(host);
+            Assert.AreEqual(540,host.Check.FirstMismatchTick);
+            Assert.IsFalse(host.Check.Matches);
+            Assert.AreNotEqual(host.Check.ExpectedHash,host.Check.Hash);
+
+            // The file ends with the final hash of the last race.
+            byte[] bytes = Unpacked();
+            bytes[bytes.Length-1] ^= 1;
+            var damaged = RaceScript.Read(new MemoryStream(bytes));
+            var last = damaged.Races.Last();
+            var wrong = Run(new RaceHost(damaged,last,RaceHost.Plan(damaged,last)));
+            Assert.AreEqual(last.Ticks,wrong.Check.FirstMismatchTick);
+            Assert.IsFalse(wrong.Check.Matches);
+
+            // A car that never finishes ends the race at twice the recorded length.
+            var stuck = Run(Host(Script.Races[0]),1600);
+            stuck.Race.Cars[0].State.RecoveringUntil = 1e9;
+            Run(stuck);
+            Assert.AreEqual(2*Script.Races[0].Ticks,stuck.Tick);
+            Assert.IsFalse(stuck.Check.Matches);
+            Assert.AreEqual(1620,stuck.Check.FirstMismatchTick);
+        }
+
         [Test]
         public void PosesInterpolateBetweenTicksWithoutTouchingTheRace()
         {

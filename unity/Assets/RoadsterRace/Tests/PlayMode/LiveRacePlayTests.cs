@@ -149,6 +149,10 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual("Medium",run.Context.Choice);
             Assert.AreEqual(4,run.Context.Cars);
             Assert.AreEqual(3,run.Simulation.Races.Count);
+            CollectionAssert.AreEqual(new[] { "0acb7ee8f47bf7f8","c0badeaca5959dcf","ea1b1d17980b9be7" },run.Simulation.Races.Select(r=>r.Hash));
+            Assert.IsTrue(run.Simulation.Races.All(r=>r.Match));
+            // Tick 0 is hashed before the first step.
+            Assert.AreEqual(ended.Sum(h=>h.Check.Compared-1),run.Simulation.Hash.Count);
             Assert.AreEqual(ended.Sum(h=>h.Tick),run.Simulation.Step.Count);
             Assert.Greater(run.Simulation.Step.P95.Value,0);
             Assert.AreEqual(0,run.Simulation.DroppedMs);

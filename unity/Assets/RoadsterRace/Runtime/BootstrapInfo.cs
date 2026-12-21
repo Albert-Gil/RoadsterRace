@@ -125,7 +125,7 @@ namespace RoadsterRace.Runtime
             {
                 _script ??= LoadScript();
                 Live = new RaceLoop(_script,_script.Races.Where(r => r.Cars == CarCount).ToArray());
-                Live.Stepped += host => DiagnosticsRecorder.Instance?.Simulation?.Step(host.StepMicroseconds);
+                Live.Stepped += RecordStep;
                 Live.RaceEnded += RecordRace;
             }
             RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
@@ -146,6 +146,13 @@ namespace RoadsterRace.Runtime
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetGameplay(active);
         }
 
+        private static void RecordStep(RaceHost host)
+        {
+            var simulation = DiagnosticsRecorder.Instance?.Simulation;
+            simulation?.Step(host.StepMicroseconds);
+            if (host.HashMicroseconds.HasValue) simulation?.Hash(host.HashMicroseconds.Value);
+        }
+
         private static void RecordRace(RaceHost host)
         {
             DiagnosticsRecorder.Instance?.Simulation?.Race(new SimulatedRace
@@ -154,6 +161,11 @@ namespace RoadsterRace.Runtime
                 Difficulty = host.Script.Difficulty?.ToString().ToLowerInvariant(),
                 Ticks = host.Tick,
                 RecordedTicks = host.Script.Ticks,
+                Match = host.Check.Matches,
+                Hash = host.Check.Hash,
+                ExpectedHash = host.Check.ExpectedHash,
+                HashesCompared = host.Check.Compared,
+                FirstMismatchTick = host.Check.FirstMismatchTick,
                 FinishTimes = host.Race.Cars.Select(car => car.State.FinishTime).ToArray(),
             });
         }
@@ -386,7 +398,7 @@ namespace RoadsterRace.Runtime
         private string LiveStatus()
         {
             if (Live == null || Live.Phase == RacePhase.Racing) return "";
-            if (Live.Phase == RacePhase.Results) return "Race " + Live.Completed + " done";
+            if (Live.Phase == RacePhase.Results) return "Race " + Live.Completed + (Live.Host.Check.Matches ? " · hash OK" : " · HASH DIFFERS");
             var difficulty = Live.Host.Script.Difficulty;
             return (difficulty.HasValue ? difficulty + " · " : "") + Live.CountdownSeconds;
         }

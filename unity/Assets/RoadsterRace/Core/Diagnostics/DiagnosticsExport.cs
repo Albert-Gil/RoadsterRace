@@ -68,13 +68,16 @@ namespace RoadsterRace.Core.Diagnostics
             "races[].simulation: runs whose mode is live-simulation-N move the cars with the C# simulation, not a replay (scope.frames describes the replay runs). "
             + "stepUs: microseconds of main-thread time per 60 Hz tick for the scripted presses, the CPU drivers and the race step, nearest-rank percentiles; "
             + "drawing is not included. droppedMs: time discarded after long frames, which slows a race on the clock and never changes its result. "
-            + "results: each race that ended in the run, with finish times in race seconds.";
+            + "results: each race that ended in the run, with finish times in race seconds. hash is stateHash v1 of the final tick and expectedHash the one recorded "
+            + "with the Q146 twin, which .NET on Linux reproduces. match needs the recorded length and every compared hash (tick 0, each 60th tick, the final tick); "
+            + "firstMismatchTick is the first compared tick that differed. Hashing is outside stepUs: hashUs is its main-thread time per compared tick, a cost of this check and not of the game.";
 
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 
         private const string NoPresent = "No display interval was recorded in this run.";
         private const string NoGpu = "No GPU time was reported in this run.";
         private const string NoStep = "No tick was simulated in this run.";
+        private const string NoHash = "No state was hashed in this run.";
         private const string NoWindow = "The run was too short for this window, or the platform reports no footprint.";
 
         private static readonly Dictionary<string, string> Reasons = new Dictionary<string, string>
@@ -117,7 +120,10 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].simulation.stepUs.p95"] = NoStep,
             ["races[].simulation.stepUs.p99"] = NoStep,
             ["races[].simulation.stepUs.max"] = NoStep,
+            ["races[].simulation.hashUs.p50"] = NoHash,
+            ["races[].simulation.hashUs.max"] = NoHash,
             ["races[].simulation.results[].difficulty"] = "The race had no CPU drivers.",
+            ["races[].simulation.results[].firstMismatchTick"] = "Every compared hash matched.",
             ["races[].simulation.results[].finishTimes[]"] = "The car did not finish.",
             ["races[].memory.sustainedBytes"] = NoWindow,
             ["races[].memory.earlyMeanBytes"] = NoWindow,
@@ -392,6 +398,11 @@ namespace RoadsterRace.Core.Diagnostics
                     .Add("difficulty", race.Difficulty)
                     .Add("ticks", race.Ticks)
                     .Add("recordedTicks", race.RecordedTicks)
+                    .Add("match", race.Match)
+                    .Add("hash", race.Hash)
+                    .Add("expectedHash", race.ExpectedHash)
+                    .Add("hashesCompared", race.HashesCompared)
+                    .Add("firstMismatchTick", race.FirstMismatchTick)
                     .Add("finishTimes", race.FinishTimes.Select(t => (object)t).ToList()));
             }
             return new JObj()
@@ -401,6 +412,9 @@ namespace RoadsterRace.Core.Diagnostics
                     .Add("p95", Round(s.Step.P95))
                     .Add("p99", Round(s.Step.P99))
                     .Add("max", Round(s.Step.Max)))
+                .Add("hashUs", new JObj()
+                    .Add("p50", Round(s.Hash.P50))
+                    .Add("max", Round(s.Hash.Max)))
                 .Add("droppedMs", Round(s.DroppedMs))
                 .Add("results", results);
         }

@@ -21,6 +21,8 @@ namespace RoadsterRace.Core.Host
 
         public ScriptedRace Script { get; }
         public LocalRace Race { get; }
+        /// <summary>This race against its recording (U2.2.3).</summary>
+        public RaceHashCheck Check { get; }
 
         /// <summary>The routes a race needs. Slow, so the caller plans before the countdown and may reuse them.</summary>
         public static CompiledRoute[] Plan(RaceScript script, ScriptedRace race)
@@ -42,11 +44,15 @@ namespace RoadsterRace.Core.Host
             _previous = new CarPose[Race.Cars.Count];
             _current = new CarPose[Race.Cars.Count];
             for (int i = 0; i < _current.Length; i++) _previous[i] = _current[i] = Read(i, 0);
+            Check = new RaceHashCheck(race, script.HashEvery);
+            Check.Observe(Race, false);
         }
 
         public int Tick => (int)Race.Tick;
         /// <summary>Time the last <see cref="Step"/> spent in the simulation: presses, CPU drivers, race step and events.</summary>
         public double StepMicroseconds { get; private set; }
+        /// <summary>Time the last <see cref="Step"/> spent hashing after the simulation; null on a tick without a hash.</summary>
+        public double? HashMicroseconds { get; private set; }
 
         /// <summary>Every car finished, or the race ran to twice its recorded length (it no longer follows the recording).</summary>
         public bool Finished => Race.Finished || Tick >= 2 * Script.Ticks;
@@ -66,6 +72,8 @@ namespace RoadsterRace.Core.Host
             Race.Step();
             Race.DrainEvents();
             StepMicroseconds = (Stopwatch.GetTimestamp() - start) * 1e6 / Stopwatch.Frequency;
+            start = Stopwatch.GetTimestamp();
+            HashMicroseconds = Check.Observe(Race, Finished) ? (Stopwatch.GetTimestamp() - start) * 1e6 / Stopwatch.Frequency : (double?)null;
             for (int i = 0; i < _current.Length; i++)
             {
                 _previous[i] = _current[i];

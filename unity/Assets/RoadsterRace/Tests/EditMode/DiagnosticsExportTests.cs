@@ -176,9 +176,10 @@ namespace RoadsterRace.Tests.EditMode
             session.SetDevice(Device());
             session.BeginRun(Context(),Reading(),Environment(),EpochBase);
             for (int i = 1; i <= 100; i++) session.Simulation.Step(i);
+            session.Simulation.Hash(7);
             session.Simulation.Dropped(12.5);
-            session.Simulation.Race(new SimulatedRace { Id = "race", Difficulty = "easy", Ticks = 100, RecordedTicks = 90, FinishTimes = new double?[] { 1.25,null } });
-            session.Simulation.Race(new SimulatedRace { Id = "alone", Ticks = 5, RecordedTicks = 5, FinishTimes = new double?[] { 1 } });
+            session.Simulation.Race(new SimulatedRace { Id = "race", Difficulty = "easy", Ticks = 100, RecordedTicks = 90, Hash = "0b", ExpectedHash = "0a", HashesCompared = 2, FirstMismatchTick = 60, FinishTimes = new double?[] { 1.25,null } });
+            session.Simulation.Race(new SimulatedRace { Id = "alone", Ticks = 5, RecordedTicks = 5, Hash = "0c", ExpectedHash = "0c", HashesCompared = 2, Match = true, FinishTimes = new double?[] { 1 } });
             session.EndRun(Reading(),Environment(),EpochBase+1);
             session.BeginRun(Context(),Reading(),Environment(),EpochBase+2);
             session.EndRun(Reading(),Environment(),EpochBase+3);
@@ -191,10 +192,17 @@ namespace RoadsterRace.Tests.EditMode
             Assert.AreEqual(95.0,At(root,"races",0,"simulation","stepUs","p95"));
             Assert.AreEqual(99.0,At(root,"races",0,"simulation","stepUs","p99"));
             Assert.AreEqual(100.0,At(root,"races",0,"simulation","stepUs","max"));
+            Assert.AreEqual(7.0,At(root,"races",0,"simulation","hashUs","max"));
             Assert.AreEqual(12.5,At(root,"races",0,"simulation","droppedMs"));
             Assert.AreEqual("easy",At(root,"races",0,"simulation","results",0,"difficulty"));
             Assert.AreEqual(90.0,At(root,"races",0,"simulation","results",0,"recordedTicks"));
             Assert.AreEqual(1.25,At(root,"races",0,"simulation","results",0,"finishTimes",0));
+            Assert.AreEqual(false,At(root,"races",0,"simulation","results",0,"match"));
+            Assert.AreEqual("0b",At(root,"races",0,"simulation","results",0,"hash"));
+            Assert.AreEqual("0a",At(root,"races",0,"simulation","results",0,"expectedHash"));
+            Assert.AreEqual(60.0,At(root,"races",0,"simulation","results",0,"firstMismatchTick"));
+            Assert.AreEqual(true,At(root,"races",0,"simulation","results",1,"match"));
+            Assert.IsNull(At(root,"races",0,"simulation","results",1,"firstMismatchTick"));
             Assert.IsNull(At(root,"races",1,"simulation"));
         }
 
