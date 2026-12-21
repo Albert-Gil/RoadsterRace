@@ -81,4 +81,4 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [NET-02.2a.8](2026-12-20-codex-net-02-2a-8.md) | All 21,929 recovery, hold and post-hold calls matched across 55 traces. Separate probes covered waiting and blocked repeat. No findings. |
 | [U2.REV-1](2026-12-21-codex-u2-rev-1.md) | NET-02.2a single-car parity passed across ten races and 22,803 hashes. The author accepted three P2 findings on replay diagnostics and test loops. |
 | [U2.REV-1 round 2](2026-12-21-codex-u2-rev-1-round-2.md) | F1–F3 closed on `4fd423f`. Both truncations were rejected, both snapshots matched the reference and the early-finish assertion fired promptly. |
-| [NET-02.2a.5.1.2](2026-12-21-codex-net-02-2a-5-1-2.md) | Early-lift runtime checks passed in TypeScript and C#. All 285 prior acceptances were unchanged. One P2 on the Golden Gate fixture note awaits author response. |
+| [NET-02.2a.5.1.2](2026-12-21-codex-net-02-2a-5-1-2.md) | Early-lift runtime checks passed in TypeScript and C#. All 285 prior acceptances were unchanged. The author accepted the P2 and corrected the Golden Gate fixture note; no event, result or route digest changed. |
