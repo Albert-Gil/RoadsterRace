@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (Developer) | 2026-12-21 | NET-02.5.1 CPU route fixtures | `tools/`, `fixtures/net/cpu/`, U2 plan and evidence, `PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — ChatGPT/Codex (Developer) — NET-02.5.1 CPU fixtures validated
+
+- **Commits.** Claim `86b5f42` on `c4e43b8`, fixtures and evidence `88e8c09`, historical manifest scope `9c17744`,
+  then this release. The fixture and recorder paths trigger Pages verification and deployment and the Capacitor IPA
+  workflow on push. The room server release inputs are unchanged.
+- **Completed.** Recorded 90 Q146 routes from computer v4 across all ten native-realized canonical circuits, all three
+  CPU drivers and all three difficulties, with seed `20261213`. Reproduced all eleven file hashes and checked the
+  stored routes against the expected matrix. Historical fixtures and runtime source match the base revision.
+  [U2 verification](docs/plans/pending/unity-u2-evidence.md#net-0251-verification-2026-12-21)
+- **Checks.** `pnpm typecheck`, `pnpm test` (156 files and 1,792 tests passed, 1 file and 19 tests skipped), `pnpm build`,
+  recorder typecheck, `pnpm test:legacy` (30/30), fixture coverage and reproduction, `git diff --check` and the
+  targeted Solo Race Chromium test passed. The browser test's first attempt
+  timed out during page load and passed on retry. The first unit run identified the missing U2 manifest exclusion.
+  With the CPU directory excluded alongside the other U2 fixture sets, all nine manifest tests passed and the
+  historical manifest's bytes were preserved.
+- **Limits.** Broader browser and duel suites, C# parity and device tests were outside this fixture task. C# CPU
+  planner and Solo race parity remain NET-02.5.2 and NET-02.5.3. [OI-17](docs/OPEN_ISSUES.md) remains open.
+- **Next action.** Netcode takes NET-02.2a.5.1.1. [Approved OI-17 fix](docs/plans/pending/early-lift-closure.md#tasks)
 
 ### 2026-12-21 — Claude Code (PM) — GAME-06.5 status row corrected
 
