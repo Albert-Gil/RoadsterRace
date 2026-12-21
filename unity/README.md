@@ -20,6 +20,38 @@ Pinned Editor: **6000.3.30f1** (`ProjectSettings/ProjectVersion.txt`) with iOS B
 versions in `Packages/manifest.json`, resolved in `Packages/packages-lock.json`. Text serialization, visible meta
 files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files and `PackageManager.policy` are ignored.
 
+## U2.2 live simulation on Tahoe
+
+[Plan rows](../docs/plans/pending/unity-u2-delivery.md#determinism-evidence-unity-integration-gate) ·
+[evidence](../docs/plans/pending/unity-u2-evidence.md#u2213-verification-2026-12-21). On Tahoe the **Live** button replaces the recorded
+trajectory with the C# simulation; **Replay** goes back and stays the default. One car drives the recorded single-car race. Four cars
+loop the recorded easy, normal and hard Solo races: the scripted line and presses in seat 0, three CPU drivers planned in the app.
+
+| Part | What it does |
+| --- | --- |
+| `Core/Host/FixedStepClock.cs` | Whole 60 Hz ticks from any frame time, at most six per frame. Longer frames drop time: the race slows on the clock and its result does not change |
+| `Core/Host/RaceHost.cs` | One race, tick by tick, in the Q180 A order. Keeps the last two poses for interpolation; a move over 2 m in a tick (a recovery) snaps |
+| `Core/Host/RaceLoop.cs` | Three-second countdown, race, three-second results, next race. Routes are planned when Live starts |
+| `Core/Host/RaceHashCheck.cs` | Compares the state hash at tick 0, each 60th tick and the final tick with the recording |
+| `Core/Host/RaceScript.cs`, `Art/Resources/Race/Tahoe.bytes` | Track contract, scripted line, presses, finish times and hashes. Made by `node unity/Tools/race-script.mjs --bake`; `--check` verifies it against `fixtures/` |
+| `Runtime/Newport/SurfaceFit.cs` | Rests the car on the simulation's own ground heights. Display only; there is no Unity physics |
+
+The message box shows `hash OK` or `HASH DIFFERS` after each race. Thrust and Hop taps do not reach the scripted car. Pausing or leaving
+the app freezes the race.
+
+**Export.** A live run has mode `live-simulation-1` or `-4` and `races[].simulation`: `stepUs` (p50, p95, p99, max per tick), `hashUs`,
+`droppedMs` and `results[]` (`match`, `hash`, `expectedHash`, `hashesCompared`, `firstMismatchTick`, finish times). A replay run has null
+there. The results pause is not gameplay (Q157); the countdown is.
+
+### U2.2.3 owner check (iPhone 16 Pro Max)
+
+Uses the same IPA and session as the [U2.0 owner check](#u20-owner-check-hosted-build-then-iphone-16-pro-max).
+
+1. Tap the circuit button to open Tahoe. Leave four cars and Medium.
+2. Tap **Live**. Wait for three races, about two minutes. Each must end with `hash OK`.
+3. Tap **Cars** for one car and wait for one race, about 35 seconds.
+4. Tap **Export JSON** and send the file, also if a race says `HASH DIFFERS`.
+
 ## U2.0 performance instrumentation
 
 [Plan row](../docs/plans/pending/unity-u2-delivery.md#foundations) · [U2.1-G gate and Q157 semantics](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) ·
@@ -32,7 +64,7 @@ files; move assets with their `.meta` files. `Library/`, `Builds/`, IDE files an
 | `Runtime/Diagnostics/FrameSources.cs`, `Core/Diagnostics/FrameWorkSampler.cs` | CPU and GPU frame times from `FrameTimingManager`. `ProjectSetup` turns on **Frame Timing Stats**, which release players need; a test pins it |
 | `Core/Diagnostics/FrameSampler.cs` | Adds missed frames (over 1.5 target periods: 25 ms at 60, 12.5 ms at 120) and a time stamp for each interval over 100 ms |
 | `Core/Diagnostics/MemorySummary.cs` | Q157 footprint figures from the U1.7 readings (every 15 s of active time) |
-| `DiagnosticsRecorder.SetGameplay` | For U2.2.2: call with false while menus or results show. That time is excluded and the run continues, so one run covers back-to-back races. The replay scenes never call it |
+| `DiagnosticsRecorder.SetGameplay` | Called with false while the U2.2 results show. That time is excluded and the run continues, so one run covers back-to-back races. The replay never calls it |
 
 **Export.** Schema 1, source and every U1.7 field, name and definition are unchanged. A U2.0 file has `instrumentation.version`
 `u2.0` and carries its own definitions there. Per run (`races[]`):

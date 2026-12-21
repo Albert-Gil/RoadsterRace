@@ -886,3 +886,40 @@ Q181 A (one-off scope: the C# core, `dotnet/**`, `tools/reference-manifest.ts` f
   - Duel browser suites and `duel:build` were not run: `src/`, `server/` and the protocol did not change.
   - `fixtures/net/rules-u2` is excluded from the historical U0.2 manifest, like the other U2 fixtures.
   - Independent review: U2.REV-2 within AUD-01.1 (Q175 A).
+
+## U2.2.1–.3 verification (2026-12-21)
+
+Commits `e67de6d` (.1), `1038348` (.2), `d295d09` (.3), one turn under Q174 A. The owner approved the plan, the file scope and
+keeping the turn for the hosted build. How it works and what it exports: [Unity README](../../../unity/README.md#u22-live-simulation-on-tahoe).
+Everything below ran on the Windows Editor (Mono) or .NET. **No iPhone figure and no device hash exists yet.**
+
+- **U2.2.1 gate: met.** One simulated car drives the Tahoe scene in PlayMode and finishes at tick 1,685 with the recorded finish time.
+  EditMode covers the clock at 24 to 120 fps, dropped time, interpolation, the snap after a recovery and refusal of damaged data. The
+  scene has no Rigidbody or Collider. The live tyre fit against the replay's web-baked fit, over all four cars: tilt p50 0.02°, p95 0.69°,
+  max 3.6°; ground height p50 under 1 mm, p95 2.5 cm, max 16 cm. Images of the live race were looked at and not kept.
+- **U2.2.2 gate: met.** Four cars run easy, normal and hard back to back in the Bootstrap scene at Medium, headless
+  (`-nographics`), each at a different frame time (1/60, 1/24 and 1/13 s). All 12 finish times equal the recording exactly.
+  - Step time, Editor Mono, four cars: 5,845 ticks, p50 1.57 ms, p95 1.92 ms, p99 2.48 ms, max 12.67 ms. This shows that the export
+    works. **It is not a budget figure:** the phone runs IL2CPP, which is not measured.
+  - Planning the nine CPU routes takes about 2.3 s in the Editor, once, when Live is tapped. The app does not respond meanwhile.
+- **U2.2.3 gate: Editor part met; hosted build pending.** Every compared hash matches (30 + 32 + 35 + 35). Final hashes:
+
+  | Race | Ticks | Final hash |
+  | --- | ---: | --- |
+  | `snowy-tahoe-1p-1l` | 1,685 | `d9ccc1e8744d8ed5` |
+  | `solo-easy-snowy-tahoe-1l` | 1,858 | `0acb7ee8f47bf7f8` |
+  | `solo-normal-snowy-tahoe-1l` | 1,996 | `c0badeaca5959dcf` |
+  | `solo-hard-snowy-tahoe-1l` | 1,991 | `ea1b1d17980b9be7` |
+
+  - One hash costs 73 µs at p50 and 0.68 ms at most in the Editor, outside `stepUs`.
+  - A trial iOS export passed with 0 errors. Its generated IL2CPP code keeps SHA-256, the JSON reader and gzip, so no `link.xml` was added.
+- **Negative controls** (kept as tests): one unit in the last place of one car's speed after tick 500 is reported at tick 540; a damaged
+  recorded hash, a changed track digit, a wrong rules version, truncated data and a car that never finishes are all caught.
+- **Gates on `d295d09`:** EditMode 137/137, PlayMode 22/22, `test_hybrid.py` 49/49, `race-script.mjs --check`, `pnpm typecheck`,
+  `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30 match HEAD), `dotnet test -c Release` (86/86).
+- **Limits.**
+  - The hosted build only shows that the app compiles and packages. The phone's hashes need the
+    [owner check](../../../unity/README.md#u223-owner-check-iphone-16-pro-max), which can share the U2.0.1 session.
+  - Four races on one circuit, one lap each. The full corpus on the phone is NET-02.3.2.
+  - Pads do not control the scripted car. Input during a simulated race is not covered.
+  - The live fit reads the simulation's ground, not the drawn snow triangles, hence the height differences above.

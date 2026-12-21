@@ -101,9 +101,9 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 
 | ID | Role · agent | Work and scope | Exit gate | Blocked by |
 | --- | --- | --- | --- | --- |
-| U2.2.1 | Unity · Sol-H | Host adapter: 60 Hz fixed-step accumulator, state to view interpolation, no Unity physics. `unity/**`. | One car runs in the Tahoe scene; EditMode tests | NET-02.2a |
-| U2.2.2 | Unity · Sol-H | Four-car Tahoe Medium scenario: one scripted line plus three CPU drivers, back-to-back races (Unity confirms the arrangement). | Runs headless in the Editor; sim step time exported | U2.2.1, NET-02.5.3, NET-02.2c.1, U2.0 |
-| U2.2.3 | Unity · Sol-H | On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes | U2.2.2 |
+| U2.2.1 | Unity · Sol-H | **Implemented 2026-12-21** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). Host adapter: 60 Hz fixed-step accumulator, state to view interpolation, no Unity physics. `unity/**`. | One car runs in the Tahoe scene; EditMode tests: **met** | NET-02.2a |
+| U2.2.2 | Unity · Sol-H | **Implemented 2026-12-21** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). Four-car Tahoe Medium scenario: one scripted line plus three CPU drivers, back-to-back races (arrangement: the recorded easy, normal and hard Solo races in a loop). | Runs headless in the Editor; sim step time exported: **met** (Editor figures only) | U2.2.1, NET-02.5.3, NET-02.2c.1, U2.0 |
+| U2.2.3 | Unity · Sol-H | **Implemented 2026-12-21, hosted build pending** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes: **Editor met**; hosted build and iPhone run pending | U2.2.2 |
 | NET-02.3.1 | Netcode · Son-H | Full-corpus runner and divergence report: Linux x64 and **arm64** CI legs (NET-02.1 covered x64 only). | Report per leg; 0 divergence or listed | NET-02.4, NET-02.2c.2, NET-02.5.3 |
 | NET-02.3.2 | Owner runs, Unity builds | iPhone IL2CPP ARM64 full-corpus run. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
 | NET-02.3.3 | Netcode · Opus-H, **owner decides** | Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. | Owner decision recorded | NET-02.3.2 |
