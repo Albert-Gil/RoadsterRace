@@ -17,16 +17,16 @@ using RoadsterRace.Core.Track;
 
 namespace RoadsterRace.Divergence
 {
-    // NET-02.2a first-divergence report. From the repository root:
+    // NET-02.2a first-divergence report (multi-car since NET-02.2b.4). From the repository root:
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay [--race ID]... [--repeat N] [--out DIR] [--json FILE]
-    //     Replays single-car corpus-2 races (fixtures/net/corpus-u2; all ten by default) through the C# port from their
+    //     Replays corpus-2 races (fixtures/net/corpus-u2; all 46, single- and multi-car, by default) through the C# port from their
     //     stored lines and presses, compares the stateHash v1 of every tick and reports the first divergent tick with
     //     both hashes. On a divergence it writes the port's snapshots of that tick and the one before to DIR
     //     (default: the system temp folder) and prints the commands that produce the TypeScript snapshot of the same tick
     //     (reference.mjs) and compare the two field by field. A race matches only as a complete recording: one hash for
-    //     the start and one per step (ticks + 1), and the car finished at the last tick (U2.REV-1 F1); otherwise it fails
-    //     with the condition that was not met. With --repeat N it then times SingleCarRace.Step alone over N further runs
-    //     of each matching race and reports microseconds per step (the fastest run, and the median).
+    //     the start and one per step (ticks + 1), and every car finished at the last tick (U2.REV-1 F1); otherwise it fails
+    //     with the condition that was not met. With --repeat N it then times LocalRace.Step alone over N further runs
+    //     of each matching race and reports microseconds per step (the fastest run, and the median), and per car count.
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- compare EXPECTED.json ACTUAL.json
     //     Field-by-field differences of two snapshots in the encodeSnapshot JSON format (net-corpus.ts).
     // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
@@ -87,23 +87,28 @@ namespace RoadsterRace.Divergence
                 file => File.ReadAllText(Path.Combine(tracks, file)));
             var circuits = catalog.Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition);
             if (races.Count == 0)
-                races.AddRange(index.RootElement.GetProperty("list").EnumerateArray().Where(e => e.GetProperty("seats").GetInt32() == 1)
-                    .Select(e => e.GetProperty("id").GetString()));
+                races.AddRange(index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString()));
 
             Console.WriteLine($".NET {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
                 $"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors");
             var summary = new JsonArray();
             int divergent = 0, incomplete = 0;
             double allSteps = 0, allBest = 0;
+            var bySeats = new SortedDictionary<int, (double Steps, double Weighted, int Races)>();
             foreach (string id in races)
             {
                 var race = Load(Path.Combine(corpus, id + ".json.gz"));
                 var track = circuits[race.Circuit];
                 var queries = new TrackQueries(track);
-                var compiled = new RouteCompiler(track).Compile(race.Line);
-                if (!compiled.Ok) throw new ArgumentException(id + ": the line does not compile: " + compiled.Message);
-                var result = FirstDivergence.ReplayFullRace(new SingleCarRace(compiled.Route, track, queries, race.Laps), race.Hashes, race.Presses, race.Ticks);
-                var entry = new JsonObject { ["id"] = id, ["ticks"] = race.Ticks, ["match"] = result.Matches };
+                var compiler = new RouteCompiler(track);
+                var routes = race.Lines.Select((line, seat) =>
+                {
+                    var compiled = compiler.Compile(line);
+                    if (!compiled.Ok) throw new ArgumentException($"{id}: the line of seat {seat} does not compile: {compiled.Message}");
+                    return compiled.Route;
+                }).ToArray();
+                var result = FirstDivergence.ReplayFullRace(new LocalRace(routes, track, queries, race.Laps, race.GridRotation), race.Hashes, race.Presses, race.Ticks);
+                var entry = new JsonObject { ["id"] = id, ["seats"] = routes.Length, ["ticks"] = race.Ticks, ["match"] = result.Matches };
                 if (result.Incomplete != null)
                 {
                     incomplete++;
@@ -135,17 +140,22 @@ namespace RoadsterRace.Divergence
                     string line = $"{id}: {race.Ticks} ticks match";
                     if (repeat > 0)
                     {
-                        var micro = Time(compiled.Route, track, queries, race, repeat);
+                        var micro = Time(routes, track, queries, race, repeat);
                         double best = micro.Min(), median = micro.OrderBy(v => v).ElementAt(micro.Count / 2);
                         line += $", {best.ToString("F2", CultureInfo.InvariantCulture)} µs per step (median of {repeat}: {median.ToString("F2", CultureInfo.InvariantCulture)})";
                         entry["microsecondsPerStep"] = new JsonObject { ["best"] = best, ["median"] = median, ["runs"] = repeat };
                         allSteps += race.Ticks;
                         allBest += best * race.Ticks;
+                        bySeats.TryGetValue(routes.Length, out var group);
+                        bySeats[routes.Length] = (group.Steps + race.Ticks, group.Weighted + best * race.Ticks, group.Races + 1);
                     }
                     Console.WriteLine(line);
                 }
                 summary.Add(entry);
             }
+            foreach (var group in bySeats)
+                Console.WriteLine($"{group.Key}-car races ({group.Value.Races}): {group.Value.Steps} steps, " +
+                    $"{(group.Value.Weighted / group.Value.Steps).ToString("F2", CultureInfo.InvariantCulture)} µs per step (fastest runs, step-weighted)");
             if (allSteps > 0)
                 Console.WriteLine($"all {races.Count} races: {allSteps} steps, {(allBest / allSteps).ToString("F2", CultureInfo.InvariantCulture)} µs per step (fastest runs, step-weighted)");
             if (divergent + incomplete == 0) Console.WriteLine($"{races.Count} races, every tick matches");
@@ -165,17 +175,17 @@ namespace RoadsterRace.Divergence
         }
 
         // Step time alone: presses, hashing and snapshots stay outside the stopwatch. The verifying replay warmed the JIT.
-        private static List<double> Time(CompiledRoute route, TrackDefinition track, TrackQueries queries, Recorded race, int repeat)
+        private static List<double> Time(CompiledRoute[] routes, TrackDefinition track, TrackQueries queries, Recorded race, int repeat)
         {
-            var presses = race.Presses.ToLookup(p => p.Tick, p => p.Ability);
+            var presses = race.Presses.ToLookup(p => p.Tick);
             var micro = new List<double>();
             for (int run = 0; run < repeat; run++)
             {
-                var sim = new SingleCarRace(route, track, queries, race.Laps);
+                var sim = new LocalRace(routes, track, queries, race.Laps, race.GridRotation);
                 var clock = new Stopwatch();
                 while (!sim.Finished && sim.Tick < race.Ticks)
                 {
-                    foreach (var ability in presses[sim.Tick]) { if (ability == "hop") sim.PressHop(); else sim.PressThrust(); }
+                    foreach (var p in presses[sim.Tick]) { if (p.Ability == "hop") sim.PressHop(p.Seat); else sim.PressThrust(p.Seat); }
                     clock.Start();
                     sim.Step();
                     clock.Stop();
@@ -202,9 +212,9 @@ namespace RoadsterRace.Divergence
         private sealed class Recorded
         {
             public string Circuit, Hashes;
-            public int Laps;
+            public int Laps, GridRotation;
             public double Ticks;
-            public DrawSample[] Line;
+            public List<DrawSample[]> Lines = new List<DrawSample[]>();
             public List<RecordedPress> Presses = new List<RecordedPress>();
         }
 
@@ -214,20 +224,21 @@ namespace RoadsterRace.Divergence
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             using var doc = JsonDocument.Parse(gzip);
             var root = doc.RootElement;
-            if (root.GetProperty("lines").GetArrayLength() != 1) throw new ArgumentException(path + " is not a single-car race");
             double? Optional(JsonElement e, string name) =>
                 e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? v.GetDouble() : (double?)null;
             var race = new Recorded
             {
                 Circuit = root.GetProperty("circuit").GetString(), Hashes = root.GetProperty("hashes").GetString(),
-                Laps = root.GetProperty("laps").GetInt32(), Ticks = root.GetProperty("ticks").GetDouble(),
-                Line = root.GetProperty("lines")[0].EnumerateArray().Select(e => new DrawSample(new TrackPoint(
+                Laps = root.GetProperty("laps").GetInt32(), GridRotation = root.GetProperty("gridRotation").GetInt32(),
+                Ticks = root.GetProperty("ticks").GetDouble(),
+            };
+            foreach (var line in root.GetProperty("lines").EnumerateArray())
+                race.Lines.Add(line.EnumerateArray().Select(e => new DrawSample(new TrackPoint(
                     e.GetProperty("x").GetDouble(), e.GetProperty("z").GetDouble(), Optional(e, "y"),
                     e.TryGetProperty("sectionId", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null,
-                    Optional(e, "courseProgress")), e.GetProperty("time").GetDouble(), Optional(e, "inputTime"))).ToArray(),
-            };
+                    Optional(e, "courseProgress")), e.GetProperty("time").GetDouble(), Optional(e, "inputTime"))).ToArray());
             foreach (var p in root.GetProperty("presses").EnumerateArray())
-                race.Presses.Add(new RecordedPress(p.GetProperty("tick").GetDouble(), p.GetProperty("ability").GetString()));
+                race.Presses.Add(new RecordedPress(p.GetProperty("tick").GetDouble(), p.GetProperty("ability").GetString(), p.GetProperty("seat").GetInt32()));
             return race;
         }
 

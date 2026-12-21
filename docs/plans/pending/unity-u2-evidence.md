@@ -602,3 +602,105 @@ Web compiler (`src/core/start-finish.ts`, `route.ts`; the room server bundles th
   18 hazard routes, 124,156 points; stage A `drawing-stage` 144 prepared strokes, 91,569 samples, 65 repairs. The
   Release .NET tests match the twin on every compile and stage vector.
 - **Limits.** Physical iPhone check (NET-02.2a.5.1.3) pending. Independent review is NET-02.2a.5.1.2.
+
+## NET-02.2b.2–.4 verification 2026-12-21
+
+One Netcode turn under Q174 A, contact v3 with the 3 s starting ghost (Q173 A). The owner approved the turn plan, a
+one-off file scope (the C# core, `dotnet/**`, the corpus-2 recorder and fixtures, `tests/unit/net-corpus-u2.test.ts`), no
+A-param loader and the shared stepper. No `src/**`, `server/**`, protocol, rules, compiler, contact or track version
+changed. Commits are listed in the [handoff](../../../AI_HANDOFF.md).
+
+- **What was ported** (all under `unity/Assets/RoadsterRace/Core/`).
+  - [StartingGrid.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/StartingGrid.cs): `gridPose`, `startingGrid`,
+    `rowLayout`, `clearStart` and the `staggeredGrid` fallback. JavaScript's sort is stable, so both sorts are stable
+    insertion sorts with the TypeScript comparators.
+  - [VehicleContact.cs](../../../unity/Assets/RoadsterRace/Core/Vehicle/VehicleContact.cs): `CONTACT_RULES` v3,
+    `vehicleContact` (including the terrain height check and the widened staggered-grid test), `sweptContact` and
+    `contactImpulse`.
+  - [LocalRace.cs](../../../unity/Assets/RoadsterRace/Core/Simulation/LocalRace.cs): `RaceStepper` is `stepRacersUsing`
+    for one to eight cars (recovery occupancy, ghost-pair seeding and removal, integrate, four Jacobi passes with the
+    swept first pass and the box broad phase, impact and scrape cooldowns, the "unmoved car skips its barrier sweep" rule,
+    then `commitMotion`), with the optional solver counters; `LocalRace` keeps the clock as `tick * dt`, the contact log,
+    snapshot, restore and hash. `SingleCarRace` is now a one-car `LocalRace` (one stepping path, as in TypeScript).
+  - `ApplyContactPass` gains the skip-sweep flag; `FirstDivergence` replays any number of cars, with seats on presses.
+- **Corpus-2** ([index](../../../fixtures/net/corpus-u2/index.json)): `record-corpus-u2.ts` now records every scenario,
+  and `record-net-corpus.mjs` requires every coverage count to be non-zero. 46 races, 3.49 MB (limit 5 MB), coverage
+  536 car impacts, 108 recoveries, 24 hazard crashes, 678 Hops, 1,114 Thrusts. The ten single-car files came out
+  byte-identical to U2.R.4's. A second recording into a new directory matched all 47 files byte for byte. The 127
+  historical `fixtures/net/corpus` files and the U0.2 manifest kept their SHA-256 digests. Recording took 57 s under the
+  twin; `tests/unit/net-corpus-u2.test.ts` (now 46 races, the historical scenario list, contact 3) replays all of them in
+  about 50 s.
+- **Against the historical native-math corpus** (same 36 scenarios). Presses match in all 36; lines in 24, the other 12
+  differ only in seat 1 on Capitan Yosemite, Launchsite, San Diego Fleet and Snowy Tahoe, by at most 1.8e-12 m (that
+  seat's line is generated with trigonometry, now the shared math). Tick counts match in 35. The exception is Grand Canyon
+  `canyon-south-rim-2p-1l` (3,929 to 3,978 ticks): seat 1 has one more recovery, one Hop fewer, one Thrust more and
+  finishes 0.82 s later. Elsewhere finish times differ by at most 6.8e-10 s. Impacts match race by race (536). 96,516 of
+  96,729 hashes differ, from tick 1 (tick 0 on Santa Monica), as U2.R.4 found for single-car races.
+- **Results** (.NET suite 70/70; [MultiCarReplayTests](../../../dotnet/RoadsterRace.Core.Tests/MultiCarReplayTests.cs),
+  [MultiCarVectorTests](../../../dotnet/RoadsterRace.Core.Tests/MultiCarVectorTests.cs)).
+  - **NET-02.2b.4 gate.** All 36 multi-car races (142 cars, 96,693 ticks) match every tick hash from their stored lines
+    and presses, end at their recorded tick with every car finished, and match every finish time bit for bit and their
+    event counts. All 342 stored multi-car snapshots match field by field; `StateHashTests` hashes all 424 stored
+    snapshots. The ten single-car races still match through the shared stepper. Solver coverage over the 36 races: 12,642
+    resolved pair contacts (8 found only by the swept test), 22 pairs seeded as ghosted, 19,436 ghost skips, 135 recovery
+    waits, 3,684,916 eligible pairs (3,415,617 rejected by the boxes).
+  - **NET-02.2b.2 gate** ([multi-car.mjs](../../../dotnet/RoadsterRace.Core.Tests/multi-car.mjs), isolated Q146 worker,
+    `multi-car.json.gz` 594 KB). Grid: 452 allocations match bit for bit or with the same error: every corpus line set
+    at every rotation, two to six identical anchors at every rotation, and narrowed gates (two car widths plus 1 m: 40
+    staggered placements; 0.4 m wider than a car: "no safe space"), 382 placed and 70 errors. Ghost: on every circuit a
+    held pair seeded as ghosted in the step of tick 180 and an edge pair (the second car moved, at rest, just ahead of the
+    first at the start of tick 180) whose first resolved contact is `3:0:0:1` (time 3, pass 0); every tick hash of the 20
+    races matches. These ghost races need the contact resolution of .3 to show the boundary, so their test runs with it.
+  - **NET-02.2b.3 gate.** 2,040 contact-function cases (200 seeded pairs per circuit plus coincident, parallel, crossing
+    and nose-to-tail capsules): 702 overlaps with their impulses and 946 swept contacts match bit for bit. For every corpus
+    race, all 12,642 resolved pairs (time, pass, i, j) in order, all 946 car-impact and scrape events (seats, time,
+    intensity, point) and the solver counts match. The all-pairs reference replays the ten six-car races tick for tick.
+- **Negative controls** (temporary changes, each reverted; the multi-car tests fail unless noted): the ghost ending one
+  substep late (`now > 3`; the edge races at tick 181; the corpus alone does not detect it); three contact passes;
+  a doubled motion budget; no ghost-pair seeding (tick 181); no scrape cooldown; the barrier sweep for unmoved cars
+  (LAX 6-car tick 1887); no swept test; no recovery occupancy (San Diego Fleet 4-car tick 1633); row ties by player
+  instead of rotated slot (tick 0). An accumulated clock instead of `tick * dt` fails all 36 corpus races at tick 47 or
+  144. Not detected: an unstable staggered-grid sort. Distinct candidates tie only when an anchor lies exactly midway
+  between two 0.25 m candidates, which no vector reaches; the port's sort is stable by construction.
+- **.NET µs per step (evidence, not gated).** Windows 11 (10.0.26300), Intel Core i7-11800H (16 logical processors),
+  .NET 10.0.16, Release, `replay --repeat 7`, `LocalRace.Step` alone, fastest of seven runs, step-weighted. Two clean
+  runs (a first and a third run overlapped other work and are discarded):
+
+  | Cars | Races | Steps | Run 2 | Run 4 |
+  | ---: | ---: | ---: | ---: | ---: |
+  | 1 | 10 | 22,793 | 28.95 | 29.00 |
+  | 2 | 11 | 29,731 | 47.86 | 46.74 |
+  | 3 | 2 | 4,014 | 22.84 | 22.49 |
+  | 4 | 11 | 30,040 | 96.44 | 95.32 |
+  | 5 | 2 | 4,939 | 31.29 | 30.15 |
+  | 6 | 10 | 27,969 | 153.94 | 152.49 |
+
+  Four-car races per circuit (run 2 / run 4): Newport Island 23.85 / 23.57 and 26.93 / 26.52 (two laps), Golden Gate
+  32.29 / 31.47, Launchsite 37.00 / 36.02, LA nights 41.37 / 41.52, Santa Monica 79.86 / 77.28, Snowy Tahoe 108.51 /
+  108.86, San Diego Fleet 120.80 / 117.83, Grand Canyon 124.63 / 123.38, LAX 155.87 / 154.77, Capitan Yosemite 202.99 /
+  201.00. At 60 Hz, 96 µs per step is about 0.6% of one core (Capitan Yosemite about 1.2%). The single-car figure is lower
+  than NET-02.2a's 38.3 µs on the same machine (2026-12-20); not investigated. Desktop JIT, not the iPhone IL2CPP figure
+  that U2.1-G gates.
+- **OI-12 cold page load (Q176 A; for the PM's OI-12 update).** Same PC, 58 GB free. A freshly started Vite 8.3.4 dev
+  server (`node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5173 --strictPort`, ready in 272 ms, existing
+  dependency cache) and one page load in headless Google Chrome through Playwright's `chrome` channel (the installed
+  Playwright browsers are build 1228, this Playwright expects 1248, and nothing was installed): DOMContentLoaded 414.1 s,
+  `load` 419.3 s, first canvas or button 419.4 s. A second load on the same server: DOMContentLoaded 5.1 s, `load`
+  225.8 s. Vite logged a client error, "Failed to fetch dynamically imported module .../src/presentation/scene.ts", at the
+  end. Free disk space does not explain the slow first load; the cause is still not established. No browser spec was run.
+- **Reproduce.**
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  dotnet test dotnet/RoadsterRace.Core.Tests -c Release
+  dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay --repeat 7
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/multi-car.mjs
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/record-net-corpus.mjs --output $env:TEMP\corpus2-check
+  ```
+
+  The generator without `--write` checks the stored vectors. The recorder needs a new directory outside `fixtures`;
+  compare its files with `fixtures/net/corpus-u2` (the 47 files matched byte for byte).
+- **Limits.** Native V8 was not compared (the reference is the Q146 twin). Unity Editor, iPhone IL2CPP and devices were
+  not run (NET-02.3.2). The new Unity `.meta` files were written by hand and not opened in Unity. Multi-car races beyond
+  six cars: seven and eight (allowed up to `ARCH_MAX_SEATS` 8) are not covered by any race or vector. Independent review: U2.REV-2 within AUD-01.1
+  (Q175 A).

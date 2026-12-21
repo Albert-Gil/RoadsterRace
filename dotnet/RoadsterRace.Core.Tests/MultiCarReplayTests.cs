@@ -94,5 +94,79 @@ namespace RoadsterRace.Core.Tests
             }).ToArray();
             return new LocalRace(routes, circuit.Track, circuit.Queries, r.Laps, r.GridRotation);
         }
+
+        [Fact]
+        public void MatchesEveryTickHashOfTheThirtySixMultiCarCorpusRaces()
+        {
+            var circuits = G.Circuits();
+            var ids = Races();
+            double totalTicks = 0;
+            int contacts = 0, recoveries = 0, hazardCrashes = 0, hops = 0, thrusts = 0, cars = 0;
+            var failures = new List<string>();
+            var total = new ContactCounters();
+            foreach (string id in ids)
+            {
+                var r = Load(id);
+                Assert.Equal(ContactRules.Version, r.Contact);
+                var race = Build(r, circuits);
+                race.Counters = new ContactCounters();
+                var result = FirstDivergence.ReplayFullRace(race, r.Hashes, r.Presses, r.Ticks);
+                if (!result.Matches) { failures.Add(result.Incomplete ?? RaceReplayTests.Report(id, result.Divergence)); continue; }
+                for (int seat = 0; seat < race.Cars.Count; seat++)
+                {
+                    double? expected = r.FinishTimes[seat], actual = race.Cars[seat].State.FinishTime;
+                    Assert.True(expected.HasValue && actual.HasValue &&
+                        BitConverter.DoubleToInt64Bits(expected.Value) == BitConverter.DoubleToInt64Bits(actual.Value), $"{id} seat {seat} finish time");
+                }
+                int Count(string type) => result.Events.Count(e => e.Type == type);
+                int crashes = result.Events.Count(e => e.Type == "recovery" && (e.Penalty ?? 0) > 0);
+                Assert.Equal((r.Contacts, r.Recoveries, r.HazardCrashes, r.Hops, r.Thrusts),
+                    (Count("car-impact"), Count("recovery"), crashes, Count("hop"), Count("thrust")));
+                Assert.Equal(r.Laps * race.Cars.Count, Count("finish") + Count("lap"));
+                Assert.Equal(r.Contacts, race.Contacts.Count);
+                totalTicks += r.Ticks;
+                cars += race.Cars.Count;
+                contacts += Count("car-impact"); recoveries += Count("recovery"); hops += Count("hop"); thrusts += Count("thrust");
+                hazardCrashes += crashes;
+                var k = race.Counters;
+                total.Accepted += k.Accepted; total.SweptOnly += k.SweptOnly; total.RecoveryWaits += k.RecoveryWaits;
+                total.GhostSeeded += k.GhostSeeded; total.GhostSkips += k.GhostSkips; total.BroadRejects += k.BroadRejects;
+                total.EligiblePairs += k.EligiblePairs; total.OccupancyTests += k.OccupancyTests;
+                output.WriteLine($"{id}: {r.Ticks} ticks, {Count("car-impact")} impacts, {Count("scrape")} scrapes, {Count("recovery")} recoveries");
+            }
+            Assert.True(failures.Count == 0, string.Join("\n", failures));
+            Assert.Equal(36, ids.Length);
+            output.WriteLine($"solver: {total.Accepted} resolved pair contacts ({total.SweptOnly} swept only), {total.GhostSeeded} ghost pairs " +
+                $"seeded, {total.GhostSkips} ghost skips, {total.RecoveryWaits} recovery waits ({total.OccupancyTests} occupancy tests), " +
+                $"{total.EligiblePairs} eligible pairs ({total.BroadRejects} rejected by boxes)");
+            output.WriteLine($"{ids.Length} races, {cars} cars, {totalTicks} ticks, {contacts} impacts, {recoveries} recoveries, " +
+                $"{hazardCrashes} hazard crashes, {hops} Hops, {thrusts} Thrusts");
+        }
+
+        [Fact]
+        public void MatchesEveryStoredMultiCarSnapshotFieldByField()
+        {
+            var circuits = G.Circuits();
+            int compared = 0;
+            foreach (string id in Races())
+            {
+                var r = Load(id);
+                var race = Build(r, circuits);
+                var presses = r.Presses.ToLookup(p => p.Tick);
+                foreach (var (tick, stored) in r.Snapshots)
+                {
+                    while (!race.Finished && race.Tick < tick)
+                    {
+                        foreach (var p in presses[race.Tick]) { if (p.Ability == "hop") race.PressHop(p.Seat); else race.PressThrust(p.Seat); }
+                        race.Step();
+                    }
+                    Assert.Equal(tick, race.Tick);
+                    var differences = SnapshotDiff.Compare(stored, race.Snapshot());
+                    Assert.True(differences.Count == 0, $"{id} tick {tick}: " + string.Join("; ", differences.Take(8)));
+                    compared++;
+                }
+            }
+            output.WriteLine($"{compared} snapshots");
+        }
     }
 }
