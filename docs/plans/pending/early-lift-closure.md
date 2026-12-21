@@ -1,6 +1,6 @@
 # NET-02.2a.5.1 · Early-lift lap closure up to 40 m of road (OI-17)
 
-Status: **proposed by the PM 2026-12-21; needs owner approval (Q169–Q172) before any code.** Fixes
+Status: **approved by the owner 2026-12-21 (Q169–Q172 all A, the recommended options); drafted by the PM the same day.** Next: NET-02.2a.5.1.1 (Netcode). Fixes
 [OI-17](../../OPEN_ISSUES.md) as decided in Q159 A and Q160 A
 ([review response](../../reviews/2026-12-18-codex-net-02-2a-5.md#response-by-the-author-of-the-reviewed-work)); scheduled
 before NET-02.2b.2 (Q162 A). Queue row: [PROGRESS](../PROGRESS.md#next-queue). U2 row:
@@ -55,6 +55,8 @@ and report before choosing.
 Only previously rejected lines change, so race results for every accepted line stay identical (`pnpm test:legacy`).
 
 ## Owner decisions needed
+
+**Answered 2026-12-21: Q169 A (keep compiler 21), Q170 A (extend U0.4), Q171 A (wording as drafted), Q172 A (one Netcode turn with the one-off permissions listed).** The options are kept below as the record.
 
 - **Q169 · Compiler version.**
   - **A (recommended):** keep `COMPILER_VERSION` 21. Every line accepted today compiles identically (gate: the
