@@ -102,3 +102,15 @@ overspeed/Hop comparison is `overspeed.json`; final race batches are in `after-f
 
 Physical iPhone/iPad Safari drawing comfort, performance and sound remain pending hardware
 testing. All results above were recorded locally before commit and push.
+
+## Binding rules (moved from AGENTS.md, 2026-12-21)
+
+Moved word for word from `AGENTS.md` on 2026-12-21 (DOC-04.4, owner Q168 A) to keep the always-loaded rules short. Still binding for every agent.
+
+- Compiler v18 prepares counted drawing samples at at most 1 m spacing after backward-hook cleanup and measures exact distance/time window endpoints. Keep pace normalized by world circuit length, independent of camera/FOV, CSS pixels and device density. Preserve all monotonic pointer/coalesced timestamps, including pauses and release; bound a resting finger inside 0.35 m to 0.4 s independently of event rate. Live colors and confirmed routes share preparation; raw lead-ins/tails remain available for display. Render live lines at most once per frame without dropping captured timing. Saturated tire demand loses at most 14% lateral grip smoothly; clean grip, sand drag and speed caps stay unchanged, with no timed drift debuff. See docs/DRIVING_CONSISTENCY.md.
+
+- Rules and compiler v21 reduce paved-road peak lateral grip to 45 m/s², raise the fastest drawn pace to 30.5 m/s and the absolute cap to 43 m/s. Dirt, snow and loose-terrain grip keep their own values. Drawing view is a local preference (Auto, By sector, Whole circuit). Only Auto uses the device defaults in [PHONE_SECTOR_DRAWING](PHONE_SECTOR_DRAWING.md#binding-rules-moved-from-agentsmd-2026-12-13). Sector headings and restart controls occupy separate areas in portrait.
+
+Rules v22 supersede the previous saturated-drift tuning. Grounded tire saturation reduces lateral grip by up to 20% and adds speed scrub at 0.12/s times squared saturation. Clean grip, airborne forces, surface profiles and compiler v21 stay as in v21.
+
+- Nearest-road searches without a progress hint (terrain height, surface grip) use the exact segment grid in core/nearest.ts: candidates are scored in course order, so results are identical to the full scan (tests/unit/nearest.test.ts, `pnpm test:legacy`). Keep any further physics speed-ups exact.

@@ -26,3 +26,9 @@ Local comparison captures and test evidence are in `artifacts/aero-followup/`; t
 - A complete race using actual touch events passes in the local production build. The final batched-exhaust build passes the production smoke check with no required asset failures or browser errors.
 
 Logs, stress samples and before/after captures are local artifacts. The raw full-run log retains its four initial outdated-fixture failures; the focused rerun logs document their resolution. This verified follow-up is committed separately from the subsequent enlargement. The preceding `b0ef472` release was separately verified live on both phone orientations and through a complete public Capitan Yosemite touch race; it does not yet include this follow-up.
+
+## Binding rules (moved from AGENTS.md, 2026-12-21)
+
+Moved word for word from `AGENTS.md` on 2026-12-21 (DOC-04.4, owner Q168 A) to keep the always-loaded rules short. Still binding for every agent.
+
+- The cumulative 32.25% car enlargement applies to every registered course, grid, swept contact, barrier clearance, support check and replay silhouette. Rules 18 and compiler 18 invalidate incompatible records/tours while keeping names, paints and laps. The visual root retains the established readability allowance relative to the larger physical envelope. Starting ghosting lasts exactly three fixed-clock seconds (`CONTACT_RULES`) in all multi-car modes, freezes on pause and restarts for rematches/rounds; barriers and terrain remain solid. Time Trial and Tutorial have one physical car and no starting contact ghosting.
