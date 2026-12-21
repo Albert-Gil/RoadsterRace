@@ -114,6 +114,46 @@ Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
 dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- solo --repeat 7
 ```
 
+## Rules: standings, points and series (NET-02.2c)
+
+[`Rules/`](../unity/Assets/RoadsterRace/Core/Rules) ports the race and tournament rules. Laps, lap times and finish
+times are recorded by the fixed step itself; `RaceStandings` adds course progress, standings and shared ranks
+(`LocalRace.standings()`), `Points` the two tables (local 10/6/4/0, online and Cup 10/6/4/3/2/1) and `Series` the round
+ranks, one commit per round and the championship ties (`src/core/series.ts`, and the room's `score` for
+`Series.RankFinishes`). Ties are JavaScript's: `SharedMath.Round` on hundredths (ties up, never banker's rounding) and
+stable sorts. Saved-series versions and migration are not ported. `RulesStandingsTests` and `RulesSeriesTests` read
+`fixtures/net/rules-u2`, recorded from the TypeScript code; rebuild it after corpus-u2 or solo-u2 change:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/record-rules-u2.mjs --write
+```
+
+## Compact checkpoint (NET-02.4)
+
+[`CompactCheckpoint`](../unity/Assets/RoadsterRace/Core/Simulation/CompactCheckpoint.cs) writes one race between two
+ticks as bytes and restores it into a race built from the same lines, circuit, laps and grid rotation. It is lossless:
+everything `stateHash` v1 covers ([protocol section 8](../docs/NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1)),
+plus each car's CPU pace limit, which the hash leaves out but the next steps read. `Restore` checks length, version,
+circuit, seats, laps, checksum, exact length and state hash before it changes anything, and throws `FormatException`
+otherwise. The checksum finds damage, not forgery. It does not carry the wire message's `acks` or `pending`, and the
+[protocol](../docs/NET_PROTOCOL_V1.md) still sends `state` as JSON: NET-03.1 decides whether to carry these bytes.
+
+**Layout, version 1** (little-endian):
+
+| Part | Bytes |
+| --- | --- |
+| Header | `0xC1`, version, car count, lap count, `stateHash` (u64), FNV-1a 32 of `trackId@version` and every other byte (u32) |
+| Race | tick and contact count, each a form byte and a number; then `lastImpact` and `lastScrape`: count, and per pair `i<<4 \| j` and a varint (substep index + 1, or 0 and a float64); then the ghost pairs: count (255 = none yet) and pair bytes |
+| Car flags | 1 byte: drifting, finished, recovery waiting, queued Thrust, queued Hop, invalid flight, grid pending |
+| Car strings | u16 mask over 9 string fields, then one table index each (255 = length byte and UTF-8). The table is the usual movement, origin and surface names, then the circuit's ids sorted ordinally |
+| Car lap times | count, then float64 each |
+| Car numbers | 45 two-bit forms (12 bytes), then the values: 0 = the field's usual value (none), 1 = zigzag varint integer, 2 = float32, 3 = float64 |
+
+The usual value is what most cars hold, for example the car tick equals the race tick and `time` equals `tick * dt`. The
+field order is the single list in `CompactCheckpoint.Car`, which both writes and reads; changing it, the table or a
+usual value needs a new version.
+
 ## Shared math (U2.R.1, Q146)
 
 [`SharedMath.cs`](../unity/Assets/RoadsterRace/Core/Determinism/SharedMath.cs) is the specification; this section explains it.
