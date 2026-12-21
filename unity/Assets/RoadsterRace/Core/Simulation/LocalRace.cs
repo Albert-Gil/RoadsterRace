@@ -1,0 +1,332 @@
+using System;
+using System.Collections.Generic;
+using RoadsterRace.Core.Geometry;
+using RoadsterRace.Core.Route;
+using RoadsterRace.Core.State;
+using RoadsterRace.Core.Track;
+using RoadsterRace.Core.Vehicle;
+using static RoadsterRace.Core.Determinism.SharedMath;
+using R = RoadsterRace.Core.Vehicle.VehicleRules;
+
+namespace RoadsterRace.Core.Simulation
+{
+    /// <summary>A race event with the seat it belongs to; car-impact and scrape events also name the other seat.</summary>
+    public sealed class PlayerEvent
+    {
+        public int Player { get; }
+        public int? OtherPlayer { get; }
+        public VehicleEvent Event { get; }
+
+        public PlayerEvent(int player, VehicleEvent e, int? otherPlayer = null)
+        {
+            Player = player; Event = e; OtherPlayer = otherPlayer;
+        }
+    }
+
+    /// <summary>ContactLog in src/core/stepping.ts: car-to-car bookkeeping that persists across the ticks of one race.</summary>
+    public sealed class ContactLog
+    {
+        public List<PlayerEvent> Events { get; } = new List<PlayerEvent>();
+        public Dictionary<string, double> LastImpact { get; } = new Dictionary<string, double>(StringComparer.Ordinal);
+        public Dictionary<string, double> LastScrape { get; } = new Dictionary<string, double>(StringComparer.Ordinal);
+        public double Count { get; set; }
+        /// <summary>Pairs ("i:j") that overlapped when the ghost start ended; ghosted until they separate. Null before then.</summary>
+        public HashSet<string> GhostPairs { get; set; }
+    }
+
+    /// <summary>
+    /// ContactCounters in src/core/stepping.ts: opt-in counts from the solver (tests and probes; null when timing). The last
+    /// four are C# coverage counts with no TypeScript twin.
+    /// </summary>
+    public sealed class ContactCounters
+    {
+        /// <summary>Recovery occupancy narrow tests.</summary>
+        public long OccupancyTests;
+        /// <summary>Pairs with both cars enabled, per pass.</summary>
+        public long EligiblePairs;
+        /// <summary>Eligible pairs skipped by the broad phase.</summary>
+        public long BroadRejects;
+        /// <summary>Swept tests (first pass).</summary>
+        public long SweptTests;
+        /// <summary>Narrow tests at the pass snapshot.</summary>
+        public long NarrowTests;
+        /// <summary>Pair contacts resolved.</summary>
+        public long Accepted;
+        /// <summary>Optional ordered record "time:pass:i:j" of resolved pairs.</summary>
+        public List<string> AcceptedPairs;
+        /// <summary>Contacts found only by the swept test.</summary>
+        public long SweptOnly;
+        /// <summary>Recovering cars held because their respawn was occupied (per substep).</summary>
+        public long RecoveryWaits;
+        /// <summary>Pairs seeded as ghosted when contacts first applied.</summary>
+        public long GhostSeeded;
+        /// <summary>Pair visits skipped because the pair is ghosted and still overlapping.</summary>
+        public long GhostSkips;
+    }
+
+    /// <summary>BroadPhase in src/core/stepping.ts: every enabled pair (the reference) or pairs whose planar boxes meet.</summary>
+    public enum BroadPhase { AllPairs, Boxes }
+
+    /// <summary>
+    /// NET-02.2b.2 and .3: stepRacersUsing in src/core/stepping.ts, the only fixed-step implementation. One 60 Hz tick is
+    /// two shared substeps. Each substep: recovery occupancy (a recovering car waits until its respawn is clear), the
+    /// starting ghost (contacts apply from <see cref="ContactRules.GhostStartSeconds"/>; pairs overlapping then stay
+    /// ghosted until they separate), integration of every car, removal of cars that entered recovery, four Jacobi contact
+    /// passes (swept on the first; corrections from one snapshot applied together), and only then commitMotion, so overlap
+    /// correction never awards distance. Pair order is ascending (i, j) throughout, as in TypeScript.
+    /// </summary>
+    public static class RaceStepper
+    {
+        private const double BoxMargin = 1e-3;
+
+        public static ContactBody Body(RaceState s) =>
+            new ContactBody(s.Position.X, s.Position.Z, s.Velocity.X, s.Velocity.Z, s.Heading, s.Elevation, s.Movement);
+
+        public static void Step(IReadOnlyList<CarSimulation> racers, TrackDefinition track, TrackQueries queries, double time,
+            ContactLog log, BroadPhase mode = BroadPhase.Boxes, ContactCounters counters = null)
+        {
+            int n = racers.Count;
+            double dt = R.Dt / 2;
+            var active = new bool[n];
+            for (int i = 0; i < n; i++) active[i] = !racers[i].State.Finished;
+            var enabled = new bool[n];
+            var before = new ContactBody[n];
+            var old = new StatePoint?[n];
+            var budgets = new double[n];
+            var bodies = new ContactBody[n];
+            double[] dpx = new double[n], dpz = new double[n], dvx = new double[n], dvz = new double[n];
+            double[] loX = new double[n], loZ = new double[n], hiX = new double[n], hiZ = new double[n];
+            for (int sub = 0; sub < 2; sub++)
+            {
+                double now = time + sub * dt;
+                bool contactsEnabled = n == 1 || now >= ContactRules.GhostStartSeconds;
+                for (int i = 0; i < n; i++) enabled[i] = !racers[i].State.Finished && now >= racers[i].State.RecoveringUntil;
+                // A recovering car remains absent until its last safe position is unoccupied.
+                for (int i = 0; i < n; i++)
+                {
+                    var s = racers[i].State;
+                    if (contactsEnabled && s.RecoveringUntil >= 0 && now >= s.RecoveringUntil && (s.RecoveryWaiting || now < s.RecoveringUntil + dt * 1.1))
+                    {
+                        bool waiting = false;
+                        for (int j = 0; j < n && !waiting; j++)
+                            if (j != i && enabled[j])
+                            {
+                                if (counters != null) counters.OccupancyTests++;
+                                if (VehicleContact.Contact(Body(s), Body(racers[j].State), track, queries).HasValue) waiting = true;
+                            }
+                        s.RecoveryWaiting = waiting;
+                        if (waiting) { s.RecoveringUntil = now + dt; enabled[i] = false; if (counters != null) counters.RecoveryWaits++; }
+                    }
+                }
+                // Contact rules v2: when contacts first apply, every pair already overlapping (positions before this substep
+                // moves them) skips resolution until a pass finds it apart, so a bunched grid is not shoved apart in one step.
+                if (contactsEnabled && n > 1 && log.GhostPairs == null)
+                {
+                    log.GhostPairs = new HashSet<string>(StringComparer.Ordinal);
+                    for (int i = 0; i < n; i++)
+                        for (int j = i + 1; j < n; j++)
+                            if (enabled[i] && enabled[j] && VehicleContact.Contact(Body(racers[i].State), Body(racers[j].State), track, queries).HasValue)
+                            { log.GhostPairs.Add(PairKey(i, j)); if (counters != null) counters.GhostSeeded++; }
+                }
+                // A ghosted pair is forgotten as soon as it no longer overlaps, wherever the cars are.
+                if (contactsEnabled && log.GhostPairs != null && log.GhostPairs.Count > 0)
+                    foreach (string key in new List<string>(log.GhostPairs))
+                    {
+                        var (i, j) = ParseKey(key);
+                        if (!VehicleContact.Contact(Body(racers[i].State), Body(racers[j].State), track, queries).HasValue) log.GhostPairs.Remove(key);
+                    }
+                for (int i = 0; i < n; i++) before[i] = Body(racers[i].State);
+                for (int i = 0; i < n; i++) old[i] = racers[i].Integrate(dt, now);
+                // A water failure can enter recovery during integration: that car leaves this very contact pass.
+                for (int i = 0; i < n; i++)
+                    if (now < racers[i].State.RecoveringUntil || racers[i].State.RecoveryWaiting) enabled[i] = false;
+                for (int i = 0; i < n; i++)
+                {
+                    var p = racers[i].State.Position;
+                    budgets[i] = Hypot(p.X - before[i].X, p.Z - before[i].Z);
+                }
+                for (int pass = 0; contactsEnabled && pass < ContactRules.Passes; pass++)
+                {
+                    for (int i = 0; i < n; i++)
+                    {
+                        bodies[i] = Body(racers[i].State);
+                        dpx[i] = 0; dpz[i] = 0; dvx[i] = 0; dvz[i] = 0;
+                    }
+                    if (mode == BroadPhase.AllPairs)
+                    {
+                        for (int i = 0; i < n; i++)
+                            for (int j = i + 1; j < n; j++)
+                                if (enabled[i] && enabled[j]) { if (counters != null) counters.EligiblePairs++; Visit(i, j, pass, now); }
+                    }
+                    else
+                    {
+                        double reach = track.CarLength / 2 + BoxMargin;
+                        for (int i = 0; i < n; i++)
+                        {
+                            double px = bodies[i].X, pz = bodies[i].Z;
+                            double qx = pass == 0 ? before[i].X : px, qz = pass == 0 ? before[i].Z : pz;
+                            loX[i] = Min(px, qx) - reach; hiX[i] = Max(px, qx) + reach;
+                            loZ[i] = Min(pz, qz) - reach; hiZ[i] = Max(pz, qz) + reach;
+                        }
+                        for (int i = 0; i < n; i++)
+                            for (int j = i + 1; j < n; j++)
+                                if (enabled[i] && enabled[j])
+                                {
+                                    if (counters != null) counters.EligiblePairs++;
+                                    if (loX[i] <= hiX[j] && loX[j] <= hiX[i] && loZ[i] <= hiZ[j] && loZ[j] <= hiZ[i]) Visit(i, j, pass, now);
+                                    else if (counters != null) counters.BroadRejects++;
+                                }
+                    }
+                    for (int i = 0; i < n; i++)
+                    {
+                        if (!enabled[i]) continue;
+                        // B33.4 P1 (contact rules v2): in a multi-car race a car this pass did not move skips its barrier sweep.
+                        // A solo car keeps it: that zero-length sweep can still nudge a car touching a barrier.
+                        racers[i].ApplyContactPass(dpx[i], dpz[i], dvx[i], dvz[i], n == 1 || dpx[i] != 0 || dpz[i] != 0);
+                    }
+                }
+                for (int i = 0; i < n; i++) if (old[i].HasValue) racers[i].CommitMotion(old[i].Value, dt, now, budgets[i]);
+            }
+            for (int i = 0; i < n; i++) if (active[i]) racers[i].FinishTick();
+
+            void Visit(int i, int j, int pass, double now)
+            {
+                if (log.GhostPairs != null && log.GhostPairs.Count > 0)
+                {
+                    string ghost = PairKey(i, j);
+                    if (log.GhostPairs.Contains(ghost))
+                    {
+                        if (VehicleContact.Contact(bodies[i], bodies[j], track, queries).HasValue) { if (counters != null) counters.GhostSkips++; return; }
+                        log.GhostPairs.Remove(ghost);
+                    }
+                }
+                // NET-02.2b.3: the swept and narrow pair tests, impulses, scrapes and the corrections.
+            }
+        }
+
+        internal static string PairKey(int i, int j) => i.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" +
+            j.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        private static (int I, int J) ParseKey(string key)
+        {
+            int colon = key.IndexOf(':');
+            return (int.Parse(key.Substring(0, colon), System.Globalization.CultureInfo.InvariantCulture),
+                int.Parse(key.Substring(colon + 1), System.Globalization.CultureInfo.InvariantCulture));
+        }
+    }
+
+    /// <summary>
+    /// NET-02.2b: LocalRace in src/core/local-race.ts for one to eight cars. It owns one shared clock (the race time is
+    /// tick * dt, never an accumulated sum, so the 3 s ghost ends exactly at tick 180, substep 0) and the contact log;
+    /// each car keeps independent physics and ability state. Two or more cars start on the allocated grid
+    /// (<see cref="StartingGrid.Allocate"/>) with the grid hold set.
+    /// </summary>
+    public sealed class LocalRace
+    {
+        /// <summary>ARCH_MAX_SEATS in src/core/seat-limits.ts.</summary>
+        public const int MaxSeats = 8;
+
+        private readonly CarSimulation[] racers;
+        public IReadOnlyList<CarSimulation> Cars => racers;
+        public TrackDefinition Track { get; }
+        public TrackQueries Queries { get; }
+        public int LapCount { get; }
+        public int GridRotation { get; }
+        public double Tick { get; private set; }
+        public ContactLog Contacts { get; } = new ContactLog();
+        /// <summary>The pair selection; Boxes (BROAD_PHASE) unless a test compares it with the all-pairs reference.</summary>
+        public BroadPhase BroadPhase { get; set; } = BroadPhase.Boxes;
+        /// <summary>Optional solver counts (null by default, and when timing).</summary>
+        public ContactCounters Counters { get; set; }
+
+        public LocalRace(IReadOnlyList<CompiledRoute> routes, TrackDefinition track, TrackQueries queries,
+            int lapCount = CarSimulation.DefaultLaps, int gridRotation = 0)
+        {
+            if (lapCount < 1 || lapCount > 6) throw new ArgumentOutOfRangeException(nameof(lapCount), "Race distance is one to six laps.");
+            if (routes.Count < 1 || routes.Count > MaxSeats) throw new ArgumentException($"A local race needs one to {MaxSeats} players.");
+            foreach (var route in routes) if (route.TrackId != track.Id) throw new ArgumentException("All players must race on the same circuit.");
+            Track = track;
+            Queries = queries;
+            LapCount = lapCount;
+            GridRotation = gridRotation;
+            racers = new CarSimulation[routes.Count];
+            for (int i = 0; i < racers.Length; i++) racers[i] = new CarSimulation(routes[i], track, queries, lapCount);
+            if (routes.Count > 1)
+            {
+                var grid = StartingGrid.Allocate(track, queries, routes, gridRotation);
+                for (int i = 0; i < racers.Length; i++)
+                {
+                    var pose = grid[i];
+                    if (queries.BarrierContact(new TrackPoint(pose.X, pose.Z), pose.Heading).HasValue)
+                        throw new InvalidOperationException("The starting grid is blocked.");
+                    racers[i].PlaceOnGrid(pose.X, pose.Z, pose.Heading);
+                }
+            }
+        }
+
+        public double Time => Tick * R.Dt;
+        public double GhostStartRemaining => racers.Length > 1 ? Max(0, ContactRules.GhostStartSeconds - Time) : 0;
+        public bool Finished
+        {
+            get
+            {
+                foreach (var r in racers) if (!r.State.Finished) return false;
+                return true;
+            }
+        }
+
+        public bool PressThrust(int player) => player >= 0 && player < racers.Length && racers[player].PressThrust();
+        public bool PressHop(int player) => player >= 0 && player < racers.Length && racers[player].PressHop();
+
+        public void Step()
+        {
+            if (Finished) return;
+            RaceStepper.Step(racers, Track, Queries, Time, Contacts, BroadPhase, Counters);
+            Tick++;
+        }
+
+        /// <summary>The full deterministic state (raceSnapshot in tools/duel-audit/net-corpus.ts).</summary>
+        public RaceSnapshot Snapshot()
+        {
+            var contacts = new ContactState { Count = Contacts.Count };
+            foreach (var pair in Contacts.LastImpact) contacts.LastImpact[pair.Key] = pair.Value;
+            foreach (var pair in Contacts.LastScrape) contacts.LastScrape[pair.Key] = pair.Value;
+            if (Contacts.GhostPairs != null) contacts.GhostPairs = new HashSet<string>(Contacts.GhostPairs, StringComparer.Ordinal);
+            var cars = new RacerCheckpoint[racers.Length];
+            for (int i = 0; i < racers.Length; i++) cars[i] = racers[i].Checkpoint();
+            return new RaceSnapshot { Tick = Tick, Contacts = contacts, Cars = cars };
+        }
+
+        /// <summary>stateHash v1 of <see cref="Snapshot"/>, as 16 lowercase hex characters.</summary>
+        public string Hash() => StateHash.ComputeHex(Snapshot());
+
+        /// <summary>restoreSnapshot: a race built from the same routes, circuit, laps and rotation; pending events are dropped.</summary>
+        public void Restore(RaceSnapshot snapshot)
+        {
+            if (snapshot.Cars.Length != racers.Length) throw new ArgumentException($"snapshot has {snapshot.Cars.Length} cars, race has {racers.Length}");
+            Tick = snapshot.Tick;
+            Contacts.Events.Clear();
+            Contacts.Count = snapshot.Contacts.Count;
+            Contacts.LastImpact.Clear();
+            foreach (var pair in snapshot.Contacts.LastImpact) Contacts.LastImpact[pair.Key] = pair.Value;
+            Contacts.LastScrape.Clear();
+            foreach (var pair in snapshot.Contacts.LastScrape) Contacts.LastScrape[pair.Key] = pair.Value;
+            Contacts.GhostPairs = snapshot.Contacts.GhostPairs == null ? null : new HashSet<string>(snapshot.Contacts.GhostPairs, StringComparer.Ordinal);
+            for (int i = 0; i < racers.Length; i++) racers[i].Restore(snapshot.Cars[i]);
+            DrainEvents();
+        }
+
+        /// <summary>drainEvents: the contact events, then each car's own events in seat order.</summary>
+        public List<PlayerEvent> DrainEvents()
+        {
+            var events = new List<PlayerEvent>(Contacts.Events);
+            Contacts.Events.Clear();
+            for (int i = 0; i < racers.Length; i++)
+            {
+                foreach (var e in racers[i].Events) events.Add(new PlayerEvent(i, e));
+                racers[i].Events.Clear();
+            }
+            return events;
+        }
+    }
+}

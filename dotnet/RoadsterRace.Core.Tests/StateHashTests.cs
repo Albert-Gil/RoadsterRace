@@ -52,10 +52,12 @@ namespace RoadsterRace.Core.Tests
         }
 
         [Fact]
-        public void MatchesEveryStoredSingleCarSnapshot()
+        public void MatchesEveryStoredCorpusSnapshot()
         {
+            // The ten single-car races (82 snapshots, NET-02.2a.1) and, since NET-02.2b.4, the 36 multi-car races, whose
+            // snapshots carry contact counts, impact and scrape times and ghost pairs (342 snapshots).
             var files = Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "corpus-u2"), "*.json.gz");
-            Assert.Equal(10, files.Length);
+            Assert.Equal(46, files.Length);
             int total = 0;
             foreach (string path in files)
             {
@@ -70,13 +72,13 @@ namespace RoadsterRace.Core.Tests
                     int tick = row.GetProperty("tick").GetInt32();
                     var snapshot = ReadSnapshot(row.GetProperty("state"));
                     Assert.Equal(tick, snapshot.Tick);
-                    Assert.Single(snapshot.Cars);
+                    Assert.Equal(race.GetProperty("lines").GetArrayLength(), snapshot.Cars.Length);
                     AssertMatch(snapshot, hashes.Substring(tick * 16, 16), $"{Path.GetFileName(path)} tick {tick}");
                     total++;
                 }
             }
-            Assert.Equal(82, total);
-            _output.WriteLine($"stateHash v1 matched {total} stored snapshots on {files.Length} circuits.");
+            Assert.Equal(82 + 342, total);
+            _output.WriteLine($"stateHash v1 matched {total} stored snapshots in {files.Length} races.");
         }
 
         private static void AssertMatch(RaceSnapshot snapshot, string expected, string scenario)

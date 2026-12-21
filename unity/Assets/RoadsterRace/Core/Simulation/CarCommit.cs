@@ -106,21 +106,27 @@ namespace RoadsterRace.Core.Vehicle
         /// <summary>
         /// One contact pass for this car (stepRacersUsing): add the pass's velocity correction, separate it from barriers
         /// along the position correction (a zero-length sweep still nudges a car that touches a barrier), then cap and
-        /// recompute its speed. A single car's corrections are zero, but the arithmetic is kept: -0 + 0 is +0.
+        /// recompute its speed. A single car's corrections are zero, but the arithmetic is kept: -0 + 0 is +0. With
+        /// <paramref name="separate"/> false (contact rules v2, B33.4 P1: in a multi-car race a car the pass did not move) the
+        /// barrier sweep is skipped and only the velocity correction and the cap apply.
         /// </summary>
-        public void ApplyContactPass(double dx, double dz, double dvx, double dvz)
+        public void ApplyContactPass(double dx, double dz, double dvx, double dvz, bool separate = true)
         {
             var s = State;
             var entry = (s.Position, s.Velocity, s.Speed);
             s.Velocity = new StatePoint { X = s.Velocity.X + dvx, Z = s.Velocity.Z + dvz };
-            var from = Track(s.Position);
-            var to = new TrackPoint(s.Position.X + dx, s.Position.Z + dz, s.Position.Y, s.Position.SectionId, s.Position.CourseProgress);
-            var permitted = AllowedHopBarriers(new TrackPoint(s.Position.X + dx, s.Position.Z + dz));
-            bool protectFlight = track.Decks != null ? s.Movement == "airborne" : s.Elevation > 0;
-            var result = sweep.Sweep(from, to, s.Heading, s.Heading, new TrackPoint(s.Velocity.X, s.Velocity.Z), s.Elevation, s.Elevation,
-                protectFlight, permitted);
-            s.Position = StatePoint(result.Position);
-            double vx = result.Velocity.X, vz = result.Velocity.Z;
+            double vx = s.Velocity.X, vz = s.Velocity.Z;
+            if (separate)
+            {
+                var from = Track(s.Position);
+                var to = new TrackPoint(s.Position.X + dx, s.Position.Z + dz, s.Position.Y, s.Position.SectionId, s.Position.CourseProgress);
+                var permitted = AllowedHopBarriers(new TrackPoint(s.Position.X + dx, s.Position.Z + dz));
+                bool protectFlight = track.Decks != null ? s.Movement == "airborne" : s.Elevation > 0;
+                var result = sweep.Sweep(from, to, s.Heading, s.Heading, new TrackPoint(s.Velocity.X, s.Velocity.Z), s.Elevation, s.Elevation,
+                    protectFlight, permitted);
+                s.Position = StatePoint(result.Position);
+                vx = result.Velocity.X; vz = result.Velocity.Z;
+            }
             double speed = Hypot(vx, vz);
             if (speed > R.MaxSpeed) { vx *= R.MaxSpeed / speed; vz *= R.MaxSpeed / speed; }
             s.Velocity = new StatePoint { X = vx, Z = vz };

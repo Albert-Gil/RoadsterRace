@@ -11,12 +11,15 @@ namespace RoadsterRace.Core.Simulation
         public double Tick { get; }
         /// <summary>"hop" or "thrust".</summary>
         public string Ability { get; }
+        /// <summary>The seat that pressed (0 in a single-car race).</summary>
+        public int Seat { get; }
 
-        public RecordedPress(double tick, string ability)
+        public RecordedPress(double tick, string ability, int seat = 0)
         {
             if (ability != "hop" && ability != "thrust") throw new ArgumentException("Unknown ability " + ability);
             Tick = tick;
             Ability = ability;
+            Seat = seat;
         }
     }
 
@@ -46,8 +49,11 @@ namespace RoadsterRace.Core.Simulation
         /// <summary>No divergence, and for a full race a complete recording.</summary>
         public bool Matches => Divergence == null && Incomplete == null;
         public double Ticks { get; internal set; }
+        /// <summary>Every drained event of every seat, in drain order (contact events first in each tick).</summary>
         public List<Vehicle.VehicleEvent> Events { get; } = new List<Vehicle.VehicleEvent>();
-        /// <summary>Stopwatch ticks spent in <see cref="SingleCarRace.Step"/> alone (presses, hashing and snapshots excluded).</summary>
+        /// <summary>The same events with their seats.</summary>
+        public List<PlayerEvent> PlayerEvents { get; } = new List<PlayerEvent>();
+        /// <summary>Stopwatch ticks spent in <see cref="LocalRace.Step"/> alone (presses, hashing and snapshots excluded).</summary>
         public long StepTicks { get; internal set; }
         public double Steps { get; internal set; }
     }
@@ -64,14 +70,21 @@ namespace RoadsterRace.Core.Simulation
         /// Replays up to <paramref name="ticks"/> and stops there even if the car is still racing, so a prefix of a race can be
         /// checked (U2.REV-1 F1). Use <see cref="ReplayFullRace"/> to require a complete recorded race.
         /// </summary>
-        public static ReplayResult Replay(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
+        public static ReplayResult Replay(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks) =>
+            Replay(race.Race, hashes, presses, ticks);
+
+        /// <summary>
+        /// Replays a race of any number of cars up to <paramref name="ticks"/>; each tick's presses are applied in recorded
+        /// order to their seats before the step (runRace in tools/duel-audit/net-corpus.ts).
+        /// </summary>
+        public static ReplayResult Replay(LocalRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
         {
             if (hashes == null || hashes.Length % 16 != 0) throw new ArgumentException("hashes must be 16 hex characters per tick");
-            var byTick = new Dictionary<double, List<string>>();
+            var byTick = new Dictionary<double, List<RecordedPress>>();
             foreach (var p in presses)
             {
-                if (!byTick.TryGetValue(p.Tick, out var list)) byTick[p.Tick] = list = new List<string>();
-                list.Add(p.Ability);
+                if (!byTick.TryGetValue(p.Tick, out var list)) byTick[p.Tick] = list = new List<RecordedPress>();
+                list.Add(p);
             }
             var result = new ReplayResult();
             var clock = new System.Diagnostics.Stopwatch();
@@ -96,12 +109,12 @@ namespace RoadsterRace.Core.Simulation
                 while (!race.Finished && race.Tick < ticks)
                 {
                     if (byTick.TryGetValue(race.Tick, out var due))
-                        foreach (var ability in due) { if (ability == "hop") race.PressHop(); else race.PressThrust(); }
+                        foreach (var press in due) { if (press.Ability == "hop") race.PressHop(press.Seat); else race.PressThrust(press.Seat); }
                     clock.Start();
                     race.Step();
                     clock.Stop();
                     result.Steps++;
-                    result.Events.AddRange(race.DrainEvents());
+                    foreach (var e in race.DrainEvents()) { result.PlayerEvents.Add(e); result.Events.Add(e.Event); }
                     if (!Check()) break;
                 }
             result.Ticks = race.Tick;
@@ -121,7 +134,11 @@ namespace RoadsterRace.Core.Simulation
         /// <see cref="ReplayResult.Incomplete"/> says which condition failed. A hash count mismatch is reported before any
         /// step runs.
         /// </summary>
-        public static ReplayResult ReplayFullRace(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
+        public static ReplayResult ReplayFullRace(SingleCarRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks) =>
+            ReplayFullRace(race.Race, hashes, presses, ticks);
+
+        /// <summary><see cref="ReplayFullRace(SingleCarRace, string, IEnumerable{RecordedPress}, double)"/> for any number of cars: every car must finish.</summary>
+        public static ReplayResult ReplayFullRace(LocalRace race, string hashes, IEnumerable<RecordedPress> presses, double ticks)
         {
             if (hashes == null || hashes.Length % 16 != 0) throw new ArgumentException("hashes must be 16 hex characters per tick");
             double count = hashes.Length / 16;
@@ -133,7 +150,7 @@ namespace RoadsterRace.Core.Simulation
                 };
             var result = Replay(race, hashes, presses, ticks);
             if (result.Divergence == null && !race.Finished)
-                result.Incomplete = $"the car is still racing at tick {race.Tick.ToString(CultureInfo.InvariantCulture)}, where the recording " +
+                result.Incomplete = $"{(race.Cars.Count == 1 ? "the car" : "a car")} is still racing at tick {race.Tick.ToString(CultureInfo.InvariantCulture)}, where the recording " +
                     "ends: a full race must finish at its last recorded tick";
             return result;
         }
