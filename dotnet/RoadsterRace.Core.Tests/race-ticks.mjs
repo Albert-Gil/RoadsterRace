@@ -62,7 +62,7 @@ export default async function twin({ circuits }) {
   const { summary, fingerprint } = await import('./drawing-route.mjs');
   const { barrierContact } = await import('../../src/core/barriers.ts');
   const races = [];
-  for (const file of readdirSync(CORPUS).filter(f => f.endsWith('.json.gz')).sort()) {
+  for (const file of readdirSync(CORPUS).filter(f => f.endsWith('-1p-1l.json.gz')).sort()) {
     const recorded = decodeSnapshot(JSON.parse(gunzipSync(readFileSync(new URL(file, CORPUS)))));
     const track = circuits.find(c => c.id === recorded.circuit).track;
     const compiled = compileRoute(recorded.lines[0], track);
@@ -119,7 +119,7 @@ export default async function twin({ circuits }) {
     assert.ok(captured, id + ' reaches commitMotion');
     passes.push({ id, circuit: track.id, fixture, source, laps, input: encodeDeep(checkpoint), output: encodeDeep(captured) });
   };
-  for (const file of readdirSync(CORPUS).filter(f => f.endsWith('.json.gz')).sort()) {
+  for (const file of readdirSync(CORPUS).filter(f => f.endsWith('-1p-1l.json.gz')).sort()) {
     const recorded = decodeSnapshot(JSON.parse(gunzipSync(readFileSync(new URL(file, CORPUS)))));
     const track = circuits.find(c => c.id === recorded.circuit).track;
     const lines = [['corpus', recorded.lines[0], recorded.laps, 'corpus-u2', recorded.id]];

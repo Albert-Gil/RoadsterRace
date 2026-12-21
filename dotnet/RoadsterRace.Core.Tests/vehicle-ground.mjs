@@ -124,7 +124,7 @@ export default async function twin({ circuits }) {
     console.error(id, current.steps.length, current.barrierSteps);
   };
   try {
-    for (const file of readdirSync(CORPUS).filter(f => f.endsWith('.json.gz')).sort()) {
+    for (const file of readdirSync(CORPUS).filter(f => f.endsWith('-1p-1l.json.gz')).sort()) {
       const recorded = decodeSnapshot(JSON.parse(gunzipSync(readFileSync(new URL(file, CORPUS)))));
       assert.equal(recorded.lines.length, 1);
       run(recorded.id, recorded.circuit, recorded.lines[0], () => assert.equal(replayRace(recorded), null, recorded.id + ' corpus replay'));

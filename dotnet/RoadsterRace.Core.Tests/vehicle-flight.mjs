@@ -237,7 +237,7 @@ export default async function twin({ circuits }) {
   const rampCleared = (race, ramp) => race.steps.some(st => st.events.some(e => e.type === 'landing' && e.crossingId === ramp.id && e.flightOrigin === 'hop'));
 
   try {
-    for (const file of readdirSync(CORPUS).filter(f => f.endsWith('.json.gz')).sort()) {
+    for (const file of readdirSync(CORPUS).filter(f => f.endsWith('-1p-1l.json.gz')).sort()) {
       const recorded = decodeSnapshot(JSON.parse(gunzipSync(readFileSync(new URL(file, CORPUS)))));
       assert.equal(recorded.lines.length, 1);
       keep(run(recorded.id, recorded.circuit, 'corpus', 'flight', recorded.lines[0], () => assert.equal(replayRace(recorded), null, recorded.id + ' corpus replay')));

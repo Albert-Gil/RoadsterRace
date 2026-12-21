@@ -34,7 +34,7 @@ function writeRace(race, elapsed) {
 let expected;
 let provenance = {};
 if (isCorpus2) {
-  if (!values.output || positionals.length) throw new Error('--output requires a separate directory and records all single-car races');
+  if (!values.output || positionals.length) throw new Error('--output requires a separate directory and records every race');
   out = separateOutput(values.output);
   const task = new URL('./record-corpus-u2.ts', import.meta.url);
   const { result, trackChecksums } = await runDeterministicTask(task);
@@ -68,9 +68,8 @@ const total = races.reduce((sum, r) => sum + r.bytes, 0);
 const sum = key => races.reduce((n, r) => n + r.summary[key], 0);
 const coverage = { contacts: sum('contacts'), recoveries: sum('recoveries'), hazardCrashes: sum('hazardCrashes'), hops: sum('hops'), thrusts: sum('thrusts') };
 for (const [key, count] of Object.entries(coverage)) {
-  if (!isCorpus2 && !count) throw new Error(`corpus has no ${key}`);
+  if (!count) throw new Error(`corpus has no ${key}`);
 }
-if (isCorpus2 && (coverage.contacts || !coverage.hops || !coverage.thrusts)) throw new Error('unexpected single-car corpus coverage');
 if (total > LIMIT_BYTES) throw new Error(`corpus is ${total} bytes, over the ${LIMIT_BYTES}-byte limit`);
 writeFileSync(new URL('index.json', out), JSON.stringify({ stateHash: 1, ...provenance, races: races.length, totalBytes: total, coverage, list: races }, null, 2) + '\n');
 console.log(`${races.length} races, ${(total / 1024 / 1024).toFixed(2)} MB`, JSON.stringify(coverage));
