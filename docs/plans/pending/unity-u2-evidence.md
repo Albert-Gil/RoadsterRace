@@ -704,3 +704,118 @@ changed. Commits are listed in the [handoff](../../../AI_HANDOFF.md).
   not run (NET-02.3.2). The new Unity `.meta` files were written by hand and not opened in Unity. Multi-car races beyond
   six cars: seven and eight (allowed up to `ARCH_MAX_SEATS` 8) are not covered by any race or vector. Independent review: U2.REV-2 within AUD-01.1
   (Q175 A).
+
+## NET-02.5.2–.3 verification 2026-12-21
+
+One Netcode turn under Q174 A at contact v3 with the 3 s starting ghost (Q173 A). The owner approved the turn plan with
+Q178 A (one-off scope: the C# core, `dotnet/**`, the Solo recorder in `tools/duel-audit/`, `fixtures/net/solo-u2/`,
+`tests/unit/net-solo-u2.test.ts`), Q179 A (34 Solo races) and Q180 A (tick order: human presses, CPU controller, step).
+No `src/**`, `server/**`, protocol, rules, compiler, contact, computer or track version changed. Commits are listed in
+the [handoff](../../../AI_HANDOFF.md).
+
+- **What was ported** (under `unity/Assets/RoadsterRace/Core/`).
+  - [Computer/ComputerPlanner.cs](../../../unity/Assets/RoadsterRace/Core/Computer/ComputerPlanner.cs): `computerRoute`,
+    meaning the lane offset, the seeded sine variation (`imul` as unchecked 32-bit multiplication), the two safe
+    fallbacks, the corner-grip speed, the crest floor, jump and ski-takeoff approaches, and three braking passes across
+    the seam. C# route points are immutable, so the planner returns a new `CompiledRoute` with the planned speeds.
+  - [Computer/DriverProfiles.cs](../../../unity/Assets/RoadsterRace/Core/Computer/DriverProfiles.cs): `COMPUTER_VERSION` 4,
+    `AI_TUNING`, the San Diego Fleet pace and Thrust share, `AI_DRIVING` and `CPU_DRIVERS`.
+  - [Computer/PlannedGrip.cs](../../../unity/Assets/RoadsterRace/Core/Computer/PlannedGrip.cs): `plannedGrip`, one per car
+    and route, built lazily. Only the Thrust decision reads it; `CarSimulation` keeps calling `TrackQueries.SampleSurface`.
+    `ComputerTests.TheSimulationNeverReadsThePlannedGrip` fails if any simulation, vehicle, geometry, route, state or track
+    source names it.
+  - [Computer/ComputerController.cs](../../../unity/Assets/RoadsterRace/Core/Computer/ComputerController.cs): `stepComputers`,
+    `computerTraffic`, `computerPaceLimit`, `shouldComputerThrust` and `shouldComputerHop`.
+  - Small additions: `RouteCompiler.PracticeSamples` (`createPracticeSamples`), `DrawingPace.PaceMin`/`PaceMax`
+    (`PACE_RANGE`), `BarrierSweep.Blocked(points)` (the many-point `blockedRouteSection`), `CarSimulation.Route`, and a
+    per-tick hook on `FirstDivergence.Replay` and `ReplayFullRace`.
+- **NET-02.5.2 gate** ([ComputerTests](../../../dotnet/RoadsterRace.Core.Tests/ComputerTests.cs)).
+  - All 90 NET-02.5.1 routes (88,187 points) match their fixtures in every field bit for bit: header, cleanup, jumps,
+    crossings, and every point's x, z, y, course progress, section, distance, planned speed and curvature.
+  - [computer.mjs](../../../dotnet/RoadsterRace.Core.Tests/computer.mjs) (isolated Q146 worker, `computer.json.gz` 201 KB)
+    covers three sets of lines: the 90 CPU routes, the 61 distinct drawn corpus-2 lines, and one line per circuit that
+    weaves 12 m either side of the course. It matches the profiles, 27,690 planned-grip values and 55,152
+    `shouldComputerThrust` decisions (6 m spacing, 12/22/32 m/s, one-car race, no traffic; 7,164 "yes").
+  - The CPU routes never leave the road surface (0 grip transitions); the generator asserts this. The drawn lines have
+    2 transitions and the weaving lines 265, which is what tests the lower-neighbour lookup.
+- **NET-02.5.3 recording** ([index](../../../fixtures/net/solo-u2/index.json),
+  [net-solo.ts](../../../tools/duel-audit/net-solo.ts)).
+  - 34 races: ten circuits × easy, normal and hard (seeds as `tools/reference-races.ts`), plus the four tournament
+    rounds (seed 777 + round, rotations 0–3). Seat 0 is the practice line with the fixed press schedule; seats 1–3 are the
+    CPU drivers.
+  - Each file stores the human line, a binary SHA-256 digest per route (unset fields as canonical NaN, as written by
+    JavaScript), every press with its source, every tick hash and snapshots every 300 ticks.
+  - Size and coverage: 1.41 MB (limit 5 MB); 160 car impacts, 22 recoveries, 150 Hops, 424 Thrusts, and 195 CPU presses
+    (192 Thrust, 3 Hop). No hazard crashes: no practice or CPU line has hazards.
+  - Recording took 36 s under the twin. A second recording into a new directory matched all 35 files byte for byte.
+  - [net-solo-u2.test.ts](../../../tests/unit/net-solo-u2.test.ts) replays all races in TypeScript under Q146. It reports
+    a changed seed, a changed difficulty and a flipped hash digit, and rejects protected output directories.
+- **NET-02.5.3 gate** ([SoloReplayTests](../../../dotnet/RoadsterRace.Core.Tests/SoloReplayTests.cs); .NET suite 78/78).
+  - Each race is replayed from its header and human line only.
+  - All 34 races (75,049 ticks) match every tick hash, all 102 CPU route digests, all 195 CPU presses (tick, seat and
+    ability, in order), all 274 stored snapshots field by field, every finish time bit for bit, and their event counts.
+  - [controller.mjs](../../../dotnet/RoadsterRace.Core.Tests/controller.mjs) (`controller.json.gz` 5.6 KB) covers the
+    controller beyond the CPU's own path. At each of 384,173 seat-ticks of the 36 multi-car corpus-2 races it asks every
+    seat's `shouldComputerHop` (11 "yes"), `shouldComputerThrust` (7,657) and `computerPaceLimit` (SHA-256 of the
+    doubles; 132,109 finite, 57,475 set by traffic), without changing the races. It also records 7,746 synthetic Hop
+    predictions (2,666 "yes"). All of these match.
+- **Negative controls** (temporary changes, each reverted).
+  - Planner, caught by the 90 fixtures: phase modulus 627, ski-takeoff window 47 m, a crest floor of 29 m/s, one
+    braking pass, and the seam copy dropped.
+  - Planner, not caught: two braking passes instead of three, and no crest floor. Neither changes any fixture route,
+    because the third pass and the 22 m/s floor are no-ops on these lines.
+  - Planned grip and Thrust, caught by computer.mjs: the lower neighbour dropped, the higher neighbour, the Fleet Thrust
+    share at 0.82, and no in-flight skip.
+  - Controller, caught by the Solo races: decision offset +1 tick (tick 64), pace limit not applied (tick 181), traffic
+    during the ghost (tick 13), traffic lane 1.10 car widths, no same-hillside rule, and CPU never Hops.
+  - Live grip in the Thrust decision is not caught by the races (the CPU lines stay on asphalt); computer.mjs catches it.
+  - Caught by controller.mjs: Hop closing speed 1 m/s, slide lift 17 m/s, Hop curvature limit 0.02, and no support check.
+  - **Not detected by any set:** the Hop minimum flight (15 samples instead of 16), the Hop barrier sweep, the landing
+    margin of 0.5 m, and the heading tolerance at 15°. On these lines the curvature and support checks decide first.
+    These are recorded for U2.REV-2.
+- **.NET µs per tick (evidence, not gated).** Windows 11 (10.0.26300), Intel Core i7-11800H (16 logical processors),
+  .NET 10.0.16, Release, `solo --repeat 7`, fastest of seven runs, tick-weighted, `LocalRace.Step` and
+  `ComputerController.Step` timed separately. Two clean runs: step 134.81 / 136.51 µs, CPU controller 0.64 / 0.66 µs.
+  - Normal races (step / controller, run 1 then run 2):
+
+    | Circuit | Step µs | Controller µs |
+    | --- | --- | --- |
+    | Newport Island | 21.96 / 22.39 | 0.27 / 0.27 |
+    | Golden Gate | 28.39 / 27.77 | 0.30 / 0.32 |
+    | LA nights | 35.68 / 36.11 | 0.42 / 0.42 |
+    | Launchsite | 40.74 / 39.67 | 0.48 / 0.48 |
+    | Santa Monica | 95.26 / 96.58 | 0.37 / 0.38 |
+    | LAX | 137.80 / 136.56 | 0.40 / 0.39 |
+    | Grand Canyon | 138.81 / 139.62 | 0.69 / 0.70 |
+    | Snowy Tahoe | 142.16 / 144.66 | 0.77 / 0.78 |
+    | San Diego Fleet | 149.55 / 146.94 | 0.69 / 0.69 |
+    | Capitan Yosemite | 551.42 / 577.25 | 2.21 / 2.37 |
+
+  - Capitan Yosemite Solo is the heaviest case: about 3.4% of one core at 60 Hz, against 202 µs for its four-car
+    corpus-2 race. The cause is not investigated. This is desktop JIT, not the iPhone IL2CPP figure that U2.1-G gates.
+- **Reproduce.**
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  dotnet test dotnet/RoadsterRace.Core.Tests -c Release
+  dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- solo --repeat 7
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/computer.mjs
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs dotnet/RoadsterRace.Core.Tests/controller.mjs
+  node --experimental-transform-types --import ./tools/duel-audit/register-source.mjs tools/duel-audit/record-solo-u2.mjs --output $env:TEMP\solo-check
+  ```
+
+  Without `--write` the generators check the stored vectors. Compare the recorder's new directory with
+  `fixtures/net/solo-u2` (all 35 files matched byte for byte).
+- **Limits.**
+  - The reference is the Q146 twin; native V8 was not compared. Unity Editor, iPhone IL2CPP and devices were not run
+    (NET-02.3.2), and the new `.meta` files were written by hand and not opened in Unity.
+  - The Solo races are one lap with the practice line as the human. The CPU's own Hops are rare (3), and the four Hop
+    details listed above are not discriminated.
+  - The live web game runs `stepComputers` before cup-replay presses, and its human input arrives between steps. Both
+    orders give identical results (by code reading): a press only queues a command that the controller does not read; the stored
+    races follow Q180 A.
+  - `fixtures/reference/races/README.md` (U0.3, not in this scope) still says the Solo races use five seconds of
+    ghosting, while its index says contact v3. Left for the PM.
+  - `fixtures/net/solo-u2` is excluded from the historical U0.2 manifest (`tools/reference-manifest.ts`, `f90fa73`, owner
+    approval outside the Q178 scope), like `corpus-u2` and `cpu`.
+  - Independent review: U2.REV-2 within AUD-01.1 (Q175 A).

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.5.2–.3 CPU planner, driver profiles, planned-grip caches and Solo parity (Q174 A, Q173 A; owner approved the plan and Q178–Q180 A 2026-12-21) | `unity/Assets/RoadsterRace/Core/**`, `dotnet/**`, `tools/duel-audit/record-solo-u2.ts` and its runner, `fixtures/net/solo-u2/**`, `tests/unit/net-solo-u2.test.ts`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `dotnet/README.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,43 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — NET-02.5.2–.3 CPU planner and Solo parity
+
+- **Commits.** Claim `e092f9c` on `fc733b4`, planner, profiles and planned grip `52d1321` (.2), Solo recording `d96e144`
+  C# Solo replay `23a5c30` (.3) and manifest exclusion `f90fa73`, then this release. The push deploys **Pages** and runs the Capacitor IPA and .NET CI,
+  because `tools/`, `tests/` and `fixtures/` changed. `src/` and `server/` are unchanged, so Render does not redeploy.
+  One turn under Q174 A at contact v3 (Q173 A), with Q178 A (one-off scope), Q179 A (34 Solo races) and Q180 A (tick order).
+- **Completed.** `Computer/` in the C# core ports `computer.ts`: `ComputerPlanner`, `DriverProfiles`, `PlannedGrip` (read
+  only by the Thrust decision; a source test guards the car's real surface query) and `ComputerController`.
+  - The 34 Solo races were recorded under the Q146 twin in `fixtures/net/solo-u2` (1.41 MB). A second recording matched
+    all 35 files byte for byte.
+  - Gates met: all 90 NET-02.5.1 routes (88,187 points) match bit for bit. All 34 Solo races match every tick hash
+    (75,049 ticks), all 102 CPU route digests, all 195 CPU presses in order, 274 snapshots field by field and the finish
+    times.
+  - Twin vectors also match: 27,690 planned-grip values, 55,152 Thrust decisions, 384,173 seat-ticks of controller
+    decisions in multi-car traffic, and 7,746 synthetic Hop predictions.
+  - The divergence tool gains `solo`: the Solo step takes 135 µs and the controller 0.65 µs per tick on this PC.
+    Capitan Yosemite Solo is the heaviest at about 0.56 ms per step (desktop JIT; for U2.1-G awareness).
+  - [Evidence](docs/plans/pending/unity-u2-evidence.md#net-02523-verification-2026-12-21) includes the negative controls.
+- **Gate failure, fixed with owner approval.** The first full `pnpm test` failed in `reference-manifest.test.ts`, because
+  the new `fixtures/net/solo-u2` was not excluded from the historical U0.2 manifest. With one-off approval outside the
+  Q178 scope, `f90fa73` adds it to the U2 exclusion list in `tools/reference-manifest.ts`, as `9c17744` did for `cpu`.
+  `manifest.json` is unchanged.
+- **Checks.** `pnpm typecheck`, `pnpm test` after the fix (1,814 passed, 19 skipped), `pnpm build`, `pnpm test:legacy`
+  (30/30 match HEAD), `dotnet build` (0 warnings) and `dotnet test -c Release` (78/78) passed. All nine vector generators
+  passed in verify mode (drawing-stage, drawing-route, race-ticks, multi-car, computer, controller, vehicle-flight,
+  -ground and -recovery). Not run: duel suites and
+  `duel:build` (no `src`, `server/` or protocol change), browser specs (OI-12, no `src` change), Unity
+  Editor/IL2CPP/device (NET-02.3.2). The hand-written `.meta` files have not been opened in Unity.
+- **Limits.** Four Hop flight details (minimum flight, barrier sweep, landing margin, heading tolerance) are not
+  discriminated by any race or vector. Neither are the third braking pass or the 22 m/s crest floor, which are no-ops on
+  every fixture line. The CPU lines never cross a surface transition, so drawn and weaving lines test the planned-grip
+  lookup. Independent review: U2.REV-2 within AUD-01.1 (Q175 A).
+- **For the PM.** `fixtures/reference/races/README.md` (U0.3) still says five seconds of ghosting for the Solo races; its
+  index says contact v3.
+- **Next action.** Netcode: NET-02.2c.1–.2 plus NET-02.4 rules and checkpoints, one turn
+  ([Next queue row 1](docs/plans/PROGRESS.md#next-queue)).
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2b.2–.4 multi-car C# port
 

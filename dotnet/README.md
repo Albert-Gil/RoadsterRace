@@ -10,7 +10,7 @@ plain .NET library on Linux, with no Unity installed. This is the base for the d
 | --- | --- |
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
-| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console). |
+| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253). |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
 | `RoadsterRace.slnx` | All three projects. |
 
@@ -96,6 +96,23 @@ line races, direct contact-pass vectors); [`multi-car.mjs`](RoadsterRace.Core.Te
 vectors (grid allocations including the staggered fallback, the starting-ghost races, contact functions, and every
 resolved pair and contact event of the corpus races). Run them like the other generators, adding `--write` only to
 regenerate.
+
+## CPU drivers and Solo parity (NET-02.5.2, NET-02.5.3)
+
+[`Computer/`](../unity/Assets/RoadsterRace/Core/Computer) ports `src/core/computer.ts` (`COMPUTER_VERSION` 4):
+`DriverProfiles` (tuning, `AI_DRIVING`, the three drivers), `ComputerPlanner.Plan` (`computerRoute`, on
+`RouteCompiler.PracticeSamples`), `PlannedGrip` (the conservative per-route grip that only the Thrust decision reads;
+the car always samples the real surface) and `ComputerController` (`stepComputers`: call `Step` each tick after the human
+presses and before `LocalRace.Step`; `FirstDivergence.Replay` takes it as its per-tick hook). `ComputerTests` checks the
+90 NET-02.5.1 routes in `fixtures/net/cpu`; [`computer.mjs`](RoadsterRace.Core.Tests/computer.mjs) records the planned-grip
+and Thrust vectors and [`controller.mjs`](RoadsterRace.Core.Tests/controller.mjs) the controller decisions in the multi-car
+corpus traffic and the synthetic Hop predictions. `SoloReplayTests` replays the 34 Solo races of
+`fixtures/net/solo-u2` (recorder `tools/duel-audit/record-solo-u2.mjs`). The report tool replays and times them:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- solo --repeat 7
+```
 
 ## Shared math (U2.R.1, Q146)
 
