@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Developer) | 2026-12-21 | GAME-06.5.1 (F1, Q165 B) | `AI_HANDOFF.md`, `docs/PRIVATE_DUELS.md`, `docs/CAR_SIZE_AND_AERO.md`, `docs/reviews/2026-12-16-claude-game-06.md`, `tools/launch-codex.ps1` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Codex (Developer) — GAME-06.5.1 starting-ghost wording
+
+- **Commits.** Claim `c4cdcda` on `1e5cf05`, docs and F1 response `fd0e957`, Q165 B launcher edit `4550840`, then this
+  release. All `[skip ci]` per the approved no-deployment gate for this turn (Pages, Render and iOS).
+- **Completed.** The [Private Duels binding rule](docs/PRIVATE_DUELS.md#binding-rules-moved-from-agentsmd-2026-12-13)
+  and [car and aero title](docs/CAR_SIZE_AND_AERO.md) state the shared three-second starting ghost and contact rules v3.
+  Historical five-second references are preserved. [F1 author response](docs/reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work).
+  The existing launcher edit was committed by itself. Its working-copy bytes and staged content matched the original edit.
+- **Checks.** Read both passages against `AGENTS.md` and `CONTACT_RULES`, searched for contradictory current wording
+  and old title anchors, ran `git diff --check`, and parsed the launcher in Windows PowerShell 5.1 with zero errors.
+  Reused `c491fbb` evidence for `pnpm typecheck`, `pnpm test` (156 files, 1792 passed, 19 skipped), and `pnpm build`.
+  This turn did not rerun those checks, browser or duel suites, `pnpm test:legacy`, hardware checks, or an interactive
+  launcher run. The changes cover documentation and local tooling.
+- **Open.** GAME-06.3 still tracks the Unity parity wording (PAR-080, PAR-081 and the mode table). F2/F3 and OI-12/13/14
+  stay open for GAME-06.5.2. F4 remains deferred under Q164 A pending OI-8 capacity or Render cost.
+- **Next action.** PM records GAME-06.5.1 completion and advances the queue to GAME-06.5.2 in the
+  [approved follow-up](docs/plans/pending/starting-ghost-duration.md#game-065-follow-up-plan-2026-12-16).
 
 ### 2026-12-21 — Claude Code (Netcode) — Q149 answered: Option A, contact v3 with 3 s (Q173 A)
 
