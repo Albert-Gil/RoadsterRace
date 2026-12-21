@@ -79,3 +79,5 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [NET-02.2a.7](2026-12-20-codex-net-02-2a-7.md) | All 97,009 flight-suite digests and 19 recovery stops matched. The author accepted both P2 findings on Hop case selection and coverage assertions. |
 | [NET-02.2a.7 round 2](2026-12-20-codex-net-02-2a-7-round-2.md) | F1 and F2 closed on `82aaac9`. All ten obstacle lanes have a verified clear and miss. All 97,201 digests matched and the replay caught five coverage changes. |
 | [NET-02.2a.8](2026-12-20-codex-net-02-2a-8.md) | All 21,929 recovery, hold and post-hold calls matched across 55 traces. Separate probes covered waiting and blocked repeat. No findings. |
+| [U2.REV-1](2026-12-21-codex-u2-rev-1.md) | NET-02.2a single-car parity passed across ten races and 22,803 hashes. The author accepted three P2 findings on replay diagnostics and test loops. |
+| [U2.REV-1 round 2](2026-12-21-codex-u2-rev-1-round-2.md) | F1–F3 closed on `4fd423f`. Both truncations were rejected, both snapshots matched the reference and the early-finish assertion fired promptly. |
