@@ -1,10 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { waitForPhase } from './ui';
+import { REAL_SPEED, waitForPhase } from './ui';
 
 test('four local drivers finish the rebuilt fleet with simultaneous abilities and readable phone framing', async ({ browser }) => {
  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }), page = await context.newPage();
  const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
- await page.goto('/?circuit=san-diego-fleet&graphics=medium'); await page.getByRole('button', { name: 'Multiplayer', exact: true }).click();
+ await page.goto(`/${REAL_SPEED}&circuit=san-diego-fleet&graphics=medium`); await page.getByRole('button', { name: 'Multiplayer', exact: true }).click();
  await page.getByRole('button', { name: '4 players', exact: true }).click(); await page.getByRole('button', { name: '1 lap', exact: true }).click(); await page.getByRole('button', { name: 'Plan your lines', exact: true }).click();
  await page.waitForFunction(() => (window as any).__roadster.getGraphics().renderReady);
  for (let i = 0; i < 4; i++) {

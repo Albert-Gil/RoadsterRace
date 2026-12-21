@@ -1,14 +1,31 @@
 import type { Browser, BrowserContext, BrowserContextOptions, CDPSession, Page } from '@playwright/test';
 
 /**
- * Production-safe helpers: they read only the rendered interface, never the development
- * inspector (`window.__roadster`), so the same checks work against built Pages releases.
+ * UI helpers also work against built Pages releases. Phase-wait failure diagnostics
+ * include the pause reason when the development inspector is available.
  */
 export type UiPhase = 'welcome' | 'setup' | 'handoff' | 'drawing' | 'preview' | 'ready' | 'countdown' | 'racing' | 'paused' | 'results' | 'diagnostics' | 'error' | 'tour-intro' | 'tour-resume' | 'tour-exit' | 'tour-replace' | 'tutorial-intro' | 'collection' | 'challenges';
 
 export const currentPhase = (page: Page) => page.locator('.playground').getAttribute('data-phase') as Promise<UiPhase>;
-export function waitForPhase(page: Page, phase: UiPhase, timeout?: number) {
-  return page.waitForFunction(p => document.querySelector('.playground')?.getAttribute('data-phase') === p, phase, timeout === undefined ? undefined : { timeout });
+export async function waitForPhase(page: Page, phase: UiPhase, timeout?: number) {
+  try {
+    return await page.waitForFunction(expected => {
+      const actual = document.querySelector('.playground')?.getAttribute('data-phase');
+      if (actual === 'paused' && (expected === 'racing' || expected === 'results')) {
+        const reason = (window as any).__roadster?.getState().pauseReason;
+        if (reason && reason !== 'user') throw new Error(`Race paused while waiting for ${expected} (pauseReason=${reason})`);
+      }
+      return actual === expected;
+    }, phase, timeout === undefined ? undefined : { timeout });
+  } catch (error) {
+    const state = await page.evaluate(() => ({
+      phase: document.querySelector('.playground')?.getAttribute('data-phase'),
+      pauseReason: (window as any).__roadster?.getState().pauseReason || undefined,
+    })).catch(() => undefined);
+    if (!state || !(error instanceof Error)) throw error;
+    error.message += `\nWaiting for ${phase}: phase=${state.phase ?? 'unavailable'}, pauseReason=${state.pauseReason ?? 'unavailable'}`;
+    throw error;
+  }
 }
 /** The race HUD as players read it. */
 export const hudText = (page: Page) => page.evaluate(() => ({

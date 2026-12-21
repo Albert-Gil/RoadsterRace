@@ -105,3 +105,23 @@ The authors answer F1–F4 in the [accepted review](../../reviews/2026-12-16-cla
 - **Remaining historical wording (not current binding, no edit).** `CAR_SIZE_AND_AERO.md` keeps "five-second contact boundary" in the rules-17 verification paragraph and the five-second browser-check bullet. These record the evidence of that earlier change. `PRIVATE_DUELS.md` line 54 "five-second final window" is B35.3 drawing, unrelated to ghosting. `docs/unity/PARITY_MATRIX.md` (PAR-080, PAR-081) stays with GAME-06.3.
 
 GAME-06.5.2 is the next Developer item (queue row 1). OI-12/13/14 remain open.
+
+## GAME-06.5.2 verification (2026-12-21, Developer)
+
+- **Browser checks.** 15 passed in 10.3 minutes. Roadster Model 3/3, Fleet Rebuild 1/1, LAX 9/9 (including solo,
+  two-player and four-player finishes), the multiplayer ghost/rematch reference 1/1, and the Snowy Tahoe
+  four-driver/Full Tour case 1/1. The Solo Race pause reported `user` during the active three-second ghost window.
+  Race time and ghost time stayed fixed for 300 ms, then the window expired after Resume and reset on Restart.
+  The Tahoe run verified all four finishes and matched the six resumed rounds to their saved schedule in order.
+- **Environment.** Windows, Node 24.20.0, pnpm 11.25.0, Playwright 1.64.1, Chrome 159.0.8154.59 with
+  `WEBGL_BACKEND=d3d11`, one browser worker. Cold runs hit the existing 180 s limit on Fleet (SwiftShader and D3D11)
+  and on the first LAX case (D3D11). For the rerun, a standalone Vite server bound to `127.0.0.1:5173` with file
+  watching disabled was warmed to `renderReady` before Playwright started. Test timeouts stayed at their existing
+  values. Playwright ffmpeg was installed and the LAX solo run produced `artifacts/lax-v5/gameplay.webm`.
+- **Repository checks.** `pnpm typecheck`, `pnpm test` (156 files and 1,792 tests passed, 1 file and 19 tests skipped),
+  `pnpm build`, and `pnpm test:legacy` (30 fixtures match HEAD) passed. Local duel suites and physical-device tests
+  were outside this browser-only follow-up.
+- **Diagnostics.** A browser probe of `waitForPhase` reported `phase=paused, pauseReason=render-delay` and handled
+  the inspector being absent. That probe injected the reason. The historical OI-13 pause cause remains unverified.
+- **Disposition.** [F2 and F3 author response](../../reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work).
+  OI-12/13/14 remain open, GAME-06.3 remains with U2, and GAME-06.5.3 remains deferred under Q164 A.

@@ -1,6 +1,6 @@
 import { expect,test,type Page } from '@playwright/test';
 import { mkdirSync,writeFileSync } from 'node:fs';
-import { waitForPhase } from './ui';
+import { REAL_SPEED, voteEveryone, waitForPhase } from './ui';
 import { circuits } from '../../src/content/circuits';
 
 const root='artifacts/snowy-tahoe';mkdirSync(root,{recursive:true});
@@ -55,7 +55,8 @@ test('Snowy Tahoe completes a solo race with three CPUs, Hop and Thrust, then a 
 
 test('four local drivers finish Snowy Tahoe and a new Full Tour appends it without rewriting a saved schedule',async({page})=>{
   test.setTimeout(240000);
-  await page.goto('/?circuit=snowy-tahoe');await page.getByRole('button',{name:'Multiplayer',exact:true}).click();
+  await page.goto(`/${REAL_SPEED}&circuit=snowy-tahoe`);await page.getByRole('button',{name:'Multiplayer',exact:true}).click();
+  await page.getByRole('group',{name:'Race format',exact:true}).getByRole('button',{name:'Single race',exact:true}).click();
   await page.getByRole('button',{name:'4 players',exact:true}).click();await page.getByRole('button',{name:'1 lap',exact:true}).click();
   await page.getByRole('button',{name:'Plan your lines',exact:true}).click();await ready(page);
   for(let i=0;i<4;i++){
@@ -64,13 +65,21 @@ test('four local drivers finish Snowy Tahoe and a new Full Tour appends it witho
   }
   for(const key of ['KeyA','KeyL','KeyQ','KeyP'])await page.keyboard.press(key);
   await waitForPhase(page,'racing');await expect(page.locator('.racer-pad')).toHaveCount(4);
-  await waitForPhase(page,'results',120000);expect((await state(page)).players.every((p:any)=>p.finished)).toBe(true);
-  await page.getByRole('button',{name:'Home',exact:true}).click();await page.getByRole('button',{name:'Multiplayer',exact:true}).click();
-  await page.getByRole('button',{name:'Tournament',exact:true}).click();await page.getByRole('button',{name:'Start tournament',exact:true}).click();
+  await waitForPhase(page,'results',120000);
+  const finished=(await state(page)).players;expect(finished).toHaveLength(4);expect(finished.every((p:any)=>p.finished)).toBe(true);
+  await expect(page.getByRole('button',{name:/^Player [1-4]: Home$/})).toHaveCount(4);await voteEveryone(page,'Home');
+  await page.getByRole('button',{name:'Multiplayer',exact:true}).click();
+  await page.getByRole('group',{name:'Race format',exact:true}).getByRole('button',{name:'Tournament',exact:true}).click();
+  await page.getByRole('group',{name:'Tournament schedule',exact:true}).getByRole('button',{name:'Full Tour',exact:true}).click();
+  await page.getByRole('button',{name:'Start tournament',exact:true}).click();await waitForPhase(page,'tour-intro');
   const tour=(await state(page)).tournament;expect(tour.rounds).toHaveLength(circuits.length);expect(tour.rounds.at(-1).circuitId).toBe(circuits.at(-1)!.id);
-  await page.getByRole('button',{name:'Save and exit',exact:true}).click();await page.getByRole('button',{name:'Save and exit',exact:true}).click();
+  await page.getByRole('button',{name:'Home',exact:true}).click();await waitForPhase(page,'tour-exit');
+  await page.getByRole('button',{name:'Save and exit',exact:true}).click();
   // A valid older six-venue schedule retains its exact authored rounds on reload.
   await page.evaluate(()=>{const key='roadster-race.tournament.v1',saved=JSON.parse(localStorage.getItem(key)!);saved.state.rounds=saved.state.rounds.slice(0,6);localStorage.setItem(key,JSON.stringify(saved));});
-  await page.reload();await page.getByRole('button',{name:'Resume tournament',exact:false}).click();expect((await state(page)).tournament.rounds).toHaveLength(6);
-  writeFileSync(`${root}/multiplayer-tour-report.json`,JSON.stringify({finished:true,newRounds:tour.rounds,resumedRounds:(await state(page)).tournament.rounds},null,2));
+  await page.reload();await page.getByRole('group',{name:'Saved tournament',exact:true}).getByRole('button',{name:'Resume tournament',exact:true}).click();
+  await waitForPhase(page,'tour-intro');
+  const resumedRounds=(await state(page)).tournament.rounds;
+  expect(resumedRounds).toHaveLength(6);expect(resumedRounds).toEqual(tour.rounds.slice(0,6));
+  writeFileSync(`${root}/multiplayer-tour-report.json`,JSON.stringify({finished:true,newRounds:tour.rounds,resumedRounds},null,2));
 });

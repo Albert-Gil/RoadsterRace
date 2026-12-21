@@ -1,11 +1,12 @@
 import { expect, test } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { waitForPhase } from './ui';
+import { CONTACT_RULES } from '../../src/core/vehicle-contact';
+import { REAL_SPEED, waitForPhase } from './ui';
 
 test('steel paint, shared geometry and fixed brakes render correctly through a race', async ({ page }) => {
   mkdirSync('artifacts/vehicle-upgrade', { recursive: true });
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
-  await page.goto('/?circuit=coastal-launch&graphics=medium');
+  await page.goto(`/${REAL_SPEED}&circuit=coastal-launch&graphics=medium`);
   await page.getByRole('button', { name: 'Time Trial', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stainless steel gray', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('group', {name:'Driver 1 paint'}).getByRole('button').first()).toHaveAccessibleName('Stainless steel gray');
@@ -55,30 +56,47 @@ test('steel paint, shared geometry and fixed brakes render correctly through a r
 });
 
 test('three-second multi-car ghost start freezes on pause and resets on restart', async ({page}) => {
-  await page.goto('/?circuit=coastal-launch&graphics=medium');
+  await page.goto(`/${REAL_SPEED}&circuit=coastal-launch&graphics=medium`);
   await page.getByRole('button',{name:'Solo Race',exact:true}).click();
   await page.getByRole('button',{name:'1 lap',exact:true}).click();
   await page.getByRole('button',{name:'Draw racing line',exact:true}).click();
   await page.evaluate(()=>(window as any).__roadster.usePracticeLine());
-  await page.getByRole('button',{name:'Race this line',exact:true}).click();await waitForPhase(page,'racing');
-  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=1);
-  await page.keyboard.press('Escape');await waitForPhase(page,'paused');
-  const remaining=await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining);
-  expect(remaining).toBeGreaterThan(1);expect(remaining).toBeLessThan(2.1);
-  await page.waitForTimeout(300);expect(await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining)).toBe(remaining);
+  await page.getByRole('button',{name:'Race this line',exact:true}).click();
+  // Observe the first live ticks and activate Pause in the same browser callback.
+  // A separate input round trip can let slow rendering consume the ghost window.
+  await page.waitForFunction(() => {
+    const state = (window as any).__roadster.getState();
+    if (state.phase === 'paused') throw new Error(`Race paused before the test input (pauseReason=${state.pauseReason})`);
+    if (state.phase !== 'racing' || state.race.time === 0) return false;
+    document.querySelector<HTMLButtonElement>('[data-action="pause"]')!.click();
+    return true;
+  });
+  const snapshot = () => page.evaluate(() => {
+    const { phase, pauseReason, race, ghostStartRemaining } = (window as any).__roadster.getState();
+    return { phase, pauseReason, time: race.time, remaining: ghostStartRemaining };
+  });
+  const paused = await snapshot();
+  expect(paused.phase).toBe('paused');
+  expect(paused.pauseReason).toBe('user');
+  expect(paused.time).toBeGreaterThan(0);
+  expect(paused.remaining).toBeGreaterThan(0);
+  expect(paused.remaining).toBeCloseTo(Math.max(0, CONTACT_RULES.ghostStartSeconds - paused.time), 2);
+  await page.waitForTimeout(300);
+  expect(await snapshot()).toEqual(paused);
   await page.getByRole('button',{name:'Resume',exact:true}).click();
-  await page.waitForFunction(()=>(window as any).__roadster.getState().race.time>=3.1);
+  await waitForPhase(page, 'racing');
+  await page.waitForFunction(seconds => (window as any).__roadster.getState().race.time >= seconds + 0.1, CONTACT_RULES.ghostStartSeconds);
   expect(await page.evaluate(()=>(window as any).__roadster.getState().ghostStartRemaining)).toBe(0);
   await page.keyboard.press('Escape');await page.getByRole('button',{name:'Restart race',exact:true}).click();
   const fresh=await page.evaluate(()=>(window as any).__roadster.getState());
-  expect(fresh.phase).toBe('countdown');expect(fresh.ghostStartRemaining).toBe(3);
+  expect(fresh.phase).toBe('countdown');expect(fresh.ghostStartRemaining).toBe(CONTACT_RULES.ghostStartSeconds);
 });
 
 test('steel normal detail renders on the requested WebGPU backend or its WebGL fallback', async ({ page }) => {
   mkdirSync('artifacts/vehicle-upgrade', { recursive: true });
   const errors: string[] = []; page.on('pageerror', e => errors.push(e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.goto('/?circuit=coastal-launch&graphics=medium&renderer=webgpu');
+  await page.goto(`/${REAL_SPEED}&circuit=coastal-launch&graphics=medium&renderer=webgpu`);
   await expect(page.getByRole('button', { name: 'Time Trial', exact: true }), errors.join('\n')).toBeVisible({ timeout: 30000 });
   await page.getByRole('button', { name: 'Time Trial', exact: true }).click();
   await page.getByRole('button', { name: 'Draw racing line', exact: true }).click();
