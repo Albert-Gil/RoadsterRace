@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-21 | U2.REV-1 F1–F3 confirmation | AI_HANDOFF.md, docs/reviews/2026-12-21-codex-u2-rev-1*.md, docs/reviews/README.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Codex (Reviewer) — U2.REV-1 round 2 closed
+
+- **Commits.** Claim `8820bbe` on `c234d91`, extended for round 2 in `e98be5b`. [Review and index](docs/reviews/2026-12-21-codex-u2-rev-1-round-2.md)
+  `cf3e710`, then this release. Documentation only, no deployment. Existing `tools/launch-codex.ps1` edit preserved.
+- **Confirmed on `4fd423f`.** F1–F3 closed, no new findings. Both truncated CLI inputs exited 1 with distinct
+  reasons. The length mismatch exited 1 and preserved ticks 1245 and 1246. Both matched their recorded hashes
+  and TypeScript snapshots field by field. The early-finish test caught the assertion at 1246 for target 1247
+  and passed in 479 ms.
+- **Checks.** Release .NET 62/62, ten original CLI replays, three modified inputs, pnpm typecheck, test
+  (1,792 passed, 19 skipped), build, test:legacy (30/30), review links and diff checks passed. Skipped browser and duel suites,
+  duel:build, Unity Editor, IL2CPP, device and timing runs. No client, server or simulation changes this turn.
+- **Open.** The Reviewer role leaves plan updates to the next authorized writer. The queue's U2.REV-1
+  confirmation is complete. Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G and OI-16 remain open.
+- **Next action.** Netcode author to answer the remaining queue-head [NET-02.2a.5 F1 early-lift finding](docs/reviews/2026-12-18-codex-net-02-2a-5.md#response-by-the-author-of-the-reviewed-work).
 
 ### 2026-12-21 — Claude Code (Netcode) — U2.REV-1 F1–F3 responses
 
