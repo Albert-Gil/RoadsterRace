@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Claude Code (Netcode) | 2026-12-21 | NET-02.2c.1–.2 rules and scoring + NET-02.4 compact checkpoints (Q174 A, Q173 A; plan awaiting owner approval) | `AI_HANDOFF.md` only until the plan and its file scope are approved |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
