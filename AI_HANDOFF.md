@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-21 | — | — |
+| Codex (Developer) | 2026-12-21 | GAME-06.5.2 F2/F3 browser-test corrections | `AI_HANDOFF.md`, approved specs and `tests/browser/ui.ts`, existing review and plan evidence |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
