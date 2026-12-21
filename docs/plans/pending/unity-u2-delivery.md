@@ -81,7 +81,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 
 | ID | Role · agent | Work and scope | Exit gate | Blocked by |
 | --- | --- | --- | --- | --- |
-| NET-02.2b.1 | Netcode · Son-H, **owner decides** | Q149 decision memo: options for the target contact ruleset and ghost (3 s, [GAME-06.3](starting-ghost-duration.md)) with evidence. Chooses nothing. | Memo filed; owner decision recorded (next free Q number) | NET-02.2a |
+| NET-02.2b.1 | Netcode · Son-H, **owner decides** | **Memo filed 2026-12-21; owner decision pending (proposed Q173).** Q149 decision memo: options for the target contact ruleset and ghost (3 s, [GAME-06.3](starting-ghost-duration.md)) with evidence: [memo](../../benchmarks/2026-12-21-net-02-2b-1-q149-memo.md). Chooses nothing. | Memo filed; owner decision recorded (next free Q number) | NET-02.2a |
 | NET-02.2b.2 | Netcode · Son-H | Multi-car stepping order, grid allocation, ghost timer, finished and recovering occupancy. | Grid and ghost tests match TS | NET-02.2b.1 answered |
 | NET-02.2b.3 | Netcode · Opus-H | Swept contacts, impulses and scrapes, overlap correction awards no distance. | Contact vectors match | NET-02.2b.2 |
 | NET-02.2b.4 | Netcode · Son-H | Re-record multi-car corpus-2 at the Q149 ruleset (historical kept). | All 36 multi-car races match tick by tick; 4-car µs per step recorded | NET-02.2b.3 |
