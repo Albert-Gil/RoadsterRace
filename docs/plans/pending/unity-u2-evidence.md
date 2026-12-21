@@ -556,3 +556,49 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
 
 - **Limits.** The corpus covers one seed on Windows. The C# CPU planner comparison belongs to NET-02.5.2.
   CPU decisions during races, tick parity and device execution belong to NET-02.5.3 and the later U2 gates.
+
+## NET-02.2a.5.1.1 verification 2026-12-21
+
+Fixes [OI-17](../../OPEN_ISSUES.md) as the [approved plan](early-lift-closure.md) sets (Q159 A, Q160 A, Q169–Q172 A).
+Web compiler (`src/core/start-finish.ts`, `route.ts`; the room server bundles the same code) and C# port
+(`Route/StartFinish.cs`, `RouteCompiler.cs`) changed together; `COMPILER_VERSION` stays 21.
+
+- **Rule.** `trimDrawing` / `Trim` mark the synthetic early-lift closing step (`closing`). `continuityError` /
+  `Compile` check only the recorded touch steps against the 32 m lost-contact limit, as before. A closing step over
+  32 m closes the lap with at most 40 m of road left and is otherwise rejected with "Complete one lap and finish
+  anywhere across the start/finish line."; a closing step within 32 m is unchanged.
+- **Course position (documented at `roadLeftToLine`).** Road left is `track.length` minus the course progress of the
+  last counted sample, modulo the lap. Progress comes from the lap-progress projection (`projectCourse` /
+  `CourseProjection.Project`, authored branches included), followed along the stroke from its first sample as lap
+  validation does (previous point and progress, no pace hint). A pace hint would bias a point 40 m out by tens of metres,
+  so it is not used. Diagnostic on all ten circuits: for 292 real U0.4 `clean` prefixes ending 25–48 m before the
+  gate, the nearest-only and continuity projections agree exactly; with a sideways off-road ending 20–30 m beside the
+  gate, nearest-only jumps to another leg on LAX (247 m) and LA nights (87 m), while continuity keeps the approach leg
+  (35 m). So the continuity form is unambiguous where the rule applies. On curved approaches (Launchsite, Santa Monica,
+  San Diego Fleet, Golden Gate) a point beside the gate axis can really be on the road further back, and its road left
+  is correspondingly larger.
+- **Byte-identical gate (Q169 A holds).** A scratch harness compiled every input at `ae397ad` and again after the
+  change: 153 U0.4 compile requests (103 accepted), 162 net-corpus and corpus-u2 lines and 20 duel-reference lines.
+  332 of 335 results are identical, **no previously accepted line changed**, and the only differences are the three
+  curved-gate `lift-too-early` messages (Launchsite, Santa Monica, San Diego Fleet: "Part of your line is missing" →
+  "Complete one lap…", closes PAR-072). The 90 NET-02.5.1 CPU routes verify byte-identical
+  (`tools/determinism/record-cpu-routes.mjs`, read-only). The 160 existing U0.4 traces keep identical events, notes and
+  expected results; only those three expected results changed.
+- **Expected effects reproduced.** Launchsite `clean#0` prefixes 440 / 444 / 448 / 451 / 452 (road left 47.09 /
+  42.45 / 37.40 / 33.30 / 31.89 m, closing steps 40.225 / 39.192 / 36.460 / 33.127 / 31.818 m) now give
+  "Complete one lap…" / "Complete one lap…" / accepted / accepted / accepted, identically in TypeScript
+  (`tests/unit/early-lift.test.ts`) and C# (`RouteCompilerTests.EarlyLiftClosesWithFortyMetresOfRoadLeft`). All ten
+  `lift-too-early` drawings say "Complete one lap…"; the ten `lift-before-line` routes and ten `lost-contact`
+  rejections are unchanged; a recorded 40 m mid-lap gap stays "Part of your line is missing", also when the lap then
+  lifts 33–40 m early.
+- **Fixtures (Q170 A).** U0.4 adds `lift-road-35`, `-40` and `-41` on every circuit (193 cases; index, README and
+  manifest regenerated). 35 and 40 m are accepted everywhere; 41 m is rejected everywhere except Golden Gate, whose
+  41 m closing step is 29.79 m, within 32 m, so the unchanged condition applies. The closing step exceeds 32 m at 35 m
+  of road left on eight circuits (not Newport Island 31.94 m or Golden Gate 28.31 m) and at 40 m on nine (not Golden
+  Gate); per-circuit values are in the [U0.4 README](../../../fixtures/reference/drawing/README.md). The 40 m end point
+  is the centerline point at 40 m, moved forward by whole half-millimetres until its millimetre-rounded position
+  measures at most 40 m (rounding alone put five circuits at 40.0001–40.0002 m).
+- **Parity.** Q146 vectors regenerated and verified: stage B `drawing-route` 193 traces, 183 compiles, 124 accepted,
+  18 hazard routes, 124,156 points; stage A `drawing-stage` 144 prepared strokes, 91,569 samples, 65 repairs. The
+  Release .NET tests match the twin on every compile and stage vector.
+- **Limits.** Physical iPhone check (NET-02.2a.5.1.3) pending. Independent review is NET-02.2a.5.1.2.

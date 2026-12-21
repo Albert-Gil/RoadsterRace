@@ -1,6 +1,6 @@
 # NET-02.2a.5.1 · Early-lift lap closure up to 40 m of road (OI-17)
 
-Status: **approved by the owner 2026-12-21 (Q169–Q172 all A, the recommended options); drafted by the PM the same day.** Next: NET-02.2a.5.1.1 (Netcode). Fixes
+Status: **approved by the owner 2026-12-21 (Q169–Q172 all A, the recommended options); drafted by the PM the same day. NET-02.2a.5.1.1 implemented 2026-12-21 ([evidence](unity-u2-evidence.md#net-022a511-verification-2026-12-21)): compiler 21 kept, no previously accepted line changed, OI-17 and PAR-072 closed.** Next: NET-02.2a.5.1.2 (Reviewer). Fixes
 [OI-17](../../OPEN_ISSUES.md) as decided in Q159 A and Q160 A
 ([review response](../../reviews/2026-12-18-codex-net-02-2a-5.md#response-by-the-author-of-the-reviewed-work)); scheduled
 before NET-02.2b.2 (Q162 A). Queue row: [PROGRESS](../PROGRESS.md#next-queue). U2 row:
@@ -39,7 +39,9 @@ Unchanged: the gate-axis, lateral and 45% travelled checks in `trimDrawing`; eve
 over 32 m stay rejected as lost contact); closure pace; the 72% coverage rule; hazards; jump and Hop approvals.
 The implementer defines "course position" with the existing course-station projection used for lap progress (including
 authored branches near the gate) and documents it next to the rule. If the projection is ambiguous on any circuit, stop
-and report before choosing.
+and report before choosing. **Defined 2026-12-21 (`roadLeftToLine`):** the lap-progress projection followed along the
+stroke from its first sample, as lap validation does but without its pace hint; unambiguous on all ten circuits where
+the rule applies ([diagnostic](unity-u2-evidence.md#net-022a511-verification-2026-12-21)).
 
 ## Expected effects
 

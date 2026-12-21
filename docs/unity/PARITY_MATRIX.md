@@ -109,7 +109,7 @@ Keys are web storage names; their fields belong to U0.7 (`docs/unity/SAVE_SCHEMA
 | PAR-069 | Assistive access: pads can be activated by click, focus and Enter, labelled controls | `src/input/router.ts` | U3 (Unity accessibility support must be proven; risk) | device (VoiceOver) |
 | PAR-070 | Reduced motion follows the OS setting; there is no in-app toggle | `scene.ts`, `ui/transition.ts`, `vehicle.ts` | U3 (follow iOS Reduce Motion) | device |
 | PAR-071 | OI-11 (a): the "Draw the way the big arrows…" message is unreachable; backward laps report "Continue around…" or "Start in the glowing box…" | [OI-11](../OPEN_ISSUES.md) | fix in Unity | U0.4 README |
-| PAR-072 | OI-11 (b): where the gate sits on a curve (Launchsite, Santa Monica, Fleet) `lift-too-early` says "Part of your line is missing" | [OI-11](../OPEN_ISSUES.md) | fix in Unity | U0.4 README |
+| PAR-072 | OI-11 (b): where the gate sits on a curve (Launchsite, Santa Monica, Fleet) `lift-too-early` said "Part of your line is missing". **Closed 2026-12-21 (NET-02.2a.5.1.1, OI-17):** fixed in the web compiler and the C# port together; all ten `lift-too-early` drawings now say "Complete one lap…" | [early-lift plan](../plans/pending/early-lift-closure.md) | closed | U0.4 README; Q146 compile vectors |
 
 ## 5. Simulation and rules (portable core)
 
@@ -236,7 +236,7 @@ Other points for you, not approvals:
 
 - **PAR-052 Sound persistence:** the web app does not remember the Sound switch. Unity copies that unless you want it saved (that would be an owner product choice).
 - **PAR-069 Accessibility:** Unity UI accessibility (VoiceOver for menus and pads) is the least certain parity item; it needs an early device check in U3.
-- **PAR-071 and PAR-072:** recorded as "fix in Unity" (Q58 A); the OI-11 row was deleted when the matrix was accepted (Q90–Q97).
+- **PAR-071 and PAR-072:** recorded as "fix in Unity" (Q58 A); the OI-11 row was deleted when the matrix was accepted (Q90–Q97). PAR-072 was closed on 2026-12-21 by NET-02.2a.5.1.1 in both compilers (OI-17).
 
 ## Verified and assumed
 
