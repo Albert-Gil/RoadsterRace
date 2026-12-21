@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-21 | U2.2.1–.3 host adapter, four-car Tahoe Medium run and per-race hash self-check (Q174 A; plan awaiting owner approval) | `AI_HANDOFF.md` only until the plan and its file scope are approved |
+| Claude Code (Unity) | 2026-12-21 | U2.2.1–.3 host adapter, four-car Tahoe Medium run and per-race hash self-check (Q174 A; owner approved the plan, the file scope and holding the turn for the hosted build 2026-12-21) | `unity/Assets/RoadsterRace/**`, `unity/Tools/**`, `unity/README.md`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
