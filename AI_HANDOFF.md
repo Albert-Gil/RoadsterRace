@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | NET-02.2b.1 exit gate: record the owner answer to Q149 (Option A, contact v3 with 3 s) as Q173 | `docs/plans/pending/unity-u2-delivery.md` (Q149 text, NET-02.2b.1 and .2 rows), `docs/plans/PROGRESS.md` (queue, decision log, closed-items log), `docs/benchmarks/2026-12-21-net-02-2b-1-q149-memo.md` (status line), AI_HANDOFF.md |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,30 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (Netcode) — Q149 answered: Option A, contact v3 with 3 s (Q173 A)
+
+- **Commits.** Claim `97aaf2b` on `541d5bc`, record `d2db868`, then this release. All `[skip ci]`, docs only, **no Pages or
+  Render deployment**. The `tools/launch-codex.ps1` edit is untouched (Q165 B).
+- **Completed.** The owner answered the [Q149 memo](docs/benchmarks/2026-12-21-net-02-2b-1-q149-memo.md) with Option A:
+  contact rules v3 with the 3 s (180-tick) starting ghost, as shipped. Recorded as Q173 A in the
+  [U2 plan](docs/plans/pending/unity-u2-delivery.md#standing-decisions-preserved-not-reopened) (Q149 text, NET-02.2b.1 closed,
+  NET-02.2b.2 unblocked), the PROGRESS decision and closed-items logs, and the memo status. Row 1 left the Next queue and
+  rows 2–7 moved up one (the live "row 4" and "row 5" references were updated; historical log entries keep their old numbers).
+- **Scope note.** The files are plan docs normally owned by the PM; this was the exit gate of my own item and was claimed
+  explicitly. No source, fixture, server or Unity file changed.
+- **Not decided.** The optional "A-param" loader in the memo (version and ghost seconds as data, to replay the `ref-u0` v2
+  corpus) was not part of the answer, so it is not adopted. NET-02.2b.2 may ask the owner. Rule for that turn: compute the
+  ghost clock as `tick * dt`, so contacts first apply at tick 180, substep 0.
+- **Follow-up (Unity role, GAME-06.3), not done.** `docs/unity/PARITY_MATRIX.md` PAR-080, PAR-081 and the mode table (line 189)
+  still say contact v2 and a five-second ghost.
+- **Checks.** Links and anchors in the three changed docs, `git diff --check`. Code checks reused from the earlier turn
+  (typecheck, 156 files / 1792 tests, build, all green at `c491fbb`; nothing but docs changed since). Not run: duel
+  suites, browser suites, `pnpm test:legacy` (no source change).
+- **Open.** Q-NET-4, NET-02.3.2/F10, U2.0.1/.2, U2.1-G, OI-16, OI-17.
+- **Next action.** Queue row 1: Developer (Codex CLI, GPT-6.2 Sol High) takes GAME-06.5.1
+  ([plan](docs/plans/pending/starting-ghost-duration.md#game-065-follow-up-plan-2026-12-16)); the Netcode path continues at
+  row 4 (NET-02.2a.5.1.1, OI-17) and then NET-02.2b.2.
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2b.1: Q149 decision memo filed, owner decision pending
 
