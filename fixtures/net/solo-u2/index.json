@@ -1,0 +1,1337 @@
+{
+  "stateHash": 1,
+  "math": {
+    "set": "Q146",
+    "version": 1,
+    "functions": [
+      "atan2",
+      "cos",
+      "exp",
+      "hypot",
+      "max",
+      "min",
+      "round",
+      "sin"
+    ]
+  },
+  "trackChecksums": {
+    "coastal-launch": "707bdc0b74feb1883fdc9b0329ba7deb35a245cbafa06dce1e4bba9c1e42871a",
+    "orbital-launchyard": "59f506da3a300fe6ca84e9e4521778ff633c5e9520b9f50ae0f996e5942e33c4",
+    "golden-gate": "235315d27f68c5ffdfda26b5b2c82a117735c1dc5b7c931f0bb58fa838282962",
+    "santa-monica": "5a9a443159db2c280e46ba4a9f931fbb693956a81dab5b850fcb6ab8ae4cdd35",
+    "canyon-south-rim": "7b52d46bb56ce1aedbbb91622bbb0ce28b35adf909c78f7142412f5fd0d486f0",
+    "la-nights": "e89015ede36d3936cc41dbe823f47cd89372f4deb8fa9cafdb0d0e0f5147def6",
+    "snowy-tahoe": "45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad",
+    "capitan-yosemite": "8b61bf2940a6f73502cb574eaa580f659c69f0baa0402df7e3c8a3660d399d81",
+    "san-diego-fleet": "2817b2742f1304c50803c50cc9165ee89e6eff2d63f0e729997b7366f2304f78",
+    "lax": "fe5cc7d50723166a9ae1440b14f3eeedcc8f9d12bad5c3729e61dc19af06935e"
+  },
+  "races": 34,
+  "totalBytes": 1483412,
+  "coverage": {
+    "contacts": 160,
+    "recoveries": 22,
+    "hazardCrashes": 0,
+    "hops": 150,
+    "thrusts": 424,
+    "computerPresses": 195
+  },
+  "list": [
+    {
+      "id": "solo-easy-canyon-south-rim-1l",
+      "file": "solo-easy-canyon-south-rim-1l.json.gz",
+      "bytes": 59626,
+      "circuit": "canyon-south-rim",
+      "difficulty": "easy",
+      "seed": 20261253,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2468,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 3,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 15,
+        "computerPresses": 7,
+        "finishTimes": [
+          41.12724526962597,
+          39.475511279068606,
+          37.01705656585911,
+          35.90034619703628
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-capitan-yosemite-1l",
+      "file": "solo-easy-capitan-yosemite-1l.json.gz",
+      "bytes": 54672,
+      "circuit": "capitan-yosemite",
+      "difficulty": "easy",
+      "seed": 20261283,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2302,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 6,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 13,
+        "computerPresses": 7,
+        "finishTimes": [
+          34.89093427131947,
+          38.36528942383619,
+          33.77284409299069,
+          32.37400987371805
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-coastal-launch-1l",
+      "file": "solo-easy-coastal-launch-1l.json.gz",
+      "bytes": 23826,
+      "circuit": "coastal-launch",
+      "difficulty": "easy",
+      "seed": 20261213,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1290,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 7,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 2,
+        "thrusts": 6,
+        "computerPresses": 3,
+        "finishTimes": [
+          18.297822381711093,
+          20.360735536883812,
+          21.491440983507562,
+          17.551960606832417
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-golden-gate-1l",
+      "file": "solo-easy-golden-gate-1l.json.gz",
+      "bytes": 26818,
+      "circuit": "golden-gate",
+      "difficulty": "easy",
+      "seed": 20261233,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1682,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 12,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 11,
+        "computerPresses": 6,
+        "finishTimes": [
+          28.028826134540996,
+          27.098048597808134,
+          25.905813202763945,
+          24.62068039686227
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-la-nights-1l",
+      "file": "solo-easy-la-nights-1l.json.gz",
+      "bytes": 43962,
+      "circuit": "la-nights",
+      "difficulty": "easy",
+      "seed": 20261263,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2790,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 6,
+        "thrusts": 12,
+        "computerPresses": 3,
+        "finishTimes": [
+          46.48478842007196,
+          38.6185935683034,
+          34.880417783247516,
+          36.56173182868658
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-lax-1l",
+      "file": "solo-easy-lax-1l.json.gz",
+      "bytes": 76202,
+      "circuit": "lax",
+      "difficulty": "easy",
+      "seed": 20261303,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3668,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 2,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 9,
+        "thrusts": 27,
+        "computerPresses": 16,
+        "finishTimes": [
+          61.13290994011522,
+          54.86368030654494,
+          52.8072531622913,
+          51.28498875679539
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-orbital-launchyard-1l",
+      "file": "solo-easy-orbital-launchyard-1l.json.gz",
+      "bytes": 30748,
+      "circuit": "orbital-launchyard",
+      "difficulty": "easy",
+      "seed": 20261223,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1687,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 3,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 8,
+        "computerPresses": 3,
+        "finishTimes": [
+          28.115178672000503,
+          25.774469304601826,
+          27.2619250265731,
+          24.055125236455122
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-san-diego-fleet-1l",
+      "file": "solo-easy-san-diego-fleet-1l.json.gz",
+      "bytes": 45373,
+      "circuit": "san-diego-fleet",
+      "difficulty": "easy",
+      "seed": 20261293,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2182,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 3,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 18,
+        "computerPresses": 12,
+        "finishTimes": [
+          36.3624069075999,
+          33.374361746988505,
+          31.42389142097366,
+          29.673243393315246
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-santa-monica-1l",
+      "file": "solo-easy-santa-monica-1l.json.gz",
+      "bytes": 43227,
+      "circuit": "santa-monica",
+      "difficulty": "easy",
+      "seed": 20261243,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2542,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 5,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 8,
+        "computerPresses": 0,
+        "finishTimes": [
+          40.42809969664037,
+          35.41506268695678,
+          42.356241212395865,
+          38.19569325150515
+        ]
+      }
+    },
+    {
+      "id": "solo-easy-snowy-tahoe-1l",
+      "file": "solo-easy-snowy-tahoe-1l.json.gz",
+      "bytes": 44533,
+      "circuit": "snowy-tahoe",
+      "difficulty": "easy",
+      "seed": 20261273,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1858,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 33,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 9,
+        "computerPresses": 3,
+        "finishTimes": [
+          30.966559697442264,
+          30.885804610805813,
+          30.722186820079703,
+          29.34805258889174
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-canyon-south-rim-1l",
+      "file": "solo-hard-canyon-south-rim-1l.json.gz",
+      "bytes": 61720,
+      "circuit": "canyon-south-rim",
+      "difficulty": "hard",
+      "seed": 20261255,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2722,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 2,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 15,
+        "computerPresses": 6,
+        "finishTimes": [
+          45.350066549690666,
+          35.06846018735208,
+          36.219687093949275,
+          33.78999949693139
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-capitan-yosemite-1l",
+      "file": "solo-hard-capitan-yosemite-1l.json.gz",
+      "bytes": 50963,
+      "circuit": "capitan-yosemite",
+      "difficulty": "hard",
+      "seed": 20261285,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1967,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 14,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 12,
+        "computerPresses": 6,
+        "finishTimes": [
+          32.482975193005,
+          32.76812429852284,
+          31.23177927476767,
+          29.262542214542812
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-coastal-launch-1l",
+      "file": "solo-hard-coastal-launch-1l.json.gz",
+      "bytes": 23107,
+      "circuit": "coastal-launch",
+      "difficulty": "hard",
+      "seed": 20261215,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1226,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 7,
+        "computerPresses": 3,
+        "finishTimes": [
+          20.43211435415012,
+          17.67843785214275,
+          18.83210683507757,
+          16.38936150497263
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-golden-gate-1l",
+      "file": "solo-hard-golden-gate-1l.json.gz",
+      "bytes": 28521,
+      "circuit": "golden-gate",
+      "difficulty": "hard",
+      "seed": 20261235,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1826,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 10,
+        "computerPresses": 4,
+        "finishTimes": [
+          30.4321330421981,
+          26.052967732809453,
+          25.023782238606536,
+          23.57357468888957
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-la-nights-1l",
+      "file": "solo-hard-la-nights-1l.json.gz",
+      "bytes": 43722,
+      "circuit": "la-nights",
+      "difficulty": "hard",
+      "seed": 20261265,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2790,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 6,
+        "thrusts": 14,
+        "computerPresses": 5,
+        "finishTimes": [
+          46.48478842007196,
+          33.011850508844894,
+          29.888017762605035,
+          34.82362639451935
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-lax-1l",
+      "file": "solo-hard-lax-1l.json.gz",
+      "bytes": 72792,
+      "circuit": "lax",
+      "difficulty": "hard",
+      "seed": 20261305,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3369,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 7,
+        "thrusts": 26,
+        "computerPresses": 15,
+        "finishTimes": [
+          56.14092985360021,
+          49.63089407666519,
+          50.72199843588988,
+          47.98065624050022
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-orbital-launchyard-1l",
+      "file": "solo-hard-orbital-launchyard-1l.json.gz",
+      "bytes": 29433,
+      "circuit": "orbital-launchyard",
+      "difficulty": "hard",
+      "seed": 20261225,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1521,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 10,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 8,
+        "computerPresses": 4,
+        "finishTimes": [
+          23.898781875788842,
+          24.615873870739065,
+          25.345726857086614,
+          22.4854883877142
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-san-diego-fleet-1l",
+      "file": "solo-hard-san-diego-fleet-1l.json.gz",
+      "bytes": 45814,
+      "circuit": "san-diego-fleet",
+      "difficulty": "hard",
+      "seed": 20261295,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2235,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 6,
+        "thrusts": 16,
+        "computerPresses": 11,
+        "finishTimes": [
+          37.24504530286126,
+          33.357353716769616,
+          31.41078805239094,
+          28.73756117069311
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-santa-monica-1l",
+      "file": "solo-hard-santa-monica-1l.json.gz",
+      "bytes": 41308,
+      "circuit": "santa-monica",
+      "difficulty": "hard",
+      "seed": 20261245,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2407,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 10,
+        "computerPresses": 2,
+        "finishTimes": [
+          40.110681232760925,
+          29.38518505132379,
+          33.58341744685292,
+          34.69107548882486
+        ]
+      }
+    },
+    {
+      "id": "solo-hard-snowy-tahoe-1l",
+      "file": "solo-hard-snowy-tahoe-1l.json.gz",
+      "bytes": 45623,
+      "circuit": "snowy-tahoe",
+      "difficulty": "hard",
+      "seed": 20261275,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1991,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 8,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 9,
+        "computerPresses": 3,
+        "finishTimes": [
+          31.639504408685326,
+          33.17939410616441,
+          30.42803948604208,
+          27.271368287589297
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-canyon-south-rim-1l",
+      "file": "solo-normal-canyon-south-rim-1l.json.gz",
+      "bytes": 59436,
+      "circuit": "canyon-south-rim",
+      "difficulty": "normal",
+      "seed": 20261254,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2467,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "canyon-south-rim",
+          "version": 3
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 2,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 14,
+        "computerPresses": 6,
+        "finishTimes": [
+          41.107701809751184,
+          37.32382361114771,
+          35.96706243507721,
+          34.11671248200678
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-capitan-yosemite-1l",
+      "file": "solo-normal-capitan-yosemite-1l.json.gz",
+      "bytes": 52762,
+      "circuit": "capitan-yosemite",
+      "difficulty": "normal",
+      "seed": 20261284,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2108,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "capitan-yosemite",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 8,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 12,
+        "computerPresses": 6,
+        "finishTimes": [
+          34.893300391185065,
+          35.11721651972505,
+          33.01975549806564,
+          29.65630621800714
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-coastal-launch-1l",
+      "file": "solo-normal-coastal-launch-1l.json.gz",
+      "bytes": 23067,
+      "circuit": "coastal-launch",
+      "difficulty": "normal",
+      "seed": 20261214,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1228,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 7,
+        "computerPresses": 3,
+        "finishTimes": [
+          20.460636027734836,
+          18.17318200433842,
+          19.33956669075618,
+          16.730674127908266
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-golden-gate-1l",
+      "file": "solo-normal-golden-gate-1l.json.gz",
+      "bytes": 28759,
+      "circuit": "golden-gate",
+      "difficulty": "normal",
+      "seed": 20261234,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1838,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 6,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 10,
+        "computerPresses": 4,
+        "finishTimes": [
+          30.624852213202804,
+          27.029448786146155,
+          25.20427756668857,
+          23.948103883325647
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-la-nights-1l",
+      "file": "solo-normal-la-nights-1l.json.gz",
+      "bytes": 43914,
+      "circuit": "la-nights",
+      "difficulty": "normal",
+      "seed": 20261264,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2790,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "la-nights",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 7,
+        "thrusts": 13,
+        "computerPresses": 5,
+        "finishTimes": [
+          46.48478842007196,
+          33.24235949693243,
+          34.637379138525915,
+          35.62661578725987
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-lax-1l",
+      "file": "solo-normal-lax-1l.json.gz",
+      "bytes": 76018,
+      "circuit": "lax",
+      "difficulty": "normal",
+      "seed": 20261304,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 3669,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "lax",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 3,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 7,
+        "thrusts": 27,
+        "computerPresses": 15,
+        "finishTimes": [
+          61.13638400333997,
+          51.66086740123694,
+          50.237521612754385,
+          48.16812124274452
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-orbital-launchyard-1l",
+      "file": "solo-normal-orbital-launchyard-1l.json.gz",
+      "bytes": 30415,
+      "circuit": "orbital-launchyard",
+      "difficulty": "normal",
+      "seed": 20261224,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1651,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "orbital-launchyard",
+          "version": 12
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 10,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 8,
+        "computerPresses": 3,
+        "finishTimes": [
+          27.501343950693187,
+          24.59421153802799,
+          26.124596932432876,
+          22.87886009868893
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-san-diego-fleet-1l",
+      "file": "solo-normal-san-diego-fleet-1l.json.gz",
+      "bytes": 45442,
+      "circuit": "san-diego-fleet",
+      "difficulty": "normal",
+      "seed": 20261294,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2183,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 4,
+        "recoveries": 1,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 16,
+        "computerPresses": 10,
+        "finishTimes": [
+          36.366749711891316,
+          33.96367239236563,
+          30.673525489432272,
+          29.078462246717244
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-santa-monica-1l",
+      "file": "solo-normal-santa-monica-1l.json.gz",
+      "bytes": 46803,
+      "circuit": "santa-monica",
+      "difficulty": "normal",
+      "seed": 20261244,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 2934,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 5,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 10,
+        "computerPresses": 1,
+        "finishTimes": [
+          48.89329649231901,
+          30.81072363749049,
+          37.922440731381485,
+          33.01909797274365
+        ]
+      }
+    },
+    {
+      "id": "solo-normal-snowy-tahoe-1l",
+      "file": "solo-normal-snowy-tahoe-1l.json.gz",
+      "bytes": 45676,
+      "circuit": "snowy-tahoe",
+      "difficulty": "normal",
+      "seed": 20261274,
+      "laps": 1,
+      "gridRotation": 0,
+      "ticks": 1996,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "snowy-tahoe",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 5,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 9,
+        "computerPresses": 3,
+        "finishTimes": [
+          31.33407539573038,
+          31.1182496414887,
+          33.25773665174528,
+          27.87234551048644
+        ]
+      }
+    },
+    {
+      "id": "tournament-solo-normal-r1-coastal-launch",
+      "file": "tournament-solo-normal-r1-coastal-launch.json.gz",
+      "bytes": 23073,
+      "circuit": "coastal-launch",
+      "difficulty": "normal",
+      "seed": 777,
+      "laps": 1,
+      "gridRotation": 0,
+      "round": 0,
+      "ticks": 1228,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "coastal-launch",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 0,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 3,
+        "thrusts": 7,
+        "computerPresses": 3,
+        "finishTimes": [
+          20.460636027734836,
+          18.173340531843795,
+          19.29742787431976,
+          16.730618566205997
+        ]
+      }
+    },
+    {
+      "id": "tournament-solo-normal-r2-golden-gate",
+      "file": "tournament-solo-normal-r2-golden-gate.json.gz",
+      "bytes": 28866,
+      "circuit": "golden-gate",
+      "difficulty": "normal",
+      "seed": 778,
+      "laps": 1,
+      "gridRotation": 1,
+      "round": 1,
+      "ticks": 1850,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "golden-gate",
+          "version": 8
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 6,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 11,
+        "computerPresses": 5,
+        "finishTimes": [
+          30.83049228145157,
+          26.584234921922988,
+          25.194321176573204,
+          23.93386078736161
+        ]
+      }
+    },
+    {
+      "id": "tournament-solo-normal-r3-santa-monica",
+      "file": "tournament-solo-normal-r3-santa-monica.json.gz",
+      "bytes": 42069,
+      "circuit": "santa-monica",
+      "difficulty": "normal",
+      "seed": 779,
+      "laps": 1,
+      "gridRotation": 2,
+      "round": 2,
+      "ticks": 2440,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "santa-monica",
+          "version": 5
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 4,
+        "recoveries": 2,
+        "hazardCrashes": 0,
+        "hops": 5,
+        "thrusts": 8,
+        "computerPresses": 1,
+        "finishTimes": [
+          39.600881984611625,
+          29.81268127977848,
+          40.6663001778873,
+          35.00710138441144
+        ]
+      }
+    },
+    {
+      "id": "tournament-solo-normal-r4-san-diego-fleet",
+      "file": "tournament-solo-normal-r4-san-diego-fleet.json.gz",
+      "bytes": 45122,
+      "circuit": "san-diego-fleet",
+      "difficulty": "normal",
+      "seed": 780,
+      "laps": 1,
+      "gridRotation": 3,
+      "round": 3,
+      "ticks": 2144,
+      "versions": {
+        "rules": 22,
+        "compiler": 21,
+        "contact": 3,
+        "checkpoint": 1,
+        "stateHash": 1,
+        "track": {
+          "id": "san-diego-fleet",
+          "version": 6
+        },
+        "computer": 4
+      },
+      "summary": {
+        "finished": true,
+        "contacts": 1,
+        "recoveries": 0,
+        "hazardCrashes": 0,
+        "hops": 4,
+        "thrusts": 18,
+        "computerPresses": 11,
+        "finishTimes": [
+          35.71834648859055,
+          34.31722089173259,
+          30.814424867942996,
+          29.33436228400055
+        ]
+      }
+    }
+  ]
+}
