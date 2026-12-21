@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | NET-02.2a.5.1 plan draft (OI-17) for owner approval | `docs/plans/pending/early-lift-closure.md` (new), `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — NET-02.2a.5.1 plan drafted
+
+- **Commits.** Claim `0aab1e2` on `19ba676`, [plan](docs/plans/pending/early-lift-closure.md) and links `fd533f8`, then this release. All
+  `[skip ci]`, docs only, no deployment. The `tools/launch-codex.ps1` edit is untouched (Q165 B).
+- **Completed.** Proposed plan for [OI-17](docs/OPEN_ISSUES.md): 40 m measured as road left to drive (Q160 A); only the
+  synthetic closing step over 32 m changes (exempt at 40 m or less of road left, otherwise "Complete one lap…"), so every
+  line accepted today compiles identically. Code facts verified by the explore helper: the 40 m is measured along the gate
+  axis today (`start-finish.ts` `trimDrawing`), the 32 m step check is in `route.ts`, and the room server compiles with the
+  same `compileRoute`. The server release contract hashes bundled `src/core`, so a compiler change redeploys Render
+  before Pages publishes, with no `server/` edit.
+- **Owner questions.** Q169 keep compiler 21 (recommended) or bump to 22 (invalidates records, tours, series, Speed Cup
+  runs); Q170 extend U0.4 fixtures with 35/40/41 m cases (recommended); Q171 AGENTS.md wording; Q172 one Netcode turn
+  with one-off `src/core`/tests/tools permission (recommended) or a Developer then Netcode split.
+- **Checks.** Relative links and anchors in changed docs, `git diff --check`. typecheck, test and build reused from
+  `121a9c1` (no code changed since). **Not run:** browser, duel, legacy, .NET (plan only).
+- **Open.** Q149, Q169–Q172, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G, OI-16, OI-17.
+- **Next action.** Owner answers Q169–Q172 in the [plan](docs/plans/pending/early-lift-closure.md#owner-decisions-needed);
+  then Netcode (Claude Code, Opus High) takes NET-02.2b.1 (queue row 2) or, once approved, NET-02.2a.5.1.1.
 
 ### 2026-12-21 — Claude Code (PM) — Queue refresh, DOC-04 documentation slimming, DASH-01.1
 
