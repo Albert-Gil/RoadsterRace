@@ -1,5 +1,7 @@
 # DASH-01 · Local project dashboard
 
+**DASH-01.1 · Retired 2026-12-21 (owner instruction):** `tools/dashboard/` was deleted; nothing else ran it (no package script, CI job or test include). Git history keeps the code. The AGENTS.md read-only dashboard refresh rule (status reads in chat) is unaffected.
+
 Status: approved by owner 2026-12-18, prioritized ahead of NET-02.2a.5. This is local coordination tooling, not a permanent web game investment.
 
 ## DASH-01 · Deliver and verify
