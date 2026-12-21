@@ -1,11 +1,11 @@
-[CmdletBinding(PositionalBinding = $false)]
+﻿[CmdletBinding(PositionalBinding = $false)]
 param(
     [Parameter(Mandatory)]
     [ValidateSet('pm', 'developer', 'netcode', 'graphics', 'ux-ui', 'unity', 'reviewer')]
     [string] $Agent,
 
     [Parameter(Mandatory)]
-    [ValidatePattern('\A[A-Z]{1,12}-?[0-9]{1,4}[A-Z]?(?:\.[0-9]{1,4}[A-Z]?)*\z')]
+    [ValidatePattern('\A[A-Z]{1,12}-?[0-9]{1,4}[A-Z]?(?:\.(?:[A-Z]|[0-9]{1,4}[A-Z]?))*\z')]
     [string] $Task,
 
     [ValidateSet('gpt-6.2-sol', 'gpt-6.3-astra')]
