@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | PM queue refresh: NET-02.2a and U2.REV-1 closed, Q161–Q166 recorded | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/pending/starting-ghost-duration.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,35 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — Queue refresh, DOC-04 documentation slimming, DASH-01.1
+
+- **Commits.** Claim `023af1c` on `6ba1bfe`; queue refresh `22d7836`; handoff archive `1cbc6f0`; DASH-01.1 `2e7a2b1`;
+  DOC-04.1 `3b770da`; DOC-04.2 `1a88661`; DOC-04.3/.5 record `9a5edee`; DOC-04.4 `121a9c1`; then this release. One push;
+  the head is `[skip ci]`, so no Pages, IPA or Render run (docs plus the deleted `tools/dashboard/`, not in the release tree).
+  The uncommitted `tools/launch-codex.ps1` edit is untouched (Q165 B: GAME-06.5.1 commits it).
+- **Queue refresh (Q161–Q166, owner chose the recommended options).** NET-02.2a.5–.8 closed, NET-02.2a validated and
+  U2.REV-1 closed. NET-02.2a.5 closed without a re-check (Q161 A). The new queue starts with the NET-02.2a.5.1 plan (PM), then
+  the Q149 memo, the approved GAME-06.5.1 and .2 (Q164 A; .3 deferred behind OI-8), CPU fixtures NET-02.5.1, the
+  NET-02.2a.5.1 fix before NET-02.2b.2 (Q162 A) and AUD-01.1 from 2026-12-27 (Q163 A). Handoff entries 2026-12-15 to 12-17
+  archived (Q166 A). [Queue](docs/plans/PROGRESS.md#next-queue).
+- **DOC-04 (Q167 A, Q168 A; owner asked for it in this session; claim scope widened by that instruction, not republished
+  before the edits).** Word-for-word moves for token efficiency:
+  - DOC-04.1: PROGRESS.md section above the queue table went from about 30 KB to 7 KB.
+  - DOC-04.2: U2 plan went from 78 KB to 26 KB, with records in [unity-u2-evidence.md](docs/plans/pending/unity-u2-evidence.md).
+    58 inbound links were rewritten (reviews and archive edited for links only).
+  - DOC-04.4: the owner reviewed the list. AGENTS.md went from 31.7 KB to 26.5 KB; 12 paragraphs moved to 2026-12-21
+    binding sections in six docs, and a diff confirms identical text.
+  - DOC-04.3 found no plan safe to archive cheaply (reasons in the PROGRESS decision log).
+  - DOC-04.5 added the handoff-archiving step to `docs/roles/pm.md`.
+  - Handoff went from 180 KB to 54 KB. Over 40 older broken links were repaired.
+- **DASH-01.1 (owner instruction).** `tools/dashboard/` deleted; nothing else ran it. [Record](docs/plans/archive/local-dashboard.md).
+- **Checks run.** `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build` on the final tree; `git diff --check`;
+  relative links and anchors in every changed doc (no new breaks; GitHub `#L` line links checked by content).
+  **Not run:** legacy, browser, duel, .NET and device checks (no code, rules or fixture change).
+- **Open.** Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G, OI-16, OI-17.
+- **Next action.** PM (Claude Code, Opus High) drafts the
+  [NET-02.2a.5.1 plan](docs/plans/pending/unity-u2-delivery.md#net-022a--single-car) for owner approval (queue row 1).
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2a.5 F1 early-lift response
 
