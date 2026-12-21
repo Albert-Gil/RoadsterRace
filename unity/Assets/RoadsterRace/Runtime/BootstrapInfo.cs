@@ -1,8 +1,11 @@
 using System;
 using System.IO;
+using System.IO.Compression;
+using System.Linq;
 using System.Text;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Diagnostics;
+using RoadsterRace.Core.Host;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
 using UnityEngine;
@@ -23,6 +26,7 @@ namespace RoadsterRace.Runtime
         private SceneMeshes _scenery;
         private Transform _venue;
         private Replay _replay;
+        private RaceScript _script;
         private ReplayAudio _audio;
         private ReplayHud _hud;
         private InkLine _ink;
@@ -42,6 +46,8 @@ namespace RoadsterRace.Runtime
         public Controls Layout { get; private set; }
         public int CarCount { get; private set; } = 4;
         public double ReplayTime => _elapsed;
+        /// <summary>The simulated races on Tahoe, or null while the recorded trajectory plays (U2.2).</summary>
+        public RaceLoop Live { get; private set; }
 
         private void Awake()
         {
@@ -99,13 +105,33 @@ namespace RoadsterRace.Runtime
                     _scenery.Attach(_venue,part.Mesh,cast: true);
             }
             _elapsed = 0;
+            Live = null;
             RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
         }
 
         private void RecordSetup(long loadMs = 0)
         {
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetReplay(Course.id,Course.Name,CarCount,
-                _rendering.Tier.ToString(),_rendering.Scale,loadMs);
+                _rendering.Tier.ToString(),_rendering.Scale,loadMs,Live != null);
+        }
+
+        private void SetLive(bool live)
+        {
+            double start = Time.realtimeSinceStartupAsDouble;
+            _elapsed = 0;
+            Live = null;
+            if (live)
+            {
+                _script ??= LoadScript();
+                Live = new RaceLoop(_script,_script.Races.Where(r => r.Cars == CarCount).ToArray());
+            }
+            RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
+        }
+
+        private static RaceScript LoadScript()
+        {
+            using var stream = new GZipStream(new MemoryStream(Resources.Load<TextAsset>("Race/Tahoe").bytes),CompressionMode.Decompress);
+            return RaceScript.Read(stream);
         }
 
         private void SetCars(int cars)
@@ -113,6 +139,8 @@ namespace RoadsterRace.Runtime
             CarCount = cars;
             _elapsed = 0;
             for (int i = 0; i < _views.Length; i++) _views[i].Show(i < cars);
+            // Until the CPU drivers arrive (U2.2.2) only one car can be simulated.
+            Live = null;
             RecordSetup();
         }
 
@@ -241,6 +269,10 @@ namespace RoadsterRace.Runtime
                     Reframe();
                     Notice(Course.Name);
                     break;
+                case Control.Live:
+                    if (Live == null && CarCount > 1) SetCars(1);
+                    SetLive(Live == null);
+                    break;
                 case Control.Refresh:
                     ToggleRefresh();
                     break;
@@ -287,6 +319,14 @@ namespace RoadsterRace.Runtime
                 if (button.wasReleasedThisFrame) Receive(-1,Phase.Ended,Time.realtimeSinceStartupAsDouble,p);
             }
 #endif
+            if (Live != null) PresentLive();
+            else PresentReplay();
+            if (_ink.Refresh(Touches,_camera)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
+            if (_gate) _gate.gameObject.SetActive(!Touches.Held(Control.Drawing));
+        }
+
+        private void PresentReplay()
+        {
             if (!_paused) _elapsed = (_elapsed + Time.deltaTime) % _replay.Duration;
             for (int i = 0; i < CarCount; i++)
             {
@@ -294,15 +334,28 @@ namespace RoadsterRace.Runtime
                 _views[i].Present(pose,Course,i,_elapsed);
                 if (i == 0) _audio.Motor(pose.Speed);
             }
-            if (_ink.Refresh(Touches,_camera)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
-            if (_gate) _gate.gameObject.SetActive(!Touches.Held(Control.Drawing));
         }
+
+        // Thrust and Hop taps are not passed on: the scripted car must repeat its recorded race.
+        private void PresentLive()
+        {
+            if (!_paused) Live.Advance(Time.deltaTime);
+            for (int i = 0; i < CarCount; i++)
+            {
+                var pose = Live.Pose(i);
+                _views[i].Present(pose,Course,_script.Queries);
+                if (i == 0) _audio.Motor(Live.Phase == RacePhase.Racing ? pose.Speed : 0);
+            }
+        }
+
+        private string LiveStatus() => Live == null ? "" : Live.Phase == RacePhase.Countdown
+            ? Live.CountdownSeconds.ToString() : Live.Phase == RacePhase.Results ? "Race " + Live.Completed + " done" : "";
 
         private void OnGUI()
         {
             if (Layout != null) _hud.Draw(Layout,Touches,CarCount,_views[0].Paint,_audio.Muted,
-                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : "",Course.Tahoe,_rendering.Tier,
-                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate));
+                _stats && _stats.Visible,Time.unscaledTime < _until ? _message : LiveStatus(),Course.Tahoe,_rendering.Tier,
+                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate),Live != null);
         }
     }
 }

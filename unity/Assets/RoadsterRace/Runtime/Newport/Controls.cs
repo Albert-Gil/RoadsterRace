@@ -6,7 +6,7 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Circuit, Stats, Tier, Export, Copy, Refresh }
+    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Live, Circuit, Stats, Tier, Export, Copy, Refresh }
 
     // All layout and hit testing use bottom-left screen pixels. Only OnGUI flips Y.
     public sealed class Controls
@@ -29,12 +29,13 @@ namespace RoadsterRace.Runtime.Newport
             _buttons[(int)Control.Thrust] = new Rect(x-36.8f*u,y,73.6f*u,73.6f*u);
             _buttons[(int)Control.Hop] = new Rect(x-33*u,y+79.6f*u,66*u,66*u);
             bool landscape = screen.x > screen.y;
-            int count = tahoe ? 4 : 5;
+            const int count = 5;
             float w = Mathf.Min(85*u,(safe.width-(count+1)*4*u)/count);
             int i = 0;
             for (Control key = Control.Cars; key <= Control.Stats; key++)
             {
-                if (tahoe && key == Control.Trace) continue;
+                // Newport records a drawing trace; Tahoe switches between the replay and the simulation.
+                if (key == (tahoe ? Control.Trace : Control.Live)) continue;
                 float slot = i++ - (count-1)*.5f;
                 _buttons[(int)key] = landscape
                     ? new Rect(safe.xMin+4*u,safe.center.y-slot*50*u-22*u,66*u,44*u)

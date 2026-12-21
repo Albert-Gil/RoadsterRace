@@ -56,6 +56,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         private readonly FrameWork[] _workBuffer = new FrameWork[8];
         private int _runNumber;
         private int _cars;
+        private bool _live;
         private string _circuitId = "bootstrap", _circuitName = "Bootstrap skeleton";
 
         private string _refreshMode = RefreshModes.Capped60;
@@ -97,15 +98,17 @@ namespace RoadsterRace.Runtime.Diagnostics
             _session.SetGameplay(active, PresentNow());
         }
 
-        public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0)
+        /// <param name="live">The C# simulation moves the cars (U2.2) instead of a recorded trajectory.</param>
+        public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0, bool live = false)
         {
-            bool changed = _circuitId != id;
-            if (!changed && _cars == cars && tier == _tier && scale == _renderScale) return;
+            bool changed = _circuitId != id || live && !_live;
+            if (!changed && _cars == cars && tier == _tier && scale == _renderScale && live == _live) return;
             bool running = _firstFrameSeen && _session.Running;
             if (running) EndRun(_epochMs());
             _tier = tier;
             _renderScale = scale;
             _cars = cars;
+            _live = live;
             _circuitId = id;
             _circuitName = name;
             if (!running) return;
@@ -400,7 +403,9 @@ namespace RoadsterRace.Runtime.Diagnostics
             {
                 CircuitId = _circuitId,
                 CircuitName = _circuitName,
-                Mode = _cars == 0 ? "bootstrap-diagnostics" : $"rendering-only-replay-{_cars}",
+                Mode = _cars == 0 ? "bootstrap-diagnostics" : _live ? $"live-simulation-{_cars}" : $"rendering-only-replay-{_cars}",
+                Laps = _live ? 1 : (int?)null,
+                Cars = _live ? _cars : (int?)null,
                 Camera = "fixed",
                 Orientation = Screen.width >= Screen.height ? "landscape" : "portrait",
                 Choice = QualityName(),

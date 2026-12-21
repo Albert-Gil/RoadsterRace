@@ -113,9 +113,9 @@ namespace RoadsterRace.Tests.EditMode
                         Assert.Less(Vector3.Distance(projected,point),.001f);
                     }
                 }
-                foreach (Control key in new[] { Control.Thrust,Control.Hop,Control.Cars,Control.Audio,Control.Trace,Control.Circuit,Control.Stats })
+                foreach (Control key in new[] { Control.Thrust,Control.Hop,Control.Cars,Control.Audio,Control.Trace,Control.Live,Control.Circuit,Control.Stats })
                 {
-                    if (tahoe && key == Control.Trace) continue;
+                    if (key == (tahoe ? Control.Trace : Control.Live)) { Assert.AreEqual(Rect.zero,layout[key]); continue; }
                     var button = layout[key];
                     Assert.IsTrue(safe.Contains(button.min) && safe.Contains(button.max-Vector2.one));
                     Assert.IsFalse(r.Overlaps(button));

@@ -16,6 +16,14 @@ namespace RoadsterRace.Core
         {
             X = x; Y = y; Z = z; Heading = heading; Speed = speed; Distance = distance;
         }
+
+        /// <summary>Linear between two poses, turning the short way round.</summary>
+        public static CarPose Between(CarPose a, CarPose b, float t)
+        {
+            float delta = (float)Math.IEEERemainder(b.Heading - a.Heading, 2 * Math.PI);
+            return new CarPose(a.X+(b.X-a.X)*t, a.Y+(b.Y-a.Y)*t, a.Z+(b.Z-a.Z)*t,
+                a.Heading+delta*t, a.Speed+(b.Speed-a.Speed)*t, a.Distance+(b.Distance-a.Distance)*t);
+        }
     }
 
     /// <summary>U0.3 positions only. Ticks are absolute, including a possible short final interval.</summary>
@@ -59,10 +67,7 @@ namespace RoadsterRace.Core
             if (tick >= _ticks) return frames[frames.Length - 1];
             int i = (int)(tick / _every);
             float t = (float)((tick - i * _every) / Math.Min(_every, _ticks - i * _every));
-            CarPose a = frames[i], b = frames[i+1];
-            float delta = (float)Math.IEEERemainder(b.Heading - a.Heading, 2 * Math.PI);
-            return new CarPose(a.X+(b.X-a.X)*t, a.Y+(b.Y-a.Y)*t, a.Z+(b.Z-a.Z)*t,
-                a.Heading+delta*t, a.Speed+(b.Speed-a.Speed)*t, a.Distance+(b.Distance-a.Distance)*t);
+            return CarPose.Between(frames[i],frames[i+1],t);
         }
     }
 }
