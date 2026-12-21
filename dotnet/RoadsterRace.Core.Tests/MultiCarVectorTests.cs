@@ -110,5 +110,199 @@ namespace RoadsterRace.Core.Tests
             output.WriteLine($"{placed} grids placed ({staggered} staggered on a narrowed gate), {errors} with no safe space");
             Assert.Equal((382, 40, 70), (placed, staggered, errors));
         }
+
+        [Fact]
+        public void MatchesTheStartingGhostRaces()
+        {
+            using var doc = Vectors();
+            var circuits = G.Circuits();
+            var lines = new Lines(circuits);
+            int races = 0;
+            foreach (var g in doc.RootElement.GetProperty("ghost").EnumerateArray())
+            {
+                string id = g.GetProperty("id").GetString(), kind = g.GetProperty("kind").GetString();
+                var circuit = circuits[g.GetProperty("circuit").GetString()];
+                var race = new LocalRace(lines.Of(g.GetProperty("race").GetString()), circuit.Track, circuit.Queries, 1, 0);
+                var a = race.Cars[0];
+                var b = race.Cars[1];
+                if (kind == "held")
+                {
+                    b.State.Position = a.State.Position;
+                    b.State.Heading = a.State.Heading;
+                    a.SetPaceLimit(0);
+                    b.SetPaceLimit(0);
+                }
+                else b.SetPaceLimit(0);
+                var placed = g.GetProperty("placed");
+                for (int i = 0; i < placed.GetArrayLength(); i++)
+                {
+                    var c = race.Cars[i];
+                    Assert.True(Same(Number(placed[i][0]), c.State.Position.X) && Same(Number(placed[i][1]), c.State.Position.Z) &&
+                        Same(Number(placed[i][2]), c.State.Heading) && (Number(placed[i][3]) == 1) == c.GridPending, $"{id} placed seat {i}");
+                }
+                double share = kind == "edge" ? Number(g.GetProperty("share")) : 0;
+                var injected = g.GetProperty("inject");
+                string hashes = g.GetProperty("hashes").GetString();
+                var counters = new ContactCounters { AcceptedPairs = new List<string>() };
+                race.Counters = counters;
+                double? seededAt = null;
+                Assert.Equal(hashes.Substring(0, 16), race.Hash());
+                while (!race.Finished && race.Tick < 420)
+                {
+                    if (race.Tick == 240) { a.SetPaceLimit(double.PositiveInfinity); b.SetPaceLimit(double.PositiveInfinity); }
+                    if (kind == "edge" && race.Tick == 180)
+                    {
+                        // The second car, at rest and aligned, just ahead of the first by part of its substep move.
+                        var s = a.State;
+                        double move = Hypot(s.Velocity.X, s.Velocity.Z) * VehicleRules.Dt / 2, ahead = circuit.Track.CarLength + move * share;
+                        double x = s.Position.X + Sin(s.Heading) * ahead, z = s.Position.Z + Cos(s.Heading) * ahead;
+                        var stored = injected[0];
+                        Assert.True(Same(Number(stored[2]), x) && Same(Number(stored[3]), z) && Same(Number(stored[4]), s.Heading), id + " injected pose");
+                        b.State.Position = new StatePoint { X = x, Z = z };
+                        b.State.Heading = s.Heading;
+                        b.State.Velocity = new StatePoint { X = 0, Z = 0 };
+                        b.State.Speed = 0;
+                        b.GridPending = false;
+                    }
+                    double tick = race.Tick;
+                    race.Step();
+                    race.DrainEvents();
+                    if (seededAt == null && race.Contacts.GhostPairs != null && race.Contacts.GhostPairs.Contains("0:1")) seededAt = tick;
+                    int index = (int)race.Tick;
+                    Assert.True(hashes.Substring(index * 16, 16) == race.Hash(), $"{id}: first divergence at tick {index}");
+                }
+                Assert.Equal(g.GetProperty("ticks").GetDouble(), race.Tick);
+                if (kind == "held") Assert.Equal(180, seededAt);
+                else
+                {
+                    Assert.Null(seededAt);
+                    Assert.Equal("3:0:0:1", counters.AcceptedPairs[0]);
+                }
+                races++;
+            }
+            Assert.Equal(20, races);
+        }
+
+        private static ContactBody Body(JsonElement f) => new ContactBody(Number(f[0]), Number(f[1]), Number(f[2]), Number(f[3]), Number(f[4]),
+            Number(f[5]), Number(f[6]) == 1 ? "airborne" : "grounded");
+
+        private static void Expect(JsonElement expected, double[] actual, string id)
+        {
+            Assert.Equal(expected.GetArrayLength(), actual.Length);
+            for (int i = 0; i < actual.Length; i++)
+                Assert.True(Same(Number(expected[i]), actual[i]), $"{id}[{i}]: expected {Bits(Number(expected[i]))}, actual {Bits(actual[i])}");
+        }
+
+        [Fact]
+        public void MatchesTheContactFunctions()
+        {
+            using var doc = Vectors();
+            var circuits = G.Circuits();
+            int count = 0, contacts = 0, sweeps = 0;
+            foreach (var p in doc.RootElement.GetProperty("pairs").EnumerateArray())
+            {
+                var circuit = circuits[p.GetProperty("circuit").GetString()];
+                var a = Body(p.GetProperty("a"));
+                var b = Body(p.GetProperty("b"));
+                string id = $"{circuit.Track.Id} pair {count}";
+                var contact = VehicleContact.Contact(a, b, circuit.Track, circuit.Queries);
+                var expected = p.GetProperty("contact");
+                if (expected.ValueKind == JsonValueKind.Null) Assert.False(contact.HasValue, id + " contact");
+                else
+                {
+                    Assert.True(contact.HasValue, id + " contact");
+                    var c = contact.Value;
+                    Expect(expected, new[] { c.NormalX, c.NormalZ, c.Depth, c.PointX, c.PointZ }, id + " contact");
+                    var ia = a;
+                    var ib = b;
+                    double impulse = VehicleContact.Impulse(ref ia, ref ib, c.NormalX, c.NormalZ);
+                    Expect(p.GetProperty("impulse"), new[] { impulse, ia.VX, ia.VZ, ib.VX, ib.VZ }, id + " impulse");
+                    contacts++;
+                }
+                var sweep = VehicleContact.Swept(Body(p.GetProperty("a0")), a, Body(p.GetProperty("b0")), b, circuit.Track, circuit.Queries);
+                expected = p.GetProperty("sweep");
+                if (expected.ValueKind == JsonValueKind.Null) Assert.False(sweep.HasValue, id + " sweep");
+                else
+                {
+                    Assert.True(sweep.HasValue, id + " sweep");
+                    var s = sweep.Value;
+                    Expect(expected, new[] { s.Contact.NormalX, s.Contact.NormalZ, s.Contact.Depth, s.Contact.PointX, s.Contact.PointZ, s.T, s.AX, s.AZ, s.BX, s.BZ }, id + " sweep");
+                    sweeps++;
+                }
+                count++;
+            }
+            output.WriteLine($"{count} pairs, {contacts} contacts with impulses, {sweeps} swept contacts");
+            Assert.Equal((2040, 702, 946), (count, contacts, sweeps));
+        }
+
+        [Fact]
+        public void MatchesEveryResolvedPairAndContactEventOfTheCorpusRaces()
+        {
+            using var doc = Vectors();
+            var circuits = G.Circuits();
+            long accepted = 0, events = 0;
+            foreach (var v in doc.RootElement.GetProperty("races").EnumerateArray())
+            {
+                string id = v.GetProperty("id").GetString();
+                var r = M.Load(id);
+                var race = M.Build(r, circuits);
+                var counters = new ContactCounters { AcceptedPairs = new List<string>() };
+                race.Counters = counters;
+                var result = FirstDivergence.ReplayFullRace(race, r.Hashes, r.Presses, r.Ticks);
+                Assert.True(result.Matches, result.Incomplete ?? RaceReplayTests.Report(id, result.Divergence));
+                var pairs = v.GetProperty("accepted");
+                Assert.Equal(pairs.GetArrayLength(), counters.AcceptedPairs.Count);
+                for (int i = 0; i < counters.AcceptedPairs.Count; i++)
+                {
+                    var parts = counters.AcceptedPairs[i].Split(':');
+                    var e = pairs[i];
+                    Assert.True(Same(Number(e[0]), double.Parse(parts[0], CultureInfo.InvariantCulture)) && parts[1] == e[1].GetInt32().ToString(CultureInfo.InvariantCulture) &&
+                        parts[2] == e[2].GetInt32().ToString(CultureInfo.InvariantCulture) && parts[3] == e[3].GetInt32().ToString(CultureInfo.InvariantCulture),
+                        $"{id} resolved pair {i}: expected {e.GetRawText()}, actual {counters.AcceptedPairs[i]}");
+                }
+                var contactEvents = result.PlayerEvents.Where(e => e.Event.Type == "car-impact" || e.Event.Type == "scrape").ToList();
+                var stored = v.GetProperty("events");
+                Assert.Equal(stored.GetArrayLength(), contactEvents.Count);
+                for (int i = 0; i < contactEvents.Count; i++)
+                {
+                    var e = contactEvents[i];
+                    var s = stored[i];
+                    string label = $"{id} event {i}";
+                    Assert.Equal(s[0].GetInt32() == 1 ? "car-impact" : "scrape", e.Event.Type);
+                    Assert.Equal((s[1].GetInt32(), s[2].GetInt32()), (e.Player, e.OtherPlayer.Value));
+                    Assert.True(Same(Number(s[3]), e.Event.Time) && Same(Number(s[4]), e.Event.Intensity.Value), label + " time and intensity");
+                    if (s[5].ValueKind == JsonValueKind.Null) Assert.False(e.Event.Point.HasValue, label);
+                    else Assert.True(Same(Number(s[5]), e.Event.Point.Value.X) && Same(Number(s[6]), e.Event.Point.Value.Z), label + " point");
+                }
+                var c = v.GetProperty("counters");
+                Assert.Equal(
+                    (c.GetProperty("occupancyTests").GetInt64(), c.GetProperty("eligiblePairs").GetInt64(), c.GetProperty("broadRejects").GetInt64(),
+                     c.GetProperty("sweptTests").GetInt64(), c.GetProperty("narrowTests").GetInt64(), c.GetProperty("accepted").GetInt64()),
+                    (counters.OccupancyTests, counters.EligiblePairs, counters.BroadRejects, counters.SweptTests, counters.NarrowTests, counters.Accepted));
+                accepted += counters.Accepted;
+                events += contactEvents.Count;
+            }
+            output.WriteLine($"{accepted} resolved pairs, {events} contact events");
+            Assert.Equal((12642L, 946L), (accepted, events));
+        }
+
+        [Fact]
+        public void TheAllPairsReferenceRacesTheSameAsTheBoxes()
+        {
+            // BROAD_PHASE 'boxes' only skips pairs whose swept and narrow tests would both return null: the all-pairs
+            // reference replays the six-car corpus races tick for tick.
+            var circuits = G.Circuits();
+            int raced = 0;
+            foreach (string id in M.Races().Where(id => id.EndsWith("-6p-1l", StringComparison.Ordinal)))
+            {
+                var r = M.Load(id);
+                var race = M.Build(r, circuits);
+                race.BroadPhase = BroadPhase.AllPairs;
+                var result = FirstDivergence.ReplayFullRace(race, r.Hashes, r.Presses, r.Ticks);
+                Assert.True(result.Matches, result.Incomplete ?? RaceReplayTests.Report(id, result.Divergence));
+                raced++;
+            }
+            Assert.Equal(10, raced);
+        }
     }
 }

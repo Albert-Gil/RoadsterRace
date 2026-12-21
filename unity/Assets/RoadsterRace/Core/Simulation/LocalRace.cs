@@ -200,9 +200,59 @@ namespace RoadsterRace.Core.Simulation
                         log.GhostPairs.Remove(ghost);
                     }
                 }
-                // NET-02.2b.3: the swept and narrow pair tests, impulses, scrapes and the corrections.
+                var a = bodies[i];
+                var b = bodies[j];
+                if (counters != null) { if (pass == 0) counters.SweptTests++; counters.NarrowTests++; }
+                var contact = VehicleContact.Contact(a, b, track, queries);
+                if (!contact.HasValue && pass == 0)
+                {
+                    var sweep = VehicleContact.Swept(before[i], a, before[j], b, track, queries);
+                    if (sweep.HasValue && sweep.Value.T > 0)
+                    {
+                        a.X = sweep.Value.AX; a.Z = sweep.Value.AZ;
+                        b.X = sweep.Value.BX; b.Z = sweep.Value.BZ;
+                        contact = sweep.Value.Contact;
+                        if (counters != null) counters.SweptOnly++;
+                    }
+                }
+                if (!contact.HasValue) return;
+                var c = contact.Value;
+                if (counters != null) { counters.Accepted++; counters.AcceptedPairs?.Add($"{Num(now)}:{pass}:{i}:{j}"); }
+                racers[i].LapIncidents.CarContacts++;
+                racers[j].LapIncidents.CarContacts++;
+                double impact = VehicleContact.Impulse(ref a, ref b, c.NormalX, c.NormalZ);
+                double depth = Min(c.Depth + 0.002, track.CarWidth) / 2;
+                a.X -= c.NormalX * depth; a.Z -= c.NormalZ * depth;
+                b.X += c.NormalX * depth; b.Z += c.NormalZ * depth;
+                Accumulate(i, a, now);
+                Accumulate(j, b, now);
+                string key = PairKey(i, j);
+                double lastImpact = log.LastImpact.TryGetValue(key, out double li) ? li : double.NegativeInfinity;
+                double lastScrape = log.LastScrape.TryGetValue(key, out double ls) ? ls : double.NegativeInfinity;
+                if (impact > 1.5 && now - lastImpact >= 0.12)
+                {
+                    log.LastImpact[key] = now;
+                    log.Count++;
+                    racers[i].State.CollisionCount++;
+                    racers[j].State.CollisionCount++;
+                    log.Events.Add(new PlayerEvent(i, new VehicleEvent("car-impact", now, new TrackPoint(c.PointX, c.PointZ), impact), j));
+                }
+                else if (Hypot(a.VX - b.VX, a.VZ - b.VZ) > 2 && now - lastScrape >= 0.25)
+                {
+                    log.LastScrape[key] = now;
+                    log.Events.Add(new PlayerEvent(i, new VehicleEvent("scrape", now, intensity: 0.25), j));
+                }
+            }
+
+            void Accumulate(int index, ContactBody body, double now)
+            {
+                dpx[index] += body.X - bodies[index].X; dpz[index] += body.Z - bodies[index].Z;
+                dvx[index] += body.VX - bodies[index].VX; dvz[index] += body.VZ - bodies[index].VZ;
+                racers[index].MarkContact(now);
             }
         }
+
+        private static string Num(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
 
         internal static string PairKey(int i, int j) => i.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" +
             j.ToString(System.Globalization.CultureInfo.InvariantCulture);

@@ -45,8 +45,24 @@ namespace RoadsterRace.Core.Vehicle
         }
     }
 
+    /// <summary>A contact found by the swept test: where along the substep (t) and both bodies' positions there.</summary>
+    public readonly struct SweptCarContact
+    {
+        public CarContact Contact { get; }
+        public double T { get; }
+        public double AX { get; }
+        public double AZ { get; }
+        public double BX { get; }
+        public double BZ { get; }
+
+        public SweptCarContact(CarContact contact, double t, double ax, double az, double bx, double bz)
+        {
+            Contact = contact; T = t; AX = ax; AZ = az; BX = bx; BZ = bz;
+        }
+    }
+
     /// <summary>
-    /// NET-02.2b.2: vehicleContact in src/core/vehicle-contact.ts (sweptContact and contactImpulse follow in NET-02.2b.3). Each car is a capsule
+    /// NET-02.2b: vehicleContact, sweptContact and contactImpulse in src/core/vehicle-contact.ts. Each car is a capsule
     /// along its heading of length carLength and width carWidth. The arithmetic follows the TypeScript operation for
     /// operation, with the Q146 shared math, so results match the twin bit for bit.
     /// </summary>
@@ -132,5 +148,43 @@ namespace RoadsterRace.Core.Vehicle
             return new CarContact(nx, nz, depth, mx, mz);
         }
 
+        /// <summary>
+        /// sweptContact: the capsules interpolated from their substep start to the pass snapshot in bounded steps (rotation
+        /// included), returning the first contact. Each interpolated body keeps the end body's velocity and movement.
+        /// </summary>
+        public static SweptCarContact? Swept(in ContactBody a0, in ContactBody a, in ContactBody b0, in ContactBody b,
+            TrackDefinition track, TrackQueries queries)
+        {
+            double steps = Max(1, System.Math.Ceiling((Hypot(a.X - a0.X, a.Z - a0.Z) + Hypot(b.X - b0.X, b.Z - b0.Z) +
+                (System.Math.Abs(a.Heading - a0.Heading) + System.Math.Abs(b.Heading - b0.Heading)) * track.CarLength) / 0.2));
+            for (double i = 0; i <= steps; i++)
+            {
+                double t = i / steps;
+                var aa = new ContactBody(Lerp(a0.X, a.X, t), Lerp(a0.Z, a.Z, t), a.VX, a.VZ, a0.Heading + (a.Heading - a0.Heading) * t,
+                    a0.Elevation + (a.Elevation - a0.Elevation) * t, a.Movement);
+                var bb = new ContactBody(Lerp(b0.X, b.X, t), Lerp(b0.Z, b.Z, t), b.VX, b.VZ, b0.Heading + (b.Heading - b0.Heading) * t,
+                    b0.Elevation + (b.Elevation - b0.Elevation) * t, b.Movement);
+                var contact = Contact(aa, bb, track, queries);
+                if (contact.HasValue) return new SweptCarContact(contact.Value, t, aa.X, aa.Z, bb.X, bb.Z);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// contactImpulse: an equal and opposite impulse with restitution and clamped friction, applied to both velocities.
+        /// Returns the closing speed along the normal (0 when the bodies are separating).
+        /// </summary>
+        public static double Impulse(ref ContactBody a, ref ContactBody b, double nx, double nz)
+        {
+            double rx = b.VX - a.VX, rz = b.VZ - a.VZ, incoming = rx * nx + rz * nz;
+            if (incoming >= 0) return 0;
+            double impulse = -(1 + ContactRules.Restitution) * incoming / 2;
+            double tx = -nz, tz = nx;
+            double friction = Clamp(-(rx * tx + rz * tz) / 2, -impulse * ContactRules.Friction, impulse * ContactRules.Friction);
+            double pushX = nx * impulse + tx * friction, pushZ = nz * impulse + tz * friction;
+            a.VX = a.VX - pushX; a.VZ = a.VZ - pushZ;
+            b.VX = b.VX + pushX; b.VZ = b.VZ + pushZ;
+            return -incoming;
+        }
     }
 }
