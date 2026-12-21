@@ -128,7 +128,8 @@ export function fixtureHashes(): Record<string, { files: number; sha256: string 
       const dir = `${base}/${name}`;
       // U2 fixtures have their own parity checks and do not belong to the historical U0.2 manifest.
       if (dir === 'fixtures/net/math-vectors' || dir === 'fixtures/net/corpus-u2' ||
-          dir === 'fixtures/net/hash-vectors' || dir === 'fixtures/net/query-vectors' || dir === 'fixtures/net/cpu') continue;
+          dir === 'fixtures/net/hash-vectors' || dir === 'fixtures/net/query-vectors' || dir === 'fixtures/net/cpu' ||
+          dir === 'fixtures/net/solo-u2') continue;
       if (!statSync(new URL(dir, root)).isDirectory()) continue;
       sets[dir] = hashFixtureSet(new URL(`${dir}/`, root), f => `${dir}/${f}` === MANIFEST_PATH);
     }
