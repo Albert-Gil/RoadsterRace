@@ -6,11 +6,11 @@
 import { createHash } from 'node:crypto';
 import { circuits, phoneDrawingSectors } from '../src/content/circuits';
 import { drawingRay } from '../src/core/elevation';
-import { cumulative, distance, samplePolyline } from '../src/core/geometry';
+import { clamp, cumulative, distance, modulo, samplePolyline } from '../src/core/geometry';
 import { COMPILER_VERSION, compileRoute } from '../src/core/route';
-import { DRAWING_RULES } from '../src/core/route-cleanup';
+import { DRAWING_RULES, projectCourse } from '../src/core/route-cleanup';
 import { RULES } from '../src/core/rules';
-import { GATE_RULES, gatePoint } from '../src/core/start-finish';
+import { GATE_RULES, gateCoordinates, gatePoint, startGate } from '../src/core/start-finish';
 import { DrawingSession, type DrawingSettings, type StrokeEnd } from '../src/drawing/session';
 import type { CompiledRoute, DrawSample, Point, RouteResult, TrackDefinition } from '../src/core/types';
 
@@ -357,6 +357,15 @@ const bump = (centre: number, half: number, size: number) => (s: number) => {
   return u >= 1 ? 0 : size * 0.5 * (1 + Math.cos(Math.PI * u));
 };
 
+/** The centerline point with `left` m of road to the line, moved forward by whole half-millimetres until its
+ * millimetre-rounded position projects to at most `left` m (the page rounds every event to 0.001 m). */
+function atRoadLeft(track: TrackDefinition, left: number): Point {
+  for (let nudge = 0; ; nudge += 0.0005) {
+    const p = samplePolyline(track.centerline, track.distances, track.length - left + nudge), rounded = { x: round(p.x, 0.001), z: round(p.z, 0.001) };
+    if (modulo(track.length - projectCourse(rounded, track).progress, track.length) <= left) return rounded;
+  }
+}
+
 function baseCases(track: TrackDefinition): CaseSpec[] {
   const L = track.length, w = track.roadWidth, gateHalf = w / 2;
   const bend = sharpestBend(track), side = turnSign(track, bend);
@@ -406,6 +415,19 @@ function baseCases(track: TrackDefinition): CaseSpec[] {
     },
     { id: 'incomplete', note: 'Lifts at 60% of the lap (rejected or, on phones, would continue).', build: ctx => lap(ctx, { to: L * 0.6, share: 0.6 }) },
     { id: 'lift-too-early', note: `Lifts 60 m before the line, beyond the ${GATE_RULES.closeDistance} m closing distance (rejected).`, build: ctx => lap(ctx, { to: L - 60, share: (L - 60) / L }) },
+    // OI-17 (NET-02.2a.5.1): the 40 m early-lift close is measured as road left to drive. Each lift ends on the
+    // centerline at that road left (at most `left` m once the page rounds it to the millimetre), so the synthetic
+    // closing step is the chord to the gate.
+    ...[35, 40, 41].map(left => {
+      const end = atRoadLeft(track, left), across = gateCoordinates(end, track).across;
+      const gate = startGate(track), chord = distance(end, gatePoint(track, clamp(across, -gate.width / 2, gate.width / 2)));
+      const limit = DRAWING_RULES.longestStepRoadWidths * w;
+      return {
+        id: `lift-road-${left}`,
+        note: `Lifts on the centerline with ${left} m of road left before the line; the closing step to the gate is ${chord.toFixed(2)} m${chord > limit ? `, over the ${limit} m touch-step limit` : `, within the ${limit} m touch-step limit on this gate`} (${left <= GATE_RULES.closeDistance ? 'accepted' : 'rejected: more than ' + GATE_RULES.closeDistance + ' m of road left'}).`,
+        build: (ctx: Ctx) => lap(ctx, { to: L - left - 0.5, endPoints: [end], share: (L - left) / L }),
+      };
+    }),
     {
       id: 'start-outside',
       note: `First touch ${GATE_RULES.leadIn + 15} m behind the line, outside the start box (the session refuses the touch).`,

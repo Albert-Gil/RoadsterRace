@@ -1,7 +1,7 @@
 import { clamp, cumulative, distance, lerp, mix, modulo, projectToPolyline, samplePolyline } from './geometry';
 import type { CompiledRoute, DrawSample, Point, RouteResult, TrackDefinition } from './types';
 import { cleanDrawnRoute, DRAWING_RULES, projectCourse } from './route-cleanup';
-import { canStartDrawing, GATE_RULES, trimDrawing, joinLap, gateCoordinates, gatePoint } from './start-finish';
+import { canStartDrawing, GATE_RULES, roadLeftToLine, trimDrawing, joinLap, gateCoordinates, gatePoint } from './start-finish';
 import { routeContacts } from './barriers';
 import { assessSupports,vehicleSupported } from './support';
 const vehicleSupportedForRoute=(ps:Point[],i:number,t:TrackDefinition)=>{const a=ps[Math.max(0,i-1)],b=ps[Math.min(ps.length-1,i+1)];return vehicleSupported(ps[i],Math.atan2(b.x-a.x,b.z-a.z),t);};
@@ -68,6 +68,22 @@ function passesWithin(station: Point, points: Point[], radius: number) {
   return false;
 }
 
+/**
+ * Lost contact and early-lift closure on a trimmed lap. A finger cannot cover more than two road widths between two
+ * touch events. The synthetic early-lift closing step is not a touch step (OI-17, Q160 A): a closing step over that
+ * limit closes the lap only with at most `GATE_RULES.closeDistance` of road left to the line, otherwise the lap is
+ * incomplete. A closing step within the limit is accepted as before, whatever the road left.
+ */
+export function continuityError(trimmed: { samples: DrawSample[]; closing: boolean }, track: TrackDefinition): RouteResult | null {
+  const longestStep = track.roadWidth * DRAWING_RULES.longestStepRoadWidths, recorded = trimmed.samples.length - (trimmed.closing ? 1 : 0);
+  if (trimmed.samples.some((p, i) => i > 0 && i < recorded && distance(trimmed.samples[i - 1], p) > longestStep)) return { ok: false, message: 'Part of your line is missing. Draw one continuous lap.', point: trimmed.samples[0] };
+  if (trimmed.closing && distance(trimmed.samples[recorded - 1], trimmed.samples[recorded]) > longestStep) {
+    const drawn = trimmed.samples.slice(0, recorded);
+    if (roadLeftToLine(drawn, track) > GATE_RULES.closeDistance) return { ok: false, message: 'Complete one lap and finish anywhere across the start/finish line.', point: drawn[recorded - 1] };
+  }
+  return null;
+}
+
 export function compileRoute(input: DrawSample[], track: TrackDefinition): RouteResult {
   if (input.some(p => !Number.isFinite(p.x) || !Number.isFinite(p.z) || !Number.isFinite(p.time))) return { ok: false, message: 'The drawing was interrupted. Please redraw your lap.' };
   if (input.length < 12) return { ok: false, message: 'Start on the line or just behind it. Draw one lap.' };
@@ -75,8 +91,8 @@ export function compileRoute(input: DrawSample[], track: TrackDefinition): Route
   if (input.some((p, i) => i > 0 && p.time < input[i - 1].time)) return { ok: false, message: 'The drawing was interrupted. Please redraw your lap.' };
   const trimmed = trimDrawing(input, track);
   if (!trimmed.ok) return trimmed;
-  // A finger cannot cover this much ground between two touch events: the stroke lost contact.
-  if (trimmed.samples.some((p, i) => i > 0 && distance(trimmed.samples[i - 1], p) > track.roadWidth * DRAWING_RULES.longestStepRoadWidths)) return { ok: false, message: 'Part of your line is missing. Draw one continuous lap.', point: trimmed.samples[0] };
+  const gap = continuityError(trimmed, track);
+  if (gap) return gap;
   let samples = compressDrawingPauses(trimmed.samples);
   if (samples.length < 12) return { ok: false, message: 'Draw all the way around the circuit.' };
   if (track.sections || track.terrain) samples = annotateRoad(samples, track);

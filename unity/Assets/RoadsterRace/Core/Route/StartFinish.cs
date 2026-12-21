@@ -88,16 +88,17 @@ namespace RoadsterRace.Core.Route
             return null;
         }
 
-        internal (DrawSample[] Samples, IReadOnlyList<DrawSample> LeadIn, IReadOnlyList<DrawSample> Tail, RouteResult Error)
+        // Closing: the last step is the synthetic early-lift closure onto the gate, not a recorded touch step.
+        internal (DrawSample[] Samples, IReadOnlyList<DrawSample> LeadIn, IReadOnlyList<DrawSample> Tail, RouteResult Error, bool Closing)
             Trim(IReadOnlyList<DrawSample> samples)
         {
             var start = DrawingStart(samples);
             if (!start.HasValue)
-                return (null, null, null, RouteResult.Fail("Cross the start line in the direction of the arrows.", track.Start));
+                return (null, null, null, RouteResult.Fail("Cross the start line in the direction of the arrows.", track.Start), false);
             var lap = new List<DrawSample> { start.Value.Sample };
             var tail = new List<DrawSample>();
             double travelled = 0;
-            bool ended = false;
+            bool ended = false, closing = false;
             for (int i = start.Value.Next; i < samples.Count; i++)
             {
                 var p = samples[i];
@@ -121,7 +122,7 @@ namespace RoadsterRace.Core.Route
                 if (travelled < track.Length * MinimumPhysicalLap || at.Along < -CloseDistance ||
                     at.Along > LongitudinalTolerance || Math.Abs(at.Across) > width / 2 + FinishLateral)
                     return (null, null, null, RouteResult.Fail(
-                        "Complete one lap and finish anywhere across the start/finish line.", last.Point));
+                        "Complete one lap and finish anywhere across the start/finish line.", last.Point), false);
                 if (at.Along >= -LongitudinalTolerance) lap[lap.Count - 1] = Project(last.Point, last.Time);
                 else
                 {
@@ -130,12 +131,13 @@ namespace RoadsterRace.Core.Route
                     double pace = Distance(lap[k].Point, last.Point) / Max(1, last.Time - lap[k].Time);
                     var end = Project(last.Point, last.Time);
                     lap.Add(new DrawSample(end.Point, last.Time + Distance(last.Point, end.Point) / Max(.004, pace)));
+                    closing = true;
                 }
             }
             double time = lap[0].Time;
             var counted = new DrawSample[lap.Count];
             for (int i = 0; i < counted.Length; i++) counted[i] = lap[i].AtTime(lap[i].Time - time);
-            return (counted, start.Value.LeadIn, tail, null);
+            return (counted, start.Value.LeadIn, tail, null, closing);
         }
 
         // Adjust only the first and last 20 m. A zero lateral derivative at the gate gives a forward seam.

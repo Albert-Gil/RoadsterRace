@@ -2,7 +2,7 @@
 
 Recorded drawing input on all ten registered circuits, with the exact result compiler v21 (rules v22) makes of it,
 for the Unity port ([U0/U1 plan](../../../docs/plans/pending/unity-u0-u1-delivery.md#u0-tasks--reference-baseline)).
-163 cases, about 1.2 MB gzipped.
+193 cases, about 1.3 MB gzipped.
 
 - `<circuit-id>.json.gz`: one circuit, gzipped JSON (`DrawingFile` in `tools/drawing-traces.ts`): versions, the
   sector settings, and the cases.
@@ -86,7 +86,8 @@ kept, undefined members dropped), and `-0` in the files is written as `-0`.
 | `wrong-way` | Circuit drawn backwards from the gate | rejected |
 | `reverse-u-turn` | Drawn backwards, then a U-turn forward across the line | rejected |
 | `incomplete` | Lift at 60% of the lap | rejected |
-| `lift-too-early` | Lift 60 m before the line (beyond the 40 m close) | rejected |
+| `lift-too-early` | Lift 60 m before the line (beyond the 40 m close) | rejected ("Complete one lap…") |
+| `lift-road-35`, `lift-road-40`, `lift-road-41` | Lift on the centerline with 35, 40 or 41 m of road left (at most that, to the millimetre); the note gives the closing step to the gate | 35 and 40 accepted; 41 rejected ("Complete one lap…") except Golden Gate (see below) |
 | `start-outside` | First touch 45 m behind the line | begin-rejected |
 | `lost-contact` | 40 m straight-line gap between two events mid-lap | rejected ("Part of your line is missing") |
 | `hop-<lane>` | Lap through each Hop lane branch | accepted; lane in `hopShortcuts` |
@@ -100,9 +101,19 @@ The exact message of each rejection is in `index.json` and the case file.
 - No case produces the "Draw the way the big arrows…" message. Backward laps are reported as "Continue around the
   circuit…" or "Start in the glowing box…", because the progress-hinted projection does not count them as backward
   travel. No existing unit test reaches that message either. This records v21 behaviour; it is not a fix.
-- `lift-too-early` is rejected everywhere, but the message depends on the gate geometry. Where the course approaches
-  the gate on a curve, the 40 m close bridges a long gap and the compiler reports "Part of your line is missing"
-  (Launchsite, Santa Monica, San Diego Fleet).
+- `lift-too-early` is rejected everywhere with "Complete one lap…". Until NET-02.2a.5.1 (OI-17, 2026-12-21) the
+  three circuits whose course approaches the gate on a curve (Launchsite, Santa Monica, San Diego Fleet) reported
+  "Part of your line is missing", because the synthetic closing step counted as lost contact (PAR-072, closed).
+- `lift-road-*` (NET-02.2a.5.1, Q170 A): the 40 m early-lift close is measured as road left to drive, not along the
+  gate axis, and the synthetic closing step is exempt from the 32 m lost-contact limit. Closing steps in metres
+  (35 / 40 / 41 m of road left): Newport Island 31.94 / 34.18 / 34.69, Launchsite 34.61 / 38.09 / 38.60, Golden Gate
+  28.31 / 29.46 / 29.79, Santa Monica 33.52 / 35.67 / 35.91, Grand Canyon 34.88 / 39.41 / 40.26, LA nights and LAX
+  35 / 40 / 41, Snowy Tahoe 35 / 39.92 / 40.86, Capitan Yosemite 35 / 39.93 / 40.89, San Diego Fleet 32.67 / 34.76 /
+  35.05. So the 35 m step exceeds 32 m everywhere except Newport Island and Golden Gate, and the 40 m step everywhere
+  except Golden Gate. A closing step within 32 m is accepted whatever the road left, as before; the Golden Gate start
+  sits on a bend, so its 41 m case (29.79 m step) is accepted. Where a 41 m step is over 40 m along the gate axis
+  (Grand Canyon, LA nights, Snowy Tahoe, Capitan Yosemite, LAX), the unchanged gate-axis check rejects it first, with
+  the same message.
 - The start check in `compileRoute` said "up to 12 metres behind it", but `GATE_RULES.leadIn` allows 30 m. The session
   refuses such a touch before the compiler sees it, so the message was not reached through the session. Fixed in U0.3
   (OI-11 (c)): the message is now built from `GATE_RULES.leadIn`; no fixture recorded it.

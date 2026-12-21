@@ -15,7 +15,7 @@
       "id": "coastal-launch",
       "version": 8,
       "file": "coastal-launch.json.gz",
-      "bytes": 63060,
+      "bytes": 71519,
       "cases": [
         {
           "case": "clean",
@@ -109,6 +109,31 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 417,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 411,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 409,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -127,7 +152,7 @@
       "id": "orbital-launchyard",
       "version": 12,
       "file": "orbital-launchyard.json.gz",
-      "bytes": 80973,
+      "bytes": 90097,
       "cases": [
         {
           "case": "clean",
@@ -220,7 +245,32 @@
           "sectors": 1,
           "events": 415,
           "outcome": "rejected",
-          "message": "Part of your line is missing. Draw one continuous lap."
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 441,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 436,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 434,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
           "case": "start-outside",
@@ -274,7 +324,7 @@
       "id": "golden-gate",
       "version": 8,
       "file": "golden-gate.json.gz",
-      "bytes": 72363,
+      "bytes": 81820,
       "cases": [
         {
           "case": "clean",
@@ -368,6 +418,33 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 448,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 443,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 442,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -397,7 +474,7 @@
       "id": "santa-monica",
       "version": 5,
       "file": "santa-monica.json.gz",
-      "bytes": 96555,
+      "bytes": 107279,
       "cases": [
         {
           "case": "clean",
@@ -488,7 +565,32 @@
           "sectors": 1,
           "events": 456,
           "outcome": "rejected",
-          "message": "Part of your line is missing. Draw one continuous lap."
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 475,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 470,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 470,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
           "case": "start-outside",
@@ -529,7 +631,7 @@
       "id": "canyon-south-rim",
       "version": 3,
       "file": "canyon-south-rim.json.gz",
-      "bytes": 162688,
+      "bytes": 179645,
       "cases": [
         {
           "case": "clean",
@@ -637,6 +739,35 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 502,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "south-rim-crossing"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 499,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "south-rim-crossing"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 499,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -703,7 +834,7 @@
       "id": "la-nights",
       "version": 5,
       "file": "la-nights.json.gz",
-      "bytes": 98525,
+      "bytes": 108434,
       "cases": [
         {
           "case": "clean",
@@ -799,6 +930,31 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 486,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 482,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 481,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -848,7 +1004,7 @@
       "id": "snowy-tahoe",
       "version": 6,
       "file": "snowy-tahoe.json.gz",
-      "bytes": 126758,
+      "bytes": 142195,
       "cases": [
         {
           "case": "clean",
@@ -942,6 +1098,31 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 458,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 453,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 452,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -980,7 +1161,7 @@
       "id": "capitan-yosemite",
       "version": 5,
       "file": "capitan-yosemite.json.gz",
-      "bytes": 155921,
+      "bytes": 171732,
       "cases": [
         {
           "case": "clean",
@@ -1102,6 +1283,39 @@
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 483,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "valley-creek-crest",
+            "sentinel-creek-crest",
+            "cathedral-creek-crest"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 480,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "valley-creek-crest",
+            "sentinel-creek-crest",
+            "cathedral-creek-crest"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 478,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
           "case": "start-outside",
           "sectors": 1,
           "events": 1,
@@ -1186,7 +1400,7 @@
       "id": "san-diego-fleet",
       "version": 6,
       "file": "san-diego-fleet.json.gz",
-      "bytes": 208895,
+      "bytes": 226325,
       "cases": [
         {
           "case": "clean",
@@ -1310,7 +1524,42 @@
           "sectors": 1,
           "events": 469,
           "outcome": "rejected",
-          "message": "Part of your line is missing. Draw one continuous lap."
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 486,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "carrier-a-crossing",
+            "destroyer-a-return",
+            "carrier-b-crossing",
+            "destroyer-b-return"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 483,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [
+            "carrier-a-crossing",
+            "destroyer-a-return",
+            "carrier-b-crossing",
+            "destroyer-b-return"
+          ],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 481,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
         },
         {
           "case": "start-outside",
@@ -1503,7 +1752,7 @@
       "id": "lax",
       "version": 6,
       "file": "lax.json.gz",
-      "bytes": 187270,
+      "bytes": 207383,
       "cases": [
         {
           "case": "clean",
@@ -1593,6 +1842,31 @@
           "case": "lift-too-early",
           "sectors": 1,
           "events": 553,
+          "outcome": "rejected",
+          "message": "Complete one lap and finish anywhere across the start/finish line."
+        },
+        {
+          "case": "lift-road-35",
+          "sectors": 1,
+          "events": 563,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-40",
+          "sectors": 1,
+          "events": 561,
+          "outcome": "accepted",
+          "hazards": 0,
+          "jumps": [],
+          "hopShortcuts": []
+        },
+        {
+          "case": "lift-road-41",
+          "sectors": 1,
+          "events": 561,
           "outcome": "rejected",
           "message": "Complete one lap and finish anywhere across the start/finish line."
         },

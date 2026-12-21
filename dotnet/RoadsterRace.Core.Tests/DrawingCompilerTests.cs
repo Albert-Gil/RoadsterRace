@@ -137,7 +137,7 @@ namespace RoadsterRace.Core.Tests
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             using var doc = JsonDocument.Parse(gzip);
             int total = 0, repairs = 0;
-            Assert.Equal(123, doc.RootElement.GetArrayLength());
+            Assert.Equal(144, doc.RootElement.GetArrayLength());
             foreach (var e in doc.RootElement.EnumerateArray())
             {
                 string id = e.GetProperty("id").GetString();
@@ -149,8 +149,8 @@ namespace RoadsterRace.Core.Tests
                 total += result.Samples.Length;
                 if (result.RemovedPoints > 0) repairs++;
             }
-            Assert.Equal(77348, total);
-            Assert.Equal(64, repairs);
+            Assert.Equal(91569, total);
+            Assert.Equal(65, repairs);
         }
     }
 }

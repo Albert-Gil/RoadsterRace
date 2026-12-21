@@ -1,5 +1,5 @@
-import { clamp, cumulative, distance, lerp, mix } from './geometry';
-import { DRAWING_RULES } from './route-cleanup';
+import { clamp, cumulative, distance, lerp, mix, modulo } from './geometry';
+import { DRAWING_RULES, projectCourse } from './route-cleanup';
 import type { DrawSample, Point, StartFinishGate, TrackDefinition } from './types';
 
 export const GATE_RULES = Object.freeze({ leadIn: 30, longitudinalTolerance: 1, lateralTolerance: 8, startBeyond: 8, finishLateral: 24, closeDistance: 40, blendDistance: 20 });
@@ -68,7 +68,7 @@ export function trimDrawing(samples: DrawSample[], track: TrackDefinition) {
   const start = drawingStart(samples, track);
   if (!start) return { ok: false as const, message: 'Cross the start line in the direction of the arrows.', point: track.start };
   const lap = [start.sample]; let tail: DrawSample[] = [];
-  let travelled = 0, ended = false;
+  let travelled = 0, ended = false, closing = false;
   for (let i = start.next; i < samples.length; i++) {
     const p = samples[i];
     const before = lap.at(-1)!, hit = crossing(before, p, track, GATE_RULES.finishLateral);
@@ -89,12 +89,27 @@ export function trimDrawing(samples: DrawSample[], track: TrackDefinition) {
       let k = lap.length - 1; while (k > 0 && distance(lap[k], last) < 10) k--;
       const pace = distance(lap[k], last) / Math.max(1, last.time - lap[k].time), end = projectSample(last, track);
       lap.push({ ...end, time: last.time + distance(last, end) / Math.max(0.004, pace) });
+      closing = true;
     }
   }
   // The first forward finish crossing ends the lap. Any later movement is display-only,
   // including a long detour, pause, reversal or another lap before the pointer is lifted.
   const time = lap[0].time;
-  return { ok: true as const, samples: lap.map(p => ({ ...p, time: p.time - time })), leadIn: start.leadIn, tail };
+  // `closing`: the last step is the synthetic early-lift closure onto the gate, not a recorded touch step.
+  return { ok: true as const, samples: lap.map(p => ({ ...p, time: p.time - time })), leadIn: start.leadIn, tail, closing };
+}
+
+/**
+ * Road left to drive from the end of a counted stroke to the start/finish line (OI-17, Q160 A): the course distance
+ * from the last sample's course position to the line, which sits at course progress 0. The course position is the
+ * lap-progress projection (`projectCourse`, as lap validation uses it, authored branches included), followed along
+ * the stroke from its first sample so that a point between two legs keeps the leg the line was on.
+ * Only consulted for an early-lift closing step longer than the lost-contact limit.
+ */
+export function roadLeftToLine(samples: Point[], track: TrackDefinition) {
+  let previous = projectCourse(samples[0], track);
+  for (let i = 1; i < samples.length; i++) previous = projectCourse(samples[i], track, { point: samples[i - 1], progress: previous.progress });
+  return modulo(track.length - previous.progress, track.length);
 }
 /** Adjust only the first/last 20 m. Zero lateral derivative at the gate gives a forward seam. */
 export function joinLap(samples: DrawSample[], track: TrackDefinition) {

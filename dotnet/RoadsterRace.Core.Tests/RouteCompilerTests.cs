@@ -123,7 +123,7 @@ namespace RoadsterRace.Core.Tests
             var cases = Cases();
             var last = new Dictionary<string, RouteResult>();
             int accepted = 0, hazardRoutes = 0, points = 0;
-            Assert.Equal(153, cases.Count);
+            Assert.Equal(183, cases.Count);
             foreach (var c in cases)
             {
                 string label = c.Id + "/" + c.Name + "#" + c.Step;
@@ -137,9 +137,9 @@ namespace RoadsterRace.Core.Tests
                 points += result.Route.Points.Count;
                 if (result.Route.Hazards != null) hazardRoutes++;
             }
-            Assert.Equal(103, accepted);
+            Assert.Equal(124, accepted);
             Assert.Equal(18, hazardRoutes);
-            Assert.Equal(103849, points);
+            Assert.Equal(124156, points);
 
             // The U0.4 index lists hazards, approved jumps and Hop lanes for each case's final route.
             using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "drawing-index.json")));
@@ -185,6 +185,29 @@ namespace RoadsterRace.Core.Tests
             var broken = c.Input.ToArray();
             broken[5] = new DrawSample(broken[5].Point, double.NaN);
             Assert.Equal("The drawing was interrupted. Please redraw your lap.", compiler.Compile(broken).Message);
+        }
+
+        // NET-02.2a.5.1 (OI-17, Q160 A): an early lift closes with up to 40 m of road left to the line, even when the
+        // synthetic closing step is over 32 m. Launchsite clean#0 prefixes from the NET-02.2a.5 review (road left
+        // 47.09, 42.45, 37.40, 33.30 and 31.89 m); a recorded 40 m mid-lap gap is still lost contact.
+        [Fact]
+        public void EarlyLiftClosesWithFortyMetresOfRoadLeft()
+        {
+            var compiler = Compilers()["orbital-launchyard"];
+            var clean = Cases().First(x => x.Id == "orbital-launchyard" && x.Name == "clean").Input;
+            const string incomplete = "Complete one lap and finish anywhere across the start/finish line.";
+            foreach (var (count, ok) in new[] { (440, false), (444, false), (448, true), (451, true), (452, true) })
+            {
+                var result = compiler.Compile(clean.Take(count).ToArray());
+                Assert.True(result.Ok == ok, count + ": " + result.Message);
+                if (!ok) Assert.Equal(incomplete, result.Message);
+            }
+            int from = clean.Length / 2 + 1, to = from;
+            while (Math.Sqrt(Math.Pow(clean[to].Point.X - clean[from].Point.X, 2) + Math.Pow(clean[to].Point.Z - clean[from].Point.Z, 2)) < 40) to++;
+            var gap = clean.Take(from + 1).Concat(clean.Skip(to)).ToArray();
+            Assert.Equal("Part of your line is missing. Draw one continuous lap.", compiler.Compile(gap).Message);
+            var lifted = clean.Take(from + 1).Concat(clean.Skip(to).Take(448 - to)).ToArray();
+            Assert.Equal("Part of your line is missing. Draw one continuous lap.", compiler.Compile(lifted).Message);
         }
     }
 }

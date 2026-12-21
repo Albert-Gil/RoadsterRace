@@ -97,7 +97,7 @@ const documentation: Record<string, Record<string, Unit>> = {
     lateralTolerance: ['m', 'Start tolerance beyond each end of the gate'],
     startBeyond: ['m', 'Drawing may also start this far past the line'],
     finishLateral: ['m', 'A finish crossing counts this far beyond each end of the gate'],
-    closeDistance: ['m', 'Lifting up to this far before the line still closes the lap onto it'],
+    closeDistance: ['m', 'Lifting with up to this much road left before the line (measured along the course) still closes the lap onto it; that closing step is never treated as lost contact'],
     blendDistance: ['m', 'Length blended at each end of the lap'],
   },
   SHORTCUT_RULES: {

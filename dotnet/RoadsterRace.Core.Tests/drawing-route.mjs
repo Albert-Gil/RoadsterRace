@@ -72,7 +72,7 @@ function collect() {
   } finally {
     DrawingSession.prototype.end = end;
   }
-  assert.equal(traces, 163);
+  assert.equal(traces, 193);
   return cases;
 }
 
@@ -138,5 +138,5 @@ if (isMainThread) {
   const json = JSON.stringify(vectors, (_, v) => Object.is(v, -0) ? JSON.rawJSON('-0') : v);
   if (process.argv.includes('--write')) writeFileSync(path, gzipSync(json, { level: 9 }));
   else assert.ok(gunzipSync(readFileSync(path)).toString() === json, 'Stale stage B vectors');
-  console.log({ traces: 163, compiles: cases.length, accepted, hazardRoutes, points, nativeDigestDifferences: differences.length, maxDelta });
+  console.log({ traces: 193, compiles: cases.length, accepted, hazardRoutes, points, nativeDigestDifferences: differences.length, maxDelta });
 }

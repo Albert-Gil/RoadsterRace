@@ -194,7 +194,7 @@ Derived: level-ground manual hop peak 8.028 m and airtime 0.944 s. Santa Monica 
 | `lateralTolerance` | 8 | m | Start tolerance beyond each end of the gate |
 | `startBeyond` | 8 | m | Drawing may also start this far past the line |
 | `finishLateral` | 24 | m | A finish crossing counts this far beyond each end of the gate |
-| `closeDistance` | 40 | m | Lifting up to this far before the line still closes the lap onto it |
+| `closeDistance` | 40 | m | Lifting with up to this much road left before the line (measured along the course) still closes the lap onto it; that closing step is never treated as lost contact |
 | `blendDistance` | 20 | m | Length blended at each end of the lap |
 
 ## SHORTCUT_RULES

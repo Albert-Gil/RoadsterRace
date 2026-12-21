@@ -56,6 +56,16 @@ namespace RoadsterRace.Core.Route
             return points;
         }
 
+        // roadLeftToLine (src/core/start-finish.ts): course distance from the last of the first `count` samples to the
+        // line at course progress 0, using the lap-progress projection followed along the stroke from its first sample.
+        private double RoadLeftToLine(IReadOnlyList<DrawSample> samples, int count)
+        {
+            var previous = course.Project(samples[0].Point);
+            for (int i = 1; i < count; i++)
+                previous = course.Project(samples[i].Point, (samples[i - 1].Point, previous.Progress));
+            return Modulo(track.Length - previous.Progress, track.Length);
+        }
+
         // Lap-level checks only: the right direction, enough of the circuit and one lap.
         // Also returns each point's unwrapped circuit distance from the first point.
         private (RouteResult Error, double[] Course) ValidateLap(IReadOnlyList<TrackPoint> points)
@@ -130,9 +140,16 @@ namespace RoadsterRace.Core.Route
             if (trimmed.Error != null) return trimmed.Error;
             var counted = trimmed.Samples;
             // A finger cannot cover this much ground between two touch events: the stroke lost contact.
-            for (int i = 1; i < counted.Length; i++)
-                if (Distance(counted[i - 1].Point, counted[i].Point) > track.RoadWidth * LongestStepRoadWidths)
+            // The synthetic early-lift closing step is not a touch step: it is judged by the road left instead (OI-17).
+            double longestStep = track.RoadWidth * LongestStepRoadWidths;
+            int recorded = counted.Length - (trimmed.Closing ? 1 : 0);
+            for (int i = 1; i < recorded; i++)
+                if (Distance(counted[i - 1].Point, counted[i].Point) > longestStep)
                     return RouteResult.Fail("Part of your line is missing. Draw one continuous lap.", counted[0].Point);
+            // A closing step over the limit closes the lap only with at most CloseDistance of road left to the line.
+            if (trimmed.Closing && Distance(counted[recorded - 1].Point, counted[recorded].Point) > longestStep &&
+                RoadLeftToLine(counted, recorded) > StartFinish.CloseDistance)
+                return RouteResult.Fail("Complete one lap and finish anywhere across the start/finish line.", counted[recorded - 1].Point);
             // Pause compression keeps the sample count.
             if (counted.Length < 12) return RouteResult.Fail("Draw all the way around the circuit.");
             var prepared = stageA.Prepare(counted);

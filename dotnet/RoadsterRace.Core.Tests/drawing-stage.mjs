@@ -9,9 +9,9 @@ import { canonical, decodeEvents, isFullCase, registeredTracks, replay } from '.
 import { runDeterministicTask } from '../../tools/determinism/harness.ts';
 import { DrawingSession } from '../../src/drawing/session.ts';
 import { trimDrawing } from '../../src/core/start-finish.ts';
-import { distance } from '../../src/core/geometry.ts';
+import { continuityError } from '../../src/core/route.ts';
 import { annotateRoad } from '../../src/core/elevation.ts';
-import { cleanDrawnRoute, DRAWING_RULES } from '../../src/core/route-cleanup.ts';
+import { cleanDrawnRoute } from '../../src/core/route-cleanup.ts';
 import { compressDrawingPauses, gestureSpeeds, prepareDrawingSamples } from '../../src/core/drawing-pace.ts';
 
 function stage(track, input) {
@@ -54,8 +54,7 @@ function collect() {
         assert.ok(canonical(result) === canonical(item.expected), track.id + '/' + item.id);
         for (const step of result.filter(s => s.kind === 'compile')) {
           const trimmed = trimDrawing(requests.shift(), track);
-          if (!trimmed.ok || trimmed.samples.some((p, i, a) => i &&
-            distance(p, a[i - 1]) > track.roadWidth * DRAWING_RULES.longestStepRoadWidths)) {
+          if (!trimmed.ok || continuityError(trimmed, track)) {
             assert.equal(step.result.ok, false);
             continue;
           }
@@ -76,9 +75,9 @@ function collect() {
   } finally {
     DrawingSession.prototype.end = end;
   }
-  assert.equal(traces, 163);
-  assert.equal(accepted, 103);
-  assert.equal(cases.length, 123);
+  assert.equal(traces, 193);
+  assert.equal(accepted, 124);
+  assert.equal(cases.length, 144);
   return cases;
 }
 
@@ -132,5 +131,5 @@ if (isMainThread) {
   const json = JSON.stringify(vectors, (_, v) => Object.is(v, -0) ? JSON.rawJSON('-0') : v);
   if (process.argv.includes('--write')) writeFileSync(path, gzipSync(json, { level: 9 }));
   else assert.ok(gunzipSync(readFileSync(path)).toString() === json, 'Stale stage A vectors');
-  console.log({ traces: 163, prepared: cases.length, count, repairs, maxDelta, maxSeconds });
+  console.log({ traces: 193, prepared: cases.length, count, repairs, maxDelta, maxSeconds });
 }
