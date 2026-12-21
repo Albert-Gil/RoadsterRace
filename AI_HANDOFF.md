@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-21 | Record owner approval of the NET-02.2a.5.1 plan (Q169–Q172) | `docs/plans/pending/early-lift-closure.md`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Claude Code (PM) — NET-02.2a.5.1 plan approved (Q169–Q172 A)
+
+- **Commits.** Claim `cfe9d75` on `af6133c`, approval record `666b357`, then this release. All `[skip ci]`, docs only, no
+  deployment. The `tools/launch-codex.ps1` edit is untouched (Q165 B).
+- **Completed.** The owner approved the [plan](docs/plans/pending/early-lift-closure.md) with the recommended answers.
+  Q169 A keep compiler 21, gated on byte-identical output for every currently accepted line. Q170 A add 35/40/41 m U0.4
+  cases. Q171 A the drafted AGENTS.md wording. Q172 A one Netcode turn with one-off permission for the listed
+  Developer files, the C# route port and `dotnet/**`. Recorded in the plan, U2 row, OI-17 and the PROGRESS decision log.
+  The plan row left the queue; NET-02.2a.5.1.1 is row 5.
+- **Checks.** Links and anchors in changed docs, `git diff --check`. Code checks reused from `121a9c1` (no code changed).
+- **Open.** Q149, NET-02.3.2/F10, Q-NET-4, U2.0.1/.2, U2.1-G, OI-16, OI-17.
+- **Next action.** Queue row 1: Netcode (Claude Code, Sonnet High) writes the NET-02.2b.1 Q149 memo
+  ([U2 plan](docs/plans/pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints)); start with
+  `claude --agent netcode`.
 
 ### 2026-12-21 — Claude Code (PM) — NET-02.2a.5.1 plan drafted
 
