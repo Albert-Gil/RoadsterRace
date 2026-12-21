@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-21 | U2.REV-1 F1–F3 author responses: CLI full-race validation, preceding snapshot on length mismatch, finish-guarded test loops | `unity/Assets/RoadsterRace/Core/Simulation/FirstDivergence.cs`, `dotnet/RoadsterRace.Divergence/**`, `dotnet/RoadsterRace.Core.Tests/**`, review response section, U2 plan NET-02.2a/U2.REV-1 rows, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
+| Claude Code (Netcode) | 2026-12-21 | U2.REV-1 F1–F3 author responses: CLI full-race validation, preceding snapshot on length mismatch, finish-guarded test loops | `unity/Assets/RoadsterRace/Core/Simulation/FirstDivergence.cs`, `dotnet/RoadsterRace.Divergence/**`, `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/README.md` (replay section), review response section, U2 plan NET-02.2a/U2.REV-1 rows, `docs/plans/PROGRESS.md` row 1, AI_HANDOFF.md |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
