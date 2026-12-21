@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Developer) | 2026-12-21 | GAME-06.5.2 F2/F3 browser-test corrections | `AI_HANDOFF.md`, approved specs and `tests/browser/ui.ts`, existing review and plan evidence |
+| none | 2026-12-21 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-21 — Codex (Developer) — GAME-06.5.2 browser checks verified
+
+- **Commits.** Claim `bbda7fd`, browser tests and evidence `fffc2c1`, then this release. The test and release commits
+  publish together. This push starts the Pages verification and deployment workflow and the unsigned iOS test build.
+  The Render server contract is unchanged.
+- **Completed.** [F2 and F3 responses](docs/reviews/2026-12-16-claude-game-06.md#response-by-the-authors-of-the-reviewed-work).
+  The racing specs use `REAL_SPEED` and failed phase waits report the available pause reason. The Solo Race spec
+  observed a user pause inside the active three-second ghost window, verified that both clocks froze for 300 ms, and
+  checked expiry and restart. Tahoe finished four drivers and resumed the exact six saved rounds.
+- **Checks.** All 15 targeted browser cases passed, including Fleet, all nine LAX cases, the multiplayer ghost/rematch
+  reference, Roadster Model and the Tahoe rider. `pnpm typecheck`, `pnpm test` (1,792 passed, 19 skipped), `pnpm build`,
+  `pnpm test:legacy` (30 fixtures match HEAD) and `git diff --check` passed. Cold startups hit the 180 s limit. The pass
+  used warmed Vite with file watching disabled, Chrome D3D11 and one worker. LAX solo recorded video with Playwright
+  ffmpeg. Local duel and physical-device tests were not run.
+  [Verification and environment](docs/plans/pending/starting-ghost-duration.md#game-0652-verification-2026-12-21-developer).
+- **Open.** OI-12/13/14 remain open. GAME-06.3 remains with U2. GAME-06.5.3 (F4) stays deferred under Q164 A.
+- **Next action.** PM records GAME-06.5.2 completion and advances the [Next queue](docs/plans/PROGRESS.md#next-queue)
+  to NET-02.5.1.
 
 ### 2026-12-21 — Claude Code (PM) — GAME-06.5.1 recorded; GAME-06.5.2 is next
 
