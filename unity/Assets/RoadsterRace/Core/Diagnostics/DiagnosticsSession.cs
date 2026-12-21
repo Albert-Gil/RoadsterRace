@@ -25,6 +25,7 @@ namespace RoadsterRace.Core.Diagnostics
         private double _lastProbeMs;
         private PresentSampler _presents;
         private FrameWorkSampler _work;
+        private SimulationSampler _simulation;
         private readonly List<Probe> _runProbes = new List<Probe>();
         private Probe _runTenMinute;
         private long? _peakFootprint;
@@ -115,6 +116,7 @@ namespace RoadsterRace.Core.Diagnostics
             int? target = environment != null ? environment.TargetFrameRate : null;
             _sampler = new FrameSampler(target);
             _work = new FrameWorkSampler();
+            _simulation = new SimulationSampler();
             _presents = presentMs.HasValue ? new PresentSampler(target) : null;
             _runProbes.Clear();
             _runTenMinute = null;
@@ -197,6 +199,9 @@ namespace RoadsterRace.Core.Diagnostics
             _work?.Add(work);
         }
 
+        /// <summary>The simulation of the run now going; null when none is.</summary>
+        public SimulationSampler Simulation => _simulation;
+
         /// <summary>Wall-clock epoch ms minus the frame clock and minus the display clock, to stamp stalls.</summary>
         public void SetEpochOffsets(double frameClock, double? presentClock)
         {
@@ -254,6 +259,7 @@ namespace RoadsterRace.Core.Diagnostics
             _sampler = null;
             _presents = null;
             _work = null;
+            _simulation = null;
             _context = null;
             _start = null;
             _startEnvironment = null;
@@ -309,6 +315,7 @@ namespace RoadsterRace.Core.Diagnostics
                 TenMinute = _runTenMinute,
                 Presentation = _presents?.Summary(),
                 Work = _work.Summary(),
+                Simulation = _simulation.Summary(),
                 Memory = MemorySummary.From(probes, _record.ActiveMs, _peakFootprint),
                 InProgress = inProgress,
             };

@@ -22,6 +22,7 @@ namespace RoadsterRace.Tests.EditMode
             "races[].frames.countdownFrames", "races[].frames.otherFrames", "races[].frames.coveredFrames",
             "races[].frames.coveredMs", "races[].frames.lateStart", "races[].frames.lateVisible",
             "races[].frames.peakDrawCalls", // Synthetic fixture has no GPU counter.
+            "races[].simulation", // The fixture is a replay run.
         };
 
         private static string[] RequiredPaths()
@@ -166,6 +167,35 @@ namespace RoadsterRace.Tests.EditMode
                 Assert.AreEqual(At(before, "scope", scope), At(now, "scope", scope), "a U1.7 definition changed: " + scope);
             }
             Assert.Greater((double)At(before, "races", 0, "frames", "frameP95Ms"), 0);
+        }
+
+        [Test]
+        public void ASimulatedRunExportsItsStepTimesAndRacesAndAReplayRunSaysItHasNone()
+        {
+            var session = new DiagnosticsSession("test",EpochBase);
+            session.SetDevice(Device());
+            session.BeginRun(Context(),Reading(),Environment(),EpochBase);
+            for (int i = 1; i <= 100; i++) session.Simulation.Step(i);
+            session.Simulation.Dropped(12.5);
+            session.Simulation.Race(new SimulatedRace { Id = "race", Difficulty = "easy", Ticks = 100, RecordedTicks = 90, FinishTimes = new double?[] { 1.25,null } });
+            session.Simulation.Race(new SimulatedRace { Id = "alone", Ticks = 5, RecordedTicks = 5, FinishTimes = new double?[] { 1 } });
+            session.EndRun(Reading(),Environment(),EpochBase+1);
+            session.BeginRun(Context(),Reading(),Environment(),EpochBase+2);
+            session.EndRun(Reading(),Environment(),EpochBase+3);
+            Assert.IsNull(session.Simulation);
+            string json = DiagnosticsExport.ToJson(session.Record);
+            AssertEveryFieldFilledOrMarked(json);
+            Dictionary<string, object> root = Parse(json);
+            Assert.AreEqual(100.0,At(root,"races",0,"simulation","ticks"));
+            Assert.AreEqual(50.0,At(root,"races",0,"simulation","stepUs","p50"));
+            Assert.AreEqual(95.0,At(root,"races",0,"simulation","stepUs","p95"));
+            Assert.AreEqual(99.0,At(root,"races",0,"simulation","stepUs","p99"));
+            Assert.AreEqual(100.0,At(root,"races",0,"simulation","stepUs","max"));
+            Assert.AreEqual(12.5,At(root,"races",0,"simulation","droppedMs"));
+            Assert.AreEqual("easy",At(root,"races",0,"simulation","results",0,"difficulty"));
+            Assert.AreEqual(90.0,At(root,"races",0,"simulation","results",0,"recordedTicks"));
+            Assert.AreEqual(1.25,At(root,"races",0,"simulation","results",0,"finishTimes",0));
+            Assert.IsNull(At(root,"races",1,"simulation"));
         }
 
         [Test]

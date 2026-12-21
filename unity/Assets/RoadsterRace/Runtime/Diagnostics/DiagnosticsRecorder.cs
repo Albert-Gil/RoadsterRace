@@ -98,6 +98,9 @@ namespace RoadsterRace.Runtime.Diagnostics
             _session.SetGameplay(active, PresentNow());
         }
 
+        /// <summary>The open run's simulation figures (U2.2.2); null between runs and before the first frame.</summary>
+        public SimulationSampler Simulation => _session?.Simulation;
+
         /// <param name="live">The C# simulation moves the cars (U2.2) instead of a recorded trajectory.</param>
         public void SetReplay(string id, string name, int cars, string tier, float scale, long loadMs = 0, bool live = false)
         {

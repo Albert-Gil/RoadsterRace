@@ -1,4 +1,6 @@
 using System;
+using System.Diagnostics;
+using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Simulation;
 
@@ -6,7 +8,7 @@ namespace RoadsterRace.Core.Host
 {
     /// <summary>
     /// U2.2.1: runs one scripted race a tick at a time and keeps the last two car poses for display. The host reads the
-    /// simulation and never writes to it: the only inputs are the recorded presses.
+    /// simulation and never writes to it: the only inputs are the recorded presses and the CPU drivers (U2.2.2).
     /// </summary>
     public sealed class RaceHost
     {
@@ -14,6 +16,7 @@ namespace RoadsterRace.Core.Host
         public const double SnapDistance = 2;
 
         private readonly CarPose[] _previous, _current;
+        private readonly ComputerController _computers;
         private int _press;
 
         public ScriptedRace Script { get; }
@@ -24,35 +27,45 @@ namespace RoadsterRace.Core.Host
         {
             var human = script.Compiler.Compile(race.Line);
             if (!human.Ok) throw new InvalidOperationException($"{race.Id}: {human.Message}");
-            return new[] { human.Route };
+            var routes = new CompiledRoute[race.Cars];
+            routes[0] = human.Route;
+            for (int i = 1; i < routes.Length; i++)
+                routes[i] = ComputerPlanner.Plan(script.Compiler, race.Difficulty.Value, i - 1, race.Seed);
+            return routes;
         }
 
         public RaceHost(RaceScript script, ScriptedRace race, CompiledRoute[] routes)
         {
             Script = race;
             Race = new LocalRace(routes, script.Track, script.Queries, race.Laps, race.GridRotation);
+            if (race.Difficulty.HasValue) _computers = new ComputerController(Race);
             _previous = new CarPose[Race.Cars.Count];
             _current = new CarPose[Race.Cars.Count];
             for (int i = 0; i < _current.Length; i++) _previous[i] = _current[i] = Read(i, 0);
         }
 
         public int Tick => (int)Race.Tick;
+        /// <summary>Time the last <see cref="Step"/> spent in the simulation: presses, CPU drivers, race step and events.</summary>
+        public double StepMicroseconds { get; private set; }
 
         /// <summary>Every car finished, or the race ran to twice its recorded length (it no longer follows the recording).</summary>
         public bool Finished => Race.Finished || Tick >= 2 * Script.Ticks;
 
-        /// <summary>One 60 Hz tick: the presses recorded for it, then the simulation step.</summary>
+        /// <summary>One 60 Hz tick: the presses recorded for it, the CPU drivers (Q180 A order), then the simulation step.</summary>
         public void Step()
         {
             if (Finished) return;
+            long start = Stopwatch.GetTimestamp();
             for (; _press < Script.Presses.Count && Script.Presses[_press].Tick <= Race.Tick; _press++)
             {
                 var press = Script.Presses[_press];
                 if (press.Ability == "hop") Race.PressHop(press.Seat);
                 else Race.PressThrust(press.Seat);
             }
+            _computers?.Step();
             Race.Step();
             Race.DrainEvents();
+            StepMicroseconds = (Stopwatch.GetTimestamp() - start) * 1e6 / Stopwatch.Frequency;
             for (int i = 0; i < _current.Length; i++)
             {
                 _previous[i] = _current[i];

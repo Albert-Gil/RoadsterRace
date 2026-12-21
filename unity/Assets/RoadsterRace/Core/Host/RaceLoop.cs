@@ -29,6 +29,8 @@ namespace RoadsterRace.Core.Host
         public int CountdownSeconds => Phase == RacePhase.Countdown ? (_left + 59) / 60 : 0;
         public double DroppedSeconds => _clock.DroppedSeconds;
 
+        /// <summary>Raised after every simulated tick.</summary>
+        public event Action<RaceHost> Stepped;
         /// <summary>Raised when a race ends, before its results show.</summary>
         public event Action<RaceHost> RaceEnded;
 
@@ -66,6 +68,7 @@ namespace RoadsterRace.Core.Host
                     break;
                 case RacePhase.Racing:
                     Host.Step();
+                    Stepped?.Invoke(Host);
                     if (!Host.Finished) break;
                     Completed++;
                     Phase = RacePhase.Results;

@@ -113,6 +113,34 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void FourCarsRunBackToBackRacesAsRecordedWithStepTimes()
+        {
+            var races = Script.Races.Where(r=>r.Cars == 4).ToArray();
+            var plan = System.Diagnostics.Stopwatch.StartNew();
+            var loop = new RaceLoop(Script,races);
+            plan.Stop();
+            var steps = new Core.Diagnostics.SampleSeries();
+            var ended = new System.Collections.Generic.List<RaceHost>();
+            loop.Stepped += host => steps.Add(host.StepMicroseconds);
+            loop.RaceEnded += ended.Add;
+            var frames = new System.Random(11);
+            // Four races: the rotation starts again with the first one, on the routes planned once.
+            for (int i = 0; ended.Count < 4 && i < 200000; i++) loop.Advance(ended.Count == 1 ? 1/60.0 : .001+frames.NextDouble()*.09);
+            Assert.AreEqual(4,ended.Count);
+            for (int i = 0; i < 4; i++)
+            {
+                var host = ended[i];
+                Assert.AreSame(races[i%3],host.Script);
+                Assert.AreEqual(host.Script.Ticks,host.Tick,host.Script.Id);
+                CollectionAssert.AreEqual(host.Script.FinishTimes,host.Race.Cars.Select(c=>c.State.FinishTime.Value),host.Script.Id);
+            }
+            var s = steps.Summary();
+            Assert.AreEqual(ended.Sum(h=>h.Tick),s.Count);
+            Assert.Greater(s.P50.Value,0);
+            Debug.Log(FormattableString.Invariant($"[U2.2.2] {s.Count} ticks, step us p50 {s.P50:0.0} p95 {s.P95:0.0} p99 {s.P99:0.0} max {s.Max:0.0}; planning three races {plan.ElapsedMilliseconds} ms"));
+        }
+
+        [Test]
         public void PosesInterpolateBetweenTicksWithoutTouchingTheRace()
         {
             var host = Host(Script.Races[0]);

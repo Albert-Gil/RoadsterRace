@@ -36,7 +36,8 @@ namespace RoadsterRace.Runtime
         private Transform _gate;
         private Vector2 _screen;
         private ScreenOrientation _orientation;
-        private double _elapsed;
+        private double _elapsed, _droppedSeconds;
+        private bool _gameplay = true;
         private bool _mergingDisabled, _paused, _unfocused;
         private string _message = "";
         private float _until;
@@ -105,7 +106,7 @@ namespace RoadsterRace.Runtime
                     _scenery.Attach(_venue,part.Mesh,cast: true);
             }
             _elapsed = 0;
-            Live = null;
+            StopLive();
             RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
         }
 
@@ -119,13 +120,42 @@ namespace RoadsterRace.Runtime
         {
             double start = Time.realtimeSinceStartupAsDouble;
             _elapsed = 0;
-            Live = null;
+            StopLive();
             if (live)
             {
                 _script ??= LoadScript();
                 Live = new RaceLoop(_script,_script.Races.Where(r => r.Cars == CarCount).ToArray());
+                Live.Stepped += host => DiagnosticsRecorder.Instance?.Simulation?.Step(host.StepMicroseconds);
+                Live.RaceEnded += RecordRace;
             }
             RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
+        }
+
+        private void StopLive()
+        {
+            Live = null;
+            _droppedSeconds = 0;
+            SetGameplay(true);
+        }
+
+        // Q157: the countdown and the race are measured, the results pause is not.
+        private void SetGameplay(bool active)
+        {
+            if (_gameplay == active) return;
+            _gameplay = active;
+            if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetGameplay(active);
+        }
+
+        private static void RecordRace(RaceHost host)
+        {
+            DiagnosticsRecorder.Instance?.Simulation?.Race(new SimulatedRace
+            {
+                Id = host.Script.Id,
+                Difficulty = host.Script.Difficulty?.ToString().ToLowerInvariant(),
+                Ticks = host.Tick,
+                RecordedTicks = host.Script.Ticks,
+                FinishTimes = host.Race.Cars.Select(car => car.State.FinishTime).ToArray(),
+            });
         }
 
         private static RaceScript LoadScript()
@@ -139,9 +169,8 @@ namespace RoadsterRace.Runtime
             CarCount = cars;
             _elapsed = 0;
             for (int i = 0; i < _views.Length; i++) _views[i].Show(i < cars);
-            // Until the CPU drivers arrive (U2.2.2) only one car can be simulated.
-            Live = null;
-            RecordSetup();
+            if (Live != null) SetLive(true);
+            else RecordSetup();
         }
 
         private void Reframe()
@@ -190,6 +219,7 @@ namespace RoadsterRace.Runtime
 
         private void OnDestroy()
         {
+            SetGameplay(true);
             _rendering?.Dispose();
             _scenery?.Dispose();
             _assets?.Dispose();
@@ -270,7 +300,6 @@ namespace RoadsterRace.Runtime
                     Notice(Course.Name);
                     break;
                 case Control.Live:
-                    if (Live == null && CarCount > 1) SetCars(1);
                     SetLive(Live == null);
                     break;
                 case Control.Refresh:
@@ -340,6 +369,12 @@ namespace RoadsterRace.Runtime
         private void PresentLive()
         {
             if (!_paused) Live.Advance(Time.deltaTime);
+            if (Live.DroppedSeconds > _droppedSeconds)
+            {
+                DiagnosticsRecorder.Instance?.Simulation?.Dropped((Live.DroppedSeconds-_droppedSeconds)*1000);
+                _droppedSeconds = Live.DroppedSeconds;
+            }
+            SetGameplay(Live.Phase != RacePhase.Results);
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = Live.Pose(i);
@@ -348,8 +383,13 @@ namespace RoadsterRace.Runtime
             }
         }
 
-        private string LiveStatus() => Live == null ? "" : Live.Phase == RacePhase.Countdown
-            ? Live.CountdownSeconds.ToString() : Live.Phase == RacePhase.Results ? "Race " + Live.Completed + " done" : "";
+        private string LiveStatus()
+        {
+            if (Live == null || Live.Phase == RacePhase.Racing) return "";
+            if (Live.Phase == RacePhase.Results) return "Race " + Live.Completed + " done";
+            var difficulty = Live.Host.Script.Difficulty;
+            return (difficulty.HasValue ? difficulty + " · " : "") + Live.CountdownSeconds;
+        }
 
         private void OnGUI()
         {

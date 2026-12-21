@@ -64,10 +64,17 @@ namespace RoadsterRace.Core.Diagnostics
             "Frame metrics and active time cover active gameplay (countdown and racing). Intervals touching menus or results are counted in "
             + "excludedIntervals and excludedMs only. The replay scenes have no menus, so there everything is active.";
 
+        public static readonly string ScopeSimulation =
+            "races[].simulation: runs whose mode is live-simulation-N move the cars with the C# simulation, not a replay (scope.frames describes the replay runs). "
+            + "stepUs: microseconds of main-thread time per 60 Hz tick for the scripted presses, the CPU drivers and the race step, nearest-rank percentiles; "
+            + "drawing is not included. droppedMs: time discarded after long frames, which slows a race on the clock and never changes its result. "
+            + "results: each race that ended in the run, with finish times in race seconds.";
+
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 
         private const string NoPresent = "No display interval was recorded in this run.";
         private const string NoGpu = "No GPU time was reported in this run.";
+        private const string NoStep = "No tick was simulated in this run.";
         private const string NoWindow = "The run was too short for this window, or the platform reports no footprint.";
 
         private static readonly Dictionary<string, string> Reasons = new Dictionary<string, string>
@@ -105,6 +112,13 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].cpuGpu.gpu.p95Ms"] = NoGpu,
             ["races[].cpuGpu.gpu.p99Ms"] = NoGpu,
             ["races[].cpuGpu.gpu.maxMs"] = NoGpu,
+            ["races[].simulation"] = "The cars followed a recorded trajectory in this run.",
+            ["races[].simulation.stepUs.p50"] = NoStep,
+            ["races[].simulation.stepUs.p95"] = NoStep,
+            ["races[].simulation.stepUs.p99"] = NoStep,
+            ["races[].simulation.stepUs.max"] = NoStep,
+            ["races[].simulation.results[].difficulty"] = "The race had no CPU drivers.",
+            ["races[].simulation.results[].finishTimes[]"] = "The car did not finish.",
             ["races[].memory.sustainedBytes"] = NoWindow,
             ["races[].memory.earlyMeanBytes"] = NoWindow,
             ["races[].memory.lateMeanBytes"] = NoWindow,
@@ -224,7 +238,8 @@ namespace RoadsterRace.Core.Diagnostics
                     .Add("presentation", ScopePresentation)
                     .Add("cpuGpu", ScopeCpuGpu)
                     .Add("missedAndStalls", ScopeMissed)
-                    .Add("memory", ScopeRunMemory));
+                    .Add("memory", ScopeRunMemory)
+                    .Add("simulation", ScopeSimulation));
         }
 
         private static JObj BuildInkLatency(InkLatencyProbe probe)
@@ -359,7 +374,35 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("tenMinute", run.TenMinute != null ? BuildProbe(run.TenMinute) : null)
                 .Add("presentation", BuildPresentation(run.Presentation))
                 .Add("cpuGpu", BuildWork(run.Work))
-                .Add("memory", BuildMemory(run.Memory ?? new MemorySummary()));
+                .Add("memory", BuildMemory(run.Memory ?? new MemorySummary()))
+                .Add("simulation", BuildSimulation(run.Simulation));
+        }
+
+        private static JObj BuildSimulation(SimulationSummary s)
+        {
+            if (s == null)
+            {
+                return null;
+            }
+            var results = new List<object>();
+            foreach (SimulatedRace race in s.Races)
+            {
+                results.Add(new JObj()
+                    .Add("id", race.Id)
+                    .Add("difficulty", race.Difficulty)
+                    .Add("ticks", race.Ticks)
+                    .Add("recordedTicks", race.RecordedTicks)
+                    .Add("finishTimes", race.FinishTimes.Select(t => (object)t).ToList()));
+            }
+            return new JObj()
+                .Add("ticks", s.Step.Count)
+                .Add("stepUs", new JObj()
+                    .Add("p50", Round(s.Step.P50))
+                    .Add("p95", Round(s.Step.P95))
+                    .Add("p99", Round(s.Step.P99))
+                    .Add("max", Round(s.Step.Max)))
+                .Add("droppedMs", Round(s.DroppedMs))
+                .Add("results", results);
         }
 
         /// <summary>The U2.0 fields the Update and display intervals share.</summary>

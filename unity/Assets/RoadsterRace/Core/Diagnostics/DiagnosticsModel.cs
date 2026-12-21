@@ -163,6 +163,8 @@ namespace RoadsterRace.Core.Diagnostics
         /// <summary>CPU and GPU frame times; null when the engine reported none.</summary>
         public FrameWorkSummary Work;
         public MemorySummary Memory;
+        /// <summary>U2.2.2: step times and races of the C# simulation; null in a replay run.</summary>
+        public SimulationSummary Simulation;
         /// <summary>True when this entry was taken from a run still going (an autosave), not ended by the owner.</summary>
         public bool InProgress;
     }

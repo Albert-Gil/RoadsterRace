@@ -1,4 +1,7 @@
 using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Runtime;
@@ -103,6 +106,61 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Tap(Control.Live);
             Assert.IsNull(_scene.Live);
             Assert.Less(_scene.ReplayTime,1);
+        }
+
+        [UnityTest]
+        public IEnumerator FourCarsRaceBackToBackAtMediumAndExportTheStepTimes()
+        {
+            Assert.AreEqual(4,_scene.CarCount);
+            var recorder = DiagnosticsRecorder.Instance;
+            Time.captureDeltaTime = 1/60f;
+            yield return Tap(Control.Live);
+            var live = _scene.Live;
+            var ended = new List<RaceHost>();
+            live.RaceEnded += ended.Add;
+            // A different frame rate for each race.
+            foreach (float frame in new[] { 1/60f,1/24f,1/13f })
+            {
+                Time.captureDeltaTime = frame;
+                int race = ended.Count;
+                yield return Until(() => ended.Count > race,4000);
+                Assert.AreEqual(RacePhase.Results,live.Phase);
+                Assert.IsFalse(recorder.Session.Gameplay,"results are not gameplay");
+                for (int seat = 0; seat < 4; seat++)
+                {
+                    var pose = live.Pose(seat);
+                    Assert.AreEqual(pose.X,_scene.transform.Find("Roadster " + (seat+1)).position.x,.001f);
+                }
+                yield return Until(() => live.Phase == RacePhase.Countdown,400);
+                Assert.IsTrue(recorder.Session.Gameplay,"the countdown is");
+            }
+            foreach (var host in ended)
+            {
+                Assert.AreEqual(host.Script.Ticks,host.Tick,host.Script.Id);
+                CollectionAssert.AreEqual(host.Script.FinishTimes,host.Race.Cars.Select(c=>c.State.FinishTime.Value),host.Script.Id);
+            }
+            CollectionAssert.AreEqual(new[] { "Easy","Normal","Hard" },ended.Select(h=>h.Script.Difficulty.ToString()));
+            var export = recorder.Export(false);
+            File.Delete(export.Path);
+            Directory.CreateDirectory("Builds");
+            File.WriteAllText("Builds/u22-headless.json",export.Json);
+            var run = recorder.Session.Record.Runs.Last();
+            Assert.AreEqual("live-simulation-4",run.Context.Mode);
+            Assert.AreEqual("Medium",run.Context.Choice);
+            Assert.AreEqual(4,run.Context.Cars);
+            Assert.AreEqual(3,run.Simulation.Races.Count);
+            Assert.AreEqual(ended.Sum(h=>h.Tick),run.Simulation.Step.Count);
+            Assert.Greater(run.Simulation.Step.P95.Value,0);
+            Assert.AreEqual(0,run.Simulation.DroppedMs);
+            Assert.Greater(run.Frames.ExcludedIntervals,0);
+            StringAssert.Contains("\"stepUs\"",export.Json);
+
+            // Switching to one car starts its own race; leaving the circuit ends the simulation.
+            yield return Tap(Control.Cars);
+            Assert.AreEqual("snowy-tahoe-1p-1l",_scene.Live.Host.Script.Id);
+            yield return Tap(Control.Circuit);
+            Assert.IsNull(_scene.Live);
+            Assert.IsFalse(_scene.Course.Tahoe);
         }
     }
 }
