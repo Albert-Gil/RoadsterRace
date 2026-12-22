@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Unity) | 2026-12-22 | U2.0.2 first-stable-frame measurement readiness (owner Q186 A) | `unity/Assets/RoadsterRace/` (Core/Runtime diagnostics, `RoadsterPresentProbe.mm`, `BootstrapInfo.cs`, Tests), new `unity/Tools/first-stable-frame.mjs` and its test, `unity/README.md`, U2 delivery plan and evidence, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
