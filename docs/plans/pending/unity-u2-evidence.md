@@ -1018,3 +1018,30 @@ Canyon South Rim, Snowy Tahoe or Santa Monica.
 
 In the Editor the probe's native `min`, `max` and `atan2` blocks differ from .NET. The simulation does not use them (Q146), so the
 checker only notes them.
+
+## NET-02.3.2.2 verification (2026-12-22)
+
+**The hosted IPA is built and checked. It has not run on an iPhone; NET-02.3.2.3 stays pending physical verification.**
+
+- **Export.** `export_ios.py` on `c3f929f` (`hybrid-knf3nggt`): EditMode 142/142, PlayMode 24/24, archive SHA-256
+  `bdb5894a96bb454eeb22f528fafac6e1adc4a6ce30aa456b61fd6e6c1aa77443`. Two earlier exports did not finish: one failed because the
+  new number test read `fixtures/`, which the exported copy does not have (fixed in `c3f929f`), and one was stopped for low PC memory.
+- **Hosted build passed** (owner dispatch, run
+  [50987389375](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50987389375) on `c3f929f`; Xcode 26.6, SDK 26.5, all seven
+  stages exit 0). Commit and archive SHA-256 in `provenance.json` are the ones above.
+
+| Local check of the download | Result |
+| --- | --- |
+| IPA SHA-256 | `0720b85d3126e3881eee3b4f67281c266f74100600081718efebf682f8e9d89e`, equal to `provenance.json` |
+| Size | 50,588,665 bytes, 3,119,925 more than `a574848` (47,468,740); under the 6 MB limit |
+| Bundle | ZIP intact, one app, `com.albertgil.roadsterrace.u1`, iOS 26.0, iPhoneOS |
+| App and UnityFramework | ARM64, platform iOS, no code signature |
+| Signing files, keys, logs | None |
+| Packs | All 11 `Corpus/` packs and `Race/Tahoe.bytes` inside, byte for byte |
+| IL2CPP metadata | Names `CorpusRunner`, `CorpusRun` and the Q185 number reader |
+
+- **CI on `5269082`** (the last push that started it): Pages `50975350718`, .NET `50975350616`, Capacitor IPA `50975350605`, all success.
+  `c3f929f` changed one Unity test and started none.
+- **Not checked by the agent:** that the temporary draft release is gone. `probe_transfer.py` deletes it and confirms that in its last stage,
+  which only the owner saw.
+- **Next:** the [owner iPhone session](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232).

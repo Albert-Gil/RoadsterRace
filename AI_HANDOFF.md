@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | NET-02.3.2.1–.2 full-corpus run in the hosted IPA (Q183 A, Q184 A) | [File scope of the approved plan](docs/plans/pending/unity-u2-delivery.md#file-scope-approved-with-q183) (owner approved) |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — NET-02.3.2.1–.2: all 80 races in the app, hosted IPA verified
+
+- **Commits.** Claim `d7cadf0` on `e26a9ab`, `26d4133` (exact track numbers, Q185 A), `5269082` (corpus run and PC checker), `c3f929f` (test
+  fix), then this records and release commit (`[skip ci]`). The owner answered A to Q183, Q184 and Q185.
+- **Completed.** **Stats > Corpus** replays the 80 recorded races, compares every tick hash and exports a file that
+  `unity/Tools/corpus-result.mjs` checks on the PC ([how it works](unity/README.md#net-0232-full-corpus-run)).
+- **Finding (verified on the PC).** Unity's `double.Parse` reads 13 track contract numbers one bit wrong; 17 of 80 races diverged in the
+  Editor. Fixed in `TrackContractReader.cs`: now 80 of 80, 194,615 hashes, 195 CPU presses. That the phone had the same fault is assumed.
+- **Hosted build.** [Run 50987389375](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50987389375) passed on `c3f929f`. IPA
+  `0720b85d…9d89e`, 50,588,665 bytes (3.1 MB more), every pack inside byte for byte
+  ([evidence](docs/plans/pending/unity-u2-evidence.md#net-02322-verification-2026-12-22)).
+- **Deploys.** The `5269082` push redeployed **Pages** and ran the .NET and Capacitor builds, all success, with no change under `src/`.
+  **Render did not redeploy.** This commit deploys nothing.
+- **Checks.** EditMode 142/142, PlayMode 24/24, `dotnet test` 86/86, `test_hybrid.py` 49/49, `pnpm typecheck`, `pnpm test` (1,815 passed,
+  19 skipped), `pnpm build`. Not run: browser, duel and `test:legacy` suites locally (no `src/` or `server/` change).
+- **Pending physical verification.** NET-02.3.2.3, U2.2.3, U2.0.1 and NET-02.2a.5.1.3. Nothing from this turn has run on an iPhone.
+- **Next action.** Owner: the [iPhone session](unity/README.md#owner-iphone-session-u201-u223-net-0232). Then Unity records it
+  (NET-02.3.2.4, `claude --agent unity`).
 
 ### 2026-12-22 — Claude Code (Unity) — NET-02.3.2 plan (no code), hook path fix
 

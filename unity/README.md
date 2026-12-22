@@ -45,25 +45,8 @@ there. The results pause is not gameplay (Q157); the countdown is.
 
 ### U2.2.3 owner check (iPhone 16 Pro Max)
 
-Uses the same IPA and session as the [U2.0 owner check](#u20-owner-check-hosted-build-then-iphone-16-pro-max).
-
-The verified IPA of `a574848` is on the owner's PC (the GitHub copy expires 2026-12-22 23:33 UTC). Check it, then install it with
-Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12):
-
-```powershell
-Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-$dir = "unity\Builds\u22-hosted\RoadsterRaceU1-a574848e9eb5d1fc83f127c13208704be5ac6b55"
-(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "286af74dc154f9c0e5f0d8dae9caa5ad858d3fb83ce5bc5dcd7d540ee952b7a1"
-Get-Content "$dir\evidence.txt" -Tail 1
-explorer $dir
-```
-
-It must print `True` and `result: PASS`. Then, on the phone:
-
-1. Tap the circuit button to open Tahoe. Leave four cars and Medium.
-2. Tap **Live**. Wait for three races, about two minutes. Each must end with `hash OK`.
-3. Tap **Cars** for one car and wait for one race, about 35 seconds.
-4. Tap **Export JSON** and send the file, also if a race says `HASH DIFFERS`.
+Part of the [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 4 to 6. Each race must end with `hash OK`. The
+IPA of `a574848` is superseded; do not install it.
 
 ## NET-02.3.2 full-corpus run
 
@@ -81,7 +64,7 @@ part of the game.
 
 The file `roadster-net0232-<machine>-<UTC time>.json` is rewritten after each circuit with `complete: false` and once more at the end.
 The button then shows `OK`, the number of races that differ, or `PROBLEM` (the file says which). Tapping it again opens the share
-sheet for the same file. A stopped run starts from the beginning.
+sheet for the same file. A new run needs a fresh app start, and it starts from the beginning.
 
 Run all 80 races in the Editor (several minutes) and check the file, from the repository root:
 
@@ -95,6 +78,50 @@ node unity\Tools\corpus-result.mjs unity\Builds\editor-corpus.json unity\Builds\
 ```
 
 The last line must read `result: 0 DIVERGENCES`.
+
+### Owner iPhone session (U2.0.1, U2.2.3, NET-02.3.2)
+
+One session on the iPhone 16 Pro Max with the verified IPA of `c3f929f` ([record](../docs/plans/pending/unity-u2-evidence.md#net-02322-verification-2026-12-22)).
+**Pending physical verification.** The IPA is on the owner's PC; the GitHub copy expires 2026-12-23 06:16 UTC. Check it:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$dir = "unity\Builds\net0232-hosted\RoadsterRaceU1-c3f929f08fa8f0f3879454ac1c0443df6af9249e"
+(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "0720b85d3126e3881eee3b4f67281c266f74100600081718efebf682f8e9d89e"
+Get-Content "$dir\evidence.txt" -Tail 1
+explorer $dir
+```
+
+It must print `True` and `result: PASS`. Install it with Sideloadly as in the
+[U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12). Charge the phone to at least 80%, unplug it and turn Low Power Mode off.
+
+1. Force-quit Roadster Race U1 if it is open, then open it from the Home Screen.
+2. Tap **Stats** and wait a minute. The status text must show `shown` with a number near 60, not `n/a`. Tap **Close**.
+3. Tap **Tahoe**. Leave **4 cars** and the Medium tier. Wait two minutes. Then **Stats**, **Export JSON**, save the file, **Close**.
+4. Tap **Live**. Wait for three races, about two minutes. Each must end with `hash OK`.
+5. Tap **4 cars** so that it reads **1 car**. Wait for one race, about 35 seconds.
+6. **Stats**, **Export JSON**, save the file. Do this also if a race says `HASH DIFFERS`.
+7. Still in Stats, tap **Corpus**. Keep the app open and in front until the count reaches 80 and the share sheet opens. How long it
+   takes on the phone is unknown; the PC Editor needed about seven minutes. If you leave the app, come back: the count should go on. Let it finish and tell the agent.
+8. Save that file too, also if the button says `DIFFER` or `PROBLEM`. If the share sheet does not open, tap **Corpus** again; after a
+   run that only opens the same file.
+
+**To repeat the Corpus run** (the app closed, the count is stuck, or the PC check says `INVALID`): force-quit the app, open it and tap
+**Stats**, **Corpus**. Steps 1 to 6 need no repeat.
+
+For each file choose **Save to Files › iCloud Drive › Downloads**. Then check the Corpus file on the PC:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
+Get-ChildItem $places -Filter "roadster-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 3 | Format-Table Name, Length, LastWriteTime
+$f = Get-ChildItem $places -Filter "roadster-net0232-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
+dotnet run -c Release --project unity\Tools\MathProbe -- unity\Builds\probe.json
+node unity\Tools\corpus-result.mjs $f.FullName unity\Builds\probe.json
+```
+
+`result: 0 DIVERGENCES` means that all 80 races match. `result: DIFFERENCES` is also a valid result and goes to NET-02.3.3.
+`result: INVALID` means the run must be repeated as above. Tell the agent the last line and where the three files are; do not commit them.
 
 ## U2.0 performance instrumentation
 
@@ -163,26 +190,8 @@ The U1.7 field list in `Tests/EditMode/Fixtures/u17-fields.txt` is the union of 
 
 ### U2.0 owner check (hosted build, then iPhone 16 Pro Max)
 
-Needed before U2.1-G, not before CI-01. It compiles the plugin and shows that display times arrive. Run it in PowerShell; keep the
-window open until it finishes.
-
-```powershell
-Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-git pull --ff-only origin main
-git status --short
-$python = "$env:LOCALAPPDATA\Programs\Python\Python312\python.exe"
-& $python -B unity/Tools/export_ios.py
-$folder = (Get-ChildItem unity/Builds -Directory -Filter "hybrid-*" | Sort-Object LastWriteTime | Select-Object -Last 1).Name
-$hash = (Get-FileHash "unity/Builds/$folder/export.zip" -Algorithm SHA256).Hash.ToLower()
-"$folder $hash"
-& $python -B unity/Tools/probe_transfer.py --owner-quota-confirmed --build $folder $hash
-gh run list --workflow unity-ios-hybrid.yml --limit 1
-```
-
-When the run is green, install the IPA with Sideloadly as [before](#owner-gate-mac-build-and-sideloadly-install-u12). Then:
-
-1. Open the app, tap **Stats** and wait a minute. The first line must read `shown` with a number near 60, not `n/a`.
-2. Switch to Tahoe, four cars, Medium. Leave it two minutes, then tap **Export JSON** and send the file.
+Needed before U2.1-G. The hosted build compiled the plugin; what remains is that display times arrive on the phone. Part of the
+[owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 2 and 3.
 
 ## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
 
