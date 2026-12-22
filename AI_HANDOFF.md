@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Unity) | 2026-12-22 | Next queue row 3: U2.0.2.2, U2.1-G.1, GAME-06.3 (Q190 A) | `unity/**`, `docs/unity/PARITY_MATRIX.md`, `fixtures/reference/races/README.md`, `docs/plans/pending/{unity-u2-delivery,unity-u2-evidence,starting-ghost-duration}.md`, `docs/plans/PROGRESS.md` (row 3), `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
