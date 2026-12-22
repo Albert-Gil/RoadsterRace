@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-22 | Record Q214 (OI-14.2 and OI-12.1 approved) and queue both | `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Developer) — OI-14.2 and OI-12.1 approved and queued (Q214)
+
+- **Commits.** Claim `0547b87` on `792fc9f`, then these records and the release in one commit. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Owner decision.** Q214: both proposed fixes are approved. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Queue.** OI-14.2 is row 9 and OI-12.1 row 10, one file each. They depend on nothing and can be taken whenever nobody holds the turn. The audit stays row 1, and rows 1 to 8 are unchanged. Neither fix is started.
+- **Checks.** Links and anchors in the changed files, `git diff --check`. Not run: every code suite (documentation only).
+- **Unresolved.** `fixtures/net/query-vectors/lax.json` is still missing in the owner's folder; restore it before running tests (command in the OI-14.1 entry below). AUD-01.1, U2.1-G, U2.0.2.3, OI-8, OI-13, OI-15, OI-16.
+- **Next action.** Owner starts the audit (command in the next entry), or, before it takes the turn, a Developer session for [OI-14.2](docs/plans/PROGRESS.md#next-queue): `claude --agent developer`.
 
 ### 2026-12-22 — Claude Code (PM) — Independent deep audit may start now (Q212, Q213 A)
 
