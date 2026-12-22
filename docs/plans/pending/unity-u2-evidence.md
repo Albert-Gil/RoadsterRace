@@ -962,3 +962,24 @@ Everything below ran on the Windows Editor (Mono) or .NET. **No iPhone figure an
     by race in the report.
   - The arm64 leg runs on the .NET runtime (RyuJIT). The iPhone compiles through IL2CPP and Clang, so NET-02.3.2 and the
     U2.2.3 iPhone hash run stay **pending**.
+
+## NET-02.3.2 planning evidence (2026-12-22)
+
+Unity planning turn; no code changed and nothing ran on a phone. The [plan](unity-u2-delivery.md#net-0232-full-corpus-run-on-the-iphone)
+waits for the owner. Measured on `96c88e9`:
+
+- **Fixture size.** `corpus-u2` 46 files, 3,659,987 bytes; `solo-u2` 34 files, 1,483,412 bytes (gzip). The ten track contracts are
+  2,364,080 bytes, 691,402 as one gzip stream. Total as they are: about 5.8 MB.
+- **Packed size.** Trial packing in memory (tracks, 61 different lines as float64, all hashes as 8 bytes, presses): 5,484,729 bytes,
+  2,764,364 after gzip. The 194,615 hashes alone are 1,556,920 bytes and do not compress. The trial also held the race
+  summaries and stored `sectionId` as a flag only, so the final size will differ slightly.
+- **Format gap.** The current `RRS1` file has one line per race, no seat on presses, no `sectionId` and a hash each 60 ticks. The
+  corpus needs all four. No sample has an `inputTime`.
+- **Math vectors.** Edge section 999 rows, 4,219 bytes; corpus section 10,329 rows, 133,181; sweep 1,048,576 rows, 15,111,900 (gzip
+  each). `MathProbe` v2 covers all eight Q146 functions with 64 blocks of 4,096 inputs each and needs no data.
+- **Thread safety.** A search of `unity/Assets/RoadsterRace/Core` found no mutable static field. This is a text search, not a proof;
+  the PlayMode gate covers the worker thread.
+- **Run time.** The .NET `corpus` command took 34.7 s on the PC, start-up included: 80 of 80 races, 194,615 hashes, 195 CPU presses.
+  The phone's time is not known. The Editor's Mono step was about 1.6 ms for four cars (U2.2.2), so a full Editor run may take
+  roughly five to ten minutes (estimate). That is why it stays out of the exporter's test suites.
+- **IPA baseline.** 47,468,740 bytes (`a574848`).

@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | NET-02.3.2 plan only: full-corpus run in the hosted IPA | `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` (documentation; no code); `.claude/settings.json` hook path (owner request in this session) |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — NET-02.3.2 plan (no code), hook path fix
+
+- **Commits.** Claim `0f5ff22` on `96c88e9`, `8d68d51` (hook path), then this records and release commit. All `[skip ci]`:
+  nothing deploys.
+- **Completed.** [Plan for the full-corpus run in the hosted IPA](docs/plans/pending/unity-u2-delivery.md#net-0232-full-corpus-run-on-the-iphone):
+  loader, packed fixtures (about 2.8 MB, against 5.8 MB unpacked), result export, PC checker, gates, owner session, file scope.
+  [Measurements](docs/plans/pending/unity-u2-evidence.md#net-0232-planning-evidence-2026-12-22). U1.1 acceptance (2026-12-12)
+  and the queue row were confirmed first.
+- **Waiting for the owner.** Q183 (approve the plan and file scope) and Q184 (math vectors in the app). **No answer yet.**
+- **Tooling, owner request.** `.claude/settings.json` now finds `block-dangerous.mjs` from any folder. Before, it crashed when
+  the shell was in a subfolder such as `unity/`, and a crashed hook lets the command through. Checked from `unity/`: a banned
+  text is blocked. Python 3.12 was also added to the owner's user PATH (machine setting, not in git).
+- **Checks.** `pnpm test` (1,815 passed, 19 skipped), new plan links, the .NET `corpus` run on the PC (80 of 80). Not run, because only
+  documentation and one Claude setting changed: `pnpm typecheck`, `pnpm build`, Unity, `dotnet test`, browser and duel suites.
+- **Pending physical verification.** NET-02.3.2, U2.2.3, U2.0.1 and NET-02.2a.5.1.3. Under the plan the iPhone session uses the
+  new IPA for all native checks, so the `a574848` IPA in `unity/README.md` need not be installed first.
+- **Next action.** Owner: answer Q183 and Q184. Then Unity takes NET-02.3.2.1–.2 (`claude --agent unity`,
+  [Next queue row 2](docs/plans/PROGRESS.md#next-queue)).
 
 ### 2026-12-22 — Claude Code (Netcode) — NET-02.3.1 full-corpus runner, x64 and arm64
 

@@ -105,7 +105,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | U2.2.2 | Unity · Sol-H | **Implemented 2026-12-21** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). Four-car Tahoe Medium scenario: one scripted line plus three CPU drivers, back-to-back races (arrangement: the recorded easy, normal and hard Solo races in a loop). | Runs headless in the Editor; sim step time exported: **met** (Editor figures only) | U2.2.1, NET-02.5.3, NET-02.2c.1, U2.0 |
 | U2.2.3 | Unity · Sol-H | **Implemented 2026-12-21, iPhone run pending** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes: **Editor met**; hosted build passed 2026-12-22; its hashes need the [iPhone run](../../../unity/README.md#u223-owner-check-iphone-16-pro-max) | U2.2.2 |
 | NET-02.3.1 | Netcode · Son-H | **Implemented 2026-12-22** ([evidence](unity-u2-evidence.md#net-0231-verification-2026-12-22)). Full-corpus runner and divergence report: Linux x64 and **arm64** CI legs (NET-02.1 covered x64 only). | Report per leg; 0 divergence or listed: **met**, 0 divergences on both legs, 80 races, 194,615 tick hashes | NET-02.4, NET-02.2c.2, NET-02.5.3 |
-| NET-02.3.2 | Owner runs, Unity builds | iPhone IL2CPP ARM64 full-corpus run. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
+| NET-02.3.2 | Owner runs, Unity builds | **[Plan](#net-0232-full-corpus-run-on-the-iphone) proposed 2026-12-22, waiting for the owner (Q183, Q184).** iPhone IL2CPP ARM64 full-corpus run, tasks NET-02.3.2.1–.4. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
 | NET-02.3.3 | Netcode · Opus-H, **owner decides** | Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. | Owner decision recorded | NET-02.3.2 |
 | U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. **Now waits for NET-02.3.3**: a fixed-point outcome would invalidate the measured performance. | Owner decision recorded; failure blocks U3 | U2.0, U2.0.1, U2.0.2, NET-02.3.3, U2.2.3 |
 
@@ -120,6 +120,125 @@ CPU and rules groups); AUD-01.1 with U2.REV-2. The optional NET-02.2a.5.1.3 iPho
 with U2.0.1 and NET-02.3.2. See the [Next queue](../PROGRESS.md#next-queue).
 
 **Owner involvement:** U2.0.1 (short iPhone presentation check, before U2.1-G only), NET-02.2b.1 (Q149), NET-02.3.2 (one iPhone run), NET-02.3.3 (floats or fixed-point), U2.1-G (run and decision), and the NET-02.2a.5.1 plan approval (Q162 A). GAME-06.5.1 and .2 were approved and .3 deferred on 2026-12-21 (Q164 A). Nothing else.
+
+## NET-02.3.2 full-corpus run on the iPhone
+
+**Status: proposed 2026-12-22 (Unity planning turn), waiting for the owner (Q183, Q184). No code before approval.**
+Goal: the hosted IPA replays the same 80 races as [NET-02.3.1](unity-u2-evidence.md#net-0231-verification-2026-12-22) on
+the iPhone's IL2CPP ARM64 build and exports the raw result. Sizes and timings behind the choices:
+[planning evidence](unity-u2-evidence.md#net-0232-planning-evidence-2026-12-22).
+
+### Tasks
+
+| ID | Role | Work | Exit gate |
+| --- | --- | --- | --- |
+| NET-02.3.2.1 | Unity | Fixture packs, app-side loader, runner, export, button, PC checker, tests. | [Editor gates](#verification-gates) pass |
+| NET-02.3.2.2 | Unity builds, **owner dispatches** | Clean export, hosted Xcode build, IPA check. Same turn as .1. | Hosted run green; IPA verified; owner steps with the exact SHA-256 in `unity/README.md` |
+| NET-02.3.2.3 | **Owner** | One run on the iPhone 16 Pro Max, in the joint device session. | Raw export handed over |
+| NET-02.3.2.4 | Unity records | Check the export on the PC, commit it under `docs/benchmarks/results/net-02-3-2/`, record the result. | Raw export and checker output recorded, whatever the result |
+
+A divergence on the phone is a valid result of this item. It goes to NET-02.3.3 with its data and is not fixed here.
+
+### Design
+
+- **Packaging.** Extend `unity/Tools/race-script.mjs` and its binary format (to `RRS2`) instead of adding a second one. It
+  writes one gzip file per circuit to `Art/Resources/Corpus/`: the track contract with its checksum, then each race's
+  lines, presses, recorded CPU presses and **every** tick hash. New in the format: a line per seat, the seat of each
+  press, and `sectionId` on line samples (18 section names occur, and the current format refuses them). Snapshots,
+  summaries and route digests stay out. `Tahoe.bytes` is baked again in the same format. `--check` compares every file with
+  `fixtures/` and requires 46 + 34 races. The packs are committed, because the exporter imports only committed files.
+- **Loader.** `RaceScript.Read` stays the only reader. It already refuses wrong rule versions, a changed track contract and
+  truncated data. `System.Text.Json`, which the .NET runner uses, does not exist in Unity.
+- **Runner.** A new engine-free `Core/Host/CorpusRun.cs` compiles the lines, plans the CPU routes and calls the same
+  `FirstDivergence.ReplayFullRace` as the CI legs, then compares the CPU press log. Statuses are those of NET-02.3.1. One
+  failing race never stops the others.
+- **Thread.** The run uses one worker thread with an explicit stack size, so the screen keeps responding and iOS does not end
+  the app for a blocked main thread. Core has no mutable static field (searched 2026-12-22), and each circuit gets its own
+  objects. Main-thread hashes are covered by U2.2.3 in the same session.
+- **Negative control on the phone.** Before the real run: one altered hash per set, one removed CPU press and one missing
+  race. The export must list exactly these four, or the run counts as failed.
+- **Math leg (U2.R.3 assigned it to this item).** The run also executes the existing `MathProbe` v2 (262,144 inputs for each
+  Q146 function, no data file) and, under Q184 A, the edge and corpus sections of the Q146 vectors (11,328 rows, 137 KB).
+- **Not on the phone.** The separate CPU-route, rules, checkpoint and query vectors. The CI legs test them, and the Solo races
+  already use the planner, controller and queries.
+- **Button.** **Corpus** in the Stats panel, with progress such as `23/80`. It stops Live and marks the time as not
+  gameplay, so it does not enter the frame figures. Drawing, Replay and Live are otherwise unchanged.
+
+### Result export
+
+One JSON file, `roadster-net0232-<machine>-<UTC time>.json`, saved in the app's documents folder and offered through the
+share sheet. It is rewritten after every circuit with `complete: false` until the end, so a stopped run leaves usable data.
+A stopped run starts again from the beginning.
+
+- Header: schema, build ID, device, iOS, scripting backend, architecture, pack SHA-256 values, start and end time, thermal
+  state and memory at both ends.
+- Per race: set, ID, status, ticks, hashes compared, CPU presses, first differing tick with both hashes, final hash, and a
+  **SHA-256 of all computed tick hashes**. Step time is included as information only, not as a budget figure.
+- On a divergence, for the first five races: the compact checkpoints (NET-02.4) of the differing tick and the one before, so
+  the PC can name the differing fields.
+- The negative control and math results, in their own sections.
+
+`unity/Tools/corpus-result.mjs` checks the file on the PC. It recomputes each race's SHA-256 from `fixtures/`, so a fault in
+the app's own comparison cannot pass, and it requires 80 races, 194,615 hashes, 195 CPU presses, `il2cpp` and `Arm64`.
+Math results are compared with a .NET run of the same probe.
+
+### Size impact
+
+| Option | Added to the repository and IPA |
+| --- | ---: |
+| Fixture files as they are, plus the ten tracks | about 5.8 MB |
+| **Packed (chosen)** | **about 2.8 MB** (measured as one stream; per-circuit files will differ slightly) |
+| Edge and corpus math vectors (Q184 A) | 0.14 MB |
+| Full math vector sweep (Q184 B) | 15.1 MB more |
+
+The chosen set adds about 6% to the 47.5 MB IPA. Of the 2.8 MB, 1.6 MB is hashes, which do not compress. If the IPA grows by
+more than 6 MB, the turn stops and explains it before the owner installs anything. The packs load only when Corpus is
+tapped. They are test data: the PM schedules their removal before U5.
+
+### Verification gates
+
+**Editor (.1), all required before any export:**
+
+1. `race-script.mjs --check` passes. The rebaked Tahoe races keep their four final hashes from U2.2.3.
+2. EditMode: a damaged, truncated or wrong-version pack is refused; a small set of races from both sets matches; the negative
+   control lists exactly its four cases; the button does not overlap others in portrait or landscape.
+3. PlayMode: the button runs a short set on the worker thread, the screen keeps updating, and the file is written.
+4. One full 80-race run in the Editor, outside the exporter's test suites. The checker passes on its file, and fails on a
+   copy with one changed digit.
+5. `dotnet test`, the .NET `corpus` run, `test_hybrid.py`, `pnpm typecheck`, `pnpm test` and `pnpm build` pass.
+
+**Hosted build (.2):** `export_ios.py` on the pushed commit, hosted run green, then the usual IPA checks (SHA-256 against
+`provenance.json`, bundle ID, iOS 26.0, ARM64, no signing files). Every pack is found in the app byte for byte, and the size
+is recorded against 47,468,740 bytes.
+
+**iPhone (.3 and .4):** the file is complete, the checker accepts its structure, and the negative control passed. The result is
+then either 0 divergences or a list. Until then the phone run is **pending physical verification**; Editor and CI results do
+not replace it. iPad stays deferred (Q154).
+
+### Owner session
+
+Keep the single session (Q174 A) and use the new IPA for all of it; the `a574848` IPA is then not needed. Order, with a
+fresh app start: U2.0.1, then the U2.2.3 Live races and their export, then **Corpus** last, because it warms the phone. Keep
+the app open and in front. How long the run takes on the phone is unknown until it runs. NET-02.2a.5.1.3 uses the web client
+and can be done at any point.
+
+### File scope (approved with Q183)
+
+- `unity/Tools/race-script.mjs`, new `unity/Tools/corpus-result.mjs`
+- `unity/Assets/RoadsterRace/Core/Host/**` (`RaceScript.cs`, new `CorpusRun.cs` and its export; `RaceHost.cs` only where the format needs it)
+- `unity/Assets/RoadsterRace/Runtime/`: `BootstrapInfo.cs`, `Newport/Controls.cs`, `Newport/ReplayHud.cs`, new `Determinism/CorpusRunner.cs`
+- `unity/Assets/RoadsterRace/Art/Resources/Race/Tahoe.bytes`, new `Art/Resources/Corpus/**`, `Tests/**`, and the `.meta` files
+- `unity/README.md`, this plan, the evidence file, `docs/benchmarks/results/net-02-3-2/`, `PROGRESS.md`, `AI_HANDOFF.md`
+
+No change to `src/`, `server/`, `fixtures/`, `dotnet/`, workflows, or the simulation, state and vehicle code in Core. If one
+turns out to be needed, the turn stops and asks. The push redeploys Pages (the tools and README are not in its ignore list)
+and runs the .NET and Capacitor builds. Render does not redeploy.
+
+### Open decisions
+
+- **Q183. Approve this plan, its file scope, and one Unity turn for .1 and .2?** A (recommended): yes. B: yes, with changes.
+- **Q184. Which math vectors go into the app?** A (recommended): the probe plus the edge and corpus vectors, 0.14 MB. That is
+  over two million checked evaluations, including real race arguments. B: also the full sweep of 1,048,576 rows, 15.1 MB more.
 
 ## U2.1-G gate
 
