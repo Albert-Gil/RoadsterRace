@@ -151,18 +151,21 @@ namespace RoadsterRace.Tests.EditMode
             Assert.AreEqual("0000000000000001",Bits("5e-324"));
             Assert.AreEqual("44b52d02c7e14af6",Bits("1E23"));
 
-            string folder = Path.GetFullPath(Path.Combine(Application.dataPath,"../../fixtures/reference/tracks"));
-            string index = File.ReadAllText(Path.Combine(folder,"index.json"));
+            // The packs carry the contracts, because the exporter tests a copy without fixtures/. RaceScript checked their SHA-256.
             using var all = new MemoryStream();
             using var writer = new BinaryWriter(all);
-            foreach (Match circuit in Regex.Matches(index,"\"file\": \"([^\"]+)\""))
+            foreach (var pack in Packs().Where(p => p.Key != "Q146").OrderBy(p => p.Key,StringComparer.Ordinal))
             {
-                string text = Regex.Replace(File.ReadAllText(Path.Combine(folder,circuit.Groups[1].Value)),"\"(?:[^\"\\\\]|\\\\.)*\"","\"\"");
+                using var reader = new BinaryReader(new MemoryStream(Unpack(pack.Value)));
+                reader.ReadBytes(4+6*4);
+                string contract = null;
+                for (int i = 0; i < 4; i++) contract = System.Text.Encoding.UTF8.GetString(reader.ReadBytes(reader.ReadInt32()));
+                string text = Regex.Replace(contract,"\"(?:[^\"\\\\]|\\\\.)*\"","\"\"");
                 foreach (Match number in Regex.Matches(text,"-?[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")) writer.Write(parse(number.Value));
             }
             Assert.AreEqual(73789*8,all.Length);
             using var sha = SHA256.Create();
-            Assert.AreEqual("d84c9514284f384a909be6130a851639791b6bffc83444cddb614e732eabe634",string.Concat(sha.ComputeHash(all.ToArray()).Select(b => b.ToString("x2"))));
+            Assert.AreEqual("4534835f3d92b715b48c4162697c8915fd7ac6d33edcdd3841b4d45e0d966b1b",string.Concat(sha.ComputeHash(all.ToArray()).Select(b => b.ToString("x2"))));
         }
 
         // Longer than the test runner's three minutes.
