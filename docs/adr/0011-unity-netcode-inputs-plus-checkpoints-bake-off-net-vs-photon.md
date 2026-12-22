@@ -28,6 +28,8 @@ The definitive client is a native Unity app ([migration plan](../plans/pending/n
    | Drift | 0 full resyncs per 100 races |
    | Feel | Owner passes it on two iPhones |
 
+   **Clarification 2026-12-23 (Q220 A).** "Data per seat" is what the server sends one player while racing: at most 2,000 bytes per second on average, from the start of the race to its finish. The `start` and rejoin messages get their own size and time limits, which the owner sets from the NET-03.1.5 figures before NET-03.4 ([NET-03.1 amendment](../plans/pending/net-03-1-prototype-server.md#amendment-from-the-audit-aud-0114)). The limit itself is unchanged.
+
 4. **Floats vs fixed-point (Q-NET-4).** Keep ordinary floats if checkpoint corrections caused by device differences stay under 1 cm at p99 across the NET-01.3 corpus on the NET-02.3 devices (iPhone IL2CPP ARM64, iPad, Linux .NET server); otherwise switch the core to fixed-point. The result is recorded at NET-02.3. **Result 2026-12-22 (Q189 A): ordinary floats are kept.** Linux x64, Linux ARM64, the Unity Editor and the iPhone 16 Pro Max match all 80 corpus races with 0 divergences; iPad is deferred and the Render host is not measured ([NET-02.3.3](../benchmarks/2026-12-22-net-02-3-3-determinism.md)).
 5. **No cross-play (Q-NET-2).** Web and Unity use separate servers and separate protocol version namespaces; neither client can join the other's rooms. The web game stays live on Colyseus until cutover (NET-05).
 6. **Equivalence by fixtures.** C# and TypeScript share no code. The TypeScript simulation is the reference until cutover; the port must match the NET-01.3 corpus hashes tick by tick (NET-02.2a–c).

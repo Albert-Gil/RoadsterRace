@@ -1,7 +1,7 @@
 # NET-03.1 · Prototype race server (candidate A)
 
 Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). **No task may start until AUD-01.1.1 and U2.1-G.2 are done (Q209 A).**
-Audited 2026-12-22 with the verdict *proceed conditionally, in the Q209 A order*: see the [proposed amendment](#proposed-amendment-from-the-audit-aud-0114).
+**Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
 
@@ -78,6 +78,7 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 | Files | Tasks |
 | --- | --- |
 | `dotnet/RoadsterRace.Room/**`, `dotnet/RoadsterRace.Server/**`, `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`, `dotnet/RoadsterRace.slnx`, `dotnet/README.md` | .2 to .4 |
+| `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`: the load test (Q219 A) | .5 |
 | `tools/duel-audit/**`, `fixtures/net/server/**` (new), `tests/unit/net-*.test.ts` | .1 |
 | `dotnet/RoadsterRace.Divergence/**`: a command that reports checkpoint sizes and exports checkpoint bytes, because only C# can encode them | .1 |
 | `tools/reference-manifest.ts`: one entry, so the new fixture folder stays out of the historical manifest (Developer file, one-off) | .1 |
@@ -91,11 +92,11 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 
 | ID | Work | Size | Exit gate | Needs |
 | --- | --- | --- | --- | --- |
-| NET-03.1.1 | **Measure first, then fix the contract.** (a) Checkpoint sizes, compact and JSON, every 300 ticks of six-car, six-lap races with presses on all ten circuits. (b) Protocol version 2 text and examples (decision 3), with contact version 3 in its version table, which still shows 2. (c) A recorder for the 26 traces: every message reaching the reference server at each boundary and every message it sends, under the shared math (Q146). | M | Size table with p50 and maximum. Recorder output is byte-identical on a second run. Each trace still meets its own expectations; if the shared math changes one, stop and report it. The version 2 checkpoint example restores in C# to its hash. `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy`, `dotnet test` | AUD-01.1.1, U2.1-G.2 |
+| NET-03.1.1 | **Measure first, then fix the contract.** (a) Checkpoint sizes, compact and JSON, every 300 ticks of six-car, six-lap races with presses on all ten circuits. (b) Protocol version 2 text and examples (decision 3), with contact version 3 in its version table, which still shows 2. (c) A recorder for the 26 traces: every message reaching the reference server at each boundary and every message it sends, under the shared math (Q146). (d) Size of `lines` at start and at rejoin for all 46 races, as JSON and in an exact compact form. **No rounding**, because it can change the pace. If the compact form is chosen, it goes into protocol version 2 now, with a limit on the decoded size. (e) The protocol text states that opponents receive timed drawn lines, and only at `start` or an authorized rejoin; the web game shares only readiness while drawing. | M | Size table with p50 and maximum. Recorder output is byte-identical on a second run. Each trace still meets its own expectations; if the shared math changes one, stop and report it. The version 2 checkpoint example restores in C# to its hash. Line sizes per seat count, and all 46 races still match every hash with the chosen form. `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy`, `dotnet test` | AUD-01.1.1, U2.1-G.2 |
 | NET-03.1.2 | **Room rules in virtual time:** messages, seats, judge, relay, results, checksums, checkpoints, resync, reconnect, finish. | M | All press cases pass. All 26 traces give the recorded server messages, [compared as below](#how-messages-are-compared). **All 46 `corpus-u2` races, sent as `line` and `press` messages, match every recorded hash.** Every sent checkpoint restores to its hash. One failing control each for batch order, fencing and pending presses | .1 |
-| NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone | .2 |
-| NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected | .3 |
-| NET-03.1.5 | **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. Bytes per seat, both message bytes and bytes on the socket. | S | Benchmark record with raw results and commands. Says plainly that Render is not measured | .4 |
+| NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. **Bounded work:** one waiting compile job per seat, where a newer line replaces the older one and a change of seat or round cancels it; a byte limit on unsent data per seat, where a seat over the limit is disconnected and may rejoin. Sending never delays the tick. Seat keys, raw lines and identifying data stay out of logs, `/stats` and benchmark files. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone. A blocked receiver does not change the ticks or hashes of its own room or another; stale compile jobs never reach a race; only joined racers receive lines | .2 |
+| NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. Bots can also read slowly and reconnect together. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected. Slow reading and a joint reconnect are each used in at least one automated race | .3 |
+| NET-03.1.5 | **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. **Traffic in three separate windows, each in both directions:** steady racing, start or rejoin (size and time), whole session; bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and bytes on the socket. **Load:** one to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | S | Benchmark record with raw results and commands, including the largest queue, late ticks, compile backlog, reconnect time and disconnects. Unaffected rooms keep equal hashes. Says plainly that Render is not measured | .4 |
 | NET-03.1.6 | **Independent review** of .1 to .5 (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
 
 ### How messages are compared
@@ -132,7 +133,8 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 | Server memory pauses delay ticks | Late presses and corrections | Measured in .5. The hash and checkpoint paths create temporary objects today |
 | PC and GitHub figures look better than a small host | Wrong hosting choice | No capacity claim until measured on the chosen host in NET-03.4 |
 | 1% loss cannot be tested yet | The bake-off lacks a required condition | NET-03.4 must add a loss tool below TCP. Loss on a WebSocket shows up as delay, not as missing messages |
-| "2 KB/s per seat" can be read two ways | The same result passes or fails | .5 reports both; NET-03.4 fixes the definition before measuring |
+| "2 KB/s per seat" could be read two ways | The same result passes or fails | Settled by [Q220 A](#amendment-from-the-audit-aud-0114). .5 reports every window |
+| One slow phone, or many reconnects at once | Memory fills or another room is delayed | Bounded queues and jobs in .3, load test in .5 |
 
 ## What NET-03.2 receives
 
@@ -141,23 +143,15 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 - **To check first:** Unity's WebSocket client on the iPhone, and Apple's rules for unencrypted local connections. Neither was examined here.
 - NET-03.2 also needs the interactive race session (U3.1.3), so it follows the start of U3.
 
-## Proposed amendment from the audit (AUD-01.1.4)
+## Amendment from the audit (AUD-01.1.4)
 
-**Not in force until the owner answers [Q219 and Q220](../PROGRESS.md#open-owner-questions-q215q220).** Written 2026-12-23 from findings F6 and F8 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). The approved text above is unchanged; after the answers
-the PM moves the accepted parts into it. Tasks, turns, order, Q210 A and Q211 A stay the same, and `Core/**` stays closed.
+**Accepted by the owner 2026-12-23 (Q219 A, Q220 A)**, from findings F6 and F8 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). [Questions as asked](../PROGRESS.md#questions-q215q220-as-asked). The file table and the rows .1, .3, .4 and .5 above
+include the accepted text. The number of tasks and turns, the order, Q210 A and Q211 A did not change, and `Core/**` stays closed.
 
-**Why.** The drawn lines sent at the start can cost more than the whole steady stream. Spread over the race, the lines alone come to 1,332–3,355 B/s for four seats and 2,714–4,591 B/s for six (audit count over the 46 `corpus-u2`
-races, without message overhead). And the plan sets no limit on waiting compile jobs or unsent data, so one slow phone could use up memory or delay another room. That is a risk in the plan, not an observed fault.
-
-| Task | Added work | Added exit gate |
-| --- | --- | --- |
-| NET-03.1.1 | Size of `lines` at start and at rejoin for all 46 races, as JSON and in an exact compact form. **No rounding**, because it can change the pace. If the compact form is chosen, it goes into protocol version 2 now, with a limit on the decoded size. The protocol text states that opponents receive timed drawn lines, and only at `start` or an authorized rejoin; the web game shares only readiness while drawing. | Size table per seat count; with the chosen form, all 46 races still match every hash |
-| NET-03.1.3 | One waiting compile job per seat: a newer line replaces the older one, and a change of seat or round cancels it. A byte limit on unsent data per seat; a seat over the limit is disconnected and may rejoin. Sending never delays the tick. Seat keys, raw lines and identifying data stay out of logs, `/stats` and benchmark files. | Tests: a blocked receiver does not change the ticks or hashes of its own room or another; stale jobs never reach a race; only joined racers receive lines |
-| NET-03.1.4 | Bots can read slowly and can reconnect together. | Both used in at least one automated race each |
-| NET-03.1.5 | Three separate traffic windows, each in both directions: steady racing, start or rejoin (size and time), whole session. Bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and socket bytes. One to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | Record adds: largest queue, late ticks, compile backlog, reconnect time, disconnects, and equal hashes in the unaffected rooms |
-
-- **Files added for .5:** `dotnet/RoadsterRace.Bots/**` and `dotnet/RoadsterRace.Room.Tests/**` for the load test. The file table names them only for .2 to .4.
-- **The 2 KB/s limit (Q-NET-7) does not change.** Q220 only settles what it counts. NET-03.1.5 reports every window, so NET-03.1 can start before Q220 is answered; NET-03.4 cannot. Q219 is needed before NET-03.1.1, which fixes protocol version 2.
+- **Why.** Spread over the race, the drawn lines alone come to 1,332–3,355 B/s for four seats and 2,714–4,591 B/s for six (audit count over the 46 `corpus-u2` races, without message overhead). The plan also set no limit on
+  waiting compile jobs or unsent data. That was a risk in the plan, not an observed fault.
+- **What "2 KB/s per seat" counts (Q220 A, for Q-NET-7).** What the server sends one player while racing: **at most 2,000 bytes per second on average, from the start of the race to its finish**, counted as in
+  [this plan's table](#measured-for-this-plan). The `start` and rejoin messages are not in it. They get their own size and time limits, **which the owner sets from the NET-03.1.5 figures before NET-03.4.**
 - **Limits for the queue and the decoded size** are chosen in the task that builds them and recorded with their reason.
 - **Finding F4** does not affect NET-03.1: its races have no CPU drivers, and it already sends compact checkpoints.
 

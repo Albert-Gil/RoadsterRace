@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
 Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 task may start until the owner accepts the gameplay
-gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** Audited 2026-12-22 with the verdict *amend before implementation*: see the [proposed amendment](#proposed-amendment-from-the-audit-aud-01113-and-aud-0115).
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -59,14 +59,21 @@ lists it. U3.2.6 delivers it with PAR-027; U3.6.5 adds it to the matrix.
 
 ### File ownership (Q200 A)
 
+Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
+
 | Role | Owns in U3 |
 | --- | --- |
-| Unity | `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/Camera/**`, `Runtime/Diagnostics/**`, `Game/**`, `Core/Host/**`, `Editor/**`, `unity/Tools/**` except the baker, `dotnet/RoadsterRace.Game*/**` |
+| Unity | `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/Camera/**`, `Runtime/Diagnostics/**`, `Runtime/Determinism/**`, `Runtime/Plugins/**`, `Runtime/BootstrapInfo.cs`, `Scenes/**`, `Game/**`, `Core/Host/**`, `Editor/**`, all assembly definitions (`.asmdef`), `Art/Resources/Race/**`, `Art/Resources/Corpus/**`, `unity/Packages/**`, `unity/ProjectSettings/**`, `unity/Tools/**` except the baker, `dotnet/RoadsterRace.Game*/**`. In `Runtime/Newport/`: `Controls.cs`, `CourseView.cs`, `ReplayAudio.cs`, `ReplayHud.cs`. In `Art/Resources/Newport/`: the three `.mp3` files |
 | UX/UI | `Runtime/UI/**`, `Art/UI/**` |
-| Graphics | `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, `Settings/**`, `unity/Tools/venue-bake.mjs` |
+| Graphics | `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, `Settings/**`, `unity/Tools/venue-bake.mjs`, the rest of `Runtime/Newport/**` and the rest of `Art/Resources/Newport/**` |
 | Developer | `tools/native-vectors.ts`, `fixtures/native/**`, matching `tests/unit` |
 
-**Named exceptions for the Unity role:** `Runtime/UI/Spike/**` and `docs/adr/0013-*` in U3.1.5, `.github/workflows/dotnet-core.yml` in U3.1.2 and `Runtime/UI/Setup/**` in U3.4.4.
+- A `.meta` file belongs to the owner of the file or folder beside it.
+- Everything else in `unity/**` stays with the Unity role. The other `dotnet/**` projects and shared files stay with Netcode and are closed in U3.
+- Graphics asks for quality or render settings in `unity/ProjectSettings/**` through its handoff.
+- `Core`'s own assembly definition changes only if U3.1.2 needs it.
+
+**Named exceptions for the Unity role:** `Runtime/UI/Spike/**` and `docs/adr/0013-*` in U3.1.5, `.github/workflows/dotnet-core.yml` and `dotnet/RoadsterRace.slnx` in U3.1.2 and `Runtime/UI/Setup/**` in U3.4.4.
 The rest of `Core/**` is closed in U3. A fault found there returns to Netcode with its fixture ID.
 
 ## Milestones
@@ -85,8 +92,8 @@ The rest of `Core/**` is closed in U3. A fault found there returns to Netcode wi
 | ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.1.1 | P0 · M | Developer · Sol-H | Record vectors from the TypeScript for all missing offline logic in one turn: drawing session, sectors, partial line, ramp warnings, lap recorder, progression, challenges, tournament resume, tutorial prompts, race-camera maths and save parsing. `tools/native-vectors.ts`, `fixtures/native/**`, `tests/unit`. | Two runs give identical files; every listed module has normal, edge and rejected cases; values that feed the compiler use the Q146 math twin; existing fixtures unchanged | – | Gate |
-| U3.1.2 | P0 · M | Unity · Opus-H | App shell: split `BootstrapInfo` into a composition root and an explicit phase machine for the 18 offline game phases plus diagnostics and error. Create the `Game` assembly with its .NET project and add `Game/**` and `fixtures/native/**` to the .NET workflow, which today watches only `Core`. `Runtime/App/**`, `Game/**`, `dotnet/**`, `.github/workflows/dotnet-core.yml`. | A test covers every allowed transition and rejects the others; existing Unity tests pass; Tahoe Live and Corpus still run; a change in `Game/` alone starts the Linux tests | – | Gate |
-| U3.1.3 | P0 · M | Unity · Opus-H | Interactive race session: presses from any source, pause and resume, restart with the same lines, natural finish, event stream, compile and planning off the main thread. `Core/Host/**`, `Runtime/App/**`. | The 34 `solo-u2` races, fed through the human-press path, give the recorded hash at every compared tick; pausing at three points in a race changes no hash; no main-thread step over 16.7 ms from compiling or planning in the Editor | 080, 081, 083 | U3.1.2 |
+| U3.1.2 | P0 · M | Unity · Opus-H | App shell: split `BootstrapInfo` into a composition root and an explicit phase machine for the 18 offline game phases plus diagnostics and error. Create the `Game` assembly with its .NET project and add `Game/**` and `fixtures/native/**` to the .NET workflow, which today watches only `Core`. `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, assembly definitions, `Game/**`, `dotnet/RoadsterRace.Game*/**`, `dotnet/RoadsterRace.slnx`, `.github/workflows/dotnet-core.yml`. | A test covers every allowed transition and rejects the others; existing Unity tests pass; Tahoe Live and Corpus still run; clean import and build with the new `Game` reference; a change in `Game/` alone starts the Linux tests and those tests are discovered | – | Gate |
+| U3.1.3 | P0 · M | Unity · Opus-H | Interactive race session: presses from any source, pause and resume, restart with the same lines, natural finish, event stream, compile and planning off the main thread. `Core/Host/**`, `Runtime/App/**`. | The 34 `solo-u2` races, fed through the human-press path, give the recorded hash at every compared tick; pausing at three points in a race changes no hash; no main-thread step over 16.7 ms from compiling or planning in the Editor | 080, 081, 083 | U3.1.2, [AUD-01.1.6](#core-turn-aud-0116-and-aud-0112) |
 | U3.1.4 | P0 · L | Graphics · Astra-M | General venue baker, piloted on Newport: run `buildScenery` in Node for a circuit ID and write meshes, colours, textures and a list of moving parts. Handle props that load late and canvas-drawn textures. `unity/Tools/venue-bake.mjs`, `Runtime/Venues/**`, `Art/Venues/**`. | `--check` reproduces every file; mesh names and triangle counts match the web scene, with each exclusion listed; Newport no longer needs hand-composed scenery. **If two of the listed gaps cannot be solved, stop and return to the PM** | – | Gate |
 | U3.1.5 | P0 · M | Unity · Opus-H | UI framework spike and hosted IPA A: the same two screens (a scrolling setup list and the race pads) in UI Toolkit and uGUI. Check current Unity 6000.3 documentation for VoiceOver, safe areas, Dynamic Type and text entry. Record the choice in ADR-0013. `Runtime/UI/Spike/**` (deleted in U3.2.5), `docs/adr/0013-*`. | One IPA with both variants, exported frame data and written owner steps | – | U3.1.3 |
 | U3.1.6 | P0 | **Owner** | [Session A](#iphone-sessions). | ADR-0013 accepted; pads hold two independent touches; a real race ends normally | – | U3.1.5 |
@@ -105,9 +112,9 @@ not yet built are not shown.
 | U3.2.4 | P1 · L | Graphics · Astra-M | Car and look: refined roadster, paints and badges, route lines at 10/14 and 8/11 px, tire marks, vapour, puffs, dust, shadows, sky, and tier-dependent bloom, grading, vignette and ambient occlusion. Finish Newport. `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Settings/**`. | Side-by-side captures against the web per [visual acceptance](#visual-acceptance); car and barriers match collision footprints; effects are pooled with no allocation per frame | 090, 091, 094, 120 | U3.1.4 |
 | U3.2.5 | P0 · M | UX/UI · Astra-M | Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Screens and copy match web captures at the same sizes in both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3 |
 | U3.2.6 | P0 · L | UX/UI · Astra-M | Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5; pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5 |
-| U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; no allocation per frame while racing | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
+| U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
 | U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
-| U3.2.9 | P0 · S | Unity · Opus-H | Fix accepted findings; hosted IPA B; owner steps. | Findings re-verified; IPA evidence `result: PASS` | – | U3.2.8 |
+| U3.2.9 | P0 · S | Unity · Opus-H | After the [review fixes](#review-fixes-f7-q218-a) of the other roles: fix the Unity role's own accepted findings, integrate, hosted IPA B, owner steps. | Findings re-verified; IPA evidence `result: PASS` | – | U3.2.8 and its fix turns |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
 ### U3.3 · Other modes on Newport Island
@@ -132,7 +139,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | U3.4.3 | P1 · L | Graphics · Astra-M | **Launchsite, Golden Gate, Santa Monica, LA nights:** shared city and coast code, moving attractions, rocket vapour. | As U3.4.1; Reduce Motion freezes moving scenery | 093, 095, 096, 097, 121, 122, 123, 125 | U3.4.2 |
 | U3.4.4 | P1 · M | Unity · Son-H | Circuit registry, cards, Random, circuit change that discards plans and frees memory, per-circuit ambience. `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/UI/Setup/**`. | Every `solo-u2` race runs in its own scene with the recorded hash; two passes through all ten circuits differ by at most 10 MiB in footprint | 023, 051, 082, 098 | U3.3.6, U3.4.3 |
 | U3.4.5 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.3 and U3.4, split as in U3.2.8. | As U3.2.8 | – | U3.4.4 |
-| U3.4.6 | P1 · S | Unity · Opus-H | Fix accepted findings; hosted IPA D; owner steps. | As U3.2.9 | – | U3.4.5 |
+| U3.4.6 | P1 · S | Unity · Opus-H | As U3.2.9, with hosted IPA D. | As U3.2.9 | – | U3.4.5 and its fix turns |
 | U3.4.7 | P1 | **Owner** | [Session D](#iphone-sessions). | Owner accepts each circuit or lists defects | – | U3.4.6 |
 
 ### U3.5 · Features that need several circuits
@@ -148,7 +155,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.6.1 | P1 · M | UX/UI · Astra-M | Accessibility and layout sweep: VoiceOver, with the Q203 A minimum, Reduce Motion, all iPhone classes, iPad layouts in all four orientations in the Device Simulator, Home once per screen. | Audit table of every screen by size and orientation with no clipped or undersized control; iPad results marked "Editor only" | 041, 063, 067, 069, 070 | U3.5.2, U3.4.7 |
 | U3.6.2 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Final review of U3.5 and U3.6 and open findings. If a deep audit (AUD-01.n) is due, it replaces **.a**. | As U3.2.8 | – | U3.6.1 |
-| U3.6.3 | P0 · M | Unity · Opus-H | Fix accepted findings; final hosted IPA E; remove leftover spike and U1 replay code that nothing uses; owner steps. | Full automated gates; IPA evidence `result: PASS` | – | U3.6.2 |
+| U3.6.3 | P0 · M | Unity · Opus-H | As U3.2.9, with the final hosted IPA E; remove leftover spike and U1 replay code that nothing uses. | Full automated gates; IPA evidence `result: PASS` | – | U3.6.2 and its fix turns |
 | U3.6.4 | P0 | **Owner** | [Session E](#iphone-sessions). | Exports and checklist handed over | – | U3.6.3 |
 | U3.6.5 | P0 · S | PM · Opus-H, **owner decides** | Record session E, walk every U3 matrix row to its evidence, add the ramp-warning row, list accepted differences and ask for the U3 decision. `docs/unity/PARITY_MATRIX.md`, `docs/plans/**`. | Every U3 row has evidence, an accepted difference or a named U5 item; owner decision in the decision log | – | U3.6.4 |
 
@@ -197,9 +204,9 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 ## Sequence and economy
 
 **Turn groups.** One claim, one push, one full check run each: U3.1.2 with U3.1.3; U3.2.1 with U3.2.2; U3.3.1 with U3.3.2. A failed sub-task stops the group. All other tasks are one turn. In total about
-**31 agent turns, 5 hosted builds, 5 owner sessions and 3 review points**.
+**31 agent turns, 5 hosted builds, 5 owner sessions and 3 review points**. The audit amendment adds one Netcode turn before U3.1.3 and up to two or three short fix turns per review point (Q216 A, Q218 A).
 
-1. U3.1.1 → U3.1.2 + .3 → U3.1.4 → U3.1.5 → **session A**
+1. U3.1.1 → AUD-01.1.6 + AUD-01.1.2 (Netcode) → U3.1.2 + .3 → U3.1.4 → U3.1.5 → **session A**
 2. U3.2.1 + .2 → U3.2.3 → U3.2.4 → U3.2.5 → U3.2.6 → U3.2.7 → review → U3.2.9 → **session B**
 3. U3.3.1 + .2 → U3.3.3 → U3.4.1 → U3.3.4 → U3.3.5 → **session C**
 4. U3.4.2 → U3.4.3 → U3.4.4 → review → U3.4.6 → **session D**
@@ -221,7 +228,7 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 | Post effects cost frame time | Medium misses 60 fps | Added per tier and measured in session B. U1.5 and U2 were measured without them, so U3.2.4 also proposes the ADR-0012 amendment |
 | Memory grows across ten circuits | iOS closes the app | Release test in U3.4.4; Addressables stay deferred until measured need |
 | Two agents share one Unity project | Scene and settings conflicts | Folder ownership, one writer, a single boot scene, prefabs built in code or by bake |
-| Unexplained iPhone readings from U2 (300 ms stall, slow replay after export) | Seen again in play | In the audit scope; warm-up in U3.2.7 and slow-frame records in every export |
+| Unexplained iPhone readings from U2 (300 ms stall, slow replay after export) | Seen again in play | Examined in the audit and still unexplained ([checks to run if they return](../../reviews/2026-12-22-codex-audit-01-1.md#u2-evidence-and-residual-risk)); warm-up in U3.2.7 and slow-frame records in every export |
 | Web game changes during U3 | Parity target moves | Web fixes only for defects; each rule change re-records U3.1.1 vectors |
 
 **Open issues:** OI-15 and OI-16 can delay a hosted build and keep their recorded responses. OI-8 and OI-12 to OI-14 concern the web client or server and do not affect U3.
@@ -229,28 +236,23 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 **Effect on later packages:** NET-03.2 needs the interactive session (U3.1.3) and its two-iPhone test benefits from U3.2. NET-03.1 does not depend on U3. U5 receives the iPad check, save transfer,
 IOS-02, audio rights, hardware keyboard and pointer support (Q204 A) and any VoiceOver work beyond the Q203 A minimum.
 
-## Proposed amendment from the audit (AUD-01.1.1.3 and AUD-01.1.5)
+## Amendment from the audit (AUD-01.1.1.3 and AUD-01.1.5)
 
-**Not in force until the owner answers [Q216 and Q218](../PROGRESS.md#open-owner-questions-q215q220).** Written 2026-12-23 from findings F3 and F7 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). The approved text above is unchanged; after the
-answers the PM moves the accepted parts into it. Milestones, order, budgets, builds and iPhone sessions stay the same.
+**Accepted by the owner 2026-12-23 (Q216 A, Q218 A)**, from findings F3 and F7 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). [Questions as asked](../PROGRESS.md#questions-q215q220-as-asked). The milestones, budgets, hosted builds and
+iPhone sessions did not change. The ownership table and the rows U3.1.2, U3.1.3, U3.2.7, U3.2.9, U3.4.6 and U3.6.3 above include the accepted text.
 
-### Memory allocation while racing (F3, Q216)
+### Memory allocation while racing (F3, Q216 A)
 
-U3.2.7 requires no allocation per frame while racing. The race step in `Core/Simulation/LocalRace.cs` creates 14 scratch arrays on every tick, plus lists and text keys, and `Core/**` outside `Core/Host/**` is
-closed in U3. So U3.2.7 cannot pass as written.
+The race step in `Core/Simulation/LocalRace.cs` creates 14 scratch arrays on every tick, plus lists and text keys. The approved U3.2.7 asked for no allocation while the files responsible were closed.
 
-| Part | Proposed text (Q216 A) |
-| --- | --- |
-| Rule | After one warm-up race, the racing loop makes **no managed allocation per frame**: input, race step, CPU drivers, events, camera, HUD, effects and sound. |
-| Not counted | Line compiling and CPU planning before the race, menus and results, and diagnostics or export when they are on. Each is named in the measurement. |
-| U3.2.7 acceptance | "no allocation per frame while racing" becomes "0 bytes of managed allocation per racing frame after warm-up, measured with the Unity Profiler, with diagnostics identified". |
-| Dependency | U3.1.3 also waits for AUD-01.1.6. |
-
-**If Q216 is B:** the rule covers the presentation only. U3.2.7 measures the simulation separately, and the PM proposes a budget from that figure. `Core` stays unchanged and AUD-01.1.6 is dropped. F3 closes when the owner accepts that budget.
+- **Rule:** after one warm-up race, the racing loop makes **no managed allocation per frame**: input, race step, CPU drivers, events, camera, HUD, effects and sound.
+- **Not counted:** line compiling and CPU planning before the race, menus and results, and diagnostics or export when they are on. Each is named in the measurement.
+- **Who:** the Core turn below removes the race-step part; U3.2.7 proves the whole loop.
+- **The iPhone gate runs before this change,** on an app that still allocates. F3 stays open until AUD-01.1.6 has its evidence.
 
 ### Core turn (AUD-01.1.6 and AUD-01.1.2)
 
-Netcode · Claude Code Opus High · one turn, one commit per task. **After the owner accepts U2.1-G and before U3.1.3.** Not earlier: an app change before the gate would need a new gate build. Not part of U3's own
+Netcode · Claude Code Opus High · one turn, one commit per task. **After the owner accepts U2.1-G and before the turn with U3.1.2 and U3.1.3.** Not earlier: an app change before the gate would need a new gate build. Not part of U3's own
 file ownership; `Core/**` stays closed to the U3 roles.
 
 | ID | Work and files | Exit gate |
@@ -259,29 +261,16 @@ file ownership; `Core/**` stays closed to the U3 roles.
 | AUD-01.1.2 (F4) | Label the raw `Snapshot()` and `Restore()` as the version 1 comparison data, not a resumable state: they leave out the CPU drivers' pace. Solo races continue only through `CompactCheckpoint`. Correct the same claim in the [NET-02.3.3 report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#decision-ordinary-floats). `Core/Simulation/LocalRace.cs` (comments), `dotnet/RoadsterRace.Core.Tests/**`, that report. | A test restores the three Tahoe Solo races at tick 201 through the compact checkpoint and gets the recorded hash at tick 202: easy `d3a56643ab30ea5b`, normal `41b34137dfcbb8a2`, hard `75cde3db234d8d3d`. State hash version 1 is unchanged |
 
 AUD-01.1.2 does not reopen the ordinary-floats decision (Q189 A): the audit confirms that every recorded race matches tick by tick. No planned task restores a Solo race before this turn; until then
-[OI-18](../../OPEN_ISSUES.md) holds the warning. If Q216 is B, AUD-01.1.2 is a small turn of its own. Checks: `dotnet test`, the 80-race corpus on both CI architectures and in the Editor, EditMode and PlayMode,
+[OI-18](../../OPEN_ISSUES.md) holds the warning. Checks: `dotnet test`, the 80-race corpus on both CI architectures and in the Editor, EditMode and PlayMode,
 `git diff --check`; no `pnpm` checks, because only `unity/Assets/**`, `dotnet/**` and documentation change (as in Q200 A).
 
-### File ownership and review fixes (F7, Q218)
+### Review fixes (F7, Q218 A)
 
-These files exist or are needed, but the [ownership table](#file-ownership-q200-a) does not name them:
-
-| Files | Proposed owner | Why |
-| --- | --- | --- |
-| `Runtime/BootstrapInfo.cs`, `Runtime/RoadsterRace.Runtime.asmdef` (reference to `Game`), `Scenes/**`, `Runtime/Determinism/**`, `Runtime/Plugins/**` | Unity | U3.1.2 splits the root component and must reference the new assembly |
-| Assembly definitions in `Tests/**`, `Editor/**` and `Core/` | Unity | Test discovery for `Game`; `Core`'s own definition changes only if U3.1.2 needs it |
-| `dotnet/RoadsterRace.slnx` | Unity, U3.1.2 only | Registers the new projects. This replaces the broad `dotnet/**` in that row |
-| `Runtime/Newport/**` | Graphics for `Course.cs`, `IslandGeometry.cs`, `SceneMeshes.cs`, `SurfaceFit.cs`, `InkLine.cs`, `MobileRendering.cs`, `VehicleView.cs`; Unity for `Controls.cs`, `CourseView.cs`, `ReplayAudio.cs`, `ReplayHud.cs` | U1 code that moves into the new folders; U3.6.3 removes what is left |
-| `Art/Resources/Newport/**` | Graphics, except the three sound files (Unity) | Venue and car data |
-| `Art/Resources/Race/**`, `Art/Resources/Corpus/**` | Unity | Race and corpus data for diagnostics |
-| `unity/Packages/**`, `unity/ProjectSettings/**` | Unity; Graphics asks for quality or render settings in its handoff | One owner for project-wide settings |
-| `.meta` files | The owner of the file or folder beside them | They always change together |
-
-**Review fixes.** Before U3.2.9, U3.4.6 and U3.6.3, each role fixes the accepted findings in its own files, in its own turn. Then the Unity role integrates, re-verifies and builds the IPA. A role without accepted
+Before U3.2.9, U3.4.6 and U3.6.3, each role fixes the accepted findings in its own files, in its own turn. Then the Unity role integrates, re-verifies and builds the IPA. A role without accepted
 findings takes no turn. The PM gives these turns subtask IDs when the review is filed.
 
-**Added to the U3.1.2 acceptance:** a clean import and build with the new reference, and a change in `Game/` alone starts the Linux tests **and those tests are discovered**. **Exit gate of AUD-01.1.5:** every file in
-`unity/` and `dotnet/` that U3 touches has exactly one owner, and one sample UI finding plus one sample Graphics finding can be assigned without crossing the table.
+**Checked for AUD-01.1.5 (2026-12-23):** every tracked file in `unity/` and `dotnet/` falls to exactly one owner in the table and its notes. Two sample findings can be assigned without crossing it: a clipped pause button goes to
+UX/UI (`Runtime/UI/**`) and a wrong barrier colour to Graphics (`Art/Venues/**`), then Unity integrates. The clean build and the test discovery are proved in U3.1.2, so F7 stays open until then.
 
 ## Owner decisions
 

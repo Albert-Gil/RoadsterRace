@@ -23,8 +23,8 @@ the plan's decision log or an ADR; record significant disagreements in `AI_HANDO
 ## Periodic deep audits
 
 **AUD-01 (owner-approved 2026-12-17).** Independent project-wide audits supplement, not replace, item-level reviews.
-AUD-01.1 is the first audit. **It may start now** (owner, Q212, 2026-12-22; this replaces the earlier 2026-12-27 date and
-the milestone condition below is met, Q163 A). Start a deep audit only at a meaningful,
+AUD-01.1, the first audit, was completed on 2026-12-22 ([report](2026-12-22-codex-audit-01-1.md)). **The next one, AUD-01.2,
+is due 2027-01-06.** Start a deep audit only at a meaningful,
 completed and evidenced engineering milestone. Prefer substantial U2 C# core/parity completion (single-car and
 multi-car simulation, corpus and recovery/route parity where available), ideally before U3; an equivalent milestone
 is acceptable if the roadmap changes. Instrumentation or scaffolding alone is insufficient. A lightweight daily
@@ -83,4 +83,4 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [U2.REV-1](2026-12-21-codex-u2-rev-1.md) | NET-02.2a single-car parity passed across ten races and 22,803 hashes. The author accepted three P2 findings on replay diagnostics and test loops. |
 | [U2.REV-1 round 2](2026-12-21-codex-u2-rev-1-round-2.md) | F1–F3 closed on `4fd423f`. Both truncations were rejected, both snapshots matched the reference and the early-finish assertion fired promptly. |
 | [NET-02.2a.5.1.2](2026-12-21-codex-net-02-2a-5-1-2.md) | Early-lift runtime checks passed in TypeScript and C#. All 285 prior acceptances were unchanged. The author accepted the P2 and corrected the Golden Gate fixture note; no event, result or route digest changed. |
-| [AUD-01.1 and U2.REV-2](2026-12-22-codex-audit-01-1.md) | First periodic deep audit of `4064152`. Replay passed. Three P1 and five P2 findings. Hold the iPhone run for answers and build selection. PM triage AUD-01.1.1.1 next. |
+| [AUD-01.1 and U2.REV-2](2026-12-22-codex-audit-01-1.md) | First periodic deep audit of `4064152`. Replay passed. Three P1 and five P2 findings. Hold the iPhone run for answers and build selection. The PM answered F3, F6, F7 and F8 on 2026-12-23; F1, F2 and F5 (Unity) and F4 (Netcode) are not answered yet. |
