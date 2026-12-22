@@ -13,6 +13,9 @@ The definitive client is a native Unity app ([migration plan](../plans/pending/n
    - **C (fallback):** keep Colyseus and port only client prediction to C#. Measured only if A and B both fail.
 
    If A and B both pass, A is chosen unless the owner prefers B on feel (Q-NET-9). If C is measured and fails too, work stops and returns to the owner with the numbers.
+
+   **Amendment 2026-12-22 (Q211 A).** The candidates are no longer built side by side. A is built and measured first (NET-03.1, NET-03.2, NET-03.4). B is built only if A misses a threshold or the owner
+   rejects its feel. If A passes and the owner accepts the feel, A is chosen without a Photon comparison; this replaces the Q-NET-9 preference in that case. C stays the fallback if both fail.
 3. **Pass thresholds (Q-NET-7).** Measured at 150 ± 40 ms round trip with 1 % loss; 50 and 250 ms are reported, not gated. A candidate passes only if it meets every row; Feel is the owner's call alone.
 
    | Metric | Pass |

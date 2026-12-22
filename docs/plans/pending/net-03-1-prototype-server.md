@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **proposed 2026-12-22 (NET-03.0, Q198 A, Q205 A). Not approved; no code may start.** The owner answers [Q208–Q211](#owner-decisions) first.
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). **No task may start until AUD-01.1.1 and U2.1-G.2 are done (Q209 A).**
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
 
@@ -11,7 +11,7 @@ bake-off (NET-03.4) to rely on it. It is a prototype, not the production server.
 
 - **In:** rooms by code, 2–6 seats, one race on Newport Island, line upload, countdown, press relay, checksums, checkpoints, reconnect, results, headless bots, measurements.
 - **Out:** the client's clock lead, rewind and smoothing (NET-03.2); packet loss tests (NET-03.4); Grand Prix, rematch, Speed Cup, Radio, CPU drivers and accounts (NET-04);
-  hosting and deployment (Q210).
+  hosting and deployment (Q210 A).
 - **Unchanged:** the live web game, `src/**`, `server/**`, `render.yaml`, `Core/**`, rules, compiler, contact and track versions, and all existing fixtures.
 - **"2–6 seats, one circuit"** limits live rooms. The room library also accepts one seat, any circuit, lap count and grid rotation through a test-only setup, which no network message can reach.
   The recorded races need it: ten have one car, they cover all ten circuits, and some start from a rotated grid.
@@ -55,7 +55,7 @@ Hashing, encoding, JSON and sockets are not in that figure, and nothing is measu
 
 ## Engineering decisions
 
-Approved together with the plan (Q208). The owner may change any of them.
+Approved together with the plan (Q208 A).
 
 1. **Two new projects, outside Unity.** `dotnet/RoadsterRace.Room` (`netstandard2.1`, uses `Core`, no sockets, no JSON, no clock) holds the room rules. `dotnet/RoadsterRace.Server`
    (`net10.0`) holds the web host, JSON and timers. The room can then be tested in virtual time, and NET-03.2 can reuse its message types in Unity.
@@ -72,7 +72,7 @@ Approved together with the plan (Q208). The owner may change any of them.
 
 ## File ownership
 
-Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Approval of Q208 grants these files for NET-03.1 only.
+Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these files for NET-03.1 only.
 
 | Files | Tasks |
 | --- | --- |
@@ -90,7 +90,7 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Approval of Q208 gra
 
 | ID | Work | Size | Exit gate | Needs |
 | --- | --- | --- | --- | --- |
-| NET-03.1.1 | **Measure first, then fix the contract.** (a) Checkpoint sizes, compact and JSON, every 300 ticks of six-car, six-lap races with presses on all ten circuits. (b) Protocol version 2 text and examples (decision 3), with contact version 3 in its version table, which still shows 2. (c) A recorder for the 26 traces: every message reaching the reference server at each boundary and every message it sends, under the shared math (Q146). | M | Size table with p50 and maximum. Recorder output is byte-identical on a second run. Each trace still meets its own expectations; if the shared math changes one, stop and report it. The version 2 checkpoint example restores in C# to its hash. `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy`, `dotnet test` | Q208, Q209 |
+| NET-03.1.1 | **Measure first, then fix the contract.** (a) Checkpoint sizes, compact and JSON, every 300 ticks of six-car, six-lap races with presses on all ten circuits. (b) Protocol version 2 text and examples (decision 3), with contact version 3 in its version table, which still shows 2. (c) A recorder for the 26 traces: every message reaching the reference server at each boundary and every message it sends, under the shared math (Q146). | M | Size table with p50 and maximum. Recorder output is byte-identical on a second run. Each trace still meets its own expectations; if the shared math changes one, stop and report it. The version 2 checkpoint example restores in C# to its hash. `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy`, `dotnet test` | AUD-01.1.1, U2.1-G.2 |
 | NET-03.1.2 | **Room rules in virtual time:** messages, seats, judge, relay, results, checksums, checkpoints, resync, reconnect, finish. | M | All press cases pass. All 26 traces give the recorded server messages, [compared as below](#how-messages-are-compared). **All 46 `corpus-u2` races, sent as `line` and `press` messages, match every recorded hash.** Every sent checkpoint restores to its hash. One failing control each for batch order, fencing and pending presses | .1 |
 | NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone | .2 |
 | NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected | .3 |
@@ -106,7 +106,7 @@ The TypeScript reference sends `state` as JSON and version 1; the C# room sends 
 (.2), and in real time every bot must agree with the server (.4).
 
 **Checks per turn:** `dotnet build` with warnings as errors, all `dotnet test` suites, and the existing 80-race corpus run on x64 and arm64 in CI. Task .1 also runs the `pnpm` gates. Tasks .2 to .5 touch no web
-code and skip them **only if Q208 is accepted**, as Q200 A does for U3.
+code and skip them (Q208 A), as Q200 A does for U3.
 
 ## Sequence and economy
 
@@ -120,7 +120,7 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 
 - **Deployments:** pushes limited to `dotnet/**` and `docs/**` deploy nothing. NET-03.1.1 also changes `tools/` and `fixtures/`, and NET-03.1.5 a workflow file, so those two pushes
   rebuild GitHub Pages with an unchanged game. Render does not redeploy.
-- **Order in the queue** follows Q209. Only one agent works at a time, so these turns take time from other items.
+- **Order in the queue** follows Q209 A. Only one agent works at a time, so these turns take time from other items.
 
 ## Risks
 
@@ -142,7 +142,7 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 
 ## Owner decisions
 
-"Recommended" accepts A for all four.
+**Answered 2026-12-22: all A** (owner: "recommended for all"). The questions are kept as asked.
 
 | ID | Question | A (recommended) | B |
 | --- | --- | --- | --- |

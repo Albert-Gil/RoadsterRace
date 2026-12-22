@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-22 | NET-03.0.1: record Q208–Q211 (NET-03.1 plan approval) | `docs/plans/**`, `docs/adr/0011-*`, `docs/adr/README.md`, `docs/handoff-archive/**`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (PM) — NET-03.1 plan approved (Q208–Q211 A)
+
+- **Commits.** Claim `696df3a` on `7607c23`, then these records and the release in one commit. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Owner decisions.** "Recommended for all": Q208–Q211 A. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Completed.** The [NET-03.1 plan](docs/plans/pending/net-03-1-prototype-server.md) is approved. ADR-0011 and the migration plan now measure the .NET server first; Photon (NET-03.3) is built only if it is needed.
+- **Queue.** NET-03.1.1 (Netcode) is row 5, after the audit answers and the named gate build. OI-14.1 stays row 1.
+- **Checks.** Links and anchors in the changed files, `git diff --check`. Not run: every code suite (documentation only).
+- **Unresolved.** U2.1-G, AUD-01.1 (not before 2026-12-27), U2.0.2.3, OI-8, OI-12 to OI-16. The NET-03.1 plan has had no independent review; the audit covers it.
+- **Next action.** Developer takes [OI-14.1](docs/plans/PROGRESS.md#next-queue): `claude --agent developer`.
 
 ### 2026-12-22 — Claude Code (PM) — NET-03.1 plan filed for approval (NET-03.0); Q205–Q207 A
 
