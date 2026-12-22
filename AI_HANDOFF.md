@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-22 | OI-14.1: diagnose the held-thrust browser test timeout, record OI-12 page loads (diagnosis only) | `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,59 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Developer) — OI-14.1: held-thrust test timeout diagnosed, no gameplay defect found
+
+- **Commits.** Claim `9c8fc08` on `581c548`, then these records and the release in one commit. `[skip ci]`, documentation only, **no Pages or Render deployment**. No change to `src/**`, tests or timeouts.
+- **Verified: OI-14.** The race pauses itself (`render-delay`) when a software-rendered frame takes over 0.5 s, so the test waits for a stopped clock. The test never adopted the later `simRate=1` test clock.
+
+  | Run | Result |
+  | --- | --- |
+  | Unmodified test, software rendering (default) | Failed 2/2 at line 73; screenshot shows PAUSED at 00:00.30 |
+  | Unmodified test, `WEBGL_BACKEND=d3d11` | Passed 2/2, 44.8 s each |
+  | Probe, software | One thrust at 0.15 s, 900 ms frame, paused at 0.30 s |
+  | Probe, software with only `?simRate=1` | One thrust, recharged, second press fired, both laps finished (38.50 s) |
+  | Probe, GPU | Same, 38 s race (37.86 s), about 100 frames per second |
+  | Probe, GPU with repeated key-down events, headless and visible window | One thrust only, still one 3 s after recharge |
+
+- **Verified: OI-12.** Vite's file watcher causes the slow page loads (`load` 799 s stock, 1.4 s without it, 28.9 s ignoring `unity/` and `artifacts/`). Figures: [OI-12](docs/OPEN_ISSUES.md).
+- **Assumed.** The 2026-12-15 failure had the same cause; it recorded no pause reason.
+- **Verified: interactive check in the owner's Chrome** (local server, normal focused window, practice line, Newport Island). A simulated 9 s Space hold fired once at 0.53 s and did not fire again after recharge at 5.52 s. Real Space taps fired at 10.30 s and 17.35 s; the tap at 11.32 s, during recharge, did nothing.
+- **Limitation.** The browser tool cannot hold a key down, so the hold used page key events. A physically held key is the optional owner check OI-14.1.1. The race may have saved a best lap for `127.0.0.1:5173` in that Chrome profile.
+- **Reproduce OI-14** (the scratch config turns off file watching; the last command clears the variable):
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  $cfg = "$env:TEMP\vite-nowatch.config.mjs"
+  "export default { root: '$($PWD.Path -replace '\\','/')', define: { __BUILD_ID__: JSON.stringify('local') }, server: { watch: null } };" | Set-Content $cfg
+  $vite = Start-Process node -ArgumentList "node_modules/vite/bin/vite.js --config `"$cfg`" --host 127.0.0.1 --port 5173 --strictPort" -PassThru
+  Start-Sleep 5
+  node node_modules/@playwright/test/cli.js test tests/browser/prototype.spec.ts:67   # fails at line 73
+  $env:WEBGL_BACKEND = 'd3d11'
+  node node_modules/@playwright/test/cli.js test tests/browser/prototype.spec.ts:67   # passes
+  Stop-Process -Id $vite.Id; Remove-Item Env:WEBGL_BACKEND
+  ```
+
+- **OI-14.1.1 owner steps (optional).**
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  (Invoke-WebRequest https://albert-gil.github.io/RoadsterRace/ -UseBasicParsing).StatusCode   # 200
+  Start-Process https://albert-gil.github.io/RoadsterRace/
+  ```
+
+  Choose Time Trial, draw a lap on the road and start the race. Hold Space for 10 seconds, release, then press it again. Expected: one burst, Thrust ready after about 5 s, no second burst while held, and a new burst on the new press. Keep the game window in front, because losing focus pauses the race. If PAUSED appears or the car crashes (recovery refills Thrust early), repeat the check; neither is a thrust fault.
+- **Working tree, not from this turn's commands.** `fixtures/net/query-vectors/lax.json` disappeared from the local folder at 22:08:37, during a page-load timing; what removed it is unknown. It is intact on `main`. I did not restore or commit it. `pnpm test` will probably fail locally until it is restored:
+
+  ```powershell
+  Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+  git restore fixtures/net/query-vectors/lax.json
+  git status --short   # prints nothing when restored
+  ```
+
+- **Checks.** The runs above, links in the changed files, `git diff --check`. Not run: typecheck, unit tests, build, legacy and duel suites (documentation only).
+- **Unresolved.** OI-14.1.1 (optional); OI-14.2 and OI-12.1 (proposed, need owner approval); U2.1-G, AUD-01.1 (not before 2026-12-27), U2.0.2.3, OI-8, OI-13, OI-15, OI-16. No independent review of this turn.
+- **Next action.** Owner decides on [OI-14.2 and OI-12.1](docs/OPEN_ISSUES.md).
 
 ### 2026-12-22 — Claude Code (PM) — NET-03.1 plan approved (Q208–Q211 A)
 
