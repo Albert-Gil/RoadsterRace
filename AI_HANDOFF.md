@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-21 | U2.2.1–.3 host adapter, four-car Tahoe Medium run and per-race hash self-check (Q174 A; owner approved the plan, the file scope and holding the turn for the hosted build 2026-12-21) | `unity/Assets/RoadsterRace/**`, `unity/Tools/**`, `unity/README.md`, `docs/plans/pending/unity-u2-{delivery,evidence}.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,31 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — U2.2.1–.3 live simulation, four-car Tahoe run and hash self-check
+
+- **Commits.** Claim `09e8ccd` on `b232d85`, scope record `fa55218`, `e67de6d` (.1), `1038348` (.2), `d295d09` (.3), records
+  `a574848`, then this release (`[skip ci]`, documentation only). The work push deployed **Pages** and ran the Capacitor IPA and
+  .NET CI, all green. `src/` and `server/` are unchanged, so Render did not redeploy. One turn under Q174 A; the owner approved the
+  plan, the files and keeping the turn for the hosted build.
+- **Completed.** **Live** on Tahoe runs the C# race through a 60 Hz host with interpolated views and no Unity physics; Replay stays
+  the default. Four cars loop the recorded easy, normal and hard Solo races. Each race is checked against its recorded hashes, on
+  screen and in the export, with step times. [How it works](unity/README.md#u22-live-simulation-on-tahoe) ·
+  [evidence](docs/plans/pending/unity-u2-evidence.md#u2213-verification-2026-12-21).
+  - All four races match every compared hash and finish time in the Editor, at several frame rates.
+  - Step time in the Editor (Mono), four cars: p50 1.57 ms, p99 2.48 ms. Not a phone figure.
+  - Hosted build [50924455370](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50924455370) passed on `a574848`; IPA verified,
+    SHA-256 `286af74d…52b7a1`. This also covers the compile half of U2.0.1.
+- **Checks.** EditMode 137/137 and PlayMode 22/22 (also in the clean export), `test_hybrid.py` 49/49, `pnpm typecheck`, `pnpm test`
+  (1,815 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30), `dotnet test` (86/86). Not run: any device, and the browser
+  and duel suites locally (Pages CI ran its own).
+- **Pending physical verification.** U2.2.3 still needs the iPhone to produce the hashes
+  ([owner check](unity/README.md#u223-owner-check-iphone-16-pro-max)), in the same session as U2.0.1.
+- **Limits.** Tapping Live with four cars plans the CPU routes on the main thread: about 2.3 s without response in the Editor,
+  not measured on the phone. One circuit, one lap; the full corpus is NET-02.3.2. Pads do not control the scripted car.
+  Independent review not requested; U2.REV-2's scope (multi-car, CPU, rules) does not name this host code, so the PM decides.
+- **Next action.** Netcode: NET-02.3.1 full-corpus runner with x64 and arm64 CI legs (`claude --agent netcode`,
+  [Next queue row 2](docs/plans/PROGRESS.md#next-queue)); row 1 (AUD-01.1) opens on 2026-12-27.
 
 ### 2026-12-21 — Claude Code (Netcode) — NET-02.2c.1–.2 rules and NET-02.4 checkpoints
 

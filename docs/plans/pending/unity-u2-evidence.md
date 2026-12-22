@@ -902,7 +902,7 @@ Everything below ran on the Windows Editor (Mono) or .NET. **No iPhone figure an
   - Step time, Editor Mono, four cars: 5,845 ticks, p50 1.57 ms, p95 1.92 ms, p99 2.48 ms, max 12.67 ms. This shows that the export
     works. **It is not a budget figure:** the phone runs IL2CPP, which is not measured.
   - Planning the nine CPU routes takes about 2.3 s in the Editor, once, when Live is tapped. The app does not respond meanwhile.
-- **U2.2.3 gate: Editor part met; hosted build pending.** Every compared hash matches (30 + 32 + 35 + 35). Final hashes:
+- **U2.2.3 gate: Editor part met; hosted build passed; the phone has not produced its hashes yet.** Every compared hash matches (30 + 32 + 35 + 35). Final hashes:
 
   | Race | Ticks | Final hash |
   | --- | ---: | --- |
@@ -917,6 +917,16 @@ Everything below ran on the Windows Editor (Mono) or .NET. **No iPhone figure an
   recorded hash, a changed track digit, a wrong rules version, truncated data and a car that never finishes are all caught.
 - **Gates on `d295d09`:** EditMode 137/137, PlayMode 22/22, `test_hybrid.py` 49/49, `race-script.mjs --check`, `pnpm typecheck`,
   `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `pnpm test:legacy` (30/30 match HEAD), `dotnet test -c Release` (86/86).
+- **Hosted build passed** (owner dispatch, run
+  [50924455370](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50924455370) on `a574848`; Xcode 26.6, SDK 26.5, all seven stages
+  exit 0). The export it used came from a clean `export_ios.py` on the same commit (`hybrid-mq4cfw4c`, EditMode 137, PlayMode 22,
+  archive SHA-256 `d5f3612debb69932c2441ed64c67cd250e55530a236543c54cb72e0a186fbfd1`).
+  - Local check of the download: IPA SHA-256 `286af74dc154f9c0e5f0d8dae9caa5ad858d3fb83ce5bc5dcd7d540ee952b7a1` (matches
+    `provenance.json`), ZIP intact, one app, nothing outside `Payload/`, bundle ID and iOS 26.0, UnityFramework ARM64, no signing files.
+    `Tahoe.bytes` is inside, byte for byte, and the IL2CPP metadata names the hash check, CPU controller, SHA-256 and JSON reader.
+  - Xcode compiled `RoadsterPresentProbe.mm` (its strings are in UnityFramework), the compile half of U2.0.1.
+  - The temporary draft release is gone.
+- **CI on `a574848`:** Pages `50919382908`, Capacitor IPA `50919383016` and .NET `50919383129`, all success.
 - **Limits.**
   - The hosted build only shows that the app compiles and packages. The phone's hashes need the
     [owner check](../../../unity/README.md#u223-owner-check-iphone-16-pro-max), which can share the U2.0.1 session.

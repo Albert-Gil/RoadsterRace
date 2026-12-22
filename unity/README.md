@@ -47,6 +47,19 @@ there. The results pause is not gameplay (Q157); the countdown is.
 
 Uses the same IPA and session as the [U2.0 owner check](#u20-owner-check-hosted-build-then-iphone-16-pro-max).
 
+The verified IPA of `a574848` is on the owner's PC (the GitHub copy expires 2026-12-22 23:33 UTC). Check it, then install it with
+Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12):
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$dir = "unity\Builds\u22-hosted\RoadsterRaceU1-a574848e9eb5d1fc83f127c13208704be5ac6b55"
+(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "286af74dc154f9c0e5f0d8dae9caa5ad858d3fb83ce5bc5dcd7d540ee952b7a1"
+Get-Content "$dir\evidence.txt" -Tail 1
+explorer $dir
+```
+
+It must print `True` and `result: PASS`. Then, on the phone:
+
 1. Tap the circuit button to open Tahoe. Leave four cars and Medium.
 2. Tap **Live**. Wait for three races, about two minutes. Each must end with `hash OK`.
 3. Tap **Cars** for one car and wait for one race, about 35 seconds.
