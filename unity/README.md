@@ -210,7 +210,7 @@ Xcode compiled the capture in the `335eb28` IPA. **Pending: no iPhone has run it
 one to the other. The second reading shows whether the wall clock was adjusted in between; over 5 ms makes the launch unavailable.
 An adjustment before the first reading cannot be seen.
 
-**A launch is unavailable** when it was prewarmed, touched or interrupted before the window ended, was not in capped-60, did not start and
+**The figure is unavailable** when the launch was prewarmed, touched or interrupted before the window ended, was not in capped-60, did not start and
 stay at nominal thermal state, or has no 61 steady frames in a row. A frame that was never shown or never reported starts the window over.
 
 **Procedure**, on the U2.1-G gate build. Low Power Mode off, phone cool, portrait. Three times:
@@ -219,18 +219,25 @@ stay at nominal thermal state, or has no 61 steady frames in a row. A frame that
 2. Do not touch the screen for 20 seconds.
 3. **Stats**, **Export JSON**, save the file.
 
-Then on the PC, with the three files newest in the folder:
+Then do the [gate run](#u21-g-gate-run). Its PC check collects the files and prints the first stable frame of each launch, or
+`unavailable` with the reason.
+
+**When to repeat a launch (Q221 A).** Only when the gate check names its file after `record again`: the app was prewarmed, was not in
+`capped-60`, or was not at nominal thermal state at the start. Any other launch stands, also after an early touch: its launch time counts,
+and a first stable frame that could not be measured is recorded as `unavailable` with the reason.
+
+For the frames and times behind each figure, after the gate check has collected the files:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
-$f = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 3
-$f | Format-Table Name, LastWriteTime
+$f = Get-ChildItem "unity\Builds\u21g-gate" -Filter "roadster-u13-*.json" | Where-Object { -not (Select-String -LiteralPath $_.FullName -Pattern '"mode": "live-simulation-' -SimpleMatch -Quiet) }
+$f | Format-Table Name, Length
 node unity\Tools\first-stable-frame.mjs $f.FullName
 ```
 
-It must end with `result: 3 of 3 launches measured`. Repeat a launch that says `unavailable`. The tool refuses files from different builds,
-devices or settings. Keep the three exports with the gate's benchmark record. Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
+The table must show the three launches. The last line says how many were measured; fewer than three is no reason to repeat one. The tool
+refuses files from different builds, devices or settings. Keep the three exports with the gate's benchmark record.
+Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
 
 ## U2.1-G gate run
 
@@ -270,25 +277,56 @@ Allow about 20 minutes.
 
 If the app closes by itself or freezes, stop and tell the agent. That is a result, not a reason to repeat the run.
 
-For each file choose **Save to Files › iCloud Drive › Downloads**. Then, with these four files the newest in the folder:
+For each file choose **Save to Files › iCloud Drive › Downloads**.
+
+**Check on the PC.** This copies every export of the gate build into one folder, whatever its date, and checks what is there:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$build = "unity-0.1.0-95cb5762"
+$gate = "unity\Builds\u21g-gate"
+New-Item -ItemType Directory -Force "$gate\replaced" | Out-Null
 $places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
-$f = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 4
-$f | Format-Table Name, Length, LastWriteTime
-node unity\Tools\gate-result.mjs $f.FullName
+Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue |
+  Where-Object { (Select-String -LiteralPath $_.FullName -Pattern $build -SimpleMatch -Quiet) -and -not (Test-Path -LiteralPath "$gate\replaced\$($_.Name)") } |
+  Copy-Item -Destination $gate
+$f = Get-ChildItem $gate -Filter "roadster-u13-*.json"
+$f | Format-Table Name, Length
+node unity\Tools\gate-result.mjs --build $build $f.FullName
 ```
+
+The table must show four files: three launches and the gate run. With fewer, wait for iCloud and run it again. With more, ask the agent
+which one does not belong. A file from another build is not copied.
 
 | Last line | Meaning |
 | --- | --- |
 | `ALL LIMITS MET` | Every Q157 limit is met. You decide the gate |
-| `LIMIT MISSED` | A `FAIL` or `DIFFERENT` line says which. It is a valid result; do not repeat the run |
-| `INVALID RECORDING` | The `INVALID` lines say why, for example a prewarmed launch or too little gameplay. Ask the agent before repeating anything |
+| `LIMIT MISSED` | A `FAIL` or `DIFFERENT` line says which. It is a valid result, so that file is not repeated. Another file can still be named after `record again` |
+| `INVALID RECORDING` | A file cannot be used and no valid file missed a limit. The `INVALID` lines say why |
 
-The checker takes the frame figures from the display times, compares each race with its recording in `fixtures/net/solo-u2`, and never counts a
-missing figure as met. Peak footprint, the growth flag and the first stable frame are printed and not gated. Do not commit the four files; the
-agent keeps them with the benchmark record. Tests: `node --test unity/Tools/gate-result.test.mjs`.
+**If a line says `record again: <file>` (Q217 A, Q221 A)**, repeat only that cold launch, with the same app and iOS version. Every other file
+stands. Put the name from that line into the first command, let the phone cool, do the three steps of the
+[U2.0.2 procedure](#u202-first-stable-frame) once, save the new file and run the whole check above again:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$bad = "PUT-THE-NAME-HERE.json"
+Move-Item -LiteralPath "unity\Builds\u21g-gate\$bad" -Destination "unity\Builds\u21g-gate\replaced"
+Get-ChildItem "unity\Builds\u21g-gate\replaced" | Format-Table Name, Length
+```
+
+The table must show the named file. It is kept, and the check leaves it out from then on. If a line says `ask the agent` or
+`do not repeat`, record nothing and tell the agent.
+
+The checker judges each file on its own and takes the frame figures from the display times. It compares each race with its recording in
+`fixtures/net/solo-u2`, refuses a run with a missing, repeated or only partly compared race, and never counts a missing figure as met. Peak
+footprint, the growth flag, the first stable frame, a resized window, lost focus, unordered display times and a race still going at the end
+are printed and not gated. **Clock note:** the launch time is a wall-clock difference. If iOS adjusted the clock during a launch, a `NOTE` says so and the time still counts.
+
+**Known limit.** The app compares its state with the recording at the start, once a second and at the end of each race. The checker therefore
+cannot prove that every single tick was finite. A direct proof needs a new flag in the app and a new gate build.
+
+Do not commit the four files; the agent keeps them with the benchmark record. Tests: `node --test unity/Tools/gate-result.test.mjs`.
 
 ## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
 
