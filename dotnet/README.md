@@ -1,7 +1,7 @@
 # Pure C# Core and .NET tests (NET-02.1)
 
 The Unity `RoadsterRace.Core` assembly (`unity/Assets/RoadsterRace/Core`, `noEngineReferences`) built and tested as a
-plain .NET library on Linux, with no Unity installed. This is the base for the deterministic simulation port
+plain .NET library on Linux x64 and arm64, with no Unity installed. This is the base for the deterministic simulation port
 (NET-02.2a–c), the .NET room server (NET-03.1) and the cross-device probe (NET-02.3).
 
 ## Layout
@@ -10,7 +10,7 @@ plain .NET library on Linux, with no Unity installed. This is the base for the d
 | --- | --- |
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
-| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253). |
+| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231). |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
 | `RoadsterRace.slnx` | All three projects. |
 
@@ -113,6 +113,31 @@ corpus traffic and the synthetic Hop predictions. `SoloReplayTests` replays the 
 Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
 dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- solo --repeat 7
 ```
+
+## Full-corpus run (NET-02.3.1)
+
+`corpus` replays all 80 recorded races, the 46 of `fixtures/net/corpus-u2` and the 34 of `fixtures/net/solo-u2`, and
+compares every tick hash and, in Solo races, every CPU press. It goes on after a failing race and writes `report.json`
+and `report.md` to `--out DIR` (default: `roadster-corpus` in the system temp folder). Each listed race has a status
+(`divergence`, `incomplete`, `cpu-presses` or `error`, which includes a line that no longer compiles) and, where there is
+one, its first differing tick. The run also fails when a set's index does not hold its expected race count, a recording
+is missing from the index, or the process is not the `--expect-arch` architecture. Exit code 0 means no divergence.
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- corpus --negative-control
+dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- corpus
+```
+
+`--negative-control` shows that the runner can fail: it alters one recorded hash in each set, removes one recorded CPU
+press and names a missing recording, then requires the written report to list exactly those four.
+
+[`dotnet-core.yml`](../.github/workflows/dotnet-core.yml) runs the tests, the negative control and the corpus on
+`ubuntu-24.04` (x64) and `ubuntu-24.04-arm` (arm64). Each leg shows its report in the job summary and uploads
+`net-02-3-report-x64` or `-arm64` (the report, the negative control's report, the test results and, on a divergence, the
+port's snapshots). CPU routes, rules, checkpoints and the math and query vectors are checked by the tests, not by
+`corpus`. Out of scope: `fixtures/net/corpus`, recorded with the browser's native math rather than Q146. The arm64 leg
+runs on the .NET runtime, so it says nothing about the iPhone's IL2CPP build (NET-02.3.2).
 
 ## Rules: standings, points and series (NET-02.2c)
 

@@ -35,8 +35,11 @@ namespace RoadsterRace.Divergence
     //     LocalRace.Step and ComputerController.Step separately over N further runs (microseconds per tick, fastest run).
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- compare EXPECTED.json ACTUAL.json
     //     Field-by-field differences of two snapshots in the encodeSnapshot JSON format (net-corpus.ts).
+    //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- corpus [--out DIR] [--expect-arch X64|Arm64]
+    //     NET-02.3.1: replays every race of both sets (46 corpus-2 and 34 Solo) and writes report.json and report.md listing
+    //     each race that does not match (Corpus.cs). --negative-control instead proves that tampered recordings are listed.
     // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
-    public static class Program
+    public static partial class Program
     {
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
         {
@@ -51,6 +54,7 @@ namespace RoadsterRace.Divergence
             {
                 if (args.Length >= 1 && args[0] == "replay") return Replay(args.Skip(1).ToArray());
                 if (args.Length >= 1 && args[0] == "solo") return Solo(args.Skip(1).ToArray());
+                if (args.Length >= 1 && args[0] == "corpus") return Corpus(args.Skip(1).ToArray());
                 if (args.Length == 3 && args[0] == "compare") return Compare(args[1], args[2]);
             }
             catch (ArgumentException e)
@@ -59,7 +63,7 @@ namespace RoadsterRace.Divergence
                 return 2;
             }
             Console.Error.WriteLine("usage: replay [--race ID]... [--repeat N] [--out DIR] [--json FILE] | solo [--race ID]... [--repeat N] | " +
-                "compare EXPECTED.json ACTUAL.json");
+                "corpus [--out DIR] [--expect-arch ARCH] [--negative-control] | compare EXPECTED.json ACTUAL.json");
             return 2;
         }
 
@@ -88,14 +92,10 @@ namespace RoadsterRace.Divergence
                 }
                 i++;
             }
-            string root = Root(), corpus = Path.Combine(root, "fixtures", "net", "corpus-u2"), tracks = Path.Combine(root, "fixtures", "reference", "tracks");
+            string root = Root(), corpus = Path.Combine(root, "fixtures", "net", "corpus-u2"), tracks = Tracks(root);
             using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(corpus, "index.json")));
-            var checksums = index.RootElement.GetProperty("trackChecksums").EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetString());
-            var catalog = TrackCatalog.Load(File.ReadAllText(Path.Combine(tracks, "index.json")), checksums,
-                file => File.ReadAllText(Path.Combine(tracks, file)));
-            var circuits = catalog.Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition);
-            if (races.Count == 0)
-                races.AddRange(index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString()));
+            var circuits = Circuits(tracks, index);
+            if (races.Count == 0) races.AddRange(Listed(index));
 
             Console.WriteLine($".NET {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
                 $"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors");
@@ -108,14 +108,7 @@ namespace RoadsterRace.Divergence
                 var race = Load(Path.Combine(corpus, id + ".json.gz"));
                 var track = circuits[race.Circuit];
                 var queries = new TrackQueries(track);
-                var compiler = new RouteCompiler(track);
-                var routes = race.Lines.Select((line, seat) =>
-                {
-                    var compiled = compiler.Compile(line);
-                    if (!compiled.Ok) throw new ArgumentException($"{id}: the line of seat {seat} does not compile: {compiled.Message}");
-                    return compiled.Route;
-                }).ToArray();
-                var result = FirstDivergence.ReplayFullRace(new LocalRace(routes, track, queries, race.Laps, race.GridRotation), race.Hashes, race.Presses, race.Ticks);
+                var (result, routes, _) = ReplayRecorded(id, race, track, queries);
                 var entry = new JsonObject { ["id"] = id, ["seats"] = routes.Length, ["ticks"] = race.Ticks, ["match"] = result.Matches };
                 if (result.Incomplete != null)
                 {
@@ -197,59 +190,24 @@ namespace RoadsterRace.Divergence
                 }
                 i++;
             }
-            string root = Root(), solo = Path.Combine(root, "fixtures", "net", "solo-u2"), tracks = Path.Combine(root, "fixtures", "reference", "tracks");
+            string root = Root(), solo = Path.Combine(root, "fixtures", "net", "solo-u2");
             using var index = JsonDocument.Parse(File.ReadAllText(Path.Combine(solo, "index.json")));
-            var checksums = index.RootElement.GetProperty("trackChecksums").EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetString());
-            var catalog = TrackCatalog.Load(File.ReadAllText(Path.Combine(tracks, "index.json")), checksums,
-                file => File.ReadAllText(Path.Combine(tracks, file)));
-            var circuits = catalog.Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition);
-            if (races.Count == 0)
-                races.AddRange(index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString()));
+            var circuits = Circuits(Tracks(root), index);
+            if (races.Count == 0) races.AddRange(Listed(index));
             Console.WriteLine($".NET {RuntimeInformation.FrameworkDescription}, {RuntimeInformation.OSDescription}, " +
                 $"{RuntimeInformation.ProcessArchitecture}, {Environment.ProcessorCount} logical processors");
             int failed = 0;
             double allTicks = 0, allStep = 0, allComputer = 0;
             foreach (string id in races)
             {
-                using var file = File.OpenRead(Path.Combine(solo, id + ".json.gz"));
-                using var gzip = new GZipStream(file, CompressionMode.Decompress);
-                using var doc = JsonDocument.Parse(gzip);
-                var r = doc.RootElement;
-                var track = circuits[r.GetProperty("circuit").GetString()];
+                var recorded = LoadSolo(Path.Combine(solo, id + ".json.gz"));
+                var track = circuits[recorded.Circuit];
                 var queries = new TrackQueries(track);
-                var compiler = new RouteCompiler(track);
-                double? Optional(JsonElement e, string name) =>
-                    e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? JsonSerializer.Deserialize<double>(v.GetRawText(), Options) : (double?)null;
-                double Number(JsonElement e, string name) => JsonSerializer.Deserialize<double>(e.GetProperty(name).GetRawText(), Options);
-                var line = r.GetProperty("line").EnumerateArray().Select(e => new DrawSample(new TrackPoint(Number(e, "x"), Number(e, "z"), Optional(e, "y"),
-                    e.TryGetProperty("sectionId", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null, Optional(e, "courseProgress")),
-                    Number(e, "time"), Optional(e, "inputTime"))).ToArray();
-                var human = compiler.Compile(line);
-                if (!human.Ok) throw new ArgumentException($"{id}: the human line does not compile: {human.Message}");
-                var difficulty = DriverProfiles.Parse(r.GetProperty("difficulty").GetString());
-                int seed = r.GetProperty("seed").GetInt32(), laps = r.GetProperty("laps").GetInt32(), rotation = r.GetProperty("gridRotation").GetInt32();
-                var routes = new[] { human.Route }.Concat(Enumerable.Range(0, 3).Select(i => ComputerPlanner.Plan(compiler, difficulty, i, seed))).ToArray();
-                var humanPresses = new List<RecordedPress>();
-                var cpu = new List<(double, int, string)>();
-                foreach (var p in r.GetProperty("presses").EnumerateArray())
-                {
-                    double tick = p.GetProperty("tick").GetDouble();
-                    int seat = p.GetProperty("seat").GetInt32();
-                    string ability = p.GetProperty("ability").GetString();
-                    if (p.GetProperty("source").GetString() == "human") humanPresses.Add(new RecordedPress(tick, ability, seat));
-                    else cpu.Add((tick, seat, ability));
-                }
-                double ticks = r.GetProperty("ticks").GetDouble();
-                var race = new LocalRace(routes, track, queries, laps, rotation);
-                var controller = new ComputerController(race);
-                var pressed = new List<(int Seat, string Ability)>();
-                var log = new List<(double, int, string)>();
-                var result = FirstDivergence.ReplayFullRace(race, r.GetProperty("hashes").GetString(), humanPresses, ticks, () =>
-                {
-                    pressed.Clear();
-                    controller.Step(pressed);
-                    foreach (var (seat, ability) in pressed) log.Add((race.Tick, seat, ability));
-                });
+                var (result, routes, log) = ReplayRecorded(id, recorded, track, queries);
+                var cpu = recorded.ComputerPresses;
+                double ticks = recorded.Ticks;
+                int laps = recorded.Laps, rotation = recorded.GridRotation;
+                var humanPresses = recorded.Presses;
                 if (!result.Matches)
                 {
                     failed++;
@@ -341,10 +299,89 @@ namespace RoadsterRace.Divergence
         private sealed class Recorded
         {
             public string Circuit, Hashes;
-            public int Laps, GridRotation;
+            public int Laps, GridRotation, Seed;
+            public Difficulty Difficulty;
             public double Ticks;
+            // A corpus race holds every seat's line and press. A Solo race holds the human's only, and the CPU press log.
             public List<DrawSample[]> Lines = new List<DrawSample[]>();
             public List<RecordedPress> Presses = new List<RecordedPress>();
+            public List<(double Tick, int Seat, string Ability)> ComputerPresses;
+        }
+
+        private static string Tracks(string root) => Path.Combine(root, "fixtures", "reference", "tracks");
+
+        private static IEnumerable<string> Listed(JsonDocument index) =>
+            index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString());
+
+        // The canonical tracks, checked against the checksums the fixture set was recorded with.
+        private static Dictionary<string, TrackDefinition> Circuits(string tracks, JsonDocument index)
+        {
+            var checksums = index.RootElement.GetProperty("trackChecksums").EnumerateObject().ToDictionary(e => e.Name, e => e.Value.GetString());
+            var catalog = TrackCatalog.Load(File.ReadAllText(Path.Combine(tracks, "index.json")), checksums,
+                file => File.ReadAllText(Path.Combine(tracks, file)));
+            return catalog.Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition);
+        }
+
+        // The routes, the race and every tick hash. A Solo recording gets the three planned CPU routes and the controller,
+        // whose presses are returned as the log to compare with the recorded ones.
+        private static (ReplayResult Result, CompiledRoute[] Routes, List<(double Tick, int Seat, string Ability)> Log) ReplayRecorded(
+            string id, Recorded race, TrackDefinition track, TrackQueries queries)
+        {
+            var compiler = new RouteCompiler(track);
+            var routes = race.Lines.Select((line, seat) =>
+            {
+                var compiled = compiler.Compile(line);
+                if (!compiled.Ok) throw new ArgumentException($"{id}: the line of seat {seat} does not compile: {compiled.Message}");
+                return compiled.Route;
+            }).ToList();
+            bool solo = race.ComputerPresses != null;
+            if (solo) routes.AddRange(Enumerable.Range(0, 3).Select(i => ComputerPlanner.Plan(compiler, race.Difficulty, i, race.Seed)));
+            var all = routes.ToArray();
+            var sim = new LocalRace(all, track, queries, race.Laps, race.GridRotation);
+            var log = new List<(double Tick, int Seat, string Ability)>();
+            Action beforeStep = null;
+            if (solo)
+            {
+                var controller = new ComputerController(sim);
+                var pressed = new List<(int Seat, string Ability)>();
+                beforeStep = () =>
+                {
+                    pressed.Clear();
+                    controller.Step(pressed);
+                    foreach (var (seat, ability) in pressed) log.Add((sim.Tick, seat, ability));
+                };
+            }
+            return (FirstDivergence.ReplayFullRace(sim, race.Hashes, race.Presses, race.Ticks, beforeStep), all, log);
+        }
+
+        private static Recorded LoadSolo(string path)
+        {
+            using var file = File.OpenRead(path);
+            using var gzip = new GZipStream(file, CompressionMode.Decompress);
+            using var doc = JsonDocument.Parse(gzip);
+            var r = doc.RootElement;
+            double? Optional(JsonElement e, string name) =>
+                e.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null ? JsonSerializer.Deserialize<double>(v.GetRawText(), Options) : (double?)null;
+            double Number(JsonElement e, string name) => JsonSerializer.Deserialize<double>(e.GetProperty(name).GetRawText(), Options);
+            var race = new Recorded
+            {
+                Circuit = r.GetProperty("circuit").GetString(), Hashes = r.GetProperty("hashes").GetString(),
+                Difficulty = DriverProfiles.Parse(r.GetProperty("difficulty").GetString()), Seed = r.GetProperty("seed").GetInt32(),
+                Laps = r.GetProperty("laps").GetInt32(), GridRotation = r.GetProperty("gridRotation").GetInt32(),
+                Ticks = r.GetProperty("ticks").GetDouble(), ComputerPresses = new List<(double, int, string)>(),
+            };
+            race.Lines.Add(r.GetProperty("line").EnumerateArray().Select(e => new DrawSample(new TrackPoint(Number(e, "x"), Number(e, "z"), Optional(e, "y"),
+                e.TryGetProperty("sectionId", out var s) && s.ValueKind == JsonValueKind.String ? s.GetString() : null, Optional(e, "courseProgress")),
+                Number(e, "time"), Optional(e, "inputTime"))).ToArray());
+            foreach (var p in r.GetProperty("presses").EnumerateArray())
+            {
+                double tick = p.GetProperty("tick").GetDouble();
+                int seat = p.GetProperty("seat").GetInt32();
+                string ability = p.GetProperty("ability").GetString();
+                if (p.GetProperty("source").GetString() == "human") race.Presses.Add(new RecordedPress(tick, ability, seat));
+                else race.ComputerPresses.Add((tick, seat, ability));
+            }
+            return race;
         }
 
         private static Recorded Load(string path)
