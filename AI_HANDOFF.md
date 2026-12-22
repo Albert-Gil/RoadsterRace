@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (PM) | 2026-12-22 | U3.0: draft the U3 native presentation delivery plan (documentation only) | `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/native-unity-migration.md`, `AI_HANDOFF.md`, `docs/handoff-archive/` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
