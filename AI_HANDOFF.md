@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | U2.0.2 first-stable-frame measurement readiness (owner Q186 A) | `unity/Assets/RoadsterRace/` (Core/Runtime diagnostics, `RoadsterPresentProbe.mm`, `BootstrapInfo.cs`, Tests), new `unity/Tools/first-stable-frame.mjs` and its test, `unity/README.md`, U2 delivery plan and evidence, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — U2.0.2 first stable frame: capture and PC extractor prepared
+
+- **Commits.** Claim `c809898` on `7c184fb`, `0329043` (work), then this records and release commit (`[skip ci]`). Owner Q186 A: advance
+  U2.0.2 while the physical iPhone verification is pending.
+- **Completed (U2.0.2.1).** The Stats export now carries the raw first 1,200 frames of the launch (`launchTrace`), and
+  `unity/Tools/first-stable-frame.mjs` computes the figure from it ([rules and procedure](unity/README.md#u202-first-stable-frame)).
+- **Not closed.** Xcode has not compiled the changed plugin (U2.0.2.2) and no iPhone has produced a trace (U2.0.2.3). U2.1-G stays blocked.
+- **Deploys.** `0329043` redeployed **Pages** ([run 51084040305](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51084040305)) because
+  `unity/README.md` and `unity/Tools` changed, and ran the .NET (`51084040309`) and Capacitor (`51084040724`) builds, all success, with no change
+  under `src/`. **Render did not redeploy** (same contract). This commit deploys nothing.
+- **Checks.** EditMode 143/143, PlayMode 26/26, extractor 8/8, clean export with 0 errors and 0 warnings, `dotnet test` 86/86, `pnpm typecheck`,
+  `pnpm test` (1,815 passed, 19 skipped), `pnpm build` ([evidence](docs/plans/pending/unity-u2-evidence.md#u202-engineering-2026-12-22)).
+  Not run: browser, duel and `test:legacy` suites locally (no `src/` or `server/` change).
+- **Pending physical verification.** NET-02.3.2.3, U2.2.3, U2.0.1, U2.0.2.3 and NET-02.2a.5.1.3. Nothing from this turn has run on an iPhone.
+- **Unresolved.** The approved definition asks for a monotonic process start; iOS gives it on the wall clock, so it is converted to the display
+  clock. The owner accepts this or not when U2.0.2 closes. Also NET-02.3.3, U2.1-G and OI-16. No independent review of this turn yet.
+- **Next action.** Unchanged. Owner: the [iPhone session](unity/README.md#owner-iphone-session-u201-u223-net-0232) with the `c3f929f` IPA.
+  Then Unity records it (NET-02.3.2.4, `claude --agent unity`).
 
 ### 2026-12-22 — Claude Code (Unity) — NET-02.3.2.1–.2: all 80 races in the app, hosted IPA verified
 

@@ -1045,3 +1045,36 @@ checker only notes them.
 - **Not checked by the agent:** that the temporary draft release is gone. `probe_transfer.py` deletes it and confirms that in its last stage,
   which only the owner saw.
 - **Next:** the [owner iPhone session](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232).
+
+## U2.0.2 engineering (2026-12-22)
+
+**The capture and the extractor are built and tested on the PC. Xcode has not compiled the changed plugin and no iPhone has produced a
+trace, so U2.0.2 is not closed.** Owner Q186 A: advance U2.0.2 while the physical iPhone verification is pending. Code `0329043`.
+[How it works, rules and procedure](../../../unity/README.md#u202-first-stable-frame).
+
+- **Why a capture was needed.** The U2.0 export holds totals and stalls only. No launch sequence, ready mark or drawable identity was kept.
+- **Clock.** Process start (`sysctl`) is wall-clock time, so `t0` is converted to the display clock with a reading taken when UnityFramework
+  loads, not read from a monotonic clock. The approved definition says monotonic: the owner accepts this or not when U2.0.2 closes. A second reading at the ready mark exposes a later clock adjustment.
+- **Unity's order, read in the 6000.3.30f1 trampoline.** `repaint` runs the player loop, then `presentWith`, then `onFrameResolved`, on the main
+  thread. So the drawable submitted after the ready mark is the frame that was just rendered.
+
+| Check | Result |
+| --- | --- |
+| EditMode, PlayMode | 143/143, 26/26 (one and two new tests), in the project and again in the clean export |
+| `node --test unity/Tools/first-stable-frame.test.mjs` | 8/8: steady launch, 300 ms stall, 25.000 and 25.001 ms, 59 intervals, full buffer, frame never shown, not reported or out of order, 14 broken launches each with the right reason, mixed or repeated files |
+| Exporter to extractor, end to end | Three files written by the C# exporter give 2,529.9 ms, the value built into them. With one report missing the launch is `unavailable` |
+| Plugin syntax | Parsed as Objective-C++ (ARC, arm64 iOS target) by `clang-tidy` with hand-written stub headers, no diagnostics; a misspelled name is caught. **Not a compile against the iOS SDK** |
+| Clean export (`export_ios.py`, `hybrid-1h9rmzj6`) | 0 errors, 0 warnings, no project drift. The plugin is in the Xcode sources unchanged and the IL2CPP code declares its three new functions. Archive SHA-256 `23572ac23464c10b854a43c851fb8ea287ebf98516c1c8e0bcdfb563e17920d7` |
+| Repo | `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `dotnet test` 86/86 |
+
+- **Assumed until a device shows it:** that `SplashScreen.isFinished` is true by the first scene frame, that iOS still has the prewarm variable
+  when the framework loads, and that the capture costs nothing noticeable. It writes one array slot per frame and stops after 1,200 frames.
+- **Focus rule checked against device data.** All seven U1.7 iPhone exports have 0 hidden intervals in every run, so a normal launch does not
+  report a loss of focus that would make it `unavailable`.
+- **Wording to correct with U2.0.2.2.** Comments in `RoadsterPresentProbe.mm` and `LaunchTrace.cs` and the definition text in the export say "before
+  main". The generated app loads the framework inside `main()`, before `UIApplicationMain`. The conversion is not affected.
+- **Not run:** browser, duel and `test:legacy` suites locally (no `src/` or `server/` change).
+- **Unchanged:** Q157 thresholds, the cold-launch definition, every earlier export field and the present-to-present path that U2.0.1 checks.
+  The [owner iPhone session](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232) keeps the `c3f929f` IPA, which has no launch trace.
+- **Hosted build.** `probe_transfer.py` accepts only an export of the current `main` commit, so the archive above cannot be used after the release
+  commit. U2.0.2.2 starts with a new export.

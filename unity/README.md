@@ -201,13 +201,13 @@ Needed before U2.1-G. The hosted build compiled the plugin; what remains is that
 
 | Part | What it does |
 | --- | --- |
-| `RoadsterPresentProbe.mm` | Keeps the first 1,200 drawables of the launch (20 s at 60 Hz) in submission order: drawable ID, submission time, display time. Each presented handler writes to its own drawable's slot, so arrival order does not matter. Reads both clocks before `main()` and at the ready mark, and records whether iOS prewarmed the app |
+| `RoadsterPresentProbe.mm` | Keeps the first 1,200 drawables of the launch (20 s at 60 Hz) in submission order: drawable ID, submission time, display time. Each presented handler writes to its own drawable's slot, so arrival order does not matter. Reads both clocks when UnityFramework loads and at the ready mark, and records whether iOS prewarmed the app |
 | `BootstrapInfo`, `DiagnosticsRecorder.SceneRendered` | Ready mark: the end of the first scene render with `SplashScreen.isFinished`. The next drawable submitted is that frame |
 | `launchTrace` in **Export JSON** | The raw times, the first touch and the first loss of focus. It holds no result |
 | `Tools/first-stable-frame.mjs` | Applies the definition on the PC. Prints each launch's first visible and first stable frame and its window, or `unavailable` with the reason |
 
-**Clock.** iOS gives process start on the wall clock and display times on `CACurrentMediaTime`. The reading before `main()` converts one
-to the other. The second reading shows whether the wall clock was adjusted in between; over 5 ms makes the launch unavailable.
+**Clock.** iOS gives process start on the wall clock and display times on `CACurrentMediaTime`. The reading at framework load converts
+one to the other. The second reading shows whether the wall clock was adjusted in between; over 5 ms makes the launch unavailable.
 An adjustment before the first reading cannot be seen.
 
 **A launch is unavailable** when it was prewarmed, touched or interrupted before the window ended, was not in capped-60, did not start and
