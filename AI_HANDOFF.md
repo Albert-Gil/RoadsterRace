@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Unity) | 2026-12-22 | NET-02.3.2.4: check and record the owner iPhone session exports (queue row 2) | `docs/plans/pending/{unity-u2-delivery,unity-u2-evidence}.md`, `docs/benchmarks/results/net-02-3-2/`, `docs/benchmarks/README.md`, `unity/README.md`, `docs/plans/PROGRESS.md` (rows 1, 2, 4), `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
