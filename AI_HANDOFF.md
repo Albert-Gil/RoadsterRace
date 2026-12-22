@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | NET-02.3.2 plan only: full-corpus run in the hosted IPA | `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` (documentation; no code) |
+| Claude Code (Unity) | 2026-12-22 | NET-02.3.2 plan only: full-corpus run in the hosted IPA | `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` (documentation; no code); `.claude/settings.json` hook path (owner request in this session) |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
