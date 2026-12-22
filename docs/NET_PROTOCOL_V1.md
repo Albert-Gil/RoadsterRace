@@ -1,7 +1,7 @@
 # Native room protocol v1 (Unity stack)
 
-Status: **draft, round 2 corrected** (NET-01.2.3, 2026-12-12: the owner-authorized corrections for the [round-2 findings](reviews/2026-12-12-codex-net-01-2.md#round-2)
-R2.1–R2.5, after NET-01.2.1 answered round 1; owner disposition pending). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
+Status: **draft contract, review findings closed** (NET-01.2.5, 2026-12-12; owner Q36 A, no further check). The last review is
+[NET-01.2.4](reviews/2026-12-12-codex-net-01-2-4.md). The timing values stay unqualified until NET-03.4 (section 6). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Plan: [NET-01](plans/archive/net-01-contracts.md#tasks). Fixtures: [`fixtures/net/protocol/`](../fixtures/net/protocol/),
 checked by [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts).
 

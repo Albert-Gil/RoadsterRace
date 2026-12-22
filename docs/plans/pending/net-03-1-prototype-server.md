@@ -1,0 +1,152 @@
+# NET-03.1 · Prototype race server (candidate A)
+
+Status: **proposed 2026-12-22 (NET-03.0, Q198 A, Q205 A). Not approved; no code may start.** The owner answers [Q208–Q211](#owner-decisions) first.
+Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
+Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
+
+## Goal and limits
+
+A small .NET race room that runs the shared C# simulation, relays presses and decides results. It must be correct enough for the Unity client (NET-03.2) and the
+bake-off (NET-03.4) to rely on it. It is a prototype, not the production server.
+
+- **In:** rooms by code, 2–6 seats, one race on Newport Island, line upload, countdown, press relay, checksums, checkpoints, reconnect, results, headless bots, measurements.
+- **Out:** the client's clock lead, rewind and smoothing (NET-03.2); packet loss tests (NET-03.4); Grand Prix, rematch, Speed Cup, Radio, CPU drivers and accounts (NET-04);
+  hosting and deployment (Q210).
+- **Unchanged:** the live web game, `src/**`, `server/**`, `render.yaml`, `Core/**`, rules, compiler, contact and track versions, and all existing fixtures.
+- **"2–6 seats, one circuit"** limits live rooms. The room library also accepts one seat, any circuit, lap count and grid rotation through a test-only setup, which no network message can reach.
+  The recorded races need it: ten have one car, they cover all ten circuits, and some start from a rotated grid.
+
+## What exists
+
+Read from the code on 2026-12-22.
+
+| Area | Ready to use | Missing |
+| --- | --- | --- |
+| Simulation | `Core/**` compiles as a plain .NET library: track loading, line compiler, `LocalRace`, state hash, compact checkpoint, standings | Nothing |
+| Press results | `PressHop`/`PressThrust` before a step, then `CarSimulation.TakeOutcome` gives `fired`, `recharging` or `unavailable` | Judging, ordering and relaying |
+| Restore | A race restored from a checkpoint continues with identical hashes (NET-02.4) | – |
+| Several rooms at once | No writable static state found in `Core` | `RouteCompiler` and each car keep private caches that are not thread-safe: never share a compiler, race or `TrackQueries` between threads |
+| Protocol | Specification, 19 valid and 25 invalid messages, press cases and 26 traces. The TypeScript reference server and client are in `tools/duel-audit/net-trace.ts` | Everything in C#: messages, JSON, judge, room |
+| Tests | `dotnet-core.yml` runs on x64 and arm64 for every `dotnet/**` push | – |
+| Bots, delay | `tests/duels/latency-proxy.ts` adds delay and jitter to a TCP connection | C# bots. No tool drops packets |
+
+## Measured for this plan
+
+PM measurement, 2026-12-22, on the owner's PC with temporary scripts (not committed). NET-03.1.1 repeats it in the repository.
+
+**1. Drawn lines survive the wire format.** The recordings of some circuits carry height, section and course position, but a `line` message carries only `[x, z, ms]`.
+All 46 races of `fixtures/net/corpus`, replayed in TypeScript from lines cut to those three values, match every recorded hash. The C# compiler still has to show the same (NET-03.1.2).
+
+**2. JSON checkpoints are too large for six seats.** Messages rebuilt from the 46 `corpus-u2` races (45 one-lap, one two-lap) at the draft timing: checksum every 0.5 s,
+checkpoint every 5 s, one `pong` every 0.5 s. Bytes per second sent to one seat, WebSocket headers included, TCP and TLS overhead not:
+
+| Seats | Races | Mean | Worst race | Of that, checkpoints |
+| ---: | ---: | ---: | ---: | ---: |
+| 2 | 11 | 992 | 1,059 | 588 |
+| 4 | 11 | 1,580 | 1,683 | 1,146 |
+| 6 | 10 | **2,178** | **2,363** | 1,759 |
+
+The Q-NET-7 limit is 2 KB/s per seat. The largest JSON checkpoint is 9,084 B. The largest recorded compact checkpoint is 1,391 B
+([NET-02.4](unity-u2-evidence.md#net-022c12-and-net-024-verification-2026-12-21)), or 1,856 B as base64 text: about 0.37 KB/s, and about 1 KB/s for the whole six-seat stream (calculated, not
+measured). The table leaves out `start`, sent once per race and again after a reconnect: up to 301,927 B, for six LAX lines. The built worst case of 2,159 B is 2,880 B as base64, about 0.6 KB/s. So passing the 1.5 KB target is not a bandwidth problem once the compact form is sent.
+
+**3. Simulation cost is small on a PC.** Four cars take about 96 µs per step and six about 152 µs on an i7-11800H ([evidence](unity-u2-evidence.md)): under 1% of one core per room.
+Hashing, encoding, JSON and sockets are not in that figure, and nothing is measured on Render.
+
+## Engineering decisions
+
+Approved together with the plan (Q208). The owner may change any of them.
+
+1. **Two new projects, outside Unity.** `dotnet/RoadsterRace.Room` (`netstandard2.1`, uses `Core`, no sockets, no JSON, no clock) holds the room rules. `dotnet/RoadsterRace.Server`
+   (`net10.0`) holds the web host, JSON and timers. The room can then be tested in virtual time, and NET-03.2 can reuse its message types in Unity.
+2. **No new packages.** The WebSocket server and JSON reader ship with .NET (`Microsoft.AspNetCore.App`, `System.Text.Json`). If one proves insufficient, the turn stops and asks.
+3. **Compact checkpoints, as protocol version 2.** `state` becomes the base64 text of the NET-02.4 bytes; everything else stays JSON text. The contract says that a binary encoding needs a new
+   version, and no version 1 client was ever released. Compressing the WebSocket was considered: JSON checkpoints shrink to 2,293 B, but both ends must support it and Unity's client is not
+   known to. Version 1 fixtures stay as the TypeScript reference.
+4. **One thread per room at a time.** Sockets only queue messages. The room handles them at the tick boundary in the contract's six steps. Lines compile on a worker, one compiler per job.
+5. **The room never reads a clock.** The host tells it which tick to run. After a stall the host catches up, with the live server's 250 ms limit, and reports how far behind it was.
+6. **A race always ends.** The contract has no time limit, although `finish` allows unfinished cars. The prototype stops at a configurable limit, by default 120 s per lap, and reports `finishMs: null`.
+   The production limit is a product decision for NET-04.1.
+7. **Safe by default.** The server listens on this PC only. The live limits on message size, stroke points and join attempts apply. `seatKey` is random and never logged. No secret or setting from Render is used.
+8. **Timing stays as drafted.** `start.timing` keeps the contract's values; NET-03.4 tunes them.
+
+## File ownership
+
+Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Approval of Q208 grants these files for NET-03.1 only.
+
+| Files | Tasks |
+| --- | --- |
+| `dotnet/RoadsterRace.Room/**`, `dotnet/RoadsterRace.Server/**`, `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`, `dotnet/RoadsterRace.slnx`, `dotnet/README.md` | .2 to .4 |
+| `tools/duel-audit/**`, `fixtures/net/server/**` (new), `tests/unit/net-*.test.ts` | .1 |
+| `dotnet/RoadsterRace.Divergence/**`: a command that reports checkpoint sizes and exports checkpoint bytes, because only C# can encode them | .1 |
+| `tools/reference-manifest.ts`: one entry, so the new fixture folder stays out of the historical manifest (Developer file, one-off) | .1 |
+| `.github/workflows/dotnet-core.yml`: one benchmark step, run only when started by hand | .5 |
+| `docs/NET_PROTOCOL_V1.md` | .1; later corrections found by .2 or .3 |
+| `docs/benchmarks/**`, this plan | Evidence |
+
+`Core/**` stays closed. If the server needs a change there, the turn stops and hands off, because it would affect the determinism evidence and possibly the gate build.
+
+## Tasks
+
+| ID | Work | Size | Exit gate | Needs |
+| --- | --- | --- | --- | --- |
+| NET-03.1.1 | **Measure first, then fix the contract.** (a) Checkpoint sizes, compact and JSON, every 300 ticks of six-car, six-lap races with presses on all ten circuits. (b) Protocol version 2 text and examples (decision 3), with contact version 3 in its version table, which still shows 2. (c) A recorder for the 26 traces: every message reaching the reference server at each boundary and every message it sends, under the shared math (Q146). | M | Size table with p50 and maximum. Recorder output is byte-identical on a second run. Each trace still meets its own expectations; if the shared math changes one, stop and report it. The version 2 checkpoint example restores in C# to its hash. `pnpm typecheck`, `pnpm test`, `pnpm build`, `pnpm test:legacy`, `dotnet test` | Q208, Q209 |
+| NET-03.1.2 | **Room rules in virtual time:** messages, seats, judge, relay, results, checksums, checkpoints, resync, reconnect, finish. | M | All press cases pass. All 26 traces give the recorded server messages, [compared as below](#how-messages-are-compared). **All 46 `corpus-u2` races, sent as `line` and `press` messages, match every recorded hash.** Every sent checkpoint restores to its hash. One failing control each for batch order, fencing and pending presses | .1 |
+| NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone | .2 |
+| NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected | .3 |
+| NET-03.1.5 | **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. Bytes per seat, both message bytes and bytes on the socket. | S | Benchmark record with raw results and commands. Says plainly that Render is not measured | .4 |
+| NET-03.1.6 | **Independent review** of .1 to .5 (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
+
+### How messages are compared
+
+The TypeScript reference sends `state` as JSON and version 1; the C# room sends compact bytes and version 2. So the trace check compares every field exactly, `hash`, `acks` and `pending` included, except two:
+`v` must be 2, and `state` must restore to a race whose hash equals the recorded one.
+
+**Why two kinds of race check.** In real time a press can arrive late and legally move to a later tick, so a socket race need not equal its recording. Exact equality is therefore required in virtual time
+(.2), and in real time every bot must agree with the server (.4).
+
+**Checks per turn:** `dotnet build` with warnings as errors, all `dotnet test` suites, and the existing 80-race corpus run on x64 and arm64 in CI. Task .1 also runs the `pnpm` gates. Tasks .2 to .5 touch no web
+code and skip them **only if Q208 is accepted**, as Q200 A does for U3.
+
+## Sequence and economy
+
+1. NET-03.1.1, one turn.
+2. NET-03.1.2, one turn.
+3. NET-03.1.3 with NET-03.1.4, one turn. A failed .3 stops the group.
+4. NET-03.1.5, one turn.
+5. NET-03.1.6, one review turn.
+
+Four work turns and one review. No owner session, no iPhone, no hosted Unity build.
+
+- **Deployments:** pushes limited to `dotnet/**` and `docs/**` deploy nothing. NET-03.1.1 also changes `tools/` and `fixtures/`, and NET-03.1.5 a workflow file, so those two pushes
+  rebuild GitHub Pages with an unchanged game. Render does not redeploy.
+- **Order in the queue** follows Q209. Only one agent works at a time, so these turns take time from other items.
+
+## Risks
+
+| Risk | Effect | Answer |
+| --- | --- | --- |
+| The audit finds a fault in `Core` or the checkpoint | Server built on a base that changes | Q209 A waits for the answers |
+| Recorded traces differ under the shared math | The C# room has no valid reference | Checked first, in .1, with a stop rule |
+| Server memory pauses delay ticks | Late presses and corrections | Measured in .5. The hash and checkpoint paths create temporary objects today |
+| PC and GitHub figures look better than a small host | Wrong hosting choice | No capacity claim until measured on the chosen host in NET-03.4 |
+| 1% loss cannot be tested yet | The bake-off lacks a required condition | NET-03.4 must add a loss tool below TCP. Loss on a WebSocket shows up as delay, not as missing messages |
+| "2 KB/s per seat" can be read two ways | The same result passes or fails | .5 reports both; NET-03.4 fixes the definition before measuring |
+
+## What NET-03.2 receives
+
+- A server that runs on the PC, its bots, protocol version 2 and the server traces.
+- **Number parsing:** Unity's `double.Parse` returned some track numbers one bit wrong (Q185 A). The client must read drawn lines with an exact reader, or its routes can differ from the server's.
+- **To check first:** Unity's WebSocket client on the iPhone, and Apple's rules for unencrypted local connections. Neither was examined here.
+- NET-03.2 also needs the interactive race session (U3.1.3), so it follows the start of U3.
+
+## Owner decisions
+
+"Recommended" accepts A for all four.
+
+| ID | Question | A (recommended) | B |
+| --- | --- | --- | --- |
+| Q208 | Approve the plan, its [engineering decisions](#engineering-decisions) and its [files](#file-ownership), with NET-03.1.2 to .5 skipping the `pnpm` checks because they touch no web code? | Yes | Change it first |
+| Q209 | When may the code start? | After the audit's P0 and P1 findings are answered (AUD-01.1.1) and the gate build is named (U2.1-G.2). It then uses the time while your iPhone gate run is pending, and U3 goes first once the gate is accepted | After you accept the gameplay gate U2.1-G. Safer if the gate fails, but the time before it stays unused |
+| Q210 | Where does the prototype run? | Only on your PC and GitHub's test machines. Hosting is decided in NET-03.4 with measured numbers | On an online test host now. Earlier real-network figures, but it needs a hosting choice, possible cost and security work |
+| Q211 | When do we build the Photon prototype (NET-03.3)? | Only if A misses a limit or you dislike how it feels. ADR-0011 already prefers A when both pass, and the C# core now matches on every tested platform. Saves the spike. **It changes the bake-off you approved** (Q-NET-1, Q-NET-9): if A passes, you never get to compare Photon's feel. The PM amends ADR-0011 | Keep the full side-by-side bake-off. Costs a medium task, a Photon account and a simplified car rewrite, and gives a direct comparison |

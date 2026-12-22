@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-22 | NET-03.0: plan for the prototype race server; record Q205–Q207 | `docs/plans/**`, `docs/NET_PROTOCOL_V1.md` (status line only), `docs/OPEN_ISSUES.md`, `docs/reviews/README.md`, `docs/handoff-archive/**`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (PM) — NET-03.1 plan filed for approval (NET-03.0); Q205–Q207 A
+
+- **Commits.** Claim `0963b21` on `5854141`, then the plan, these records and the release in one commit. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Owner decisions.** "Recommended for all": Q205–Q207 A. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Completed.** [NET-03.1 plan](docs/plans/pending/net-03-1-prototype-server.md), **proposed, not approved**: prototype .NET race server in six tasks, four work turns and one review. No iPhone session or hosted build.
+- **Findings (verified by temporary scripts, not committed; NET-03.1.1 repeats them).**
+  - All 46 `corpus` races replayed in TypeScript match every hash when lines carry only `[x, z, ms]`. The C# compiler was not tested this way.
+  - JSON checkpoints put six seats at 2,178 B/s on average, over the 2 KB/s limit of Q-NET-7. The plan sends the compact form as protocol version 2.
+- **Findings (read in the code).** A search found no writable static state in `Core`, so several rooms should be able to share a process. The protocol sets no race time limit; the plan uses a test default, and NET-04.1 needs a product decision.
+- **Records.** Queue: OI-14.1 (Developer) is row 1, the owner's answers are row 2, the audit is row 3 with both plans added to its scope. The status line of `NET_PROTOCOL_V1.md` and the GAME-06.2 row are corrected.
+- **Checks.** Links and anchors in the changed files, `git diff --check`. Not run: every code suite (documentation only).
+- **Unresolved.** Q208–Q211. U2.1-G, AUD-01.1 (not before 2026-12-27), U2.0.2.3, OI-8, OI-12 to OI-16. No independent review of this plan; it is in the audit scope.
+- **Next action.** Developer takes [OI-14.1](docs/plans/PROGRESS.md#next-queue) (`claude --agent developer`). The owner can answer [Q208–Q211](docs/plans/pending/net-03-1-prototype-server.md#owner-decisions) at any time; "recommended" accepts A for all.
 
 ### 2026-12-22 — Claude Code (PM) — U3 plan approved (Q199–Q204 A)
 
