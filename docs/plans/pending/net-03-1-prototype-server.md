@@ -157,7 +157,7 @@ races, without message overhead). And the plan sets no limit on waiting compile 
 | NET-03.1.5 | Three separate traffic windows, each in both directions: steady racing, start or rejoin (size and time), whole session. Bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and socket bytes. One to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | Record adds: largest queue, late ticks, compile backlog, reconnect time, disconnects, and equal hashes in the unaffected rooms |
 
 - **Files added for .5:** `dotnet/RoadsterRace.Bots/**` and `dotnet/RoadsterRace.Room.Tests/**` for the load test. The file table names them only for .2 to .4.
-- **The 2 KB/s limit (Q-NET-7) does not change.** Q220 only settles what it counts. NET-03.1.5 reports every window, so NET-03.1 can start before Q220 is answered; NET-03.4 cannot.
+- **The 2 KB/s limit (Q-NET-7) does not change.** Q220 only settles what it counts. NET-03.1.5 reports every window, so NET-03.1 can start before Q220 is answered; NET-03.4 cannot. Q219 is needed before NET-03.1.1, which fixes protocol version 2.
 - **Limits for the queue and the decoded size** are chosen in the task that builds them and recorded with their reason.
 - **Finding F4** does not affect NET-03.1: its races have no CPU drivers, and it already sends compact checkpoints.
 

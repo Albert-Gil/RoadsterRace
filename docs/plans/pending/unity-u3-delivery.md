@@ -246,7 +246,7 @@ closed in U3. So U3.2.7 cannot pass as written.
 | U3.2.7 acceptance | "no allocation per frame while racing" becomes "0 bytes of managed allocation per racing frame after warm-up, measured with the Unity Profiler, with diagnostics identified". |
 | Dependency | U3.1.3 also waits for AUD-01.1.6. |
 
-**If Q216 is B:** the rule covers the presentation only. U3.2.7 measures the simulation separately, and the PM proposes a budget from that figure. `Core` stays unchanged and AUD-01.1.6 is dropped.
+**If Q216 is B:** the rule covers the presentation only. U3.2.7 measures the simulation separately, and the PM proposes a budget from that figure. `Core` stays unchanged and AUD-01.1.6 is dropped. F3 closes when the owner accepts that budget.
 
 ### Core turn (AUD-01.1.6 and AUD-01.1.2)
 
@@ -255,7 +255,7 @@ file ownership; `Core/**` stays closed to the U3 roles.
 
 | ID | Work and files | Exit gate |
 | --- | --- | --- |
-| AUD-01.1.6 (F3) | Measure first, by source: contact scratch arrays, lists, pair keys, events, CPU drivers, host. Then reuse buffers that belong to one race. `DrainEvents()` keeps working for the race host and the NET-03.1 room. `Core/Simulation/**`, `Core/Host/**`, other `Core/**` files only if the measurement names them; `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/RoadsterRace.Divergence/**` for the probe. | Same-PC figures before and after, by the audit's method (before: 6,646,024 B easy, 6,833,104 B normal, 6,779,608 B hard per warmed Tahoe race); 0 B per warmed tick, or the remaining source is returned to the owner with its size. All 80 races match on x64, arm64 and in the Editor; contact, grid and checkpoint tests pass; two races run at once give the same hashes as alone |
+| AUD-01.1.6 (F3) | Measure first, by source: contact scratch arrays, lists, pair keys, events, CPU drivers, host. Then reuse buffers that belong to one race. `DrainEvents()` keeps working for the race host and the NET-03.1 room. `Core/Simulation/**`, `Core/Host/**`, other `Core/**` files only if the measurement names them; `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/RoadsterRace.Divergence/**` for the probe. | Same-PC figures before and after, by the audit's method (before: 6,646,024 B easy, 6,833,104 B normal, 6,779,608 B hard per warmed Tahoe race); 0 B per warmed tick, or the remaining source is returned to the owner with its size. A Unity Profiler capture of a warmed four-car Tahoe race in the Editor shows the same for the race step, with warm-up and diagnostics identified. All 80 races match on x64, arm64 and in the Editor; contact, grid and checkpoint tests pass; two races run at once give the same hashes as alone |
 | AUD-01.1.2 (F4) | Label the raw `Snapshot()` and `Restore()` as the version 1 comparison data, not a resumable state: they leave out the CPU drivers' pace. Solo races continue only through `CompactCheckpoint`. Correct the same claim in the [NET-02.3.3 report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#decision-ordinary-floats). `Core/Simulation/LocalRace.cs` (comments), `dotnet/RoadsterRace.Core.Tests/**`, that report. | A test restores the three Tahoe Solo races at tick 201 through the compact checkpoint and gets the recorded hash at tick 202: easy `d3a56643ab30ea5b`, normal `41b34137dfcbb8a2`, hard `75cde3db234d8d3d`. State hash version 1 is unchanged |
 
 AUD-01.1.2 does not reopen the ordinary-floats decision (Q189 A): the audit confirms that every recorded race matches tick by tick. No planned task restores a Solo race before this turn; until then
