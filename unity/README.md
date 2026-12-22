@@ -45,7 +45,7 @@ there. The results pause is not gameplay (Q157); the countdown is.
 
 ### U2.2.3 owner check (iPhone 16 Pro Max)
 
-Part of the [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 4 to 6. Each race must end with `hash OK`. The
+**Met 2026-12-22** ([evidence](../docs/plans/pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). Part of the [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 4 to 6. Each race must end with `hash OK`. The
 IPA of `a574848` is superseded; do not install it.
 
 ## NET-02.3.2 full-corpus run
@@ -82,7 +82,7 @@ The last line must read `result: 0 DIVERGENCES`.
 ### Owner iPhone session (U2.0.1, U2.2.3, NET-02.3.2)
 
 One session on the iPhone 16 Pro Max with the verified IPA of `c3f929f` ([record](../docs/plans/pending/unity-u2-evidence.md#net-02322-verification-2026-12-22)).
-**Pending physical verification.** The IPA is on the owner's PC; the GitHub copy expires 2026-12-23 06:16 UTC. Check it:
+**Done 2026-12-22: 80 of 80 races, 0 divergences** ([evidence](../docs/plans/pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). The steps stay for a repeat. The IPA is on the owner's PC; the GitHub copy expires 2026-12-23 06:16 UTC. Check it:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
@@ -190,7 +190,7 @@ The U1.7 field list in `Tests/EditMode/Fixtures/u17-fields.txt` is the union of 
 
 ### U2.0 owner check (hosted build, then iPhone 16 Pro Max)
 
-Needed before U2.1-G. The hosted build compiled the plugin; what remains is that display times arrive on the phone. Part of the
+**Met 2026-12-22:** display times arrive on the phone ([evidence](../docs/plans/pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). Part of the
 [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 2 and 3.
 
 ## U2.0.2 first stable frame

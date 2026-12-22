@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | NET-02.3.2.4: check and record the owner iPhone session exports (queue row 2) | `docs/plans/pending/{unity-u2-delivery,unity-u2-evidence}.md`, `docs/benchmarks/results/net-02-3-2/`, `docs/benchmarks/README.md`, `unity/README.md`, `docs/plans/PROGRESS.md` (rows 1, 2, 4), `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — iPhone session recorded: 80 of 80 races, 0 divergences (NET-02.3.2.4)
+
+- **Commits.** Claim `900c93d` on `04f2e8a`, then this records and release commit (`[skip ci]`). Documentation only, **no Pages or Render deployment**.
+- **Closed.** U2.0.1, U2.2.3, NET-02.3.2.3, NET-02.3.2.4 and NET-02.3.2. [Evidence](docs/plans/pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22).
+- **Measured** on the iPhone 16 Pro Max with the `c3f929f` IPA, matched by build GUID:
+  - Corpus: 80 of 80 races, 194,615 tick hashes, 195 CPU presses, recomputed from `fixtures/`. Live: 4 of 4 races.
+  - Tahoe Live with four cars, 107 s: 59.994 fps shown, p99 16.668 ms, 0 missed frames, main thread p95 5.620 ms, GPU p95 6.145 ms.
+  - Thermal state nominal; no memory warning in the diagnostics exports.
+- **Owner reported, not measured:** 59.9 fps on screen and no operational problem.
+- **To watch at U2.1-G, causes not established:** a 300 ms stall in the Newport replay, render thread p95 of 15.154 ms in the Tahoe replay, a slow 15 s
+  replay after the first export, and a 351.5 MiB footprint peak.
+- **Owner instruction.** Raw exports are not committed; the plan and queue gates now ask for the checker output and SHA-256 values. The owner keeps the files. The PM
+  adds this to the decision log and removes queue rows 1 to 3.
+- **Checks.** `corpus-result.mjs` 0 divergences, and `INVALID` on two altered copies; `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`,
+  `git diff --check`, links and anchors in the changed files. Not run: browser, duel, `test:legacy`, `dotnet test`, Unity tests (no code change).
+- **Pending physical verification.** U2.0.2.3 and the optional NET-02.2a.5.1.3, which the owner did not report.
+- **Unresolved.** NET-02.3.3, U2.1-G, AUD-01.1 with U2.REV-2, OI-8, OI-12 to OI-16. No independent review of this turn.
+- **Next action.** Netcode takes [NET-02.3.3](docs/plans/PROGRESS.md#next-queue) (`claude --agent netcode`): record that ordinary floats are kept (Q189 A) and the F10 wording.
 
 ### 2026-12-22 — Claude Code (Unity) — Queue row 3: gate checker, launch capture compiled, contact v3 documents
 

@@ -491,7 +491,7 @@ IPA `49942594778`. Web unit tests 1777 passed, 19 skipped (151 files passed, 1 s
     separates by depth + 2 mm), and a doubled motion budget (with no other car the budget equals the moved distance).
     Both matter only when another car's correction moves the car (NET-02.2b).
 - **Report tool.** `dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- replay` reports every race
-  ([usage](../../../dotnet/README.md#single-car-race-and-first-divergence-report-net-022a)). End to end, with the drift
+  ([usage](../../../dotnet/README.md#races-and-first-divergence-report-net-022a-net-022b)). End to end, with the drift
   hysteresis temporarily removed, it reported Snowy Tahoe at tick 480 (expected `75c9f677c9f5b652`, actual
   `b1bbc41727f375cd`) and wrote the port's snapshots of ticks 479 and 480.
   [reference.mjs](../../../dotnet/RoadsterRace.Divergence/reference.mjs) wrote the TypeScript snapshot of tick 480, which
@@ -1115,3 +1115,69 @@ evidence. No iPhone has run this build: U2.0.2.3 and U2.1-G stay open.**
 | Transfer cleanup | No draft release and no exchange artifact left on GitHub |
 
 - **Not run:** browser, duel and `test:legacy` suites locally (no `src/` or `server/` change).
+
+## Owner iPhone session verification (2026-12-22)
+
+**U2.0.1, U2.2.3 and NET-02.3.2 are met on the iPhone 16 Pro Max. 80 of 80 races match with 0 divergences.** Recorded under
+NET-02.3.2.4. This is not U2.1-G evidence. By owner instruction the raw exports are not committed: the owner keeps them, and the repository has the
+[checker output](../../benchmarks/results/net-02-3-2/checker-output.txt) and their [SHA-256 values](../../benchmarks/results/net-02-3-2/exports.sha256).
+
+**Owner observations** (no evidence of their own): 59.9 fps on screen, three four-car Live races and one single-car race with `hash OK`, Corpus PASS, no
+operational problem. The files below agree with the hash and Corpus results.
+
+| Export (renamed by the owner) | Bytes | Content |
+| --- | ---: | --- |
+| `tahoe_1.json` | 21,697 | Diagnostics from app start: Newport replay 72 s, Tahoe Medium four-car replay 154 s |
+| `tahoe_2.json` | 41,806 | The same record later: the two runs above unchanged, 15 s more replay, Live four cars 107 s, Live one car 34 s |
+| `corpus.json` | 64,435 | Corpus run, complete, not filtered, 116.3 s |
+
+**Build identity.** All three carry `unity-0.1.0-eeaa8c91`, `iPhone17,2`, iOS 27.2.1, Unity 6000.3.30f1 and IL2CPP; the Corpus file adds Arm64. The local IPA of
+`c3f929f` (SHA-256 `0720b85d…9d89e`, [run 50987389375](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50987389375)) holds build GUID
+`eeaa8c9118674e9aa501741061c74958`. The `a574848` and `335eb28` IPAs hold others.
+
+### Determinism
+
+| Check | Result |
+| --- | --- |
+| `corpus-result.mjs` against `fixtures/` | **`0 DIVERGENCES`**: 80 of 80 races, 194,615 tick hashes, 195 CPU presses, all 11 packs equal to the checkout |
+| Separate Python recomputation from the fixtures | Same 80 races and 194,615 hashes |
+| Negative control on the phone | Exactly its four cases |
+| Altered copies of the export | One changed race digest and one missing race: both `INVALID` |
+| Math | 11,328 Q146 rows, 0 mismatches. All 20 gated probe operations equal .NET |
+| Ungated probe operations | 11 equal. `min`, `max`, `sin`, `cos`, `atan2` and `exp` differ, the same six as in [U1.6](../../benchmarks/2026-12-15-u1-6-float-determinism.md); the simulation uses the Q146 versions |
+| Live races (U2.2.3, main thread) | 4 of 4 match in length, final hash and the 132 sampled hashes (tick 0, each 60th, final). Final hashes also equal the fixtures |
+
+### Performance (Medium, 60 fps cap, portrait, 660 x 1434)
+
+Display figures are present-to-present (`MTLDrawable.presentedTime`). No report was lost or out of order. Times in ms.
+
+| Run | Active s | Shown fps | p95 / p99 / max | Missed | Main thread p50 / p95 / p99 | Render thread p50 / p95 | GPU p50 / p95 / p99 |
+| --- | ---: | ---: | --- | ---: | --- | --- | --- |
+| Newport replay, 4 cars | 71.7 | 59.743 | 16.668 / 16.668 / 300.028 | 2 | 1.916 / 2.229 / 2.577 | 0.967 / 1.144 | 4.681 / 4.950 / 5.185 |
+| Tahoe replay, 4 cars (U2.0.1) | 154.0 | **59.994** | 16.668 / 16.668 / 29.169 | 4 | 1.790 / 2.201 / 2.380 | 0.983 / 15.154 | 6.211 / 6.992 / 7.363 |
+| Tahoe replay after the first export | 15.1 | 58.534 | 16.668 / 25.002 / 316.696 | 15 | 1.717 / 2.383 / 3.172 | 0.919 / 1.280 | 7.303 / 11.438 / 13.973 |
+| **Tahoe Live, 4 cars** | 107.3 | **59.994** | 16.668 / 16.668 / 16.668 | 0 | 4.773 / 5.620 / 6.108 | 0.629 / 0.824 | 5.975 / 6.145 / 6.274 |
+| Tahoe Live, 1 car | 34.4 | 59.994 | 16.668 / 16.668 / 16.668 | 0 | 2.582 / 3.427 / 3.707 | 0.766 / 0.958 | 5.562 / 6.692 / 6.966 |
+
+- **Simulation step on the main thread.** Four cars: p50 2.939, p95 3.548, p99 3.950, max 6.670. One car: 0.846, 1.462, 1.508, 2.729.
+- **Memory** (process footprint). Highest 15 s reading 311.0 MiB; highest one-second poll 351.5 MiB, in the Tahoe replay run; Live peaks 333.3 and 302.4 MiB. The
+  only sustained figure is 307.1 MiB, from that replay. Corpus read 305.4 MiB at its start and 330.0 MiB at its end. No memory warning in the diagnostics exports.
+- **Thermal state.** Nominal throughout both diagnostics exports and at both ends of Corpus. Low Power Mode was off.
+- **Launch.** One cold launch, 2,470 ms from process start to scene ready.
+
+**To watch at U2.1-G. Causes not established:**
+
+1. The Newport replay stalled once for 300 ms, 3.3 s into the run. The main thread's longest frame was 296.7 ms.
+2. The render thread's p95 was 15.154 ms (p99 15.494) in the 154 s Tahoe replay and at most 1.3 ms in every other run. It may include waiting. The display missed 4 frames in that run.
+3. The 15 s replay after the first export opened with a 317 ms stall, missed 15 frames and had a higher GPU p95.
+4. What caused the 351.5 MiB peak.
+
+`droppedMs` was 233.333 in the four-car Live run although no shown frame was missed. Inferred: it is the first frame after the 1,001 ms Live load, because Unity's
+333.3 ms frame limit less the six allowed ticks (100 ms) is exactly that. It does not change a result.
+
+### What this does not show
+
+- **Not the gate.** U2.1-G needs its own build, 720 s of gameplay and three cold launches. Here Live ran 107 s with four cars; there is no 12-minute memory growth figure.
+- **No first stable frame.** This build has no `launchTrace`; U2.0.2.3 stays pending.
+- **NET-02.2a.5.1.3** (optional early-lift check, web client) was not reported and stays pending physical verification. iPad stays deferred (Q154).
+- **Floats or fixed-point and the F10 wording** are recorded by NET-02.3.3. The result meets the Q189 A condition of 0 divergences.
