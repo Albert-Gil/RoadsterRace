@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Netcode) | 2026-12-22 | NET-02.3.3: divergence report, floats decision (Q189 A), F10 wording | `docs/benchmarks/` (new report, README), `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-delivery.md`, `unity-u2-evidence.md`, `native-unity-migration.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
