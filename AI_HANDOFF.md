@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-23 | Record Q221–Q222: row 1 scope, order of OI-12.1 and OI-14.2, status corrections (documentation only) | `AI_HANDOFF.md`, `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (PM) — Q221, Q222 answered A; cold-launch rule and row 1 scope settled
+
+- **Commits.** Claim `8372c51` on `686fadd`, records `7bf2200`, then this release. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Owner decisions.** Q221 A: a cold launch with a valid launch time stands when only its first stable frame cannot be measured; it is repeated if the setup was wrong from the start. Q222 A: OI-12.1, then OI-14.2, in one Developer turn. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Queue.** Seven rows; rows 1 to 6 keep their order. Row 1 also covers the U2.0.2 launch steps, which files are checked after a repeat, and the full exported build ID `unity-0.1.0-95cb5762` ([scope](docs/plans/pending/unity-u2-delivery.md#checker-fixes-from-the-audit-aud-01112-and-aud-0113)).
+- **Records corrected.** OI-13 is deferred until it happens again, because `fffc2c1` already logs the pause reason. The [migration plan](docs/plans/pending/native-unity-migration.md) shows the finished NET-02 rows. Four older entries are in the December archive.
+- **Verified.** The local gate IPA matches its recorded SHA-256 and its evidence says PASS. GitHub's copy expires 2026-12-23 18:13 UTC; the owner has the commands for an optional backup. The build ID comes from the code and the project version, not from a phone export.
+- **Outdated until row 1 is done.** `unity/README.md` still says to repeat a launch that is `unavailable`. Do not use its launch steps before then.
+- **Checks.** All links and anchors in the changed files, `git diff --check`, archived text compared with the original. Not run: every code suite (documentation only).
+- **Unresolved.** F1 to F8 stay open until their tasks have evidence. U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), AUD-01.1.1.2 with AUD-01.1.3 and U2.1-G.2: `claude --agent unity` (Opus, High).
 
 ### 2026-12-23 — Claude Code (PM) — Q215–Q220 answered A; U3 and NET-03.1 plans amended (AUD-01.1.1.3, AUD-01.1.4, AUD-01.1.5)
 
