@@ -23,11 +23,12 @@ the plan's decision log or an ADR; record significant disagreements in `AI_HANDO
 ## Periodic deep audits
 
 **AUD-01 (owner-approved 2026-12-17).** Independent project-wide audits supplement, not replace, item-level reviews.
-AUD-01.1 is the first audit. Do not start it before **2026-12-27 (Europe/Madrid)**, and start only at a meaningful,
+AUD-01.1 is the first audit. **It may start now** (owner, Q212, 2026-12-22; this replaces the earlier 2026-12-27 date and
+the milestone condition below is met, Q163 A). Start a deep audit only at a meaningful,
 completed and evidenced engineering milestone. Prefer substantial U2 C# core/parity completion (single-car and
 multi-car simulation, corpus and recovery/route parity where available), ideally before U3; an equivalent milestone
 is acceptable if the roadmap changes. Instrumentation or scaffolding alone is insufficient. A lightweight daily
-readiness check may begin on that date. If not ready, defer without interrupting the active queue. Subsequent deep
+readiness check is allowed. If not ready, defer without interrupting the active queue. Subsequent deep
 audits are due 15 calendar days after the last completed deep audit; assign each a fresh AUD-01.n ID. A readiness
 check or blocked/provisional assessment is not a completed audit and does not reset the cadence.
 
@@ -70,7 +71,7 @@ Index of the reviews since 2026-12-10 (added 2026-12-13, Q100 A); older files ar
 | [U0.10.1 and CUP-08](2026-12-14-codex-u0-10-cup-08.md) | iOS benchmark export and the watched Speed Cup fix; F1 and F2 fixed in `3e03a2d` |
 | [U0.11b](2026-12-15-codex-u0-11b.md) | Service contracts (U0.9) and iPhone captures (U0.10); changes requested, F2 answered, F1 with Netcode |
 | [U1.2.2 / U1.2](2026-12-15-claude-u1-2-2.md) | Hybrid Windows export, encrypted transfer, hosted Xcode build and IPA; accepted, two P2 findings |
-| [Strategic architecture audit](2026-12-15-chatgpt-strategic-architecture-audit.md) | Owner-requested independent architecture assessment; recommendations pending |
+| [Strategic architecture audit](2026-12-15-chatgpt-strategic-architecture-audit.md) | Owner-requested independent architecture assessment; answered by the PM 2026-12-16 (Q150 A) |
 | [GAME-06.5](2026-12-16-claude-game-06.md) | GAME-06/06.1 three-second ghost start, contact v3, protocol 13 and rollout; accepted, one P1 (Private Duels binding text), three P2 |
 | [U1.8](2026-12-16-claude-u1-8.md) | Whole U1 Unity feasibility milestone before U1.9; accepted with conditions, one P1 (no device-performance gate before U5) and nine P2; F1 and F2 block U1.9 |
 | [NET-02.2a.5](2026-12-18-codex-net-02-2a-5.md) | Compiler v21 stage B passed Q146 parity. The author accepted the inherited P2 early-lift finding and fixed it in `f60b907` (Q159 A, Q160 A). See NET-02.2a.5.1.2. |
