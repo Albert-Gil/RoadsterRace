@@ -5,6 +5,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Numerics;
 using System.Runtime.Serialization.Json;
 using System.Text;
 using System.Xml;
@@ -246,8 +247,55 @@ namespace RoadsterRace.Core.Track
             parent.Element(key) ?? throw new InvalidDataException($"Missing track contract field {key}.");
 
         internal static double Number(XElement parent, string key) => Number(Required(parent, key));
-        private static double Number(XElement value) => value.Value == "-0" ? -0.0 :
-            double.Parse(value.Value, NumberStyles.Float, CultureInfo.InvariantCulture);
+        private static double Number(XElement value) => ParseNumber(value.Value);
+
+        /// <summary>
+        /// The double nearest to a JSON number, ties to even, like JavaScript and .NET. double.Parse of Unity's class library
+        /// can be one unit in the last place off (Q185), which is enough to change a race, so its result is only the start.
+        /// </summary>
+        private static double ParseNumber(string text)
+        {
+            bool negative = text[0] == '-';
+            double value = Math.Abs(double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture));
+            if (value == 0 || double.IsInfinity(value)) return negative ? -value : value;
+            int e = text.IndexOfAny(new[] { 'e', 'E' });
+            int exponent = e < 0 ? 0 : int.Parse(text.Substring(e + 1), NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+            string digits = (e < 0 ? text : text.Substring(0, e)).TrimStart('-');
+            int dot = digits.IndexOf('.');
+            if (dot >= 0)
+            {
+                exponent -= digits.Length - dot - 1;
+                digits = digits.Remove(dot, 1);
+            }
+            var whole = BigInteger.Parse(digits, NumberStyles.None, CultureInfo.InvariantCulture);
+            // Positive doubles are ordered like their bits. An odd significand gives a tie away to its even neighbour.
+            long bits = BitConverter.DoubleToInt64Bits(value);
+            while (true)
+            {
+                int odd = (int)(bits & 1);
+                if (CompareToMidpoint(whole, exponent, bits) + odd > 0) bits++;
+                else if (CompareToMidpoint(whole, exponent, bits - 1) - odd < 0) bits--;
+                else break;
+            }
+            value = BitConverter.Int64BitsToDouble(bits);
+            return negative ? -value : value;
+        }
+
+        /// <summary>The sign of whole * 10^exponent minus the midpoint between the double with these bits and the next one. Exact.</summary>
+        private static int CompareToMidpoint(BigInteger whole, int exponent, long bits)
+        {
+            int biased = (int)(bits >> 52);
+            long significand = bits & 0xFFFFFFFFFFFFFL;
+            if (biased == 0) biased = 1;
+            else significand |= 0x10000000000000L;
+            var midpoint = 2 * (BigInteger)significand + 1;
+            int shift = biased - 1076;
+            if (exponent >= 0) whole *= BigInteger.Pow(10, exponent);
+            else midpoint *= BigInteger.Pow(10, -exponent);
+            if (shift >= 0) midpoint <<= shift;
+            else whole <<= -shift;
+            return whole.CompareTo(midpoint);
+        }
 
         internal static int Integer(XElement parent, string key) =>
             int.Parse(Required(parent, key).Value, NumberStyles.Integer, CultureInfo.InvariantCulture);
