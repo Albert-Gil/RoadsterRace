@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
 Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 task may start until the owner accepts the gameplay
-gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).**
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** Audited 2026-12-22 with the verdict *amend before implementation*: see the [proposed amendment](#proposed-amendment-from-the-audit-aud-01113-and-aud-0115).
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -228,6 +228,60 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 **Effect on later packages:** NET-03.2 needs the interactive session (U3.1.3) and its two-iPhone test benefits from U3.2. NET-03.1 does not depend on U3. U5 receives the iPad check, save transfer,
 IOS-02, audio rights, hardware keyboard and pointer support (Q204 A) and any VoiceOver work beyond the Q203 A minimum.
+
+## Proposed amendment from the audit (AUD-01.1.1.3 and AUD-01.1.5)
+
+**Not in force until the owner answers [Q216 and Q218](../PROGRESS.md#open-owner-questions-q215q220).** Written 2026-12-23 from findings F3 and F7 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). The approved text above is unchanged; after the
+answers the PM moves the accepted parts into it. Milestones, order, budgets, builds and iPhone sessions stay the same.
+
+### Memory allocation while racing (F3, Q216)
+
+U3.2.7 requires no allocation per frame while racing. The race step in `Core/Simulation/LocalRace.cs` creates 14 scratch arrays on every tick, plus lists and text keys, and `Core/**` outside `Core/Host/**` is
+closed in U3. So U3.2.7 cannot pass as written.
+
+| Part | Proposed text (Q216 A) |
+| --- | --- |
+| Rule | After one warm-up race, the racing loop makes **no managed allocation per frame**: input, race step, CPU drivers, events, camera, HUD, effects and sound. |
+| Not counted | Line compiling and CPU planning before the race, menus and results, and diagnostics or export when they are on. Each is named in the measurement. |
+| U3.2.7 acceptance | "no allocation per frame while racing" becomes "0 bytes of managed allocation per racing frame after warm-up, measured with the Unity Profiler, with diagnostics identified". |
+| Dependency | U3.1.3 also waits for AUD-01.1.6. |
+
+**If Q216 is B:** the rule covers the presentation only. U3.2.7 measures the simulation separately, and the PM proposes a budget from that figure. `Core` stays unchanged and AUD-01.1.6 is dropped.
+
+### Core turn (AUD-01.1.6 and AUD-01.1.2)
+
+Netcode · Claude Code Opus High · one turn, one commit per task. **After the owner accepts U2.1-G and before U3.1.3.** Not earlier: an app change before the gate would need a new gate build. Not part of U3's own
+file ownership; `Core/**` stays closed to the U3 roles.
+
+| ID | Work and files | Exit gate |
+| --- | --- | --- |
+| AUD-01.1.6 (F3) | Measure first, by source: contact scratch arrays, lists, pair keys, events, CPU drivers, host. Then reuse buffers that belong to one race. `DrainEvents()` keeps working for the race host and the NET-03.1 room. `Core/Simulation/**`, `Core/Host/**`, other `Core/**` files only if the measurement names them; `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/RoadsterRace.Divergence/**` for the probe. | Same-PC figures before and after, by the audit's method (before: 6,646,024 B easy, 6,833,104 B normal, 6,779,608 B hard per warmed Tahoe race); 0 B per warmed tick, or the remaining source is returned to the owner with its size. All 80 races match on x64, arm64 and in the Editor; contact, grid and checkpoint tests pass; two races run at once give the same hashes as alone |
+| AUD-01.1.2 (F4) | Label the raw `Snapshot()` and `Restore()` as the version 1 comparison data, not a resumable state: they leave out the CPU drivers' pace. Solo races continue only through `CompactCheckpoint`. Correct the same claim in the [NET-02.3.3 report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#decision-ordinary-floats). `Core/Simulation/LocalRace.cs` (comments), `dotnet/RoadsterRace.Core.Tests/**`, that report. | A test restores the three Tahoe Solo races at tick 201 through the compact checkpoint and gets the recorded hash at tick 202: easy `d3a56643ab30ea5b`, normal `41b34137dfcbb8a2`, hard `75cde3db234d8d3d`. State hash version 1 is unchanged |
+
+AUD-01.1.2 does not reopen the ordinary-floats decision (Q189 A): the audit confirms that every recorded race matches tick by tick. No planned task restores a Solo race before this turn; until then
+[OI-18](../../OPEN_ISSUES.md) holds the warning. If Q216 is B, AUD-01.1.2 is a small turn of its own. Checks: `dotnet test`, the 80-race corpus on both CI architectures and in the Editor, EditMode and PlayMode,
+`git diff --check`; no `pnpm` checks, because only `unity/Assets/**`, `dotnet/**` and documentation change (as in Q200 A).
+
+### File ownership and review fixes (F7, Q218)
+
+These files exist or are needed, but the [ownership table](#file-ownership-q200-a) does not name them:
+
+| Files | Proposed owner | Why |
+| --- | --- | --- |
+| `Runtime/BootstrapInfo.cs`, `Runtime/RoadsterRace.Runtime.asmdef` (reference to `Game`), `Scenes/**`, `Runtime/Determinism/**`, `Runtime/Plugins/**` | Unity | U3.1.2 splits the root component and must reference the new assembly |
+| Assembly definitions in `Tests/**`, `Editor/**` and `Core/` | Unity | Test discovery for `Game`; `Core`'s own definition changes only if U3.1.2 needs it |
+| `dotnet/RoadsterRace.slnx` | Unity, U3.1.2 only | Registers the new projects. This replaces the broad `dotnet/**` in that row |
+| `Runtime/Newport/**` | Graphics for `Course.cs`, `IslandGeometry.cs`, `SceneMeshes.cs`, `SurfaceFit.cs`, `InkLine.cs`, `MobileRendering.cs`, `VehicleView.cs`; Unity for `Controls.cs`, `CourseView.cs`, `ReplayAudio.cs`, `ReplayHud.cs` | U1 code that moves into the new folders; U3.6.3 removes what is left |
+| `Art/Resources/Newport/**` | Graphics, except the three sound files (Unity) | Venue and car data |
+| `Art/Resources/Race/**`, `Art/Resources/Corpus/**` | Unity | Race and corpus data for diagnostics |
+| `unity/Packages/**`, `unity/ProjectSettings/**` | Unity; Graphics asks for quality or render settings in its handoff | One owner for project-wide settings |
+| `.meta` files | The owner of the file or folder beside them | They always change together |
+
+**Review fixes.** Before U3.2.9, U3.4.6 and U3.6.3, each role fixes the accepted findings in its own files, in its own turn. Then the Unity role integrates, re-verifies and builds the IPA. A role without accepted
+findings takes no turn. The PM gives these turns subtask IDs when the review is filed.
+
+**Added to the U3.1.2 acceptance:** a clean import and build with the new reference, and a change in `Game/` alone starts the Linux tests **and those tests are discovered**. **Exit gate of AUD-01.1.5:** every file in
+`unity/` and `dotnet/` that U3 touches has exactly one owner, and one sample UI finding plus one sample Graphics finding can be assigned without crossing the table.
 
 ## Owner decisions
 

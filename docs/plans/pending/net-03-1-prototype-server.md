@@ -1,6 +1,7 @@
 # NET-03.1 · Prototype race server (candidate A)
 
 Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). **No task may start until AUD-01.1.1 and U2.1-G.2 are done (Q209 A).**
+Audited 2026-12-22 with the verdict *proceed conditionally, in the Q209 A order*: see the [proposed amendment](#proposed-amendment-from-the-audit-aud-0114).
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
 
@@ -139,6 +140,26 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 - **Number parsing:** Unity's `double.Parse` returned some track numbers one bit wrong (Q185 A). The client must read drawn lines with an exact reader, or its routes can differ from the server's.
 - **To check first:** Unity's WebSocket client on the iPhone, and Apple's rules for unencrypted local connections. Neither was examined here.
 - NET-03.2 also needs the interactive race session (U3.1.3), so it follows the start of U3.
+
+## Proposed amendment from the audit (AUD-01.1.4)
+
+**Not in force until the owner answers [Q219 and Q220](../PROGRESS.md#open-owner-questions-q215q220).** Written 2026-12-23 from findings F6 and F8 of the [audit](../../reviews/2026-12-22-codex-audit-01-1.md#findings). The approved text above is unchanged; after the answers
+the PM moves the accepted parts into it. Tasks, turns, order, Q210 A and Q211 A stay the same, and `Core/**` stays closed.
+
+**Why.** The drawn lines sent at the start can cost more than the whole steady stream. Spread over the race, the lines alone come to 1,332–3,355 B/s for four seats and 2,714–4,591 B/s for six (audit count over the 46 `corpus-u2`
+races, without message overhead). And the plan sets no limit on waiting compile jobs or unsent data, so one slow phone could use up memory or delay another room. That is a risk in the plan, not an observed fault.
+
+| Task | Added work | Added exit gate |
+| --- | --- | --- |
+| NET-03.1.1 | Size of `lines` at start and at rejoin for all 46 races, as JSON and in an exact compact form. **No rounding**, because it can change the pace. If the compact form is chosen, it goes into protocol version 2 now, with a limit on the decoded size. The protocol text states that opponents receive timed drawn lines, and only at `start` or an authorized rejoin; the web game shares only readiness while drawing. | Size table per seat count; with the chosen form, all 46 races still match every hash |
+| NET-03.1.3 | One waiting compile job per seat: a newer line replaces the older one, and a change of seat or round cancels it. A byte limit on unsent data per seat; a seat over the limit is disconnected and may rejoin. Sending never delays the tick. Seat keys, raw lines and identifying data stay out of logs, `/stats` and benchmark files. | Tests: a blocked receiver does not change the ticks or hashes of its own room or another; stale jobs never reach a race; only joined racers receive lines |
+| NET-03.1.4 | Bots can read slowly and can reconnect together. | Both used in at least one automated race each |
+| NET-03.1.5 | Three separate traffic windows, each in both directions: steady racing, start or rejoin (size and time), whole session. Bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and socket bytes. One to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | Record adds: largest queue, late ticks, compile backlog, reconnect time, disconnects, and equal hashes in the unaffected rooms |
+
+- **Files added for .5:** `dotnet/RoadsterRace.Bots/**` and `dotnet/RoadsterRace.Room.Tests/**` for the load test. The file table names them only for .2 to .4.
+- **The 2 KB/s limit (Q-NET-7) does not change.** Q220 only settles what it counts. NET-03.1.5 reports every window, so NET-03.1 can start before Q220 is answered; NET-03.4 cannot.
+- **Limits for the queue and the decoded size** are chosen in the task that builds them and recorded with their reason.
+- **Finding F4** does not affect NET-03.1: its races have no CPU drivers, and it already sends compact checkpoints.
 
 ## Owner decisions
 
