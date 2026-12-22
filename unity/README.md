@@ -242,13 +242,12 @@ Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
 
 ## U2.1-G gate run
 
-[Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Do not run it yet:** it waits for NET-02.3.3 and the answers to
-the audit's P0 and P1 findings (Q191 A), and the Unity role then names the build to install. One run decides, so a second one is
-only for a recording fault.
+[Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Ready to run.** NET-02.3.3 is closed and the audit's P1
+findings on the checker are answered (Q191 A). One run decides: a valid result stands, also a missed limit, and only an invalid file is repeated (Q217 A).
 
-**Candidate build:** `335eb28`, build ID `95cb5762` ([record](../docs/plans/pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22)). If NET-02.3.3 or the
-audit changes the app, a new build replaces it. It has the same bundle ID as the `c3f929f` IPA, so finish the
-[owner iPhone session](#owner-iphone-session-u201-u223-net-0232) first. It is on the owner's PC; the GitHub copy expires 2026-12-23 18:13 UTC. Check it:
+**Gate build (named 2026-12-23, U2.1-G.2):** `335eb28`, build ID `unity-0.1.0-95cb5762` ([record](../docs/plans/pending/unity-u2-evidence.md#queue-row-1-verification-2026-12-23)).
+Nothing in the app changed since, so it needs no new build. Install it over the `c3f929f` app; the bundle ID is the same. The IPA is on
+the owner's PC. The GitHub copy expires 2026-12-23 18:13 UTC, and then this is the only one, so keep the folder until the gate is decided. Check it:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
@@ -258,9 +257,11 @@ Get-Content "$dir\evidence.txt" -Tail 1
 explorer $dir
 ```
 
-It must print `True` and `result: PASS`.
+It must print `True` and `result: PASS`. ProMotion is part of the gate setup and is on in this file: its `Info.plist` has
+`CADisableMinimumFrameDurationOnPhone` true (read 2026-12-23), so `True` covers that too.
 
 **Prepare.** iPhone 16 Pro Max with the named IPA. Charge to at least 80%, unplug, Low Power Mode off, Do Not Disturb on, portrait, phone cool.
+In **Settings › Accessibility › Motion**, **Limit Frame Rate** must be off.
 Allow about 20 minutes.
 
 **First, three cold launches.** Follow the three steps of the [U2.0.2 procedure](#u202-first-stable-frame) three times and save the three files.
