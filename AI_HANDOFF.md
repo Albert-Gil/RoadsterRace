@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Netcode) | 2026-12-22 | Record Q194: F10 requires all 80 races after toolchain changes | `docs/plans/PROGRESS.md` (decision log), `docs/plans/pending/{unity-u2-delivery,native-unity-migration}.md`, `docs/adr/0012-unity-ios-baseline.md` (one row), `dotnet/README.md` (F10), NET-02.3.3 report, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
