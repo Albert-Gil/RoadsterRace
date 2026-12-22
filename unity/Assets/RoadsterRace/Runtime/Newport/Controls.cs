@@ -6,7 +6,7 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Live, Circuit, Stats, Tier, Export, Copy, Refresh }
+    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Live, Circuit, Stats, Tier, Export, Copy, Refresh, Corpus }
 
     // All layout and hit testing use bottom-left screen pixels. Only OnGUI flips Y.
     public sealed class Controls
@@ -14,7 +14,7 @@ namespace RoadsterRace.Runtime.Newport
         public readonly Rect Area, Safe;
         public readonly float Unit;
         public readonly bool Phone;
-        private readonly Rect[] _buttons = new Rect[(int)Control.Refresh + 1];
+        private readonly Rect[] _buttons = new Rect[(int)Control.Corpus + 1];
 
         public Rect this[Control key] => _buttons[(int)key];
 
@@ -48,6 +48,9 @@ namespace RoadsterRace.Runtime.Newport
             var stats = new DiagnosticsOverlayLayout(safe,(int)screen.x,(int)screen.y);
             _buttons[(int)Control.Tier] = new Rect(safe.center.x-65*u,safe.yMax-100*u,130*u,44*u);
             _buttons[(int)Control.Refresh] = new Rect(safe.center.x-65*u,safe.yMax-152*u,130*u,44*u);
+            // Below the rate button, or beside it where a phone on its side has no height left above the Stats text.
+            _buttons[(int)Control.Corpus] = landscape ? new Rect(safe.center.x+69*u,safe.yMax-152*u,130*u,44*u)
+                : new Rect(safe.center.x-65*u,safe.yMax-204*u,130*u,44*u);
             _buttons[(int)Control.Export] = Flip(stats.Export,screen.y);
             _buttons[(int)Control.Copy] = Flip(stats.Copy,screen.y);
         }
@@ -61,6 +64,7 @@ namespace RoadsterRace.Runtime.Newport
             {
                 if (this[Control.Tier].Contains(p)) return Control.Tier;
                 if (this[Control.Refresh].Contains(p)) return Control.Refresh;
+                if (this[Control.Corpus].Contains(p)) return Control.Corpus;
                 if (this[Control.Export].Contains(p)) return Control.Export;
                 if (this[Control.Copy].Contains(p)) return Control.Copy;
                 return this[Control.Stats].Contains(p) ? Control.Stats : Control.None;

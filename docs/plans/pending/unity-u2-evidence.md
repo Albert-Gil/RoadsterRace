@@ -983,3 +983,38 @@ waits for the owner. Measured on `96c88e9`:
   The phone's time is not known. The Editor's Mono step was about 1.6 ms for four cars (U2.2.2), so a full Editor run may take
   roughly five to ten minutes (estimate). That is why it stays out of the exporter's test suites.
 - **IPA baseline.** 47,468,740 bytes (`a574848`).
+
+## NET-02.3.2.1 verification (2026-12-22)
+
+Windows PC only: Unity 6000.3.30f1 Editor (Mono) and .NET. **Nothing here ran on an iPhone; the phone run stays pending physical
+verification.**
+
+**Finding: Unity reads some decimal numbers wrongly (Q185).** The first full Editor run matched 63 of 80 races. The other 17 were all on
+Canyon South Rim, Snowy Tahoe or Santa Monica.
+
+- The exported checkpoints showed equal state one tick before each decoded divergence, then one field a few units in the last place off
+  (`courseProgress`, once `steeringRate`). The same run on the main thread gave the same hash, so the worker thread was not the cause.
+- A trace of the same ticks on .NET and Mono showed that a centerline point itself differed. `double.Parse` of Unity's class library
+  returned 13 of the contract numbers one unit off: Canyon 2, Yosemite 4, LAX 1, Fleet 1, Santa Monica 3, Tahoe 2. For example
+  `-110.6081749676868` gave `c05ba6ec56b31d7c`, not `c05ba6ec56b31d7b`. .NET reads all of them correctly.
+- The scripted Tahoe check of U2.2 compares one tick in 60 and the difference lasted a tick at a time, so it could not see this.
+- Expected on the iPhone too, because IL2CPP uses the same class library. That is an assumption: no phone run without the fix exists.
+- Fix: `TrackContractReader` corrects the parsed value to the nearest double with exact integer arithmetic. The contracts, fixtures and
+  .NET results are unchanged. An EditMode test compares all 73,789 numbers of the ten contracts with a digest made by Node, and the
+  short corpus test now includes a Tahoe race.
+
+| Check | Result |
+| --- | --- |
+| Full corpus in the Editor, with the fix | 80 of 80, 194,615 hashes, 195 CPU presses, 435 s; the checker reports 0 divergences ([export](../../benchmarks/results/net-02-3-2/editor-mono-2026-12-22.json)) |
+| `CorpusRun` on .NET | 80 of 80, 194,615 hashes, 195 CPU presses, 11,328 math rows, 0 mismatches |
+| One flipped hash bit in a pack | Reported at its tick with both checkpoints; the run does not pass |
+| `corpus-result.mjs` on ten altered exports | Rejects or reports nine; a changed native `sin` block is only a note, as intended |
+| EditMode, PlayMode | 142/142, 24/24 |
+| `dotnet test`, .NET `corpus` command | 86/86; 80 of 80 races |
+| `race-script.mjs --check`, `test_hybrid.py` | pass; 49/49 |
+| `pnpm typecheck`, `pnpm test`, `pnpm build` | pass; 1,815 passed, 19 skipped; pass |
+| Packs | 11 files, 2,923,923 bytes; `Tahoe.bytes` 181,433 to 181,608 |
+| Stats panel, Game View 1284 × 2778 and 2778 × 1284 | Button clear of the text and other buttons, progress counts while the scene runs |
+
+In the Editor the probe's native `min`, `max` and `atan2` blocks differ from .NET. The simulation does not use them (Q146), so the
+checker only notes them.

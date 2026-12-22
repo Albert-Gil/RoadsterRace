@@ -27,12 +27,16 @@ namespace RoadsterRace.Core.Host
         /// <summary>The routes a race needs. Slow, so the caller plans before the countdown and may reuse them.</summary>
         public static CompiledRoute[] Plan(RaceScript script, ScriptedRace race)
         {
-            var human = script.Compiler.Compile(race.Line);
-            if (!human.Ok) throw new InvalidOperationException($"{race.Id}: {human.Message}");
             var routes = new CompiledRoute[race.Cars];
-            routes[0] = human.Route;
-            for (int i = 1; i < routes.Length; i++)
-                routes[i] = ComputerPlanner.Plan(script.Compiler, race.Difficulty.Value, i - 1, race.Seed);
+            int humans = race.Lines.Count;
+            for (int i = 0; i < humans; i++)
+            {
+                var human = script.Compiler.Compile(race.Lines[i]);
+                if (!human.Ok) throw new InvalidOperationException($"{race.Id}: the line of seat {i} does not compile: {human.Message}");
+                routes[i] = human.Route;
+            }
+            for (int i = humans; i < routes.Length; i++)
+                routes[i] = ComputerPlanner.Plan(script.Compiler, race.Difficulty.Value, i - humans, race.Seed);
             return routes;
         }
 

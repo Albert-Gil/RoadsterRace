@@ -33,7 +33,7 @@ loop the recorded easy, normal and hard Solo races: the scripted line and presse
 | `Core/Host/RaceHost.cs` | One race, tick by tick, in the Q180 A order. Keeps the last two poses for interpolation; a move over 2 m in a tick (a recovery) snaps |
 | `Core/Host/RaceLoop.cs` | Three-second countdown, race, three-second results, next race. Routes are planned when Live starts |
 | `Core/Host/RaceHashCheck.cs` | Compares the state hash at tick 0, each 60th tick and the final tick with the recording |
-| `Core/Host/RaceScript.cs`, `Art/Resources/Race/Tahoe.bytes` | Track contract, scripted line, presses, finish times and hashes. Made by `node unity/Tools/race-script.mjs --bake`; `--check` verifies it against `fixtures/` |
+| `Core/Host/RaceScript.cs`, `Art/Resources/Race/Tahoe.bytes` | Track contract, recorded lines, presses, finish times and hashes. Made by `node unity/Tools/race-script.mjs --bake`; `--check` verifies it against `fixtures/` |
 | `Runtime/Newport/SurfaceFit.cs` | Rests the car on the simulation's own ground heights. Display only; there is no Unity physics |
 
 The message box shows `hash OK` or `HASH DIFFERS` after each race. Thrust and Hop taps do not reach the scripted car. Pausing or leaving
@@ -64,6 +64,37 @@ It must print `True` and `result: PASS`. Then, on the phone:
 2. Tap **Live**. Wait for three races, about two minutes. Each must end with `hash OK`.
 3. Tap **Cars** for one car and wait for one race, about 35 seconds.
 4. Tap **Export JSON** and send the file, also if a race says `HASH DIFFERS`.
+
+## NET-02.3.2 full-corpus run
+
+[Plan](../docs/plans/pending/unity-u2-delivery.md#net-0232-full-corpus-run-on-the-iphone) ·
+[evidence](../docs/plans/pending/unity-u2-evidence.md#net-02321-verification-2026-12-22). **Stats > Corpus** replays all 80 recorded
+races of `fixtures/net/corpus-u2` and `solo-u2` on the device and compares every tick hash. It is a diagnostic with test data, not
+part of the game.
+
+| Part | What it does |
+| --- | --- |
+| `Core/Host/CorpusRun.cs` | Negative control first (two altered hashes, one removed CPU press, one missing race), then the Q146 math, then every race through `FirstDivergence.ReplayFullRace`, the check the CI legs use. Goes on after a failure |
+| `Art/Resources/Corpus/` | One pack per circuit with every tick hash, and the edge and corpus rows of the Q146 vectors. 2.9 MB, made and checked by `race-script.mjs` with `Tahoe.bytes` |
+| `Runtime/Determinism/CorpusRunner.cs` | One worker thread, the progress on the button, the file and the share sheet. The time is not gameplay for the diagnostics; Live and the other controls wait |
+| `Tools/corpus-result.mjs` | Checks the exported file on the PC. It recomputes each race's SHA-256 of all hashes from `fixtures/`, so it does not rely on the app's own verdict |
+
+The file `roadster-net0232-<machine>-<UTC time>.json` is rewritten after each circuit with `complete: false` and once more at the end.
+The button then shows `OK`, the number of races that differ, or `PROBLEM` (the file says which). Tapping it again opens the share
+sheet for the same file. A stopped run starts from the beginning.
+
+Run all 80 races in the Editor (several minutes) and check the file, from the repository root:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+$env:ROADSTER_CORPUS_OUT = "$PWD\unity\Builds\editor-corpus.json"
+unity test unity --editor-version 6000.3.30f1 --timeout 2400 --non-interactive --mode EditMode --filter FullCorpusWhenAsked --output unity\Builds\editor-corpus.xml -- -nographics
+Remove-Item Env:ROADSTER_CORPUS_OUT
+dotnet run -c Release --project unity\Tools\MathProbe -- unity\Builds\probe.json
+node unity\Tools\corpus-result.mjs unity\Builds\editor-corpus.json unity\Builds\probe.json --any-runtime
+```
+
+The last line must read `result: 0 DIVERGENCES`.
 
 ## U2.0 performance instrumentation
 

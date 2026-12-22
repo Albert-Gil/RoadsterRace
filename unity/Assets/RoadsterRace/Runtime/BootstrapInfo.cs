@@ -6,6 +6,7 @@ using System.Text;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Core.Host;
+using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
 using UnityEngine;
@@ -49,10 +50,13 @@ namespace RoadsterRace.Runtime
         public double ReplayTime => _elapsed;
         /// <summary>The simulated races on Tahoe, or null while the recorded trajectory plays (U2.2).</summary>
         public RaceLoop Live { get; private set; }
+        /// <summary>The full-corpus determinism run (NET-02.3.2), started from the Stats panel.</summary>
+        public CorpusRunner Corpus { get; private set; }
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
+            Corpus = new CorpusRunner(_platform);
             _camera = Camera.main;
             _rendering = new MobileRendering();
             var ground = GameObject.Find("Ground");
@@ -138,9 +142,10 @@ namespace RoadsterRace.Runtime
             SetGameplay(true);
         }
 
-        // Q157: the countdown and the race are measured, the results pause is not.
+        // Q157: the countdown and the race are measured, the results pause and a corpus run are not.
         private void SetGameplay(bool active)
         {
+            active &= !Corpus.Running;
             if (_gameplay == active) return;
             _gameplay = active;
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetGameplay(active);
@@ -231,6 +236,7 @@ namespace RoadsterRace.Runtime
 
         private void OnDestroy()
         {
+            Corpus.Stop();
             SetGameplay(true);
             _rendering?.Dispose();
             _scenery?.Dispose();
@@ -299,8 +305,18 @@ namespace RoadsterRace.Runtime
                 DiagnosticsRecorder.Instance?.InkLatency.Begin(time);
             if (command == Control.None) return;
             _audio.Press(command);
+            if (Corpus.Running && command >= Control.Cars && command != Control.Audio && command != Control.Stats)
+            {
+                Notice("Corpus is running");
+                return;
+            }
             switch (command)
             {
+                case Control.Corpus:
+                    if (Live != null) SetLive(false);
+                    Corpus.Press();
+                    SetGameplay(true);
+                    break;
                 case Control.Tier:
                     var next = _rendering.Tier == RenderTier.High ? RenderTier.Low : _rendering.Tier + 1;
                     _rendering.Apply(next);
@@ -360,6 +376,7 @@ namespace RoadsterRace.Runtime
                 if (button.wasReleasedThisFrame) Receive(-1,Phase.Ended,Time.realtimeSinceStartupAsDouble,p);
             }
 #endif
+            if (Corpus.Poll()) SetGameplay(true);
             if (Live != null) PresentLive();
             else PresentReplay();
             if (_ink.Refresh(Touches,_camera)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
@@ -397,6 +414,7 @@ namespace RoadsterRace.Runtime
 
         private string LiveStatus()
         {
+            if (Corpus.Running) return Corpus.Label;
             if (Live == null || Live.Phase == RacePhase.Racing) return "";
             if (Live.Phase == RacePhase.Results) return "Race " + Live.Completed + (Live.Host.Check.Matches ? " · hash OK" : " · HASH DIFFERS");
             var difficulty = Live.Host.Script.Difficulty;
@@ -407,7 +425,7 @@ namespace RoadsterRace.Runtime
         {
             if (Layout != null) _hud.Draw(Layout,Touches,CarCount,_views[0].Paint,_audio.Muted,
                 _stats && _stats.Visible,Time.unscaledTime < _until ? _message : LiveStatus(),Course.Tahoe,_rendering.Tier,
-                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate),Live != null);
+                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate),Live != null,Corpus.Label,Corpus.Running);
         }
     }
 }

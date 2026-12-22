@@ -105,7 +105,7 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | U2.2.2 | Unity · Sol-H | **Implemented 2026-12-21** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). Four-car Tahoe Medium scenario: one scripted line plus three CPU drivers, back-to-back races (arrangement: the recorded easy, normal and hard Solo races in a loop). | Runs headless in the Editor; sim step time exported: **met** (Editor figures only) | U2.2.1, NET-02.5.3, NET-02.2c.1, U2.0 |
 | U2.2.3 | Unity · Sol-H | **Implemented 2026-12-21, iPhone run pending** ([evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes: **Editor met**; hosted build passed 2026-12-22; its hashes need the [iPhone run](../../../unity/README.md#u223-owner-check-iphone-16-pro-max) | U2.2.2 |
 | NET-02.3.1 | Netcode · Son-H | **Implemented 2026-12-22** ([evidence](unity-u2-evidence.md#net-0231-verification-2026-12-22)). Full-corpus runner and divergence report: Linux x64 and **arm64** CI legs (NET-02.1 covered x64 only). | Report per leg; 0 divergence or listed: **met**, 0 divergences on both legs, 80 races, 194,615 tick hashes | NET-02.4, NET-02.2c.2, NET-02.5.3 |
-| NET-02.3.2 | Owner runs, Unity builds | **[Plan](#net-0232-full-corpus-run-on-the-iphone) proposed 2026-12-22, waiting for the owner (Q183, Q184).** iPhone IL2CPP ARM64 full-corpus run, tasks NET-02.3.2.1–.4. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
+| NET-02.3.2 | Owner runs, Unity builds | **[Plan](#net-0232-full-corpus-run-on-the-iphone) approved 2026-12-22 (Q183 A, Q184 A); .1 done the same day with the Q185 number fix ([evidence](unity-u2-evidence.md#net-02321-verification-2026-12-22)), iPhone run pending.** iPhone IL2CPP ARM64 full-corpus run, tasks NET-02.3.2.1–.4. iPad stays deferred (Q154). | Raw export per device | NET-02.3.1, U2.2.3 |
 | NET-02.3.3 | Netcode · Opus-H, **owner decides** | Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. | Owner decision recorded | NET-02.3.2 |
 | U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. **Now waits for NET-02.3.3**: a fixed-point outcome would invalidate the measured performance. | Owner decision recorded; failure blocks U3 | U2.0, U2.0.1, U2.0.2, NET-02.3.3, U2.2.3 |
 
@@ -123,7 +123,7 @@ with U2.0.1 and NET-02.3.2. See the [Next queue](../PROGRESS.md#next-queue).
 
 ## NET-02.3.2 full-corpus run on the iPhone
 
-**Status: proposed 2026-12-22 (Unity planning turn), waiting for the owner (Q183, Q184). No code before approval.**
+**Status: approved by the owner 2026-12-22 (Q183 A, Q184 A). NET-02.3.2.1 is done, with the exact number reader of Q185 A; .2 to .4 are open.**
 Goal: the hosted IPA replays the same 80 races as [NET-02.3.1](unity-u2-evidence.md#net-0231-verification-2026-12-22) on
 the iPhone's IL2CPP ARM64 build and exports the raw result. Sizes and timings behind the choices:
 [planning evidence](unity-u2-evidence.md#net-0232-planning-evidence-2026-12-22).
@@ -150,7 +150,8 @@ A divergence on the phone is a valid result of this item. It goes to NET-02.3.3 
 - **Loader.** `RaceScript.Read` stays the only reader. It already refuses wrong rule versions, a changed track contract and
   truncated data. `System.Text.Json`, which the .NET runner uses, does not exist in Unity.
 - **Runner.** A new engine-free `Core/Host/CorpusRun.cs` compiles the lines, plans the CPU routes and calls the same
-  `FirstDivergence.ReplayFullRace` as the CI legs, then compares the CPU press log. Statuses are those of NET-02.3.1. One
+  `FirstDivergence.ReplayFullRace` as the CI legs, then compares the CPU press log. It applies the recorded presses in the
+  per-tick hook, because the hash for the export has to be taken before them; the order of Q180 A is unchanged. Statuses are those of NET-02.3.1. One
   failing race never stops the others.
 - **Thread.** The run uses one worker thread with an explicit stack size, so the screen keeps responding and iOS does not end
   the app for a blocked main thread. Core has no mutable static field (searched 2026-12-22), and each circuit gets its own
@@ -162,7 +163,8 @@ A divergence on the phone is a valid result of this item. It goes to NET-02.3.3 
 - **Not on the phone.** The separate CPU-route, rules, checkpoint and query vectors. The CI legs test them, and the Solo races
   already use the planner, controller and queries.
 - **Button.** **Corpus** in the Stats panel, with progress such as `23/80`. It stops Live and marks the time as not
-  gameplay, so it does not enter the frame figures. Drawing, Replay and Live are otherwise unchanged.
+  gameplay, so it does not enter the frame figures. Until the run ends, only Stats and Sound answer. Drawing, Replay and Live
+  are otherwise unchanged.
 
 ### Result export
 
@@ -234,7 +236,16 @@ No change to `src/`, `server/`, `fixtures/`, `dotnet/`, workflows, or the simula
 turns out to be needed, the turn stops and asks. The push redeploys Pages (the tools and README are not in its ignore list)
 and runs the .NET and Capacitor builds. Render does not redeploy.
 
-### Open decisions
+### Decision during the turn (answered A by the owner, 2026-12-22)
+
+- **Q185. May this turn also change how the track contract's numbers are read (`Core/Track/TrackContractReader.cs`)?** The file was
+  outside the approved scope. Unity's `double.Parse` returns 13 of the 73,821 contract numbers one unit in the last place off, so
+  races on Canyon South Rim, Snowy Tahoe and Santa Monica differ from the recordings in the Editor. The iPhone uses the same
+  class library and is expected to differ too (assumed, not measured). A (recommended): parse to the nearest double in that
+  file, with a test over every contract number. B: ship the corpus app unchanged and let the phone show whether it differs.
+  [Evidence](unity-u2-evidence.md#net-02321-verification-2026-12-22).
+
+### Decisions (Q183 and Q184 answered A by the owner, 2026-12-22)
 
 - **Q183. Approve this plan, its file scope, and one Unity turn for .1 and .2?** A (recommended): yes. B: yes, with changes.
 - **Q184. Which math vectors go into the app?** A (recommended): the probe plus the edge and corpus vectors, 0.14 MB. That is

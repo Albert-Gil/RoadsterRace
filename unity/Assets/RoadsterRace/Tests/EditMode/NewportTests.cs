@@ -130,6 +130,17 @@ namespace RoadsterRace.Tests.EditMode
                 Assert.AreEqual(Control.Refresh,layout.Hit(rate.center,true));
                 Assert.AreNotEqual(Control.Refresh,layout.Hit(rate.center,false));
                 Assert.GreaterOrEqual(rate.height,44*scale);
+                // NET-02.3.2: the corpus button sits under it, clear of the Stats text and the export buttons.
+                var corpus = layout[Control.Corpus];
+                var text = Controls.Flip(new RoadsterRace.Runtime.Diagnostics.DiagnosticsOverlayLayout(safe,w,h).Label,h);
+                Assert.IsTrue(safe.Contains(corpus.min) && safe.Contains(corpus.max-Vector2.one));
+                Assert.IsFalse(corpus.Overlaps(rate) || corpus.Overlaps(layout[Control.Tier]) || corpus.Overlaps(layout[Control.Stats])
+                    || corpus.Overlaps(layout[Control.Export]) || corpus.Overlaps(layout[Control.Copy]));
+                // The rate button already touches the text on the smallest phone layouts.
+                if (!rate.Overlaps(text)) Assert.IsFalse(corpus.Overlaps(text));
+                Assert.AreEqual(Control.Corpus,layout.Hit(corpus.center,true));
+                Assert.AreNotEqual(Control.Corpus,layout.Hit(corpus.center,false));
+                Assert.GreaterOrEqual(corpus.height,44*scale);
                 Assert.That(layout[Control.Hop].width/layout.Unit,Is.EqualTo(66).Within(.01f));
             }
             finally { DestroyCamera(camera); }
