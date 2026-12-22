@@ -26,7 +26,8 @@ performance budgets before any presentation work (U3) starts. Unity rigid-body b
   and is not adopted; NET-02.2b.2 may ask the owner if it wants it. Facts the decision rested on: `fixtures/net/corpus` already carries `contact: 3`, `rules: 22`, `compiler: 21` (changed in GAME-06,
   `36e0c77`); `ref-u0` (`a5ec9a2`) keeps the five-second, contact v2 reference. Single-car races have no contact
   rule, so U2.R.4 re-records only the 1p races; multi-car re-recording waits for the Q149 decision.
-- **Floats versus fixed-point (Q-NET-4).** Decided at NET-02.3.3 on the **full** corpus (single-car, multi-car, CPU,
+- **Floats versus fixed-point (Q-NET-4). Decided 2026-12-22: ordinary floats are kept** (Q189 A, [report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md)).
+  Decided at NET-02.3.3 on the **full** corpus (single-car, multi-car, CPU,
   rules), so it depends on every port row, not only NET-02.2a.
 - **F10 rule** (below) and the Android IL2CPP U7 entry criterion are preserved.
 
@@ -106,9 +107,9 @@ IDs follow the existing codes; subtasks use dot numbers. Established IDs are kep
 | U2.2.3 | Unity · Sol-H | **Met 2026-12-22** ([iPhone evidence](unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22), [Editor evidence](unity-u2-evidence.md#u2213-verification-2026-12-21)). On-device per-race hash self-check and export, in the hosted IPA. | Editor and hosted build produce the hashes: **Editor met**; **hosted build met** on the iPhone, 4 of 4 Live races | U2.2.2 |
 | NET-02.3.1 | Netcode · Son-H | **Implemented 2026-12-22** ([evidence](unity-u2-evidence.md#net-0231-verification-2026-12-22)). Full-corpus runner and divergence report: Linux x64 and **arm64** CI legs (NET-02.1 covered x64 only). | Report per leg; 0 divergence or listed: **met**, 0 divergences on both legs, 80 races, 194,615 tick hashes | NET-02.4, NET-02.2c.2, NET-02.5.3 |
 | NET-02.3.2 | Owner runs, Unity builds | **[Plan](#net-0232-full-corpus-run-on-the-iphone) approved 2026-12-22 (Q183 A, Q184 A); .1 done the same day with the Q185 number fix ([evidence](unity-u2-evidence.md#net-02321-verification-2026-12-22)), the hosted IPA .2 is built and verified ([evidence](unity-u2-evidence.md#net-02322-verification-2026-12-22)); the iPhone run .3 and its record .4 are done: 80 of 80 races, 0 divergences ([evidence](unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)).** iPhone IL2CPP ARM64 full-corpus run, tasks NET-02.3.2.1–.4. iPad stays deferred (Q154). | Checker output and export SHA-256 per device (owner instruction 2026-12-22: raw exports are not committed) | NET-02.3.1, U2.2.3 |
-| NET-02.3.3 | Netcode · Opus-H, **owner decides** | Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. With 0 divergences on the iPhone, ordinary floats are kept without another question (Q189 A). | Owner decision recorded | NET-02.3.2 |
+| NET-02.3.3 | Netcode · Opus-H, **owner decides** | **Done 2026-12-22: ordinary floats kept, F10 wording confirmed** ([report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md)). Divergence report; floats vs fixed-point by Q-NET-4 (p99 correction under 1 cm); F10 wording confirmed. With 0 divergences on the iPhone, ordinary floats are kept without another question (Q189 A). | Owner decision recorded: **met** (Q189 A) | NET-02.3.2 |
 | U2.1-G.1 | Unity · Opus-H | **Done 2026-12-22** ([evidence](unity-u2-evidence.md#queue-row-3-verification-2026-12-22)). [Gate preparation](#u21-g1-gate-preparation): PC checker for the Q157 limits and the written owner steps. One turn and one hosted build with U2.0.2.2 and GAME-06.3 (Q190 A). | Checker tests pass, with a failing case per limit; owner steps in `unity/README.md` | U2.0, U2.2.2 |
-| U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. **Now waits for NET-02.3.3**: a fixed-point outcome would invalidate the measured performance. **Also waits for the answers to the P0 and P1 findings of AUD-01.1 (Q191 A).** | Owner decision recorded; failure blocks U3 | U2.0, U2.0.1, U2.0.2, U2.1-G.1, NET-02.3.3, U2.2.3, AUD-01.1 |
+| U2.1-G | Unity builds · **Owner runs** · PM records | [Gameplay gate](#u21-g-gate), Q157 thresholds. NET-02.3.3 is done and keeps floats, so it no longer blocks the gate. **Still waits for the answers to the P0 and P1 findings of AUD-01.1 (Q191 A).** | Owner decision recorded; failure blocks U3 | U2.0, U2.0.1, U2.0.2, U2.1-G.1, NET-02.3.3, U2.2.3, AUD-01.1 |
 
 Outside U2 (not in the migration plan's U2 row, so not queued here): Time Trial ghosts and records, cups and progression, saves, drawing-sector UI (U3/U4 per the [parity matrix](../../unity/PARITY_MATRIX.md)).
 
@@ -124,7 +125,7 @@ with U2.0.1 and NET-02.3.2. See the [Next queue](../PROGRESS.md#next-queue).
 
 ## NET-02.3.2 full-corpus run on the iPhone
 
-**Status: approved by the owner 2026-12-22 (Q183 A, Q184 A). All four tasks are done: 0 divergences on the iPhone ([evidence](unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). NET-02.3.3 is next.**
+**Status: approved by the owner 2026-12-22 (Q183 A, Q184 A). All four tasks are done: 0 divergences on the iPhone ([evidence](unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). NET-02.3.3 followed the same day ([report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md)).**
 Goal: the hosted IPA replays the same 80 races as [NET-02.3.1](unity-u2-evidence.md#net-0231-verification-2026-12-22) on
 the iPhone's IL2CPP ARM64 build and exports the raw result. Sizes and timings behind the choices:
 [planning evidence](unity-u2-evidence.md#net-0232-planning-evidence-2026-12-22).
@@ -294,7 +295,10 @@ Use an actual display-presentation trace with a common clock (the native Metal p
 - An Android IL2CPP probe run is a U7 entry criterion.
 - Any Unity or Xcode version change reruns the iPhone math probe before it is accepted (the probe and its comparison
   tool are `unity-math-probe.yml` and `tools/duel-audit/math-probe.mjs`).
-- Netcode confirms this wording at NET-02.3.3.
+- **Confirmed by Netcode 2026-12-22 (NET-02.3.3, [report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#f10-wording-confirmed)).** The three obligations above are unchanged. How to run the
+  iPhone probe now: the U1.6 Math probe button is no longer in the app, so use **Stats › Corpus** and check the export with
+  [`corpus-result.mjs`](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232). `unity-math-probe.yml` covers the Linux side.
+- **Proposed, not adopted (PM and owner):** require all 80 races, not only the probe, in both cases above. The probe alone would have missed the Q185 number fault.
 
 ## Verification and closure records
 

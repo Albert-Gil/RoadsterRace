@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-22 | NET-02.3.3: divergence report, floats decision (Q189 A), F10 wording | `docs/benchmarks/` (new report, README), `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-delivery.md`, `unity-u2-evidence.md`, `native-unity-migration.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,25 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Netcode) — Ordinary floats kept, F10 wording confirmed (NET-02.3.3)
+
+- **Commits.** Claim `aaee902` on `8d25a13`, then this records and release commit (`[skip ci]`). Documentation only, **no Pages or Render deployment**.
+- **Completed.** [Determinism report](docs/benchmarks/2026-12-22-net-02-3-3-determinism.md): Linux x64, Linux ARM64, Unity Editor and iPhone 16 Pro Max each match
+  80 of 80 races and 194,615 tick hashes, with 0 divergences.
+- **Decision.** Ordinary floats are kept (Q-NET-4, Q189 A). No new owner question.
+- **F10.** The three obligations are unchanged. The iPhone probe is now run with **Stats › Corpus**, because the U1.6 button is no longer in the app.
+- **Verified:** the Linux reports of run `51128184947` (`335eb28`) and the committed Editor export, checked again. **Taken from the record:** the iPhone result; the
+  owner keeps the raw export.
+- **Limits.** iPad, Android, the Render host and races over 2 laps are not measured. The `335eb28` gate candidate has not run on an iPhone.
+- **Proposed (PM and owner):** require all 80 races, not only the math probe, after a Unity or Xcode change and for Android at U7.
+- **For other roles, not edited:** `unity/README.md` (U2.1-G section) still says the gate waits for NET-02.3.3 (Unity). ADR-0011 §4 could link the result (PM).
+  The PM also removes queue rows 1 to 4.
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `git diff --check`, links and anchors in the changed files. Not run: browser,
+  duel, `test:legacy`, `dotnet test`, Unity tests (no code change).
+- **Unresolved.** U2.1-G still waits for the answers to the AUD-01.1 P0 and P1 findings (Q191 A; audit not before 2026-12-27). Also U2.0.2.3, the optional
+  NET-02.2a.5.1.3, OI-8 and OI-12 to OI-16. No independent review of this turn.
+- **Next action.** PM takes [U3.0](docs/plans/PROGRESS.md#next-queue) (`claude --agent pm`): draft the U3 plan. Documentation only; U3 code stays blocked by U2.1-G.
 
 ### 2026-12-22 — Claude Code (Unity) — iPhone session recorded: 80 of 80 races, 0 divergences (NET-02.3.2.4)
 

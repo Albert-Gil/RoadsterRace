@@ -1181,3 +1181,9 @@ Display figures are present-to-present (`MTLDrawable.presentedTime`). No report 
 - **No first stable frame.** This build has no `launchTrace`; U2.0.2.3 stays pending.
 - **NET-02.2a.5.1.3** (optional early-lift check, web client) was not reported and stays pending physical verification. iPad stays deferred (Q154).
 - **Floats or fixed-point and the F10 wording** are recorded by NET-02.3.3. The result meets the Q189 A condition of 0 divergences.
+
+## NET-02.3.3 closure (2026-12-22)
+
+**Ordinary floats are kept (Q-NET-4, Q189 A) and the F10 wording is confirmed.** All four platforms match 80 of 80 races with 0 divergences.
+Results, what was checked, limits and risks: [determinism report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md).
+Documentation only; no code, fixture or earlier evidence changed.
