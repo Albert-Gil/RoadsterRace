@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-23 | AUD-01.1.1.1: sort the AUD-01.1 findings (documentation only) | `AI_HANDOFF.md`, `docs/handoff-archive/**`, `docs/plans/**`, `docs/OPEN_ISSUES.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (PM) — Audit findings sorted (AUD-01.1.1.1); Q215–Q220 open
+
+- **Commits.** Claim `fa8632b` on `559fe45`, records `27ef826` and `17fbd4a`, then this release. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Completed.** AUD-01.1 and U2.REV-2 are closed as a review pass; their findings are open. All eight have a [task, role and exit gate](docs/plans/PROGRESS.md#audit-findings-aud-011). Next periodic audit: AUD-01.2, due 2027-01-06.
+- **P1.** F1 and F2 (gate checker): AUD-01.1.1.2, Unity. F3 (allocation while racing): AUD-01.1.1.3 sets the boundary, AUD-01.1.6 does the Core work after the gate, so the `335eb28` candidate stays valid. AUD-01.1.1 is complete when AUD-01.1.1.2 is verified and AUD-01.1.1.3 is recorded.
+- **P2.** F4: AUD-01.1.2 and [OI-18](docs/OPEN_ISSUES.md). F5: AUD-01.1.3. F6 and F8: AUD-01.1.4, then NET-03.1. F7: AUD-01.1.5, then U3.
+- **Proposed, not in force.** Amendments to the [U3](docs/plans/pending/unity-u3-delivery.md#proposed-amendment-from-the-audit-aud-01113-and-aud-0115) and [NET-03.1](docs/plans/pending/net-03-1-prototype-server.md#proposed-amendment-from-the-audit-aud-0114) plans. The approved text is unchanged. Q189, Q191, Q199, Q209 and Q214 stay as decided.
+- **Verified.** The local gate IPA matches the recorded SHA-256 and its evidence says PASS (GitHub's copy expires 2026-12-23 18:13 UTC). Read in the code: the causes of F1 to F5 and the missing owners of F7. In the app code, only the compact checkpoint and the single-car wrapper restore a race. The audit's own measurements were not repeated.
+- **Not done, outside the PM's files.** `docs/reviews/README.md` still says AUD-01.1 may start, and the report's response section is still pending; both are in Q215.
+- **Checks.** All links and anchors in the changed files, `git diff --check`, finding-to-task trace. Not run: every code suite (documentation only).
+- **Unresolved.** [Q215–Q220](docs/plans/PROGRESS.md#open-owner-questions-q215q220); F1 to F8; U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Owner answers [Q215–Q220](docs/plans/PROGRESS.md#open-owner-questions-q215q220) ("recommended for all" accepts A; only Q215–Q217 hold the gate), then `claude --agent pm` records them (row 1). Meanwhile a Developer can take [OI-14.2](docs/plans/PROGRESS.md#next-queue): `claude --agent developer`.
 
 ### 2026-12-22 — Codex (Reviewer) — AUD-01.1 and U2.REV-2 deep audit filed
 
