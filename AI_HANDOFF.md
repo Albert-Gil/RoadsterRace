@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-22 | AUD-01.1 + U2.REV-2 on 4064152 | docs/reviews/2026-12-22-codex-audit-01-1.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Codex (Reviewer) — AUD-01.1 and U2.REV-2 deep audit filed
+
+- **Commits.** Claim `6971e5e` on GitHub `4064152`, [indexed report](docs/reviews/2026-12-22-codex-audit-01-1.md) `94802e6`, then this release. Documentation only, `[skip ci]`, no Pages, Render or IPA deployment.
+- **Verdict.** No P0. Three P1 findings on incomplete race evidence, gate validity and U3 allocation scope. Five P2 findings on Solo restore, vector checks, bandwidth, ownership and room isolation. Keep Q189 and candidate A, amend U3 and qualify the NET-03.1 measurements. OI-14.1 supported. Next periodic audit due 2027-01-06.
+- **Checks.** Typecheck, unit (1,815 passed, 19 skipped), build, targeted D3D11 Playwright and stall probes, .NET 86, Windows replay 80/80 and all four controls, pack check, Editor export against MathProbe, Node 23, hybrid 49, candidate SHA-256, GitHub CI, links and diff checks passed. Additional probes found the reported gaps. LAX fixture present. Restored a missing ignored Babylon declaration from verified local cache after dependency read failures.
+- **Routing.** Advertised skills and plugin/connector/MCP discovery checked. Manually applied plugin-management, using-unity, unity-cli and Playwright. Git/gh, Unity CLI, .NET, Node, Python, pnpm and Chrome invoked. No running Editor or standalone playwright-cli. Used committed Unity evidence and pinned local Playwright. No new Editor, device, Xcode, full browser, duel, legacy or hosted load runs. Details in report.
+- **Open.** Author responses, allocation boundary, integration permissions and traffic definition. Q191/Q199/Q209 waits remain. U2.1-G.2, U2.0.2.3, U2.1-G and U2.1-G.3 pending. [OI-8 and OI-12 through OI-16](docs/OPEN_ISSUES.md) remain tracked, including Q214.
+- **One next action.** [AUD-01.1.1.1](docs/plans/PROGRESS.md#next-queue) · PM · Claude Code Opus High · `claude --agent pm`. Route all findings and take the two plan verdicts to the owner.
 
 ### 2026-12-22 — Claude Code (Developer) — OI-14.2 and OI-12.1 approved and queued (Q214)
 
