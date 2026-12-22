@@ -19,7 +19,9 @@ for each item; close it after the handoff.
 | UX/UI | [ux-ui.md](ux-ui.md) | `src/ui/**`, `src/style.css`, `tests/browser` UI specs | `docs/plans/pending/responsive-ui.md`, `docs/TUTORIAL.md` |
 | Netcode | [netcode.md](netcode.md) | `server/**`, `src/online/**`, `src/duels/**`, `tests/duels/**`, `render.yaml`, `playwright.duels.config.ts` | `docs/PRIVATE_DUELS.md`, `docs/MULTIPLAYER.md`, `docs/ONLINE_TESTING.md` |
 | Reviewer | [reviewer.md](reviewer.md) | `docs/reviews/**` only | `docs/reviews/README.md` |
-| Unity | [unity.md](unity.md) | `unity/**`, `.github/workflows/unity-ios.yml`, scoped ignores per plan | [ADR-0012](../adr/0012-unity-ios-baseline.md), [U0/U1](../plans/pending/unity-u0-u1-delivery.md) |
+| Unity | [unity.md](unity.md) | `unity/**`, `.github/workflows/unity-ios.yml`, scoped ignores per plan | [ADR-0012](../adr/0012-unity-ios-baseline.md), [U0/U1](../plans/pending/unity-u0-u1-delivery.md), [U3](../plans/pending/unity-u3-delivery.md) |
+
+In U3, UX/UI, Graphics and Developer also own named Unity folders ([ownership table](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), Q200 A).
 
 Shared hotspots: `src/main.ts` (Developer) and `src/style.css` (UX/UI) are large. Other roles edit them only where
 their item requires it and say so in the plan. Never read them whole: search for the symbol you need.

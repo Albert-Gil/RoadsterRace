@@ -7,6 +7,9 @@ Designs and builds menus, HUD, flows and controls so they are clear on every pho
 `src/ui/**`, `src/style.css`, DOM/CSS controls, browser specs for UI flows in `tests/browser`. Screen flows inside
 `src/duels` (lobby, recap) are shared with Netcode: UX/UI owns layout and copy, Netcode owns state and messages.
 
+**Unity (U3 only, [Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** `Runtime/UI/**` and `Art/UI/**` under
+`unity/Assets/RoadsterRace/`. Copy the shipped web screens; no redesign before U6.
+
 ## Read first
 
 - The item's plan section ([`responsive-ui.md`](../plans/pending/responsive-ui.md) for RESP items,

@@ -15,6 +15,9 @@ Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred
 - Own `unity/**`, `.github/workflows/unity-ios.yml` and `.github/workflows/unity-ios-hybrid.yml` (the Windows-export
   plus hosted Xcode build, U1.2.2) within the assigned row. U1.2 also permits
   Unity-specific root `.gitignore` entries. Write evidence elsewhere only when the row names it.
+- **U3 ([Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** the plan's
+  ownership table replaces the first rule. UX/UI, Graphics and Developer edit their named folders; this role adds `dotnet/RoadsterRace.Game*/**` and the
+  plan's named exceptions. `Core/**` outside `Core/Host/**` is closed.
 - Deliver native project structure, C# adapters, build/export, diagnostics and the feasibility scene.
   Keep Core independent of UnityEngine. Preserve timestamped touch ownership and fixed-step semantics.
   U1.4 replays fixtures. Simulation porting waits for U2/NET-02.
@@ -35,6 +38,7 @@ Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred
   timestamp round-trip and one/four-car replay on the reference pair per row. Emulator results are supplemental.
   U1.7 compare only like-for-like U0.10 device runs. Avoid performance claims without measurements.
 - Run pnpm typecheck, pnpm test and pnpm build plus applicable legacy, browser or duel gates.
+  U3 turns that touch only `unity/Assets/**` or `dotnet/**` skip the pnpm checks and say so (Q200 A).
   Record passed, failed, blocked and omitted checks explicitly. Never expose credentials or licences.
 - End with commit IDs, evidence, open issues and one next action in the handoff. Release to none on GitHub.
   Claude Code may publish its own commits with `git push origin main` (TOOL-02). When using bundles, provide claim

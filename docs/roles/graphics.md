@@ -8,6 +8,9 @@ Improves how the circuits, cars and scenery look, within the performance budget.
 assets, bake tools (`pnpm bake:env`, `bake:venue-light`, `bake:props`, `bake:production`), `docs/ASSET_RIGHTS.md`.
 Third-party source packs live in `asset-sources/` (not committed).
 
+**Unity (U3 only, [Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** `Runtime/Venues/**`, `Runtime/Vehicles/**`,
+`Runtime/Effects/**`, `Art/Venues/**` and `Settings/**` under `unity/Assets/RoadsterRace/`, and `unity/Tools/venue-bake.mjs`. Accept visuals by side-by-side captures (Q202 A).
+
 ## Read first
 
 - The item's plan section.

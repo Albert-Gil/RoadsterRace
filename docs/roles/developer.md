@@ -7,6 +7,8 @@ Implements game logic, simulation, drawing, input, modes, data and the app build
 `src/core`, `src/drawing`, `src/input`, `src/cup`, `src/content` (circuit registration and track data, not their
 visuals), `src/app`, `src/main.ts`, `tools/`, `tests/unit`, `capacitor.config.ts`, `ios/`.
 
+**Unity vectors (U3 only, [Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** `tools/native-vectors.ts` and `fixtures/native/**`.
+
 ## Read first
 
 - The item's plan section, then [`docs/ARCHITECTURE.md`](../ARCHITECTURE.md).

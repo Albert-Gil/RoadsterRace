@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-22 | U3.0.1: record Q199–Q204 (U3 plan approval) | `docs/plans/**`, `docs/roles/**`, `docs/ai/tool-routing.md`, `docs/unity/PARITY_MATRIX.md`, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (PM) — U3 plan approved (Q199–Q204 A)
+
+- **Commits.** Claim `3702195` on `d38970a`, then these records and the release in one commit. `[skip ci]`, documentation only, **no Pages or Render deployment**.
+- **Owner decisions.** "Recommended for all": Q199–Q204 A. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Completed.** The [U3 plan](docs/plans/pending/unity-u3-delivery.md) is approved. U3 folder ownership and the lighter checks are in the role files and [tool routing](docs/ai/tool-routing.md).
+  Keyboard and pointer support (PAR-064 and part of PAR-065) moved to U5 in the parity matrix.
+- **Still blocked.** U3 code waits for the owner to accept U2.1-G. The PM then queues U3.1.1 to U3.1.6.
+- **Queue.** Row 1 is now NET-03.0, the NET-03.1 plan draft allowed by Q198 A. Rows 2 to 6 are unchanged.
+- **Not edited.** `AGENTS.md` still asks every agent for the `pnpm` checks; Q200 A is the owner's exception for Unity-only U3 turns.
+- **Checks.** 73 U3 matrix rows each have one closing task, dependencies have no loops, `git diff --check`, links and anchors in the changed files. Not run: every code suite (documentation only).
+- **Unresolved.** U2.1-G, AUD-01.1 (not before 2026-12-27), U2.0.2.3, OI-8, OI-12 to OI-16. No independent review of the U3 plan.
+- **Next action.** PM takes [NET-03.0](docs/plans/PROGRESS.md#next-queue) (`claude --agent pm`), or wait for the audit on 2026-12-27.
 
 ### 2026-12-22 — Claude Code (PM) — U3 delivery plan filed for approval (U3.0)
 

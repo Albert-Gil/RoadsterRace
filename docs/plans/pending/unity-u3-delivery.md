@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
-Status: **proposed 2026-12-22 (U3.0, Q192 A); waiting for owner answers Q199–Q204.** Documentation only. **No U3 task may start until the owner
-accepts the gameplay gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3) and approves this plan.**
+Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 task may start until the owner accepts the gameplay
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).**
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -57,7 +57,7 @@ lists it. U3.2.6 delivers it with PAR-027; U3.6.5 adds it to the matrix.
 - **Paths** are under `unity/Assets/RoadsterRace/` unless they start with another root folder. Tests for a path belong to the same task.
 - **Closes PAR** names where a matrix row becomes complete. Earlier tasks may deliver part of it. Each U3 row has exactly one closing task.
 
-### File ownership (Q200)
+### File ownership (Q200 A)
 
 | Role | Owns in U3 |
 | --- | --- |
@@ -73,7 +73,7 @@ The rest of `Core/**` is closed in U3. A fault found there returns to Netcode wi
 
 | Milestone | Result you can check | Needs | iPhone session |
 | --- | --- | --- | --- |
-| [U3.1 Foundations](#u31--foundations) | Tap Thrust and Hop in a real race; UI framework chosen on device evidence | U2.1-G accepted, plan approved | A |
+| [U3.1 Foundations](#u31--foundations) | Tap Thrust and Hop in a real race; UI framework chosen on device evidence | U2.1-G accepted | A |
 | [U3.2 Newport Solo Race](#u32--complete-solo-race-on-newport-island) | Home to results and back, with sound and final controls | U3.1 | B |
 | [U3.3 Other modes](#u33--other-modes-on-newport-island) | Time Trial, Multiplayer, Tutorial and tournaments | U3.2; its iPhone build also needs U3.4.1 | C |
 | [U3.4 All circuits](#u34--the-other-nine-circuits) | Ten circuits playable | U3.2; U3.4.4 also needs session C | D |
@@ -146,7 +146,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 
 | ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| U3.6.1 | P1 · M | UX/UI · Astra-M | Accessibility and layout sweep: VoiceOver scope (Q203), Reduce Motion, all iPhone classes, iPad layouts in all four orientations in the Device Simulator, Home once per screen, keyboard and pointer as Q204 decides. | Audit table of every screen by size and orientation with no clipped or undersized control; iPad results marked "Editor only" | 041, 063, 064, 067, 069, 070 | U3.5.2, U3.4.7 |
+| U3.6.1 | P1 · M | UX/UI · Astra-M | Accessibility and layout sweep: VoiceOver, with the Q203 A minimum, Reduce Motion, all iPhone classes, iPad layouts in all four orientations in the Device Simulator, Home once per screen. | Audit table of every screen by size and orientation with no clipped or undersized control; iPad results marked "Editor only" | 041, 063, 067, 069, 070 | U3.5.2, U3.4.7 |
 | U3.6.2 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Final review of U3.5 and U3.6 and open findings. If a deep audit (AUD-01.n) is due, it replaces **.a**. | As U3.2.8 | – | U3.6.1 |
 | U3.6.3 | P0 · M | Unity · Opus-H | Fix accepted findings; final hosted IPA E; remove leftover spike and U1 replay code that nothing uses; owner steps. | Full automated gates; IPA evidence `result: PASS` | – | U3.6.2 |
 | U3.6.4 | P0 | **Owner** | [Session E](#iphone-sessions). | Exports and checklist handed over | – | U3.6.3 |
@@ -164,12 +164,12 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | Before each hosted IPA | All of the above, plus the 80-race corpus in the Editor |
 | Unity or Xcode version change | Avoid during U3. If forced, the [F10 rule](unity-u2-delivery.md#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16): all 80 races on the iPhone |
 
-Browser, duel and `test:legacy` suites are not needed, because U3 does not change `src/` or `server/`. The role files still ask for the `pnpm` checks on every turn; Q200 covers this
-reduction for turns that touch only `unity/Assets/**` or `dotnet/**`.
+Browser, duel and `test:legacy` suites are not needed, because U3 does not change `src/` or `server/`. Q200 A: U3 turns that touch only `unity/Assets/**` or `dotnet/**`
+(and documentation) skip the `pnpm` checks and say so in the handoff.
 
 ### Visual acceptance
 
-Proposed under Q202. Captures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, as U1.5 did.
+Q202 A. Captures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, as U1.5 did.
 
 - **Must match:** road, kerbs, gate, barriers, obstacles, ramps, car size and position, route colours, readable text and controls.
 - **May differ, if listed:** vegetation detail, shadow softness, sand and snow grain, water shading.
@@ -177,7 +177,7 @@ Proposed under Q202. Captures use the same circuit, camera pose, tier (Medium) a
 
 ### Performance budgets
 
-Proposed under Q201: the [Q157 limits](unity-u2-delivery.md#u21-g-gate) become U3 regression budgets at Medium. Effective FPS at least 59, p95 at most 18 ms, p99 at most 20 ms, footprint at most
+Q201 A: the [Q157 limits](unity-u2-delivery.md#u21-g-gate) become U3 regression budgets at Medium. Effective FPS at least 59, p95 at most 18 ms, p99 at most 20 ms, footprint at most
 400 MiB, nominal thermal state, no memory warning, cold launch at most 3 s. App size is recorded for each IPA with no limit.
 
 ### iPhone sessions
@@ -215,7 +215,7 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 | Risk | Effect | Answer |
 | --- | --- | --- |
 | U2.1-G fails or the audit changes the core | U3 waits or its base changes | No U3 code before acceptance; `Core` closed in U3 |
-| UI framework lacks VoiceOver or good multitouch | Late rebuild of all screens | Session A decides before any real screen; Q203 sets the minimum |
+| UI framework lacks VoiceOver or good multitouch | Late rebuild of all screens | Session A decides before any real screen; Q203 A sets the minimum |
 | Baker cannot reproduce late props, canvas textures or motion | Venue work grows several times | Newport pilot with a stop rule in U3.1.4 |
 | Fleet, LAX or terrain circuits exceed budgets | Look or scope must change | U3.4.1 first, early reading in session C; Low tier exists; any other cut returns to the owner |
 | Post effects cost frame time | Medium misses 60 fps | Added per tier and measured in session B. U1.5 and U2 were measured without them, so U3.2.4 also proposes the ADR-0012 amendment |
@@ -227,16 +227,16 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 **Open issues:** OI-15 and OI-16 can delay a hosted build and keep their recorded responses. OI-8 and OI-12 to OI-14 concern the web client or server and do not affect U3.
 
 **Effect on later packages:** NET-03.2 needs the interactive session (U3.1.3) and its two-iPhone test benefits from U3.2. NET-03.1 does not depend on U3. U5 receives the iPad check, save transfer,
-IOS-02, audio rights and any item moved by Q203 or Q204.
+IOS-02, audio rights, hardware keyboard and pointer support (Q204 A) and any VoiceOver work beyond the Q203 A minimum.
 
 ## Owner decisions
 
-All open. Answering "recommended" accepts option A for all.
+**Answered 2026-12-22: all A** (owner: "recommended for all"). The questions are kept as asked.
 
 | ID | Question | A (recommended) | B |
 | --- | --- | --- | --- |
 | Q199 | Approve the plan, its order and its economy? | Yes: six milestones, 5 hosted builds, 5 iPhone sessions, 3 review points | Change the order or combine sessions |
-| Q200 | May UX/UI, Graphics and Developer edit the folders in [File ownership](#file-ownership-q200), with its named exceptions, and may turns that touch only `unity/Assets/**` or `dotnet/**` skip the `pnpm` checks? | Yes; the PM updates the role files and tool routing after approval | Unity role makes every edit from the others' specifications; more turns |
+| Q200 | May UX/UI, Graphics and Developer edit the folders in [File ownership](#file-ownership-q200-a), with its named exceptions, and may turns that touch only `unity/Assets/**` or `dotnet/**` skip the `pnpm` checks? | Yes; the PM updates the role files and tool routing after approval | Unity role makes every edit from the others' specifications; more turns |
 | Q201 | Which performance limits apply in U3? | The Q157 limits as regression budgets, 12 minutes only in session E | Record figures without limits until E |
 | Q202 | How is visual parity accepted? | Side-by-side captures per circuit with a list of accepted differences | Stricter match, including vegetation and shadows; much more Graphics work |
 | Q203 | If full VoiceOver support proves impractical, what is the minimum? | All menus, setup, pause and results, plus labelled Thrust, Hop and Example line. Drawing by finger stays visual | Full web equivalence, even if it delays U3 |
@@ -246,5 +246,5 @@ All open. Answering "recommended" accepts option A for all.
 
 ## After approval
 
-The PM records the answers, updates the role files and [tool routing](../../ai/tool-routing.md) for Q200, and queues U3.1.1 to U3.1.6 once U2.1-G.3 is accepted. Later milestones enter the
+The answers are recorded, and the role files and [tool routing](../../ai/tool-routing.md) follow Q200 A. The PM queues U3.1.1 to U3.1.6 once the gate is accepted in U2.1-G.3. Later milestones enter the
 [Next queue](../PROGRESS.md#next-queue) one at a time.

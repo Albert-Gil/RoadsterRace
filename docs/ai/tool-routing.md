@@ -77,7 +77,7 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 | U1.2, U1.2.1, U1.2.2, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on macOS (hosted Xcode-only for U1.2.2) |
 | U1.5 | Graphics (Codex) | `urp-postprocessing`, `light-scene`, `migrate-birp-to-urp` (reference) | Claude Code with the same plugin |
 | U1.6, U2 | Netcode, Developer (Claude Code) | pure C# + `dotnet test`; `csharp-lsp` | Unity CLI test runner |
-| U3 | Unity, UX/UI (Codex), Graphics (Codex) | `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`, `localize-unity-project` if Q decides; parity only, no redesign | Editor by hand |
+| U3 | Unity (Claude Code), UX/UI (Codex), Graphics (Codex), Developer (Codex) | [U3 plan](../plans/pending/unity-u3-delivery.md) names agent, effort and folders per task (Q200 A). `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`; parity only, no redesign | Editor by hand |
 | U4 (NET-02 onward) | Netcode (Claude Code) | pure C#, `csharp-lsp`; Unity's `build-multiplayer-game` as reference only (our design is custom) | — |
 | U5 | Unity + Owner | Xcode tooling on the Mac; `manage-cloud-build` only if the owner approves Unity Build Automation cost | owner's Mac |
 | U6 | Developer, PM | repo tools | — |
