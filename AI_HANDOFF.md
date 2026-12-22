@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (PM) | 2026-12-22 | Record Q212–Q213: the deep audit may start now; queue AUD-01.1 first | `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-delivery.md`, `docs/reviews/README.md` (one-off, Q213 A), `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
