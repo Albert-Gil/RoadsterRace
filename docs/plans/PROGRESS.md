@@ -2,7 +2,7 @@
 
 Canonical planning index for Claude Code, Codex and Cursor. Live ownership is in [AI_HANDOFF.md](../../AI_HANDOFF.md); technical defects in [OPEN_ISSUES.md](../OPEN_ISSUES.md). Update the relevant row and detailed plan together. Status terms: **proposed** (not approved for code), **approved**, **in progress**, **implemented**, **validated** (specified evidence obtained), **released** (confirmed deployment). Implementation alone is not release approval.
 
-PM refresh 2026-12-22 (Q195–Q198 A): the C# core matches all 80 recorded races on Linux x64, Linux arm64, the Unity Editor and the iPhone 16 Pro Max, and ordinary floats are kept ([NET-02.3.3](../benchmarks/2026-12-22-net-02-3-3-determinism.md)). **Row 1 (U3.0) is the only row that can start before the audit opens on 2026-12-27.** Earlier refresh notes are in the [Closed-items log](#closed-items-log-since-2026-12-10).
+PM refresh 2026-12-22 (Q195–Q198 A): the C# core matches all 80 recorded races on Linux x64, Linux arm64, the Unity Editor and the iPhone 16 Pro Max, and ordinary floats are kept ([NET-02.3.3](../benchmarks/2026-12-22-net-02-3-3-determinism.md)). The [U3 plan](pending/unity-u3-delivery.md) is filed and **row 1 (owner answers Q199–Q204) is the only row that can start before the audit opens on 2026-12-27.** Earlier refresh notes are in the [Closed-items log](#closed-items-log-since-2026-12-10).
 
 ## Next queue
 
@@ -10,14 +10,14 @@ Do one item (or its published verification) per turn, top to bottom. Each row na
 
 | Order | ID | Work | Role | Preferred agent | Exit gate |
 | --- | --- | --- | --- | --- | --- |
-| 1 | U3.0 | **Can start now** (Q192 A). Draft the U3 native presentation delivery plan from the [migration plan](pending/native-unity-migration.md#migration-packages-and-gates) and the [parity matrix](../unity/PARITY_MATRIX.md): numbered tasks, roles, files, gates, owner questions. Start with one complete Solo Race on Newport Island, then the other modes and circuits (Q196 A). The iPhone decides U3; the physical iPad check moves to U5 (Q197 A). Documentation only; U3 code stays blocked by U2.1-G. | PM | Claude Code | Plan filed in `pending/`, ready for owner approval. |
+| 1 | U3.0.1 | **Can start now.** Answer [Q199–Q204](pending/unity-u3-delivery.md#owner-decisions) on the proposed U3 plan: scope and order, file ownership, performance limits, visual acceptance, VoiceOver minimum, keyboard support. Approval does not start U3 code, which stays blocked by U2.1-G. | Owner | — | Answers recorded in the decision log by the PM, who then updates the role files (Q200). |
 | 2 | AUD-01.1 + U2.REV-2 | **One deep pass** (Q163 A, Q175 A), **not before 2026-12-27 (Europe/Madrid)**. Scope: the [U2.REV-2 row](pending/unity-u2-delivery.md#net-022b--multi-car-then-cpu-rules-checkpoints) as widened by Q187 A and Q195 A, including the gate checker, the NET-02.3.3 conclusion and the unexplained iPhone readings. | Reviewer | Codex CLI, GPT-6.3 Astra High | Indexed report per the [audit policy](../reviews/README.md#periodic-deep-audits), including the U2.REV-2 scope. |
 | 3 | AUD-01.1.1 | Answer the audit's P0 and P1 findings (Q191 A). The PM splits this into one row per affected role once the report exists. | Set by finding | — | Every P0 and P1 finding answered in the report's response section; fixes verified. |
 | 4 | [U2.1-G.2](pending/unity-u2-delivery.md#determinism-evidence-unity-integration-gate) | Name the gate build: confirm the `335eb28` candidate, or build a new IPA if the audit answers change the app. Correct the outdated NET-02.3.3 wait in `unity/README.md`. After row 3. | Unity | Claude Code | Build ID and SHA-256 recorded; IPA evidence `result: PASS`; owner steps name that build. |
 | 5 | U2.1-G + U2.0.2.3 | The mandatory [gameplay gate](pending/unity-u2-delivery.md#u21-g-gate): three cold launches, then the gate run ([steps](../../unity/README.md#u21-g-gate-run)). **Waits for rows 3 and 4 (Q191 A).** Afterwards, optionally, the [early-lift check](pending/early-lift-closure.md#tasks) NET-02.2a.5.1.3 in the web client. | Owner | — | Four exports handed over. |
 | 6 | [U2.1-G.3](pending/unity-u2-delivery.md#determinism-evidence-unity-integration-gate) | Record the gate result, whatever it is, and ask the owner for the decision. | Unity | Claude Code | Benchmark record with the checker output and export SHA-256 values (no raw exports); Q157 limits checked; owner decision in the decision log. Failure blocks U3. |
 
-**After U3.0 (Q198 A, not queued yet):** if the audit has not started, the PM drafts a documentation-only plan for [NET-03.1](pending/native-unity-migration.md#net-03--prototypes-and-bake-off), the prototype race server. Its code needs separate owner approval.
+**U3.0 is done, so this may follow (Q198 A, not queued yet):** if the audit has not started, the PM drafts a documentation-only plan for [NET-03.1](pending/native-unity-migration.md#net-03--prototypes-and-bake-off), the prototype race server. Its code needs separate owner approval.
 
 GAME-06.5.3 (F4 sustained checkpoint traffic measurement) is deferred, not queued, until [OI-8](../OPEN_ISSUES.md) capacity or Render cost needs action again (Q164 A); it is web-only work the native cutover would retire.
 
@@ -50,6 +50,7 @@ Owner disposition 2026-12-16: U1.4.2 accepted explicitly by the owner; no indivi
 | [Paddock, circuits and Weekend Cup](pending/paddock-circuits-cup.md) | Stages 1–5 released (#110, 00939c4). CUP-01–CUP-04 implemented 2026-12-02 (Speed Cup name, word-plus-digit codes, drawing recovery, 30 s drawing limit). [Owner checks](pending/paddock-circuits-cup-owner-steps.md). |
 | [U0.1 · Unity U0/U1 delivery](pending/unity-u0-u1-delivery.md) | U0 done; U1 closed by owner approval 2026-12-17 (Q152–Q155 A). U1.2.1 waits under Q45 A and Q47 A; U1.7.2 deferred. Status history in the [Closed-items log](#closed-items-log-since-2026-12-10). |
 | [U2 · Portable core](pending/unity-u2-delivery.md) | In progress. The C# core, CPU drivers, rules and determinism checks are done. The audit with U2.REV-2 and the U2.1-G gameplay gate remain. |
+| [U3 · Native presentation](pending/unity-u3-delivery.md) | **Proposed 2026-12-22**, waiting for Q199–Q204. 36 tasks in six milestones; code blocked by U2.1-G. |
 | [GFX-01 · Newport Island visual pass](pending/newport-visual-pass.md) | Deferred until after U6; Unity only. |
 | [Dynamic camera](pending/race-camera-zoom.md) | Implemented 2026-12-08; owner iPhone check CAM-05.3 closed by owner approval 2026-12-15. |
 | [Native Unity migration](pending/native-unity-migration.md) | Direction approved; delivery design draft. |
@@ -192,6 +193,8 @@ Owner decisions 2026-12-12: NET-01 plan approved with Q-NET-6 A (Netcode may edi
 Owner decisions 2026-12-10: the ~110° sand slide after repeated Thrusts into a hairpin is intended handling ([replay](../benchmarks/2026-12-09-latency-reversal-replay.md)); keep improving web netcode alongside NET-01; B26.3 follow-up approved; new prefixes `REV-` (reviews) and `DOC-` (documentation); Q-NET-1–5 answered (no cross-play, the web game stays live separately until cutover; the rest as recommended, see the [Unity plan](pending/native-unity-migration.md#decision-log)). Earlier: Q10 four seats on Free (2026-12-06); Q11 keep `DUEL_CAPACITY` 9.2 (2026-12-02). Owner-only: Q14 if triggered, native scope/signing/budget.
 
 ## Closed-items log (since 2026-12-10)
+
+U3.0 closed 2026-12-22, removed from the queue: the [U3 delivery plan](pending/unity-u3-delivery.md) is filed for owner approval. It is not approved yet; U3.0.1 replaces it as row 1.
 
 Closed 2026-12-22, removed from the queue under Q195 A: U2.0.1, U2.2.3, NET-02.3.2.3 and NET-02.3.2.4 ([iPhone session](pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22): 80 of 80 races, 0 divergences); U2.0.2.2, U2.1-G.1 and GAME-06.3 ([evidence](pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22)); NET-02.3.3 ([report](../benchmarks/2026-12-22-net-02-3-3-determinism.md): ordinary floats kept, F10 wording confirmed). The optional NET-02.2a.5.1.3 was not reported and stays pending physical verification.
 
