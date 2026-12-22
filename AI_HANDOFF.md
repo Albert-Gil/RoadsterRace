@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-22 | Next queue row 3: U2.0.2.2, U2.1-G.1, GAME-06.3 (Q190 A) | `unity/**`, `docs/unity/PARITY_MATRIX.md`, `fixtures/reference/races/README.md`, `docs/plans/pending/{unity-u2-delivery,unity-u2-evidence,starting-ghost-duration}.md`, `docs/plans/PROGRESS.md` (row 3), `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,29 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Unity) — Queue row 3: gate checker, launch capture compiled, contact v3 documents
+
+- **Commits.** Claim `01da829` on `d3f8561`, `84c8a58` (U2.0.2.2), `904c4b0` (U2.1-G.1), `335eb28` (GAME-06.3), then this records and release
+  commit (`[skip ci]`).
+- **Completed.** [Evidence](docs/plans/pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22).
+  - U2.0.2.2: "before main" wording corrected; Xcode compiled the launch capture.
+  - U2.1-G.1: `unity/Tools/gate-result.mjs` applies the Q157 limits; [owner steps](unity/README.md#u21-g-gate-run). No app change was needed.
+  - GAME-06.3: 20 existing races already cover tick 180; PAR-080, PAR-081, the mode table and the race README corrected.
+- **Hosted build.** [Run 51131003302](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51131003302) passed on `335eb28`. IPA `ca4b3c37…f5e50d`,
+  50,612,359 bytes, build ID `95cb5762`. It is only a **candidate** gate build.
+- **Owner decision Q193 A (this turn).** One checksum in `fixtures/reference/manifest.json`, because the README is hashed with its folder. The PM adds
+  it to the decision log and removes queue row 3.
+- **Deploys.** The work push redeployed **Pages** ([run 51128184732](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51128184732), success with public
+  smoke) and ran the .NET (`51128184947`) and Capacitor (`51128185275`) builds, both success. No change under `src/`. **Render did not
+  redeploy.** This commit deploys nothing.
+- **Checks.** Gate checker 15/15, first stable frame 8/8, EditMode 143/143, PlayMode 26/26, `dotnet test` 86/86, `test_hybrid.py` 49/49,
+  `pnpm typecheck`, `pnpm build`; `pnpm test` 1,834 of 1,834 in the Pages run (locally the 3 manifest failures were fixed and only the fixture tests
+  repeated). Not run locally: browser, duel and `test:legacy` suites (no `src/` or `server/` change).
+- **Pending physical verification.** U2.0.1, U2.2.3, NET-02.3.2.3, U2.0.2.3 and NET-02.2a.5.1.3. Nothing from this turn has run on an iPhone.
+- **Unresolved.** NET-02.3.3, U2.1-G, OI-8, OI-12 to OI-16. The checker has had no independent review; U2.REV-2 does not list it yet (PM).
+- **Next action.** Owner: the [iPhone session](unity/README.md#owner-iphone-session-u201-u223-net-0232) with the `c3f929f` IPA, not the new one. Then Unity
+  records it (NET-02.3.2.4, `claude --agent unity`).
 
 ### 2026-12-22 — Claude Code (PM) — Queue split into seven rows (Q187–Q192 A); handoff archived
 

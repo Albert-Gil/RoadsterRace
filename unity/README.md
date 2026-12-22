@@ -196,8 +196,8 @@ Needed before U2.1-G. The hosted build compiled the plugin; what remains is that
 ## U2.0.2 first stable frame
 
 [Definition](../docs/plans/pending/unity-u2-delivery.md#first-stable-frame-measurement-u202) ·
-[evidence](../docs/plans/pending/unity-u2-evidence.md#u202-engineering-2026-12-22). A reported figure with no pass threshold.
-**Pending: Xcode has not compiled this capture and no iPhone has run it.** The `c3f929f` IPA does not contain it.
+[evidence](../docs/plans/pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22). A reported figure with no pass threshold.
+Xcode compiled the capture in the `335eb28` IPA. **Pending: no iPhone has run it.** The `c3f929f` IPA does not contain it.
 
 | Part | What it does |
 | --- | --- |
@@ -237,6 +237,20 @@ devices or settings. Keep the three exports with the gate's benchmark record. Te
 [Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Do not run it yet:** it waits for NET-02.3.3 and the answers to
 the audit's P0 and P1 findings (Q191 A), and the Unity role then names the build to install. One run decides, so a second one is
 only for a recording fault.
+
+**Candidate build:** `335eb28`, build ID `95cb5762` ([record](../docs/plans/pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22)). If NET-02.3.3 or the
+audit changes the app, a new build replaces it. It has the same bundle ID as the `c3f929f` IPA, so finish the
+[owner iPhone session](#owner-iphone-session-u201-u223-net-0232) first. It is on the owner's PC; the GitHub copy expires 2026-12-23 18:13 UTC. Check it:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$dir = "unity\Builds\u202-hosted\RoadsterRaceU1-335eb28dd87bdf296b9b2fdaf6e4c300fc5bd42a"
+(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "ca4b3c373094aa0647942cff509cf1a0393138ab2a31c9bbe2013e0a16f5e50d"
+Get-Content "$dir\evidence.txt" -Tail 1
+explorer $dir
+```
+
+It must print `True` and `result: PASS`.
 
 **Prepare.** iPhone 16 Pro Max with the named IPA. Charge to at least 80%, unplug, Low Power Mode off, Do Not Disturb on, portrait, phone cool.
 Allow about 20 minutes.

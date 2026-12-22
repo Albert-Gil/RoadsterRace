@@ -1078,3 +1078,40 @@ trace, so U2.0.2 is not closed.** Owner Q186 A: advance U2.0.2 while the physica
   The [owner iPhone session](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232) keeps the `c3f929f` IPA, which has no launch trace.
 - **Hosted build.** `probe_transfer.py` accepts only an export of the current `main` commit, so the archive above cannot be used after the release
   commit. U2.0.2.2 starts with a new export.
+
+## Queue row 3 verification (2026-12-22)
+
+U2.0.2.2, U2.1-G.1 and GAME-06.3 in one turn (Q190 A). Code `84c8a58`, `904c4b0`, `335eb28`. **All of this is automated or build
+evidence. No iPhone has run this build: U2.0.2.3 and U2.1-G stay open.**
+
+- **U2.0.2.2.** The wording in two comments and in the export's definition text now says when the clocks are read: when the app loads
+  UnityFramework, inside `main()` and before `UIApplicationMain`. No figure or behaviour changed. Xcode compiled the plugin in the
+  [hosted run 51131003302](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51131003302) (owner dispatch).
+- **U2.1-G.1.** [`gate-result.mjs`](../../../unity/Tools/gate-result.mjs) applies the Q157 limits and adds none; the
+  [owner steps](../../../unity/README.md#u21-g-gate-run) say how to run the gate. A race that differs from its recording or does not finish always
+  fails, also in a recording with other faults. A missing figure is never a pass. No app change was needed: 22 races are 778 s of
+  gameplay in 842 s, so the owner stops by the race number on screen.
+- **GAME-06.3.** No new fixture was needed. `MultiCarVectorTests.MatchesTheStartingGhostRaces` already replays 20 races, two on each circuit, with
+  contact v3: a pair held together is seeded as ghosted at tick 180, and a pair that first touches in tick 180 collides there. Every
+  tick hash matches. PAR-080, PAR-081, the mode table and the race fixture README now say contact v3 and three seconds.
+- **Manifest.** The README is hashed with its folder, so `fixtures/reference/manifest.json` changed in one checksum (owner Q193 A). No race recording changed.
+
+| Check | Result |
+| --- | --- |
+| `gate-result.test.mjs`, `first-stable-frame.test.mjs` | 15/15 and 8/8. One failing case per limit; 15 missing figures and 21 wrong setups refused |
+| Gate checker, end to end | A throwaway .NET program ran the real race loop, session and exporter on a fake clock: 22 races, all limits met. The same with 554.7 s of gameplay is refused, and so are three U1 iPhone exports |
+| Clean export (`export_ios.py`, `hybrid-non55v25`) | EditMode 143/143, PlayMode 26/26, 0 errors, 0 warnings; archive SHA-256 `d96020baa44e922ca5b900b48678dc7a53dfc9a150656bb0ebaab32de36ed252` |
+| Repo | `dotnet test` 86/86, `test_hybrid.py` 49/49, `pnpm typecheck`, `pnpm build`. Full `pnpm test`: 1,812 passed, 19 skipped, 3 failed on the manifest checksum; after that one line the 10 fixture test files pass (204). The full suite was not repeated on this PC; it passed in the [Pages run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51128184732), 1,834 of 1,834 |
+
+| Local check of the IPA | Result |
+| --- | --- |
+| SHA-256 | `ca4b3c373094aa0647942cff509cf1a0393138ab2a31c9bbe2013e0a16f5e50d`, equal to `provenance.json`; commit and archive digest there are the ones above |
+| Size | 50,612,359 bytes, 23,694 more than `c3f929f` |
+| Bundle | ZIP intact, one app, `com.albertgil.roadsterrace.u1`, iOS 26.0, iPhoneOS, build GUID `95cb5762f9c94fcd8201839ad716ec90` |
+| App and UnityFramework | ARM64, platform iOS, no code signature; Xcode 26.6, SDK 26.5 |
+| Launch capture | UnityFramework holds the capture's `ActivePrewarm` text; the `c3f929f` one does not. The metadata holds the corrected definition |
+| Packs | All 11 `Corpus/` packs and `Race/Tahoe.bytes` inside, byte for byte |
+| Signing files, keys, logs | None |
+| Transfer cleanup | No draft release and no exchange artifact left on GitHub |
+
+- **Not run:** browser, duel and `test:legacy` suites locally (no `src/` or `server/` change).
