@@ -102,7 +102,7 @@ Evidence: [U1.5](../benchmarks/2026-12-16-u1-5-mobile-rendering.md), [U1.7](../b
 | Scope | **Rendering feasibility budgets only** (replayed trajectories; no C# simulation, CPU drivers, contacts or race camera). Gameplay performance is gated by U2.1-G before U3. |
 | Deferred | iPad (U1.7.2 or U5), distribution signing (U5), racing follow camera (U3). |
 | Open observation | Launch / first-venue stall of about 285–297 ms, cause unproven; warm-up work in U3. |
-| Regression rule | Any Unity or Xcode version change reruns the iPhone math probe before acceptance; Android IL2CPP probe before U7 acceptance; NET-02.3 remains the determinism gate. |
+| Regression rule | Amended 2026-12-22 (Q194 A): any Unity or Xcode version change reruns all 80 corpus races and the math probe on the iPhone before acceptance; the same on Android IL2CPP before U7 acceptance ([rule](../plans/pending/unity-u2-delivery.md#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16)); NET-02.3 remains the determinism gate. |
 
 ## Consequences
 

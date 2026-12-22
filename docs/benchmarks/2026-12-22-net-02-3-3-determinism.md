@@ -52,7 +52,7 @@ The three obligations accepted on 2026-12-16 stand. The [rule](../plans/pending/
 now also says how to run the iPhone part, because the separate Math probe button of U1.6 is no longer in the app. **Stats › Corpus** runs the same
 probe, and `corpus-result.mjs` checks it.
 
-**Recommendation for the PM and owner, not adopted here:** require all 80 races, not only the math probe, after a Unity or Xcode change and for
+**Adopted by the owner the same day (Q194 A), after this report recommended it:** require all 80 races, not only the math probe, after a Unity or Xcode change and for
 Android at U7. The number-reading fault above is the reason. On the iPhone it adds no work, because one button runs both (116 s).
 
 ## Limits and remaining risks

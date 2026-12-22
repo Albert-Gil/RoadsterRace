@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-22 | Record Q194: F10 requires all 80 races after toolchain changes | `docs/plans/PROGRESS.md` (decision log), `docs/plans/pending/{unity-u2-delivery,native-unity-migration}.md`, `docs/adr/0012-unity-ios-baseline.md` (one row), `dotnet/README.md` (F10), NET-02.3.3 report, `AI_HANDOFF.md` |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,18 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Netcode) — F10 now requires all 80 races (Q194 A)
+
+- **Commits.** Claim `73dda55` on `4fca976`, then this records and release commit (`[skip ci]`). Documentation only, **no Pages or Render deployment**.
+- **Owner decision Q194 A.** All 80 corpus races, with the math probe, must match on the iPhone before a Unity or Xcode version change is accepted, and on Android
+  IL2CPP before U7 acceptance. [Rule](docs/plans/pending/unity-u2-delivery.md#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16). This settles the proposal in
+  the entry below.
+- **Updated:** the U2 plan, migration plan, ADR-0012 regression row, `dotnet/README.md`, NET-02.3.3 report and decision log.
+- **Checks.** `git diff --check`, links and anchors in the changed files. Not run: every code suite. Only documentation changed since `4fca976`, whose
+  typecheck, tests and build passed.
+- **Unresolved.** Unchanged from the entry below.
+- **Next action.** PM takes [U3.0](docs/plans/PROGRESS.md#next-queue) (`claude --agent pm`).
 
 ### 2026-12-22 — Claude Code (Netcode) — Ordinary floats kept, F10 wording confirmed (NET-02.3.3)
 

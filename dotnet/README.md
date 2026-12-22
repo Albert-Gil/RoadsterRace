@@ -39,9 +39,9 @@ The last line reports the total. The passing suite has zero failures or skips.
 
 ## Rules for NET-02.2 onward
 
-- **Determinism (F10, U1.8):** corpus hashes must match tick by tick. NET-02.3 is the simulation determinism gate. An
-  Android IL2CPP probe run is a U7 entry criterion, and any Unity or Xcode version change reruns the iPhone math probe
-  before it is accepted. The cross-machine math probe stays in `unity-math-probe.yml`.
+- **Determinism (F10, U1.8):** corpus hashes must match tick by tick. NET-02.3 is the simulation determinism gate. All 80
+  corpus races and the math probe must match on the iPhone before any Unity or Xcode version change is accepted, and on
+  Android IL2CPP before U7 acceptance (Q194 A, [rule](../docs/plans/pending/unity-u2-delivery.md#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16)). The cross-machine math probe stays in `unity-math-probe.yml`.
 - Use [`SharedMath`](#shared-math-u2r1-q146) for `sin`, `cos`, `atan2`, `exp`, `hypot`, `round`, `min` and `max`, never the platform's
   (Q146 A, [why](../docs/benchmarks/2026-12-15-u1-6-float-determinism.md)). `Math.Sqrt`, `Abs`, `Floor` and `Ceiling` are exact
   and stay. `tan` and `sign` are used only to build tracks, which are imported, not rebuilt.

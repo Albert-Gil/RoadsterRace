@@ -292,13 +292,14 @@ Use an actual display-presentation trace with a common clock (the native Metal p
 ## F10 determinism rule (U1.8, accepted by the PM 2026-12-16)
 
 - NET-02.3 stays the simulation determinism gate.
-- An Android IL2CPP probe run is a U7 entry criterion.
-- Any Unity or Xcode version change reruns the iPhone math probe before it is accepted (the probe and its comparison
-  tool are `unity-math-probe.yml` and `tools/duel-audit/math-probe.mjs`).
-- **Confirmed by Netcode 2026-12-22 (NET-02.3.3, [report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#f10-wording-confirmed)).** The three obligations above are unchanged. How to run the
-  iPhone probe now: the U1.6 Math probe button is no longer in the app, so use **Stats › Corpus** and check the export with
+- **All 80 corpus races, with the math probe, must match (owner Q194 A, 2026-12-22; before that, the math probe alone):**
+  - on the iPhone, before any Unity or Xcode version change is accepted;
+  - on Android IL2CPP, as a U7 entry criterion.
+- **Pass:** `corpus-result.mjs` prints `result: 0 DIVERGENCES`. `DIFFERENCES` blocks acceptance and returns to Netcode; `INVALID` means repeat the run.
+- **Confirmed by Netcode 2026-12-22 (NET-02.3.3, [report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#f10-wording-confirmed)).** It kept the three obligations of 2026-12-16; Q194 A then widened two of them.
+  How to run it on the iPhone: the U1.6 Math probe button is no longer in the app, so use **Stats › Corpus** and check the export with
   [`corpus-result.mjs`](../../../unity/README.md#owner-iphone-session-u201-u223-net-0232). `unity-math-probe.yml` covers the Linux side.
-- **Proposed, not adopted (PM and owner):** require all 80 races, not only the probe, in both cases above. The probe alone would have missed the Q185 number fault.
+- **Why all 80 races:** the math probe alone would have missed the Q185 number fault.
 
 ## Verification and closure records
 
