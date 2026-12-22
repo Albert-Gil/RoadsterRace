@@ -232,6 +232,50 @@ node unity\Tools\first-stable-frame.mjs $f.FullName
 It must end with `result: 3 of 3 launches measured`. Repeat a launch that says `unavailable`. The tool refuses files from different builds,
 devices or settings. Keep the three exports with the gate's benchmark record. Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
 
+## U2.1-G gate run
+
+[Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Do not run it yet:** it waits for NET-02.3.3 and the answers to
+the audit's P0 and P1 findings (Q191 A), and the Unity role then names the build to install. One run decides, so a second one is
+only for a recording fault.
+
+**Prepare.** iPhone 16 Pro Max with the named IPA. Charge to at least 80%, unplug, Low Power Mode off, Do Not Disturb on, portrait, phone cool.
+Allow about 20 minutes.
+
+**First, three cold launches.** Follow the three steps of the [U2.0.2 procedure](#u202-first-stable-frame) three times and save the three files.
+
+**Then the gate run**, in a fourth launch:
+
+1. Force-quit the app, wait ten seconds and open it from the Home Screen.
+2. Tap **Tahoe**. Leave **4 cars** and the **Medium** tier.
+3. Tap **Stats**. It must say `capped-60` and `thermal nominal`. If it says another thermal state, close the app, let the phone cool and
+   start again at step 1. Tap **Close**.
+4. Tap **Live** once. Do not touch the phone or leave the app from here on.
+5. Wait until **Race 22** shows between two races, about 14 minutes. That is about 780 s of gameplay; 720 s are needed. Do not go by the
+   time in Stats: it also counts the time before Live.
+6. **Stats**, **Export JSON**, save the file. Do this also if a race said `HASH DIFFERS`.
+
+If the app closes by itself or freezes, stop and tell the agent. That is a result, not a reason to repeat the run.
+
+For each file choose **Save to Files › iCloud Drive › Downloads**. Then, with these four files the newest in the folder:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
+$f = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 4
+$f | Format-Table Name, Length, LastWriteTime
+node unity\Tools\gate-result.mjs $f.FullName
+```
+
+| Last line | Meaning |
+| --- | --- |
+| `ALL LIMITS MET` | Every Q157 limit is met. You decide the gate |
+| `LIMIT MISSED` | A `FAIL` or `DIFFERENT` line says which. It is a valid result; do not repeat the run |
+| `INVALID RECORDING` | The `INVALID` lines say why, for example a prewarmed launch or too little gameplay. Ask the agent before repeating anything |
+
+The checker takes the frame figures from the display times, compares each race with its recording in `fixtures/net/solo-u2`, and never counts a
+missing figure as met. Peak footprint, the growth flag and the first stable frame are printed and not gated. Do not commit the four files; the
+agent keeps them with the benchmark record. Tests: `node --test unity/Tools/gate-result.test.mjs`.
+
 ## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
 
 [Plan row](../docs/plans/pending/unity-u0-u1-delivery.md#u1-tasks--feasibility) ·
