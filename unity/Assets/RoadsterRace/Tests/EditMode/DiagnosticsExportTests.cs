@@ -306,7 +306,7 @@ namespace RoadsterRace.Tests.EditMode
                      {
                          "tenMinute", "probes[].physFootprintBytes", "probes[].availableBytes", "probes[].thermalState",
                          "probes[].lowPowerMode", "device.appBuild", "device.nativeWidth", "launches[].processToSceneReadyMs",
-                         "races[].frames.cssWidth", "races[].frames.devicePixelRatio", "races[].start.physFootprintBytes",
+                         "races[].frames.cssWidth", "races[].frames.devicePixelRatio", "races[].start.physFootprintBytes", "launchTrace",
                      })
             {
                 Assert.IsTrue(reasons.ContainsKey(path), path);
@@ -314,6 +314,31 @@ namespace RoadsterRace.Tests.EditMode
             StringAssert.Contains("ten minutes", reasons["tenMinute"]);
             StringAssert.Contains("Not reported on this platform", reasons["probes[].physFootprintBytes"]);
             Assert.IsFalse(reasons.ContainsKey("probes[].managedHeapBytes"), "the managed heap is reported everywhere");
+        }
+
+        [Test]
+        public void TheLaunchTraceIsExportedRawInSubmissionOrder()
+        {
+            DiagnosticsRecord record = TwelveMinuteRecord();
+            record.LaunchTrace.PresentedMs[2] = 0;
+            record.LaunchTrace.PresentedMs[69] = null;
+            string json = DiagnosticsExport.ToJson(record);
+            AssertEveryFieldFilledOrMarked(json);
+            Dictionary<string, object> root = Parse(json);
+
+            Assert.AreEqual(EpochBase + 0.123, (double)At(root, "launchTrace", "processStartEpochMs"), 5e-4);
+            Assert.AreEqual(false, At(root, "launchTrace", "prewarmed"));
+            Assert.AreEqual(1_300.0, At(root, "launchTrace", "clocks", "loaded", "hostMs"));
+            Assert.AreEqual(EpochBase + 2_500.0, At(root, "launchTrace", "clocks", "ready", "epochMs"));
+            Assert.AreEqual(0.0, At(root, "launchTrace", "readyFrame"));
+            Assert.AreEqual(9_000.0, At(root, "launchTrace", "touchedMs"));
+            var presented = (List<object>)At(root, "launchTrace", "presentedMs");
+            Assert.AreEqual(70, presented.Count);
+            Assert.AreEqual(70, ((List<object>)At(root, "launchTrace", "drawableIds")).Count);
+            Assert.AreEqual(70, ((List<object>)At(root, "launchTrace", "submittedMs")).Count);
+            Assert.AreEqual(3_546.667, presented[1]);
+            Assert.AreEqual(0.0, presented[2], "never shown");
+            Assert.IsNull(presented[69], "not reported yet");
         }
 
         [Test]

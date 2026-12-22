@@ -85,6 +85,14 @@ namespace RoadsterRace.Tests.PlayMode
                 lost = 0;
                 return count;
             }
+
+            public int ReadyMarks;
+            public void MarkReady() => ReadyMarks++;
+
+            public LaunchTrace ReadLaunch() => new LaunchTrace
+            {
+                ReadyFrame = 0, Capacity = 4, DrawableIds = new double[] { 5 }, SubmittedMs = new double[] { 1 }, PresentedMs = new double?[] { 2 },
+            };
         }
 
         private sealed class FakeWork : IFrameWorkSource
@@ -304,6 +312,41 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         [UnityTest]
+        public IEnumerator TheLaunchIsReadyOnceAtTheFirstSceneFrameAfterTheSplash()
+        {
+            FakePresents display = WithDisplay();
+            yield return ShownFrames(display, 1, 100);
+            _recorder.SceneRendered(false);
+            Assert.AreEqual(0, display.ReadyMarks, "the splash is still showing");
+            _recorder.SceneRendered(true);
+            _recorder.SceneRendered(true);
+            Assert.AreEqual(1, display.ReadyMarks);
+        }
+
+        [UnityTest]
+        public IEnumerator TheLaunchTraceKeepsTheFirstTouchAndTheFirstInterruption()
+        {
+            FakePresents display = WithDisplay();
+            yield return ShownFrames(display, 1, 100);
+            EndedRun();
+            Assert.AreEqual(5, _recorder.Session.Record.LaunchTrace.DrawableIds[0]);
+            Assert.IsNull(_recorder.Session.Record.LaunchTrace.TouchedMs);
+            Assert.IsNull(_recorder.Session.Record.LaunchTrace.InterruptedMs);
+
+            double touched = display.NowMs;
+            _recorder.Touched();
+            yield return ShownFrames(display, 1, 100);
+            _recorder.Touched();
+            double interrupted = display.NowMs;
+            _recorder.SendMessage("OnApplicationFocus", false);
+            yield return ShownFrames(display, 1, 100);
+            _recorder.SendMessage("OnApplicationPause", true);
+            EndedRun();
+            Assert.AreEqual(touched, _recorder.Session.Record.LaunchTrace.TouchedMs);
+            Assert.AreEqual(interrupted, _recorder.Session.Record.LaunchTrace.InterruptedMs);
+        }
+
+        [UnityTest]
         public IEnumerator MenusAreExcludedFromUpdateAndDisplayIntervals()
         {
             FakePresents display = WithDisplay();
@@ -350,6 +393,8 @@ namespace RoadsterRace.Tests.PlayMode
             RunRecord run = EndedRun();
             Assert.AreEqual(20, run.Frames.TotalFrames);
             Assert.IsNull(run.Presentation);
+            _recorder.SceneRendered(true);
+            Assert.IsNull(_recorder.Session.Record.LaunchTrace);
         }
 
         [UnityTest]

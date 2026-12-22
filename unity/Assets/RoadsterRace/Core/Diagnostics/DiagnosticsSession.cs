@@ -281,6 +281,7 @@ namespace RoadsterRace.Core.Diagnostics
                 ActiveMs = _record.ActiveMs,
                 TenMinute = _record.TenMinute,
                 InkLatency = _record.InkLatency,
+                LaunchTrace = _record.LaunchTrace,
             };
             copy.Launches.AddRange(_record.Launches);
             copy.CircuitLoads.AddRange(_record.CircuitLoads);

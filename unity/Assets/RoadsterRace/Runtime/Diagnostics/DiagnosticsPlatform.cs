@@ -223,6 +223,10 @@ namespace RoadsterRace.Runtime.Diagnostics
         [DllImport("__Internal")] private static extern double RRDiag_HostTimeMs();
         [DllImport("__Internal")] private static extern int RRDiag_PresentDrain([Out] double[] pairs, int capacity, out int lost);
 
+        [DllImport("__Internal")] private static extern void RRDiag_LaunchReady();
+        [DllImport("__Internal")] private static extern int RRDiag_LaunchInfo([Out] double[] values, int count);
+        [DllImport("__Internal")] private static extern int RRDiag_LaunchFrames([Out] double[] triples, int capacity);
+
         private readonly double[] _pairs = new double[128];
 
         public double NowMs => RRDiag_HostTimeMs();
@@ -235,6 +239,45 @@ namespace RoadsterRace.Runtime.Diagnostics
                 buffer[i] = new PresentSample { SubmittedMs = _pairs[2 * i], PresentedMs = _pairs[2 * i + 1] };
             }
             return count;
+        }
+
+        public void MarkReady()
+        {
+            RRDiag_LaunchReady();
+        }
+
+        public LaunchTrace ReadLaunch()
+        {
+            var info = new double[9];
+            int capacity = RRDiag_LaunchInfo(info, info.Length);
+            var frames = new double[3 * capacity];
+            int count = RRDiag_LaunchFrames(frames, capacity);
+            var trace = new LaunchTrace
+            {
+                ProcessStartEpochMs = info[0] > 0 ? info[0] : (double?)null,
+                Prewarmed = info[1] != 0,
+                Loaded = Clocks(info, 2),
+                Ready = Clocks(info, 5),
+                ReadyFrame = info[8] >= 0 && info[8] < count ? (int)info[8] : (int?)null,
+                Capacity = capacity,
+                DrawableIds = new double[count],
+                SubmittedMs = new double[count],
+                PresentedMs = new double?[count],
+            };
+            for (int i = 0; i < count; i++)
+            {
+                trace.DrawableIds[i] = frames[3 * i];
+                trace.SubmittedMs[i] = frames[3 * i + 1];
+                trace.PresentedMs[i] = frames[3 * i + 2] >= 0 ? frames[3 * i + 2] : (double?)null;
+            }
+            return trace;
+        }
+
+        private static ClockPair? Clocks(double[] info, int at)
+        {
+            return info[at + 2] >= 0
+                ? new ClockPair { HostMs = info[at], EpochMs = info[at + 1], SpreadMs = info[at + 2] }
+                : (ClockPair?)null;
         }
     }
 #endif

@@ -264,7 +264,10 @@ namespace RoadsterRace.Runtime
         // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
         private void RenderSubmitted(ScriptableRenderContext context, System.Collections.Generic.List<Camera> cameras)
         {
-            DiagnosticsRecorder.Instance?.InkLatency.Submitted(Time.realtimeSinceStartupAsDouble);
+            var recorder = DiagnosticsRecorder.Instance;
+            if (!recorder) return;
+            recorder.InkLatency.Submitted(Time.realtimeSinceStartupAsDouble);
+            recorder.SceneRendered(SplashScreen.isFinished);
         }
 
         // Diagnostic only: the default stays 60 (Awake); a tap on Stats > Refresh switches the open run's mode and target.
@@ -293,6 +296,7 @@ namespace RoadsterRace.Runtime
 
         private void Receive(int id, Phase phase, double time, Vector2 position)
         {
+            if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.Touched();
             if (_paused || _unfocused) return;
             Reframe();
             if (phase == Phase.Began) _audio.Gesture();

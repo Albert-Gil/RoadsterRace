@@ -162,7 +162,7 @@ The Stats overlay shows `shown <fps>` from display times, or `shown n/a`. **Chec
 - `cpuFrame` includes waiting, so it follows the frame cap. Headroom is in `cpuMainThread`, `cpuRenderThread` and `gpu`.
 - Memory windows need enough run time: `sustainedBytes` two minutes, `growthBytes` twelve.
 - The U1.7 `frames.slowFrames`, `over20Frames` and `over34Frames` keep their fixed thresholds for comparison with U1.7.
-- "First stable frame" has no agreed definition, so there is no field for it. The launch stall and its time are in `stalls[]`.
+- The first stable frame is measured from the raw `launchTrace`, not from these figures ([U2.0.2](#u202-first-stable-frame)).
 
 **If display timing fails on the device,** the fallback is Xcode Instruments (Metal System Trace) on the owner's Mac for the same
 build. Update cadence is not an acceptable replacement under Q157.
@@ -192,6 +192,45 @@ The U1.7 field list in `Tests/EditMode/Fixtures/u17-fields.txt` is the union of 
 
 Needed before U2.1-G. The hosted build compiled the plugin; what remains is that display times arrive on the phone. Part of the
 [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 2 and 3.
+
+## U2.0.2 first stable frame
+
+[Definition](../docs/plans/pending/unity-u2-delivery.md#first-stable-frame-measurement-u202) ·
+[evidence](../docs/plans/pending/unity-u2-evidence.md#u202-engineering-2026-12-22). A reported figure with no pass threshold.
+**Pending: Xcode has not compiled this capture and no iPhone has run it.** The `c3f929f` IPA does not contain it.
+
+| Part | What it does |
+| --- | --- |
+| `RoadsterPresentProbe.mm` | Keeps the first 1,200 drawables of the launch (20 s at 60 Hz) in submission order: drawable ID, submission time, display time. Each presented handler writes to its own drawable's slot, so arrival order does not matter. Reads both clocks before `main()` and at the ready mark, and records whether iOS prewarmed the app |
+| `BootstrapInfo`, `DiagnosticsRecorder.SceneRendered` | Ready mark: the end of the first scene render with `SplashScreen.isFinished`. The next drawable submitted is that frame |
+| `launchTrace` in **Export JSON** | The raw times, the first touch and the first loss of focus. It holds no result |
+| `Tools/first-stable-frame.mjs` | Applies the definition on the PC. Prints each launch's first visible and first stable frame and its window, or `unavailable` with the reason |
+
+**Clock.** iOS gives process start on the wall clock and display times on `CACurrentMediaTime`. The reading before `main()` converts one
+to the other. The second reading shows whether the wall clock was adjusted in between; over 5 ms makes the launch unavailable.
+An adjustment before the first reading cannot be seen.
+
+**A launch is unavailable** when it was prewarmed, touched or interrupted before the window ended, was not in capped-60, did not start and
+stay at nominal thermal state, or has no 61 steady frames in a row. A frame that was never shown or never reported starts the window over.
+
+**Procedure**, on the U2.1-G gate build. Low Power Mode off, phone cool, portrait. Three times:
+
+1. Force-quit the app and wait ten seconds. Open it from the Home Screen.
+2. Do not touch the screen for 20 seconds.
+3. **Stats**, **Export JSON**, save the file.
+
+Then on the PC, with the three files newest in the folder:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
+$f = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 3
+$f | Format-Table Name, LastWriteTime
+node unity\Tools\first-stable-frame.mjs $f.FullName
+```
+
+It must end with `result: 3 of 3 launches measured`. Repeat a launch that says `unavailable`. The tool refuses files from different builds,
+devices or settings. Keep the three exports with the gate's benchmark record. Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
 
 ## U1.7.3 maximum-refresh diagnostic and ink-submission proxy
 
@@ -622,9 +661,9 @@ Run from the repository root. `UNITY` is the Editor executable, for example
 `C:\Program Files\Unity\Hub\Editor\6000.3.30f1\Editor\Unity.exe` on Windows.
 
 ```sh
-# Tests (results are NUnit XML)
-"$UNITY" -batchmode -nographics -projectPath unity -runTests -testPlatform EditMode -testResults unity/Builds/editmode.xml
-"$UNITY" -batchmode -nographics -projectPath unity -runTests -testPlatform PlayMode -testResults unity/Builds/playmode.xml
+# Tests (NUnit XML in unity/Builds; the path is relative to the project)
+"$UNITY" -batchmode -nographics -projectPath unity -runTests -testPlatform EditMode -testResults Builds/editmode.xml
+"$UNITY" -batchmode -nographics -projectPath unity -runTests -testPlatform PlayMode -testResults Builds/playmode.xml
 
 # Xcode project export only (works on Windows with iOS Build Support; no app binary)
 "$UNITY" -batchmode -nographics -quit -projectPath unity -buildTarget iOS \

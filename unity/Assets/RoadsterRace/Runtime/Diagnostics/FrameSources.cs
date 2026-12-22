@@ -12,6 +12,12 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         /// <summary>Copies waiting reports, oldest first, and returns how many. <paramref name="lost"/> were dropped after them.</summary>
         int Drain(PresentSample[] buffer, out int lost);
+
+        /// <summary>U2.0.2: the frame being rendered is the first of the scene without the splash. Only the first call counts.</summary>
+        void MarkReady();
+
+        /// <summary>The first frames of the launch so far. Touches and interruptions are the caller's to add.</summary>
+        LaunchTrace ReadLaunch();
     }
 
     /// <summary>The engine's CPU and GPU times of finished frames.</summary>

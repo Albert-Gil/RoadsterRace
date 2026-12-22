@@ -120,6 +120,31 @@ namespace RoadsterRace.Tests.EditMode
             return new LaunchRecord { AtEpochMs = EpochBase + 1, ProcessToPageMs = 180, PageToSceneReadyMs = 950, ProcessToSceneReadyMs = 1130 };
         }
 
+        /// <summary>The first frames of a launch with every figure: process start at host time 1,000 ms, ready after 2,500 ms.</summary>
+        public static LaunchTrace LaunchFrames(int frames = 70)
+        {
+            var trace = new LaunchTrace
+            {
+                ProcessStartEpochMs = EpochBase + 0.123,
+                Loaded = new ClockPair { HostMs = 1_300, EpochMs = EpochBase + 300, SpreadMs = 0.001 },
+                Ready = new ClockPair { HostMs = 3_500, EpochMs = EpochBase + 2_500, SpreadMs = 0.002 },
+                ReadyFrame = 0,
+                Capacity = 1200,
+                DrawableIds = new double[frames],
+                SubmittedMs = new double[frames],
+                PresentedMs = new double?[frames],
+                TouchedMs = 9_000,
+                InterruptedMs = 9_500,
+            };
+            for (int i = 0; i < frames; i++)
+            {
+                trace.DrawableIds[i] = i + 1;
+                trace.SubmittedMs[i] = 3_501 + i * Step60Hz;
+                trace.PresentedMs[i] = 3_530 + i * Step60Hz;
+            }
+            return trace;
+        }
+
         /// <summary>A twelve-minute record from a device: one run, every reading present.</summary>
         public static DiagnosticsRecord TwelveMinuteRecord()
         {
@@ -130,6 +155,7 @@ namespace RoadsterRace.Tests.EditMode
             double t = Drive(session, 0, 12 * 60 * 1000, display: true);
             session.NoteThermal(ThermalState.Fair, EpochBase + (long)t);
             session.EndRun(Reading(ThermalState.Fair), Environment(), EpochBase + (long)t);
+            session.Record.LaunchTrace = LaunchFrames();
             return session.Record;
         }
     }

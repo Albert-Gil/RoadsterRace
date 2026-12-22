@@ -188,5 +188,7 @@ namespace RoadsterRace.Core.Diagnostics
         public readonly List<MemoryWarningEvent> MemoryWarnings = new List<MemoryWarningEvent>();
         /// <summary>U1.7.3 input-to-ink submission proxy (not display latency); one per launch.</summary>
         public InkLatencyProbe InkLatency = new InkLatencyProbe();
+        /// <summary>U2.0.2: the first frames of the launch; null when the platform gives no display times.</summary>
+        public LaunchTrace LaunchTrace;
     }
 }

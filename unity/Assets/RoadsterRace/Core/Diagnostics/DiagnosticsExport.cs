@@ -72,6 +72,13 @@ namespace RoadsterRace.Core.Diagnostics
             + "with the Q146 twin, which .NET on Linux reproduces. match needs the recorded length and every compared hash (tick 0, each 60th tick, the final tick); "
             + "firstMismatchTick is the first compared tick that differed. Hashing is outside stepUs: hashUs is its main-thread time per compared tick, a cost of this check and not of the game.";
 
+        public static readonly string ScopeLaunchTrace =
+            "launchTrace: the raw first frames of this launch, for the first stable frame (U2.0.2). No figure here is a result: "
+            + "unity/Tools/first-stable-frame.mjs applies the definition. submittedMs, presentedMs, hostMs, touchedMs and interruptedMs are "
+            + "CACurrentMediaTime in ms, the clock of MTLDrawable.presentedTime. Each index is one drawable, in submission order; presentedMs 0 means never "
+            + "shown and null means not reported yet. processStartEpochMs is on the wall clock; clocks.loaded and clocks.ready give both clocks at one "
+            + "instant (before main, and at the ready mark) within spreadMs. readyFrame is the first scene frame submitted after the splash ended.";
+
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 
         private const string NoPresent = "No display interval was recorded in this run.";
@@ -130,6 +137,12 @@ namespace RoadsterRace.Core.Diagnostics
             ["races[].memory.lateMeanBytes"] = NoWindow,
             ["races[].memory.growthBytes"] = NoWindow,
             ["races[].memory.growthFlagged"] = NoWindow,
+            ["launchTrace"] = "No display timestamps on this platform.",
+            ["launchTrace.clocks.ready"] = "No scene frame had been rendered without the splash.",
+            ["launchTrace.readyFrame"] = "No frame was submitted after the ready mark, or the buffer was full before it.",
+            ["launchTrace.presentedMs[]"] = "Metal had not reported the frame when the file was written.",
+            ["launchTrace.touchedMs"] = "The screen was not touched before the export.",
+            ["launchTrace.interruptedMs"] = "The app did not lose focus before the export.",
             ["inkLatencyProxy.samples[].submitMs"] = "The render pipeline reported no end of submission for that frame.",
         };
 
@@ -238,6 +251,7 @@ namespace RoadsterRace.Core.Diagnostics
                 .Add("thermalChanges", thermal)
                 .Add("inkLatencyProxy", BuildInkLatency(r.InkLatency))
                 .Add("memoryWarnings", warnings)
+                .Add("launchTrace", BuildLaunchTrace(r.LaunchTrace))
                 .Add("instrumentation", new JObj()
                     .Add("version", Instrumentation)
                     .Add("gameplay", ScopeGameplay)
@@ -245,7 +259,34 @@ namespace RoadsterRace.Core.Diagnostics
                     .Add("cpuGpu", ScopeCpuGpu)
                     .Add("missedAndStalls", ScopeMissed)
                     .Add("memory", ScopeRunMemory)
-                    .Add("simulation", ScopeSimulation));
+                    .Add("simulation", ScopeSimulation)
+                    .Add("launchTrace", ScopeLaunchTrace));
+        }
+
+        private static JObj BuildLaunchTrace(LaunchTrace t)
+        {
+            if (t == null)
+            {
+                return null;
+            }
+            return new JObj()
+                .Add("processStartEpochMs", Round(t.ProcessStartEpochMs))
+                .Add("prewarmed", t.Prewarmed)
+                .Add("clocks", new JObj().Add("loaded", BuildClocks(t.Loaded)).Add("ready", BuildClocks(t.Ready)))
+                .Add("readyFrame", t.ReadyFrame)
+                .Add("capacity", t.Capacity)
+                .Add("touchedMs", Round(t.TouchedMs))
+                .Add("interruptedMs", Round(t.InterruptedMs))
+                .Add("drawableIds", t.DrawableIds.Select(id => (object)id).ToList())
+                .Add("submittedMs", t.SubmittedMs.Select(ms => (object)Round(ms)).ToList())
+                .Add("presentedMs", t.PresentedMs.Select(ms => (object)Round(ms)).ToList());
+        }
+
+        private static JObj BuildClocks(ClockPair? pair)
+        {
+            return pair.HasValue
+                ? new JObj().Add("hostMs", Round(pair.Value.HostMs)).Add("epochMs", Round(pair.Value.EpochMs)).Add("spreadMs", Round(pair.Value.SpreadMs))
+                : null;
         }
 
         private static JObj BuildInkLatency(InkLatencyProbe probe)

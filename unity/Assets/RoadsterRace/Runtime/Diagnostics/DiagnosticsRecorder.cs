@@ -65,6 +65,8 @@ namespace RoadsterRace.Runtime.Diagnostics
         private ProfilerRecorder _drawCalls;
         private long? _peakDrawCalls;
         private int _firstSample;
+        private bool _launchReady;
+        private double? _touchedMs, _interruptedMs;
 
         /// <summary>The U1.7.3 mode of the open run (capped-60 until a diagnostic run selects native-max).</summary>
         public string RefreshMode => _refreshMode;
@@ -96,6 +98,23 @@ namespace RoadsterRace.Runtime.Diagnostics
         {
             EnsureInitialized();
             _session.SetGameplay(active, PresentNow());
+        }
+
+        /// <summary>
+        /// U2.0.2: the scene's frame has been rendered and is about to be submitted. The first one without the splash is the
+        /// frame the first stable frame is counted from.
+        /// </summary>
+        public void SceneRendered(bool splashFinished)
+        {
+            if (_launchReady || !splashFinished || _presentSource == null) return;
+            _launchReady = true;
+            _presentSource.MarkReady();
+        }
+
+        /// <summary>U2.0.2: a launch touched before it was stable does not count, so the trace says when the first touch came.</summary>
+        public void Touched()
+        {
+            _touchedMs ??= PresentNow();
         }
 
         /// <summary>The open run's simulation figures (U2.2.2); null between runs and before the first frame.</summary>
@@ -453,9 +472,21 @@ namespace RoadsterRace.Runtime.Diagnostics
             }
         }
 
+        private void ReadLaunch()
+        {
+            LaunchTrace trace = _presentSource?.ReadLaunch();
+            if (trace != null)
+            {
+                trace.TouchedMs = _touchedMs;
+                trace.InterruptedMs = _interruptedMs;
+            }
+            _session.Record.LaunchTrace = trace;
+        }
+
         private void Hide()
         {
             _pendingHidden = true;
+            _interruptedMs ??= PresentNow();
             _session?.Suspend(PresentNow());
         }
 
@@ -475,6 +506,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             {
                 EndRun(epoch);
             }
+            ReadLaunch();
             string json = DiagnosticsExport.ToJson(_session.Record);
             string path = Path.Combine(Application.persistentDataPath, DiagnosticsExport.FileName(_session.Record, epoch));
             File.WriteAllText(path, json, new UTF8Encoding(false));
@@ -494,6 +526,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             }
             try
             {
+                ReadLaunch();
                 DiagnosticsRecord snapshot = _session.Snapshot(ReadNow(), MakeEnvironment(), _epochMs());
                 File.WriteAllText(Path.Combine(Application.persistentDataPath, AutosaveFileName), DiagnosticsExport.ToJson(snapshot), new UTF8Encoding(false));
             }
