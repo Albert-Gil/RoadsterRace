@@ -1,19 +1,24 @@
-name: Core on Linux .NET (NET-02.1)
+name: Core on Linux .NET (NET-02.1, NET-02.3.1)
 
-# Builds the Unity Core sources (unity/Assets/RoadsterRace/Core) as a plain .NET library and runs their tests on Linux,
-# with no Unity, no secrets and no deployment. See dotnet/README.md and docs/plans/pending/unity-u2-delivery.md.
+# Builds the Unity Core sources (unity/Assets/RoadsterRace/Core) as a plain .NET library on Linux x64 and arm64, runs
+# their tests, and replays the full U2 corpus (NET-02.3.1), with no Unity, no secrets and no deployment. Each leg uploads
+# its divergence report. See dotnet/README.md and docs/plans/pending/unity-u2-delivery.md.
 on:
   push:
     branches: [main]
     paths:
       - 'dotnet/**'
       - 'unity/Assets/RoadsterRace/Core/**'
+      - 'fixtures/net/**'
+      - 'fixtures/reference/**'
       - '.github/workflows/dotnet-core.yml'
   pull_request:
     branches: [main]
     paths:
       - 'dotnet/**'
       - 'unity/Assets/RoadsterRace/Core/**'
+      - 'fixtures/net/**'
+      - 'fixtures/reference/**'
       - '.github/workflows/dotnet-core.yml'
   workflow_dispatch:
 
@@ -26,7 +31,15 @@ concurrency:
 
 jobs:
   core:
-    runs-on: ubuntu-24.04
+    name: core (${{ matrix.leg }})
+    strategy:
+      # Each leg reports on its own: a failure on one architecture must not cancel the other.
+      fail-fast: false
+      matrix:
+        include:
+          - { leg: x64, runner: ubuntu-24.04, arch: X64 }
+          - { leg: arm64, runner: ubuntu-24.04-arm, arch: Arm64 }
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 15
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
@@ -44,6 +57,37 @@ jobs:
       - name: Restore (locked)
         run: dotnet restore dotnet/RoadsterRace.slnx --locked-mode
       - name: Build (netstandard2.1, warnings are errors)
+        id: build
         run: dotnet build dotnet/RoadsterRace.slnx -c Release --no-restore
       - name: Test
-        run: dotnet test dotnet/RoadsterRace.slnx -c Release --no-build --logger "trx;LogFileName=core.trx" --results-directory "$RUNNER_TEMP/results"
+        id: test
+        run: dotnet test dotnet/RoadsterRace.slnx -c Release --no-build --logger "trx;LogFileName=core.trx" --results-directory "$RUNNER_TEMP/report"
+      # The corpus runs even when a test fails, so that every leg produces its report.
+      - name: Corpus negative control
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          dotnet run --project dotnet/RoadsterRace.Divergence -c Release --no-build --
+          corpus --negative-control --expect-arch ${{ matrix.arch }} --out "$RUNNER_TEMP/report"
+      - name: Full corpus
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: >-
+          dotnet run --project dotnet/RoadsterRace.Divergence -c Release --no-build --
+          corpus --expect-arch ${{ matrix.arch }} --out "$RUNNER_TEMP/report"
+      - name: Job summary
+        if: ${{ !cancelled() }}
+        env:
+          TESTS: ${{ steps.test.outcome }}
+        run: |
+          if [ -f "$RUNNER_TEMP/report/report.md" ]; then
+            cat "$RUNNER_TEMP/report/report.md" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No corpus report was written on ${{ matrix.leg }}." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          printf '\nTests (CPU routes, rules, checkpoints, math and query vectors): %s\n' "${TESTS:-not run}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: net-02-3-report-${{ matrix.leg }}
+          path: ${{ runner.temp }}/report
+          if-no-files-found: error
