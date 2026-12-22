@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-22 | NET-02.3.1 full-corpus runner and divergence report (x64 and arm64) | `dotnet/RoadsterRace.Divergence/**`, `dotnet/README.md`, `.github/workflows/dotnet-core.yml`, U2 plan and evidence, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` (owner approved) |
+| none | 2026-12-22 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,29 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-22 — Claude Code (Netcode) — NET-02.3.1 full-corpus runner, x64 and arm64
+
+- **Commits.** Claim `bc2dc9b` on `28cdee6`, scope record `4b5fd65`, `8c235d3` (runner), `0486ea5` (two CI legs), then this
+  records and release commit (`[skip ci]`). The owner approved the plan, the `dotnet/` and workflow files and the push.
+- **Completed.** `corpus` replays all 80 U2 races, keeps going after a failure and writes a report per leg;
+  [dotnet-core.yml](.github/workflows/dotnet-core.yml) runs it on x64 and arm64. **0 divergences on both**: 80 of 80 races,
+  194,615 tick hashes, 195 CPU presses, 86/86 tests
+  ([run 50956404364](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50956404364) ·
+  [evidence](docs/plans/pending/unity-u2-evidence.md#net-0231-verification-2026-12-22) ·
+  [how to run](dotnet/README.md#full-corpus-run-net-0231)). A negative control on each leg lists its four tampered runs.
+- **Deploys.** The push redeployed **Pages** (run `50956404540`) and built the Capacitor IPA (`50956404348`), both
+  success, with no change under `src/`. **Render did not redeploy** (the room server already runs the same contract).
+- **Checks.** `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `dotnet test` (86/86), local Windows
+  corpus run. Not run locally: browser, duel and `test:legacy` suites (no `src/` or `server/` change; Pages CI ran its own).
+- **Pending physical verification.** The U2.2.3 iPhone hash run and NET-02.3.2 are still **pending**. The arm64 leg uses the
+  .NET runtime, not IL2CPP, so it does not stand in for the phone.
+- **For the next role (verified).** The runner and its fixture loader are in `dotnet/RoadsterRace.Divergence/`; Core has no
+  corpus loader. The app needs its own, plus the two fixture sets (about 5.1 MB compressed).
+- **Unresolved.** NET-02.3.2, NET-02.3.3 (owner: floats or fixed-point), U2.2.3 and U2.0.1 (iPhone). Independent review not
+  requested; U2.REV-2's scope does not name this runner, so the PM decides.
+- **Next action.** Unity: plan the NET-02.3.2 full-corpus run in the hosted IPA (`claude --agent unity`,
+  [Next queue row 2](docs/plans/PROGRESS.md#next-queue)), before the owner iPhone session.
 
 ### 2026-12-22 — Claude Code (Unity) — U2.2.1–.3 live simulation, four-car Tahoe run and hash self-check
 

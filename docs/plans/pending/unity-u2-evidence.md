@@ -933,3 +933,32 @@ Everything below ran on the Windows Editor (Mono) or .NET. **No iPhone figure an
   - Four races on one circuit, one lap each. The full corpus on the phone is NET-02.3.2.
   - Pads do not control the scripted car. Input during a simulated race is not covered.
   - The live fit reads the simulation's ground, not the drawn snow triangles, hence the height differences above.
+
+## NET-02.3.1 verification (2026-12-22)
+
+**Gate "report per leg; 0 divergence or listed": met, 0 divergences on Linux x64 and arm64.** Netcode turn; runner
+`8c235d3`, CI legs `0486ea5`. How to run it: [dotnet/README.md](../../../dotnet/README.md#full-corpus-run-net-0231).
+
+- **Hosted run** [50956404364](https://github.com/Albert-Gil/RoadsterRace/actions/runs/50956404364) on `0486ea5`, Ubuntu
+  24.04.5 LTS, .NET 10.0.16, 4 logical processors on each leg:
+
+  | Leg | Races matching | Tick hashes compared | CPU presses | Tests | Divergences | Report artifact digest (SHA-256) |
+  | --- | ---: | ---: | ---: | ---: | ---: | --- |
+  | x64 | 80 of 80 | 194,615 | 195 | 86/86 | 0 | `48cf2400be5207e01b212f227208aa0664c5ee28d9cd33c864c871e25ad8a9fd` |
+  | arm64 | 80 of 80 | 194,615 | 195 | 86/86 | 0 | `6bac91562fc0988aed2a0fabf59bd3080a596e0201e617692574a6c5fff683c4` |
+
+  The 80 races are 46 of `corpus-u2` (119,532 hashes) and 34 of `solo-u2` (75,083). The artifacts
+  `net-02-3-report-x64` and `-arm64` expire on 2027-03-22; this table is the durable record.
+- **Negative control**, on both legs: an altered hash at tick 100 in one race of each set, one removed CPU press and a
+  missing recording. Each report listed exactly those four, and both altered hashes were reported at tick 100.
+- **Local**, Windows x64: the same 80 of 80 and negative control; `--expect-arch Arm64` failed the run as intended.
+  `replay` (46 races) and `solo` (34), which now share the runner's loader, still match every tick.
+- **Gates:** `pnpm typecheck`, `pnpm test` (1,815 passed, 19 skipped), `pnpm build`, `dotnet test -c Release` (86/86).
+  Not run locally: browser, duel and `test:legacy` suites (no `src/` or `server/` change).
+- **Limits.**
+  - Full corpus means the U2 sets, recorded with Q146 math. `fixtures/net/corpus` uses native browser math and is not
+    replayed.
+  - CPU routes, rules, checkpoints and the math and query vectors are checked by the tests on each leg, not listed race
+    by race in the report.
+  - The arm64 leg runs on the .NET runtime (RyuJIT). The iPhone compiles through IL2CPP and Clang, so NET-02.3.2 and the
+    U2.2.3 iPhone hash run stay **pending**.
