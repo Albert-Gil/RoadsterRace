@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (PM) | 2026-12-23 | AUD-01.1.1.1: sort the AUD-01.1 findings (documentation only) | `AI_HANDOFF.md`, `docs/handoff-archive/**`, `docs/plans/**`, `docs/OPEN_ISSUES.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
