@@ -77,7 +77,8 @@ dotnet run -c Release --project unity\Tools\MathProbe -- unity\Builds\probe.json
 node unity\Tools\corpus-result.mjs unity\Builds\editor-corpus.json unity\Builds\probe.json --any-runtime
 ```
 
-The last line must read `result: 0 DIVERGENCES`.
+The last line must read `result: 0 DIVERGENCES`. An export without a valid count of math mismatches is `INVALID`, not zero.
+Tests: `node --test unity/Tools/corpus-result.test.mjs`.
 
 ### Owner iPhone session (U2.0.1, U2.2.3, NET-02.3.2)
 

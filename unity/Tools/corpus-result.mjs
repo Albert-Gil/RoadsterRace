@@ -73,7 +73,9 @@ for (const [set, count] of Object.entries(SETS)) {
 for (const key of ran.keys()) need(false, key + ': not a recorded race');
 
 need(run.vectors?.rows === 11328, `${run.vectors?.rows} math vector rows, expected 11328`);
-if (run.vectors?.mismatches) different.push(`Q146 vectors: ${run.vectors.mismatches} mismatches, first ${run.vectors.first}`);
+// A missing count is no result: only a whole number says how many rows differ.
+const { mismatches } = run.vectors ?? {};
+if (need(Number.isInteger(mismatches) && mismatches >= 0, `the math vectors have no valid mismatch count (${mismatches})`) && mismatches > 0) different.push(`Q146 vectors: ${mismatches} mismatches, first ${run.vectors.first}`);
 need(run.probe?.version === probe.probeVersion && run.probe?.blockSize === probe.blockSize, 'the math probes have different versions');
 need(run.operations?.length === probe.operations.length, 'the math probes have different operations');
 let exact = 0;
