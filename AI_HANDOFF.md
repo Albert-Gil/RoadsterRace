@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (Unity) | 2026-12-22 | NET-02.3.2.1–.2 full-corpus run in the hosted IPA (Q183 A, Q184 A) | [File scope of the approved plan](docs/plans/pending/unity-u2-delivery.md#file-scope-approved-with-q183) (owner approved) |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
