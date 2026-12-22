@@ -19,7 +19,7 @@ namespace RoadsterRace.Core.Diagnostics
         public double? ProcessStartEpochMs;
         /// <summary>iOS started the process ahead of the tap, so process start is not the start of the launch.</summary>
         public bool Prewarmed;
-        /// <summary>Read before main().</summary>
+        /// <summary>Read when the app loads UnityFramework: inside main(), before UIApplicationMain.</summary>
         public ClockPair? Loaded;
         /// <summary>Read when the first scene frame without the splash had been rendered, before it was submitted.</summary>
         public ClockPair? Ready;

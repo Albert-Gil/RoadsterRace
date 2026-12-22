@@ -77,7 +77,7 @@ namespace RoadsterRace.Core.Diagnostics
             + "unity/Tools/first-stable-frame.mjs applies the definition. submittedMs, presentedMs, hostMs, touchedMs and interruptedMs are "
             + "CACurrentMediaTime in ms, the clock of MTLDrawable.presentedTime. Each index is one drawable, in submission order; presentedMs 0 means never "
             + "shown and null means not reported yet. processStartEpochMs is on the wall clock; clocks.loaded and clocks.ready give both clocks at one "
-            + "instant (before main, and at the ready mark) within spreadMs. readyFrame is the first scene frame submitted after the splash ended.";
+            + "instant (when the app loads UnityFramework, and at the ready mark) within spreadMs. readyFrame is the first scene frame submitted after the splash ended.";
 
         private const string DefaultReason = "Not reported on this platform (the iOS plugin supplies it).";
 

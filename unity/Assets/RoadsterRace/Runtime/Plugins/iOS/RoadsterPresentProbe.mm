@@ -98,8 +98,9 @@ namespace
     RRClockPair s_loadedClock = { 0, 0, -1 };
     RRClockPair s_readyClock = { 0, 0, -1 };
 
-    // Before main(): the wall clock has had the least time to be adjusted since the process started, and iOS still
-    // says whether it started the process ahead of the tap (such a launch has no meaningful process start).
+    // When the app loads UnityFramework, inside main() and before UIApplicationMain: the wall clock has had the least time
+    // to be adjusted since the process started, and iOS still says whether it started the process ahead of the tap (such a
+    // launch has no meaningful process start).
     __attribute__((constructor)) void RRLaunchLoaded(void)
     {
         s_loadedClock = RRReadClocks();
