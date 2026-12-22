@@ -117,8 +117,8 @@ All of this is U2, tested by the reference fixtures and the manifest; the matrix
 
 | ID | Feature | Web source | Target | Reference |
 | --- | --- | --- | --- | --- |
-| PAR-080 | 60 Hz fixed step; rules v22, compiler v21, CPU controller v4, contact rules v2; physics, grip surfaces (asphalt, dirt, snow, sand), tire saturation, speed caps | `src/core/*`; [CURRENT_RULES](../CURRENT_RULES.md) | U3 (U2 core) | manifest, U0.3, U0.4 |
-| PAR-081 | Car-to-car contact, five-second starting ghost in multi-car races, side-by-side grid, recoveries, hazards, authored jumps, Hop lanes, ramps and crests | `src/core/*`; [HOP](../HOP.md); [RECOVERY_ABILITIES](../RECOVERY_ABILITIES.md) | U3 (U2 core) | U0.3 |
+| PAR-080 | 60 Hz fixed step; rules v22, compiler v21, CPU controller v4, contact rules v3; physics, grip surfaces (asphalt, dirt, snow, sand), tire saturation, speed caps | `src/core/*`; [CURRENT_RULES](../CURRENT_RULES.md) | U3 (U2 core) | manifest, U0.3, U0.4 |
+| PAR-081 | Car-to-car contact, three-second starting ghost in multi-car races, side-by-side grid, recoveries, hazards, authored jumps, Hop lanes, ramps and crests | `src/core/*`; [HOP](../HOP.md); [RECOVERY_ABILITIES](../RECOVERY_ABILITIES.md) | U3 (U2 core) | U0.3 |
 | PAR-082 | Ten circuits with 16 m roads, authored barriers, parcels and water openings; see [section 8](#8-circuits) | `src/content/circuits.ts` | U3 (U2 core) | U0.5 |
 | PAR-083 | CPU drivers Apex, Vector and Pulse, with versioned controller and conservative planned-grip caches | `src/core/computer.ts`; [CIRCUIT_CRAFT_AND_RIVALS](../CIRCUIT_CRAFT_AND_RIVALS.md) | U3 (U2 core) | U0.3 |
 | PAR-084 | Time Trial ghosts: cosmetic, versioned, recorded from fixed-step motion; replay frozen per lap | `src/core/lap-replay.ts`; `lap-ghost.ts` | U3 | U0.3, U0.7 |
@@ -186,7 +186,7 @@ verify)* come from the source inventory and have not been exercised in the runni
 | Entry | Home bar | Home bar | Home bar | Home bar | Setup › Multiplayer › online entry (needs the room server) | Setup entry; code (needs the cup service) |
 | Setup | Race setup 01–04, difficulty | Same, player count 2–4 | Same, ghost toggle, one car | None; fixed Newport Island, one lap | Lobby: seats, circuit, laps, capacity, Grand Prix, venues offered | Code, deadline, laps ≤ 3 |
 | Drawing | One human, sectors or whole circuit | Sequential per seat with handoff vote | One human | One human, coach card, Example line | Simultaneous per device, 30 s limit | 15, 30 or 60 s limit |
-| Race | Three CPU, 5 s contact ghost | 2–4 cars, 5 s ghost | One car, no ghost period | One car, prompts freeze the race | Server rooms, up to four seats | Asynchronous runs |
+| Race | Three CPU, 3 s contact ghost | 2–4 cars, 3 s ghost | One car, no ghost period | One car, prompts freeze the race | Server rooms, up to four seats | Asynchronous runs |
 | Results | Restart, Draw new lines, Home | Same | Lap time, best lap, ghost | Lap time, Solo Race, Try again, Home | Results, rematch vote, recap (Grand Prix) | Standings by circuit places |
 | Progression | Medals Finish, Clean, Rival | Medals Finish, Clean (Rival is Solo only) | Finish and Clean medals; lap records | None | None: online races award no local medals, records or challenge stamps ([PRIVATE_DUELS](../PRIVATE_DUELS.md#binding-rules-moved-from-agentsmd-2026-12-13)) | Counted runs go through the Time Trial path and emit local medal evidence (U0.11a F3, from `src/main.ts`; author check pending). Watching a run must not submit a lap or award anything. Author check (U0.11a.1, confirmed): the web client lets a watched clean lap award the viewer a `clean` medal; CUP-08 fixes it in the web client, and Unity ports the intended rule (no evidence while watching) |
 | Resume and rejoin | Tournament save | Tournament save | Records persist | None | Held seat and rejoin (30 s reconnect) | Cup token |

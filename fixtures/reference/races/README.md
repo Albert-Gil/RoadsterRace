@@ -39,7 +39,7 @@ byte-identical files.
 Per tick, a replay does what `src/main.ts` does: human presses, then `stepComputers(race)` for Solo Race, then `race.step()`.
 The CPU controller's pace limits are **not** logged. They are internal controller state, so a port must reproduce
 `computerPaceLimit` and `computerRoute` (or take the compiled routes from the TypeScript side) to match the hashes; the press log
-and the hashes are the check. Starting contact ghosting (five seconds, fixed clock) is active in every Solo Race here, since all
+and the hashes are the check. Starting contact ghosting (three seconds, fixed clock) is active in every Solo Race here, since all
 four cars are physical; Time Trial has none.
 
 ## Coverage
