@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-22 | — | — |
+| Claude Code (PM) | 2026-12-22 | NET-03.0: plan for the prototype race server; record Q205–Q207 | `docs/plans/**`, `docs/NET_PROTOCOL_V1.md` (status line only), `docs/OPEN_ISSUES.md`, `docs/reviews/README.md`, `docs/handoff-archive/**`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
