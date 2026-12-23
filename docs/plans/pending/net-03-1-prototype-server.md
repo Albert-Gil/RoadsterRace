@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). **No task may start until AUD-01.1.1 and U2.1-G.2 are done (Q209 A).**
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 is done ([evidence](#net-0311-evidence-2026-12-23)); next is NET-03.1.2.**
 **Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
@@ -101,14 +101,33 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 
 ### How messages are compared
 
-The TypeScript reference sends `state` as JSON and version 1; the C# room sends compact bytes and version 2. So the trace check compares every field exactly, `hash`, `acks` and `pending` included, except two:
-`v` must be 2, and `state` must restore to a race whose hash equals the recorded one.
+**Corrected in NET-03.1.1:** the first text allowed only `v` and `state` to differ, but the reference server leaves out more than that. The recorder now writes the version 2 envelope and line form, so
+`ns`, `v` and `start.lines` compare exactly, like every other field, `hash`, `acks` and `pending` included. The exceptions:
+
+- `state` must restore to a race whose hash equals the recorded one.
+- `welcome` compares `seat`, `round` and `lastSequence`; the reference sends no other field.
+- The `welcome` and `start` of each seat's first connection, and `finish`, are not in the traces. **NET-03.1.2 tests them itself**; the 46 races give the finish times.
+- Order is compared within each connection, not across connections.
+
+The recording format is in the [fixture README](../../../fixtures/net/server/README.md).
 
 **Why two kinds of race check.** In real time a press can arrive late and legally move to a later tick, so a socket race need not equal its recording. Exact equality is therefore required in virtual time
 (.2), and in real time every bot must agree with the server (.4).
 
 **Checks per turn:** `dotnet build` with warnings as errors, all `dotnet test` suites, and the existing 80-race corpus run on x64 and arm64 in CI. Task .1 also runs the `pnpm` gates. Tasks .2 to .5 touch no web
 code and skip them (Q208 A), as Q200 A does for U3.
+
+### NET-03.1.1 evidence (2026-12-23)
+
+- **(a) Checkpoint sizes** ([benchmark](../../benchmarks/2026-12-23-net-03-1-1-sizes.md)): compact 1,412 bytes p50 and 1,714 maximum, JSON messages 8,993 and 9,975, over 518 checkpoints of ten six-car,
+  six-lap races. C# matches all 156,598 ticks. **The 1,500-byte target of NET-02.4 does not hold in long six-car races** (157 of 518 are larger); traffic stays far below the limit.
+- **(b) Protocol version 2** is in the [contract](../../NET_PROTOCOL_V1.md), with contact version 3, and has 19 valid and 33 invalid [examples](../../../fixtures/net/server/README.md). The checkpoint example restores in C#
+  to its hash and runs on to the finish as recorded.
+- **(c) Server traces:** 26 recorded, byte-identical on a second run. Every trace and every negative control keeps its expectations under the shared math, so the stop rule did not apply. One fix was
+  needed first: the reference client called `Math.hypot` with three arguments, which the shared math refuses.
+- **(d) Drawn lines:** plain float64 as base64 text (Q224 A), at most 16,384 samples per line. The largest start falls from 302,013 to 210,281 bytes. All 46 races match every hash in this form.
+- **(e)** Section 5.1 of the contract says who receives drawn lines, and when.
+- **Limits chosen here (Q219 A):** `state` at most 8,192 characters, more than twice the built worst case of 2,880.
 
 ## Sequence and economy
 

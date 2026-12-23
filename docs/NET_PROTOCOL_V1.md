@@ -1,9 +1,16 @@
-# Native room protocol v1 (Unity stack)
+# Native room protocol, version 2 (Unity stack)
 
 Status: **draft contract, review findings closed** (NET-01.2.5, 2026-12-12; owner Q36 A, no further check). The last review is
 [NET-01.2.4](reviews/2026-12-12-codex-net-01-2-4.md). The timing values stay unqualified until NET-03.4 (section 6). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
-Plan: [NET-01](plans/archive/net-01-contracts.md#tasks). Fixtures: [`fixtures/net/protocol/`](../fixtures/net/protocol/),
-checked by [`tests/unit/net-protocol.test.ts`](../tests/unit/net-protocol.test.ts).
+Plans: [NET-01](plans/archive/net-01-contracts.md#tasks) (version 1), [NET-03.1](plans/pending/net-03-1-prototype-server.md) (version 2). Fixtures: section 9.
+
+**Version 2 (NET-03.1.1, 2026-12-23, Q208 A, Q219 A).** Version 1 was never released, and the file keeps its name so that links hold. Version 2 changes two fields and nothing about the rules:
+
+- `checkpoint.state` is the base64 text of the compact checkpoint instead of a JSON snapshot (section 8).
+- Drawn lines (`line.samples`, `start.lines[].samples`) are one base64 text of exact float64 numbers instead of a JSON array (section 5.1).
+
+The TypeScript reference server and client (`tools/duel-audit/net-trace.ts`) still build version 1's JSON forms, and `fixtures/net/protocol/` stays as their fixture set. Everything a
+.NET or Unity program sends or reads is version 2. Sizes: [benchmark](benchmarks/2026-12-23-net-03-1-1-sizes.md).
 
 This is the wire contract between the native (Unity) client and its room server. It is **not** the live web protocol:
 the Babylon client keeps Colyseus protocol 13 (`src/duels/protocol.ts`) until cutover, and nothing here changes it.
@@ -38,7 +45,7 @@ without the Hop) is compared only after that relay (section 7), so it matches. T
 
 ## 2. Transport and envelope
 
-- One WebSocket per device, UTF-8 JSON text frames. A binary encoding may come later under a new protocol version.
+- One WebSocket per device, UTF-8 JSON text frames; compact checkpoints and drawn lines travel inside them as base64 text. Binary frames would need a new protocol version.
 - A **connection** is one WebSocket. Messages are ordered within a connection and direction, never across connections:
   after a reconnect, anything still arriving on the old connection belongs to it alone and is ignored by both sides
   (section 7.2).
@@ -47,11 +54,12 @@ without the Hop) is compared only after that relay (section 7), so it matches. T
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `ns` | `"rr-native"` | Namespace. Anything else is rejected with `namespace`. The web protocol has no `ns`. |
-| `v` | integer | Protocol version, `1` here. A mismatch is rejected with `version-mismatch`. |
+| `v` | integer | Protocol version, `2` here. A mismatch is rejected with `version-mismatch`. |
 | `t` | string | Message type (sections 4 and 5). Unknown types are rejected with `bad-message`. |
 
 - Numbers are JSON numbers. Ticks, rounds, seats and sequences are non-negative integers (only `pong.tick` may be negative, during the countdown). Positions are metres,
-  sample times milliseconds. Unknown extra fields are ignored (forward compatible within v1).
+  sample times milliseconds. Unknown extra fields are ignored (forward compatible within one version).
+- Base64 is the standard alphabet (`+`, `/`) with `=` padding where the length needs it, and no line breaks. The length is checked before anything is decoded.
 
 ## 3. Version gate
 
@@ -59,12 +67,12 @@ without the Hop) is compared only after that relay (section 7), so it matches. T
 `server/duel-room.ts` `compatible()`). Any difference answers `reject` with `version-mismatch` and the server's set,
 so the client can say which side needs updating.
 
-| Field | Source of truth (TypeScript reference) | Value at drafting |
+| Field | Source of truth (TypeScript reference) | Value on 2026-12-23 |
 | --- | --- | --- |
-| `protocol` | this document | 1 |
+| `protocol` | this document. A new compact checkpoint layout (`CompactCheckpoint.Version`) also needs a new protocol version | 2 |
 | `rules` | `RULES.version` (`src/core/rules.ts`) | 22 |
 | `compiler` | `COMPILER_VERSION` (`src/core/route.ts`) | 21 |
-| `contact` | `CONTACT_RULES.version` (`src/core/vehicle-contact.ts`) | 2 |
+| `contact` | `CONTACT_RULES.version` (`src/core/vehicle-contact.ts`) | 3 |
 | `track` | `{ id, version }` of the circuit (`src/content/circuits.ts`) | e.g. `coastal-launch` 8 |
 | `stateHash` | section 8 | 1 |
 
@@ -73,7 +81,7 @@ so the client can say which side needs updating.
 | `t` | Fields | Notes |
 | --- | --- | --- |
 | `join` | `versions`, `room` (code, or `null` to create), `name`, `paint`, optional `circuit`, `laps`, `seats` (create only), optional `seatId` + `seatKey` (reconnect) | Answered by `welcome` or `reject`. A reconnect is answered by the bootstrap in section 7.2 and keeps the seat and its cooldowns. |
-| `line` | `round`, `seat`, `samples` | `samples` is `[x, z, ms][]` exactly as drawn (counted lap only, as in `DrawingPacket` today). The server compiles it with the shared compiler; an invalid line gets `reject` `bad-line` and the seat may resend. |
+| `line` | `round`, `seat`, `samples` | `samples` is the drawn line (section 5.1), exactly as drawn (counted lap only, as in `DrawingPacket` today). A text that is not a line gets `bad-message`; a line that breaks the live room's bounds or that the shared compiler refuses gets `bad-line`, and the seat may resend. |
 | `press` | `round`, `seat`, `tick`, `ability` (`"hop"` or `"thrust"`), `sequence` | `tick` is the tick at which the client applied the press locally (before that step, section 1.1). `sequence` starts at 1 each round and increases by 1 per press of that seat; after a reconnect it continues from `welcome.lastSequence + 1`. Section 6 says how the server judges it. |
 | `ping` | `id`, `clientMs` | Clock sample (section 6.1). `clientMs` is the client's monotonic clock in milliseconds, echoed back. |
 | `resync` | `round`, `tick` | Sent when a settled checksum disagrees (section 7), a relay is older than the history kept or than the last adopted checkpoint, or a checkpoint fails verification (section 7.1). Answered by a `checkpoint` with `reason` `"resync"`. |
@@ -88,13 +96,29 @@ message is ignored, the connection stays).
 | --- | --- | --- |
 | `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. |
 | `reject` | `reason`, optional `server` (version set), optional `detail` | Reasons: `namespace`, `version-mismatch`, `room-full`, `room-not-found`, `invite-expired`, `bad-message`, `bad-line`, `not-your-seat`. |
-| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every line, as uploaded; each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
+| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every racing seat's line, once each in seat order, with `samples` as uploaded (section 5.1: who receives them); each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
 | `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` is the server's next tick to simulate (negative during the countdown, 0 at its end), `fraction` the elapsed part of that tick, 0 to below 1. |
 | `relay` | `round`, `seat`, `ability`, `sequence`, `tick` | Sent to **every** seat, the presser included, once the server has accepted a press. `tick` is the effective tick (section 6), which may differ from the stamped tick. |
 | `press-result` | `round`, `sequence`, `ability`, `outcome`, `tick` | To the presser only. Decided on receipt (the press never reaches a step and the client cancels it, section 6.2): `too-late`, `too-early`, `duplicate`, `not-racing`; `tick` is then the server's next tick at receipt, never an instruction to fire. Decided at the effective step, after the `relay`: `fired`, `recharging`, `unavailable`; `tick` is the effective tick. |
 | `checksum` | `round`, `tick`, `hash` | Hash (section 8) of `H[tick]`, for every tick that is a multiple of `checksumEvery`. |
-| `checkpoint` | `round`, `reason` (`"scheduled"`, `"resync"` or `"bootstrap"`), `tick`, `hash`, `state`, `acks` (`{ seat, sequence }[]`), `pending` (`{ seat, ability, sequence, tick }[]`) | `state` is `H[tick]` (section 8). `acks` is every seat's last judged sequence, one entry per seat; `pending` lists the accepted presses with effective tick `>= tick`, in application order (tick, then section 6.2 order), each with `sequence <=` its seat's ack and at most one per seat and ability. `reason` says why it was sent: every `checkpointEvery` ticks, in reply to `resync`, or as a reconnect bootstrap. The client verifies it before use (section 7.1). |
+| `checkpoint` | `round`, `reason` (`"scheduled"`, `"resync"` or `"bootstrap"`), `tick`, `hash`, `state`, `acks` (`{ seat, sequence }[]`), `pending` (`{ seat, ability, sequence, tick }[]`) | `state` is `H[tick]` as compact checkpoint text (section 8). `acks` is every seat's last judged sequence, one entry per seat; `pending` lists the accepted presses with effective tick `>= tick`, in application order (tick, then section 6.2 order), each with `sequence <=` its seat's ack and at most one per seat and ability. `reason` says why it was sent: every `checkpointEvery` ticks, in reply to `resync`, or as a reconnect bootstrap. The client verifies it before use (section 7.1). |
 | `finish` | `round`, `tick`, `standings` (`{ seat, rank, finishMs, progressCm }[]`) | Results decided by the server; `finishMs` is `null` for a car that did not finish. Ties share a rank. |
+
+### 5.1 Drawn lines
+
+**Form.** `samples` is the base64 text of the line's samples in order. Each sample is three little-endian IEEE 754 float64 numbers: `x` and `z` in metres, then the time in
+milliseconds. That is 24 bytes, so exactly 32 characters per sample and never any padding. The values are the drawn ones, **never rounded**: rounding can change the pace. The
+server relays the uploaded text unchanged. Height, section and course position are not sent; the compiler finds them again (checked: all 46 `corpus-u2` races keep every hash).
+
+**Checks, in this order.** Text of at most 16,384 samples (524,288 characters, the live room's limit), before decoding; a length that is a multiple of 32 and not zero; the base64
+alphabet; every number finite. A failure is `bad-message`. The live room's bounds on values (`readStroke` in `server/duel-room.ts`: positions within 1,500 m, times that never go
+back, a bounded length) and the compiler decide `bad-line`.
+
+**Who receives them.** Opponents receive each other's complete timed lines, because every phone simulates every car. They receive them **only in `start`**: when the race begins, or
+on a rejoin that `seatId` and `seatKey` authorize (section 7.2). While players draw, the server tells the others at most that a line is ready, as the web game does, and it never sends a
+line to someone who has no seat in that race. Lines, like seat keys, stay out of logs and measurements.
+
+Reference: [`net-lines.ts`](../tools/duel-audit/net-lines.ts).
 
 ## 6. Press timing
 
@@ -235,12 +259,14 @@ Reference: `classifyDrift`, `verifyCheckpoint`, `clientTarget` and `paceSteps` i
 `resync` again (once per outstanding request) if any check fails:
 
 1. Envelope and fields (sections 2 and 5), `round` the current round, `reason` known, `tick` not below its floor (an
-   older one is stale and ignored), `state.tick == tick`.
-2. Snapshot: one car per seat of the room, each `v` equal to the car checkpoint version (`CHECKPOINT_VERSION`, 1) and no
-   queued press in any car (`queuedHop` and `queuedThrust` false: presses at `tick` or later are in `pending`).
+   older one is stale and ignored), `state` at most 8,192 characters of base64.
+2. State header: the compact checkpoint's mark and layout version (1), one car per seat of the room, and the same state
+   hash as `hash`.
 3. Cursors and pending: exactly one ack per seat; every pending entry at `tick` or later, with `sequence` from 1 to its
    seat's ack, at most one per seat and ability, in application order.
-4. Integrity: the state restored into **scratch** race state hashes (section 8) to `hash`.
+4. Integrity: the state restored into **scratch** race state. `CompactCheckpoint.Restore` checks the circuit, laps, checksum,
+   length and state hash before it changes that race; then its race tick equals `tick`, and no car holds a queued press
+   (presses at `tick` or later are in `pending`).
 5. Consistency with the connection (not for a bootstrap, which starts from nothing): no ack lower than an earlier
    checkpoint's or than a sequence already relayed or settled for that seat; every own unsettled press with
    `sequence <=` its ack, and every relayed press with `E >= tick`, appears in `pending` at the same tick **with the
@@ -321,9 +347,12 @@ in seat order:
 
 A new `RaceState` field fails the corpus test until it is added here, to the reference list, and `stateHash` is bumped.
 
-**Snapshot (`checkpoint.state`).** `{ tick, contacts: { count, lastImpact, lastScrape, ghostPairs }, cars: RacerCheckpoint[] }`
-as JSON, with `-0`, `Infinity`, `-Infinity` and `NaN` written as those strings. It is for resync and first-divergence
-reports; the hash is the authority.
+**State (`checkpoint.state`, version 2).** The base64 text of the compact checkpoint, layout version 1: every field above, exactly, plus each car's CPU pace limit
+([layout](../dotnet/README.md#compact-checkpoint-net-024), `CompactCheckpoint` in C#). The hash is the authority. The largest scheduled checkpoint measured in six-car, six-lap
+races with presses is 1,714 bytes ([benchmark](benchmarks/2026-12-23-net-03-1-1-sizes.md)); a built worst case is 2,159 bytes. A receiver accepts up to 8,192 characters.
+
+**JSON snapshot.** `{ tick, contacts: { count, lastImpact, lastScrape, ghostPairs }, cars: RacerCheckpoint[] }`, with `-0`, `Infinity`, `-Infinity` and `NaN` written as those
+strings. It was version 1's `state`. It remains the form of the corpus files, the recorded server traces and first-divergence reports.
 
 **Corpus.** 46 one-file races (gzipped JSON): every registered circuit at 1, 2, 4 and 6 seats, 3 and 5 seats on Newport
 Island and Golden Gate, one 2-lap race and one line cut through a barrier. Each file holds the versions, drawn lines,
@@ -332,6 +361,12 @@ and a snapshot every 300 ticks. `index.json` lists them with their coverage coun
 compiler, contact, checkpoint or track version change (ADR-0011 consequences).
 
 ## 9. Fixtures
+
+**Version 2** ([`fixtures/net/server/`](../fixtures/net/server/README.md), NET-03.1.1): valid and invalid message examples, and the 26 traces below as the server sees them, message by message, recorded under
+the shared math. [`net-messages.ts`](../tools/duel-audit/net-messages.ts) holds the field checks, [`net-server.test.ts`](../tests/unit/net-server.test.ts) and
+[`net-trace.test.ts`](../tests/unit/net-trace.test.ts) use them, and `ProtocolExampleTests` (C#) restores the checkpoint examples.
+
+**Version 1** ([`fixtures/net/protocol/`](../fixtures/net/protocol/)), the TypeScript reference; the press cases and traces apply to version 2 as they are:
 
 - `fixtures/net/protocol/valid/*.json`: one example of each message. `valid/checkpoint.json` is the corpus snapshot of
   `capitan-yosemite-2p-1l` at tick 1800 (two cars and a contact entry; re-cut at 1800 for the 3 s ghost start, GAME-06) with its recorded hash and seat 0's
@@ -367,7 +402,7 @@ the same presses in the same order as the server (checked separately from the ha
 hide), and keep sequences increasing per seat and continuous per connection. It is a specification check with exact
 tick delays and no loss, not a latency or correction measurement; those belong to the NET-03.4 bake-off.
 
-## 10. Not in v1
+## 10. Not in version 2
 
 Spectators, Radio voice, Grand Prix series, rematch votes and the lobby's circuit changes (the native client adds them
-in later versions), binary encoding, and any change to the web protocol or the Render service.
+in later versions), binary frames, and any change to the web protocol or the Render service.
