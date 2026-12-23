@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-23 | Queue U3.2.1 + U3.2.2, triage the two deploy-check weaknesses, include the Core turn in review U3.2.8.a | `docs/plans/PROGRESS.md`, `docs/plans/DECISIONS.md`, `docs/plans/pending/unity-u3-delivery.md`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (PM) — U3.2.1 + U3.2.2 queued, deploy-check failures explained (OI-19, OI-20)
+
+- **Commits.** Claim `baf9241` on `a9118f9`; `e4580f3` records; then this release, which also clarifies the U3.2.1 gate (`[skip ci]`).
+- **Owner answer.** "revise/modify/improve whatever necessary", taken as approval of the planning changes only ([decision log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)).
+- **Queue.** [Eight rows](docs/plans/PROGRESS.md#next-queue). New row 6: U3.2.1 + U3.2.2, which may run while iPhone session A is pending. NET-03.1.5 is now row 7 and OI-12.1 + OI-14.2 row 8. Rows 1 to 5 are unchanged.
+- **Plan.** [Porting notes](docs/plans/pending/unity-u3-delivery.md#porting-notes-for-u321-and-u322) carry the U3.1.1 findings. The U3.2.1 gate now names its one exception, the `PAR-071` message. Review U3.2.8.a also covers the Core turn commits.
+- **Findings (read in the job logs of Pages attempt 1).** [OI-19](docs/OPEN_ISSUES.md): one failed `/health` request fails the check. [OI-20](docs/OPEN_ISSUES.md): the Launchsite Hop check ran out of attempts after three pauses. The OI-14.2 fix does not work for OI-20, because the check runs the production build without the test clock.
+- **Pages.** [Run 51261587949](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51261587949) attempt 2: multiplayer and Launchsite passed; `private-duels (1)` was still running at this release, so U3.1.1 is not confirmed as deployed. OI-19 and OI-20 stay deferred until either fails again.
+- **Checks run.** All links and anchors in the six changed files, table columns, the 37 U3 task IDs before and after, `git diff --check`.
+- **Not run.** All code suites: documentation only.
+- **Deployment.** None.
+- **Open for the owner.** Q234 (backward-lap message in phone sectors), needed during row 6; the day for the hosted build of session A (Q232 A), needed before row 4 builds.
+- **Unresolved.** F3, F4 (row 1), F7 (row 2), F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-18 to OI-20.
+- **Next action.** Netcode takes [row 1](docs/plans/PROGRESS.md#next-queue), AUD-01.1.6 + AUD-01.1.2: `claude --agent netcode --model opus --effort xhigh`.
 
 ### 2026-12-23 — ChatGPT/Codex (PM) — Q233, U3.0.3: temporary Claude non-review routing
 
