@@ -37,13 +37,16 @@ half SunSeen(float3 world)
 #endif
 }
 
-// What stands between the light and the picture: the shade of drifting clouds, and a quiet frame around the view.
+// What stands between the light and the picture: the shade of drifting clouds (from Medium), and a quiet frame around the view.
 // A factor for finished linear light, so it is right for solid and for blended surfaces.
 half3 Air(float3 world, float2 pixel)
 {
-    if (_VenueTier.x < .5) return 1;
-    half cloud = SAMPLE_TEXTURE2D_LOD(_VenueNoise, sampler_VenueNoise, (world.xz - _VenueTime * float2(1.8,.9)) / 420, 2.5).r;
-    half3 shade = 1 - _VenueAir.x * smoothstep(.42, .66, cloud) * half3(1,.93,.82);
+    half3 shade = 1;
+    if (_VenueTier.x > .5)
+    {
+        half cloud = SAMPLE_TEXTURE2D_LOD(_VenueNoise, sampler_VenueNoise, (world.xz - _VenueTime * float2(1.8,.9)) / 420, 2.5).r;
+        shade -= _VenueAir.x * smoothstep(.42, .66, cloud) * half3(1,.93,.82);
+    }
     float wide = _ScaledScreenParams.x / _ScaledScreenParams.y;
     float2 off = (pixel / _ScaledScreenParams.xy * 2 - 1) * lerp(float2(wide,1), sqrt(wide), .25) * .2553;
     return shade * lerp(1, half3(.04,.06,.1), (1 - pow(1 + dot(off,off), -2.2)) * _VenueAir.y);

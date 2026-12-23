@@ -22,7 +22,7 @@ Shader "RoadsterRace/Puff"
             {
                 float4 position : SV_POSITION;
                 float3 at : TEXCOORD0;      // corner, and age from 0 to 1
-                half2 kind : TEXCOORD1;     // 0 puff, 1 ring, 2 jet; and a number of its own
+                float2 kind : TEXCOORD1;     // 0 puff, 1 ring, 2 jet; and a number of its own
                 half4 color : COLOR0;
             };
             // place: corner, birth, life. move: metres per second (a jet: its length and direction), kind.
@@ -62,13 +62,13 @@ Shader "RoadsterRace/Puff"
                 float4 near = TransformWorldToHClip(world + normalize(_WorldSpaceCameraPos - world) * toward);
                 o.position.z = near.z / near.w * o.position.w;
                 o.at = float3(corner, share);
-                o.kind = half2(move.w, look.w);
+                o.kind = float2(move.w, look.w);
                 o.color = color;
                 return o;
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                half2 p = i.at.xy;
+                float2 p = i.at.xy;                  // also a place in the picture, so not a half
                 half share = i.at.z, d = length(p), a, light = 1;
                 if (i.kind.x > 1.5)
                 {

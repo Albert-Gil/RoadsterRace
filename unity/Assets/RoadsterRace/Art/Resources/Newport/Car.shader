@@ -74,11 +74,12 @@ Shader "RoadsterRace/Car"
                 o.color = color;
                 return o;
             }
-            // most: bare metal in full sun would lose its shape in one white area.
+            // most: bare metal in full sun would lose its shape in one white area. Full precision: an iPhone rounds a half
+            // so coarsely near 1 that a sharp highlight would break up.
             half Highlight(float3 n, float3 h, half toHalf, half rough, half most)
             {
-                half r2 = max(rough * rough, .002), r4 = r2 * r2, nh = saturate(dot(n,h));
-                half d = nh * nh * (r4 - 1) + 1.00001;
+                float r2 = max(rough * rough, .002), r4 = r2 * r2, nh = saturate(dot(n,h));
+                float d = nh * nh * (r4 - 1) + 1.00001;
                 return min(r4 / (d * d * max(.1, toHalf * toHalf) * (r2 * 4 + 2)), most);
             }
             // How much a surface mirrors at this angle (Karis' fit).

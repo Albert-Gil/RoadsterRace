@@ -53,7 +53,7 @@ Shader "RoadsterRace/Sea"
                 half2 small = rich ? Slope(p / 7.3 + swell * .05 + t * float2(.041,-.029)) : 0;
                 half calm = smoothstep(0, 12, d);
                 half2 slope = (swell * .5 * calm + chop * .4 + small * .35) * .2;
-                half3 n = normalize(half3(-slope.x, 1, -slope.y));
+                float3 n = normalize(float3(-slope.x, 1, -slope.y));
 
                 // Banks and hollows on the bottom, so that the colour does not follow the coast like a contour line.
                 half bank = Noise(p / 163 + .21).r, patchy = Noise(p / 47).r;
@@ -79,7 +79,7 @@ Shader "RoadsterRace/Sea"
                 half open = pow(saturate(1 - dot(n, eye)), 5);
                 c = lerp(c, SkyIn(reflect(-eye, n), i.world, .3) * half3(.55,.84,1.02), saturate(.045 + .75 * open));
                 float3 h = normalize(eye + sun);
-                half3 glint = normalize(half3(-(swell.x + chop.x + small.x * 1.6) * .16, 1, -(swell.y + chop.y + small.y * 1.6) * .16));
+                float3 glint = normalize(float3(-(swell.x + chop.x + small.x * 1.6) * .16, 1, -(swell.y + chop.y + small.y * 1.6) * .16));
                 c += _VenueSun.rgb * seen * (pow(saturate(dot(glint, h)), 420) * 1.1 + pow(saturate(dot(n, h)), 60) * .05);
 
                 // Surf: lines that travel to the beach, rise where it gets shallow, break into lace and die out.

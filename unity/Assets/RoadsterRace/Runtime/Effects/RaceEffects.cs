@@ -20,7 +20,7 @@ namespace RoadsterRace.Runtime.Effects
             public int Contacts, Recoveries;
         }
 
-        private static readonly Color32 Vapour = new Color32(225,239,243,64), Core = new Color32(230,251,255,205), Gas = new Color32(238,248,255,180),
+        private static readonly Color32 Vapour = new Color32(225,239,243,42), Core = new Color32(230,251,255,205), Gas = new Color32(238,248,255,180),
             Smoke = new Color32(200,202,204,50), Ripple = new Color32(236,240,238,150);
         // Outlets of the artwork (exhaust-pose.ts and vehicle.ts), before the car's scale.
         private static readonly Vector3[] Rear = { new Vector3(-.51f,.6f,-2.5f), new Vector3(-.185f,.6f,-2.5f), new Vector3(.185f,.6f,-2.5f), new Vector3(.51f,.6f,-2.5f) };
@@ -118,7 +118,7 @@ namespace RoadsterRace.Runtime.Effects
                     var at = (Puffs.Chance() < .5f ? left : right)+Vector3.up*.35f;
                     var drift = forward*(pose.Speed*(slide ? .3f : .22f))+rotation*new Vector3((Puffs.Chance()-.5f)*2.4f,.7f+Puffs.Chance(),0);
                     if (slide) Puffs.Emit(car,Puffs.Kind.Puff,at,drift,now,.6f+Puffs.Chance()*.4f,.4f+Puffs.Chance()*.35f,2.2f,Smoke);
-                    else Puffs.Emit(car,Puffs.Kind.Puff,at,drift,now,.95f,.55f,2.1f,new Color32(214,196,152,(byte)(150*Mathf.Clamp01(motion.Sand+.15f))));
+                    else Puffs.Emit(car,Puffs.Kind.Puff,at,drift,now,.8f,.5f,1.9f,new Color32(214,196,152,(byte)(105*Mathf.Clamp01(motion.Sand+.15f))));
                 }
             }
             if (motion.HopAge > 0 && !trail.Hopped)

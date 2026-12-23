@@ -42,7 +42,7 @@ namespace RoadsterRace.Runtime.Venues
             Shader.SetGlobalVector("_VenueHorizon",horizon);
             Shader.SetGlobalVector("_VenueLand",land);
             Shader.SetGlobalVector("_VenueAir",air);
-            Shader.SetGlobalVector("_VenueWarm",new Vector4(1.07f,1.00f,.92f));
+            Shader.SetGlobalVector("_VenueWarm",new Vector4(1.03f,1.00f,.98f));
             Shader.SetGlobalVector("_VenueCool",new Vector4(.88f,.97f,1.16f));
             Shader.SetGlobalTexture("_VenueNoise",Noise());
         }

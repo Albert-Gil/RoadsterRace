@@ -122,7 +122,7 @@ namespace RoadsterRace.Runtime.Venues
                 if (part.cruise >= 0) movers[part.cruise] = node.transform;
             }
             gameObject.AddComponent<VenueMotion>().Begin(Data,movers,materials);
-            if (Water.HasValue && Place(folder+"Shore","_VenueShore","_VenueShoreAt","_VenueShoreTall")) Flood(Water.Value);
+            if (Water.HasValue && Place(folder+"Shore","_VenueShore","_VenueShoreAt","_VenueShoreTall")) Flood(Water.Value,materials);
         }
 
         // The baked layers that the sea takes over. They stay in the scene, switched off, so that the scenery can still be
@@ -130,8 +130,10 @@ namespace RoadsterRace.Runtime.Venues
         private static readonly string[] Layers = { "open-water","water-depth-coastal","sea-glint_merged","lagoon-shelf_merged","coherent-shore-surf" };
 
         /// <summary>The sea stands beside the baked scenery, not in it.</summary>
-        private void Flood(float level)
+        private void Flood(float level, Material[] materials)
         {
+            // Only here is the shore map of this circuit loaded.
+            foreach (var m in materials) if (m.name == "terrain" || m.name == "wet-sand") m.SetFloat("_Beach",1);
             foreach (var layer in GetComponentsInChildren<MeshRenderer>()) if (Array.IndexOf(Layers,layer.name) >= 0) layer.enabled = false;
             const float Far = 2600;
             var mesh = new Mesh { name = "Sea", vertices = new[] { new Vector3(-Far,level,-Far),new Vector3(-Far,level,Far),new Vector3(Far,level,-Far),new Vector3(Far,level,Far) },
@@ -229,7 +231,6 @@ namespace RoadsterRace.Runtime.Venues
                 m.SetFloat("_Range",from.range);
                 m.SetFloat("_TwoSided",from.twoSided ? 1 : 0);
                 m.SetFloat("_Wave",from.wave);
-                m.SetFloat("_Beach",from.name == "terrain" || from.name == "wet-sand" ? 1 : 0);
                 m.SetFloat("_Shelter",sheltered && Sheltered(from) ? .57f : 0);
                 var finish = Array.Find(finishes,f => f.name == from.name);
                 if (finish != null && from.lit && from.name != "water")
