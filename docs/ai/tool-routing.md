@@ -64,7 +64,7 @@ plugins without an official source; no work is routed to them and both are disab
 
 ## Routing matrix
 
-Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS.md#next-queue); this table adds tools.
+Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS.md#next-queue); this table adds tools. **Temporary Q233 override through 4 January 2027 inclusive:** Claude Code for every non-review task, including PM, Developer, Graphics, UX/UI and author fixes; ChatGPT/Codex models (including helpers) only for independent reviews. Opus 5.6 High/XHigh frequently (XHigh Claude only); Sonnet High for routine work; Codex Astra High for reviews. See the [U3 routing window](../plans/pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228). Role and file ownership stay unchanged. The table shows baseline platform assignments, which resume on 5 January unless extended.
 
 | Phase / IDs | Role (agent) | Primary tools | Fallback |
 | --- | --- | --- | --- |

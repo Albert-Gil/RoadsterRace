@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
 Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 implementation task may start until the owner accepts the gameplay
-gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Accepted 2026-12-23 ([Q227 A](../../benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227)): this condition is met.** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it. **Owner-approved acceleration amendment 2026-12-23 (U3.0.2, Q228):** [temporary schedule and effort window](#acceleration-window-through-2027-01-04-q228); the existing quality gates are unchanged. **U3.1 queued 2026-12-23 (Q229 A).**
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Accepted 2026-12-23 ([Q227 A](../../benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227)): this condition is met.** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it. **Owner-approved acceleration amendment 2026-12-23 (U3.0.2, Q228):** [temporary schedule and effort window](#acceleration-window-through-2027-01-04-q228); the existing quality gates are unchanged. **U3.1 queued 2026-12-23 (Q229 A); U3.1.1 completed 2026-12-23.** [Q233 / U3.0.3](#acceleration-window-through-2027-01-04-q228) temporarily changes agent routing to Claude implementation and Codex reviews only through 4 January; all gates and task IDs remain.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -89,9 +89,9 @@ The rest of `Core/**` is closed in U3. A fault found there returns to Netcode wi
 
 ### U3.1 · Foundations
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| U3.1.1 | P0 · M | Developer · Sol-H | Record vectors from the TypeScript for all missing offline logic in one turn: drawing session, sectors, partial line, ramp warnings, lap recorder, progression, challenges, tournament resume, tutorial prompts, race-camera maths and save parsing. `tools/native-vectors.ts`, `fixtures/native/**`, `tests/unit`. | Two runs give identical files; every listed module has normal, edge and rejected cases; values that feed the compiler use the Q146 math twin; existing fixtures unchanged | – | Gate |
+| U3.1.1 | P0 · M | Developer · Sol-H | **Implemented and verified 2026-12-23 by Claude Developer (`af5e17c`; [evidence](../../../fixtures/native/README.md)).** Record vectors from the TypeScript for all missing offline logic in one turn: drawing session, sectors, partial line, ramp warnings, lap recorder, progression, challenges, tournament resume, tutorial prompts, race-camera maths and save parsing. `tools/native-vectors.ts`, `fixtures/native/**`, `tests/unit`. | Two runs give identical files; every listed module has normal, edge and rejected cases; values that feed the compiler use the Q146 math twin; existing fixtures unchanged | – | Gate |
 | U3.1.2 | P0 · M | Unity · Opus-H | App shell: split `BootstrapInfo` into a composition root and an explicit phase machine for the 18 offline game phases plus diagnostics and error. Create the `Game` assembly with its .NET project and add `Game/**` and `fixtures/native/**` to the .NET workflow, which today watches only `Core`. Give each test project its own report file there: all of them write `core.trx`, so the uploaded report holds only one. In the same turn, correct `unity/README.md`, which still says that no iPhone has run the gate build (accepted, Q227 A). `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, assembly definitions, `Game/**`, `dotnet/RoadsterRace.Game*/**`, `dotnet/RoadsterRace.slnx`, `.github/workflows/dotnet-core.yml`. | A test covers every allowed transition and rejects the others; existing Unity tests pass; Tahoe Live and Corpus still run; clean import and build with the new `Game` reference; a change in `Game/` alone starts the Linux tests and those tests are discovered; the uploaded report holds the results of every test project | – | Gate |
 | U3.1.3 | P0 · M | Unity · Opus-H | Interactive race session: presses from any source, pause and resume, restart with the same lines, natural finish, event stream, compile and planning off the main thread. `Core/Host/**`, `Runtime/App/**`. | The 34 `solo-u2` races, fed through the human-press path, give the recorded hash at every compared tick; pausing at three points in a race changes no hash; no main-thread step over 16.7 ms from compiling or planning in the Editor | 080, 081, 083 | U3.1.2, [AUD-01.1.6](#core-turn-aud-0116-and-aud-0112) |
 | U3.1.4 | P0 · L | Graphics · Astra-H | General venue baker, piloted on Newport: run `buildScenery` in Node for a circuit ID and write meshes, colours, textures and a list of moving parts. Handle props that load late and canvas-drawn textures. `unity/Tools/venue-bake.mjs`, `Runtime/Venues/**`, `Art/Venues/**`. | `--check` reproduces every file; mesh names and triangle counts match the web scene, with each exclusion listed; Newport no longer needs hand-composed scenery; shared migration paths are reusable by the other circuits, with exclusions explicitly recorded. **If two of the listed gaps cannot be solved, stop and return to the PM** | – | Gate |
@@ -105,7 +105,7 @@ The rest of `Core/**` is closed in U3. A fault found there returns to Netcode wi
 warnings → ready → countdown → race with Thrust, Hop, contact and recovery → pause → results → same lines, new lines or Home. Preferences survive a restart of the app. Modes and circuits
 not yet built are not shown.
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.2.1 | P0 · L | Unity · Opus-H | Drawing logic: session, sectors, retry, partial line, Example line, ramp warnings, lift and lost-contact handling, corrected backward-lap message (Q58 A). `Game/Drawing/**`. | All U3.1.1 drawing vectors match, bit for bit where the result feeds the compiler; every U0.4 drawing gives the recorded accept or reject and message, except PAR-071 | 060, 061, 071 | U3.1.1, U3.1.3 |
 | U3.2.2 | P0 · M | Unity · Opus-H | Camera and framing: whole-course fit for any circuit and safe area; race camera with pinch, buttons, reset and shared framing; orientation change cancels a stroke. `Game/Camera/**`, `Runtime/Camera/**`. | Camera vectors within 1e-9; road, gate and jump bounds inside the safe rectangle in both orientations on every iPhone class in the Device Simulator, with the 20 px phone margin | 066 | U3.1.1, U3.1.3 |
@@ -120,7 +120,7 @@ not yet built are not shown.
 
 ### U3.3 · Other modes on Newport Island
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.3.1 | P1 · M | Unity · Son-H | Time Trial: lap recorder, fastest-lap store with memory fallback, cosmetic ghost frozen per lap, on/off. `Game/TimeTrial/**`. | Recorder vectors match; the same race has the same hash with the ghost on and off; a storage failure does not stop a race | 084 | U3.2.10 |
 | U3.3.2 | P1 · L | Unity · Opus-H | Tournaments, saves and evidence: round commit, resume, discard and exit safeguards, version gating, medal and challenge evidence rules. `Game/Tournament/**`, `Game/Progression/**`, `Game/Saves/**`. | The 12 championship cases and the stored four-round tour match; closing the app at any point commits each round exactly once; incompatible saves are rejected and names, paints and laps kept | – | U3.2.10 |
@@ -133,7 +133,7 @@ not yet built are not shown.
 
 The simulation already supports all ten. This milestone adds their look, sound and selection. Batches follow how the web builds them.
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.4.1 | P1 · L | Graphics · Astra-M | **San Diego Fleet and LAX.** They have their own builders, the largest track contracts and stacked road levels, so they come first as the performance and layering risk. `Art/Venues/**`, `Runtime/Venues/**`. | Bake check passes; road, rails and obstacles match collision footprints; upper and lower road draw in the right order; [visual acceptance](#visual-acceptance) | 128, 129 | U3.2.4 |
 | U3.4.2 | P1 · L | Graphics · Astra-M | **Snowy Tahoe, Grand Canyon, Capitan Yosemite:** height terrain, packed dirt and snow, weather, water. Replaces the U1 Tahoe bake. | As U3.4.1; tires rest on the simulation's ground heights | 124, 126, 127 | U3.4.1 |
@@ -145,14 +145,14 @@ The simulation already supports all ten. This milestone adds their look, sound a
 
 ### U3.5 · Features that need several circuits
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.5.1 | P1 · M | Unity · Son-H | Pacific, Frontier and Fleet cups, Full Tour of all ten circuits, three challenges, unlocks at 3, 5, 8, 15, 24 and 30 medals. `Game/Progression/**`. | Challenge and progression vectors match, including the ineligible cases; a cup badge is awarded once | – | U3.3.2, U3.4.4 |
 | U3.5.2 | P1 · M | UX/UI · Astra-M | Collection with locked previews, Challenges, cup choices and badges in setup, saved-tour line on Home. `Runtime/UI/**`. | As U3.2.5 | 005, 006, 008, 020, 022, 035, 050 | U3.5.1 |
 
 ### U3.6 · Closure
 
-| ID | Pri · size | Role · agent | Work and files | Acceptance | Closes PAR | Blocked by |
+| ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.6.1 | P1 · M | UX/UI · Astra-M | Accessibility and layout sweep: VoiceOver, with the Q203 A minimum, Reduce Motion, all iPhone classes, iPad layouts in all four orientations in the Device Simulator, Home once per screen. | Audit table of every screen by size and orientation with no clipped or undersized control; iPad results marked "Editor only" | 041, 063, 067, 069, 070 | U3.5.2, U3.4.7 |
 | U3.6.2 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Final review of U3.5 and U3.6 and open findings. If a deep audit (AUD-01.n) is due, it replaces **.a**. | As U3.2.8 | – | U3.6.1 |
@@ -219,7 +219,11 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 ## Acceleration window through 2027-01-04 (Q228)
 
-**U3.0.2 — Owner-approved planning amendment, 2026-12-23.** The owner has additional Claude token availability until 4 January inclusive (Europe/Madrid) and requests frequent Opus 5.6 and XHigh effort for Claude models only. This is a temporary recommendation, not a requirement to use maximum effort on routine work. Use Opus 5.6 XHigh for high-risk implementation, architecture, complex integration, performance/defect investigation and Claude's independent reviews; use Opus 5.6 High for other substantive Claude tasks, including suitable work originally routed to Sonnet. Sonnet High remains an option for simple work. Codex stays at supported High or Medium (Astra 6.3 High for substantial Graphics/UX/UI and reviews; Sol 6.2 High for vectors), **never XHigh under this decision**. If the installed Claude model cannot accept XHigh, report it and use supported effort; do not make unsupported launcher claims. From 5 January, the per-task baseline routing resumes unless the owner extends the window. No agent, role or budget/release authorization changes.
+**U3.0.2 — Owner-approved planning amendment, 2026-12-23 (Q228).** The owner has additional Claude token availability until 4 January inclusive (Europe/Madrid) and requests frequent Opus 5.6 and XHigh effort for Claude models only. This is a temporary recommendation, not a requirement to use maximum effort on routine work. Use Opus 5.6 XHigh for high-risk implementation, architecture, complex integration, performance/defect investigation and Claude's independent reviews; use Opus 5.6 High for other substantive Claude tasks, including suitable work originally routed to Sonnet. Sonnet High remains an option for simple work. If the installed Claude model cannot accept XHigh, report it and use supported effort; do not make unsupported launcher claims.
+
+**U3.0.3 — Owner instruction 2026-12-23 (Q233, supersedes the platform recommendations of Q228/Q20 during the window).** From now until 4 January 2027 inclusive (Europe/Madrid), **ChatGPT/Codex models, including any Codex helper, are reserved exclusively for independent review tasks**; Claude Code handles PM, Developer, Netcode, Unity, Graphics and UX/UI, including fixes in the owning role. Prefer Opus 5.6 frequently: XHigh for architecture, core, difficult graphics/UX, integration, optimisation and complex defects; High for other substantial work; Sonnet High may handle routine work. Codex reviews use Astra 6.3 High (or the supported High/Medium reviewer model), never XHigh. The owner explicitly authorised this one-off ChatGPT/Codex PM edit to record Q233; it is not an ongoing exception. After 4 January, revert to the pre-Q233 baseline agent allocation and ordinary task effort unless the owner extends it. Do not change scope, role ownership, task dependencies, performance or acceptance gates.
+
+**Review independence:** keep both review subtask IDs (.a/.b), all three review points, reports and finding-fix gates. During the window, Codex independently reviews all Claude-authored changes. When the review batch has no Codex-authored implementation, use two independent Codex review turns (separate scope: core/game integration and graphics/UX, or complementary final-closure scopes); if there are Codex-authored changes, a Claude Reviewer independently reviews those changes in .b, while Codex covers Claude work. No self-review or reduction in review coverage. Fixes remain Claude implementation turns in the owning roles. The baseline review assignments resume on 5 January.
 
 ### Target dates and temporary routing
 
@@ -228,24 +232,24 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | Target (CET) | Task(s) / work | Temporary preferred agent / effort |
 | --- | --- | --- |
 | 23 Dec | U2.1-G.3 done, gate accepted (Q227 A); PM queues U3 | Owner; PM Opus 5.6 High |
-| 23 Dec | U3.1.1 TypeScript reference vectors | Codex Sol 6.2 High |
+| 23 Dec | U3.1.1 TypeScript reference vectors — **completed 23 Dec** | Actual: Claude Code Developer |
 | 23 Dec | AUD-01.1.6 + AUD-01.1.2 Core allocations and checkpoint evidence | Claude Opus 5.6 XHigh |
 | 24 Dec | U3.1.2 + U3.1.3 phase machine and interactive host | Claude Opus 5.6 XHigh |
-| 24–25 Dec | U3.1.4 + U3.1.4.1 universal scenery baker and repeatable capture | Codex Astra 6.3 High |
+| 24–25 Dec | U3.1.4 + U3.1.4.1 universal scenery baker and repeatable capture | Claude Opus 5.6 XHigh |
 | 25 Dec | U3.1.5 UI framework spike, IPA A; U3.1.6 owner session A | Claude Opus 5.6 XHigh; owner |
 | 25–26 Dec | U3.2.1 + U3.2.2 drawings and cameras; U3.2.3 audio/preferences (separate turn) | Claude Opus 5.6 XHigh; Opus 5.6 High |
-| 26–27 Dec | U3.2.4 vehicle, effects, full Newport look | Codex Astra 6.3 High |
-| 27 Dec | U3.2.5 + U3.2.6 shared UI, menus and race screens | Codex Astra 6.3 High |
-| 27–28 Dec | U3.2.7 integration, U3.2.8.a/.b independent reviews and separate accepted-fix turns, U3.2.9 IPA B, U3.2.10 owner session B | Claude Opus 5.6 XHigh integration/review; Codex Astra 6.3 High review; role-specific fixes; Opus 5.6 High build; owner |
+| 26–27 Dec | U3.2.4 vehicle, effects, full Newport look | Claude Opus 5.6 XHigh |
+| 27 Dec | U3.2.5 + U3.2.6 shared UI, menus and race screens | Claude Opus 5.6 XHigh |
+| 27–28 Dec | U3.2.7 integration, U3.2.8.a/.b independent reviews and separate accepted-fix turns, U3.2.9 IPA B, U3.2.10 owner session B | Claude Opus 5.6 XHigh integration; Codex Astra 6.3 High reviews (Q233 independence rule); Claude role-specific fixes; Opus 5.6 High build; owner |
 | 29 Dec | U3.3.1 + U3.3.2 + U3.3.3 other modes, tournaments and tutorial | Claude Opus 5.6 XHigh |
-| 29 Dec | U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Codex Astra 6.3 High |
+| 29 Dec | U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Claude Opus 5.6 XHigh |
 | 29–30 Dec | U3.3.5 integration and IPA C, U3.3.6 owner session C | Claude Opus 5.6 High (XHigh if findings/integration complexity); owner |
-| 30–31 Dec | U3.4.2 + U3.4.3 remaining seven venues, use capture helper | Codex Astra 6.3 High |
+| 30–31 Dec | U3.4.2 + U3.4.3 remaining seven venues, use capture helper | Claude Opus 5.6 XHigh |
 | 31 Dec | U3.4.4 circuit registry and sound | Claude Opus 5.6 High |
-| 31 Dec–1 Jan | U3.4.5.a/.b reviews and separate accepted-fix turns, U3.4.6 IPA D, U3.4.7 owner session D | Codex Astra 6.3 High and Claude Opus 5.6 XHigh; role-specific fixes; Opus 5.6 High build; owner |
-| 1–2 Jan | U3.5.1 progression and U3.5.2 Collection/challenges UI (separate turns) | Claude Opus 5.6 High; Codex Astra 6.3 High |
-| 2 Jan | U3.6.1 accessibility/layout | Codex Astra 6.3 High |
-| 2–3 Jan | U3.6.2.a/.b reviews, separate accepted-fix turns, U3.6.3 IPA E | Codex Astra 6.3 High and Claude Opus 5.6 XHigh; role-specific fixes; Opus 5.6 XHigh integration |
+| 31 Dec–1 Jan | U3.4.5.a/.b reviews and separate accepted-fix turns, U3.4.6 IPA D, U3.4.7 owner session D | Codex Astra 6.3 High reviews (Q233 independence rule); Claude role-specific fixes; Opus 5.6 High build; owner |
+| 1–2 Jan | U3.5.1 progression and U3.5.2 Collection/challenges UI (separate turns) | Claude Opus 5.6 High; Claude Opus 5.6 High–XHigh |
+| 2 Jan | U3.6.1 accessibility/layout | Claude Opus 5.6 XHigh |
+| 2–3 Jan | U3.6.2.a/.b reviews, separate accepted-fix turns, U3.6.3 IPA E | Codex Astra 6.3 High reviews (Q233 independence rule); Claude role-specific fixes; Opus 5.6 XHigh integration |
 | 3 Jan | U3.6.4 final owner session E, U3.6.5 evidence/decision | Owner; Claude Opus 5.6 High; owner decides |
 | 4 Jan | Contingency for unresolved defects, retests or delivery delays in existing numbered tasks | Owning role, temporary effort policy |
 
@@ -326,9 +330,11 @@ UX/UI (`Runtime/UI/**`) and a wrong barrier colour to Graphics (`Art/Venues/**`)
 
 **Defaults that need no answer:** the Sound switch is not remembered (PAR-052); no web save transfer before U5 (Q34 A); no new packages beyond what ADR-0013 needs; the Unity version stays pinned.
 
-Q228 (owner's direct instruction, 2026-12-23): the temporary acceleration window above is approved, including the same-role groups, reproducible visual captures, and frequent Opus 5.6/XHigh **for Claude only** through 4 January. Q199–Q204, Q216 and Q218 quality gates remain in force.
+Q228 (owner's direct instruction, 2026-12-23; temporary platform routing superseded by Q233): the temporary acceleration window above is approved, including the same-role groups, reproducible visual captures, and frequent Opus 5.6/XHigh **for Claude only** through 4 January. Q199–Q204, Q216 and Q218 quality gates remain in force.
 
 Q229 A and Q232 A (2026-12-23): U3.1 is queued. The build for session A waits for a day the owner names, and U3.2.1 to U3.2.4 may go ahead meanwhile; U3.2.5 still waits for the framework choice. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
+
+Q233 (owner's direct instruction 2026-12-23): ChatGPT/Codex models for independent reviews only through 4 January inclusive; Claude Code for all other project tasks. Record as U3.0.3 and resume normal routing on 5 January. The owner authorised this one-off Codex PM documentation amendment only.
 
 ## After approval
 

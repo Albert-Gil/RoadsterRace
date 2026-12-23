@@ -4,6 +4,10 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.0.3 completed 2026-12-23 (Q233): [temporary Claude-only non-review routing through 4 January](pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), no task/gate/date change.
+
+U3.1.1 implemented and verified 2026-12-23 by Claude Code (Developer, `af5e17c`): [840 native reference cases in 11 files](../../fixtures/native/README.md), two byte-identical recordings, 1,950 tests passed/19 skipped, typecheck and build passed; iOS build passed. Existing fixtures and web game unchanged. Pages deployment still pending at this refresh (rerun of [51261587949](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51261587949)); do not call the deployment released until verified. Core turn is next. Capture the smoke-test weaknesses for PM triage if they recur; no game defect established by the first attempt.
+
 U2 closed 2026-12-23 (Q229 A), with U2.1-G.3 (former row 1; [result](../benchmarks/2026-12-23-u2-1-g-gate.md), accepted in Q227 A). All U2 tasks are done. Carried over: audit findings F3 and F4 to AUD-01.1.6 and AUD-01.1.2; the physical iPad check to U5. The U3.1 rows replaced the "After the gate" note in the queue; NET-03.1.6 and OI-14.1.1 moved to the [waiting list](PROGRESS.md#deferred-periodic-and-waiting-work).
 
 DOC-04.6 closed 2026-12-23 (owner request): the decision logs and this log moved word for word out of [PROGRESS.md](PROGRESS.md), and six older handoff entries moved to the [December archive](../handoff-archive/2026-12.md). No task, gate, decision or date changed.
