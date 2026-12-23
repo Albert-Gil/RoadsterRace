@@ -12,9 +12,11 @@ plain .NET library on Linux x64 and arm64, with no Unity installed. This is the 
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
 | `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231). |
 | `RoadsterRace.Room/` | `netstandard2.1` library: the [race room](#race-room-net-0312) and its message types. |
-| `RoadsterRace.Room.Tests/` | xunit tests of the room on `net10.0`. |
+| `RoadsterRace.Server/` | `net10.0` program: the [prototype race server](#race-server-and-bots-net-0313-net-0314) around the room, for this PC only. |
+| `RoadsterRace.Bots/` | `net10.0` program: headless players that race on that server and check it. |
+| `RoadsterRace.Room.Tests/` | xunit tests of the room, the server and the bots on `net10.0`. |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
-| `RoadsterRace.slnx` | All five projects. |
+| `RoadsterRace.slnx` | All seven projects. |
 
 New simulation files go in `unity/Assets/RoadsterRace/Core/` (with their Unity `.meta` files) and are picked up here
 automatically. Tests, tools and anything that needs a .NET-only API stay outside `Assets/`.
@@ -189,14 +191,49 @@ checkpoint's size ([results](../docs/benchmarks/2026-12-23-net-03-1-1-sizes.md))
 ## Race room (NET-03.1.2)
 
 [`RaceRoom`](RoadsterRace.Room/RaceRoom.cs) holds the rules of [protocol version 2](../docs/NET_PROTOCOL_V1.md) for one race, from the first join to the result. It has no sockets, JSON, clock or
-threads. The host (NET-03.1.3) calls `Advance` once per 60 Hz tick boundary with everything that arrived since the last one: messages, lost connections and checked lines. It then sends, closes and runs what comes back.
+threads. The [host](#race-server-and-bots-net-0313-net-0314) calls `Advance` once per 60 Hz tick boundary with everything that arrived since the last one: messages, lost connections and checked lines. It then sends, closes and runs what comes back.
 
 - **Lines** are decoded, checked and compiled by `LineJob.Run`, which may run on a worker thread. The room uses the result only once the host hands the job back, and only if it is still that seat's newest line.
 - **Threads:** one at a time per room. Rooms share only the read-only `TrackDefinition`.
 - **Setup:** a `join` can only create Newport Island with 2 to 6 seats (`RoomSetup.FromJoin`). Tests in this solution can set any circuit, seat count, rotation and timing through an `internal` constructor.
 
-`dotnet test RoadsterRace.slnx -c Release --filter FullyQualifiedName~Room.Tests` runs the press cases, the 26 [server traces](../fixtures/net/server/README.md) message by message, the 46 races sent as `line` and
+`dotnet test RoadsterRace.Room.Tests -c Release` runs, besides the tests of the server and the bots, the press cases, the 26 [server traces](../fixtures/net/server/README.md) message by message, the 46 races sent as `line` and
 `press` messages, and the join, leave, line and finish rules. Four rooms with one rule removed show that the trace comparison finds the fault.
+
+## Race server and bots (NET-03.1.3, NET-03.1.4)
+
+A prototype for the bake-off, not the production server. It uses only what ships with .NET: ASP.NET Core is a framework reference, not a package. It listens on `127.0.0.1` and reads no environment variable, secret or setting; its one option is `--port`.
+
+Start it in one window (Ctrl+C stops it):
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Server -c Release
+```
+
+Play 100 races against it in a second window, about 7 minutes, and look at the server's numbers:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Bots -c Release -- --races 100 --parallel 10 --json artifacts/races.json
+$LASTEXITCODE   # 0: every race finished without a problem
+Invoke-RestMethod http://127.0.0.1:2568/stats | ConvertTo-Json -Depth 5
+```
+
+**Server.** [Section 5.3](../docs/NET_PROTOCOL_V1.md#53-connections-and-limits) of the protocol says how it treats connections; [`ServerOptions`](RoadsterRace.Server/ServerOptions.cs) holds the limits.
+
+- **Threads:** each room has its own ([`RoomHost`](RoadsterRace.Server/RoomHost.cs)), so a slow or failing room affects no other. Sockets only queue what they receive. Each [`Connection`](RoadsterRace.Server/Connection.cs) has a task that sends, so a
+  room never waits for a player's network.
+- **Lines** are compiled by a few workers. A seat has at most one line running and one waiting; a newer line replaces the waiting one, and leaving cancels it.
+- **Windows timer:** Windows wakes a sleeping thread only about every 16 ms, almost a whole tick. The server and the bots ask for 1 ms.
+- **Logs, `/stats` and the bots' reports** hold no seat key or id, room code, name, address or drawn line. A test searches them.
+- **Other circuits** run only through `RaceServer.Open`, which is `internal`: for tests and the NET-03.1.5 measurements.
+
+**Bots.** [`BotClient`](RoadsterRace.Bots/BotClient.cs) keeps the client rules the server relies on: pings, the lead, sequences, and checking a `start` or checkpoint before using it. It does not simulate during the race; the
+rewinding client is NET-03.2. Afterwards [`Replay`](RoadsterRace.Bots/Replay.cs) plays every connection's race again and compares each checksum, checkpoint, press result and the standings. The bots have their own JSON code, so
+an error on one side cannot hide on the other. The race mix is in [`Program.cs`](RoadsterRace.Bots/Program.cs); a run that missed part of it also fails.
+
+**Tests.** Where results must be exact, the test runs the boundaries itself, over real sockets, so nothing depends on the machine's speed. One test plays four races in real time.
 
 ## Shared math (U2.R.1, Q146)
 

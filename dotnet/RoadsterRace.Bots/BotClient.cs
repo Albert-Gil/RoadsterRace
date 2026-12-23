@@ -24,7 +24,7 @@ namespace RoadsterRace.Bots
         private readonly Queue<ClientMessage> outgoing = new Queue<ClientMessage>();
         private readonly List<(double ClientMs, double RoundTrip, double Tick)> samples = new List<(double, double, double)>();
         private readonly Dictionary<long, long> unanswered = new Dictionary<long, long>();
-        private int nextPlanned, pongs, pings;
+        private int nextPlanned, pongs, pings, lost;
         private double nextPing, staleBefore;
         private long sequence, floor;
         private bool live, asked, lineSent, returning;
@@ -44,7 +44,11 @@ namespace RoadsterRace.Bots
         public Finish Finish { get; private set; }
         public List<string> Problems { get; } = new List<string>();
         public int Planned => plan.Length;
-        public int Sent, OnTime, Retimed, Refused, Unanswered, Skipped, Rejected, Resyncs;
+        public int Sent, OnTime, Retimed, Skipped, Rejected, Resyncs;
+        /// <summary>Refused presses by the server's reason.</summary>
+        public Dictionary<string, int> Refused { get; } = new Dictionary<string, int>();
+        /// <summary>Presses whose connection, or whose race, ended before the answer came.</summary>
+        public int Unanswered => lost + unanswered.Count;
         /// <summary>Racing on this connection, with everything a client needs before it may press.</summary>
         public bool Ready => live && pongs >= PingsAtFirst;
         public bool HasRace => live;
@@ -61,8 +65,7 @@ namespace RoadsterRace.Bots
         {
             outgoing.Clear();
             samples.Clear();
-            // Judged or not: their answers went to the connection that is gone.
-            Unanswered += unanswered.Count;
+            lost += unanswered.Count;
             unanswered.Clear();
             returning = Segments.Count > 0;
             pongs = pings = 0;
@@ -99,7 +102,7 @@ namespace RoadsterRace.Bots
                     Current.Events.Add(m);
                     break;
                 case PressResult m when m.Outcome != Outcome.Fired && m.Outcome != Outcome.Recharging && m.Outcome != Outcome.Unavailable:
-                    if (unanswered.Remove(m.Sequence)) Refused++;
+                    if (unanswered.Remove(m.Sequence)) Refused[m.Outcome] = Refused.GetValueOrDefault(m.Outcome) + 1;
                     Estimate(now);
                     break;
                 case Finish m: Finish = m; Current.Events.Add(m); break;

@@ -11,6 +11,7 @@ Plans: [NET-01](plans/archive/net-01-contracts.md#tasks) (version 1), [NET-03.1]
 
 It also writes down what version 1 took for granted: the seats of a race are numbered from 0 without gaps (section 5, `start`).
 NET-03.1.2 (2026-12-23) added what the room needed and the text left open: section 5.2, `finish`, and where `line`, `leave` and `finish` fall in a tick boundary. No field changed.
+NET-03.1.3 (2026-12-23) added section 5.3 and says what a `pong` between two boundaries means. No field changed.
 
 The TypeScript reference server and client (`tools/duel-audit/net-trace.ts`) still build version 1's JSON forms, and `fixtures/net/protocol/` stays as their fixture set. Everything a
 .NET or Unity program sends or reads is version 2. Sizes: [benchmark](benchmarks/2026-12-23-net-03-1-1-sizes.md).
@@ -101,7 +102,7 @@ message is ignored, the connection stays).
 | `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. A second `welcome` on the same connection, just before `start`, replaces the first (section 5.2). |
 | `reject` | `reason`, optional `server` (version set), optional `detail` | Reasons: `namespace`, `version-mismatch`, `room-full`, `room-not-found`, `invite-expired`, `bad-message`, `bad-line`, `not-your-seat`. |
 | `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every racing seat's line, once each in seat order, seats 0 to n - 1 without gaps (as `acks` needs), with `samples` as uploaded (section 5.1: who receives them); each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
-| `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` is the server's next tick to simulate (negative during the countdown, 0 at its end), `fraction` the elapsed part of that tick, 0 to below 1. |
+| `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` + `fraction` is the race clock when the `ping` arrived. That clock is `S` at the boundary that simulates tick `S` (negative during the countdown, 0 at its end) and rises evenly to `S + 1` at the next one; `fraction` is 0 to below 1. |
 | `relay` | `round`, `seat`, `ability`, `sequence`, `tick` | Sent to **every** seat, the presser included, once the server has accepted a press. `tick` is the effective tick (section 6), which may differ from the stamped tick. |
 | `press-result` | `round`, `sequence`, `ability`, `outcome`, `tick` | To the presser only. Decided on receipt (the press never reaches a step and the client cancels it, section 6.2): `too-late`, `too-early`, `duplicate`, `not-racing`; `tick` is then the server's next tick at receipt, never an instruction to fire. Decided at the effective step, after the `relay`: `fired`, `recharging`, `unavailable`; `tick` is the effective tick. |
 | `checksum` | `round`, `tick`, `hash` | Hash (section 8) of `H[tick]`, for every tick that is a multiple of `checksumEvery`. |
@@ -137,6 +138,19 @@ There is no start message from a player. **The race starts by itself once every 
 
 Owner Q226 A, 2026-12-23, for the prototype. NET-04.1 designs the real lobby.
 
+### 5.3 Connections and limits
+
+What the prototype server does outside a room. The numbers are [`ServerOptions`](../dotnet/RoadsterRace.Server/ServerOptions.cs), which also gives the reasons; they are not part of the protocol, and NET-03.4 or the hosting choice may change them.
+
+- **A `reject` never closes the connection.** After a refused `join` the client may send another one on the same connection. Once it has a seat, or is waiting for the answer, another `join` gets `bad-message`.
+- **Before a seat:** `line` and `press` get `not-your-seat`; `ping`, `resync` and `leave` get no answer. A connection without a seat closes after 30 to 60 seconds. Creating a room when the server has no space for one gets `room-full`.
+- **Wrong room codes and seat keys:** ten in a minute from one address, as in the live server. Its connections are then closed at the next `join`, and new ones are refused with HTTP status 429 until the minute has passed.
+- **Too much from a client** closes the connection: a message above 768 KiB (close code 1009, the live server's limit) or more than 60 messages in a second (1008). The seat is kept, and the client may rejoin as after a lost network.
+- **A client that reads too slowly** is disconnected once 64 KiB wait for it, and may rejoin the same way. The one `start` of a connection does not count: it can be 3.1 MB in a legal race. At the 2,000 bytes per second of Q220 A, 64 KiB is about 30 seconds of racing.
+- **A room closes** when every player has left, after 30 seconds with nobody connected (so that all players can lose the network together), 60 seconds after `finish`, or 15 minutes after it opened without a start. If the server
+  itself fails in a room, only that room closes (1011).
+- **After a stall** the server catches up at most 250 ms, as the live server does. What is older is dropped, so the race clock pauses for that time and the clients' next `pong`s show it.
+
 ## 6. Press timing
 
 Let `S` be the server's next tick to simulate when a `press` arrives (an accepted press at `S` acts in step `S`); during
@@ -167,7 +181,7 @@ stamped `marginTicks` ahead must still be legal when it arrives a tick sooner th
 2. it drops every message from a fenced connection;
 3. it judges the batch's presses, seat by seat (each connection's own order kept), and relays the accepted ones;
 4. it sends each reconnect's bootstrap (section 7.2);
-5. it answers `ping` and `resync` and handles `line`, `leave` and lost connections; a `resync` reply is a checkpoint at this boundary. Nothing counts after a `leave` on the same connection;
+5. it answers `ping` and `resync` and handles `line`, `leave` and lost connections (only a `ping` that arrived before its connection had `start` waits for this step; later ones are answered at once); a `resync` reply is a checkpoint at this boundary. Nothing counts after a `leave` on the same connection;
 6. once racing, it applies the presses due at this tick in section 6.2 order, steps, answers `fired`/`recharging`/`unavailable`,
    and sends the `checksum` and scheduled `checkpoint` for the new tick, then `finish` if the race is over. Before the race, it checks the start (section 5.2) here instead; the boundary after
    `start` is the first of the countdown. After the race it still does steps 1 to 5.

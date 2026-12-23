@@ -42,7 +42,7 @@ namespace RoadsterRace.Bots
         public int Sent { get; set; }
         public int OnTime { get; set; }
         public int Retimed { get; set; }
-        public int Refused { get; set; }
+        public Dictionary<string, int> Refused { get; set; }
         public int Unanswered { get; set; }
         public int NotSentWhileAway { get; set; }
         public int Reconnects { get; set; }
@@ -53,9 +53,8 @@ namespace RoadsterRace.Bots
         public int Checksums { get; set; }
         public int Checkpoints { get; set; }
         public int Outcomes { get; set; }
-        /// <summary>States given to a returning bot that another bot or the recording had reached from an earlier tick, with the same hash.</summary>
+        /// <summary>States given to a returning bot that another bot, the recording or a replay of the whole race reached too, with the same hash.</summary>
         public int BootstrapsConfirmed { get; set; }
-        /// <summary>The others: when all bots returned together, nobody reached the first of these states.</summary>
         public int BootstrapsUnconfirmed { get; set; }
         /// <summary>"equal", "different", or why it cannot be compared.</summary>
         public string Recording { get; set; }
@@ -174,7 +173,7 @@ namespace RoadsterRace.Bots
             report.Sent = clients.Sum(c => c.Sent);
             report.OnTime = clients.Sum(c => c.OnTime);
             report.Retimed = clients.Sum(c => c.Retimed);
-            report.Refused = clients.Sum(c => c.Refused);
+            report.Refused = clients.SelectMany(c => c.Refused).GroupBy(r => r.Key).ToDictionary(g => g.Key, g => g.Sum(r => r.Value));
             report.Unanswered = clients.Sum(c => c.Unanswered);
             report.NotSentWhileAway = clients.Sum(c => c.Skipped);
             report.Reconnects = players.Sum(p => p.Reconnects);
@@ -191,11 +190,16 @@ namespace RoadsterRace.Bots
             report.Recording = CompareWithRecording(known);
             // A returning bot is given a state it cannot check by itself. One that got there from an earlier tick can, and so can the recording.
             var segments = clients.SelectMany((c, bot) => c.Segments.Select((s, i) => (Segment: s, Hashes: hashes[bot][i]))).ToArray();
+            // When all return together nobody has, but nobody could press meanwhile either: then the race from its start, with the
+            // presses the bots know, leads to the same state. Unless one was accepted just before and its relay lost with everybody.
+            Dictionary<long, string> whole = null;
             foreach (var (segment, _) in segments.Where(s => s.Segment.Bootstrap != null))
             {
                 long tick = segment.Bootstrap.Tick;
-                bool reached = segments.Any(s => (s.Segment.Bootstrap?.Tick ?? 0) < tick && s.Hashes.ContainsKey(tick));
-                if (reached || report.Recording == "equal") report.BootstrapsConfirmed++; else report.BootstrapsUnconfirmed++;
+                bool reached = report.Recording == "equal" || segments.Any(s => (s.Segment.Bootstrap?.Tick ?? 0) < tick && s.Hashes.ContainsKey(tick));
+                if (!reached) whole ??= Replay.Whole(segments.Select(s => s.Segment).ToArray(), track, report.Ticks);
+                if (reached || whole.TryGetValue(tick, out string hash) && hash == segment.Bootstrap.Hash) report.BootstrapsConfirmed++;
+                else report.BootstrapsUnconfirmed++;
             }
             return report;
         }

@@ -33,7 +33,7 @@ namespace RoadsterRace.Server
         public int MaxUnsentBytes { get; set; } = 64 * 1024;
         public int MaxRooms { get; set; } = 20;
         public int MaxConnections { get; set; } = 200;
-        /// <summary>A connection that has no seat by then closes.</summary>
+        /// <summary>How often a connection must have a room, or be waiting for the answer of one; otherwise it closes.</summary>
         public TimeSpan MaxWaitForJoin { get; set; } = TimeSpan.FromSeconds(30);
         /// <summary>How long the players can still read or rejoin a finished race.</summary>
         public TimeSpan FinishedRoomHold { get; set; } = TimeSpan.FromSeconds(60);

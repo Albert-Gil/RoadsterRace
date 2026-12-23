@@ -151,7 +151,7 @@ namespace RoadsterRace.Server
                 Interlocked.Increment(ref stats.ConnectionsOpened);
                 var connection = new Connection(Interlocked.Increment(ref lastConnection), address, socket, parts);
                 using var late = new Timer(_ => { if (connection.Room == null) connection.Close(WebSocketCloseStatus.PolicyViolation, "no-join"); },
-                    null, parts.Options.MaxWaitForJoin, Timeout.InfiniteTimeSpan);
+                    null, parts.Options.MaxWaitForJoin, parts.Options.MaxWaitForJoin);
                 await connection.Run(Receive, c => c.Room?.Post(RoomInput.Dropped(c.Id), c, 0));
             }
             finally { Interlocked.Decrement(ref stats.Connections); }

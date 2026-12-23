@@ -53,6 +53,31 @@ namespace RoadsterRace.Bots
             return scratch.Snapshot().Cars.Any(car => car.QueuedHop || car.QueuedThrust) ? "queued press in state" : null;
         }
 
+        /// <summary>One step with the presses due at its tick, which leave the waiting list (section 6.2).</summary>
+        private static List<PendingPress> Step(LocalRace race, List<PendingPress> waiting)
+        {
+            var due = waiting.Where(p => p.Tick == race.Tick).OrderBy(p => p.Seat).ThenBy(p => p.Ability == Ability.Hop ? 0 : 1).ToList();
+            waiting.RemoveAll(p => p.Tick == race.Tick);
+            foreach (var p in due) { if (p.Ability == Ability.Hop) race.PressHop(p.Seat); else race.PressThrust(p.Seat); }
+            race.Step();
+            race.DrainEvents();
+            return due;
+        }
+
+        /// <summary>
+        /// The hash of every tick of the whole race, from its start, with every press that any of these connections was told of.
+        /// </summary>
+        public static Dictionary<long, string> Whole(IReadOnlyCollection<Segment> segments, TrackDefinition track, long ticks)
+        {
+            var told = segments.SelectMany(s => s.Events.OfType<Relay>().Select(r => new PendingPress(r.Seat, r.Ability, r.Sequence, r.Tick))
+                .Concat(s.Bootstrap?.Pending ?? Array.Empty<PendingPress>()));
+            var waiting = told.GroupBy(p => (p.Seat, p.Sequence)).Select(g => g.First()).ToList();
+            var race = Race(segments.First().Start, track);
+            var hashes = new Dictionary<long, string> { [0] = race.Hash() };
+            while (race.Tick < ticks && !race.Finished) { Step(race, waiting); hashes[(long)race.Tick] = race.Hash(); }
+            return hashes;
+        }
+
         /// <summary>
         /// Plays one connection's race again and compares every checksum, checkpoint, press result and the standings. Adds what
         /// does not match to <paramref name="problems"/>. Returns the hash of each tick, from the first one it knows.
@@ -79,11 +104,7 @@ namespace RoadsterRace.Bots
                 while (race.Tick < tick)
                 {
                     long now = (long)race.Tick;
-                    var due = waiting.Where(p => p.Tick == now).OrderBy(p => p.Seat).ThenBy(p => p.Ability == Ability.Hop ? 0 : 1).ToList();
-                    waiting.RemoveAll(p => p.Tick == now);
-                    foreach (var p in due) { if (p.Ability == Ability.Hop) race.PressHop(p.Seat); else race.PressThrust(p.Seat); }
-                    race.Step();
-                    race.DrainEvents();
+                    var due = Step(race, waiting);
                     foreach (var p in due.Where(p => p.Seat == seat)) outcomes[(p.Ability, p.Sequence)] = race.Cars[seat].TakeOutcome(p.Ability == Ability.Hop ? "hop" : "thrust") ?? "unavailable";
                     if (race.Tick == now) { problems.Add($"{what} for tick {tick}, but the race ended at {now}"); return false; }
                     hashes[(long)race.Tick] = race.Hash();

@@ -116,8 +116,8 @@ namespace RoadsterRace.Bots
             racesWithReconnect = reports.Count(r => r.Reconnects > 0), reconnects = reports.Sum(r => r.Reconnects), cutByServer = reports.Sum(r => r.CutByServer),
             longestReturnMs = reports.Max(r => r.LongestReturnMs), bootstrapsConfirmed = reports.Sum(r => r.BootstrapsConfirmed), bootstrapsUnconfirmed = reports.Sum(r => r.BootstrapsUnconfirmed),
             ticks = reports.Sum(r => r.Ticks), checksums = reports.Sum(r => r.Checksums), checkpoints = reports.Sum(r => r.Checkpoints), outcomes = reports.Sum(r => r.Outcomes),
-            pressesPlanned = reports.Sum(r => r.Planned), pressesOnTime = reports.Sum(r => r.OnTime), pressesRetimed = reports.Sum(r => r.Retimed),
-            pressesRefused = reports.Sum(r => r.Refused), pressesUnanswered = reports.Sum(r => r.Unanswered), notSentWhileAway = reports.Sum(r => r.NotSentWhileAway),
+            pressesPlanned = reports.Sum(r => r.Planned), pressesSent = reports.Sum(r => r.Sent), pressesOnTime = reports.Sum(r => r.OnTime), pressesRetimed = reports.Sum(r => r.Retimed),
+            pressesRefused = reports.SelectMany(r => r.Refused).GroupBy(r => r.Key).ToDictionary(g => g.Key, g => g.Sum(r => r.Value)), pressesUnanswered = reports.Sum(r => r.Unanswered), notSentWhileAway = reports.Sum(r => r.NotSentWhileAway),
         };
     }
 }
