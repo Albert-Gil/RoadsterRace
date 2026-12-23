@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine.TestTools.Constraints;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Runtime.Effects;
@@ -9,6 +10,7 @@ using RoadsterRace.Runtime.Newport;
 using RoadsterRace.Runtime.Vehicles;
 using UnityEditor;
 using UnityEngine;
+using Is = UnityEngine.TestTools.Constraints.Is;
 using Object = UnityEngine.Object;
 
 namespace RoadsterRace.Tests.EditMode
@@ -21,7 +23,7 @@ namespace RoadsterRace.Tests.EditMode
         private SceneMeshes _meshes;
         private SceneMeshes.Part[] _parts;
         private Mesh _car;
-        private GroundMarks _marks;
+        private RaceEffects _effects;
         private Course _course;
 
         [SetUp]
@@ -32,14 +34,14 @@ namespace RoadsterRace.Tests.EditMode
             _course = Course.Load();
             _parts = _meshes.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
             _car = CarMesh.Join(_meshes,_parts);
-            _marks = new GroundMarks(_root.transform,_meshes,4);
+            _effects = new RaceEffects(_root.transform,_meshes,4,_course.scale);
         }
 
         [TearDown]
         public void Release()
         {
             CarMotion.Reduced = false;
-            _marks.Dispose();
+            _effects.Dispose();
             // SceneMeshes.Dispose uses Destroy, which does not run in Edit Mode.
             var owned = (List<Object>)typeof(SceneMeshes).GetField("_owned",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).GetValue(_meshes);
             Object.DestroyImmediate(_root);
@@ -78,6 +80,7 @@ namespace RoadsterRace.Tests.EditMode
             {
                 var m = motion(t*Step);
                 m.Time = t*Step;
+                _effects.Begin(m.Time);
                 view.Present(new CarPose(0,0,0,0,speed,speed*t*Step),_course,0,0,m);
             }
             return _root.transform.Find("Roadster 1/Body").GetComponent<MeshRenderer>().sharedMaterial.GetVector("_Lean");
@@ -86,7 +89,7 @@ namespace RoadsterRace.Tests.EditMode
         [Test]
         public void WheelsSteerAndTheBodyLeansWithinTheWebsLimits()
         {
-            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_marks);
+            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_effects);
             var lean = Drive(view,1,_ => new CarMotion { Steering = 9, Acceleration = -30 });
             Assert.AreEqual(.43f,lean.w,.001f);
             Assert.AreEqual(.045f,lean.y,.001f);
@@ -106,7 +109,7 @@ namespace RoadsterRace.Tests.EditMode
         [Test]
         public void BrakeLampsAndTheLandingDipFollowTheRaceClock()
         {
-            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_marks);
+            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_effects);
             var material = _root.transform.Find("Roadster 1/Body").GetComponent<MeshRenderer>().sharedMaterial;
             Drive(view,1,_ => new CarMotion { Acceleration = -4 });
             Assert.Greater(material.GetFloat("_Brake"),.99f);
@@ -157,6 +160,83 @@ namespace RoadsterRace.Tests.EditMode
             Assert.AreEqual(RouteLine.Pace(0),colors[colors.Length-20]);
             line.Show(null);
             Assert.IsFalse(node.activeSelf);
+        }
+
+        private int Alive(Puffs.Kind kind, float time) => _effects.Puffs.Alive(0,kind,time);
+
+        [Test]
+        public void EachMoveOfTheCarMakesItsOwnEffectAndThePoolNeverGrows()
+        {
+            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_effects);
+            Drive(view,1,_ => new CarMotion());
+            Assert.AreEqual(0,_effects.Marks.Count(0)+Alive(Puffs.Kind.Puff,1)+Alive(Puffs.Kind.Jet,1),"plain driving leaves nothing");
+
+            Drive(view,1,_ => new CarMotion { Drifting = true });
+            Assert.That(_effects.Marks.Count(0),Is.InRange(24,34),"two marks for every .06 s");
+            Assert.That(Alive(Puffs.Kind.Puff,1),Is.InRange(15,50),"tire smoke");
+
+            Drive(view,1.5f,_ => new CarMotion { Thrust = true });
+            Assert.AreEqual(0,_effects.Marks.Count(0),"the clock went back: a clean road");
+            Assert.AreEqual(4,Alive(Puffs.Kind.Jet,1.5f));
+            Assert.That(Alive(Puffs.Kind.Puff,1.5f),Is.InRange(85,Puffs.PerCar));
+            Assert.AreEqual(0,Alive(Puffs.Kind.Puff,2.4f),"vapour clears within a second");
+
+            Drive(view,.5f,t => new CarMotion { HopAge = Mathf.Max(0,t-.1f), Airborne = t > .1f });
+            Assert.AreEqual(12,Alive(Puffs.Kind.Puff,.5f));
+            Assert.AreEqual(4,Alive(Puffs.Kind.Jet,.31f));
+            Assert.AreEqual(0,Alive(Puffs.Kind.Jet,.5f),"the Hop pulse is over");
+
+            Drive(view,.7f,t => new CarMotion { Airborne = t < .5f });
+            Assert.AreEqual(1,Alive(Puffs.Kind.Ring,.7f),"one ring for one landing");
+
+            Drive(view,1,_ => new CarMotion { Sand = .8f });
+            Assert.Greater(Alive(Puffs.Kind.Puff,1),6,"dust");
+
+            CarMotion.Reduced = true;
+            Drive(view,1,t => new CarMotion { Sand = .8f, Drifting = true, Thrust = true, Contacts = t > .5f ? 1 : 0 });
+            Assert.AreEqual(0,_effects.Marks.Count(0)+Alive(Puffs.Kind.Puff,1)+Alive(Puffs.Kind.Ring,1));
+            Assert.AreEqual(4,Alive(Puffs.Kind.Jet,1),"Thrust itself stays visible");
+        }
+
+        [Test]
+        public void ARecoveryBreaksTheTrailAndAPauseHoldsIt()
+        {
+            var view = new VehicleView(_root.transform,_course,0,_meshes,_parts,_car,_effects);
+            Drive(view,1,_ => new CarMotion { Drifting = true, Thrust = true });
+            int marks = _effects.Marks.Count(0), puffs = Alive(Puffs.Kind.Puff,1);
+            for (int i = 0; i < 60; i++)
+            {
+                _effects.Begin(1);
+                view.Present(new CarPose(0,0,20,0,20,20),_course,0,0,new CarMotion { Time = 1, Drifting = true, Thrust = true });
+            }
+            Assert.AreEqual(marks,_effects.Marks.Count(0));
+            Assert.AreEqual(puffs,Alive(Puffs.Kind.Puff,1));
+            // The car is put back 30 m away. No mark or vapour may cross the gap.
+            _effects.Begin(1.1f);
+            view.Present(new CarPose(30,0,20,0,20,20),_course,0,0,new CarMotion { Time = 1.1f, Drifting = true, Thrust = true, Recoveries = 1 });
+            Assert.AreEqual(marks,_effects.Marks.Count(0));
+            Assert.AreEqual(puffs,Alive(Puffs.Kind.Puff,1));
+        }
+
+        [Test]
+        public void ABusyRaceAllocatesNothingPerFrame()
+        {
+            var views = Enumerable.Range(0,4).Select(i => new VehicleView(_root.transform,_course,i,_meshes,_parts,_car,_effects)).ToArray();
+            float time = 0;
+            void Frame()
+            {
+                time += Step;
+                _effects.Begin(time);
+                for (int i = 0; i < 4; i++)
+                    views[i].Present(new CarPose(i*4,0,time*20,0,20,20*time),_course,i,0,new CarMotion
+                    {
+                        Time = time, Steering = 1, Acceleration = -3, Drifting = i < 2, Thrust = true, Sand = i > 2 ? .9f : 0,
+                        Airborne = time % 1 > .6f, HopAge = Mathf.Max(0,time % 1-.6f), Contacts = (int)(time*2),
+                    });
+                _effects.Flush();
+            }
+            for (int i = 0; i < 300; i++) Frame();
+            Assert.That(() => { for (int i = 0; i < 600; i++) Frame(); },Is.Not.AllocatingGCMemory());
         }
 
         [Test]

@@ -99,7 +99,11 @@ public static class UnityCapture
         Scene.enabled = false;
         var cars = Field<VehicleView[]>("_views");
         for (int i = 0; i < cars.Length; i++) { cars[i].Rest(); cars[i].Show(i < view.cars); }
+        var effects = Field<RaceEffects>("_effects");
+        effects.Clear();
         for (int t = 0; t < view.ticks; t++)
+        {
+            effects.Begin(view.start+t/60f);
             for (int i = 0; i < view.cars; i++)
             {
                 int k = i*view.ticks+t;
@@ -109,7 +113,8 @@ public static class UnityCapture
                     Thrust = view.car_thrust[k] > 0, Drifting = view.car_drift[k] > 0, Airborne = view.car_y[k] > .01f,
                 });
             }
-        Field<GroundMarks>("_marks").Flush();
+        }
+        effects.Flush();
         var route = Field<RouteLine>("_route");
         Scene.Touches.Discard();
         for (int i = 0; view.stroke_x != null && i < view.stroke_x.Length; i++)

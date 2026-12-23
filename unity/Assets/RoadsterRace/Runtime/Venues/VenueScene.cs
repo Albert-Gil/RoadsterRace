@@ -62,6 +62,8 @@ namespace RoadsterRace.Runtime.Venues
 
         private readonly List<Object> _owned = new List<Object>();
         public Header Data { get; private set; }
+        /// <summary>The height of the sea or lake, where the circuit has one.</summary>
+        public float? Water { get; private set; }
 
         public static VenueScene Load(string circuit, Transform parent)
         {
@@ -85,6 +87,7 @@ namespace RoadsterRace.Runtime.Venues
             var movers = new Transform[Data.cruises.Length];
             foreach (var part in Data.meshes)
             {
+                if (part.name == "open-water") Water = part.high[1];
                 int stride = part.wave ? 36 : part.uv ? 28 : 20;
                 bool wide = part.vertices > 65535;
                 var mesh = new Mesh { name = part.name };

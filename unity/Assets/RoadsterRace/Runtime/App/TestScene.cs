@@ -31,13 +31,14 @@ namespace RoadsterRace.Runtime.App
         private readonly ReplayAudio _audio;
         private readonly ReplayHud _hud;
         private readonly RouteLine _route;
-        private readonly GroundMarks _marks;
+        private readonly RaceEffects _effects;
         private readonly Camera _camera;
         private readonly MobileRendering _rendering;
         private readonly DiagnosticsOverlay _stats;
         private readonly RaceView _race;
         private SceneMeshes _scenery;
         private Transform _venue;
+        private float _water;
         private Replay _replay;
         private RaceScript _script;
         private Transform _gate;
@@ -73,11 +74,11 @@ namespace RoadsterRace.Runtime.App
             LoadCircuit(false);
             var car = _assets.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
             var whole = CarMesh.Join(_assets,car);
-            _marks = new GroundMarks(_root,_assets,_views.Length);
-            for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,whole,_marks);
+            _effects = new RaceEffects(_root,_assets,_views.Length,Course.scale) { Water = _water };
+            for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,whole,_effects);
             _route = new RouteLine(_root,_assets);
             _audio = new ReplayAudio(root);
-            _race = new RaceView(_views,_route,_marks,_audio);
+            _race = new RaceView(_views,_route,_effects,_audio);
             _hud = new ReplayHud(_assets);
             _stats = DiagnosticsRecorder.Instance?.GetComponent<DiagnosticsOverlay>();
             Reframe();
@@ -89,7 +90,7 @@ namespace RoadsterRace.Runtime.App
             SetGameplay(true);
             _rendering.Dispose();
             _scenery.Dispose();
-            _marks.Dispose();
+            _effects.Dispose();
             _assets.Dispose();
         }
 
@@ -109,7 +110,7 @@ namespace RoadsterRace.Runtime.App
             _route.Refresh(Touches,_length);
             if (_gate) _gate.gameObject.SetActive(false);
             foreach (var view in _views) view.Show(false);
-            _marks.Flush();
+            _effects.Flush();
             _audio.Motor(0);
         }
 
@@ -177,7 +178,8 @@ namespace RoadsterRace.Runtime.App
             }
             else
             {
-                VenueScene.Load(Course.id,_venue);
+                _water = VenueScene.Load(Course.id,_venue).Water ?? 0;
+                if (_effects != null) _effects.Water = _water;
                 _gate = Add(IslandGeometry.TouchGate(Course));
             }
             _elapsed = 0;
@@ -257,7 +259,7 @@ namespace RoadsterRace.Runtime.App
             CarCount = cars;
             _elapsed = 0;
             for (int i = 0; i < _views.Length; i++) _views[i].Show(i < cars);
-            _marks.Flush();
+            _effects.Flush();
             if (Live != null) SetLive(true);
             else RecordSetup();
         }
@@ -381,7 +383,7 @@ namespace RoadsterRace.Runtime.App
             if (Corpus.Poll()) SetGameplay(true);
             if (Live != null) PresentLive();
             else PresentReplay();
-            _marks.Flush();
+            _effects.Flush();
             if (_route.Refresh(Touches,_length)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
             if (_gate) _gate.gameObject.SetActive(!Touches.Held(Control.Drawing));
         }
@@ -389,6 +391,7 @@ namespace RoadsterRace.Runtime.App
         private void PresentReplay()
         {
             if (!_paused) _elapsed = (_elapsed + Time.deltaTime) % _replay.Duration;
+            _effects.Begin((float)_elapsed);
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = _replay.Sample(i,_elapsed);
@@ -407,10 +410,12 @@ namespace RoadsterRace.Runtime.App
                 _droppedSeconds = Live.DroppedSeconds;
             }
             SetGameplay(Live.Phase != RacePhase.Results);
+            float seconds = Live.Host.Tick/60f;
+            _effects.Begin(seconds);
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = Live.Pose(i);
-                _views[i].Present(pose,Course,_script.Queries,CarMotion.Of(Live.Host.Race.Cars[i].State));
+                _views[i].Present(pose,Course,_script.Queries,CarMotion.Of(Live.Host.Race.Cars[i].State,seconds));
                 if (i == 0) _audio.Motor(Live.Phase == RacePhase.Racing ? pose.Speed : 0);
             }
         }

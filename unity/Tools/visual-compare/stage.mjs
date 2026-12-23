@@ -30,7 +30,7 @@ export function moments(race, tick, staged = [], thrustSeconds = .7) {
       out.speed.push(v); out.distance.push(distance += v / 60);
       out.steering.push(turn(at('yaw', a, 1000), at('yaw', b, 1000)) * 60 / (b - a));
       out.acceleration.push((speed(b) - speed(a)) * 60 / (b - a));
-      out.hopAge.push(hop && y > .01 ? (t - hop.tick) / 60 : -1);
+      out.hopAge.push(hop && y > .01 ? Math.max(.001, (t - hop.tick) / 60) : 0);
       out.thrust.push(presses.some(p => p.ability === 'thrust' && p.tick <= t && t < p.tick + thrustSeconds * 60) ? 1 : 0);
       out.sand.push(extra.sand ?? 0); out.drift.push(extra.drift ? 1 : 0);
     }

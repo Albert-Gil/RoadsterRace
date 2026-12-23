@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    /// <summary>One car: its place on the ground, its wheels, its lean and its brake lamps.</summary>
+    /// <summary>One car: its place on the ground, its wheels, its lean, its brake lamps, and the effects it makes.</summary>
     public sealed class VehicleView
     {
         private static readonly int PaintId = Shader.PropertyToID("_Paint"), FinishId = Shader.PropertyToID("_Finish"), Spin = Shader.PropertyToID("_Spin"),
@@ -14,7 +14,7 @@ namespace RoadsterRace.Runtime.Newport
         private const float ImpactSeconds = .22f;
         private readonly Transform _root;
         private readonly Material _material;
-        private readonly GroundMarks _marks;
+        private readonly RaceEffects _effects;
         private readonly Vector4 _radii;
         private readonly Vector3[] _tyres = new Vector3[4];
         private readonly float _lift, _scale;
@@ -26,10 +26,10 @@ namespace RoadsterRace.Runtime.Newport
         private int _contacts;
         public readonly Color Paint;
 
-        public VehicleView(Transform parent, Course course, int seat, SceneMeshes meshes, SceneMeshes.Part[] parts, Mesh car, GroundMarks marks)
+        public VehicleView(Transform parent, Course course, int seat, SceneMeshes meshes, SceneMeshes.Part[] parts, Mesh car, RaceEffects effects)
         {
             _seat = seat;
-            _marks = marks;
+            _effects = effects;
             ColorUtility.TryParseHtmlString(course.paints[seat], out Paint);
             _material = meshes.Own(new Material(Resources.Load<Shader>("Newport/Car")));
             _material.SetVector(PaintId,Paint.linear);
@@ -49,10 +49,12 @@ namespace RoadsterRace.Runtime.Newport
             }
         }
 
+        public bool Shown => _root.gameObject.activeSelf;
+
         public void Show(bool visible)
         {
             _root.gameObject.SetActive(visible);
-            if (!visible) _marks.Hide(_seat);
+            if (!visible) _effects.Hide(_seat);
         }
 
         /// <summary>Forgets the last car position: a new race or replay starts level.</summary>
@@ -100,7 +102,11 @@ namespace RoadsterRace.Runtime.Newport
             _root.SetPositionAndRotation(new Vector3(pose.X,pose.Y+lift,pose.Z),nose);
             // On flat ground the car's height is its clearance. On terrain only a car in flight is above it.
             float clearance = Mathf.Max(0,pose.Y+lift-ground-.02f);
-            _marks.Shade(_seat,new Vector3(pose.X,ground,pose.Z),rotation,clearance > .3f ? clearance : 0);
+            var below = new Vector3(pose.X,ground,pose.Z);
+            // The rear tires, on the ground below the car.
+            Vector3 left = _tyres[2], right = _tyres[3];
+            left.y = right.y = .02f;
+            _effects.Present(_seat,pose,motion,new Vector3(pose.X,pose.Y+lift,pose.Z),nose,below,clearance > .3f ? clearance : 0,below+rotation*left,below+rotation*right);
             Vector4 spin = default;
             for (int i = 0; i < 4; i++) spin[i] = pose.Distance / _radii[i] % (2*Mathf.PI);
             _material.SetVector(Spin,spin);

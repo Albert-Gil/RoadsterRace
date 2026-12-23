@@ -92,7 +92,7 @@ async function captureWeb() {
           vehicle.reducedMotion = { matches: false };
           vehicle.clearEffects();
           car.x.forEach((x, k) => vehicle.update({ x, y: car.y[k], z: car.z[k], heading: car.heading[k], airborne: car.y[k] > .01, shadowY: 0, supportY: 0,
-            hopAge: car.hopAge[k] < 0 ? undefined : car.hopAge[k] }, car.speed[k], !!car.thrust[k], start + k / 60, car.sand[k], !!car.drift[k], car.steering[k], car.acceleration[k]));
+            hopAge: car.hopAge[k] === 0 ? undefined : car.hopAge[k] }, car.speed[k], !!car.thrust[k], start + k / 60, car.sand[k], !!car.drift[k], car.steering[k], car.acceleration[k]));
         });
       }, { ...moment, paints });
       if (moment) await page.waitForFunction(() => window.__roadster.getGraphics().renderReady);

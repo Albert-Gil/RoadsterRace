@@ -16,25 +16,23 @@ namespace RoadsterRace.Runtime.Vehicles
         public float Steering, Acceleration, Pitch;
         /// <summary>How much of the car is on sand, from 0 to 1.</summary>
         public float Sand;
-        /// <summary>Seconds since the Hop that the car is flying from, or less than zero.</summary>
+        /// <summary>Seconds since the Hop that the car is flying from, or zero.</summary>
         public float HopAge;
-        /// <summary>Metres per second, up.</summary>
-        public float Climb;
-        public bool Thrust, Drifting, Airborne, Water;
+        public bool Thrust, Drifting, Airborne;
         /// <summary>Contacts and recoveries so far. An effect starts when a count goes up.</summary>
         public int Contacts, Recoveries;
 
-        public static CarMotion Of(RaceState s) => new CarMotion
+        /// <param name="seconds">The race clock: a finished car's own time stands still.</param>
+        public static CarMotion Of(RaceState s, float seconds) => new CarMotion
         {
-            Time = (float)s.Time,
+            Time = seconds,
             Steering = (float)s.SteeringRate,
             Acceleration = (float)s.Acceleration,
             Pitch = Nose(s),
             Sand = (float)s.SandAmount,
-            HopAge = s.FlightOrigin == "hop" ? (float)(s.Time-s.FlightStartedAt) : -1,
-            Climb = (float)s.VerticalVelocity,
+            HopAge = s.FlightOrigin == "hop" ? Mathf.Max(.001f,(float)(s.Time-s.FlightStartedAt)) : 0,
             Thrust = !s.Finished && s.Time < s.ThrustUntil,
-            Drifting = s.Drifting,
+            Drifting = !s.Finished && s.Drifting,
             Airborne = s.Movement == "airborne",
             Contacts = (int)s.CollisionCount,
             Recoveries = (int)s.RecoveryCount,
@@ -61,7 +59,6 @@ namespace RoadsterRace.Runtime.Vehicles
                 Steering = Mathf.DeltaAngle(a.Heading*Mathf.Rad2Deg,b.Heading*Mathf.Rad2Deg)*Mathf.Deg2Rad/span,
                 Acceleration = (b.Speed-a.Speed)/span,
                 Airborne = replay.Sample(car,seconds).Y > .05f,
-                HopAge = -1,
             };
         }
     }
