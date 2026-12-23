@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
 Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 implementation task may start until the owner accepts the gameplay
-gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it. **Owner-approved acceleration amendment 2026-12-23 (U3.0.2, Q228):** [temporary schedule and effort window](#acceleration-window-through-2027-01-04-q228); the existing quality gates are unchanged.
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Accepted 2026-12-23 ([Q227 A](../../benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227)): this condition is met.** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it. **Owner-approved acceleration amendment 2026-12-23 (U3.0.2, Q228):** [temporary schedule and effort window](#acceleration-window-through-2027-01-04-q228); the existing quality gates are unchanged.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -223,11 +223,11 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 ### Target dates and temporary routing
 
-Calendar targets, not acceptance deadlines. Based on the 100 recent commits examined on 23 December (12 substantive engineering/review turns over approximately 33 hours, median claim-to-release about 65 minutes). The accelerated target allows for larger graphics work, review corrections, build availability and owner sessions; it assumes Q227 is accepted promptly. The gate passed all measured limits but the owner decision is open. If dependencies slip, move dates forward rather than waive checks. Target full U3 2–3 January; 4 January is a contingency day, not an unconditional release date. No U4–U7 commitment is implied.
+Calendar targets, not acceptance deadlines. Based on the 100 recent commits examined on 23 December (12 substantive engineering/review turns over approximately 33 hours, median claim-to-release about 65 minutes). The accelerated target allows for larger graphics work, review corrections, build availability and owner sessions; it assumes Q227 is accepted promptly. The gate passed all measured limits and the owner accepted it on 23 December (Q227 A). If dependencies slip, move dates forward rather than waive checks. Target full U3 2–3 January; 4 January is a contingency day, not an unconditional release date. No U4–U7 commitment is implied.
 
 | Target (CET) | Task(s) / work | Temporary preferred agent / effort |
 | --- | --- | --- |
-| 23 Dec | U2.1-G.3 result already recorded; owner Q227 acceptance remains; PM queues U3 after acceptance | Owner; PM Opus 5.6 High |
+| 23 Dec | U2.1-G.3 done, gate accepted (Q227 A); PM queues U3 | Owner; PM Opus 5.6 High |
 | 23 Dec | U3.1.1 TypeScript reference vectors | Codex Sol 6.2 High |
 | 23 Dec | AUD-01.1.6 + AUD-01.1.2 Core allocations and checkpoint evidence | Claude Opus 5.6 XHigh |
 | 24 Dec | U3.1.2 + U3.1.3 phase machine and interactive host | Claude Opus 5.6 XHigh |

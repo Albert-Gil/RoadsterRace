@@ -1226,7 +1226,7 @@ The app did not change and no iPhone ran anything: U2.1-G and U2.0.2.3 stay open
 
 ## U2.1-G.3 gate result (2026-12-23)
 
-**The checker reports `ALL LIMITS MET` on four valid iPhone recordings; none has to be repeated. The gate is not accepted: the owner decides (Q227).**
+**The checker reports `ALL LIMITS MET` on four valid iPhone recordings; none has to be repeated. The owner accepted the gate the same day (Q227 A).**
 Figures, limits and comparisons are in the [benchmark record](../../benchmarks/2026-12-23-u2-1-g-gate.md); this section says what was checked and how.
 
 - **U2.1-G.** iPhone 16 Pro Max, iOS 27.2.1: 781.5 s of gameplay, 59.994 fps, p95 and p99 16.668 ms, 304.5 MiB sustained, nominal thermal state, no memory warning, cold launches
