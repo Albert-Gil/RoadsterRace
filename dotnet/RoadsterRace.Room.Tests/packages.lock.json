@@ -87,6 +87,12 @@
           "xunit.extensibility.core": "[2.9.3]"
         }
       },
+      "roadsterrace.bots": {
+        "type": "Project",
+        "dependencies": {
+          "RoadsterRace.Room": "[1.0.0, )"
+        }
+      },
       "roadsterrace.core": {
         "type": "Project"
       },

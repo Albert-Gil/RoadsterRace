@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NET-03.1.4: headless players for the prototype race server. They share the message types with it, but read and write JSON
+    with their own code, so that an error on one side cannot hide on the other.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>RoadsterRace.Bots</RootNamespace>
+    <AssemblyName>RoadsterRace.Bots</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../RoadsterRace.Server/FineTimer.cs" Link="FineTimer.cs" />
+    <ProjectReference Include="../RoadsterRace.Room/RoadsterRace.Room.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RoadsterRace.Room.Tests" />
+  </ItemGroup>
+</Project>

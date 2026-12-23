@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Threading.Tasks;
+using RoadsterRace.Bots;
+using RoadsterRace.Server;
+using Xunit;
+
+namespace RoadsterRace.Room.Tests
+{
+    /// <summary>
+    /// NET-03.1.4: the bots. Their JSON is their own, so reading with one side and writing with the other checks both. In virtual
+    /// time a room and its bots exchange bytes without sockets; one or two messages are then falsified, and the bots must notice.
+    /// </summary>
+    public sealed class BotTests
+    {
+        private static readonly VersionSet Versions = VersionSet.Of(Fixtures.Newport);
+        private static readonly RecordedRace Two = RecordedRace.Load("coastal-launch-2p-1l");
+
+        private static byte[] Utf8(JsonNode json) => JsonSerializer.SerializeToUtf8Bytes(json);
+
+        // ---- The examples.
+
+        [Fact]
+        public void BothSidesOfTheJsonAgreeOnEveryValidExample()
+        {
+            int fromServer = 0, fromClient = 0;
+            foreach (var (name, example) in MessageJsonTests.Examples("valid"))
+            {
+                byte[] again;
+                if (MessageJsonTests.ServerTypes.Contains((string)example["t"]))
+                {
+                    var message = BotMessages.Read(Utf8(example), out string problem);
+                    Assert.Equal((name, null), (name, problem));
+                    again = ServerMessageWriter.Write(message);
+                    fromServer++;
+                }
+                else { again = BotMessages.Write(ClientMessageReader.Read(Utf8(example), Versions, out _)); fromClient++; }
+                Assert.True(JsonNode.DeepEquals(example, JsonNode.Parse(again)), name);
+            }
+            Assert.Equal((11, 8), (fromServer, fromClient));
+        }
+
+        [Fact]
+        public void RefusesEveryInvalidStartAndCheckpointExample()
+        {
+            var refused = new List<string>();
+            foreach (var (name, example) in MessageJsonTests.Examples("invalid"))
+            {
+                string type = (string)example["message"]["t"], detail = (string)example["detail"];
+                if (!MessageJsonTests.ServerTypes.Contains(type)) continue;
+                var message = BotMessages.Read(Utf8(example["message"]), out string problem);
+                if (example["needs"] != null)
+                {
+                    Assert.Null(problem);
+                    problem = Replay.RestoreProblem((Checkpoint)message, Fixtures.Scratch(Two.Circuit, Two.Lines, Two.Laps, Two.GridRotation));
+                }
+                Assert.Equal((name, detail), (name, problem));
+
+                // The same message in the middle of a race: dropped, and asked for again once.
+                if (type == "finish") continue;
+                var race = new VirtualRace(Two);
+                race.Run(untilTick: 40);
+                var bot = race.Bots[0];
+                int events = bot.Segments[0].Events.Count;
+                for (int i = 0; i < 2; i++) bot.Receive(Utf8(example["message"]), race.Now);
+                Assert.Equal((2, 1, 1, events), (bot.Rejected, bot.Resyncs, bot.Segments.Count, bot.Segments[0].Events.Count));
+                refused.Add(type);
+            }
+            Assert.Equal((17, 4), (refused.Count(t => t == "checkpoint"), refused.Count(t => t == "start")));
+        }
+
+        // ---- Virtual time.
+
+        /// <summary>One room and its bots, one boundary per tick, with every message as bytes. Presses always arrive in time.</summary>
+        private sealed class VirtualRace
+        {
+            private readonly RaceRoom room;
+            private readonly List<RoomInput> next = new List<RoomInput>();
+            private readonly int[] connection;
+            private int lastConnection;
+            public readonly BotClient[] Bots;
+            public readonly RecordedRace Race;
+            public double Now;
+            /// <summary>Changes, replaces (or drops, with null) a message to a bot.</summary>
+            public Func<int, JsonObject, JsonObject> Tamper = (_, m) => m;
+
+            public VirtualRace(RecordedRace race)
+            {
+                Race = race;
+                room = new RaceRoom(new RoomSetup("CODE", Fixtures.Newport, race.Lines.Length, race.Laps, race.GridRotation));
+                Bots = race.Lines.Select((line, seat) => new BotClient(Fixtures.Newport, line, race.Presses.Where(p => p.Seat == seat).Select(p => (p.Tick, p.Ability)))).ToArray();
+                connection = new int[Bots.Length];
+                for (int i = 0; i < Bots.Length; i++) { Bots[i].Enter("CODE"); connection[i] = ++lastConnection; }
+            }
+
+            public long Tick => room.Race == null ? -1 : (long)room.Race.Tick;
+
+            public void Drop(int bot) { next.Add(RoomInput.Dropped(connection[bot])); connection[bot] = 0; }
+            public void Return(int bot) { Bots[bot].Return(); connection[bot] = ++lastConnection; }
+
+            public void Step()
+            {
+                Now += 1000.0 / 60;
+                for (int i = 0; i < Bots.Length; i++)
+                {
+                    if (connection[i] == 0) continue;
+                    Bots[i].Run(Now);
+                    while (Bots[i].TryTake(out var message))
+                        next.Add(RoomInput.Received(connection[i], ClientMessageReader.Read(BotMessages.Write(message), Versions, out _)));
+                }
+                var batch = next.ToArray();
+                next.Clear();
+                var output = room.Advance(batch);
+                foreach (var job in output.Jobs) { job.Run(); next.Add(RoomInput.Checked(job)); }
+                foreach (var sent in output.Sent)
+                {
+                    int bot = Array.IndexOf(connection, sent.Connection);
+                    if (bot < 0) continue;
+                    var message = Tamper(bot, JsonNode.Parse(ServerMessageWriter.Write(sent.Message)).AsObject());
+                    if (message != null) Bots[bot].Receive(Utf8(message), Now);
+                }
+            }
+
+            public void Run(long untilTick = long.MaxValue) { while (Tick < untilTick && !room.Finished) Step(); }
+
+            public List<string> Verify(out Counts counts, out List<Dictionary<long, string>> hashes)
+            {
+                counts = new Counts();
+                hashes = new List<Dictionary<long, string>>();
+                var problems = new List<string>();
+                foreach (var bot in Bots)
+                {
+                    problems.AddRange(bot.Problems);
+                    foreach (var segment in bot.Segments) hashes.Add(Replay.Check(segment, bot.Identity.Seat, Fixtures.Newport, problems, counts));
+                }
+                return problems;
+            }
+        }
+
+        [Fact]
+        public void BotsRepeatTheRecordingAndConfirmEverythingAcrossAReconnect()
+        {
+            var race = new VirtualRace(RecordedRace.Load("coastal-launch-5p-1l"));
+            // Away between two of its presses, so that none is lost.
+            var own = race.Race.Presses.Where(p => p.Seat == 2).Select(p => p.Tick).ToArray();
+            long gap = own.Zip(own.Skip(1)).First(g => g.Second - g.First > 60).First;
+            race.Run(gap + 5);
+            race.Drop(2);
+            for (int i = 0; i < 20; i++) race.Step();
+            race.Return(2);
+            race.Run();
+            Assert.Empty(race.Verify(out var counts, out var hashes));
+            Assert.Equal(race.Race.Presses.Count, race.Bots.Sum(b => b.OnTime));
+            Assert.Equal(6, hashes.Count);
+            foreach (var known in hashes) Assert.All(known, k => Assert.Equal(race.Race.Hash(k.Key), k.Value));
+            Assert.Equal(race.Race.Ticks + 1, hashes[0].Count);
+            Assert.InRange(hashes[3].Count, race.Race.Ticks - gap - 40, race.Race.Ticks - gap - 20);
+            Assert.Equal((5, race.Race.Presses.Count), (counts.Finishes, counts.Outcomes));
+            Assert.InRange(counts.Checksums, 5 * (race.Race.Ticks / 30) - 1, 5 * (race.Race.Ticks / 30));
+        }
+
+        [Theory]
+        [InlineData("checksum", "another checksum at tick 600")]
+        [InlineData("press-result", "press result unavailable instead of fired")]
+        [InlineData("finish", "other standings")]
+        [InlineData("relay lost", "another checksum")]
+        [InlineData("relay ability", "another checksum")]
+        [InlineData("relay tick", "another checksum")]
+        [InlineData("pending", "checkpoint at tick 300: other pending presses")]
+        [InlineData("acks", "checkpoint at tick 300: an older sequence")]
+        public void NoticesOneFalseMessage(string what, string problem)
+        {
+            int changed = 0;
+            var race = new VirtualRace(Two);
+            race.Tamper = (bot, m) =>
+            {
+                if (bot != 0 || changed > 0 || (string)m["t"] != what.Split(' ')[0] && !(what == "pending" || what == "acks")) return m;
+                switch (what)
+                {
+                    case "checksum": if ((long)m["tick"] != 600) return m; m["hash"] = "0123456789abcdef"; break;
+                    case "press-result": m["outcome"] = "unavailable"; break;
+                    case "finish": m["standings"][1]["progressCm"] = (long)m["standings"][1]["progressCm"] + 1; break;
+                    case "relay lost": m = null; break;
+                    case "relay ability": m["ability"] = (string)m["ability"] == "hop" ? "thrust" : "hop"; break;
+                    case "relay tick": m["tick"] = (long)m["tick"] + 1; break;
+                    default:
+                        if ((string)m["t"] != "checkpoint") return m;
+                        // The recording has a press at tick 300, which this checkpoint must list.
+                        if (what == "pending") m["pending"] = new JsonArray();
+                        else { m["pending"] = new JsonArray(); foreach (var ack in m["acks"].AsArray()) ack["sequence"] = 0; }
+                        break;
+                }
+                changed++;
+                return m;
+            };
+            race.Run();
+            var problems = race.Verify(out _, out _);
+            Assert.Equal(1, changed);
+            Assert.Contains(problems, p => p.StartsWith(problem, StringComparison.Ordinal));
+        }
+
+        [Fact]
+        public void ABadBootstrapIsNeverPlayedAndItsReplacementIs()
+        {
+            var race = new VirtualRace(Two);
+            race.Run(320);
+            race.Drop(1);
+            for (int i = 0; i < 10; i++) race.Step();
+            bool falsified = false;
+            race.Tamper = (bot, m) =>
+            {
+                if (bot != 1 || falsified || (string)m["t"] != "checkpoint") return m;
+                Assert.Equal("bootstrap", (string)m["reason"]);
+                falsified = true;
+                // One bit of the state; the hash still says what it should be.
+                byte[] state = Convert.FromBase64String((string)m["state"]);
+                state[^10] ^= 1;
+                m["state"] = Convert.ToBase64String(state);
+                return m;
+            };
+            race.Return(1);
+            race.Step();
+            Assert.True(falsified);
+            Assert.False(race.Bots[1].HasRace);
+            race.Run();
+            Assert.Equal("resync", race.Bots[1].Segments[1].Bootstrap.Reason);
+            Assert.Equal("checkpoint: restore", Assert.Single(race.Verify(out _, out var hashes)));
+            foreach (var known in hashes) Assert.All(known, k => Assert.Equal(hashes[0][k.Key], k.Value));
+        }
+    }
+
+    /// <summary>Whole races in real time, over sockets, with the server's own threads.</summary>
+    [Collection(SocketCollection.Name)]
+    public sealed class RealTimeTests
+    {
+        [Fact]
+        public async Task RacesWithASlowReaderAndReconnectsMatchEverywhere()
+        {
+            var recordings = Recordings.Load(AppContext.BaseDirectory);
+            RaceScript Script(string kind, string id, Action<BotScript[]> change)
+            {
+                var recording = recordings.Races.Single(r => r.Id == id);
+                var bots = recording.Lines.Select((line, seat) => new BotScript { Line = line, Presses = recording.Presses[seat] }).ToArray();
+                change(bots);
+                return new RaceScript { Kind = kind, Recording = recording, Bots = bots, Seed = id.Length };
+            }
+            var log = new StringWriter();
+            await using var server = await RaceServer.StartAsync(new ServerOptions { Port = 0 }, RaceServer.LoadTrack(), log);
+            var races = new[]
+            {
+                Script("steady", "coastal-launch-2p-1l", _ => { }),
+                Script("slow-reader", "coastal-launch-3p-1l", bots => bots[1].Network.ReadPause = 200),
+                Script("joint-reconnect", "coastal-launch-5p-1l", bots => { foreach (var bot in bots) bot.Drops = new[] { (400L, 800) }; }),
+                Script("delay", "coastal-launch-2p-1l-hazard", bots =>
+                {
+                    foreach (var bot in bots) { bot.Network.RoundTrip = 80; bot.Network.Jitter = 20; }
+                    bots[1].Drops = new[] { (200L, 300), (700L, 1500) };
+                }),
+            }.Select(script => new BotRace(new Uri(server.Address), recordings.Track, script)).ToArray();
+            await Task.WhenAll(races.Select(race => race.Play()));
+            var reports = races.Select(race => race.Verify()).ToArray();
+
+            // How many presses were on time depends on the machine; that everybody computed the same race does not.
+            foreach (var report in reports) { Assert.Empty(report.Problems); Assert.True(report.Finished); }
+            Assert.Equal(new[] { 0, 0, 5, 2 }, reports.Select(r => r.Reconnects));
+            Assert.All(reports, r => Assert.Equal(0, r.CutByServer));
+            Assert.Equal(4, server.Parts.Stats.RacesFinished);
+            Assert.Equal(0, server.Parts.Stats.RoomsFailed);
+            string written = JsonSerializer.Serialize(reports) + log;
+            foreach (var identity in races.SelectMany(race => race.Identities))
+                foreach (string secret in new[] { identity.SeatId, identity.SeatKey, identity.Room }) Assert.DoesNotContain(secret, written);
+        }
+    }
+}

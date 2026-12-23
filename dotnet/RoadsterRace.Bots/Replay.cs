@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Linq;
+using RoadsterRace.Core.Determinism;
+using RoadsterRace.Core.Geometry;
+using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Rules;
+using RoadsterRace.Core.Simulation;
+using RoadsterRace.Core.Track;
+using RoadsterRace.Room;
+
+namespace RoadsterRace.Bots
+{
+    /// <summary>Everything one connection received while racing, in order. After a reconnect it begins at the bootstrap checkpoint.</summary>
+    internal sealed class Segment
+    {
+        public Start Start;
+        /// <summary>Null for a connection that got the race from its beginning.</summary>
+        public Checkpoint Bootstrap;
+        public readonly List<ServerMessage> Events = new List<ServerMessage>();
+    }
+
+    /// <summary>What a replay compared.</summary>
+    internal sealed class Counts
+    {
+        public int Checksums, Checkpoints, Outcomes, Finishes;
+    }
+
+    /// <summary>The race as a client computes it: the lines of `start`, compiled here, and the presses the server relayed.</summary>
+    internal static class Replay
+    {
+        // A compiled route is never changed after it was made, and the recorded lines repeat from race to race.
+        private static readonly ConcurrentDictionary<string, Lazy<CompiledRoute>> Routes = new ConcurrentDictionary<string, Lazy<CompiledRoute>>();
+
+        public static LocalRace Race(Start start, TrackDefinition track)
+        {
+            var routes = start.Lines.Select(line => Routes.GetOrAdd(track.Id + line, _ => new Lazy<CompiledRoute>(() =>
+            {
+                var compiled = new RouteCompiler(track).Compile(DrawnLine.Decode(line, out string _));
+                return compiled.Ok ? compiled.Route : throw new FormatException("start: a line does not compile");
+            })).Value).ToArray();
+            return new LocalRace(routes, track, new TrackQueries(track), start.Laps, start.GridRotation);
+        }
+
+        /// <summary>Section 7.1, step 4: why a checkpoint may not be used, or null. Leaves the race at its tick.</summary>
+        public static string RestoreProblem(Checkpoint checkpoint, LocalRace scratch)
+        {
+            try { CompactCheckpoint.Restore(scratch, Convert.FromBase64String(checkpoint.State)); }
+            catch (FormatException) { return "restore"; }
+            if (scratch.Hash() != checkpoint.Hash) return "hash";
+            if (scratch.Tick != checkpoint.Tick) return "state tick";
+            return scratch.Snapshot().Cars.Any(car => car.QueuedHop || car.QueuedThrust) ? "queued press in state" : null;
+        }
+
+        /// <summary>
+        /// Plays one connection's race again and compares every checksum, checkpoint, press result and the standings. Adds what
+        /// does not match to <paramref name="problems"/>. Returns the hash of each tick, from the first one it knows.
+        /// </summary>
+        public static Dictionary<long, string> Check(Segment segment, int seat, TrackDefinition track, List<string> problems, Counts counts)
+        {
+            var hashes = new Dictionary<long, string>();
+            var race = Race(segment.Start, track);
+            var scratch = Race(segment.Start, track);
+            var acks = new long[segment.Start.Lines.Count];
+            var waiting = new List<PendingPress>();
+            var outcomes = new Dictionary<(Ability, long Sequence), string>();
+            if (segment.Bootstrap != null)
+            {
+                if (RestoreProblem(segment.Bootstrap, race) is string bad) { problems.Add("bootstrap: " + bad); return hashes; }
+                acks = segment.Bootstrap.Acks.ToArray();
+                waiting.AddRange(segment.Bootstrap.Pending);
+            }
+            hashes[(long)race.Tick] = race.Hash();
+
+            // False, with a problem, when the race ends before the tick.
+            bool PlayTo(long tick, string what)
+            {
+                while (race.Tick < tick)
+                {
+                    long now = (long)race.Tick;
+                    var due = waiting.Where(p => p.Tick == now).OrderBy(p => p.Seat).ThenBy(p => p.Ability == Ability.Hop ? 0 : 1).ToList();
+                    waiting.RemoveAll(p => p.Tick == now);
+                    foreach (var p in due) { if (p.Ability == Ability.Hop) race.PressHop(p.Seat); else race.PressThrust(p.Seat); }
+                    race.Step();
+                    race.DrainEvents();
+                    foreach (var p in due.Where(p => p.Seat == seat)) outcomes[(p.Ability, p.Sequence)] = race.Cars[seat].TakeOutcome(p.Ability == Ability.Hop ? "hop" : "thrust") ?? "unavailable";
+                    if (race.Tick == now) { problems.Add($"{what} for tick {tick}, but the race ended at {now}"); return false; }
+                    hashes[(long)race.Tick] = race.Hash();
+                }
+                if (race.Tick == tick) return true;
+                problems.Add($"{what} for tick {tick} after tick {race.Tick}");
+                return false;
+            }
+
+            foreach (var message in segment.Events)
+            {
+                switch (message)
+                {
+                    case Relay r:
+                        if (r.Tick < race.Tick) { problems.Add($"relay for tick {r.Tick} after tick {race.Tick}"); return hashes; }
+                        if (r.Sequence <= acks[r.Seat]) problems.Add($"relay of sequence {r.Sequence} after {acks[r.Seat]}");
+                        acks[r.Seat] = r.Sequence;
+                        waiting.Add(new PendingPress(r.Seat, r.Ability, r.Sequence, r.Tick));
+                        break;
+                    case PressResult r when r.Outcome == "fired" || r.Outcome == "recharging" || r.Outcome == "unavailable":
+                        if (!PlayTo(r.Tick + 1, "press result")) return hashes;
+                        outcomes.TryGetValue((r.Ability, r.Sequence), out string own);
+                        if (own != r.Outcome) problems.Add($"press result {r.Outcome} instead of {own ?? "none"} at tick {r.Tick}");
+                        counts.Outcomes++;
+                        break;
+                    case Checksum c:
+                        if (!PlayTo(c.Tick, "checksum")) return hashes;
+                        if (hashes[c.Tick] != c.Hash) problems.Add($"another checksum at tick {c.Tick}");
+                        counts.Checksums++;
+                        break;
+                    case Checkpoint c:
+                        if (!PlayTo(c.Tick, "checkpoint")) return hashes;
+                        if (hashes[c.Tick] != c.Hash) problems.Add($"another checkpoint at tick {c.Tick}");
+                        if (RestoreProblem(c, scratch) is string wrong) problems.Add($"checkpoint at tick {c.Tick}: {wrong}");
+                        // Section 7.1, step 5: the presses it lists are exactly the relayed ones that have not acted yet.
+                        waiting.Sort((a, b) => BotMessages.Before(a, b) ? -1 : BotMessages.Before(b, a) ? 1 : 0);
+                        if (!waiting.Select(Text).SequenceEqual(c.Pending.Select(Text))) problems.Add($"checkpoint at tick {c.Tick}: other pending presses");
+                        for (int i = 0; i < acks.Length; i++) if (c.Acks[i] < acks[i]) problems.Add($"checkpoint at tick {c.Tick}: an older sequence");
+                        acks = c.Acks.ToArray();
+                        counts.Checkpoints++;
+                        break;
+                    case Finish f:
+                        if (!PlayTo(f.Tick, "finish")) return hashes;
+                        var places = new RaceStandings(race).Standings().Select(s => new FinishPlace(s.Player, s.Rank,
+                            s.Finished ? (long)SharedMath.Round(s.FinishTime.Value * 1000) : (long?)null, (long)SharedMath.Round(s.Progress * 100)));
+                        if (!race.Finished) problems.Add("finish before every car had finished");
+                        if (!places.Select(Text).SequenceEqual(f.Standings.Select(Text))) problems.Add("other standings");
+                        counts.Finishes++;
+                        break;
+                }
+            }
+            return hashes;
+        }
+
+        private static string Text(PendingPress p) => $"{p.Seat} {p.Ability} {p.Sequence} {p.Tick}";
+        internal static string Text(FinishPlace p) => $"{p.Seat} {p.Rank} {p.FinishMs} {p.ProgressCm}";
+    }
+}
