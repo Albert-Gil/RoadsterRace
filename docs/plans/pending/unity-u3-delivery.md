@@ -1,7 +1,7 @@
 # U3 · Native presentation delivery plan
 
-Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 task may start until the owner accepts the gameplay
-gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it.
+Status: **approved by the owner 2026-12-22 (Q199–Q204, all A).** Written in U3.0 (Q192 A). **No U3 implementation task may start until the owner accepts the gameplay
+gate [U2.1-G](unity-u2-delivery.md#u21-g-gate) (recorded in U2.1-G.3).** **Amended 2026-12-23 after the audit (Q216 A, Q218 A):** see the [amendment](#amendment-from-the-audit-aud-01113-and-aud-0115); the text below includes it. **Owner-approved acceleration amendment 2026-12-23 (U3.0.2, Q228):** [temporary schedule and effort window](#acceleration-window-through-2027-01-04-q228); the existing quality gates are unchanged.
 Parent: [native Unity migration](native-unity-migration.md#migration-packages-and-gates), package U3. Scope source:
 [parity matrix](../../unity/PARITY_MATRIX.md). Baseline: [ADR-0012](../../adr/0012-unity-ios-baseline.md). Evidence will go to `unity-u3-evidence.md`.
 
@@ -63,9 +63,9 @@ Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
 
 | Role | Owns in U3 |
 | --- | --- |
-| Unity | `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/Camera/**`, `Runtime/Diagnostics/**`, `Runtime/Determinism/**`, `Runtime/Plugins/**`, `Runtime/BootstrapInfo.cs`, `Scenes/**`, `Game/**`, `Core/Host/**`, `Editor/**`, all assembly definitions (`.asmdef`), `Art/Resources/Race/**`, `Art/Resources/Corpus/**`, `unity/Packages/**`, `unity/ProjectSettings/**`, `unity/Tools/**` except the baker, `dotnet/RoadsterRace.Game*/**`. In `Runtime/Newport/`: `Controls.cs`, `CourseView.cs`, `ReplayAudio.cs`, `ReplayHud.cs`. In `Art/Resources/Newport/`: the three `.mp3` files |
+| Unity | `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/Camera/**`, `Runtime/Diagnostics/**`, `Runtime/Determinism/**`, `Runtime/Plugins/**`, `Runtime/BootstrapInfo.cs`, `Scenes/**`, `Game/**`, `Core/Host/**`, `Editor/**`, all assembly definitions (`.asmdef`), `Art/Resources/Race/**`, `Art/Resources/Corpus/**`, `unity/Packages/**`, `unity/ProjectSettings/**`, `unity/Tools/**` except the baker and the visual-comparison helper (Q228), `dotnet/RoadsterRace.Game*/**`. In `Runtime/Newport/`: `Controls.cs`, `CourseView.cs`, `ReplayAudio.cs`, `ReplayHud.cs`. In `Art/Resources/Newport/`: the three `.mp3` files |
 | UX/UI | `Runtime/UI/**`, `Art/UI/**` |
-| Graphics | `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, `Settings/**`, `unity/Tools/venue-bake.mjs`, the rest of `Runtime/Newport/**` and the rest of `Art/Resources/Newport/**` |
+| Graphics | `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, `Settings/**`, `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare.mjs` and `unity/Tools/visual-compare/**` (U3.1.4.1, Q228), the rest of `Runtime/Newport/**` and the rest of `Art/Resources/Newport/**` |
 | Developer | `tools/native-vectors.ts`, `fixtures/native/**`, matching `tests/unit` |
 
 - A `.meta` file belongs to the owner of the file or folder beside it.
@@ -94,7 +94,8 @@ The rest of `Core/**` is closed in U3. A fault found there returns to Netcode wi
 | U3.1.1 | P0 · M | Developer · Sol-H | Record vectors from the TypeScript for all missing offline logic in one turn: drawing session, sectors, partial line, ramp warnings, lap recorder, progression, challenges, tournament resume, tutorial prompts, race-camera maths and save parsing. `tools/native-vectors.ts`, `fixtures/native/**`, `tests/unit`. | Two runs give identical files; every listed module has normal, edge and rejected cases; values that feed the compiler use the Q146 math twin; existing fixtures unchanged | – | Gate |
 | U3.1.2 | P0 · M | Unity · Opus-H | App shell: split `BootstrapInfo` into a composition root and an explicit phase machine for the 18 offline game phases plus diagnostics and error. Create the `Game` assembly with its .NET project and add `Game/**` and `fixtures/native/**` to the .NET workflow, which today watches only `Core`. `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, assembly definitions, `Game/**`, `dotnet/RoadsterRace.Game*/**`, `dotnet/RoadsterRace.slnx`, `.github/workflows/dotnet-core.yml`. | A test covers every allowed transition and rejects the others; existing Unity tests pass; Tahoe Live and Corpus still run; clean import and build with the new `Game` reference; a change in `Game/` alone starts the Linux tests and those tests are discovered | – | Gate |
 | U3.1.3 | P0 · M | Unity · Opus-H | Interactive race session: presses from any source, pause and resume, restart with the same lines, natural finish, event stream, compile and planning off the main thread. `Core/Host/**`, `Runtime/App/**`. | The 34 `solo-u2` races, fed through the human-press path, give the recorded hash at every compared tick; pausing at three points in a race changes no hash; no main-thread step over 16.7 ms from compiling or planning in the Editor | 080, 081, 083 | U3.1.2, [AUD-01.1.6](#core-turn-aud-0116-and-aud-0112) |
-| U3.1.4 | P0 · L | Graphics · Astra-M | General venue baker, piloted on Newport: run `buildScenery` in Node for a circuit ID and write meshes, colours, textures and a list of moving parts. Handle props that load late and canvas-drawn textures. `unity/Tools/venue-bake.mjs`, `Runtime/Venues/**`, `Art/Venues/**`. | `--check` reproduces every file; mesh names and triangle counts match the web scene, with each exclusion listed; Newport no longer needs hand-composed scenery. **If two of the listed gaps cannot be solved, stop and return to the PM** | – | Gate |
+| U3.1.4 | P0 · L | Graphics · Astra-H | General venue baker, piloted on Newport: run `buildScenery` in Node for a circuit ID and write meshes, colours, textures and a list of moving parts. Handle props that load late and canvas-drawn textures. `unity/Tools/venue-bake.mjs`, `Runtime/Venues/**`, `Art/Venues/**`. | `--check` reproduces every file; mesh names and triangle counts match the web scene, with each exclusion listed; Newport no longer needs hand-composed scenery; shared migration paths are reusable by the other circuits, with exclusions explicitly recorded. **If two of the listed gaps cannot be solved, stop and return to the PM** | – | Gate |
+| U3.1.4.1 | P0 · S | Graphics · Astra-H | In the U3.1.4 turn, automate repeatable web/Unity side-by-side capture and assembly using the existing capture/test facilities: a manifest records circuit, camera pose, dimensions, Medium tier and drawing/racing phase; use `unity/Tools/visual-compare.mjs`, `unity/Tools/visual-compare/**` and existing Graphics-owned files. No shipped web changes, new packages or extra hosted IPA. | Two Newport runs of available scenes produce comparable capture pairs and matching metadata (repeat for drawing and racing phases when those screens exist in U3.2); missing/mismatched captures fail explicitly; screenshots and exclusions are available for the owner, with artefacts under ignored `artifacts/`. If existing capture facilities require another role's code change, stop and return to PM for a scoped task. No pixel-difference threshold or automatic acceptance; Q202 still applies. | – | U3.1.4 |
 | U3.1.5 | P0 · M | Unity · Opus-H | UI framework spike and hosted IPA A: the same two screens (a scrolling setup list and the race pads) in UI Toolkit and uGUI. Check current Unity 6000.3 documentation for VoiceOver, safe areas, Dynamic Type and text entry. Record the choice in ADR-0013. `Runtime/UI/Spike/**` (deleted in U3.2.5), `docs/adr/0013-*`. | One IPA with both variants, exported frame data and written owner steps | – | U3.1.3 |
 | U3.1.6 | P0 | **Owner** | [Session A](#iphone-sessions). | ADR-0013 accepted; pads hold two independent touches; a real race ends normally | – | U3.1.5 |
 
@@ -176,7 +177,7 @@ Browser, duel and `test:legacy` suites are not needed, because U3 does not chang
 
 ### Visual acceptance
 
-Q202 A. Captures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, as U1.5 did.
+Q202 A. Captures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, as U1.5 did. Use the repeatable comparison helper from U3.1.4.1 for each later venue and report exclusions; preserve owner acceptance on hardware.
 
 - **Must match:** road, kerbs, gate, barriers, obstacles, ramps, car size and position, route colours, readable text and controls.
 - **May differ, if listed:** vegetation detail, shadow softness, sand and snow grain, water shading.
@@ -203,19 +204,57 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 ## Sequence and economy
 
-**Turn groups.** One claim, one push, one full check run each: U3.1.2 with U3.1.3; U3.2.1 with U3.2.2; U3.3.1 with U3.3.2. A failed sub-task stops the group. All other tasks are one turn. In total about
-**31 agent turns, 5 hosted builds, 5 owner sessions and 3 review points**. The audit amendment adds one Netcode turn before U3.1.3 and up to two or three short fix turns per review point (Q216 A, Q218 A).
+**Turn groups (Q228 amendment).** One published claim, one non-force push after verification and one full turn-end check run: U3.1.2 + .3; U3.1.4 + .4.1; U3.2.1 + .2; U3.2.5 + .6; U3.3.1 + .2 + .3; U3.4.2 + .3. Keep each ID, one focused commit and its own targeted acceptance evidence per task. Stop a group if a subtask fails; split a group into separate same-role turns if context, risk or validation warrants it. No mixed-role turns (U3.5.1 and .2 stay separate). Three planned handovers are saved compared with the former 31-turn sequence; the new capture helper stays inside the baker turn. The audit Core turn and any review-fix turns are still required. **Five hosted builds, five owner sessions and three independent review points remain unchanged.**
 
-1. U3.1.1 → AUD-01.1.6 + AUD-01.1.2 (Netcode) → U3.1.2 + .3 → U3.1.4 → U3.1.5 → **session A**
-2. U3.2.1 + .2 → U3.2.3 → U3.2.4 → U3.2.5 → U3.2.6 → U3.2.7 → review → U3.2.9 → **session B**
-3. U3.3.1 + .2 → U3.3.3 → U3.4.1 → U3.3.4 → U3.3.5 → **session C**
-4. U3.4.2 → U3.4.3 → U3.4.4 → review → U3.4.6 → **session D**
+1. U3.1.1 → AUD-01.1.6 + AUD-01.1.2 (Netcode) → U3.1.2 + .3 → U3.1.4 + U3.1.4.1 → U3.1.5 → **session A**
+2. U3.2.1 + .2 → U3.2.3 → U3.2.4 → U3.2.5 + .6 → U3.2.7 → review → U3.2.9 → **session B**
+3. U3.3.1 + .2 + .3 → U3.4.1 → U3.3.4 → U3.3.5 → **session C**
+4. U3.4.2 + .3 → U3.4.4 → review → U3.4.6 → **session D**
 5. U3.5.1 → U3.5.2 → U3.6.1 → review → U3.6.3 → **session E** → U3.6.5
 
 - **Fewer deployments:** pushes limited to `unity/Assets/**`, `dotnet/**` and `docs/**` do not deploy Pages. Most work that does deploy is gathered in U3.1.1, U3.1.2 (workflow file) and U3.1.4.
 - **Hosted builds** only for a session. A failed relay transfer is rerun, not rebuilt (OI-16).
 - **A session defect** joins the next Unity turn unless it blocks the milestone.
 - **Audits:** a deep audit falls due 15 days after the previous one and takes a free turn between tasks. It may replace the matching **.a** review.
+
+## Acceleration window through 2027-01-04 (Q228)
+
+**U3.0.2 — Owner-approved planning amendment, 2026-12-23.** The owner has additional Claude token availability until 4 January inclusive (Europe/Madrid) and requests frequent Opus 5.6 and XHigh effort for Claude models only. This is a temporary recommendation, not a requirement to use maximum effort on routine work. Use Opus 5.6 XHigh for high-risk implementation, architecture, complex integration, performance/defect investigation and Claude's independent reviews; use Opus 5.6 High for other substantive Claude tasks, including suitable work originally routed to Sonnet. Sonnet High remains an option for simple work. Codex stays at supported High or Medium (Astra 6.3 High for substantial Graphics/UX/UI and reviews; Sol 6.2 High for vectors), **never XHigh under this decision**. If the installed Claude model cannot accept XHigh, report it and use supported effort; do not make unsupported launcher claims. From 5 January, the per-task baseline routing resumes unless the owner extends the window. No agent, role or budget/release authorization changes.
+
+### Target dates and temporary routing
+
+Calendar targets, not acceptance deadlines. Based on the 100 recent commits examined on 23 December (12 substantive engineering/review turns over approximately 33 hours, median claim-to-release about 65 minutes). The accelerated target allows for larger graphics work, review corrections, build availability and owner sessions; it assumes Q227 is accepted promptly. The gate passed all measured limits but the owner decision is open. If dependencies slip, move dates forward rather than waive checks. Target full U3 2–3 January; 4 January is a contingency day, not an unconditional release date. No U4–U7 commitment is implied.
+
+| Target (CET) | Task(s) / work | Temporary preferred agent / effort |
+| --- | --- | --- |
+| 23 Dec | U2.1-G.3 result already recorded; owner Q227 acceptance remains; PM queues U3 after acceptance | Owner; PM Opus 5.6 High |
+| 23 Dec | U3.1.1 TypeScript reference vectors | Codex Sol 6.2 High |
+| 23 Dec | AUD-01.1.6 + AUD-01.1.2 Core allocations and checkpoint evidence | Claude Opus 5.6 XHigh |
+| 24 Dec | U3.1.2 + U3.1.3 phase machine and interactive host | Claude Opus 5.6 XHigh |
+| 24–25 Dec | U3.1.4 + U3.1.4.1 universal scenery baker and repeatable capture | Codex Astra 6.3 High |
+| 25 Dec | U3.1.5 UI framework spike, IPA A; U3.1.6 owner session A | Claude Opus 5.6 XHigh; owner |
+| 25–26 Dec | U3.2.1 + U3.2.2 drawings and cameras; U3.2.3 audio/preferences (separate turn) | Claude Opus 5.6 XHigh; Opus 5.6 High |
+| 26–27 Dec | U3.2.4 vehicle, effects, full Newport look | Codex Astra 6.3 High |
+| 27 Dec | U3.2.5 + U3.2.6 shared UI, menus and race screens | Codex Astra 6.3 High |
+| 27–28 Dec | U3.2.7 integration, U3.2.8.a/.b independent reviews and separate accepted-fix turns, U3.2.9 IPA B, U3.2.10 owner session B | Claude Opus 5.6 XHigh integration/review; Codex Astra 6.3 High review; role-specific fixes; Opus 5.6 High build; owner |
+| 29 Dec | U3.3.1 + U3.3.2 + U3.3.3 other modes, tournaments and tutorial | Claude Opus 5.6 XHigh |
+| 29 Dec | U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Codex Astra 6.3 High |
+| 29–30 Dec | U3.3.5 integration and IPA C, U3.3.6 owner session C | Claude Opus 5.6 High (XHigh if findings/integration complexity); owner |
+| 30–31 Dec | U3.4.2 + U3.4.3 remaining seven venues, use capture helper | Codex Astra 6.3 High |
+| 31 Dec | U3.4.4 circuit registry and sound | Claude Opus 5.6 High |
+| 31 Dec–1 Jan | U3.4.5.a/.b reviews and separate accepted-fix turns, U3.4.6 IPA D, U3.4.7 owner session D | Codex Astra 6.3 High and Claude Opus 5.6 XHigh; role-specific fixes; Opus 5.6 High build; owner |
+| 1–2 Jan | U3.5.1 progression and U3.5.2 Collection/challenges UI (separate turns) | Claude Opus 5.6 High; Codex Astra 6.3 High |
+| 2 Jan | U3.6.1 accessibility/layout | Codex Astra 6.3 High |
+| 2–3 Jan | U3.6.2.a/.b reviews, separate accepted-fix turns, U3.6.3 IPA E | Codex Astra 6.3 High and Claude Opus 5.6 XHigh; role-specific fixes; Opus 5.6 XHigh integration |
+| 3 Jan | U3.6.4 final owner session E, U3.6.5 evidence/decision | Owner; Claude Opus 5.6 High; owner decides |
+| 4 Jan | Contingency for unresolved defects, retests or delivery delays in existing numbered tasks | Owning role, temporary effort policy |
+
+### Delivery discipline
+
+- Keep the venue baker general (no ten independent scenery reimplementations). The U3.1.4 stop rule, all original mandatory parity, capture acceptance and performance budgets continue to apply.
+- Prepare the next owner's install instructions, scenario checklist and export names during the relevant build turn. Reuse unchanged evidence and bounded logs, run targeted checks during work and the full applicable end-of-turn/IPA gate. Do not waive tests, reviews, commits, physical sessions, F10, Q216 zero-allocation checks or any other requirements to meet a date.
+- Agents remain strictly sequential on published main; owner physical checks may overlap only where the current queue permits. Use the next eligible turn promptly; don't start dependent work before acceptance or switch roles mid-turn.
+- At each milestone handoff, record actual completion and risk to the next date; PM revises dates when evidence changes. No graphical degradation is accepted for schedule convenience: any allowed differences still require Q202 owner acceptance. New graphics/UX designs stay after U6.
 
 ## Risks
 
@@ -252,7 +291,7 @@ The race step in `Core/Simulation/LocalRace.cs` creates 14 scratch arrays on eve
 
 ### Core turn (AUD-01.1.6 and AUD-01.1.2)
 
-Netcode · Claude Code Opus High · one turn, one commit per task. **After the owner accepts U2.1-G and before the turn with U3.1.2 and U3.1.3.** Not earlier: an app change before the gate would need a new gate build. Not part of U3's own
+Netcode · Claude Code Opus High (Opus 5.6 XHigh during the Q228 window) · one turn, one commit per task. **After the owner accepts U2.1-G and before the turn with U3.1.2 and U3.1.3.** Not earlier: an app change before the gate would need a new gate build. Not part of U3's own
 file ownership; `Core/**` stays closed to the U3 roles.
 
 | ID | Work and files | Exit gate |
@@ -286,6 +325,8 @@ UX/UI (`Runtime/UI/**`) and a wrong barrier colour to Graphics (`Art/Venues/**`)
 | Q204 | Hardware keyboard and pointer support (PAR-064, wheel in PAR-065)? | Move to U5 with the physical iPad check | Include in U3.6.1 |
 
 **Defaults that need no answer:** the Sound switch is not remembered (PAR-052); no web save transfer before U5 (Q34 A); no new packages beyond what ADR-0013 needs; the Unity version stays pinned.
+
+Q228 (owner's direct instruction, 2026-12-23): the temporary acceleration window above is approved, including the same-role groups, reproducible visual captures, and frequent Opus 5.6/XHigh **for Claude only** through 4 January. Q199–Q204, Q216 and Q218 quality gates remain in force.
 
 ## After approval
 
