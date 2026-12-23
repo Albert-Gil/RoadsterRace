@@ -32,7 +32,7 @@ namespace RoadsterRace.Server
 
         private readonly object gate = new object();
         private List<(RoomInput Input, Connection From, int Bytes)> inbox = new List<(RoomInput, Connection, int)>();
-        private long posted;
+        private long posted, postedLost;
         private bool over;
         private volatile bool stopping;
 
@@ -57,8 +57,8 @@ namespace RoadsterRace.Server
 
         internal RaceRoom Room => room;
         public bool Over { get { lock (gate) return over; } }
-        /// <summary>Everything ever posted, for tests that wait until a message has arrived.</summary>
-        internal long Posted { get { lock (gate) return posted; } }
+        /// <summary>Everything ever posted, for tests that wait until it has arrived: messages and checked lines, and ended connections.</summary>
+        internal (long Messages, long Lost) Posted { get { lock (gate) return (posted - postedLost, postedLost); } }
         internal long NextDue => Due(boundary);
 
         // ---- From any thread.
@@ -71,6 +71,7 @@ namespace RoadsterRace.Server
                 if (over) return false;
                 inbox.Add((input, from, bytes));
                 posted++;
+                if (input.Message == null && input.Job == null) postedLost++;
                 return true;
             }
         }

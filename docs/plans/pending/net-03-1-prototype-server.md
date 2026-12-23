@@ -156,7 +156,7 @@ code and skip them (Q208 A), as Q200 A does for U3.
 
 ### NET-03.1.3 and NET-03.1.4 evidence (2026-12-23)
 
-[`RoadsterRace.Server` and `RoadsterRace.Bots`](../../../dotnet/README.md#race-server-and-bots-net-0313-net-0314). `Core/**`, the fixtures, the versions and the message fields did not change, and no package was added. 175 tests pass: the room tests plus those of the server and the bots.
+[`RoadsterRace.Server` and `RoadsterRace.Bots`](../../../dotnet/README.md#race-server-and-bots-net-0313-net-0314). `Core/**`, the fixtures, the versions and the message fields did not change, and no package was added. 176 tests pass: the room tests plus those of the server and the bots.
 
 **Server gate.** These tests use real sockets, and most run the tick boundaries themselves, so the result does not depend on the machine's speed.
 
@@ -170,7 +170,7 @@ code and skip them (Q208 A), as Q200 A does for U3.
 | Line jobs | One running and one waiting per seat. A replaced or cancelled one never reaches the race |
 | Lines and private data | Only racers with a seat receive lines. No seat key or id, room code, name, address or line appears in logs, `/stats` or bot reports |
 
-**Bot gate: 100 Newport races in real time,** ten at once, server and bots as two programs on the owner's PC (i7-11800H, Windows 11, .NET 10.0.16), on `cb0292d`:
+**Bot gate: 100 Newport races in real time,** ten at once, server and bots as two programs on the owner's PC (i7-11800H, Windows 11, .NET 10.0.16), on `cb0292d`. The one later change to the server is a counter that only the tests read:
 
 | | Result |
 | --- | --- |
@@ -187,6 +187,8 @@ code and skip them (Q208 A), as Q200 A does for U3.
 - **Limits:** [section 5.3](../../NET_PROTOCOL_V1.md#53-connections-and-limits) of the contract, with the reasons in `ServerOptions`. The costliest line found, 16,384 samples, takes about 0.25 s to check, so the limit of one job per seat matters.
 - **Found in review and fixed before the push:** a join for a new room that brought a seat left an empty room open for 30 s, and a client that retried at once after a refusal could be told `already joined`. The second is a matter of
   microseconds and has no test of its own.
+- **First CI run failed on arm64, and why:** the test with the stuck player took the notice of the lost connection for a press that was still on its way, so it ran a boundary too early (x64 passed). The fault was in the
+  test, not in the server. A new test forces that order; it failed at the same tick 175 before the fix and passes after it.
 - **What the 100 races do not show:** the ten slow readers paused 200 ms per message, and never had more than 2.8 KB waiting, so nobody was cut; only the test above shows the cut. Server and bots shared one PC without a real network. Render, Linux in real time and any device are not measured.
 - **For NET-03.1.5:** `/stats` has the time to run and send a boundary, lateness, discarded time, the largest unsent queue, the line backlog and collection pauses. Bytes per player and per window are not there yet. Heavy circuits open through `RaceServer.Open`.
 - **For NET-03.2:** the server listens on this PC only, so an iPhone cannot reach it yet. A client library must not send an `Origin` header.

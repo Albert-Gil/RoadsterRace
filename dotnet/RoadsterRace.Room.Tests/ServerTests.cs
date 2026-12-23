@@ -80,6 +80,28 @@ namespace RoadsterRace.Room.Tests
             Assert.Equal(new[] { "welcome", "start", "checkpoint", "finish" }, back.Types());
         }
 
+        [Fact]
+        public async Task APlayerLostAsAnotherPressesDisturbsNobody()
+        {
+            var race = RecordedRace.Load("coastal-launch-3p-1l");
+            Assert.Contains((174, 2, Ability.Thrust), race.Presses);
+            await using var table = await ServerTable.Start();
+            var room = table.Open("ROOM", race, EveryTick);
+            await room.Start();
+            bool dropped = false;
+            Assert.Equal(-1, await room.Play(hash: Without(race, 1), presses: seat =>
+            {
+                if (seat == 2 && room.Tick == 174 && !dropped)
+                {
+                    // The room hears of the lost connection first, and must still wait for the press.
+                    room.Players[1].Drop();
+                    dropped = SpinWait.SpinUntil(() => room.Host.Posted.Lost == 1, 5000);
+                }
+                return seat != 1;
+            }));
+            Assert.True(dropped);
+        }
+
         /// <summary>The same race without one seat's presses, straight through the simulation.</summary>
         private static Func<long, string> Without(RecordedRace race, int without)
         {
@@ -198,7 +220,7 @@ namespace RoadsterRace.Room.Tests
             await room.Players[1].SendBytes(new byte[] { (byte)' ' });
             await room.Players[1].Ended();
             Assert.Equal(WebSocketCloseStatus.MessageTooBig, room.Players[1].Closed);
-            await room.Step(1);
+            await room.Step(lost: 1);
             var back = await room.Rejoin(1, identity);
             await back.Next("checkpoint");
 
@@ -211,7 +233,7 @@ namespace RoadsterRace.Room.Tests
             }
             await back.Ended();
             Assert.Equal(1, table.Server.Parts.Stats.ClosedFor("too-many-messages"));
-            await room.Step(1);
+            await room.Step(lost: 1);
             await room.Rejoin(1, identity);
             // The seat had no press to lose at this point of the recording.
             Assert.DoesNotContain(Two.Presses, p => p.Seat == 1 && p.Tick <= 34);
@@ -235,7 +257,7 @@ namespace RoadsterRace.Room.Tests
             await room.Step(1);
             await left.Ended();
             // The room is also told that the socket has ended.
-            await room.Step(1);
+            await room.Step(lost: 1);
             await room.Join(1);
             var third = await TestSocket.Connect(table.Server);
             await third.Send(TestSocket.JoinMessage("ROOM"));
@@ -323,13 +345,13 @@ namespace RoadsterRace.Room.Tests
             await room.Play(until: 30);
             var identities = room.Players.Select(p => p.Welcome).ToArray();
             foreach (var player in room.Players) player.Drop();
-            await room.Step(2);
+            await room.Step(lost: 2);
             for (int i = 0; i < 100; i++) await room.Step();
             Assert.Equal(131, room.Tick);
             for (int seat = 0; seat < 2; seat++) await room.Rejoin(seat, identities[seat]);
             for (int seat = 0; seat < 2; seat++) Assert.Equal(room.Tick + seat - 2, (long)(await room.Players[seat].Next("checkpoint"))["tick"]);
             foreach (var player in room.Players) player.Drop();
-            await room.Step(2);
+            await room.Step(lost: 2);
             for (int i = 0; i < 299; i++) await room.Step();
             Assert.False(room.Host.Over);
             await room.Step();

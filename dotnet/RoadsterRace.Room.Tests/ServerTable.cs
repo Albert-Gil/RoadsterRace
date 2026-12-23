@@ -169,7 +169,7 @@ namespace RoadsterRace.Room.Tests
         public readonly RoomHost Host;
         public readonly TestSocket[] Players;
         private readonly long[] sequence;
-        private long expected;
+        private (long Messages, long Lost) expected;
 
         public ServerRace(ServerTable table, RecordedRace race, RoomHost host)
         {
@@ -182,13 +182,17 @@ namespace RoadsterRace.Room.Tests
         public long Tick => (long)Live.Tick;
 
         /// <summary>Counts messages the test sent itself, which the next boundary then waits for.</summary>
-        public void Expect(int arrivals) => expected += arrivals;
+        public void Expect(int messages) => expected.Messages += messages;
 
-        /// <summary>Runs one boundary once everything the test sent has arrived.</summary>
-        public async Task Step(int arrivals = 0)
+        /// <summary>
+        /// Runs one boundary once everything the test sent has arrived. A connection that ends reaches the room at a time of its
+        /// own, so it is counted apart: otherwise it could pass for a message that is still on its way.
+        /// </summary>
+        public async Task Step(int messages = 0, int lost = 0)
         {
-            expected += arrivals;
-            await TestSocket.Until(() => Host.Posted >= expected, $"message {expected} in the room");
+            expected.Messages += messages;
+            expected.Lost += lost;
+            await TestSocket.Until(() => { var now = Host.Posted; return now.Messages >= expected.Messages && now.Lost >= expected.Lost; }, $"{expected} in the room");
             expected = Host.Posted;
             Host.Pump(Host.NextDue);
         }
