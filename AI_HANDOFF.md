@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-23 | Queue row 2: NET-03.1.1 (sizes, protocol version 2, server traces) | `tools/duel-audit/**`, `fixtures/net/server/**` (new), `tests/unit/net-*.test.ts`, `dotnet/RoadsterRace.Divergence/**`, one test file in `dotnet/RoadsterRace.Core.Tests/`, `dotnet/README.md`, one entry in `tools/reference-manifest.ts`; records in `AI_HANDOFF.md`, `docs/NET_PROTOCOL_V1.md`, `docs/benchmarks/**`, `docs/plans/PROGRESS.md`, `docs/plans/pending/net-03-1-prototype-server.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Netcode) — NET-03.1.1 done: sizes measured, protocol version 2, server traces recorded
+
+- **Commits.** Claim `d4855ba` on `58aecf9`; `d22f4d0` server traces, examples and tools, `fd57876` sizes, `5ecf19a` contract and records, `2ffddd3` seat rule and corrections; then this release (`[skip ci]`).
+- **Completed.** [Evidence](docs/plans/pending/net-03-1-prototype-server.md#net-0311-evidence-2026-12-23). The [contract](docs/NET_PROTOCOL_V1.md) now describes version 2, with [examples and 26 recorded server traces](fixtures/net/server/README.md). The game, `server/`, `src/` and C# `Core` did not change.
+- **Owner decisions.** Q224 A: drawn lines travel as plain float64 numbers in base64 text. Q225 A: one `Core.Tests` file and a few `dotnet/README.md` lines. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Main finding.** The 1,500-byte checkpoint target of NET-02.4 does not hold in six-car, six-lap races: 157 of 518 scheduled checkpoints are larger, at most 1,714 bytes ([sizes](docs/benchmarks/2026-12-23-net-03-1-1-sizes.md)). By calculation, traffic stays near 0.9 KB/s of the 2 KB/s limit. The largest race start is 210,281 bytes, down from 302,013.
+- **Plan corrected.** The rule for comparing messages could not have been met as written. The exceptions are now listed, and NET-03.1.2 must test the first `welcome` and `start`, and `finish`, itself.
+- **Deployment.** The push rebuilds GitHub Pages and the iOS test app with an unchanged game. No Render deployment is expected. **Released at the owner's request before two runs finished:** [.NET x64 and arm64](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51219539375) and [Pages](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51219539254), both on `2ffddd3`. The next agent checks both first: the .NET run is the first Linux run of `ProtocolExampleTests`. The iOS test app run succeeded, and so did both Pages runs the previous entry left open.
+- **Checks run.** `pnpm typecheck`, `pnpm build`, `pnpm test` 1,926 passed and 19 skipped, `pnpm test:legacy` 30 of 30, .NET tests 89 of 89, all 80 corpus races on this PC, recorder byte-identical twice, links. After the last documentation commit, only the version 2 and manifest tests ran again (93 passed).
+- **Not run.** Duel browser suite and `pnpm duel:build` (no room server or client code changed), other browser suites, Unity EditMode and PlayMode, any device check. The 46-race check of the new line form ran in TypeScript only; C# does it in NET-03.1.2.
+- **For the PM.** Remove row 2 and queue NET-03.1.2. Decide whether to restate the 1,500-byte target; `CheckpointTests` applies it to the recorded races, which are nearly all one lap. The NET-03.1 row in `native-unity-migration.md` is outdated.
+- **Owner's PC.** `npx` fails because a file is missing from the installed npm (`node_modules/glob/dist/commonjs/index.min.js`), possibly from the duplicate cleaner. `pnpm` works, and nothing was repaired.
+- **Unresolved.** How a room closes a seat gap when a player leaves before the start (NET-03.1.2). F6 until NET-03.1.5; F3, F4, F7, F8; U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Netcode takes [NET-03.1.2](docs/plans/pending/net-03-1-prototype-server.md#tasks): `claude --agent netcode` (Opus, High). If the owner's iPhone exports have arrived, [row 4](docs/plans/PROGRESS.md#next-queue) goes first.
 
 ### 2026-12-23 — Claude Code (Unity) — Queue row 1 done: PC checkers fixed, gate build named, Q223 A
 
