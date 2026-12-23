@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-23 | NET-03.1.2: room rules in virtual time | `dotnet/RoadsterRace.Room/**` and `dotnet/RoadsterRace.Room.Tests/**` (new), `dotnet/RoadsterRace.slnx`, `dotnet/README.md`; records in `AI_HANDOFF.md`, `docs/NET_PROTOCOL_V1.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/net-03-1-prototype-server.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Netcode) — NET-03.1.2 done: the race room runs in virtual time and matches every recording
+
+- **Commits.** Claim `48480cb` on `316d874`; `b49debe` room, tests and contract, `c8ee378` records; then this release (`[skip ci]`).
+- **Completed.** [`dotnet/RoadsterRace.Room`](dotnet/README.md#race-room-net-0312) holds the room rules of protocol version 2, without sockets, JSON or a clock. All 26 server traces match message by message. All 46 `corpus-u2` races, sent as `line` and `press` messages, keep every hash. All four failing controls are caught. [Evidence](docs/plans/pending/net-03-1-prototype-server.md#net-0312-evidence-2026-12-23)
+- **Owner decision.** Q226 A: when a player leaves before the start, the race goes on without that player; seat numbers close up only at the start, and a second `welcome` tells each player the number. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Contract.** [Section 5.2](docs/NET_PROTOCOL_V1.md#52-before-the-start) and short additions elsewhere state what the text left open. No message field and no version changed. The Unity client (NET-03.2) must follow two new points: always use the seat of the newest `welcome`, and send the line again after a rejoin before the start.
+- **CI.** The two runs the last entry left open passed: [.NET](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51219539375) and [Pages](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51219539254). This turn's [.NET run](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51229059000) on `c8ee378` passed on Linux x64 and arm64.
+- **Deployment.** None: the push changed only `docs/` and `dotnet/`, so neither Pages, the iOS test app nor Render ran. `Core/**` and the gate build did not change.
+- **Checks run.** On this PC and on both Linux machines: 122 room tests, 89 Core tests, all 80 corpus races with 0 divergences, and the corpus negative control. On this PC also locked restore, a build without warnings, links, `git diff --check`.
+- **Not run.** `pnpm` checks (Q208 A: no web code changed), duel and other browser suites, Unity EditMode and PlayMode, any device check. No independent review yet; that is NET-03.1.6.
+- **For NET-03.1.3.** The [evidence](docs/plans/pending/net-03-1-prototype-server.md#net-0312-evidence-2026-12-23) lists what the host must do itself: drop a room everyone has disconnected from, contain a room that throws, and answer pings at once.
+- **For the PM.** Remove row 2 and queue NET-03.1.3 with NET-03.1.4. Still open from NET-03.1.1: whether to restate the 1,500-byte checkpoint target, which this turn did not change, and the outdated NET-03.1 row in `native-unity-migration.md`. In `dotnet-core.yml` both test projects write `core.trx`, so the uploaded report holds only the Core results (the log says so). The totals in the log and the pass or fail result are not affected. That file is outside this task's scope; NET-03.1.5 may change it.
+- **iPhone gate.** No exports for `unity-0.1.0-95cb5762` were on the owner's Desktop or in Downloads.
+- **Unresolved.** F6 until NET-03.1.5; F3, F4, F7, F8; U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Netcode takes [NET-03.1.3 with NET-03.1.4](docs/plans/pending/net-03-1-prototype-server.md#tasks) in one turn: `claude --agent netcode` (Opus, High). If the owner's iPhone exports have arrived, [row 4](docs/plans/PROGRESS.md#next-queue) goes first.
 
 ### 2026-12-23 — Claude Code (Netcode) — NET-03.1.1 done: sizes measured, protocol version 2, server traces recorded
 
