@@ -110,7 +110,7 @@ Shader "RoadsterRace/Car"
                 float3 h = normalize(sun + eye), r = reflect(-eye, n);
                 half nl = saturate(dot(n,sun)), nv = saturate(dot(n,eye)), lh = saturate(dot(sun,h));
                 // Low on the car the sky is hidden by the car itself and by the road.
-                half open = saturate(.15 + n.y * .5 + .45 * saturate(r.y + .4));
+                half open = saturate(.28 + n.y * .42 + .45 * saturate(r.y + .4));
 
                 // Rough trim scatters its sheen: at full strength the black vents look beige in the sun.
                 half sheen = .04 * (1 - rough) * (1 - rough);
