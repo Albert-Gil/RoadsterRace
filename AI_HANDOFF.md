@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Graphics) | 2026-12-23 | U3.1.4 + U3.1.4.1: general venue baker piloted on Newport, then repeatable web/Unity captures | `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare.mjs`, `unity/Tools/visual-compare/**`; `unity/Assets/RoadsterRace/`: `Runtime/Venues/**`, `Art/Venues/**`, `Runtime/Newport/**` and `Art/Resources/Newport/**` (Graphics files), `Tests/**`; owner exceptions: `Runtime/App/TestScene.cs` (load the baked venue) and `unity/Tools/newport.mjs` (stop baking `Island.bytes`); `unity/README.md`, `docs/**` for the records |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,27 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Graphics) — U3.1.4 + U3.1.4.1: Newport baked from the web game, repeatable web and Unity pictures
+
+- **Commits.** Claim `59fceea` on `d9fb08b`; `4bee9a6` TOOL-03; `8717421` baker, shader and Newport's scenery; `4691402` capture tool; `f515eaa` opacity limit in the shader; `c83db01` sheen, so the road matches; then the records and this release (`[skip ci]`).
+- **U3.1.4.** `unity/Tools/venue-bake.mjs` reads the finished scene from the running web game, not from Node as the plan said. Newport has the same 40 meshes and 171,921 triangles as the web. All three gaps of the stop rule are solved. [Evidence, differences and what each other circuit needs](docs/plans/pending/unity-u3-evidence.md#u314-general-venue-baker).
+- **U3.1.4.1.** `unity/Tools/visual-compare.mjs` takes the same view on both sides and refuses missing, blank, frozen or mismatched pictures. Two full runs were identical. [How to run both tools](unity/README.md#baked-venues-u314).
+- **TOOL-03 (owner request in this turn).** Every role loads the fitting skills and plugins before planning: [table](docs/ai/tool-routing.md#load-skills-first). No plugin was switched on or off.
+- **Owner approvals used.** `Runtime/App/TestScene.cs` loads the baked venue; `unity/Tools/newport.mjs` no longer writes `Island.bytes`.
+- **Findings.**
+  - `newport.mjs --check` has stopped at an old checksum since 21 December, before this turn: [OI-21](docs/OPEN_ISSUES.md), one line for the Unity role. The files it checks are right.
+  - Two PlayMode tests failed in an Editor that was already open and passed in both clean runs ([record](docs/plans/pending/unity-u3-evidence.md#u314-general-venue-baker)).
+  - The ten circuits will take about 111 MB in the repository, with shared pictures copied per circuit. Decide in U3.4.1.
+  - The push guard also refuses Git's stash command when it is written with its `push` word.
+- **Checks run.** Clean import and iOS export on `c83db01`: EditMode 153, PlayMode 30, iOS export 0 errors and 0 warnings. `venue-bake.mjs --check`; 24 tests of the two tools; Tahoe picture identical in every pixel. `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` on `4691402`; later commits change only Unity files.
+- **Not run.** iPhone: the new scenery has never run on one. Windows player after `8717421`. Browser and duel suites locally: `src/` and `server/` did not change.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `light-scene` (materials) and `craft-game-floors` (art direction), with Unity's URP shader and shadow pages.
+- **Deployment.** The push of `c83db01` started [Pages run 51362481309](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51362481309) and the test IPA of the web app (run 51362480924). **Both were still running at this release** (Pages took 33 minutes last time); read the result with `gh run view 51362481309`. The web game itself did not change. No Unity IPA was built.
+- **Review requests.** U3.2.8.a covers the four code commits.
+- **Open for the owner.** Look at the pictures in `artifacts/visual-compare/after/` on this PC (Q202 A): `*-against-before.png` shows web, Unity before and Unity after. Still open: Q234, and the day for the hosted build of session A (Q232 A), needed for row 1.
+- **Unresolved.** F6 and the heavy-room part of F8 (row 4); OI-8, OI-12 to OI-16, OI-19 to OI-21.
+- **Next action.** The Unity role takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.5, starting with OI-21: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-23 — Claude Code (Unity) — U3.1.2 + U3.1.3: phase machine and played race, F7 closed
 
@@ -79,14 +100,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Open for the owner.** Q234 (backward-lap message in phone sectors), needed during row 6; the day for the hosted build of session A (Q232 A), needed before row 4 builds.
 - **Unresolved.** F3, F4 (row 1), F7 (row 2), F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-18 to OI-20.
 - **Next action.** Netcode takes [row 1](docs/plans/PROGRESS.md#next-queue), AUD-01.1.6 + AUD-01.1.2: `claude --agent netcode --model opus --effort xhigh`.
-
-### 2026-12-23 — ChatGPT/Codex (PM) — Q233, U3.0.3: temporary Claude non-review routing
-
-- **Commits.** Claim `1f6b5c8` on `9ece01c`; plan records `0863fec`; then this release. Non-force GitHub main updates with expected-parent checks.
-- **Owner instruction.** [Q233](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14): ChatGPT/Codex models only for independent reviews through 4 Jan inclusive (Europe/Madrid). Claude Code handles all other work, including PM, Developer, Graphics, UX/UI and author fixes. Prefer Opus 5.6 High/XHigh frequently as in Q228; Codex reviews Astra High (no XHigh). Resume baseline routing 5 Jan. The owner explicitly requested this one-off Codex PM amendment.
-- **Completed.** [U3 routing and dates](docs/plans/pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), [tool routing](docs/ai/tool-routing.md), and [queue](docs/plans/PROGRESS.md#next-queue) aligned. All 37 task IDs, dependencies, dates, roles, five owner sessions and three paired review points remain; Codex independently reviews all Claude-authored code; any Codex-authored code still needs Claude independent review. No self-review or relaxed gates.
-- **Queue.** U3.1.1 completed by Claude Developer, removed from queue and recorded in [closed items](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10); row 1 is now Core AUD-01.1.6 + AUD-01.1.2. The Pages rerun [51261587949](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51261587949) had multiplayer success but Launchsite and private-duels still running when checked; no deployment claim. Smoke-test weakness triage remains for the next PM; no new technical issue opened here.
-- **Checks.** All 37 U3 IDs and order unchanged; routing schedule checked for no Codex implementation through 4 Jan; seven queue rows and table columns, new links/anchor and fixture path, Claude Graphics role exists, draft whitespace/conflict scan passed. GitHub confirmed only the five planning documents in the records commit and matching blobs. No code suites rerun: documentation only; preceding U3.1.1 verified `pnpm typecheck`, `pnpm test`, `pnpm build` on unchanged code. Older handoffs moved to the December archive.
-- **Deployment.** None for this documentation turn (`[skip ci]`).
-- **Unresolved.** F3, F4, F7, F6, F8 heavy rooms; OI-8, OI-12 to OI-16, OI-18; Pages rerun as above. No acceptance or hardware checks waived.
-- **Next action.** Netcode takes [AUD-01.1.6 + AUD-01.1.2](docs/plans/pending/unity-u3-delivery.md#core-turn-aud-0116-and-aud-0112): `claude --agent netcode --model opus --effort xhigh`.

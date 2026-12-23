@@ -82,3 +82,81 @@ The first clean export of U3.1.3 failed on one frame of 24.8 ms while a line was
 - Two comments to correct in U3.1.5: `RaceWorker.cs` says that a collection stops the threads for under 4 ms with a 1 MB stack, but frames with one took, while compiling, up to 5.5 ms in the
   player and 9.9 ms in the Editor; the frame test says that the first collection of a new worker is always measured, but the last stage only guarantees two collections.
 - Tahoe Live is excluded from the 16.7 ms limit: it is a diagnostic that plans on the main thread.
+
+## U3.1.4 General venue baker
+
+Implemented and verified 2026-12-23 by Claude Code (Graphics), `8717421`, `f515eaa` and `c83db01`. Automated evidence on this PC only, no iPhone.
+How to run it and how to add a circuit: [Unity README](../../../unity/README.md#baked-venues-u314).
+
+- **Method, changed from the plan row.** The plan said to run `buildScenery` in Node. The bake opens the real game in the installed Chromium instead and reads
+  the finished scene, because Node has no canvas and no graphics card: signs and painted ground exist only in a browser.
+- **The three gaps of the stop rule are solved.** Late props: the bake waits until the game has nothing left to load. Canvas pictures: read back from the graphics card.
+  Movement: water, surf and three boats, each checked against the live game at five moments.
+- **Same scenery as the web.** Unity has 40 meshes with 171,921 triangles. [`visual-compare`](#u3141-web-and-unity-side-by-side) reads the parts from the running
+  game itself, not from the bake, and refuses a pair unless every name, material and triangle count matches.
+- **Colour.** The first version left out the sheen of sun and sky, and Unity's road was darker than the web's: 69 against 86 of 255. Switching the sheen off in the web game
+  gave 66 there, which proved the cause. `c83db01` adds it. In nine patches of the course view, road, sand, lawn, roof, water and shallows are now within 6 steps of the web.
+- **Collision.** `VenueTests` finds a visible point at each corner of the four barrier footprints, and something visible inside each one that is as high as its barrier. In the garden and at the
+  apex that point can be ground, a plant or the clubhouse, so the test does not prove the walls themselves. That the walls are right follows from the part and triangle match and the pictures.
+- **Repeatable.** `--check` passed twice in a row. After one changed bit in `Venue.bytes` it named the file and ended with an error.
+- **Tahoe is unchanged:** the picture is the same in every pixel as before the change.
+- **Windows player** (on the code of `8717421`): built and looked at. Pictures, shadows, water and surf are drawn; no error in its log.
+- **Clean import and iOS export.** Run `hybrid-zaie95vx` on `c83db01`, the last code commit: EditMode 153, PlayMode 30, iOS export 0 errors and 0 warnings, archive SHA-256
+  `b53b3abd339691d4a54bb625a0c8b4b61cec3f75169ce4bc8a0d8cc5459fcb31`. An earlier run on `4691402` passed the same tests and gave one shader warning, for Metal and for Windows: an opacity just
+  above 1 could have given broken pixels. `f515eaa` fixes that.
+- **Not repeated after `f515eaa` and `c83db01`:** the Windows player. The new shader does compile for Metal and Windows without a message.
+- **Two PlayMode tests failed in an Editor that was already open** and passed in both clean runs:
+  - `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` failed all seven times (17 to 24 ms, limit 16.7), three of them with the new scenery hidden, so the scenery is not the cause.
+    That Editor had been open for hours; whether that is the cause was not tested. Judge this test in a clean run.
+  - `TheLaunchIsReadyOnceAtTheFirstSceneFrameAfterTheSplash` failed once in the full run and passed twice when its class was repeated. The cause is not known.
+
+**Left out of the bake, with the reason:** 24 car meshes (`VehicleView` draws the car), 6 race effects (U3.2.4), the lap ghost (U3.2.2), 3 parts of the drawing start zone
+(the app draws its own) and 3 route markers (U3.2).
+
+**Still different from the web, for U3.2.4:**
+
+- No reflections on water, shallows, wet sand, metal rails and glass. The water looks flatter.
+- The pale shallows around the island and islets, and the surf lines, are stronger, above all from a low camera. See-through surfaces match over the ground they normally cover, not everywhere.
+- No cloud shadows, soft baked venue light, sky, bloom or vignette.
+- The arrows that Unity had painted on the road are gone, because the web has none.
+
+| This PC, Editor, Medium, four cars | Before | After |
+| --- | --- | --- |
+| Newport: load, median ms | 32.5 | 5.8 and 6.0 |
+| Newport: frame, median and p95 ms | 16.68 / 17.14 | 16.68 / 17.24 and 16.63 / 17.24 |
+| Newport: draw calls, with shadows and cars | 63 | 110 |
+| Newport: triangles drawn, with shadows and cars | 213,719 | about 367,350 |
+| Tahoe: draw calls and triangles | 57 / 441,367 | 57 / 441,367 |
+
+The frame figures only show that 60 Hz is held on this PC. The load figures are for a circuit whose pictures are already in memory; the first load was not measured apart.
+
+### What the other circuits need
+
+`venue-bake.mjs all --report` reads all ten. Only Newport's files are committed.
+
+| Circuit | Meshes | Triangles | MB | Before it can be baked |
+| --- | --- | --- | --- | --- |
+| Newport Island | 40 | 171,921 | 12.4 | Done |
+| Golden Gate | 30 | 301,722 | 10.8 | Nothing |
+| Grand Canyon | 11 | 500,406 | 20.2 | Nothing |
+| LAX | 10 | 77,732 | 2.8 | Nothing |
+| San Diego Fleet | 9 | 88,692 | 3.0 | Describe the water and the radars |
+| Launchsite | 26 | 336,130 | 13.5 | Describe the rocket vapour |
+| Santa Monica | 32 | 214,133 | 13.2 | Describe the ocean, surf, wheel and coaster |
+| LA nights | 29 | 153,024 | 10.5 | Carry a third light (`night-car-fill`) |
+| Snowy Tahoe | 24 | 239,387 | 7.8 | Describe the lake, chairs and snowfall; exclude the loading ground |
+| Capitan Yosemite | 18 | 670,673 | 17.2 | Describe the canoes, creek, falls, basin, ripples and mist; exclude the loading ground |
+
+- **Size:** all ten come to about 111 MB in the repository. Each circuit has its own copy of the pictures it shares with others, such as the asphalt. Decide in U3.4.1 whether to share them.
+- **Memory (U3.4.4):** `VenueScene` destroys its meshes and materials with the circuit. Its pictures stay loaded until Unity's `Resources.UnloadUnusedAssets` is called.
+- **Draw calls (U3.2.7):** 110 is within the web's target of 150 for four cars. The iPhone has not been measured with it.
+- **Reduce Motion:** `VenueMotion.ReducedMotion` holds all scenery still. No screen sets it yet.
+
+## U3.1.4.1 Web and Unity side by side
+
+Implemented and verified 2026-12-23 by Claude Code (Graphics), `4691402`. [How to run it](../../../unity/README.md#web-and-unity-side-by-side-u3141).
+
+- **Repeatable.** Two complete runs, each opening and closing its own Editor, gave the same metadata for all eight pictures, and the picture files are identical too.
+- **Faults are refused** with an error: a missing picture, a picture of another view, a blank one and one with moving or different scenery. 19 tests cover the rules.
+- **Views:** three of Newport and one of Tahoe, at Medium. Drawing and racing views are refused until Unity has those screens (U3.2).
+- **Pictures for the owner**, on this PC only: `artifacts/visual-compare/after/`. `*-pair.png` shows web beside Unity, `*-against-before.png` also the Unity picture from before.
