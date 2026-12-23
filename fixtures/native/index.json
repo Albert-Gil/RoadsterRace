@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "math": "q146",
+  "versions": {
+    "rules": 22,
+    "compiler": 21,
+    "contact": 3,
+    "computer": 4
+  },
+  "trackChecksums": {
+    "coastal-launch": "707bdc0b74feb1883fdc9b0329ba7deb35a245cbafa06dce1e4bba9c1e42871a",
+    "orbital-launchyard": "59f506da3a300fe6ca84e9e4521778ff633c5e9520b9f50ae0f996e5942e33c4",
+    "golden-gate": "235315d27f68c5ffdfda26b5b2c82a117735c1dc5b7c931f0bb58fa838282962",
+    "santa-monica": "5a9a443159db2c280e46ba4a9f931fbb693956a81dab5b850fcb6ab8ae4cdd35",
+    "canyon-south-rim": "7b52d46bb56ce1aedbbb91622bbb0ce28b35adf909c78f7142412f5fd0d486f0",
+    "la-nights": "e89015ede36d3936cc41dbe823f47cd89372f4deb8fa9cafdb0d0e0f5147def6",
+    "snowy-tahoe": "45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad",
+    "capitan-yosemite": "8b61bf2940a6f73502cb574eaa580f659c69f0baa0402df7e3c8a3660d399d81",
+    "san-diego-fleet": "2817b2742f1304c50803c50cc9165ee89e6eff2d63f0e729997b7366f2304f78",
+    "lax": "fe5cc7d50723166a9ae1440b14f3eeedcc8f9d12bad5c3729e61dc19af06935e"
+  },
+  "files": [
+    {
+      "file": "drawing-session.json.gz",
+      "sha256": "b0387bc4410657dc2a081b0f4c1a0c5cbdb266ff09f649c8395edcbad8368806",
+      "functions": [
+        "DrawingSession",
+        "pickContinueSample",
+        "replayDrawing"
+      ],
+      "cases": {
+        "normal": 126,
+        "edge": 13,
+        "rejected": 78
+      }
+    },
+    {
+      "file": "sectors.json.gz",
+      "sha256": "bd8cfddbb05f5fa323da51746ed144422b8e924fd1bf48e009de4c2ce2f0bce2",
+      "functions": [
+        "drawingSectors",
+        "drawnProgress",
+        "joinSectorTail",
+        "phoneSizedTouchScreen",
+        "sectorAt",
+        "sectorCount",
+        "sectorSampleDuration",
+        "upcomingCourse"
+      ],
+      "cases": {
+        "normal": 62,
+        "edge": 39,
+        "rejected": 38
+      }
+    },
+    {
+      "file": "partial-line.json.gz",
+      "sha256": "9757c220839f43f6844d14ab9e465b1d9e32be48d47bf897d694472a9ce4557c",
+      "functions": [
+        "completeWithReference"
+      ],
+      "cases": {
+        "normal": 9,
+        "edge": 7,
+        "rejected": 6
+      }
+    },
+    {
+      "file": "ramp-warnings.json.gz",
+      "sha256": "c36020396272c30742dd765d63d88320286fab840aeb67400696980550d1bb89",
+      "functions": [
+        "clearingSpeeds",
+        "rampWarnings"
+      ],
+      "cases": {
+        "normal": 8,
+        "edge": 17,
+        "rejected": 6
+      }
+    },
+    {
+      "file": "lap-recorder.json.gz",
+      "sha256": "712ee76c586ac27a7eb3c620ba90eb19c0af739f0f2111b3628485e5dd3b0117",
+      "functions": [
+        "LapRecorder",
+        "lapRecordKey",
+        "replayPose",
+        "saveLap",
+        "validRecord"
+      ],
+      "cases": {
+        "normal": 14,
+        "edge": 11,
+        "rejected": 16
+      }
+    },
+    {
+      "file": "progression.json.gz",
+      "sha256": "ed3d11c8a38fe683efdc2ab02897ad5d63a69fba9d54358a263c9f40e5235068",
+      "functions": [
+        "ProgressionStore",
+        "awardProgression",
+        "badgeChoices",
+        "evidenceSource",
+        "mergeProgression",
+        "newAwards",
+        "paintUnlocked",
+        "unlockedRewards"
+      ],
+      "cases": {
+        "normal": 17,
+        "edge": 28,
+        "rejected": 14
+      }
+    },
+    {
+      "file": "challenges.json.gz",
+      "sha256": "7d590c6385c0525a4a5c96fd5f404baac038f014d37f0e90878f024b14c30836",
+      "functions": [
+        "ChallengeLapTracker",
+        "ChallengeStore",
+        "frontierChallengeComplete",
+        "frontierChallengeConfig",
+        "validChallengeEvidence"
+      ],
+      "cases": {
+        "normal": 7,
+        "edge": 5,
+        "rejected": 34
+      }
+    },
+    {
+      "file": "tournament-resume.json.gz",
+      "sha256": "006d0a1b4e3c9cd94e85811e274154f04d60845e0be2f1c57508809af201b4f6",
+      "functions": [
+        "loadTournament",
+        "tournamentRounds"
+      ],
+      "cases": {
+        "normal": 5,
+        "edge": 11,
+        "rejected": 38
+      }
+    },
+    {
+      "file": "tutorial.json.gz",
+      "sha256": "f85f302e74d8972fb945e0b74d3a3023bca984264fc4b3dfcbc3aaa3ec1de750",
+      "functions": [
+        "answerPrompt",
+        "duePrompt",
+        "straightAhead",
+        "tutorialLap"
+      ],
+      "cases": {
+        "normal": 7,
+        "edge": 11,
+        "rejected": 17
+      }
+    },
+    {
+      "file": "race-camera.json.gz",
+      "sha256": "aab197d8fc55cd97cdbb830e2d2c8ff5551af33b26feab55b85f4c3389ee968d",
+      "functions": [
+        "defaultSpanFor",
+        "distanceLimits",
+        "followPose",
+        "followSequence",
+        "poseOf",
+        "raceZoom",
+        "sharedPose",
+        "smoothPose"
+      ],
+      "cases": {
+        "normal": 37,
+        "edge": 39,
+        "rejected": 6
+      }
+    },
+    {
+      "file": "saves.json.gz",
+      "sha256": "111993997e49eb909a454621d26e061dcf19bc911973e54ff26437aba2368139",
+      "functions": [
+        "cleanDriverName",
+        "loadGraphicsPreference",
+        "loadPreferences",
+        "parseChallenges",
+        "parsePreferences",
+        "parseProgression",
+        "raceCameraChoice",
+        "raceZoomFactor",
+        "saveGraphicsPreference",
+        "savePreferences"
+      ],
+      "cases": {
+        "normal": 23,
+        "edge": 38,
+        "rejected": 53
+      }
+    }
+  ]
+}
