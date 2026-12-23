@@ -3,6 +3,7 @@
     "rootNamespace": "RoadsterRace.Tests.PlayMode",
     "references": [
         "RoadsterRace.Core",
+        "RoadsterRace.Game",
         "RoadsterRace.Runtime",
         "Unity.InputSystem",
         "Unity.RenderPipelines.Core.Runtime",

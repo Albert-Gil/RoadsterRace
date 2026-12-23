@@ -1,6 +1,8 @@
 <Solution>
   <Project Path="RoadsterRace.Core/RoadsterRace.Core.csproj" />
   <Project Path="RoadsterRace.Core.Tests/RoadsterRace.Core.Tests.csproj" />
+  <Project Path="RoadsterRace.Game/RoadsterRace.Game.csproj" />
+  <Project Path="RoadsterRace.Game.Tests/RoadsterRace.Game.Tests.csproj" />
   <Project Path="RoadsterRace.Divergence/RoadsterRace.Divergence.csproj" />
   <Project Path="RoadsterRace.Room/RoadsterRace.Room.csproj" />
   <Project Path="RoadsterRace.Room.Tests/RoadsterRace.Room.Tests.csproj" />

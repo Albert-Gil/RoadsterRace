@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    U3.1.2: the Unity Game assembly (unity/Assets/RoadsterRace/Game), the offline game logic around Core, built as a plain
+    .NET library with no Unity. Compiled in place for the same API level and language as RoadsterRace.Core.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>RoadsterRace.Game</RootNamespace>
+    <AssemblyName>RoadsterRace.Game</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../unity/Assets/RoadsterRace/Game/**/*.cs" LinkBase="Game" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RoadsterRace.Core/RoadsterRace.Core.csproj" />
+  </ItemGroup>
+</Project>

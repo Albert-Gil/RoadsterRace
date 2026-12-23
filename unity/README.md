@@ -8,8 +8,9 @@ The web client in `src/` stays the reference until native cutover.
 
 | Path | Contents |
 | --- | --- |
-| `Assets/RoadsterRace/Core/` | Pure C# with no Unity dependencies. Replay interpolation, drawing trace encoding and U1.3 diagnostics |
-| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` starts on Newport. `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
+| `Assets/RoadsterRace/Core/` | Pure C# with no Unity dependencies: the race simulation, the line compiler, the CPU drivers and the race host. Shared with the .NET server |
+| `Assets/RoadsterRace/Game/` | Pure C# that depends only on `Core/`: the offline game logic (U3). `Flow/PhaseMachine.cs` holds the app's phases and the allowed transitions |
+| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` is the app's only component in the scene: it builds the parts in `App/` and connects them. `App/TestScene.cs` is the Newport and Tahoe test scene that the app opens on until there is a Home screen. `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
 | `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and both circuits |
 | `Assets/RoadsterRace/Scenes/Bootstrap.unity` | The only scene in the build |
@@ -198,7 +199,8 @@ The U1.7 field list in `Tests/EditMode/Fixtures/u17-fields.txt` is the union of 
 
 [Definition](../docs/plans/pending/unity-u2-delivery.md#first-stable-frame-measurement-u202) ·
 [evidence](../docs/plans/pending/unity-u2-evidence.md#queue-row-3-verification-2026-12-22). A reported figure with no pass threshold.
-Xcode compiled the capture in the `335eb28` IPA. **Pending: no iPhone has run it.** The `c3f929f` IPA does not contain it.
+Xcode compiled the capture in the `335eb28` IPA. The `c3f929f` IPA does not contain it.
+**Run on the iPhone 2026-12-23:** all three launches gave a first stable frame, 2,946.7 to 2,993.0 ms after process start ([figures](../docs/benchmarks/2026-12-23-u2-1-g-gate.md#cold-launches)).
 
 | Part | What it does |
 | --- | --- |
@@ -243,12 +245,13 @@ Tests: `node --test unity/Tools/first-stable-frame.test.mjs`.
 
 ## U2.1-G gate run
 
-[Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Ready to run.** NET-02.3.3 is closed and the audit's P1
-findings on the checker are answered (Q191 A). One run decides: a valid result stands, also a missed limit, and only an invalid file is repeated (Q217 A).
+[Limits and meanings](../docs/plans/pending/unity-u2-delivery.md#u21-g-gate) (Q157 A). **Done 2026-12-23: all limits met on the iPhone 16 Pro Max, and
+accepted by the owner (Q227 A)** ([results](../docs/benchmarks/2026-12-23-u2-1-g-gate.md)). The steps stay for a repeat, which needs a new build: the
+app has changed since. One run decides: a valid result stands, also a missed limit, and only an invalid file is repeated (Q217 A).
 
 **Gate build (named 2026-12-23, U2.1-G.2):** `335eb28`, build ID `unity-0.1.0-95cb5762` ([record](../docs/plans/pending/unity-u2-evidence.md#queue-row-1-verification-2026-12-23)).
-Nothing in the app changed since, so it needs no new build. Install it over the `c3f929f` app; the bundle ID is the same. The IPA is on
-the owner's PC. The GitHub copy expires 2026-12-23 18:13 UTC, and then this is the only one, so keep the folder until the gate is decided. Check it:
+The bundle ID is the same as in the `c3f929f` app, so it installs over it. The IPA is on the owner's PC; the GitHub copy expires
+2026-12-23 18:13 UTC. Check it:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"

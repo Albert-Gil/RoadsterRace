@@ -3,6 +3,7 @@
     "rootNamespace": "RoadsterRace.Tests.EditMode",
     "references": [
         "RoadsterRace.Core",
+        "RoadsterRace.Game",
         "RoadsterRace.Runtime",
         "Unity.InputSystem",
         "RoadsterRace.Editor",

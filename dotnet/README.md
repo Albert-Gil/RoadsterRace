@@ -10,13 +10,15 @@ plain .NET library on Linux x64 and arm64, with no Unity installed. This is the 
 | --- | --- |
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
+| `RoadsterRace.Game/` | `netstandard2.1` library: the Unity Game sources (`unity/Assets/RoadsterRace/Game`, the offline game logic of U3), compiled in place. It depends only on Core. |
+| `RoadsterRace.Game.Tests/` | xunit tests of Game on `net10.0`. |
 | `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231); `allocations` [measures memory](#memory-allocated-while-racing-aud-0116) per tick. |
 | `RoadsterRace.Room/` | `netstandard2.1` library: the [race room](#race-room-net-0312) and its message types. |
 | `RoadsterRace.Server/` | `net10.0` program: the [prototype race server](#race-server-and-bots-net-0313-net-0314) around the room, for this PC only. |
 | `RoadsterRace.Bots/` | `net10.0` program: headless players that race on that server and check it. |
 | `RoadsterRace.Room.Tests/` | xunit tests of the room, the server and the bots on `net10.0`. |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
-| `RoadsterRace.slnx` | All seven projects. |
+| `RoadsterRace.slnx` | All nine projects. |
 
 New simulation files go in `unity/Assets/RoadsterRace/Core/` (with their Unity `.meta` files) and are picked up here
 automatically. Tests, tools and anything that needs a .NET-only API stay outside `Assets/`.
@@ -138,10 +140,11 @@ press and names a missing recording, then requires the written report to list ex
 
 [`dotnet-core.yml`](../.github/workflows/dotnet-core.yml) runs the tests, the negative control and the corpus on
 `ubuntu-24.04` (x64) and `ubuntu-24.04-arm` (arm64). Each leg shows its report in the job summary and uploads
-`net-02-3-report-x64` or `-arm64` (the report, the negative control's report, the test results and, on a divergence, the
-port's snapshots). CPU routes, rules, checkpoints and the math and query vectors are checked by the tests, not by
-`corpus`. Out of scope: `fixtures/net/corpus`, recorded with the browser's native math rather than Q146. The arm64 leg
-runs on the .NET runtime, so it says nothing about the iPhone's IL2CPP build (NET-02.3.2).
+`net-02-3-report-x64` or `-arm64` (the report, the negative control's report, one test report (`.trx`) per test
+project and, on a divergence, the port's snapshots). A test project that ran no test fails the run. CPU routes, rules,
+checkpoints and the math and query vectors are checked by the tests, not by `corpus`. Out of scope:
+`fixtures/net/corpus`, recorded with the browser's native math rather than Q146. The arm64 leg runs on the .NET
+runtime, so it says nothing about the iPhone's IL2CPP build (NET-02.3.2).
 
 ## Memory allocated while racing (AUD-01.1.6)
 

@@ -1,0 +1,16 @@
+{
+    "name": "RoadsterRace.Game",
+    "rootNamespace": "RoadsterRace.Game",
+    "references": [
+        "RoadsterRace.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

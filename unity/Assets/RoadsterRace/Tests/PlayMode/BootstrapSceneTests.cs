@@ -1,5 +1,7 @@
 using System.Collections;
+using System.Linq;
 using NUnit.Framework;
+using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime;
 using UnityEngine;
 using UnityEngine.Rendering.Universal;
@@ -24,7 +26,9 @@ namespace RoadsterRace.Tests.PlayMode
             var cameraData = cameras[0].GetComponent<UniversalAdditionalCameraData>();
             Assert.IsNotNull(cameraData);
             Assert.IsFalse(cameraData.renderPostProcessing);
-            Assert.AreEqual(1, Object.FindObjectsByType<BootstrapInfo>(FindObjectsSortMode.None).Length);
+            BootstrapInfo app = Object.FindObjectsByType<BootstrapInfo>(FindObjectsSortMode.None).Single();
+            Assert.AreEqual(GamePhase.Diagnostics, app.Flow.Current, "the test scene, until there is a Home screen");
+            Assert.AreEqual(GamePhase.Welcome, app.Flow.Origin);
             LogAssert.NoUnexpectedReceived();
         }
     }

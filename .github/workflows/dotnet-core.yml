@@ -1,14 +1,17 @@
 name: Core on Linux .NET (NET-02.1, NET-02.3.1)
 
-# Builds the Unity Core sources (unity/Assets/RoadsterRace/Core) as a plain .NET library on Linux x64 and arm64, runs
-# their tests, and replays the full U2 corpus (NET-02.3.1), with no Unity, no secrets and no deployment. Each leg uploads
-# its divergence report. See dotnet/README.md and docs/plans/pending/unity-u2-delivery.md.
+# Builds the Unity Core and Game sources (unity/Assets/RoadsterRace/Core and Game) as plain .NET libraries on Linux x64
+# and arm64, runs their tests, and replays the full U2 corpus (NET-02.3.1), with no Unity, no secrets and no deployment.
+# Each leg uploads its divergence report and one test report per project. See dotnet/README.md,
+# docs/plans/pending/unity-u2-delivery.md and docs/plans/pending/unity-u3-delivery.md.
 on:
   push:
     branches: [main]
     paths:
       - 'dotnet/**'
       - 'unity/Assets/RoadsterRace/Core/**'
+      - 'unity/Assets/RoadsterRace/Game/**'
+      - 'fixtures/native/**'
       - 'fixtures/net/**'
       - 'fixtures/reference/**'
       - '.github/workflows/dotnet-core.yml'
@@ -17,6 +20,8 @@ on:
     paths:
       - 'dotnet/**'
       - 'unity/Assets/RoadsterRace/Core/**'
+      - 'unity/Assets/RoadsterRace/Game/**'
+      - 'fixtures/native/**'
       - 'fixtures/net/**'
       - 'fixtures/reference/**'
       - '.github/workflows/dotnet-core.yml'
@@ -61,7 +66,15 @@ jobs:
         run: dotnet build dotnet/RoadsterRace.slnx -c Release --no-restore
       - name: Test
         id: test
-        run: dotnet test dotnet/RoadsterRace.slnx -c Release --no-build --logger "trx;LogFileName=core.trx" --results-directory "$RUNNER_TEMP/report"
+        # One report per project (U3.1.2). Every project runs, also after a failure, and one that ran no test fails the step.
+        run: |
+          failed=0
+          for project in dotnet/*.Tests/*.csproj; do
+            name=$(basename "$project" .csproj)
+            dotnet test "$project" -c Release --no-build --logger "trx;LogFileName=$name.trx" --results-directory "$RUNNER_TEMP/report" || failed=1
+            grep -Eq '<Counters total="[1-9]' "$RUNNER_TEMP/report/$name.trx" || { echo "::error::$name reported no tests"; failed=1; }
+          done
+          exit $failed
       # The corpus runs even when a test fails, so that every leg produces its report.
       - name: Corpus negative control
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}

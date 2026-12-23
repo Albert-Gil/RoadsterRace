@@ -4,12 +4,13 @@ using System.Linq;
 using NUnit.Framework;
 using RoadsterRace.Core;
 using RoadsterRace.EditorTools;
+using RoadsterRace.Game.Flow;
 using UnityEditor.Compilation;
 using UnityEngine;
 
 namespace RoadsterRace.Tests.EditMode
 {
-    /// <summary>Core stays engine-free; Editor and test code stays out of player assemblies (ADR-0012).</summary>
+    /// <summary>Core and Game stay engine-free; Editor and test code stays out of player assemblies (ADR-0012).</summary>
     public sealed class AssemblyBoundaryTests
     {
         [Serializable]
@@ -40,22 +41,40 @@ namespace RoadsterRace.Tests.EditMode
         [Test]
         public void CompiledCoreReferencesNoUnityAssembly()
         {
-            string[] references = typeof(CoreInfo).Assembly.GetReferencedAssemblies().Select(a => a.Name).ToArray();
+            AssertNoUnityReference(typeof(CoreInfo).Assembly);
+        }
+
+        // U3.1.2: Game holds the offline logic between Core and Runtime.
+        [Test]
+        public void GameReferencesOnlyCoreAndNoUnityAssembly()
+        {
+            AssemblyDefinition game = ReadDefinition("Game/RoadsterRace.Game.asmdef");
+            Assert.AreEqual("RoadsterRace.Game", game.name);
+            Assert.IsTrue(game.noEngineReferences);
+            CollectionAssert.AreEqual(new[] { CoreInfo.Name }, game.references);
+            Assert.IsEmpty(game.includePlatforms ?? Array.Empty<string>());
+            Assert.AreEqual(game.name, typeof(PhaseMachine).Assembly.GetName().Name);
+            AssertNoUnityReference(typeof(PhaseMachine).Assembly);
+        }
+
+        private static void AssertNoUnityReference(System.Reflection.Assembly compiled)
+        {
+            string[] references = compiled.GetReferencedAssemblies().Select(a => a.Name).ToArray();
             Assert.IsFalse(references.Any(n => n.StartsWith("Unity", StringComparison.Ordinal)),
                 string.Join(", ", references));
 
-            Assembly core = CompilationPipeline.GetAssemblies(AssembliesType.Player).Single(a => a.name == CoreInfo.Name);
-            Assert.IsFalse(core.compiledAssemblyReferences.Any(p =>
+            Assembly player = CompilationPipeline.GetAssemblies(AssembliesType.Player).Single(a => a.name == compiled.GetName().Name);
+            Assert.IsFalse(player.compiledAssemblyReferences.Any(p =>
                     Path.GetFileName(p).StartsWith("UnityEngine", StringComparison.Ordinal)
                     || Path.GetFileName(p).StartsWith("UnityEditor", StringComparison.Ordinal)),
-                string.Join(", ", core.compiledAssemblyReferences.Select(Path.GetFileName)));
+                string.Join(", ", player.compiledAssemblyReferences.Select(Path.GetFileName)));
         }
 
         [Test]
-        public void RuntimeUsesOnlyCoreInputAndThePinnedRenderer()
+        public void RuntimeUsesOnlyCoreGameInputAndThePinnedRenderer()
         {
             AssemblyDefinition runtime = ReadDefinition("Runtime/RoadsterRace.Runtime.asmdef");
-            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime" }, runtime.references);
+            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "RoadsterRace.Game", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime" }, runtime.references);
             Assert.IsEmpty(runtime.includePlatforms ?? Array.Empty<string>());
         }
 
@@ -65,6 +84,7 @@ namespace RoadsterRace.Tests.EditMode
             string[] player = CompilationPipeline.GetAssemblies(AssembliesType.PlayerWithoutTestAssemblies)
                 .Select(a => a.name).ToArray();
             CollectionAssert.Contains(player, "RoadsterRace.Core");
+            CollectionAssert.Contains(player, "RoadsterRace.Game");
             CollectionAssert.Contains(player, "RoadsterRace.Runtime");
             CollectionAssert.DoesNotContain(player, "RoadsterRace.Editor");
             CollectionAssert.DoesNotContain(player, "RoadsterRace.Tests.EditMode");
