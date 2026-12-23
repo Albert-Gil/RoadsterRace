@@ -9,6 +9,7 @@ Shader "RoadsterRace/Venue"
         // Vectors, not colours: Unity would convert a colour to linear, and these are display values.
         _Paint ("Colour and opacity", Vector) = (1,1,1,1)
         _Glow ("Own light", Vector) = (0,0,0,0)
+        _Shine ("Sheen, and how tight it is", Vector) = (0,0,0,1)
         _Behind ("What a blended surface covers", Vector) = (0,0,0,0)
         _Scroll ("Picture movement per second", Vector) = (0,0,0,0)
         _Lit ("Receives light", Float) = 1
@@ -27,6 +28,7 @@ Shader "RoadsterRace/Venue"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half4 _Paint, _Glow, _Behind;
+            float4 _Shine;
             float4 _Scroll;
             float _Wave;
             half _Lit, _Range, _TwoSided;
@@ -45,6 +47,7 @@ Shader "RoadsterRace/Venue"
             TEXTURE2D(_Map); SAMPLER(sampler_Map);
             float _VenueTime;
             half4 _VenueSun, _VenueSky, _VenueGround;   // sun.w: how much sun a shadow lets through
+            half4 _VenueSunShine, _VenueSkyShine;
             half4 _VenueFinish;                         // exposure, contrast
             half4 _VenueBright, _VenueMiddle, _VenueDark;
             struct Varyings
@@ -92,16 +95,22 @@ Shader "RoadsterRace/Venue"
                 // Not URP's macro: that one sharpens pictures when the scene is drawn small, and the web does not.
                 half4 picture = _Map.Sample(sampler_Map, i.uv);
                 half3 light = 0;
+                float3 shine = 0;
                 if (_Lit > 0)
                 {
                     half3 n = SafeNormalize(i.normal);
                     if (_TwoSided > 0 && !front) n = -n;
                     // The scene's light sets its own shadow strength for the cars. Undo it, then use the web's.
                     half seen = saturate(1 - (1 - MainLightRealtimeShadow(TransformWorldToShadowCoord(i.world))) / max(GetMainLightShadowStrength(), .001));
-                    light = lerp(_VenueGround.rgb, _VenueSky.rgb, n.y * .5 + .5)
-                        + _VenueSun.rgb * saturate(dot(n, GetMainLight().direction)) * lerp(_VenueSun.w, 1, seen);
+                    half sun = lerp(_VenueSun.w, 1, seen);
+                    float3 toSun = GetMainLight().direction, toEye = normalize(_WorldSpaceCameraPos - i.world);
+                    light = lerp(_VenueGround.rgb, _VenueSky.rgb, n.y * .5 + .5) + _VenueSun.rgb * saturate(dot(n, toSun)) * sun;
+                    // The sky light shines from straight above.
+                    float gloss = max(1, _Shine.w);
+                    shine = _Shine.rgb * (_VenueSkyShine.rgb * pow(saturate(dot(n, normalize(toEye + float3(0,1,0)))), gloss)
+                        + _VenueSunShine.rgb * pow(saturate(dot(n, normalize(toEye + toSun))), gloss) * sun);
                 }
-                float3 c = Finish(saturate(light * _Paint.rgb + _Glow.rgb) * picture.rgb * i.color.rgb * _Range);
+                float3 c = Finish(saturate(light * _Paint.rgb + _Glow.rgb) * picture.rgb * i.color.rgb * _Range + shine);
                 // The web mixes display values; Unity mixes linear light. This gives the web's result over the colour the
                 // bake found behind the surface, and over any colour when the surface is black or opaque.
                 float a = saturate(picture.a * i.color.a * _Paint.a), through = pow(saturate(1 - a), 2.2);

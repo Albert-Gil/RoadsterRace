@@ -94,6 +94,7 @@ async function readScene({ patterns, times }) {
     refuse(mesh.subMeshes.length !== 1, `${mesh.subMeshes.length} parts`);
     const blend = m.needAlphaBlendingForMesh(mesh);
     refuse(!blend && m.needAlphaTesting(), 'cut-out alpha');
+    refuse(blend && m.useSpecularOverAlpha && rgb(m.specularColor).some(Boolean), 'sheen that changes opacity');
     refuse(t && (t.level !== 1 || t.coordinatesIndex || t.isCube || t.getInternalTexture()._useSRGBBuffer), 'a texture level, second UV set or sRGB buffer');
     if (!materialIndex.has(m)) {
       let texture = -1;
@@ -107,7 +108,7 @@ async function readScene({ patterns, times }) {
         if (m.useAlphaFromDiffuseTexture) textures[texture].alpha = true;
       }
       materialIndex.set(m, materials.length);
-      materials.push({ name: m.name, color: rgb(m.diffuseColor), glow: rgb(m.emissiveColor), alpha: m.alpha, lit: !m.disableLighting,
+      materials.push({ name: m.name, color: rgb(m.diffuseColor), glow: rgb(m.emissiveColor), shine: rgb(m.specularColor), gloss: m.specularPower, alpha: m.alpha, lit: !m.disableLighting,
         twoSided: m.twoSidedLighting && !m.backFaceCulling, cull: m.backFaceCulling, texture, usesAlpha: !!m.useAlphaFromDiffuseTexture, reflects: !!m.reflectionTexture });
     }
     const determinant = mesh.getWorldMatrix().determinant();
@@ -163,7 +164,8 @@ async function readScene({ patterns, times }) {
     excluded: scene.meshes.filter(m => m.getTotalVertices() && excluded.some(p => p.test(m.name))).map(m => m.name),
     version: world.track.version, settings: { newportHarbour: { ...themes.newportHarbour, shoreScale: core.NEWPORT_WORLD_SCALE }, shoreComposition: themes.shoreComposition, waterY: null },
     light: { sun: sun?.direction.asArray(), sunColor: sun && rgb(sun.diffuse).map(v => v * sun.intensity), sky: sky && rgb(sky.diffuse).map(v => v * sky.intensity),
-      ground: sky && rgb(sky.groundColor).map(v => v * sky.intensity), shade: world.shadows.getDarkness(), exposure: grade.exposure, contrast: grade.contrast, ...curve } };
+      ground: sky && rgb(sky.groundColor).map(v => v * sky.intensity), sunShine: sun && rgb(sun.specular).map(v => v * sun.intensity), skyShine: sky && rgb(sky.specular).map(v => v * sky.intensity),
+      shade: world.shadows.getDarkness(), exposure: grade.exposure, contrast: grade.contrast, ...curve } };
 }
 
 // ---------------------------------------------------------------- numbers
@@ -334,7 +336,7 @@ function pack(circuit, scene) {
     let user = users[mesh.material].find(u => u.key === key);
     if (!user) {
       user = { key, index: header.materials.length }; users[mesh.material].push(user);
-      header.materials.push({ name: material.name, color: material.color.map(round), glow: material.glow.map(round), alpha: round(material.alpha), lit: material.lit, twoSided: material.twoSided, cull: material.cull,
+      header.materials.push({ name: material.name, color: material.color.map(round), glow: material.glow.map(round), shine: material.shine.map(round), gloss: round(material.gloss), alpha: round(material.alpha), lit: material.lit, twoSided: material.twoSided, cull: material.cull,
         order: mesh.order, behind: mesh.behind.map(v => Math.round(v * 20) / 20), texture: material.texture, range: round(range), wave: wave ? wave.speed : 0, scroll: (scroll?.perSecond ?? [0, 0]).map(round), pulse: pulse ? [pulse.middle, pulse.swing, pulse.rate] : [0, 0, 0] });
     }
     const cruiseIndex = moves ? header.cruises.push(Object.fromEntries(['x', 'y', 'z', 'phase', 'rate', 'bob', 'bobRate', 'roll', 'rollRate'].map(k => [k, round(moves[k])]))) - 1 : -1;

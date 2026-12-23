@@ -17,15 +17,15 @@ namespace RoadsterRace.Runtime.Venues
 #pragma warning disable 0649 // Filled by JsonUtility.
         [Serializable] public sealed class Light
         {
-            public float[] sun, sunColor, sky, ground, positive, neutral, negative;
+            public float[] sun, sunColor, sunShine, sky, skyShine, ground, positive, neutral, negative;
             public float shade, exposure, contrast;
         }
         [Serializable] public sealed class Picture { public string name; public int width, height, aniso; public bool repeatU, repeatV; }
         [Serializable] public sealed class Surface
         {
             public string name;
-            public float[] color, glow, behind, scroll, pulse;
-            public float alpha, range, wave;
+            public float[] color, glow, shine, behind, scroll, pulse;
+            public float alpha, gloss, range, wave;
             public bool lit, twoSided, cull;
             /// <summary>0 is solid. Blended surfaces draw from 1 up.</summary>
             public int order;
@@ -140,6 +140,7 @@ namespace RoadsterRace.Runtime.Venues
                 if (from.texture >= 0) m.SetTexture("_Map",pictures[from.texture]);
                 m.SetVector("_Paint",Four(from.color,from.alpha));
                 m.SetVector("_Glow",Four(from.glow,0));
+                m.SetVector("_Shine",Four(from.shine,from.gloss));
                 m.SetVector("_Behind",Four(from.behind,0));
                 m.SetVector("_Scroll",new Vector4(from.scroll[0],from.scroll[1]));
                 m.SetFloat("_Lit",from.lit ? 1 : 0);
@@ -158,7 +159,9 @@ namespace RoadsterRace.Runtime.Venues
         private static void Shine(Light light)
         {
             Shader.SetGlobalVector("_VenueSun",Four(light.sunColor,light.shade));
+            Shader.SetGlobalVector("_VenueSunShine",Four(light.sunShine,0));
             Shader.SetGlobalVector("_VenueSky",Four(light.sky,0));
+            Shader.SetGlobalVector("_VenueSkyShine",Four(light.skyShine,0));
             Shader.SetGlobalVector("_VenueGround",Four(light.ground,0));
             Shader.SetGlobalVector("_VenueFinish",new Vector4(light.exposure,light.contrast));
             Shader.SetGlobalVector("_VenueBright",Four(light.positive,light.positive[3]));
