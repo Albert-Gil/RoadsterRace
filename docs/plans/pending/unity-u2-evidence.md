@@ -1190,7 +1190,7 @@ Documentation only; no code, fixture or earlier evidence changed.
 
 ## Queue row 1 verification (2026-12-23)
 
-AUD-01.1.1.2, AUD-01.1.3 and U2.1-G.2 in one turn (Q215 A). Code `bdad9a6`, `38b5833`; build name `7aea31b`. **PC tools and written steps only.
+AUD-01.1.1.2, AUD-01.1.3 and U2.1-G.2 in one turn (Q215 A). Code `bdad9a6`, `38b5833`, clock rule `ef0d8e4`; build name `7aea31b`. **PC tools and written steps only.
 The app did not change and no iPhone ran anything: U2.1-G and U2.0.2.3 stay open.**
 
 - **AUD-01.1.1.2 (F1, F2).** Before the fix, nine of the audit's faulty cases returned 0 and a missed p99 next to a prewarmed launch returned 2. All are now

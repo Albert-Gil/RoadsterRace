@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | Queue row 1: AUD-01.1.1.2 (F1, F2), AUD-01.1.3 (F5), U2.1-G.2 | `unity/Tools/gate-result.mjs`, `gate-result.test.mjs`, `corpus-result.mjs`, `corpus-result.test.mjs` (new), `unity/README.md`; F1, F2 and F5 answers in `docs/reviews/2026-12-22-codex-audit-01-1.md`; records in `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-delivery.md`, `unity-u2-evidence.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — Queue row 1 done: PC checkers fixed, gate build named, Q223 A
+
+- **Commits.** Claim `fd0bea1` on `3e91746`; `bdad9a6` AUD-01.1.1.2 (F1, F2), `38b5833` AUD-01.1.3 (F5), `7aea31b` U2.1-G.2, `f116b9d` records, `ef0d8e4` clock rule; then this release (`[skip ci]`).
+- **Completed.** F1, F2 and F5 are closed and [answered in the report](docs/reviews/2026-12-22-codex-audit-01-1.md#response-by-the-authors-of-the-reviewed-work). The gate build is the `335eb28` IPA, `unity-0.1.0-95cb5762`. [Evidence](docs/plans/pending/unity-u2-evidence.md#queue-row-1-verification-2026-12-23). PC tools and written steps only; the app did not change.
+- **Owner decision.** Q223 A: a cold launch during which iOS adjusted the clock is repeated only if that could change whether it meets 3,000 ms. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Launch steps.** The previous entry's warning is lifted: the `unity/README.md` launch and gate steps are current.
+- **Deployment.** Both pushes redeploy GitHub Pages with an unchanged game; no Render deployment. **Released at the owner's request before the Pages runs finished:** [51206849199](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51206849199) (`f116b9d`) and [51209492434](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51209492434) (`ef0d8e4`). The next agent checks both first.
+- **Checks run.** Tool tests 42 of 42, `pnpm typecheck`, `pnpm build`, `test_hybrid.py` 49 of 49, committed Editor corpus export `0 DIVERGENCES`, links, `git diff --check`. `pnpm test` 1,815 passed, 19 skipped, before `ef0d8e4`, which changes no file those tests read.
+- **Not run.** Browser, duel and `test:legacy` suites, `dotnet test`, Unity EditMode and PlayMode locally; **no device check**. No Codex re-check (Q215 A).
+- **Owner's PC.** A duplicate-file cleaner removed project and program files during this turn. The owner restored them and the second restore run was clean. If a tool misbehaves, suspect a missing file first. The gate IPA is backed up on the owner's Desktop (SHA-256 matches); GitHub's copy expires 2026-12-23 18:13 UTC.
+- **Unresolved.** U2.1-G and U2.0.2.3 (owner's iPhone run, row 3); F3, F4, F6, F7, F8; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Netcode takes [row 2](docs/plans/PROGRESS.md#next-queue), NET-03.1.1: `claude --agent netcode` (Opus, High). The owner can do the [iPhone gate run](unity/README.md#u21-g-gate-run) at the same time; when the exports arrive, row 4 goes first.
 
 ### 2026-12-23 — Claude Code (PM) — Q221, Q222 answered A; cold-launch rule and row 1 scope settled
 
