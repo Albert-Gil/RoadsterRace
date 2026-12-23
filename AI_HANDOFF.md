@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Unity) | 2026-12-23 | U3.1.2 + U3.1.3: app shell with the phase machine and the `Game` assembly, then the interactive race session | `unity/Assets/RoadsterRace/`: `Game/**`, `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Core/Host/**`, assembly definitions, `Tests/**`; `dotnet/RoadsterRace.Game*/**`, `dotnet/RoadsterRace.slnx`, `dotnet/README.md` (owner exception), `.github/workflows/dotnet-core.yml`, `unity/README.md`, `docs/**` for the records |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
