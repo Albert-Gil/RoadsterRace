@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Unity) | 2026-12-23 | U3.2.1 drawing logic, U3.2.2 cameras and framing, U3.2.3 audio and preferences, one commit each (owner approved the plan, the files and the four recommended decisions on 2026-12-23, Q234 A included, and added U3.2.3 to the turn) | `unity/Assets/RoadsterRace/`: `Game/Drawing/**`, `Game/Camera/**`, `Game/Saves/**`, `Core/Host/DrawingQueries.cs` (new), `Runtime/Camera/**`, `Runtime/Audio/**`, `Art/Audio/**` (new), `Tests/**`; `dotnet/RoadsterRace.Game.Tests/**`; `docs/**` for the records |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
