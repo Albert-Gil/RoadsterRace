@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | U2.1-G.3: record the owner decision Q227 A | `docs/benchmarks/2026-12-23-u2-1-g-gate.md`, `docs/benchmarks/README.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/pending/unity-u2-delivery.md`, status lines only in `docs/plans/pending/unity-u3-delivery.md` and `docs/plans/pending/native-unity-migration.md`, `AI_HANDOFF.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — U2.1-G.3 done: the owner accepted the iPhone gate (Q227 A)
+
+- **Commits.** Claim `314921e` on `e027c71`; `46faae1` decision and status lines; then this release (`[skip ci]`).
+- **Owner decision.** Q227 A: the gate U2.1-G is accepted. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14) · [result](docs/benchmarks/2026-12-23-u2-1-g-gate.md). The once-a-second hash comparison stays on record as a known limit.
+- **Effect.** U3 is no longer blocked by the gate and has priority over NET-03.1.5 and .6 (Q209 A). Every record that called the decision open is updated; in the U3 and migration plans only those status lines changed. No measurement changed and no U3 work started.
+- **Checks run.** Links and anchors in all changed files, `git diff --check`.
+- **Not run.** `pnpm typecheck`, `pnpm test`, `pnpm build` and all other suites: only records changed, and the three passed earlier the same day on the same code (entry below).
+- **Deployment.** None: only `docs/` and this file changed.
+- **For the PM.** Remove row 1, queue U3.1.1 to U3.1.6 with U3.1.4.1, place row 4 after U3.1.1, and close package U2. `unity/README.md` still says no iPhone has run this build and that the gate is ready to run; correct it in the first U3 turn that deploys anyway.
+- **Raw exports.** Keep the four files and the `unity/Builds/u202-hosted` IPA folder: they are the only copies behind the accepted result.
+- **Unresolved.** F3, F4, F7, F6 and the heavy-room part of F8; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** PM refreshes the [Next queue](docs/plans/PROGRESS.md#next-queue) for [U3.1](docs/plans/pending/unity-u3-delivery.md#u31--foundations): `claude --agent pm`.
 
 ### 2026-12-23 — ChatGPT/Codex (PM) — U3.0.2: acceleration and Claude effort window through Jan 4 (Q228)
 
