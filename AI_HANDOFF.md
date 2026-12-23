@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (PM) | 2026-12-23 | DOC-04.6: shorten the files every session reads (owner request); text moves only | `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md`, `docs/plans/PROGRESS.md`, `docs/plans/DECISIONS.md`, `docs/plans/CLOSED_ITEMS.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
