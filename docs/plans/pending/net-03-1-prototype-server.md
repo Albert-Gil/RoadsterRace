@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)) and NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)) are done; next is NET-03.1.3 with NET-03.1.4, in one turn.**
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)), NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)), NET-03.1.3 and NET-03.1.4 ([evidence](#net-0313-and-net-0314-evidence-2026-12-23)) are done; next is NET-03.1.5.**
 **Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
@@ -153,6 +153,43 @@ code and skip them (Q208 A), as Q200 A does for U3.
 - **For NET-03.1.3:** the host must drop a room that every player has disconnected from, because `RaceRoom.Empty` covers only players who left. If a room throws, the host closes that room alone. The room answers pings
   at a tick boundary with `fraction` 0; the contract asks for "at once", which only the host can do. JSON reading and writing exist only as a test helper.
 - **Not shown:** real time, sockets, several rooms at once, the cost per tick, and any device. The 1,500-byte checkpoint target is unchanged and still with the PM.
+
+### NET-03.1.3 and NET-03.1.4 evidence (2026-12-23)
+
+[`RoadsterRace.Server` and `RoadsterRace.Bots`](../../../dotnet/README.md#race-server-and-bots-net-0313-net-0314). `Core/**`, the fixtures, the versions and the message fields did not change, and no package was added. 175 tests pass: the room tests plus those of the server and the bots.
+
+**Server gate.** These tests use real sockets, and most run the tick boundaries themselves, so the result does not depend on the machine's speed.
+
+| Gate | Result |
+| --- | --- |
+| Client message examples | Every valid and invalid one behaves as listed while a race runs, and the race keeps its recorded hashes |
+| Server messages | The 26 traces now pass through the server's own JSON code. The bots' separate reader accepts every valid server example, and writing it again gives the same JSON |
+| Oversized, malformed, too many, wrong seat | The room goes on. Too large or too many closes that connection only; the player may rejoin |
+| Two rooms at once | The same hashes as each recording |
+| A receiver that reads nothing | Cut at 64 KiB unsent. Its room keeps every tick and hash of the race without that player's presses, the other room matches its recording, and the player rejoins |
+| Line jobs | One running and one waiting per seat. A replaced or cancelled one never reaches the race |
+| Lines and private data | Only racers with a seat receive lines. No seat key or id, room code, name, address or line appears in logs, `/stats` or bot reports |
+
+**Bot gate: 100 Newport races in real time,** ten at once, server and bots as two programs on the owner's PC (i7-11800H, Windows 11, .NET 10.0.16), on `cb0292d`:
+
+| | Result |
+| --- | --- |
+| Finished, mismatches | **100 of 100, 0 mismatches** in 23,783 checksums, 2,238 checkpoints and 3,639 press results |
+| Seats | 20 races each with 2, 3, 4, 5 and 6 |
+| Reconnects | 40 races, 95 returns, among them 15 races where everybody dropped together. A bot was racing again at most 227 ms after it started to reconnect, most of that three pings 100 ms apart |
+| States given to returning bots | All 95 confirmed by another bot, the recording or a replay of the whole race |
+| Equal to the recording at every tick | 41 races: 12, 12, 11 and 6 with 2, 3, 5 and 6 seats |
+| Not compared with a recording | 28 with mixed lines, 16 with presses not sent while away, 15 with four seats: both four-seat recordings start from a rotated grid, which a live room never does |
+| Presses | 3,884 planned: 3,643 sent, 36 due while away, 205 due only after the race was over, none missed. Of those sent, 3,635 acted on their tick, 4 were moved to a later one, 3 came after the end (`not-racing`), 1 was unanswered when the race ended. All 8 exceptions were in races with 20 to 200 ms of added delay |
+| Server | 197,264 boundaries: 54 µs on average to run, 0.14 ms at the 99th percentile, 17 ms at most. Furthest behind 59 ms, no time discarded, no room failed |
+
+- **Falsified messages:** in eight tests one message to a bot is changed or dropped (checksum, press result, standings, a relay lost, relabelled or moved, pending presses, acks). The bots report each one. A checkpoint with one wrong bit is dropped and asked for again.
+- **Limits:** [section 5.3](../../NET_PROTOCOL_V1.md#53-connections-and-limits) of the contract, with the reasons in `ServerOptions`. The costliest line found, 16,384 samples, takes about 0.25 s to check, so the limit of one job per seat matters.
+- **Found in review and fixed before the push:** a join for a new room that brought a seat left an empty room open for 30 s, and a client that retried at once after a refusal could be told `already joined`. The second is a matter of
+  microseconds and has no test of its own.
+- **What the 100 races do not show:** the ten slow readers paused 200 ms per message, and never had more than 2.8 KB waiting, so nobody was cut; only the test above shows the cut. Server and bots shared one PC without a real network. Render, Linux in real time and any device are not measured.
+- **For NET-03.1.5:** `/stats` has the time to run and send a boundary, lateness, discarded time, the largest unsent queue, the line backlog and collection pauses. Bytes per player and per window are not there yet. Heavy circuits open through `RaceServer.Open`.
+- **For NET-03.2:** the server listens on this PC only, so an iPhone cannot reach it yet. A client library must not send an `Origin` header.
 
 ## Sequence and economy
 
