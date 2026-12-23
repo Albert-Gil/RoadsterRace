@@ -9,6 +9,8 @@ namespace RoadsterRace.Game.Flow
     /// </summary>
     public sealed class PhaseMachine
     {
+        // From the setPhase calls in src/main.ts and the buttons of each panel. Not included: Diagnostics from a race (Settings,
+        // which holds its button, opens only on Home and setup) and the changes a private duel makes.
         private static readonly GamePhase[][] Forward = Table(
             (Welcome, new[] { Setup, TutorialIntro, TourIntro, TourResume, Results, Collection, Challenges, Diagnostics }),
             (Setup, new[] { Welcome, Drawing, TourIntro, TourReplace, TourExit, Collection, Diagnostics }),
