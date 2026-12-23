@@ -63,6 +63,10 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(1,pipeline.msaaSampleCount);
             Assert.AreEqual(2048,pipeline.mainLightShadowmapResolution);
             var camera = Camera.main;
+            // Bloom and ambient occlusion belong to High. The other tiers draw no pass for them.
+            var look = camera.GetUniversalAdditionalCameraData();
+            Assert.IsFalse(look.renderPostProcessing);
+            Assert.AreEqual(1,Shader.GetGlobalVector("_VenueTier").x);
             var pose = camera.transform.localToWorldMatrix;
             var record = DiagnosticsRecorder.Instance.Session.Record;
             int start = record.Runs.Count;
@@ -78,6 +82,8 @@ namespace RoadsterRace.Tests.PlayMode
             yield return null;
             Assert.AreEqual(4,pipeline.msaaSampleCount);
             Assert.AreEqual(2f/3,pipeline.renderScale);
+            Assert.IsTrue(look.renderPostProcessing);
+            Assert.AreNotSame(pipeline.GetRenderer(0),look.scriptableRenderer);
             Assert.AreEqual("Medium",record.Runs[start].Context.Choice);
             Assert.AreEqual(.5,record.Runs[start].EndEnvironment.Scale.Value);
             Tap(Control.Tier);
@@ -85,6 +91,8 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(1,pipeline.msaaSampleCount);
             Assert.AreEqual(1f/3,pipeline.renderScale);
             Assert.AreEqual(1024,pipeline.mainLightShadowmapResolution);
+            Assert.IsFalse(look.renderPostProcessing);
+            Assert.AreSame(pipeline.GetRenderer(0),look.scriptableRenderer);
             Assert.AreEqual("High",record.Runs[start+1].Context.Choice);
             Assert.AreEqual(pose,camera.transform.localToWorldMatrix);
             Tap(Control.Stats);

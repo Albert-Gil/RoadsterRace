@@ -10,11 +10,43 @@ half4 _VenueSunShine, _VenueSkyShine;
 half4 _VenueFinish;                                     // exposure, contrast
 half4 _VenueBright, _VenueMiddle, _VenueDark;
 half4 _VenueZenith, _VenueHorizon, _VenueLand;          // linear: what smooth metal, glass and water reflect
+float4 _VenueTier;                                      // graphics tier (0 low, 1 medium, 2 high), one shadow-map pixel
+half4 _VenueAir;                                        // cloud shade, vignette
+half4 _VenueWarm, _VenueCool;                           // tint of sunlit and of shaded ground
 
-// 1 in the sun, 0 in a shadow. The scene's light sets its own shadow strength; undo it.
+// 1 in the sun, 0 in a shadow. The edge is soft from Medium up: several looks at the shadow map, each already smoothed by
+// the graphics card. URP's own soft shadows would need another shader variant for the same result.
+#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+half Seen(float3 at, float2 off)
+{
+    return SAMPLE_TEXTURE2D_SHADOW(_MainLightShadowmapTexture, sampler_LinearClampCompare, float3(at.xy + off * _VenueTier.y, at.z));
+}
+#endif
 half SunSeen(float3 world)
 {
-    return saturate(1 - (1 - MainLightRealtimeShadow(TransformWorldToShadowCoord(world))) / max(GetMainLightShadowStrength(), .001));
+#if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
+    float4 at = TransformWorldToShadowCoord(world);
+    if (BEYOND_SHADOW_FAR(at)) return 1;
+    if (_VenueTier.x < .5) return Seen(at.xyz, 0);
+    half near = Seen(at.xyz, float2(-.5,1.3)) + Seen(at.xyz, float2(1.3,.5)) + Seen(at.xyz, float2(.5,-1.3)) + Seen(at.xyz, float2(-1.3,-.5));
+    if (_VenueTier.x < 1.5) return near * .25;
+    half wide = Seen(at.xyz, float2(2.6,1.1)) + Seen(at.xyz, float2(-1.1,2.6)) + Seen(at.xyz, float2(-2.6,-1.1)) + Seen(at.xyz, float2(1.1,-2.6));
+    return near * .15 + wide * .1;
+#else
+    return 1;
+#endif
+}
+
+// What stands between the light and the picture: the shade of drifting clouds, and a quiet frame around the view.
+// A factor for finished linear light, so it is right for solid and for blended surfaces.
+half3 Air(float3 world, float2 pixel)
+{
+    if (_VenueTier.x < .5) return 1;
+    half cloud = SAMPLE_TEXTURE2D_LOD(_VenueNoise, sampler_VenueNoise, (world.xz - _VenueTime * float2(1.8,.9)) / 420, 2.5).r;
+    half3 shade = 1 - _VenueAir.x * smoothstep(.42, .66, cloud) * half3(1,.93,.82);
+    float wide = _ScaledScreenParams.x / _ScaledScreenParams.y;
+    float2 off = (pixel / _ScaledScreenParams.xy * 2 - 1) * lerp(float2(wide,1), sqrt(wide), .25) * .2553;
+    return shade * lerp(1, half3(.04,.06,.1), (1 - pow(1 + dot(off,off), -2.2)) * _VenueAir.y);
 }
 
 // Linear light in, display value out: the web's exposure, ACES curve, contrast and colour curves.

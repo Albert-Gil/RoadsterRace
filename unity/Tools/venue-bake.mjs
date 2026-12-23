@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { crc32, deflateSync, inflateSync } from 'node:zlib';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-const output = circuit => resolve(root, 'unity/Assets/RoadsterRace/Art/Venues/Resources/Venues', circuit);
+const shared = 'shared', output = circuit => resolve(root, 'unity/Assets/RoadsterRace/Art/Venues/Resources/Venues', circuit);
 export const circuits = ['coastal-launch', 'orbital-launchyard', 'golden-gate', 'santa-monica', 'canyon-south-rim',
   'la-nights', 'snowy-tahoe', 'capitan-yosemite', 'san-diego-fleet', 'lax'];
 
@@ -278,6 +278,57 @@ export function decodePng(file) {
   return { width, height, channels, pixels };
 }
 
+/** A picture with its place on the ground: left, near edge, width, depth, then two numbers of its own; and a PNG. */
+export function placed([left, bottom, width, depth, low, range], picture) {
+  const at = Buffer.alloc(24); [left, bottom, width, depth, low, range].forEach((v, i) => at.writeFloatLE(v, i * 4));
+  return Buffer.concat([at, encodePng(picture)]);
+}
+
+/** Metres to the nearest marked cell, for every cell of a grid (Felzenszwalb and Huttenlocher, one row and then one column). */
+export function distances(marked, width, height, cell) {
+  const far = 1e12, field = Float64Array.from(marked, v => v ? 0 : far), size = Math.max(width, height);
+  const line = new Float64Array(size), v = new Int32Array(size), z = new Float64Array(size + 1);
+  const pass = (start, step, n) => {
+    for (let i = 0; i < n; i++) line[i] = field[start + i * step];
+    let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+    for (let q = 1; q < n; q++) {
+      let s;
+      do { const p = v[k]; s = (line[q] + q * q - line[p] - p * p) / (2 * q - 2 * p); } while (s <= z[k] && --k >= 0);
+      v[++k] = q; z[k] = s; z[k + 1] = Infinity;
+    }
+    for (let q = 0, i = 0; q < n; q++) { while (z[i + 1] < q) i++; field[start + q * step] = (q - v[i]) ** 2 + line[v[i]]; }
+  };
+  for (let y = 0; y < height; y++) pass(y * width, 1, width);
+  for (let x = 0; x < width; x++) pass(x, width, height);
+  return field.map(d => Math.sqrt(d) * cell);
+}
+
+/** Where the shore is, for the sea of the Unity game: metres from the water's edge, below zero on land. */
+const shores = { 'coastal-launch': { land: ['sandy-island_merged'], frame: [-184, -148, 368, 296], width: 640, height: 515, low: -8, range: 72 } };
+function shore(circuit, scene, problems) {
+  const plan = shores[circuit]; if (!plan) return null;
+  const { width, height, frame: [left, bottom, across, depth], low, range } = plan, cell = across / width, land = new Uint8Array(width * height);
+  for (const name of plan.land) {
+    const mesh = scene.meshes.find(m => m.name === name); if (!mesh) { problems.push(`${name}: the shore needs it`); return null; }
+    const position = floats(mesh.position), index = new Uint32Array(floats(mesh.index).buffer);
+    const at = i => { const p = point(mesh.world, ...position.subarray(i * 3, i * 3 + 3), 1); return [(p[0] - left) / cell - .5, (p[2] - bottom) / depth * height - .5]; };
+    for (let t = 0; t < index.length; t += 3) {
+      const [a, b, c] = [at(index[t]), at(index[t + 1]), at(index[t + 2])], area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      if (!area) continue;
+      const clamp = (v, top) => Math.max(0, Math.min(top, v));
+      for (let y = clamp(Math.ceil(Math.min(a[1], b[1], c[1])), height); y <= clamp(Math.floor(Math.max(a[1], b[1], c[1])), height - 1); y++)
+        for (let x = clamp(Math.ceil(Math.min(a[0], b[0], c[0])), width); x <= clamp(Math.floor(Math.max(a[0], b[0], c[0])), width - 1); x++) {
+          const u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / area, w = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / area;
+          if (u >= -1e-6 && w >= -1e-6 && u + w <= 1 + 1e-6) land[y * width + x] = 1;
+        }
+    }
+  }
+  const out = distances(land, width, height, cell), inside = distances(land.map(v => 1 - v), width, height, cell), pixels = Buffer.alloc(width * height * 4);
+  // A square root keeps the first metres exact and still reaches the open sea.
+  for (let i = 0; i < land.length; i++) pixels[i * 4] = Math.round(Math.sqrt(Math.max(0, Math.min(1, ((land[i] ? .5 * cell - inside[i] : out[i] - .5 * cell) - low) / range))) * 255);
+  return placed([left, bottom, across, depth, low, range], { width, height, pixels, alpha: false });
+}
+
 const hash = data => createHash('sha256').update(data).digest('hex').slice(0, 16);
 
 /** Turns the scene into one binary file and its pictures. Positions keep all their bits; normals and colours take eight. */
@@ -346,6 +397,11 @@ function pack(circuit, scene) {
   }
   const text = JSON.stringify(header), json = Buffer.from(text + ' '.repeat((4 - Buffer.byteLength(text) % 4) % 4)), size = Buffer.alloc(4); size.writeUInt32LE(json.length);
   files.set('Venue.bytes', Buffer.concat([size, json, ...blob]));
+  // Two pictures for the Unity shaders alone: how high the surroundings stand (public/assets/venue-light), and the shore.
+  if (scene.skyline) { const { frame: f, ...picture } = scene.skyline; files.set('Skyline.bytes', placed([f.left, f.bottom, f.width, f.depth, f.floor, f.range], { ...picture, pixels: Buffer.from(picture.pixels, 'base64'), alpha: false })); }
+  files.set('Finish.json', Buffer.from(JSON.stringify({ finishes: scene.finishes.map(f => ({ name: f.name, kind: kinds.indexOf(f.kind), scale: f.scale, normal: f.normal, variation: f.variation, walls: !!f.walls, mirror: f.reflection ?? 0, rough: f.roughness ?? .2 })) }, null, 1) + '\n'));
+  if (scene.finishes.some(f => !kinds.includes(f.kind))) problems.push('a surface kind without a grain');
+  const edge = shore(circuit, scene, problems); if (edge) files.set('Shore.bytes', edge);
   return { header, files, problems: [...scene.problems, ...problems] };
 }
 
@@ -377,12 +433,45 @@ async function read(browser, address, circuit) {
   await page.evaluate(() => window.__roadster.getWorld().sceneryRuntime.lateShadowCasters);
   await page.waitForTimeout(500);
   const scene = await page.evaluate(readScene, { patterns: exclusions.map(([p]) => p.source), times });
+  const frame = JSON.parse(readFileSync(resolve(root, 'src/presentation/venue-light-frames.json')))[circuit];
+  scene.skyline = frame && { frame, ...await page.evaluate(async id => {
+    const file = await fetch(`assets/venue-light/${id}.webp`), picture = await createImageBitmap(await file.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const { width, height } = picture, pen = new OffscreenCanvas(width, height).getContext('2d'); pen.drawImage(picture, 0, 0);
+    const pixels = pen.getImageData(0, 0, width, height).data; let text = '';
+    for (let i = 0; i < pixels.length; i += 32768) text += String.fromCharCode(...pixels.subarray(i, i + 32768));
+    return { width, height, pixels: btoa(text) };
+  }, circuit) };
+  // The game's own table of surface detail, for the names in this scene.
+  scene.finishes = await page.evaluate(async ({ circuit, names }) => {
+    const { finishFor } = await import('/src/presentation/surface-detail.ts'), { circuits } = await import('/src/content/circuits.ts');
+    const scenery = circuits.find(c => c.id === circuit).scenery;
+    return names.map(name => ({ name, ...finishFor(name, scenery) })).filter(f => f.kind);
+  }, { circuit, names: scene.materials.map(m => m.name) });
   scene.problems.push(...problems);
   const water = scene.meshes.find(m => m.name === 'open-water');
   scene.waterY = water ? point(water.world, ...floats(water.position).subarray(0, 3), 1)[1] : null;
   await page.close();
   return scene;
 }
+
+/** Grain of each kind of surface, one square below the other: slope in red and green, tone in alpha (surface-maps.ts). */
+export const kinds = ['asphalt', 'sand', 'dirt', 'concrete', 'grass', 'rock', 'water', 'wood', 'snow', 'brick'];
+async function grain(browser, address) {
+  const page = await browser.newPage(), size = 128;
+  await page.goto(address, { waitUntil: 'domcontentloaded' });
+  const pixels = await page.evaluate(async ({ kinds, size }) => {
+    const { detailMap } = await import('/src/presentation/surface-maps.ts'); let text = '';
+    for (const kind of kinds) { const map = detailMap(kind, size); for (let i = 0; i < map.length; i += 32768) text += String.fromCharCode(...map.subarray(i, i + 32768)); text += '|'; }
+    return text.length === kinds.length * (size * size * 4 + 1) ? btoa(text) : '';
+  }, { kinds, size });
+  await page.close();
+  const data = Buffer.from(pixels, 'base64'), square = size * size * 4;
+  if (data.length !== kinds.length * (square + 1)) throw Error('The surface grain could not be read');
+  return encodePng({ width: size, height: size * kinds.length, pixels: Buffer.concat(kinds.map((_, i) => data.subarray(i * (square + 1), i * (square + 1) + square))), alpha: true });
+}
+
+/** The same place and the same pixels: how a PNG is packed may differ between computers. */
+const pictured = /^(Skyline|Shore)\.bytes$/, samePlaced = (a, b) => a.subarray(0, 24).equals(b.subarray(0, 24)) && hash(decodePng(a.subarray(24)).pixels) === hash(decodePng(b.subarray(24)).pixels);
 
 async function main(args) {
   const mode = args.find(a => a.startsWith('--')), wanted = args.filter(a => !a.startsWith('--'));
@@ -391,6 +480,11 @@ async function main(args) {
     throw Error(`Use: venue-bake.mjs <circuit or all> --bake | --check | --report. Circuits: ${circuits.join(', ')}`);
   let failed = false;
   await withGame(5195, async (browser, address) => {
+    if (mode !== '--report') {
+      const path = resolve(output(shared), 'Grain.bytes'), data = await grain(browser, address);
+      if (mode === '--bake') { mkdirSync(output(shared), { recursive: true }); writeFileSync(path, data); }
+      else if (!existsSync(path) || hash(decodePng(readFileSync(path)).pixels) !== hash(decodePng(data).pixels)) { failed = true; console.log('  DIFFERENT shared/Grain.bytes'); }
+    }
     for (const circuit of list) {
       const scene = await read(browser, address, circuit), { header, files, problems } = pack(circuit, scene), folder = output(circuit);
       const total = key => header.meshes.reduce((n, m) => n + m[key], 0), size = [...files.values()].reduce((n, f) => n + f.length, 0);
@@ -410,6 +504,7 @@ async function main(args) {
       if (mode === '--check') for (const [name, data] of files) {
         const path = resolve(folder, name), same = existsSync(path) && (name.endsWith('.png')
           ? hash(decodePng(readFileSync(path)).pixels) === header.textures.find(t => `${t.name}.png` === name).pixels
+          : pictured.test(name) ? samePlaced(readFileSync(path), data)
           : readFileSync(path).equals(data));
         if (!same) { failed = true; console.log(`  DIFFERENT ${name}`); }
       }

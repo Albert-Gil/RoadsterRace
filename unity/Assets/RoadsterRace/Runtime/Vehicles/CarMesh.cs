@@ -33,8 +33,8 @@ namespace RoadsterRace.Runtime.Vehicles
         public static readonly Finish[] Finishes =
         {
             new Finish("blade",.14f,.17f,.19f,.75f,.34f),
-            new Finish("dark glass",.025f,.043f,.056f,.1f,.07f,1),
-            new Finish("side glass",.055f,.075f,.085f,.1f,.07f,1),
+            new Finish("dark glass",.025f,.043f,.056f,.1f,.07f,.35f),
+            new Finish("side glass",.055f,.075f,.085f,.1f,.07f,.35f),
             new Finish("black",.022f,.023f,.026f,0,.55f),
             new Finish("satin",.042f,.044f,.047f,.2f,.42f),
             new Finish("wheel well",.028f,.03f,.032f,0,.9f),

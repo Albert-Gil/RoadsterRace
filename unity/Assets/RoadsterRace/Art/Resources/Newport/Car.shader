@@ -121,7 +121,7 @@ Shader "RoadsterRace/Car"
                 }
                 half lamp = i.look.w >= 0 ? i.look.w : lerp(-i.look.w, 3.4, _Brake);
                 c += i.color.rgb * lamp * (1 - isPaint);
-                return half4(SRGBToLinear(Grade(c)), 1);
+                return half4(SRGBToLinear(Grade(c)) * Air(i.world, i.position.xy), 1);
             }
             ENDHLSL
         }

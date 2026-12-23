@@ -60,6 +60,25 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void SurfacesGetTheGamesOwnGrainShelterAndMirror()
+        {
+            Material Of(string name) => _parts.Select(p => p.sharedMaterial).First(m => m.name == name);
+            // surfaceFinishes in src/presentation/themes.ts: asphalt is kind 0, sand is kind 1.
+            Assert.AreEqual(new Vector4(0,.1f,.27f,.13f),Of("asphalt").GetVector("_Grain"));
+            Assert.AreEqual(1,Of("terrain").GetVector("_Grain").x);
+            Assert.AreEqual(.65f,Of("architecture-glass").GetVector("_Mirror").x);
+            Assert.AreEqual(Vector4.zero,Of("water").GetVector("_Mirror"));
+            Assert.Greater(Of("terrain").GetFloat("_Shelter"),0);
+            Assert.AreEqual(0,Of("curb").GetFloat("_Shelter"),"painted edges stay clean");
+            Assert.AreEqual(10,((Texture2DArray)Shader.GetGlobalTexture("_VenueGrain")).depth);
+            // The skyline covers the island: left edge, near edge, 1/width, 1/depth.
+            var at = Shader.GetGlobalVector("_VenueSkylineAt");
+            Assert.AreEqual(new Vector2(-115,-87),new Vector2(at.x,at.y));
+            Assert.AreEqual(238,1/at.z,.001f);
+            Assert.AreEqual(-.46f,_venue.Water.Value,.0001f);
+        }
+
+        [Test]
         public void PicturesKeepTheirDisplayValuesAndSize()
         {
             foreach (var picture in _venue.Data.textures)

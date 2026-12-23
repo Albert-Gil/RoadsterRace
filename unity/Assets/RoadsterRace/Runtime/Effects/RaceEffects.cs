@@ -20,7 +20,7 @@ namespace RoadsterRace.Runtime.Effects
             public int Contacts, Recoveries;
         }
 
-        private static readonly Color32 Vapour = new Color32(225,239,243,176), Core = new Color32(230,251,255,205), Gas = new Color32(238,248,255,180),
+        private static readonly Color32 Vapour = new Color32(225,239,243,112), Core = new Color32(230,251,255,205), Gas = new Color32(238,248,255,180),
             Smoke = new Color32(200,202,204,50), Ripple = new Color32(236,240,238,150);
         // Outlets of the artwork (exhaust-pose.ts and vehicle.ts), before the car's scale.
         private static readonly Vector3[] Rear = { new Vector3(-.51f,.6f,-2.5f), new Vector3(-.185f,.6f,-2.5f), new Vector3(.185f,.6f,-2.5f), new Vector3(.51f,.6f,-2.5f) };

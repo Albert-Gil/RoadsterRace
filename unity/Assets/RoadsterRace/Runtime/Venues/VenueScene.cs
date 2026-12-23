@@ -38,6 +38,9 @@ namespace RoadsterRace.Runtime.Venues
             public bool uv, wave, cast;
             public float[] low, high;
         }
+        /// <summary>Fine relief and tone that the game adds to a surface, and how much it mirrors the sky (Finish.json).</summary>
+        [Serializable] public sealed class Finish { public string name; public int kind; public float scale, normal, variation, mirror, rough; public bool walls; }
+        [Serializable] private sealed class FinishList { public Finish[] finishes; }
         [Serializable] public sealed class Header
         {
             public string circuit;
@@ -83,7 +86,8 @@ namespace RoadsterRace.Runtime.Venues
             int length = bytes.Slice(0,4).SliceConvert<int>()[0], at = 4 + length;
             Data = JsonUtility.FromJson<Header>(Encoding.UTF8.GetString(bytes.GetSubArray(4,length).ToArray()));
             Shine(Data.light);
-            var materials = Materials(folder);
+            bool sheltered = Place(folder+"Skyline","_VenueSkyline","_VenueSkylineAt","_VenueSkylineTall");
+            var materials = Materials(folder,sheltered);
             var movers = new Transform[Data.cruises.Length];
             foreach (var part in Data.meshes)
             {
@@ -120,7 +124,54 @@ namespace RoadsterRace.Runtime.Venues
             gameObject.AddComponent<VenueMotion>().Begin(Data,movers,materials);
         }
 
-        private Material[] Materials(string folder)
+        // A picture with its place on the ground (`placed` in venue-bake.mjs): six numbers and a PNG.
+        private bool Place(string file, string picture, string place, string tall)
+        {
+            var source = Resources.Load<TextAsset>(file);
+            if (!source) return false;
+            var bytes = source.GetData<byte>();
+            var at = bytes.GetSubArray(0,24).Reinterpret<float>(1);
+            var made = new Texture2D(2,2,TextureFormat.RGBA32,false,true) { name = picture, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            _owned.Add(made);
+            made.LoadImage(bytes.GetSubArray(24,bytes.Length-24).ToArray(),true);
+            Shader.SetGlobalTexture(picture,made);
+            Shader.SetGlobalVector(place,new Vector4(at[0],at[1],1/at[2],1/at[3]));
+            Shader.SetGlobalVector(tall,new Vector4(at[4],at[5]));
+            Resources.UnloadAsset(source);
+            return true;
+        }
+
+        // Painted lines and lamps stay clean, as on the web.
+        private static bool Sheltered(Surface s) => s.lit && s.order == 0 && s.name != "error" && s.name != "start-glow" && s.name != "checker" && s.name != "curb" && s.name != "accent";
+
+        private static Finish[] Finishes(string folder)
+        {
+            var file = Resources.Load<TextAsset>(folder+"Finish");
+            return file ? JsonUtility.FromJson<FinishList>(file.text).finishes : Array.Empty<Finish>();
+        }
+
+        // Every kind of surface in one texture, so that a material only names its layer. The app keeps it for all circuits.
+        private static Texture2DArray _grain;
+        private static void Grain()
+        {
+            var source = _grain ? null : Resources.Load<TextAsset>("Venues/shared/Grain");
+            if (source)
+            {
+                var sheet = new Texture2D(2,2,TextureFormat.RGBA32,false,true);
+                sheet.LoadImage(source.bytes,false);
+                int size = sheet.width, kinds = sheet.height/size;
+                _grain = new Texture2DArray(size,size,kinds,TextureFormat.RGBA32,true,true)
+                    { name = "Surface grain", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 4, hideFlags = HideFlags.DontSave };
+                for (int i = 0; i < kinds; i++)
+                    _grain.SetPixelData(sheet.GetPixelData<Color32>(0).GetSubArray(i*size*size,size*size),0,i);
+                _grain.Apply(true,true);
+                if (Application.isPlaying) Destroy(sheet); else DestroyImmediate(sheet);
+                Resources.UnloadAsset(source);
+            }
+            if (_grain) Shader.SetGlobalTexture("_VenueGrain",_grain);
+        }
+
+        private Material[] Materials(string folder, bool sheltered)
         {
             var pictures = new Texture2D[Data.textures.Length];
             for (int i = 0; i < pictures.Length; i++)
@@ -134,6 +185,8 @@ namespace RoadsterRace.Runtime.Venues
                 picture.anisoLevel = source.aniso;
             }
             var shader = Resources.Load<Shader>("Venues/Surface");
+            var finishes = Finishes(folder);
+            Grain();
             var materials = new Material[Data.materials.Length];
             for (int i = 0; i < materials.Length; i++)
             {
@@ -150,6 +203,13 @@ namespace RoadsterRace.Runtime.Venues
                 m.SetFloat("_Range",from.range);
                 m.SetFloat("_TwoSided",from.twoSided ? 1 : 0);
                 m.SetFloat("_Wave",from.wave);
+                m.SetFloat("_Shelter",sheltered && Sheltered(from) ? .57f : 0);
+                var finish = Array.Find(finishes,f => f.name == from.name);
+                if (finish != null && from.lit && from.name != "water")
+                {
+                    m.SetVector("_Grain",new Vector4(finish.kind,1/finish.scale,finish.normal,finish.variation));
+                    m.SetVector("_Mirror",new Vector4(finish.mirror,finish.rough,finish.walls ? 1 : 0));
+                }
                 m.SetFloat("_Cull",(float)(from.cull ? CullMode.Back : CullMode.Off));
                 bool blended = from.order > 0;
                 m.SetFloat("_Target",(float)(blended ? BlendMode.OneMinusSrcAlpha : BlendMode.Zero));

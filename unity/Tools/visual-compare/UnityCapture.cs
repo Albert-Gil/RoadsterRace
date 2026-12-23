@@ -133,19 +133,67 @@ public static class UnityCapture
     }
 
     /// <summary>
-    /// What a view costs while the replay runs at this number of cars: median draw calls, and median and p95 CPU and GPU
-    /// milliseconds. It draws to a picture of the view's own size, so the Editor's window does not matter.
+    /// A picture as the phone shows it. URP ignores the tier's render scale and smoothing when a camera draws to a texture,
+    /// so this one has the tier's real size and samples. It is then enlarged with the filter that URP would use.
     /// </summary>
-    public static async Task<string> Cost(string file, int cars)
+    public static string Shoot(string picture, int width, int height)
+    {
+        var camera = Camera.main;
+        var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+        float scale = pipeline.renderScale;
+        var small = Target(width,height,pipeline);
+        var full = RenderTexture.GetTemporary(width,height,0,small.graphicsFormat);
+        var active = RenderTexture.active;
+        try
+        {
+            pipeline.renderScale = 1;
+            camera.targetTexture = small;
+            camera.Render();
+            bool whole = pipeline.upscalingFilter == UpscalingFilterSelection.Auto && small.width * Mathf.RoundToInt(1/scale) == width && small.height * Mathf.RoundToInt(1/scale) == height;
+            small.filterMode = whole ? FilterMode.Point : FilterMode.Bilinear;
+            Graphics.Blit(small,full);
+            RenderTexture.active = full;
+            var pixels = new Texture2D(width,height,TextureFormat.RGB24,false);
+            pixels.ReadPixels(new Rect(0,0,width,height),0,0);
+            File.WriteAllBytes(picture,pixels.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(pixels);
+            return $"[{small.width},{small.height},{small.antiAliasing}]";
+        }
+        finally
+        {
+            RenderTexture.active = active;
+            camera.targetTexture = null;
+            pipeline.renderScale = scale;
+            RenderTexture.ReleaseTemporary(full);
+            small.Release();
+        }
+    }
+
+    private static RenderTexture Target(int width, int height, UniversalRenderPipelineAsset pipeline)
+    {
+        // URP rounds down, and never below one pixel.
+        return new RenderTexture(Mathf.Max(1,(int)(width*pipeline.renderScale)),Mathf.Max(1,(int)(height*pipeline.renderScale)),24,
+            UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB) { antiAliasing = pipeline.msaaSampleCount };
+    }
+
+    /// <summary>
+    /// What a view costs while the replay runs at this number of cars: median draw calls, and median and p95 CPU and GPU
+    /// milliseconds. It draws to a picture of the tier's real size for this view, so the Editor's window does not matter;
+    /// the last enlargement to the screen is not in it. `whole` draws every pixel once instead, as before U3.2.4.3.
+    /// </summary>
+    public static async Task<string> Cost(string file, int cars, bool whole)
     {
         Pose(file);
         var view = JsonUtility.FromJson<View>(File.ReadAllText(file));
         var camera = Camera.main;
-        var target = new RenderTexture(view.width,view.height,24,UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB);
+        var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+        float scale = pipeline.renderScale;
+        var target = whole ? new RenderTexture(view.width,view.height,24,UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB) : Target(view.width,view.height,pipeline);
         int rate = Application.targetFrameRate, sync = QualitySettings.vSyncCount;
         try
         {
             camera.targetTexture = target;
+            pipeline.renderScale = 1;
             Application.targetFrameRate = -1;
             QualitySettings.vSyncCount = 0;
             Time.timeScale = 1;
@@ -170,6 +218,7 @@ public static class UnityCapture
         finally
         {
             camera.targetTexture = null;
+            pipeline.renderScale = scale;
             Application.targetFrameRate = rate;
             QualitySettings.vSyncCount = sync;
             target.Release();

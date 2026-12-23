@@ -4,10 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { cruise, decodePng, encodePng, exclusion, waveFronts } from './venue-bake.mjs';
+import { cruise, decodePng, distances, encodePng, exclusion, kinds, placed, waveFronts } from './venue-bake.mjs';
 
 const venues = new URL('../Assets/RoadsterRace/Art/Venues/Resources/Venues/', import.meta.url);
-const circuits = readdirSync(venues, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name);
+const circuits = readdirSync(venues, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'shared').map(e => e.name);
 
 test('a picture survives the round trip, with and without transparency', () => {
   const pixels = Buffer.from([10, 20, 30, 255, 40, 50, 60, 128, 70, 80, 90, 0, 1, 2, 3, 77, 250, 251, 252, 255, 9, 8, 7, 6]);
@@ -68,4 +68,23 @@ for (const circuit of circuits) test(`${circuit}: the committed files agree with
     const png = decodePng(readFileSync(new URL(`${t.name}.png`, folder)));
     assert.deepEqual([png.width, png.height, createHash('sha256').update(png.pixels).digest('hex').slice(0, 16)], [t.width, t.height, t.pixels], t.name);
   }
+  // The grain sheet has one square for every kind that a finish may name.
+  const grain = decodePng(readFileSync(new URL('shared/Grain.bytes', venues)));
+  assert.equal(grain.height, grain.width * kinds.length);
+  const { finishes } = JSON.parse(readFileSync(new URL('Finish.json', folder)));
+  assert.ok(finishes.length > 5);
+  for (const f of finishes) assert.ok(kinds[f.kind] && f.scale > 0 && header.materials.some(m => m.name === f.name), f.name);
+});
+
+test('the distance to the shore is exact in every direction', () => {
+  const width = 9, height = 7, marked = new Uint8Array(width * height); marked[3 * width + 4] = marked[0] = 1;
+  const found = distances(marked, width, height, .5);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++)
+    assert.ok(Math.abs(found[y * width + x] - .5 * Math.min(Math.hypot(x - 4, y - 3), Math.hypot(x, y))) < 1e-9, `${x},${y}`);
+});
+
+test('a placed picture keeps its place in front of the PNG', () => {
+  const file = placed([-115, -87, 238, 183, -12, 23], { width: 2, height: 1, pixels: Buffer.from([1, 2, 3, 255, 4, 5, 6, 255]), alpha: false });
+  assert.deepEqual([0, 4, 8, 12, 16, 20].map(at => file.readFloatLE(at)), [-115, -87, 238, 183, -12, 23]);
+  assert.deepEqual([...decodePng(file.subarray(24)).pixels], [1, 2, 3, 4, 5, 6]);
 });

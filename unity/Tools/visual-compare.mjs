@@ -168,10 +168,9 @@ async function captureUnity() {
       writeFileSync(request, JSON.stringify({ circuit: view.circuit, tier: view.tier, width: view.width, height: view.height, fov: view.fov, eye: view.eye, target: view.target, phase: view.phase, tick: view.tick ?? 0, ...flat(await stage(view)) }));
       const posed = script('Pose', request);
       advance();
-      unity(['command', 'capture', 'game_view', '--source', 'camera', '--overlay', 'false', '--width', String(view.width), '--height', String(view.height), '--output-path', picture]);
-      const seen = script('Read');
+      const drawn = script('Shoot', picture, view.width, view.height), seen = script('Read');
       const png = readFileSync(picture);
-      save(view, 'unity', null, { ...seen, width: png.readUInt32BE(16), height: png.readUInt32BE(20), advanced: seen.frame > posed.frame });
+      save(view, 'unity', null, { ...seen, drawn, width: png.readUInt32BE(16), height: png.readUInt32BE(20), advanced: seen.frame > posed.frame });
     }
   } finally {
     if (playing) unity(['command', 'editor.playmode', 'stop'], { allow: true });

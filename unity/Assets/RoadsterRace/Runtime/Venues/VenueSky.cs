@@ -23,17 +23,21 @@ namespace RoadsterRace.Runtime.Venues
             Shader.SetGlobalVector("_VenueBright",Vector4.zero);
             Shader.SetGlobalVector("_VenueMiddle",new Vector4(1,1,1,1.06f));
             Shader.SetGlobalVector("_VenueDark",Vector4.zero);
-            Show(new Color(.16f,.32f,.60f),new Color(.72f,.82f,.92f),new Color(.55f,.60f,.66f));
+            Show(new Color(.16f,.32f,.60f),new Color(.72f,.82f,.92f),new Color(.55f,.60f,.66f),Vector4.zero);
         }
 
         /// <summary>A clear day by the sea.</summary>
-        public static void Coast() => Show(new Color(.12f,.28f,.56f),new Color(.50f,.64f,.76f),new Color(.15f,.14f,.12f));
+        public static void Coast() => Show(new Color(.12f,.28f,.56f),new Color(.50f,.64f,.76f),new Color(.27f,.25f,.21f),new Vector4(.34f,.6f));
 
-        private static void Show(Color zenith, Color horizon, Color land)
+        /// <param name="air">How dark a cloud's shade is, and how much the edge of the picture darkens. Zero where the ground does not show it yet.</param>
+        private static void Show(Color zenith, Color horizon, Color land, Vector4 air)
         {
             Shader.SetGlobalVector("_VenueZenith",zenith);
             Shader.SetGlobalVector("_VenueHorizon",horizon);
             Shader.SetGlobalVector("_VenueLand",land);
+            Shader.SetGlobalVector("_VenueAir",air);
+            Shader.SetGlobalVector("_VenueWarm",new Vector4(1.07f,1.00f,.92f));
+            Shader.SetGlobalVector("_VenueCool",new Vector4(.88f,.97f,1.16f));
             Shader.SetGlobalTexture("_VenueNoise",Noise());
         }
 

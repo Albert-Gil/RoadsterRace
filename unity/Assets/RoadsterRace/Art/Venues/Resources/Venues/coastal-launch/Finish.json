@@ -1,0 +1,194 @@
+{
+ "finishes": [
+  {
+   "name": "water",
+   "kind": 6,
+   "scale": 30,
+   "normal": 0.5,
+   "variation": 0.08,
+   "walls": false,
+   "mirror": 0.6,
+   "rough": 0.16
+  },
+  {
+   "name": "shoulder",
+   "kind": 2,
+   "scale": 12,
+   "normal": 0.5,
+   "variation": 0.14,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "asphalt",
+   "kind": 0,
+   "scale": 10,
+   "normal": 0.27,
+   "variation": 0.13,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "rubbered-racing-surface",
+   "kind": 0,
+   "scale": 10,
+   "normal": 0.2,
+   "variation": 0.06,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "shallows",
+   "kind": 6,
+   "scale": 24,
+   "normal": 0.35,
+   "variation": 0.08,
+   "walls": false,
+   "mirror": 0.4,
+   "rough": 0.25
+  },
+  {
+   "name": "wet-sand",
+   "kind": 1,
+   "scale": 20,
+   "normal": 0.3,
+   "variation": 0.12,
+   "walls": false,
+   "mirror": 0.15,
+   "rough": 0.5
+  },
+  {
+   "name": "terrain",
+   "kind": 1,
+   "scale": 11,
+   "normal": 0.45,
+   "variation": 0.1,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "embankment",
+   "kind": 4,
+   "scale": 14,
+   "normal": 0.55,
+   "variation": 0.18,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "rock",
+   "kind": 5,
+   "scale": 9,
+   "normal": 0.7,
+   "variation": 0.14,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "architecture",
+   "kind": 3,
+   "scale": 6,
+   "normal": 0.15,
+   "variation": 0.06,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "barrier-concrete",
+   "kind": 3,
+   "scale": 8,
+   "normal": 0.25,
+   "variation": 0.07,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "galvanized-rail",
+   "kind": 3,
+   "scale": 40,
+   "normal": 0,
+   "variation": 0,
+   "walls": false,
+   "mirror": 0.35,
+   "rough": 0.35
+  },
+  {
+   "name": "foliage",
+   "kind": 4,
+   "scale": 2.5,
+   "normal": 0.9,
+   "variation": 0.22,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "asphalt-repair",
+   "kind": 0,
+   "scale": 10,
+   "normal": 0.3,
+   "variation": 0.08,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "trunk",
+   "kind": 5,
+   "scale": 1.5,
+   "normal": 0.6,
+   "variation": 0.12,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "foliageLight",
+   "kind": 4,
+   "scale": 2.5,
+   "normal": 0.9,
+   "variation": 0.22,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "architecture-glass",
+   "kind": 3,
+   "scale": 40,
+   "normal": 0,
+   "variation": 0,
+   "walls": false,
+   "mirror": 0.65,
+   "rough": 0.12
+  },
+  {
+   "name": "landscape-rock",
+   "kind": 5,
+   "scale": 5,
+   "normal": 0.48,
+   "variation": 0.13,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "landscape-plants",
+   "kind": 4,
+   "scale": 1.6,
+   "normal": 0.8,
+   "variation": 0.14,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  }
+ ]
+}
