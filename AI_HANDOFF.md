@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Netcode) | 2026-12-23 | AUD-01.1.6, AUD-01.1.6.1 and AUD-01.1.2: Core turn (F3, F4) | `unity/Assets/RoadsterRace/Core/**`, `unity/Assets/RoadsterRace/Tests/EditMode/RaceAllocationTests.cs`, `dotnet/**`, `docs/**` for the records |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
