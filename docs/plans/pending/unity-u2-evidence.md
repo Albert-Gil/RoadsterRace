@@ -1187,3 +1187,38 @@ Display figures are present-to-present (`MTLDrawable.presentedTime`). No report 
 **Ordinary floats are kept (Q-NET-4, Q189 A) and the F10 wording is confirmed.** All four platforms match 80 of 80 races with 0 divergences.
 Results, what was checked, limits and risks: [determinism report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md).
 Documentation only; no code, fixture or earlier evidence changed.
+
+## Queue row 1 verification (2026-12-23)
+
+AUD-01.1.1.2, AUD-01.1.3 and U2.1-G.2 in one turn (Q215 A). Code `bdad9a6`, `38b5833`; build name `7aea31b`. **PC tools and written steps only.
+The app did not change and no iPhone ran anything: U2.1-G and U2.0.2.3 stay open.**
+
+- **AUD-01.1.1.2 (F1, F2).** Before the fix, nine of the audit's faulty cases returned 0 and a missed p99 next to a prewarmed launch returned 2. All are now
+  tests. Each file is judged on its own, and a limit missed in a valid file is always `LIMIT MISSED` (Q217 A). What each rule does is in the
+  [audit response](../../reviews/2026-12-22-codex-audit-01-1.md#response-by-the-authors-of-the-reviewed-work).
+- **Found while testing.** A wall-clock adjustment during a launch changes its launch time: a clock set back by 2 s makes a 4.7 s launch read as 2.7 s. Q221 A does
+  not name this case, so the time still counts and the checker prints a `NOTE`. Making such a launch invalid needs an owner decision.
+- **AUD-01.1.3 (F5).** Only a whole number of zero or more is a mismatch count.
+- **U2.1-G.2.** The gate build is the `335eb28` IPA. `git diff 335eb28..HEAD` shows no change under `unity/Assets`, `unity/Packages` or `unity/ProjectSettings`.
+
+| Gate build | Value, checked on the owner's PC 2026-12-23 |
+| --- | --- |
+| Build ID | `unity-0.1.0-95cb5762`: version 0.1.0 from the IPA's `Info.plist`, then the first eight characters of build GUID `95cb5762f9c94fcd8201839ad716ec90`. No phone export has confirmed it yet; the `c3f929f` exports followed the same form |
+| SHA-256 | `ca4b3c373094aa0647942cff509cf1a0393138ab2a31c9bbe2013e0a16f5e50d` |
+| `evidence.txt` | `result: PASS` |
+| ProMotion | `CADisableMinimumFrameDurationOnPhone` true in `Info.plist` |
+
+| Check | Result |
+| --- | --- |
+| `node --test unity/Tools/*.test.mjs` | 41 of 41: gate 24, corpus 9, first stable frame 8 |
+| Do the tests notice a broken rule? | 24 rules of the gate checker broken one at a time in a scratch copy: 23 noticed. The other still ended as INVALID through a second rule; its test now checks the reason. The old corpus checker fails 6 of the 9 new corpus tests |
+| Real export format | A throwaway .NET program ran the app's own race loop, session and exporter on a fake 60 Hz clock: 22 races, 42,773 ticks, 746 compared hashes, 778.5 s, all limits met. 21 races and an unfinished one pass with a note; 15 races, a launch given twice and three U1 iPhone exports are refused |
+| Owner commands | The README blocks run as written in Windows PowerShell 5.1 with a test profile: first check, replaced launch, second check, window details, IPA check |
+| Committed Editor corpus export | `0 DIVERGENCES` against a fresh .NET math probe |
+| Repo | `pnpm typecheck`, `pnpm build`, `test_hybrid.py` 49 of 49, `git diff --check`; `pnpm test` 1,815 passed, 19 skipped, 0 failed |
+
+- **PC incident, not a repository fault.** During this turn a duplicate-file cleaner started by the owner moved project files to the Recycle Bin, among them 108 in
+  `node_modules`, so typecheck and build failed. The owner stopped it at 01:03. All needed files were copied back from the bin except the old
+  `unity/Builds/hybrid-*` copies; both IPAs match their SHA-256 and no tracked file was lost. After that ran: the tool tests, `test_hybrid.py`, the corpus export with a
+  newly built and written math probe, typecheck, build and `pnpm test`. The broken-rule test, the real export format and the owner commands ran before, on the same checker code.
+- **Not run:** browser, duel and `test:legacy` suites (no `src/` or `server/` change), Unity EditMode and PlayMode (no app change), any device check.
