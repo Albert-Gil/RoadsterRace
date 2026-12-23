@@ -1,5 +1,8 @@
 # U2 · Portable core delivery plan (C# simulation, gameplay performance gate)
 
+**Closed 2026-12-23 (Q229 A).** Every task is done and the owner accepted the iPhone gate (Q227 A). Carried over: F3 and F4 to the [Core turn](unity-u3-delivery.md#core-turn-aud-0116-and-aud-0112), the physical iPad check to U5.
+This file stays in `pending/` while U3 uses its [gate limits](#u21-g-gate) and [F10 rule](#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16). **Keep the four raw gate exports and the `unity/Builds/u202-hosted` IPA folder:** they are the only copies behind the accepted result.
+
 Status: **approved by the owner 2026-12-17 ("recommended": plan, Q157 A, Q158 A); NET-02.1 closed.** Written by Netcode in
 the NET-02.1 turn, broken down by the PM on 2026-12-17. U2 started when the owner closed U1 (Q155 A). This plan does not
 change rules, compiler, track versions, the live room protocol or `src/core`.

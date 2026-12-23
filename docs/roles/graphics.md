@@ -9,7 +9,8 @@ assets, bake tools (`pnpm bake:env`, `bake:venue-light`, `bake:props`, `bake:pro
 Third-party source packs live in `asset-sources/` (not committed).
 
 **Unity (U3 only, [Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** `Runtime/Venues/**`, `Runtime/Vehicles/**`,
-`Runtime/Effects/**`, `Art/Venues/**` and `Settings/**` under `unity/Assets/RoadsterRace/`, and `unity/Tools/venue-bake.mjs`. Accept visuals by side-by-side captures (Q202 A).
+`Runtime/Effects/**`, `Art/Venues/**` and `Settings/**` under `unity/Assets/RoadsterRace/`, `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare.mjs` and `unity/Tools/visual-compare/**` (Q228). Also `Runtime/Newport/**` and
+`Art/Resources/Newport/**`, except the files the ownership table gives to Unity (Q218 A). Accept visuals by side-by-side captures (Q202 A).
 
 ## Read first
 

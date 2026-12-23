@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U2 closed 2026-12-23 (Q229 A), with U2.1-G.3 (former row 1; [result](../benchmarks/2026-12-23-u2-1-g-gate.md), accepted in Q227 A). All U2 tasks are done. Carried over: audit findings F3 and F4 to AUD-01.1.6 and AUD-01.1.2; the physical iPad check to U5. The U3.1 rows replaced the "After the gate" note in the queue; NET-03.1.6 and OI-14.1.1 moved to the [waiting list](PROGRESS.md#deferred-periodic-and-waiting-work).
+
 DOC-04.6 closed 2026-12-23 (owner request): the decision logs and this log moved word for word out of [PROGRESS.md](PROGRESS.md), and six older handoff entries moved to the [December archive](../handoff-archive/2026-12.md). No task, gate, decision or date changed.
 
 U3.0.2 closed 2026-12-23 (Q228): [U3 acceleration schedule, temporary Claude model effort and same-role grouping](pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), no change to feature scope or checks. AUD-01.1.1.2 + AUD-01.1.3 + U2.1-G.2 closed (former row 1; [checker evidence](pending/unity-u2-evidence.md#queue-row-1-verification-2026-12-23)). NET-03.1.1–.4 done (former row 2; [evidence](pending/net-03-1-prototype-server.md#net-0313-and-net-0314-evidence-2026-12-23)); U2.1-G + U2.0.2.3 physical run completed and measured every limit (former row 3; [record](../benchmarks/2026-12-23-u2-1-g-gate.md)), accepted the same day (Q227 A). Optional NET-02.2a.5.1.3 web early-lift check has not been reported. Q215–Q226 history remains in the decision log and handoff archive.
