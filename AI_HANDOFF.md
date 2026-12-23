@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | – | – |
+| Claude Code (Graphics) | 2026-12-23 | U3.2.4 and GFX-01.1: Newport car, effects, light and sea in Unity | `unity/Assets/RoadsterRace/`: `Runtime/{Vehicles,Effects,Venues,Newport}/**`, `Art/{Venues,Resources/Newport}/**`, `Settings/**`, `Tests/**`; Q236 A: `RaceView.cs`, `TestScene.cs`, `CourseView.cs`, `RoadsterRace.Runtime.asmdef`; `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare*`, `unity/README.md` (capture section), `docs/ART_DIRECTION.md`, `docs/ASSET_RIGHTS.md`, `docs/plans/**`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
