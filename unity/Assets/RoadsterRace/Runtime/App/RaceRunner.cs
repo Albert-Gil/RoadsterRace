@@ -7,12 +7,14 @@ using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Flow;
 using UnityEngine;
+using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.App
 {
     /// <summary>
     /// U3.1.3: keeps the race and the phase machine together. A race is built on the worker while the screen that asked for it
-    /// stays; then Countdown, Racing and Results follow the session, and Paused stops it. No screen uses it before U3.1.5.
+    /// stays; then Countdown, Racing and Results follow the session, and Paused stops it. The player's touches reach the race
+    /// through <see cref="Pads"/> (U3.1.5).
     /// </summary>
     public sealed class RaceRunner : IDisposable
     {
@@ -21,6 +23,8 @@ namespace RoadsterRace.Runtime.App
         private Task<RaceSession> _next;
         private CancellationTokenSource _cancel;
 
+        /// <summary>The player's Thrust and Hop. The screen that shows a race places them.</summary>
+        public RacePads Pads { get; } = new RacePads();
         /// <summary>The current race, also while it is paused and behind its results; otherwise null.</summary>
         public RaceSession Session { get; private set; }
         /// <summary>A race is being built.</summary>
@@ -72,6 +76,12 @@ namespace RoadsterRace.Runtime.App
         /// <summary>A person's press, for the next tick.</summary>
         public bool Press(int seat, Ability ability) => Session != null && Session.Press(seat,ability);
 
+        /// <summary>Every touch while a race may be on screen. A pad touched in the countdown is held, but only a new touch after it counts.</summary>
+        public void Receive(int id, Phase phase, Vector2 position)
+        {
+            if (_flow.Current is GamePhase.Countdown or GamePhase.Racing && Pads.Receive(id,phase,position,out var ability)) Press(0,ability);
+        }
+
         /// <summary>Call once per frame.</summary>
         public void Update(double seconds)
         {
@@ -110,6 +120,7 @@ namespace RoadsterRace.Runtime.App
         private void Follow(GamePhase from, GamePhase to)
         {
             Cancel();
+            if (to != GamePhase.Racing) Pads.CancelAll();
             switch (to)
             {
                 case GamePhase.Paused:

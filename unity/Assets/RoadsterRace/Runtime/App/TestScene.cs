@@ -32,6 +32,7 @@ namespace RoadsterRace.Runtime.App
         private readonly Camera _camera;
         private readonly MobileRendering _rendering;
         private readonly DiagnosticsOverlay _stats;
+        private readonly RaceView _race;
         private SceneMeshes _scenery;
         private Transform _venue;
         private Replay _replay;
@@ -70,6 +71,7 @@ namespace RoadsterRace.Runtime.App
             var shadow = _assets.Own(IslandGeometry.Contact(Course.scale));
             for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,shadow);
             _audio = new ReplayAudio(root);
+            _race = new RaceView(_views,_audio);
             _hud = new ReplayHud(_assets);
             _ink = new InkLine(_root,_assets.Surface);
             _stats = DiagnosticsRecorder.Instance?.GetComponent<DiagnosticsOverlay>();
@@ -91,6 +93,31 @@ namespace RoadsterRace.Runtime.App
             Touches.CancelAll();
             if (_stats) _stats.Visible = false;
         }
+
+        /// <summary>Another phase takes over the circuit and the cars (U3.1.5): the replay, Live, the ink and the gate go.</summary>
+        public void Leave()
+        {
+            Hide();
+            if (Live != null) SetLive(false);
+            Touches.Discard();
+            _ink.Refresh(Touches,_camera);
+            if (_gate) _gate.gameObject.SetActive(false);
+            foreach (var view in _views) view.Show(false);
+            _audio.Motor(0);
+        }
+
+        /// <summary>The test scene is back: its replay starts again.</summary>
+        public void Return()
+        {
+            PresentRace(null);
+            SetCars(CarCount);
+        }
+
+        /// <summary>Call once per frame outside the Diagnostics phase: draws the race that is being played, if any.</summary>
+        public void PresentRace(RaceSession session) => _race.Present(session,Course);
+
+        /// <summary>Sound may start only after a touch.</summary>
+        public void Gesture() => _audio.Gesture();
 
         /// <summary>The app was paused or left (only a pause stops the replay and Live), or came back.</summary>
         public void Interrupt(bool paused, bool unfocused)

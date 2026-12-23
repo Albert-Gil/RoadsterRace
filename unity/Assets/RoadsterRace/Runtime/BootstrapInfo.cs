@@ -43,7 +43,8 @@ namespace RoadsterRace.Runtime
             Flow.Go(GamePhase.Diagnostics);
             Flow.Changed += (from,to) =>
             {
-                if (from == GamePhase.Diagnostics) _test.Hide();
+                if (from == GamePhase.Diagnostics) _test.Leave();
+                if (to == GamePhase.Diagnostics) _test.Return();
             };
         }
 
@@ -86,7 +87,9 @@ namespace RoadsterRace.Runtime
 
         private void Receive(int id, Phase phase, double time, Vector2 position)
         {
-            if (Testing) _test.Receive(id,phase,time,position);
+            if (Testing) { _test.Receive(id,phase,time,position); return; }
+            if (phase == Phase.Began) _test.Gesture();
+            if (!_paused && !_unfocused) Race.Receive(id,phase,position);
         }
 
         // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
@@ -105,6 +108,7 @@ namespace RoadsterRace.Runtime
             // A race that is ready during an interruption waits for the player.
             if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
             if (Testing) _test.Update();
+            else _test.PresentRace(Race.Session);
         }
 
         private void OnGUI()

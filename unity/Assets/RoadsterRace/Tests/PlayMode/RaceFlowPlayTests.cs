@@ -150,8 +150,8 @@ namespace RoadsterRace.Tests.PlayMode
         /// <summary>
         /// From the lifted line to the race and again for Restart, on every circuit, the main thread is never held for a 60 Hz
         /// frame. It measures the time between frames, not only inside them, because a garbage collection caused by the worker
-        /// stops the main thread anywhere; the last stage compiles until two collections have happened, so the longer first one of
-        /// a new worker thread is always measured (it took over 20 ms while the worker had an 8 MB stack). It runs in the app
+        /// stops the main thread anywhere. The first collection of a new worker thread is the longest (over 20 ms while the worker
+        /// had an 8 MB stack); the last stage only makes sure that at least two happen while it is measured. It runs in the app
         /// itself: Unity spreads a collection over real frames, which an EditMode test does not have.
         /// </summary>
         [UnityTest, Timeout(1800000)]
