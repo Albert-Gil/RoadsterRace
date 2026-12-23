@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.1.2 and U3.1.3 implemented and verified 2026-12-23 by Claude Code (Unity) (former row 1; `a26cbf1`, `b5ac6b2`, `a34a1e4`, `5384b86`; [evidence](pending/unity-u3-evidence.md)): the app shell with its phase machine and the Linux-tested `Game` assembly, and the interactive race session, in which the 34 Solo races give every recorded hash through the press entry for people. A 20 ms stall of the main thread was found and removed (the worker's 8 MB stack). Audit finding F7 closed. Automated evidence only; not yet run on an iPhone.
+
 AUD-01.1.6, AUD-01.1.6.1 and AUD-01.1.2 closed 2026-12-23 by Claude Code (Netcode) (former row 1, the Core turn; `6419e0d`, `3c93bb8`, `aef37e7`): a warmed racing tick allocates 0 B on .NET and in the Unity Editor (before: 1.4 to 10.5 KB on .NET), all 80 races unchanged on x64, arm64 and in the Editor, live standings without allocation, and raw snapshots labelled and tested as comparison data ([report](../benchmarks/2026-12-23-aud-01-1-6-allocations.md)). Audit findings F3 and F4 and OI-18 closed. Not yet run on an iPhone.
 
 U3.0.3 completed 2026-12-23 (Q233): [temporary Claude-only non-review routing through 4 January](pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), no task/gate/date change.

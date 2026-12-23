@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | U3.1.2 + U3.1.3: app shell with the phase machine and the `Game` assembly, then the interactive race session | `unity/Assets/RoadsterRace/`: `Game/**`, `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Core/Host/**`, assembly definitions, `Tests/**`; `dotnet/RoadsterRace.Game*/**`, `dotnet/RoadsterRace.slnx`, `dotnet/README.md` (owner exception), `.github/workflows/dotnet-core.yml`, `unity/README.md`, `docs/**` for the records |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — U3.1.2 + U3.1.3: phase machine and played race, F7 closed
+
+- **Commits.** Claim `84d8d6f` on `0f4180c`; `a26cbf1` app shell and phase machine; `b5ac6b2` played race; `a34a1e4` worker stack; `5384b86` comment that proves the `Game/`-only run; then the records and this release (`[skip ci]`).
+- **U3.1.2.** The `Game` assembly holds the phase machine (18 offline phases, Diagnostics, Error); `BootstrapInfo` is the composition root. The app still opens on the test scene. Linux now tests `Game/` and writes one report per test project.
+- **U3.1.3.** Presses, pause, resume, restart and results, with compiling, CPU planning and race building on one worker thread. The 34 Solo races give every recorded hash through the press entry for people.
+- **Found and fixed.** The first garbage collection after starting a thread with an 8 MB stack stopped the main thread for about 20 ms, in the Editor and in a built Windows player. The worker now has 1 MB. [Figures](docs/plans/pending/unity-u3-evidence.md#the-20-ms-stall-and-its-cause).
+- **For the next turns.** [Notes](docs/plans/pending/unity-u3-evidence.md#for-the-tasks-that-build-on-it): `RaceRunner` has no pads and shows no cars yet (U3.1.5); preparing a race takes up to 3.2 s in the Editor on Capitan Yosemite, which is also by far the heaviest circuit to simulate.
+- **Checks run.** `dotnet test` 284 on Windows, Linux x64 and arm64; clean import and iOS export on `a34a1e4`: EditMode 149, PlayMode 29, 0 errors; `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` on the tree of `b5ac6b2`, before its last C#-only test change; frame times three times each in the Editor and the Windows player.
+- **Not run.** iPhone: nothing here has run on one, including the stall and the smaller stack. Browser and duel suites locally: `src/` and `server/` did not change (Pages ran its own).
+- **Interruption.** The PC crashed during this turn (Windows stop code `0x10E`, video memory), after low-memory warnings. No committed work was lost. The cause is not known.
+- **Deployment.** [Pages run 51328291847](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51328291847) on `a34a1e4` passed, with deploy and public smoke test; OI-19 and OI-20 did not recur. The web game itself did not change. The unsigned test IPA of the web app built too. No Unity IPA was built.
+- **Review requests.** U3.2.8.a covers the four code commits.
+- **Open for the owner.** Q234 (needed during row 4); the day for the hosted build of session A (Q232 A), needed before row 2 builds. Optional: **Stats › Corpus** in session A, which also shows how heavy Capitan Yosemite is on the phone.
+- **Unresolved.** F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20.
+- **Next action.** Graphics takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.4 + U3.1.4.1: `claude --agent graphics --model opus --effort xhigh`.
 
 ### 2026-12-23 — Claude Code (Netcode) — AUD-01.1.6, .6.1 and AUD-01.1.2: Core turn done, F3 and F4 closed
 
