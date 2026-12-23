@@ -181,6 +181,9 @@ namespace RoadsterRace.Tests.PlayMode
         public IEnumerator ARealRaceWithTwoThumbsEndsNormally([ValueSource(nameof(Frameworks))] bool toolkit)
         {
             yield return OpenSpike(toolkit);
+            // Earlier tests in the same process leave their own runs in the record.
+            var runs = DiagnosticsRecorder.Instance.Session.Record.Runs;
+            int before = runs.Count;
             yield return Tap("START RACE");
             Assert.IsFalse(Item("START RACE").IsEnabled,"one race at a time");
             yield return Until(() => _app.Flow.Current == GamePhase.Countdown,"the race is built");
@@ -236,9 +239,9 @@ namespace RoadsterRace.Tests.PlayMode
             yield return null;
             yield return Tap("RACE SETUP");
             Assert.AreEqual("Race setup",Spike.Page.Title.Text);
-            string json = Export();
-            StringAssert.Contains(toolkit ? "played-race-ui-toolkit-4" : "played-race-ugui-4",json);
-            StringAssert.DoesNotContain("\"mode\": \"live-simulation",json);
+            string[] modes = runs.Skip(before).Select(r => r.Context.Mode).ToArray();
+            CollectionAssert.Contains(modes,toolkit ? "played-race-ui-toolkit-4" : "played-race-ugui-4");
+            Assert.IsFalse(modes.Any(m => m.StartsWith("live-simulation")),string.Join(" ",modes));
         }
 
         /// <summary>
