@@ -8,7 +8,9 @@ Designs and builds menus, HUD, flows and controls so they are clear on every pho
 `src/duels` (lobby, recap) are shared with Netcode: UX/UI owns layout and copy, Netcode owns state and messages.
 
 **Unity (U3 only, [Q200 A](../plans/pending/unity-u3-delivery.md#file-ownership-q200-a), after the owner accepts U2.1-G):** `Runtime/UI/**` and `Art/UI/**` under
-`unity/Assets/RoadsterRace/`. Copy the shipped web screens; no redesign before U6.
+`unity/Assets/RoadsterRace/`. Home, race setup and results
+get new layouts, each approved by the owner before it is built ([UX-14](../plans/pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12), Q243). The other screens keep the web's
+steps, copy and control positions in the same new style.
 
 ## Read first
 

@@ -88,16 +88,24 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 #### UX-14 — Screen redesigns (owner 2026-12-12)
 
-**Status:** deferred until after U6 native cutover (owner 2026-12-12, supersedes Q18 A). Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. None is in the active [Next queue](../PROGRESS.md#next-queue).
+**Status: UX-14.1 to 14.3 are queued now, UX-14.4 stays deferred until after U6 (Q243, 2026-12-23).** The owner chose to redesign Home, race setup and results in Unity during U3 instead of copying the web. Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. For U3 the three layouts are written in one turn, because they share one style, and approved one by one; the screens are built in [U3.2.5 and U3.2.6](unity-u3-delivery.md#u32--complete-solo-race-on-newport-island).
 
 | ID | Screen | Status |
 | --- | --- | --- |
-| UX-14.1 | Home (key art, mode buttons, Settings gear) | deferred, Unity only |
-| UX-14.2 | Race setup (numbered sections, circuit cards) | deferred, Unity only |
-| UX-14.3 | Results (single race and tournament) | deferred, Unity only |
-| UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred, Unity only |
+| UX-14.1 | Home (key art, mode buttons, Settings gear) | layout queued; built in U3.2.5 |
+| UX-14.2 | Race setup (numbered sections, circuit cards) | layout queued; Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
+| UX-14.3 | Results (single race and tournament) | layout queued; single race built in U3.2.6, tournament in U3.3.4 |
+| UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
 
-**After U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. Preserve the existing screen flows during U3 parity. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
+**Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
+
+- **Per screen:** a short spec in this section and a mockup in portrait and landscape at iPhone 16 Pro Max size, with the smallest supported iPhone checked. List every state, for example no saved tour, a long driver name, or four players.
+- **One style for the whole app:** colours, type sizes, spacing, icons, panels and motion. The planning rail, preview, race display, pads, pause and Settings keep their steps, copy and control positions and take this style.
+- **Rules that stay:** all rules in `AGENTS.md`, among them: Home reachable exactly once per screen; the Settings gear only on Home and race setup; single-race results with Restart (same lines), Draw new lines and Home as direct actions; numbered setup sections in screen order, with the race format first; circuit cards with only name, map, difficulty and length; controls of at least 44 px; form text of at least 16 px; no driving advice in results; the Home key-art rules; tournament exit safeguards; a spoken label for every control. If a better layout needs one of these changed, ask the owner in the spec.
+- **Where:** the approved mockups are committed in `docs/plans/pending/ux-14-layouts/`, because U3.2.5, U3.2.6 and U3.3.4 are judged against them. The UX/UI role may write there and in this section in the layout turn.
+- **Exit gate:** the owner approves each of the three layouts, or says what to change, and the approved mockups are in that folder. No screen is built before its layout is approved.
+
+**UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 
 **Historical web task:** first a short layout spec in this section (layout, states, 44+ px targets, Home placement), approved by
 the owner before code. May touch `src/ui/**`, `src/style.css` and the `tests/browser` UI specs. Existing binding rules

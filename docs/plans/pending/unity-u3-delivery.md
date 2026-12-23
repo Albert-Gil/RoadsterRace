@@ -7,12 +7,12 @@ Parent: [native Unity migration](native-unity-migration.md#migration-packages-an
 
 ## Goal and limits
 
-Turn the Unity feasibility app into the complete offline game, with the same rules, screens and behaviour as the web client.
+Turn the Unity feasibility app into the complete offline game, with the same rules, features and behaviour as the web client.
 
 - **Order (Q196 A):** one complete Solo Race on Newport Island first, then the other modes, then the other nine circuits.
 - **Device (Q197 A):** the iPhone 16 Pro Max decides U3. iPad layouts are checked in the Editor; the physical iPad check is U5.
-- **Parity only.** U3 copies the shipped web screens. GFX-01, UX-14 and every "after U6" matrix row stay out, including the older note that U3 screens
-  could follow the UX-14 spec.
+- **Same game, better look (Q242 A, Q243, 2026-12-23; replaces "parity only").** Rules, features, flows and results match the web. The look does not have to: it should be polished and professional, with
+  the web as a reference. GFX-01.1 (the sea) and the redesign of Home, race setup and results (UX-14.1 to 14.3) are now part of U3. New scenery models (the rest of GFX-01), UX-14.4 and every other "after U6" matrix row stay out.
 - **Not U3:** online play, Radio and Speed Cup (U4); signing, save transfer, screen-awake policy (IOS-02) and audio rights confirmation (U5).
 - **Unchanged:** rules v22, compiler v21, CPU v4, contact v3, track versions, `src/**`, `server/**` and existing fixtures.
 
@@ -74,6 +74,7 @@ Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
 - `Core`'s own assembly definition changes only if U3.1.2 needs it.
 
 **Named exceptions for the Unity role:** `Runtime/UI/Spike/**` and `docs/adr/0013-*` in U3.1.5, `.github/workflows/dotnet-core.yml` and `dotnet/RoadsterRace.slnx` in U3.1.2 and `Runtime/UI/Setup/**` in U3.4.4.
+**Named exceptions for UX/UI, in the U3.2.5 + U3.2.6 turn only (Q239 A), only to remove the framework test, attach the new screens to the phases and record session A:** `Runtime/BootstrapInfo.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/Controls.cs`, `Runtime/Newport/ReplayHud.cs`, `Runtime/RoadsterRace.Runtime.asmdef`, the PlayMode tests' `.asmdef`, matching tests in `Tests/**`, `unity/README.md`, `docs/adr/0013-*` and `unity-u3-evidence.md`. The full path, camera, sound and saves are connected in U3.2.7. U3.2.4 may change some of these files, so check the list again before starting.
 **Named exceptions for Graphics, in the U3.2.4 turn only (Q236 A), only to connect the new visuals:** `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/CourseView.cs` (sky), `Runtime/RoadsterRace.Runtime.asmdef` if post effects need it, and matching tests in `Tests/**`.
 The rest of `Core/**` is closed in U3. A fault found there returns to Netcode with its fixture ID.
 
@@ -111,13 +112,24 @@ not yet built are not shown.
 | U3.2.1 | P0 · L | Unity · Opus-H | **Implemented and verified 2026-12-23 (`1a92f9b`; [evidence](unity-u3-evidence.md#u321-drawing-a-lap)); automated only.** Drawing logic: session, sectors, retry, partial line, Example line, ramp warnings, lift and lost-contact handling, corrected backward-lap message (Q58 A). `Game/Drawing/**`. | All U3.1.1 drawing vectors match, bit for bit where the result feeds the compiler, except the backward-lap message in the cases marked `PAR-071` ([notes](#porting-notes-for-u321-and-u322)); every U0.4 drawing gives the recorded accept or reject and message, except PAR-071 | 060, 061, 071 | U3.1.1, U3.1.3 |
 | U3.2.2 | P0 · M | Unity · Opus-H | **Implemented and verified 2026-12-23 (`a23da98`; [evidence](unity-u3-evidence.md#u322-camera-and-framing)); automated only.** Camera and framing: whole-course fit for any circuit and safe area; race camera with pinch, buttons, reset and shared framing; orientation change cancels a stroke. `Game/Camera/**`, `Runtime/Camera/**`. | Camera vectors within 1e-9; road, gate and jump bounds inside the safe rectangle in both orientations on every iPhone class in the Device Simulator, with the 20 px phone margin | 066 | U3.1.1, U3.1.3 |
 | U3.2.3 | P1 · M | Unity · Son-H | **Implemented and verified 2026-12-23 (`59c9840`, `4f00454`; [evidence](unity-u3-evidence.md#u323-sound-and-preferences)); automated only. The mix is in code, because Unity cannot create a mixer from a script.** Audio and preferences: mixer, Newport cues and ambience, music, volume switch; stored names, paints, laps, view, camera and graphics tier; session-only sound and difficulty; Auto tier that only steps down. `Runtime/Audio/**`, `Game/Saves/**`. | Each race event plays its web cue once; damaged or old files fall back as in the schema vectors; preferences survive a cold start | 052, 054, 099 | U3.1.1, U3.1.2 |
-| U3.2.4 | P1 · L | Graphics · Astra-M | Car and look, in three commits (**.1** car and route lines, **.2** effects, **.3** light, shadows and tiers). Finish Newport. [Scope, files and full gate](#u324-in-detail) (Q236 A, Q237 A). `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Runtime/Venues/**`, `Runtime/Newport/**` except the Unity files, `Art/Venues/**`, `Settings/**`, the baker and the capture tool. | Side-by-side captures against the web per [visual acceptance](#visual-acceptance); car and barriers match collision footprints; effects are pooled with no allocation per frame; the rest of the [full gate](#u324-in-detail) | 090, 091, 094, 120 | U3.1.4 |
-| U3.2.5 | P0 · M | UX/UI · Astra-M | Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Screens and copy match web captures at the same sizes in both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3 |
-| U3.2.6 | P0 · L | UX/UI · Astra-M | Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5; pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5 |
-| U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
-| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. **.a also covers the [Core turn](#core-turn-aud-0116-and-aud-0112) commits** (AUD-01.1.6, AUD-01.1.6.1, AUD-01.1.2: `6419e0d`, `3c93bb8`, `aef37e7`; added 2026-12-23): U3 builds on them and no other item review includes them. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
+| U3.2.4 | P1 · L | Graphics · Astra-M | Car and look, in three commits (**.1** car and route lines, **.2** effects, **.3** light, shadows and tiers), then the sea (**GFX-01.1**). Newport sets the look for all circuits (Q242 A). [Scope, files and full gate](#u324-in-detail) (Q236 A). `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Runtime/Venues/**`, `Runtime/Newport/**` except the Unity files, `Art/Venues/**`, `Settings/**`, the baker and the capture tool. | Pictures beside the web per [visual acceptance](#visual-acceptance); car and barriers match collision footprints; effects are pooled with no allocation per frame; the rest of the [full gate](#u324-in-detail) | 090, 091, 094, 120 | U3.1.4 |
+| U3.2.5 | P0 · M | UX/UI · Astra-M | Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Home and Solo setup follow the layouts the owner approved ([UX-14.1 and 14.2](game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12), Q243); the other screens keep the web's steps, copy and control positions in the new style; both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3, UX-14.1, UX-14.2 |
+| U3.2.6 | P0 · L | UX/UI · Astra-M | Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5, with results after the approved UX-14.3 layout; pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5, UX-14.3 |
+| U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. [Findings to settle here](#carried-into-u327). | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
+| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2, split by scope (Q241 A), because Claude Code wrote all of it so far (Q233). **.a, early: rules, game logic and app core.** The [Core turn](#core-turn-aud-0116-and-aud-0112) (`6419e0d`, `3c93bb8`, `aef37e7`), U3.1.1 (`af5e17c`), U3.1.2 and .3 (`a26cbf1`, `b5ac6b2`, `a34a1e4`, `5384b86`) and U3.2.1 to .3 (`1a92f9b`, `a23da98`, `59c9840`, `4f00454`). **.b, after U3.2.7: graphics, screens and integration.** U3.1.4, U3.1.5 and U3.2.4 to U3.2.7. Codex reviews both through 4 January; commits written by Codex are reviewed by Claude Code. | Reports in `docs/reviews/`; P0 and P1 findings answered before U3.2.9 | – | .a: – · .b: U3.2.7 |
 | U3.2.9 | P0 · S | Unity · Opus-H | After the [review fixes](#review-fixes-f7-q218-a) of the other roles: fix the Unity role's own accepted findings, integrate, hosted IPA B, owner steps. | Findings re-verified; IPA evidence `result: PASS` | – | U3.2.8 and its fix turns |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
+
+#### Carried into U3.2.7
+
+Findings of earlier turns that had no task (2026-12-23, [evidence](unity-u3-evidence.md#for-the-tasks-that-build-on-them)):
+
+- Calculate the fixed view of Tahoe and Yosemite for both orientations while loading: 1.4 to 1.8 s in the Editor, not measured on an iPhone.
+- Apply a step of the Auto graphics tier only outside a race.
+- No `OnGUI` during a race: it makes 736 bytes per frame today. Both places are Unity files, `BootstrapInfo.cs` and `DiagnosticsOverlay.cs`.
+- Decide on the web's automatic pause after a frame of more than 0.5 s, which is not ported (PAR-032), and record the choice.
+- Three sounds exist twice, in `Art/Resources/Newport` and `Art/Audio`. Let the test scene use the second set, then delete the first.
+- **The test scene stays (Q240 A).** From U3.2.5 it is no longer the opening screen. It stays reachable in test builds for the exports, the corpus and `visual-compare`, which reads it by name. U3.6.3 deletes it.
 
 #### Porting notes for U3.2.1 and U3.2.2
 
@@ -132,13 +144,20 @@ From the U3.1.1 turn (2026-12-23); full list in the [vector README](../../../fix
 
 #### U3.2.4 in detail
 
-Set by the PM on 2026-12-23 and approved with Q236 A and Q237 A. Facts below were read from the code on `6ecd2fc`; "expected" means not tried yet.
+Set by the PM on 2026-12-23 and approved with Q236 A and Q237 A; goal raised the same day by Q242 A. Facts below were read from the code on `6ecd2fc`; "expected" means not tried yet.
+
+**Goal (Q242 A): Newport sets the look for all ten circuits.** The owner wants it to "look great/very professional", not like a copy of the web. Copy the web only where that helps. What the
+[U3.1.4 pictures](unity-u3-evidence.md#u3141-web-and-unity-side-by-side) show today (PM's view, 2026-12-23): the sea is the weakest part, almost one flat colour without waves, glitter or depth, and it ends in a hard dark band at the horizon;
+road, kerbs, sand and buildings are already close to the web. In both games buildings and trees look plain, so light, sky and materials are where Unity can go further. Two Newport views at Medium were looked at, without cars or effects.
 
 | ID | Work (one commit each; the turn may stop after any of them) |
 | --- | --- |
 | U3.2.4.1 | Refined roadster, wheels, paints, badges and nozzles; route lines at 10/14 px while drawing and 8/11 px while racing, with live pace colours |
 | U3.2.4.2 | Tire marks, thrust vapour, cold-gas and Hop puffs, landing feedback, exhaust and restrained dust, all pooled |
 | U3.2.4.3 | Shadows (contact, car, static, cloud), sky, soft venue light, reflections on metal rails and glass, colour grade and vignette, and bloom and ambient occlusion on High |
+| [GFX-01.1](newport-visual-pass.md#gfx-011--sea-and-ocean-rendering) | The sea at Newport: waves, depth colour, reflections and glitter, surf, wet sand and shoreline, and the horizon. After .3, because it depends on sky and light |
+
+This may take a second Graphics turn. The Q236 file exception covers one turn, so a second one stays in Graphics' own folders or asks the owner.
 
 **What the web does per tier** (`graphicsTiers` and `colorGrade` in `src/presentation/themes.ts`):
 
@@ -149,18 +168,19 @@ Set by the PM on 2026-12-23 and approved with Q236 A and Q237 A. Facts below wer
 | Bloom and ambient occlusion | No | No | Yes |
 | Main shadow map | 1024 | 2048 | 2048 |
 
-- **Low and Medium get no extra render pass:** do the grade and vignette in the shaders, as the web does. This protects 60 fps on the iPhone, where post effects are unmeasured until session B. The web's Ultra tier has no Unity equivalent.
+- **Low and Medium get no extra render pass:** do the grade and vignette in the shaders, as the web does. This protects 60 fps on the iPhone, where post effects are unmeasured until session B. The web's Ultra tier has no Unity equivalent. Session B compares Medium and High on the iPhone; if High holds the limits, the PM asks the owner about raising what an iPhone shows.
 - **HDR and post effects are off today,** and tests pin that for the start scene (`BootstrapSceneTests.cs`, `ProjectConfigurationTests.cs`). `Editor/ProjectSetup.cs`, `Scenes/**` and `unity/ProjectSettings/**` are not part of Q236. Expected: `MobileRendering.cs` can switch the camera's
   post effects on for High while the app runs, so those files and tests stay as they are. If not, stop that part and ask.
 - **Connecting the effects:** `VehicleView` receives only the pose (position, heading, speed, distance), not thrust, Hop, slip, impact or surface. `RaceView.cs` has the session and its events. Prefer one call per frame that takes the session, like `RaceSound.Present(session)`, so that U3.2.7 only has to move it.
-- **Water (Q237 A):** correct only the shallows and surf lines that are too strong ([U3.1.4 list](unity-u3-evidence.md#u314-general-venue-baker)). Reflections on water and shallows stay with [GFX-01.1](newport-visual-pass.md#gfx-011--sea-and-ocean-rendering) after U6; list them as an accepted difference. Wet sand, also on that list, was not part of Q237: list it as a difference for the owner.
+- **Water (Q242 A replaces the limits of Q237 A):** the sea is no longer limited to the shallows and surf that are too strong ([U3.1.4 list](unity-u3-evidence.md#u314-general-venue-baker)). Water support, collisions, shortcuts and race results stay unchanged. The sea of the other coastal circuits follows in U3.4.
+- **Improve on top of the bake, not in it.** Scenery is baked from the web game, `src/**` is closed, and `venue-bake.mjs --check` must still pass. So put improvements in Unity's shaders, materials, light and settings, where a new bake does not undo them and the other nine circuits can use them. Do not edit baked files by hand.
 - **Capture tool:** `visual-compare` refuses drawing and racing views today (`checks.mjs`). Add them in this turn, using the test scene: course, cars, lines and effects, without the buttons and panels that come in U3.2.6. Its Unity side reads private fields of `TestScene.cs` by name, so keep them in step.
 - **Parity rows:** PAR-093 (effects) and PAR-095 (look per tier) get their Newport part here and close in U3.4.3.
 - **ADR-0012:** put the proposed text for the post effects in the [evidence](unity-u3-evidence.md); the PM edits the ADR.
 
 **Exit gate**
 
-- Web and Unity pairs at Medium for the scenery, drawing and racing views, plus at least one pair at High. Every difference is listed; the owner accepts them (Q202 A).
+- Web and Unity pairs at Medium for the scenery, drawing and racing views, plus at least one pair at High. In no view does Unity look worse than the web, the sea included; anything that still does is listed. The owner judges the look from the pictures, then on the iPhone in session B (Q242 A).
 - Car and barriers match their collision footprints; race hashes are unchanged.
 - At Medium with effects running, at most 150 scene draw calls with four cars and 90 with one (four cars used 110 after U3.1.4).
 - Frame times before and after on the same PC and tier; 0 bytes per frame from effects after warm-up, measured in the Editor.
@@ -183,7 +203,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 
 | ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
-| U3.4.1 | P1 · L | Graphics · Astra-M | **San Diego Fleet and LAX.** They have their own builders, the largest track contracts and stacked road levels, so they come first as the performance and layering risk. `Art/Venues/**`, `Runtime/Venues/**`. | Bake check passes; road, rails and obstacles match collision footprints; upper and lower road draw in the right order; [visual acceptance](#visual-acceptance) | 128, 129 | U3.2.4 |
+| U3.4.1 | P1 · L | Graphics · Astra-M | **San Diego Fleet and LAX,** in the Newport look the owner accepted (Q242 A). They have their own builders, the largest track contracts and stacked road levels, so they come first as the performance and layering risk. `Art/Venues/**`, `Runtime/Venues/**`. | Bake check passes; road, rails and obstacles match collision footprints; upper and lower road draw in the right order; [visual acceptance](#visual-acceptance) | 128, 129 | U3.2.4, U3.2.10 |
 | U3.4.2 | P1 · L | Graphics · Astra-M | **Snowy Tahoe, Grand Canyon, Capitan Yosemite:** height terrain, packed dirt and snow, weather, water. Replaces the U1 Tahoe bake. | As U3.4.1; tires rest on the simulation's ground heights | 124, 126, 127 | U3.4.1 |
 | U3.4.3 | P1 · L | Graphics · Astra-M | **Launchsite, Golden Gate, Santa Monica, LA nights:** shared city and coast code, moving attractions, rocket vapour. | As U3.4.1; Reduce Motion freezes moving scenery | 093, 095, 096, 097, 121, 122, 123, 125 | U3.4.2 |
 | U3.4.4 | P1 · M | Unity · Son-H | Circuit registry, cards, Random, circuit change that discards plans and frees memory, per-circuit ambience. `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/UI/Setup/**`. | Every `solo-u2` race runs in its own scene with the recorded hash; two passes through all ten circuits differ by at most 10 MiB in footprint | 023, 051, 082, 098 | U3.3.6, U3.4.3 |
@@ -204,7 +224,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | --- | --- | --- | --- | --- | --- | --- |
 | U3.6.1 | P1 · M | UX/UI · Astra-M | Accessibility and layout sweep: VoiceOver, with the Q203 A minimum, Reduce Motion, all iPhone classes, iPad layouts in all four orientations in the Device Simulator, Home once per screen. | Audit table of every screen by size and orientation with no clipped or undersized control; iPad results marked "Editor only" | 041, 063, 067, 069, 070 | U3.5.2, U3.4.7 |
 | U3.6.2 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Final review of U3.5 and U3.6 and open findings. If a deep audit (AUD-01.n) is due, it replaces **.a**. | As U3.2.8 | – | U3.6.1 |
-| U3.6.3 | P0 · M | Unity · Opus-H | As U3.2.9, with the final hosted IPA E; remove leftover spike and U1 replay code that nothing uses. | Full automated gates; IPA evidence `result: PASS` | – | U3.6.2 and its fix turns |
+| U3.6.3 | P0 · M | Unity · Opus-H | As U3.2.9, with the final hosted IPA E; remove the test scene (Q240 A) and leftover spike and U1 replay code that nothing uses, and move `visual-compare` off it first if it is still needed. | Full automated gates; IPA evidence `result: PASS` | – | U3.6.2 and its fix turns |
 | U3.6.4 | P0 | **Owner** | [Session E](#iphone-sessions). | Exports and checklist handed over | – | U3.6.3 |
 | U3.6.5 | P0 · S | PM · Opus-H, **owner decides** | Record session E, walk every U3 matrix row to its evidence, add the ramp-warning row, list accepted differences and ask for the U3 decision. `docs/unity/PARITY_MATRIX.md`, `docs/plans/**`. | Every U3 row has evidence, an accepted difference or a named U5 item; owner decision in the decision log | – | U3.6.4 |
 
@@ -225,11 +245,14 @@ Browser, duel and `test:legacy` suites are not needed, because U3 does not chang
 
 ### Visual acceptance
 
-Q202 A. Captures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, as U1.5 did. Use the repeatable comparison helper from U3.1.4.1 for each later venue and report exclusions; preserve owner acceptance on hardware.
+**Q242 A (2026-12-23) replaces the copying part of Q202 A.** Unity should look polished and professional. The web picture is a reference and the minimum, not the target.
+Pictures use the same circuit, camera pose, tier (Medium) and size, web beside Unity, with the comparison helper from U3.1.4.1.
 
-- **Must match:** road, kerbs, gate, barriers, obstacles, ramps, car size and position, route colours, readable text and controls.
-- **May differ, if listed:** vegetation detail, shadow softness, sand and snow grain, water shading.
-- **Owner accepts** each circuit from the captures and on the phone. No pixel-difference threshold.
+- **Must match, because it affects play:** road, kerbs, gate, barriers, obstacles, ramps, car size and position, and collision footprints. Route colours, text and controls stay readable.
+- **Free to improve:** light, sky, water, materials, vegetation (its material and shading, not new models), shadows, car finish and effects. The circuit stays recognisable, its layout stays as authored, and its binding rules in `AGENTS.md` and the venue docs still apply.
+- **List only** what looks worse than the web, or what differs in the first group.
+- **The owner decides:** Newport from the pictures and in session B. The accepted Newport look is then the reference for the other nine circuits, which the owner accepts from pictures and on the phone. No pixel-difference threshold.
+- **Not part of U3:** new scenery models. They stay in [GFX-01](newport-visual-pass.md) after U6.
 
 ### Performance budgets
 
@@ -238,12 +261,12 @@ Q201 A: the [Q157 limits](unity-u2-delivery.md#u21-g-gate) become U3 regression 
 
 ### iPhone sessions
 
-One hosted build per session. Install promptly: GitHub keeps the file for one day. Exports stay with the owner; the next Unity turn records the checker output and SHA-256 values.
+One hosted build per session. Install promptly: GitHub keeps the file for one day. Exports stay with the owner; the next Unity turn records the checker output and SHA-256 values. **Session A is recorded by the U3.2.5 turn in its first commit (Q239 A):** the ADR-0013 status by [its own table](../../adr/0013-unity-ui-framework.md#how-session-a-decides), the checker output and the hashes. If each framework fails a different point, the owner decides before that turn starts.
 
 | Session | Checks | Measured |
 | --- | --- | --- |
 | A · U3.1.6 | Both UI variants with VoiceOver on and off; two pads at once; one real race. The hosted build starts on the day the owner names (Q232 A) | Frame times, touch-to-ink proxy |
-| B · U3.2.10 | Full Newport path in both orientations; call or app switch during a race; sound; feel compared with the web game | 3 minutes of racing; three cold launches |
+| B · U3.2.10 | Full Newport path in both orientations; call or app switch during a race; sound; feel compared with the web game; **is this the look for all circuits (Q242 A), and are the new screens right (Q243)?** | 3 minutes of racing at Medium and one race at High; three cold launches |
 | C · U3.3.6 | Each mode once; three or four people on one phone; close and resume a tournament; one race on Fleet and on LAX | 3 minutes each on Fleet and LAX |
 | D · U3.4.7 | One race on each of the ten circuits, with its shortcut or jump | Frame times per circuit; footprint over the tour |
 | E · U3.6.4 | Parity checklist, VoiceOver, Collection and Challenges | 12-minute run on the slowest circuit of session D; three cold launches; Corpus, 80 of 80 |
@@ -252,10 +275,10 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 ## Sequence and economy
 
-**Turn groups (Q228 amendment).** One published claim, one non-force push after verification and one full turn-end check run: U3.1.2 + .3; U3.1.4 + .4.1; U3.2.1 + .2; U3.2.5 + .6; U3.3.1 + .2 + .3; U3.4.2 + .3. Keep each ID, one focused commit and its own targeted acceptance evidence per task. Stop a group if a subtask fails; split a group into separate same-role turns if context, risk or validation warrants it. No mixed-role turns (U3.5.1 and .2 stay separate). Three planned handovers are saved compared with the former 31-turn sequence; the new capture helper stays inside the baker turn. The audit Core turn and any review-fix turns are still required. **Five hosted builds, five owner sessions and three independent review points remain unchanged.**
+**Turn groups (Q228 amendment).** One published claim, one non-force push after verification and one full turn-end check run: U3.1.2 + .3; U3.1.4 + .4.1; U3.2.1 + .2; UX-14.1 to .3 (layouts only, Q243); U3.2.5 + .6; U3.3.1 + .2 + .3; U3.4.2 + .3. Keep each ID, one focused commit and its own targeted acceptance evidence per task. Stop a group if a subtask fails; split a group into separate same-role turns if context, risk or validation warrants it. No mixed-role turns (U3.5.1 and .2 stay separate). Three planned handovers are saved compared with the former 31-turn sequence; the new capture helper stays inside the baker turn. The audit Core turn and any review-fix turns are still required. **Five hosted builds, five owner sessions and three independent review points remain unchanged.**
 
 1. U3.1.1 → AUD-01.1.6 + AUD-01.1.2 (Netcode; these first two may swap, Q229 A) → U3.1.2 + .3 → U3.1.4 + U3.1.4.1 → U3.1.5 → **session A**
-2. U3.2.1 + .2 → U3.2.3 → U3.2.4 → U3.2.5 + .6 → U3.2.7 → review → U3.2.9 → **session B**
+2. U3.2.1 + .2 → U3.2.3 → U3.2.4 with GFX-01.1 → layouts UX-14.1 to .3 → early review U3.2.8.a → U3.2.5 + .6 → U3.2.7 → review U3.2.8.b → U3.2.9 → **session B** (the layouts and the early review may swap places with U3.2.4)
 3. U3.3.1 + .2 + .3 → U3.4.1 → U3.3.4 → U3.3.5 → **session C**
 4. U3.4.2 + .3 → U3.4.4 → review → U3.4.6 → **session D**
 5. U3.5.1 → U3.5.2 → U3.6.1 → review → U3.6.3 → **session E** → U3.6.5
@@ -275,7 +298,7 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 ### Target dates and temporary routing
 
-Calendar targets, not acceptance deadlines. Based on the 100 recent commits examined on 23 December (12 substantive engineering/review turns over approximately 33 hours, median claim-to-release about 65 minutes). The accelerated target allows for larger graphics work, review corrections, build availability and owner sessions; it assumes Q227 is accepted promptly. The gate passed all measured limits and the owner accepted it on 23 December (Q227 A). If dependencies slip, move dates forward rather than waive checks. Target full U3 2–3 January; 4 January is a contingency day, not an unconditional release date. No U4–U7 commitment is implied.
+Calendar targets, not acceptance deadlines. Based on the 100 recent commits examined on 23 December (12 substantive engineering/review turns over approximately 33 hours, median claim-to-release about 65 minutes). The accelerated target allows for larger graphics work, review corrections, build availability and owner sessions; it assumes Q227 is accepted promptly. The gate passed all measured limits and the owner accepted it on 23 December (Q227 A). If dependencies slip, move dates forward rather than waive checks. Target full U3 2–3 January; 4 January is a contingency day, not an unconditional release date. No U4–U7 commitment is implied. **Q242 A and Q243 (2026-12-23) add work before session B,** and the owner accepts that the 2–3 January target may slip. The rows from 27 December on are kept as they were and are not a new forecast; the PM sets new dates after U3.2.4.
 
 | Target (CET) | Task(s) / work | Temporary preferred agent / effort |
 | --- | --- | --- |
@@ -286,9 +309,9 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | 24–25 Dec | U3.1.4 + U3.1.4.1 universal scenery baker and repeatable capture — **completed 23 Dec** | Actual: Claude Code Graphics, Opus 5.6 |
 | 25 Dec | U3.1.5 UI framework spike, IPA A — **completed 23 Dec**; U3.1.6 owner session A, planned for 25 Dec | Actual: Claude Code Unity, Opus 5.6; owner |
 | 25–26 Dec | U3.2.1 + U3.2.2 drawings and cameras; U3.2.3 audio/preferences — **completed 23 Dec, in one turn** | Actual: Claude Code Unity, Opus 5.6 |
-| 26–27 Dec | U3.2.4 vehicle, effects, full Newport look (queued 23 Dec, may start at once) | Claude Opus 5.6 XHigh |
+| 24–27 Dec | U3.2.4 vehicle, effects, light and GFX-01.1 sea (may start at once, up to two turns); UX-14.1 to 14.3 layouts and owner approvals; U3.2.8.a early review | Claude Opus 5.6 XHigh; Codex Astra 6.3 High for the review |
 | 27 Dec | U3.2.5 + U3.2.6 shared UI, menus and race screens | Claude Opus 5.6 XHigh |
-| 27–28 Dec | U3.2.7 integration, U3.2.8.a/.b independent reviews and separate accepted-fix turns, U3.2.9 IPA B, U3.2.10 owner session B | Claude Opus 5.6 XHigh integration; Codex Astra 6.3 High reviews (Q233 independence rule); Claude role-specific fixes; Opus 5.6 High build; owner |
+| 27–28 Dec | U3.2.7 integration, U3.2.8.b independent review and separate accepted-fix turns, U3.2.9 IPA B, U3.2.10 owner session B | Claude Opus 5.6 XHigh integration; Codex Astra 6.3 High reviews (Q233 independence rule); Claude role-specific fixes; Opus 5.6 High build; owner |
 | 29 Dec | U3.3.1 + U3.3.2 + U3.3.3 other modes, tournaments and tutorial | Claude Opus 5.6 XHigh |
 | 29 Dec | U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Claude Opus 5.6 XHigh |
 | 29–30 Dec | U3.3.5 integration and IPA C, U3.3.6 owner session C | Claude Opus 5.6 High (XHigh if findings/integration complexity); owner |
@@ -305,8 +328,8 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 
 - Keep the venue baker general (no ten independent scenery reimplementations). The U3.1.4 stop rule, all original mandatory parity, capture acceptance and performance budgets continue to apply.
 - Prepare the next owner's install instructions, scenario checklist and export names during the relevant build turn. Reuse unchanged evidence and bounded logs, run targeted checks during work and the full applicable end-of-turn/IPA gate. Do not waive tests, reviews, commits, physical sessions, F10, Q216 zero-allocation checks or any other requirements to meet a date.
-- Agents remain strictly sequential on published main; owner physical checks may overlap only where the current queue permits. Use the next eligible turn promptly; don't start dependent work before acceptance or switch roles mid-turn. Named exception: U3.2.1 to U3.2.4 while session A is pending (Q232 A).
-- At each milestone handoff, record actual completion and risk to the next date; PM revises dates when evidence changes. No graphical degradation is accepted for schedule convenience: any allowed differences still require Q202 owner acceptance. New graphics/UX designs stay after U6.
+- Agents remain strictly sequential on published main; owner physical checks may overlap only where the current queue permits. Use the next eligible turn promptly; don't start dependent work before acceptance or switch roles mid-turn. Named exceptions while session A is pending: U3.2.1 to U3.2.4 (Q232 A), the early review U3.2.8.a (Q241 A) and the layouts UX-14.1 to 14.3, which contain no code (Q243).
+- At each milestone handoff, record actual completion and risk to the next date; PM revises dates when evidence changes. No graphical degradation is accepted for schedule convenience: any allowed differences still require Q202 owner acceptance. New graphics and UX designs beyond Q242 A and Q243 stay after U6.
 
 ## Risks
 
@@ -386,7 +409,9 @@ Q236 A, Q237 A and Q238 A (2026-12-23): file exception and water scope for U3.2.
 
 Q233 (owner's direct instruction 2026-12-23): ChatGPT/Codex models for independent reviews only through 4 January inclusive; Claude Code for all other project tasks. Record as U3.0.3 and resume normal routing on 5 January. The owner authorised this one-off Codex PM documentation amendment only.
 
+Q239 A to Q243 (2026-12-23): files for the screens turn, the test scene, an early review, a better look than the web with Newport first, and new layouts for Home, setup and results. Q242 A and Q243 replace the copying rule of Q202 A and the water limits of Q237 A. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
+
 ## After approval
 
-The answers are recorded, and the role files and [tool routing](../../ai/tool-routing.md) follow Q200 A. U3.1.1 to U3.1.6 are queued since 2026-12-23 (Q229 A), and U3.2.4 to U3.2.6 since the same day (Q238 A). Later milestones enter the
+The answers are recorded, and the role files and [tool routing](../../ai/tool-routing.md) follow Q200 A. U3.1.1 to U3.1.6 are queued since 2026-12-23 (Q229 A), and U3.2.4 to U3.2.7 since the same day (Q238 A, Q239 A). Later milestones enter the
 [Next queue](../PROGRESS.md#next-queue) one at a time.

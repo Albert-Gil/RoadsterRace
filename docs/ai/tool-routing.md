@@ -108,12 +108,12 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 | U1.2, U1.2.1, U1.2.2, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on macOS (hosted Xcode-only for U1.2.2) |
 | U1.5 | Graphics (Codex) | `urp-postprocessing`, `light-scene`, `migrate-birp-to-urp` (reference) | Claude Code with the same plugin |
 | U1.6, U2 | Netcode, Developer (Claude Code) | pure C# + `dotnet test`; `csharp-lsp` | Unity CLI test runner |
-| U3 | Unity (Claude Code), UX/UI (Codex), Graphics (Codex), Developer (Codex) | [U3 plan](../plans/pending/unity-u3-delivery.md) names agent, effort and folders per task (Q200 A). Skills by role: [Load skills first](#load-skills-first). `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`; parity only, no redesign | Editor by hand |
+| U3 | Unity (Claude Code), UX/UI (Codex), Graphics (Codex), Developer (Codex) | [U3 plan](../plans/pending/unity-u3-delivery.md) names agent, effort and folders per task (Q200 A). Skills by role: [Load skills first](#load-skills-first). `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`; same rules and features as the web, but a better look: Newport first, and new layouts for Home, race setup and results ([Q242 A, Q243](../plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)) | Editor by hand |
 | U4 (NET-02 onward) | Netcode (Claude Code) | pure C#, `csharp-lsp`; Unity's `build-multiplayer-game` as reference only (our design is custom) | — |
 | U5 | Unity + Owner | Xcode tooling on the Mac; `manage-cloud-build` only if the owner approves Unity Build Automation cost | owner's Mac |
 | U6 | Developer, PM | repo tools | — |
 | U7 | Unity | Unity CLI Android build | Editor by hand |
-| GFX-01, UX-14.1–14.4 | Graphics, UX/UI (Codex) | **after U6, Unity only**: `light-scene`, `urp-postprocessing`, `shader-graph-create-custom-node`, `create-ui`; third-party design-review plugins decided when UX-14 is queued | — |
+| GFX-01, UX-14.1–14.4 | Graphics, UX/UI (Codex) | **Unity only. GFX-01.1 and UX-14.1–14.3 in U3 (Q242 A, Q243); new scenery models and UX-14.4 after U6**: `light-scene`, `urp-postprocessing`, `shader-graph-create-custom-node`, `create-ui`; third-party design-review plugins decided when UX-14 is queued | — |
 | GAME-01–05, VEH-01–06 | as planned | no new tools until queued; VEH-06 uses `import-and-optimize-cad-models` only if source art needs it | — |
 | COM-01–06 | Owner-gated | `instrument-game-telemetry` (COM-01), `implement-in-app-purchases`, `levelplay-unity-integration` (COM-02), `build-live-game` (COM-03), all only after an owner decision | — |
 

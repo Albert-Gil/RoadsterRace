@@ -200,8 +200,8 @@ tokens and Radio.
 
 | ID | Item | Source | Target |
 | --- | --- | --- | --- |
-| PAR-130 | GFX-01 Newport Island visual pass | [plan](../plans/pending/newport-visual-pass.md) | after U6 (D5) |
-| PAR-131 | UX-14.1–14.4 screen redesigns | [plan](../plans/pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12) | after U6 (D5) |
+| PAR-130 | GFX-01 Newport Island visual pass | [plan](../plans/pending/newport-visual-pass.md) | GFX-01.1 (the sea) in U3 since 2026-12-23 (Q242 A); new scenery models after U6 (D5) |
+| PAR-131 | UX-14.1–14.4 screen redesigns | [plan](../plans/pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12) | UX-14.1–14.3 in U3 since 2026-12-23 (Q243); UX-14.4 after U6 (D5) |
 | PAR-132 | UX-07 reusable Results, UX-08.2 next shared UX slice, UX-11, UX-12 | [plan](../plans/pending/game-mode-consolidation.md) | after U6 (D6) |
 | PAR-133 | UX-09 ORG and UX-10 Valor | Q35 A | deferred (not identified) |
 | PAR-134 | VEH-01–VEH-06 vehicle variety and cosmetics | [plan](../plans/pending/vehicle-variety.md) | after U6 (D6) |

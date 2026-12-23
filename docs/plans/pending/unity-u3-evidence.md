@@ -172,7 +172,7 @@ Automated evidence only: no iPhone, no VoiceOver. Choice: [ADR-0013](../../adr/0
 - **Screen reader.** With Unity's screen reader switch forced on, every item has a label, the right state and position, and can be activated. A thumb that is also reported as an activation counts once. What VoiceOver
   really says is unknown until session A.
 - **Garbage while racing** ([numbers](../../adr/0013-unity-ui-framework.md#what-was-compared)). Our page code and UI Toolkit: none. uGUI: only a text copy that TextMesh Pro makes in the Editor. What is left, 752 bytes per
-  frame, comes from the older test overlay (`OnGUI`, 736) and the diagnostics recorder (16). U3.2.5 removes the test scene; check then that nothing with `OnGUI` runs during a race.
+  frame, comes from the older test overlay (`OnGUI`, 736) and the diagnostics recorder (16). The test scene stays until U3.6.3 (Q240 A, corrected 2026-12-23), so U3.2.7 makes sure that nothing with `OnGUI` runs during a race.
 - **80 recorded races in the Editor:** 0 divergences.
 - **Clean import, all tests and iOS export** on `24158e2` (`hybrid-87toor0s`): EditMode 157, PlayMode 47, none failed or skipped. Archive SHA-256 `7ceff1d978f49efeefd19939708d64b4e6255b89862bc45a95991499d007f01b`.
 - **Hosted build.** [Run 51404311056](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51404311056) turned that export into the unsigned app in 12 minutes, after the harmless transfer check (run 51404023960).
@@ -249,7 +249,7 @@ Implemented and verified 2026-12-23 by Claude Code (Unity), `59c9840` and `4f004
 - **Nothing of this is visible or audible in the app yet.** The test scene keeps its own camera, drawing and three test sounds until U3.2.6 and U3.2.7 connect the parts below.
 - **U3.2.7: the fixed view of Tahoe and Yosemite is slow to calculate**, 33 to 77 ms on .NET and 1.4 to 1.8 s in the Editor. It is kept per screen size. Not measured on an iPhone. Calculate both orientations while
   loading, or the first turn of the phone stalls. Newport has no such terrain.
-- **U3.2.7: three sounds exist twice**, in `Art/Resources/Newport` for the test scene and in `Art/Audio`. Delete the first with the test scene.
+- **U3.2.7: three sounds exist twice**, in `Art/Resources/Newport` for the test scene and in `Art/Audio`. Let the test scene use the second set, then delete the first (the scene itself stays until U3.6.3, Q240 A).
 - **Session B:** listen to the loudest cues against the music and the motor. The web softens them, Unity does not.
 
 | Part | What it does |
