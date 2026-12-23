@@ -10,7 +10,7 @@ plain .NET library on Linux x64 and arm64, with no Unity installed. This is the 
 | --- | --- |
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
-| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231). |
+| `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231); `allocations` [measures memory](#memory-allocated-while-racing-aud-0116) per tick. |
 | `RoadsterRace.Room/` | `netstandard2.1` library: the [race room](#race-room-net-0312) and its message types. |
 | `RoadsterRace.Server/` | `net10.0` program: the [prototype race server](#race-server-and-bots-net-0313-net-0314) around the room, for this PC only. |
 | `RoadsterRace.Bots/` | `net10.0` program: headless players that race on that server and check it. |
@@ -142,6 +142,26 @@ press and names a missing recording, then requires the written report to list ex
 port's snapshots). CPU routes, rules, checkpoints and the math and query vectors are checked by the tests, not by
 `corpus`. Out of scope: `fixtures/net/corpus`, recorded with the browser's native math rather than Q146. The arm64 leg
 runs on the .NET runtime, so it says nothing about the iPhone's IL2CPP build (NET-02.3.2).
+
+## Memory allocated while racing (AUD-01.1.6)
+
+A warmed tick allocates no managed memory: presses, CPU drivers, `LocalRace.Step` and `DrainEvents`
+([figures](../docs/benchmarks/2026-12-23-aud-01-1-6-allocations.md)). `allocations` measures it per source for all 80 races, then for
+`RaceHost` with the Tahoe pack, where the check against the recording on every 60th tick still allocates:
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- allocations
+```
+
+Exit code 0 means 0 B in every tick. `AllocationTests` checks the same in CI, and that two races on one circuit give their own hashes in turn
+and on two threads. **A 0 here does not prove a 0 in Unity:** the .NET compiler removes some allocations that Unity's Mono makes, so
+`RaceAllocationTests` (EditMode) repeats the check there. To keep it at 0 in code that runs during a race:
+
+- Read an `IReadOnlyList` by index; `foreach` over it allocates an enumerator. `foreach` over an array or a `List` variable is fine.
+- Return at most seven values in a tuple; the eighth is boxed in Unity.
+- Working memory belongs to one race (`StepBuffers`) or one car, never to `TrackQueries` or a static field: rooms share those.
+- `DrainEvents` returns a list the race reuses. Copy events to keep them past the next call.
 
 ## Rules: standings, points and series (NET-02.2c)
 

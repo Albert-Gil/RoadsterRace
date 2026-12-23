@@ -42,6 +42,10 @@ namespace RoadsterRace.Divergence
     //     NET-03.1.1: replays the recorded races in DIR (tools/duel-audit/measure-net-sizes.mjs) against their hashes and
     //     reports the size of every scheduled checkpoint, compact and as JSON (Checkpoints.cs). With --race ID --tick N
     //     --out FILE instead, it writes the compact state of a corpus-2 race at a tick, for the protocol examples.
+    //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- allocations [--race ID]... [--json FILE]
+    //     AUD-01.1.6: managed memory allocated per warmed tick of all 80 races, by source, then by RaceHost for the Tahoe
+    //     pack (Allocations.cs). Exit code 1 when a tick allocates. Set DOTNET_JitObjectStackAllocation=0 to count objects
+    //     that this JIT keeps on the stack; Unity's runtimes do not.
     // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
     public static partial class Program
     {
@@ -60,6 +64,7 @@ namespace RoadsterRace.Divergence
                 if (args.Length >= 1 && args[0] == "solo") return Solo(args.Skip(1).ToArray());
                 if (args.Length >= 1 && args[0] == "corpus") return Corpus(args.Skip(1).ToArray());
                 if (args.Length >= 1 && args[0] == "checkpoints") return Checkpoints(args.Skip(1).ToArray());
+                if (args.Length >= 1 && args[0] == "allocations") return Allocations(args.Skip(1).ToArray());
                 if (args.Length == 3 && args[0] == "compare") return Compare(args[1], args[2]);
             }
             catch (ArgumentException e)
@@ -69,7 +74,7 @@ namespace RoadsterRace.Divergence
             }
             Console.Error.WriteLine("usage: replay [--race ID]... [--repeat N] [--out DIR] [--json FILE] | solo [--race ID]... [--repeat N] | " +
                 "corpus [--out DIR] [--expect-arch ARCH] [--negative-control] | " +
-                "checkpoints --in DIR [--json FILE] | checkpoints --race ID --tick N --out FILE | compare EXPECTED.json ACTUAL.json");
+                "checkpoints --in DIR [--json FILE] | checkpoints --race ID --tick N --out FILE | allocations [--race ID]... [--json FILE] | compare EXPECTED.json ACTUAL.json");
             return 2;
         }
 

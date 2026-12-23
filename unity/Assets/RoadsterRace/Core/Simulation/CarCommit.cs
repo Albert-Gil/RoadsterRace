@@ -10,7 +10,7 @@ using R = RoadsterRace.Core.Vehicle.VehicleRules;
 namespace RoadsterRace.Core.Vehicle
 {
     /// <summary>The lap a lap or finish event closed, with the incidents counted during it (RaceEvent.lapSummary).</summary>
-    public sealed class LapSummary
+    public readonly struct LapSummary
     {
         public double Lap { get; }
         public double Duration { get; }
@@ -212,8 +212,8 @@ namespace RoadsterRace.Core.Vehicle
                 // A crash reset can carry the car past the line; the lap then counts when it drives on.
                 double crossing = previous >= boundary ? now : now + (boundary - previous) / Max(1e-9, movement) * dt;
                 var summary = new LapSummary(s.Lap, crossing - s.LapStartedAt, LapIncidents);
-                LapIncidents = new LapIncidents();
-                var times = new double[s.LapTimes.Length + 1];
+                LapIncidents.BarrierContacts = LapIncidents.CarContacts = LapIncidents.Recoveries = 0;
+                var times = LapTimesOf(s.LapTimes.Length + 1);
                 Array.Copy(s.LapTimes, times, s.LapTimes.Length);
                 times[s.LapTimes.Length] = crossing - s.LapStartedAt;
                 s.LapTimes = times;
@@ -233,18 +233,26 @@ namespace RoadsterRace.Core.Vehicle
             }
         }
 
+        // LapTimes always has one element per completed lap (stateHash v1 covers its length). The arrays exist from the start
+        // of the race, so that closing a lap allocates nothing; a checkpoint copies the one in use.
+        private readonly double[][] lapTimeArrays =
+            { new double[1], new double[2], new double[3], new double[4], new double[5], new double[6] };
+
+        private double[] LapTimesOf(int laps) => laps <= lapTimeArrays.Length ? lapTimeArrays[laps - 1] : new double[laps];
+
         // Inside a Hop lane this route takes, or inside the corridor of an authored jump it takes: no safe position there.
         private bool InBranch()
         {
             var s = State;
-            if (route.HopShortcuts != null)
-                foreach (var h in route.HopShortcuts)
-                    if (s.Distance % route.Length >= h.EntryDistance - track.CarLength &&
-                        s.Distance % route.Length <= h.ExitDistance + track.CarLength) return true;
+            var lanes = route.HopShortcuts;
+            for (int i = 0; lanes != null && i < lanes.Count; i++)
+                if (s.Distance % route.Length >= lanes[i].EntryDistance - track.CarLength &&
+                    s.Distance % route.Length <= lanes[i].ExitDistance + track.CarLength) return true;
             if (track.Jumps == null) return false;
             var position = Track(s.Position);
-            foreach (var j in track.Jumps)
+            for (int i = 0; i < track.Jumps.Count; i++)
             {
+                var j = track.Jumps[i];
                 var c = TrackQueries.JumpCoordinates(position, j);
                 if (RouteJump(j.Id) && c.Along > TrackQueries.JumpCoordinates(j.Branch[0], j).Along - track.CarLength / 2 &&
                     c.Along < j.CorridorLength && Math.Abs(c.Across) < j.Width) return true;

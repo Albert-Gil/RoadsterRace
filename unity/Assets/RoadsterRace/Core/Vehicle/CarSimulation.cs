@@ -10,7 +10,7 @@ using R = RoadsterRace.Core.Vehicle.VehicleRules;
 
 namespace RoadsterRace.Core.Vehicle
 {
-    public sealed class VehicleEvent
+    public readonly struct VehicleEvent
     {
         public string Type { get; }
         public double Time { get; }
@@ -22,10 +22,10 @@ namespace RoadsterRace.Core.Vehicle
         /// <summary>Seconds of extra hold a drawn hazard adds to a recovery (only a hazard or repeat recovery carries it).</summary>
         public double? Penalty { get; }
         /// <summary>The lap a "lap" or "finish" event closed (commitMotion, Simulation/CarCommit.cs).</summary>
-        public LapSummary Lap { get; }
+        public LapSummary? Lap { get; }
 
         public VehicleEvent(string type, double time, TrackPoint? point = null, double? intensity = null,
-            string crossingId = null, string flightOrigin = null, double? penalty = null, LapSummary lap = null)
+            string crossingId = null, string flightOrigin = null, double? penalty = null, LapSummary? lap = null)
         {
             Lap = lap;
             Type = type;
@@ -57,7 +57,7 @@ namespace RoadsterRace.Core.Vehicle
         /// <summary>The compiled line this car follows (race.routes[player] in TypeScript); read by the CPU controller.</summary>
         public CompiledRoute Route => route;
         public RaceState State { get; private set; } = new RaceState();
-        public List<VehicleEvent> Events { get; } = new List<VehicleEvent>();
+        public List<VehicleEvent> Events { get; } = new List<VehicleEvent>(16);
         public bool QueuedThrust { get; set; }
         public bool QueuedHop { get; set; }
         public double LastSafeDistance { get; set; }
@@ -72,8 +72,10 @@ namespace RoadsterRace.Core.Vehicle
         /// <summary>A computer may lift or brake with the same pace controller; never above the drawn target.</summary>
         public double PaceLimit { get; private set; } = double.PositiveInfinity;
         // Outcome of the last evaluated press per ability ("thrust", "hop"), until taken (Private Race acknowledgments).
-        private readonly Dictionary<string, string> outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
+        private readonly Dictionary<string, string> outcomes = new Dictionary<string, string>(2, StringComparer.Ordinal);
         private readonly Dictionary<HopShortcut, double[]> branchDistances = new Dictionary<HopShortcut, double[]>();
+        // What AllowedHopBarriers returns, reused by the next call.
+        private readonly List<string> allowedBarriers;
 
         public CarSimulation(CompiledRoute route, TrackDefinition track, TrackQueries queries)
         {
@@ -84,6 +86,15 @@ namespace RoadsterRace.Core.Vehicle
                 throw new ArgumentException("This route belongs to an older circuit or ruleset. Draw a new line.");
             sweep = new BarrierSweep(track, queries);
             profile = R.Surface(track);
+            // Sized and measured here so that the race itself allocates nothing (AUD-01.1.6).
+            int cliffs = 0;
+            for (int i = 0; i < track.Barriers.Count; i++) if (track.Barriers[i].Kind == "cliff-face") cliffs++;
+            allowedBarriers = new List<string>(cliffs + (route.HopShortcuts?.Count ?? 0));
+            for (int i = 0; route.HopShortcuts != null && i < route.HopShortcuts.Count; i++)
+            {
+                var shortcut = FindShortcut(route.HopShortcuts[i].Id);
+                if (shortcut != null) BranchDistances(shortcut);
+            }
             Start();
         }
 
@@ -385,21 +396,29 @@ namespace RoadsterRace.Core.Vehicle
 
         private bool RouteJump(string id)
         {
-            if (route.Jumps != null) foreach (var j in route.Jumps) if (j == id) return true;
+            for (int i = 0; route.Jumps != null && i < route.Jumps.Count; i++) if (route.Jumps[i] == id) return true;
             return false;
         }
 
         private TrackJump FindJump(string id)
         {
-            if (track.Jumps != null) foreach (var j in track.Jumps) if (j.Id == id) return j;
+            for (int i = 0; track.Jumps != null && i < track.Jumps.Count; i++) if (track.Jumps[i].Id == id) return track.Jumps[i];
+            return null;
+        }
+
+        private HopShortcut FindShortcut(string id)
+        {
+            var lanes = track.HopShortcuts;
+            for (int i = 0; lanes != null && i < lanes.Count; i++) if (lanes[i].Id == id) return lanes[i];
             return null;
         }
 
         // rampAt in src/core/support.ts: the ramp (not a crest) whose takeoff surface is under the point.
         private TrackJump RampAt(TrackPoint p)
         {
-            if (track.Jumps != null) foreach (var j in track.Jumps)
+            for (int i = 0; track.Jumps != null && i < track.Jumps.Count; i++)
             {
+                var j = track.Jumps[i];
                 var c = TrackQueries.JumpCoordinates(p, j);
                 if (j.Kind != "crest" && c.Along >= 0 && c.Along <= j.RampLength && Math.Abs(c.Across) <= j.Width / 2) return j;
             }
@@ -472,8 +491,9 @@ namespace RoadsterRace.Core.Vehicle
                 old.CourseProgress);
             // A manual hop may enter the existing authored ramp in flight, but never create a new water shortcut.
             if (string.IsNullOrEmpty(s.ActiveJump) && s.FlightOrigin == "hop" && track.Jumps != null)
-                foreach (var j in track.Jumps)
+                for (int i = 0; i < track.Jumps.Count; i++)
                 {
+                    var j = track.Jumps[i];
                     if (!RouteJump(j.Id) || (j.Kind == "crest" && !(Math.Abs((old.CourseProgress ?? 0) - j.EntryProgress) < 90))) continue;
                     // Claim the natural-crest corridor before the airborne car's nose leaves
                     // support. Waiting for its centre to cross the lip falsely invalidates
@@ -577,19 +597,19 @@ namespace RoadsterRace.Core.Vehicle
 
         // allowedHopBarriers in simulation.ts with permittedHopBarriers in src/core/hop-shortcuts.ts: permission is local to
         // a recorded traversal, actual corridor, forward momentum and manual flight; an approved natural crest crossing also
-        // clears the cliff faces.
+        // clears the cliff faces. The list is valid until the next call.
         private List<string> AllowedHopBarriers(TrackPoint to)
         {
             var s = State;
-            var allowed = new List<string>();
+            var allowed = allowedBarriers;
+            allowed.Clear();
             if (s.Movement == "airborne" && s.FlightOrigin == "hop" && route.HopShortcuts != null)
             {
                 double progress = Polyline.Modulo(s.Distance, route.Length);
-                foreach (var traversal in route.HopShortcuts)
+                for (int i = 0; i < route.HopShortcuts.Count; i++)
                 {
-                    HopShortcut shortcut = null;
-                    if (track.HopShortcuts != null)
-                        foreach (var h in track.HopShortcuts) if (h.Id == traversal.Id) { shortcut = h; break; }
+                    var traversal = route.HopShortcuts[i];
+                    var shortcut = FindShortcut(traversal.Id);
                     if (shortcut == null || string.IsNullOrEmpty(shortcut.ObstacleId) ||
                         progress < traversal.EntryDistance - track.CarLength || progress > traversal.ExitDistance + track.CarLength)
                         continue;
@@ -601,12 +621,14 @@ namespace RoadsterRace.Core.Vehicle
                 }
             }
             if (track.Sections != null && track.Jumps != null)
-                foreach (var j in track.Jumps)
+                for (int i = 0; i < track.Jumps.Count; i++)
                 {
+                    var j = track.Jumps[i];
                     if (!(j.Kind == "crest" && j.Id == s.ActiveJump && RouteJump(j.Id))) continue;
                     var c = TrackQueries.JumpCoordinates(to, j);
                     if (c.Along >= -track.CarLength && c.Along <= j.CorridorLength && Math.Abs(c.Across) <= (j.Width - track.CarWidth) / 2)
-                        foreach (var b in track.Barriers) if (b.Kind == "cliff-face") allowed.Add(b.Id);
+                        for (int k = 0; k < track.Barriers.Count; k++)
+                            if (track.Barriers[k].Kind == "cliff-face") allowed.Add(track.Barriers[k].Id);
                     break;
                 }
             return allowed;
@@ -615,12 +637,19 @@ namespace RoadsterRace.Core.Vehicle
         // shortcutProjection in hop-shortcuts.ts: nearest lane point, its distance along the lane and the lane heading there.
         private (double Distance, double Progress, double Heading) ShortcutProjection(TrackPoint p, HopShortcut shortcut)
         {
-            if (!branchDistances.TryGetValue(shortcut, out var ds))
-                branchDistances[shortcut] = ds = Polyline.Cumulative(shortcut.Branch);
+            var ds = BranchDistances(shortcut);
             var projection = Polyline.Project(p, shortcut.Branch, ds);
             int i = 0;
             while (i < ds.Length - 2 && ds[i + 1] < projection.Progress) i++;
             return (projection.Distance, projection.Progress, Polyline.Heading(shortcut.Branch[i], shortcut.Branch[i + 1]));
+        }
+
+        // The distances along a lane's branch, measured once per car.
+        private double[] BranchDistances(HopShortcut shortcut)
+        {
+            if (!branchDistances.TryGetValue(shortcut, out var ds))
+                branchDistances[shortcut] = ds = Polyline.Cumulative(shortcut.Branch);
+            return ds;
         }
 
         // insideCorridor in hop-shortcuts.ts (SHORTCUT_RULES.clearance 0.15 m).
@@ -644,8 +673,9 @@ namespace RoadsterRace.Core.Vehicle
         private (TrackJump Jump, double T)? Takeoff(TrackPoint a, TrackPoint b)
         {
             if (track.Jumps == null) return null;
-            foreach (var jump in track.Jumps)
+            for (int i = 0; i < track.Jumps.Count; i++)
             {
+                var jump = track.Jumps[i];
                 if (jump.Activation == "hop") continue;
                 if (jump.Kind == "crest" && Math.Abs((a.CourseProgress ?? 0) - jump.EntryProgress) > track.RoadWidth + 70) continue;
                 var aa = TrackQueries.JumpCoordinates(a, jump);
@@ -664,8 +694,9 @@ namespace RoadsterRace.Core.Vehicle
         private (TerrainTakeoff Launch, double T, TrackPoint Point)? Ski(TrackPoint a, TrackPoint b)
         {
             if (track.TerrainTakeoffs == null) return null;
-            foreach (var launch in track.TerrainTakeoffs)
+            for (int i = 0; i < track.TerrainTakeoffs.Count; i++)
             {
+                var launch = track.TerrainTakeoffs[i];
                 if (Math.Abs((a.CourseProgress ?? launch.Progress) - launch.Progress) > 30) continue;
                 double ax = a.X - launch.Center.X, az = a.Z - launch.Center.Z, bx = b.X - launch.Center.X, bz = b.Z - launch.Center.Z;
                 double aAlong = ax * launch.Forward.X + az * launch.Forward.Z, aAcross = ax * launch.Forward.Z - az * launch.Forward.X;

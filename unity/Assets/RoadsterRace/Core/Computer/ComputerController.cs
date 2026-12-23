@@ -25,6 +25,8 @@ namespace RoadsterRace.Core.Computer
         private readonly TrackDefinition track;
         private readonly BarrierSweep sweep;
         private readonly PlannedGrip[] grips;
+        // The flight ShouldHop predicts: the start and up to 36 samples.
+        private readonly List<P> flight = new List<P>(37);
 
         public ComputerController(LocalRace race)
         {
@@ -32,6 +34,8 @@ namespace RoadsterRace.Core.Computer
             track = race.Track;
             sweep = new BarrierSweep(track, race.Queries);
             grips = new PlannedGrip[race.Cars.Count];
+            // Sampled before the race, not at a driver's first Thrust decision (AUD-01.1.6). Seat 0 is a person.
+            for (int i = 1; i < grips.Length; i++) grips[i] = new PlannedGrip(race.Cars[i].Route, race.Queries);
         }
 
         /// <summary>
@@ -139,9 +143,12 @@ namespace RoadsterRace.Core.Computer
         private bool InFlight(CompiledRoute route, P p)
         {
             if (track.Jumps == null || !p.CourseProgress.HasValue) return false;
-            foreach (var j in track.Jumps)
+            for (int i = 0; i < track.Jumps.Count; i++)
+            {
+                var j = track.Jumps[i];
                 if (ComputerPlanner.Takes(route, j.Id) && p.CourseProgress.Value >= j.EntryProgress && p.CourseProgress.Value <= j.ExitProgress)
                     return true;
+            }
             return false;
         }
 
@@ -167,7 +174,9 @@ namespace RoadsterRace.Core.Computer
             double nominalDuration = 2 * R.HopLaunchSpeed / R.HopGravity;
             var position = Point(s.Position);
             double origin = queries.GroundHeight(position);
-            var samples = new List<P> { position };
+            var samples = flight;
+            samples.Clear();
+            samples.Add(position);
             double duration = nominalDuration;
             bool landed = false;
             // Predict contact with the actual hillside rather than requiring sea-level

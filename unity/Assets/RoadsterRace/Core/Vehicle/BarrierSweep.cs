@@ -55,7 +55,7 @@ namespace RoadsterRace.Core.Vehicle
 
         /// <summary>Bounded swept capsule: samples are closer than 1/5 of its radius, including rotational motion.</summary>
         public SweepResult Sweep(TrackPoint from, TrackPoint to, double oldHeading, double heading, TrackPoint velocity,
-            double fromHeight, double toHeight, bool protectFlight = false, IReadOnlyCollection<string> permitted = null)
+            double fromHeight, double toHeight, bool protectFlight = false, IReadOnlyList<string> permitted = null)
         {
             double angle = Polyline.AngleDelta(oldHeading, heading);
             double travel = Distance(from, to) + System.Math.Abs(angle) * track.CarLength / 2;
@@ -127,10 +127,13 @@ namespace RoadsterRace.Core.Vehicle
         private bool ApprovedCrestCrossing(TrackPoint p)
         {
             if (track.Sections == null || track.Jumps == null || !p.CourseProgress.HasValue) return false;
-            foreach (var j in track.Jumps)
+            for (int i = 0; i < track.Jumps.Count; i++)
+            {
+                var j = track.Jumps[i];
                 if (j.Kind == "crest" && p.CourseProgress.Value >= j.EntryProgress && p.CourseProgress.Value <= j.ExitProgress &&
                     System.Math.Abs((p.X - j.From.X) * j.Forward.Z - (p.Z - j.From.Z) * j.Forward.X) <= (j.Width - track.CarWidth) / 2)
                     return true;
+            }
             return false;
         }
     }

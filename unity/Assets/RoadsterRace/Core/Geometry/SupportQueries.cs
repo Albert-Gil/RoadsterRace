@@ -7,6 +7,8 @@ using static RoadsterRace.Core.Geometry.Planar;
 
 namespace RoadsterRace.Core.Geometry
 {
+    // The queries run many times per car and tick. Lists here are read by index: foreach over an IReadOnlyList allocates an
+    // enumerator each time (AUD-01.1.6).
     public sealed partial class TrackQueries
     {
         public static double DeckElevation(P p, DeckSurface deck)
@@ -22,8 +24,10 @@ namespace RoadsterRace.Core.Geometry
         {
             DeckSurface result = null;
             double height = double.NegativeInfinity;
-            if (track.Decks != null) foreach (var d in track.Decks)
+            var decks = track.Decks;
+            for (int i = 0; decks != null && i < decks.Count; i++)
             {
+                var d = decks[i];
                 if ((id != null && id != d.Id) || !Inside(p, d.Footprint)) continue;
                 double h = DeckElevation(p, d);
                 if (h <= ceiling + .05 && h > height) { result = d; height = h; }
@@ -39,8 +43,10 @@ namespace RoadsterRace.Core.Geometry
 
         private TrackJump Corridor(P p, bool includeGap, bool includeCrests)
         {
-            if (track.Jumps != null) foreach (var j in track.Jumps)
+            var jumps = track.Jumps;
+            for (int i = 0; jumps != null && i < jumps.Count; i++)
             {
+                var j = jumps[i];
                 if (!includeCrests && j.Kind == "crest") continue;
                 var c = JumpCoordinates(p, j);
                 if (c.Along >= 0 && c.Along <= j.RampLength + (includeGap ? j.Gap : 0) &&
@@ -84,9 +90,10 @@ namespace RoadsterRace.Core.Geometry
             if (track.Decks != null) return DeckAt(p) != null;
             if (track.Sections != null) return RoadSupported(p);
             if (track.Supports == null) return true;
-            if (track.WaterOpenings != null) foreach (var w in track.WaterOpenings)
-                if (Inside(p, w.Footprint)) return false;
-            foreach (var s in track.Supports) if (Inside(p, s.Footprint)) return true;
+            var water = track.WaterOpenings;
+            for (int i = 0; water != null && i < water.Count; i++) if (Inside(p, water[i].Footprint)) return false;
+            var supports = track.Supports;
+            for (int i = 0; i < supports.Count; i++) if (Inside(p, supports[i].Footprint)) return true;
             return false;
         }
 
@@ -140,8 +147,8 @@ namespace RoadsterRace.Core.Geometry
         private bool Paved(P p)
         {
             if (DeckAt(p)?.RacingSurface == true) return true;
-            if (track.PavedAreas != null) foreach (var area in track.PavedAreas)
-                if (Inside(p, area)) return true;
+            var areas = track.PavedAreas;
+            for (int i = 0; areas != null && i < areas.Count; i++) if (Inside(p, areas[i])) return true;
             return false;
         }
 
@@ -164,8 +171,10 @@ namespace RoadsterRace.Core.Geometry
                 else
                 {
                     d = Centerline.Project(p).Distance;
-                    if (track.Decks == null && track.Jumps != null) foreach (var j in track.Jumps) Include(j.Branch);
-                    if (track.HopShortcuts != null) foreach (var h in track.HopShortcuts) Include(h.Branch);
+                    var jumps = track.Decks == null ? track.Jumps : null;
+                    for (int i = 0; jumps != null && i < jumps.Count; i++) Include(jumps[i].Branch);
+                    var lanes = track.HopShortcuts;
+                    for (int i = 0; lanes != null && i < lanes.Count; i++) Include(lanes[i].Branch);
                 }
             }
             // RULES v22. Drag is the profile coefficient, independent of the blend.

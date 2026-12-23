@@ -51,11 +51,14 @@ namespace RoadsterRace.Core.Simulation
             Race.Restore(snapshot);
         }
 
+        private readonly List<VehicleEvent> drained = new List<VehicleEvent>(16);
+
+        /// <summary>The events since the last call; the list is valid until the next call, as in <see cref="LocalRace.DrainEvents"/>.</summary>
         public List<VehicleEvent> DrainEvents()
         {
-            var events = new List<VehicleEvent>();
-            foreach (var e in Race.DrainEvents()) events.Add(e.Event);
-            return events;
+            drained.Clear();
+            foreach (var e in Race.DrainEvents()) drained.Add(e.Event);
+            return drained;
         }
     }
 }

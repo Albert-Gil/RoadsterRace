@@ -64,7 +64,7 @@ namespace RoadsterRace.Core.Geometry
         }
 
         private bool Blocks(TrackBarrier wall, P p, P axis, double radius, double elevation,
-            bool flight, IReadOnlyCollection<string> permitted)
+            bool flight, IReadOnlyList<string> permitted)
         {
             if (wall.DeckSurfaceId != null && !flight && track.Decks != null) return false;
             bool cliff = wall.Kind == "cliff-face", sameSection = wall.SectionId == p.SectionId;
@@ -79,8 +79,8 @@ namespace RoadsterRace.Core.Geometry
                 top = Lerp(f.ToeHeight, f.LipHeight, Clamp(((x - f.Toe.X) * dx + (z - f.Toe.Z) * dz) / (length * length)));
             }
             bool allowed = false;
-            if (permitted != null) foreach (var id in permitted)
-                if (id == wall.Id) { allowed = true; break; }
+            for (int i = 0; permitted != null && i < permitted.Count; i++)
+                if (permitted[i] == wall.Id) { allowed = true; break; }
             if (flight && !allowed && top > (f == null ? 0 : p.Y ?? 0) + 1e-6 &&
                 (track.Sections == null || wall.Kind == "infield" || cliff || sameSection)) return true;
             return elevation < top + (allowed && !cliff ? .15 : 0) - 1e-6 && elevation + 1.388625 > bottom;
@@ -88,7 +88,7 @@ namespace RoadsterRace.Core.Geometry
 
         public (TrackBarrier Barrier, double Depth, P Point, P Normal)? BarrierContact(P p, double heading,
             double clearance = 0, double elevation = 0, bool protectFlight = false,
-            IReadOnlyCollection<string> permitted = null)
+            IReadOnlyList<string> permitted = null)
         {
             double radius = track.CarWidth / 2 + clearance, half = (track.CarLength - track.CarWidth) / 2;
             var axis = new P(Sin(heading) * half, Cos(heading) * half);

@@ -43,10 +43,16 @@ namespace RoadsterRace.Core.Vehicle
         {
             double length = route.Length, lap = System.Math.Floor(distanceOnRoute / length) * length;
             if (route.Hazards == null) return null;
-            foreach (var hazard in route.Hazards)
-                foreach (double shift in new[] { lap - length, lap, lap + length })
+            for (int i = 0; i < route.Hazards.Count; i++)
+            {
+                var hazard = route.Hazards[i];
+                for (int k = 0; k < 3; k++)
+                {
+                    double shift = k == 0 ? lap - length : k == 1 ? lap : lap + length;
                     if (distanceOnRoute >= hazard.From + shift - R.HazardApproach && distanceOnRoute <= hazard.To + shift)
                         return (hazard.To + shift, hazard.Course / R.HazardPenaltySpeed);
+                }
+            }
             return null;
         }
 

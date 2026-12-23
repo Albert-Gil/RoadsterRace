@@ -7,6 +7,29 @@ using static RoadsterRace.Core.Geometry.Planar;
 
 namespace RoadsterRace.Core.Geometry
 {
+    /// <summary>
+    /// The nearest road to a point (<see cref="TrackQueries.LocateRoad"/>). A struct and not a tuple: a tuple of eight values
+    /// nests the last one in another tuple, which Unity's Mono boxes each time one is made (24 bytes; AUD-01.1.6).
+    /// </summary>
+    public readonly struct RoadLocation
+    {
+        public double Distance { get; }
+        public double Progress { get; }
+        public double Score { get; }
+        public P Point { get; }
+        public string BranchId { get; }
+        public RoadSection Section { get; }
+        public double Height { get; }
+        public double SupportWidth { get; }
+
+        public RoadLocation(double distance, double progress, double score, P point, string branchId, RoadSection section,
+            double height, double supportWidth)
+        {
+            Distance = distance; Progress = progress; Score = score; Point = point; BranchId = branchId; Section = section;
+            Height = height; SupportWidth = supportWidth;
+        }
+    }
+
     public sealed partial class TrackQueries
     {
         private readonly TrackDefinition track;
@@ -51,9 +74,13 @@ namespace RoadsterRace.Core.Geometry
         {
             if (track.Sections == null) return null;
             double p = Wrap(s);
-            foreach (var section in track.Sections)
+            var sections = track.Sections;
+            for (int i = 0; i < sections.Count; i++)
+            {
+                var section = sections[i];
                 if (p >= section.From - 1e-6 && p < section.To - 1e-6) return section;
-            return track.Sections[0];
+            }
+            return sections[0];
         }
 
         private static double Profile(IReadOnlyList<ProfileSample> samples, double at, bool terrain = false)
@@ -100,8 +127,7 @@ namespace RoadsterRace.Core.Geometry
 
         public double RoadGrade(double s) => (RoadHeight(s + .15) - RoadHeight(s - .15)) / .3;
 
-        public (double Distance, double Progress, double Score, P Point, string BranchId,
-            RoadSection Section, double Height, double SupportWidth) LocateRoad(P p, double? previous = null, double window = 12)
+        public RoadLocation LocateRoad(P p, double? previous = null, double window = 12)
         {
             var r = road.Search(p, previous ?? p.CourseProgress, track.Length, window + track.RoadWidth * 2, window);
             var section = SectionAt(r.Progress);
@@ -109,7 +135,7 @@ namespace RoadsterRace.Core.Geometry
             if (height == null && r.Branch != null && track.Terrain?.BranchHeights != null &&
                 track.Terrain.BranchHeights.TryGetValue(r.Branch.Id, out double y)) height = y;
             double width = r.Branch != null ? r.Branch.Width + 2 : section == null ? 0 : RoadSupportWidth(r.Progress);
-            return (r.Distance, r.Progress, r.Score, r.Point, r.Branch?.Id, section, height ?? RoadHeight(r.Progress), width);
+            return new RoadLocation(r.Distance, r.Progress, r.Score, r.Point, r.Branch?.Id, section, height ?? RoadHeight(r.Progress), width);
         }
 
         public double SampleTerrain(P p)

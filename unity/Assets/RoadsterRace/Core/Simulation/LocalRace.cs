@@ -11,7 +11,7 @@ using R = RoadsterRace.Core.Vehicle.VehicleRules;
 namespace RoadsterRace.Core.Simulation
 {
     /// <summary>A race event with the seat it belongs to; car-impact and scrape events also name the other seat.</summary>
-    public sealed class PlayerEvent
+    public readonly struct PlayerEvent
     {
         public int Player { get; }
         public int? OtherPlayer { get; }
@@ -26,12 +26,45 @@ namespace RoadsterRace.Core.Simulation
     /// <summary>ContactLog in src/core/stepping.ts: car-to-car bookkeeping that persists across the ticks of one race.</summary>
     public sealed class ContactLog
     {
-        public List<PlayerEvent> Events { get; } = new List<PlayerEvent>();
-        public Dictionary<string, double> LastImpact { get; } = new Dictionary<string, double>(StringComparer.Ordinal);
-        public Dictionary<string, double> LastScrape { get; } = new Dictionary<string, double>(StringComparer.Ordinal);
+        // Every collection has room for all pairs of eight cars from the start, so that none grows during a race.
+        private const int MaxPairs = LocalRace.MaxSeats * (LocalRace.MaxSeats - 1) / 2;
+        private readonly HashSet<string> ghosts = new HashSet<string>(MaxPairs, StringComparer.Ordinal);
+
+        public List<PlayerEvent> Events { get; } = new List<PlayerEvent>(MaxPairs);
+        public Dictionary<string, double> LastImpact { get; } = new Dictionary<string, double>(MaxPairs, StringComparer.Ordinal);
+        public Dictionary<string, double> LastScrape { get; } = new Dictionary<string, double>(MaxPairs, StringComparer.Ordinal);
         public double Count { get; set; }
         /// <summary>Pairs ("i:j") that overlapped when the ghost start ended; ghosted until they separate. Null before then.</summary>
         public HashSet<string> GhostPairs { get; set; }
+
+        /// <summary>Contacts apply from now on: <see cref="GhostPairs"/> becomes an empty set instead of null.</summary>
+        internal void StartGhostPairs()
+        {
+            ghosts.Clear();
+            GhostPairs = ghosts;
+        }
+    }
+
+    /// <summary>
+    /// Working memory of <see cref="RaceStepper.Step"/>, owned by one race so that a tick allocates nothing (AUD-01.1.6) and
+    /// races can run at the same time. It holds no race state: the step writes every value before it reads it.
+    /// </summary>
+    public sealed class StepBuffers
+    {
+        internal readonly bool[] Active, Enabled;
+        internal readonly ContactBody[] Before, Bodies;
+        internal readonly StatePoint?[] Old;
+        internal readonly double[] Budgets, DX, DZ, DVX, DVZ, LoX, LoZ, HiX, HiZ;
+
+        public StepBuffers(int cars)
+        {
+            Active = new bool[cars]; Enabled = new bool[cars];
+            Before = new ContactBody[cars]; Bodies = new ContactBody[cars];
+            Old = new StatePoint?[cars];
+            Budgets = new double[cars];
+            DX = new double[cars]; DZ = new double[cars]; DVX = new double[cars]; DVZ = new double[cars];
+            LoX = new double[cars]; LoZ = new double[cars]; HiX = new double[cars]; HiZ = new double[cars];
+        }
     }
 
     /// <summary>
@@ -83,19 +116,17 @@ namespace RoadsterRace.Core.Simulation
             new ContactBody(s.Position.X, s.Position.Z, s.Velocity.X, s.Velocity.Z, s.Heading, s.Elevation, s.Movement);
 
         public static void Step(IReadOnlyList<CarSimulation> racers, TrackDefinition track, TrackQueries queries, double time,
-            ContactLog log, BroadPhase mode = BroadPhase.Boxes, ContactCounters counters = null)
+            ContactLog log, StepBuffers buffers, BroadPhase mode = BroadPhase.Boxes, ContactCounters counters = null)
         {
             int n = racers.Count;
             double dt = R.Dt / 2;
-            var active = new bool[n];
+            bool[] active = buffers.Active, enabled = buffers.Enabled;
             for (int i = 0; i < n; i++) active[i] = !racers[i].State.Finished;
-            var enabled = new bool[n];
-            var before = new ContactBody[n];
-            var old = new StatePoint?[n];
-            var budgets = new double[n];
-            var bodies = new ContactBody[n];
-            double[] dpx = new double[n], dpz = new double[n], dvx = new double[n], dvz = new double[n];
-            double[] loX = new double[n], loZ = new double[n], hiX = new double[n], hiZ = new double[n];
+            ContactBody[] before = buffers.Before, bodies = buffers.Bodies;
+            var old = buffers.Old;
+            var budgets = buffers.Budgets;
+            double[] dpx = buffers.DX, dpz = buffers.DZ, dvx = buffers.DVX, dvz = buffers.DVZ;
+            double[] loX = buffers.LoX, loZ = buffers.LoZ, hiX = buffers.HiX, hiZ = buffers.HiZ;
             for (int sub = 0; sub < 2; sub++)
             {
                 double now = time + sub * dt;
@@ -122,7 +153,7 @@ namespace RoadsterRace.Core.Simulation
                 // moves them) skips resolution until a pass finds it apart, so a bunched grid is not shoved apart in one step.
                 if (contactsEnabled && n > 1 && log.GhostPairs == null)
                 {
-                    log.GhostPairs = new HashSet<string>(StringComparer.Ordinal);
+                    log.StartGhostPairs();
                     for (int i = 0; i < n; i++)
                         for (int j = i + 1; j < n; j++)
                             if (enabled[i] && enabled[j] && VehicleContact.Contact(Body(racers[i].State), Body(racers[j].State), track, queries).HasValue)
@@ -130,11 +161,11 @@ namespace RoadsterRace.Core.Simulation
                 }
                 // A ghosted pair is forgotten as soon as it no longer overlaps, wherever the cars are.
                 if (contactsEnabled && log.GhostPairs != null && log.GhostPairs.Count > 0)
-                    foreach (string key in new List<string>(log.GhostPairs))
-                    {
-                        var (i, j) = ParseKey(key);
-                        if (!VehicleContact.Contact(Body(racers[i].State), Body(racers[j].State), track, queries).HasValue) log.GhostPairs.Remove(key);
-                    }
+                    for (int i = 0; i < n; i++)
+                        for (int j = i + 1; j < n; j++)
+                            if (log.GhostPairs.Contains(PairKey(i, j)) &&
+                                !VehicleContact.Contact(Body(racers[i].State), Body(racers[j].State), track, queries).HasValue)
+                                log.GhostPairs.Remove(PairKey(i, j));
                 for (int i = 0; i < n; i++) before[i] = Body(racers[i].State);
                 for (int i = 0; i < n; i++) old[i] = racers[i].Integrate(dt, now);
                 // A water failure can enter recovery during integration: that car leaves this very contact pass.
@@ -254,14 +285,18 @@ namespace RoadsterRace.Core.Simulation
 
         private static string Num(double v) => v.ToString("R", System.Globalization.CultureInfo.InvariantCulture);
 
-        internal static string PairKey(int i, int j) => i.ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" +
-            j.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        // Every pair key ("i:j") of eight seats, made once and never changed, so races on several threads may share it.
+        private static readonly string[] PairKeys = MakePairKeys();
 
-        private static (int I, int J) ParseKey(string key)
+        internal static string PairKey(int i, int j) => PairKeys[i * LocalRace.MaxSeats + j];
+
+        private static string[] MakePairKeys()
         {
-            int colon = key.IndexOf(':');
-            return (int.Parse(key.Substring(0, colon), System.Globalization.CultureInfo.InvariantCulture),
-                int.Parse(key.Substring(colon + 1), System.Globalization.CultureInfo.InvariantCulture));
+            var keys = new string[LocalRace.MaxSeats * LocalRace.MaxSeats];
+            for (int k = 0; k < keys.Length; k++)
+                keys[k] = (k / LocalRace.MaxSeats).ToString(System.Globalization.CultureInfo.InvariantCulture) + ":" +
+                    (k % LocalRace.MaxSeats).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            return keys;
         }
     }
 
@@ -277,6 +312,9 @@ namespace RoadsterRace.Core.Simulation
         public const int MaxSeats = 8;
 
         private readonly CarSimulation[] racers;
+        private readonly StepBuffers buffers;
+        // The list DrainEvents returns. A tick rarely has more than a few events; it grows if nobody drains for a while.
+        private readonly List<PlayerEvent> drained = new List<PlayerEvent>(64);
         public IReadOnlyList<CarSimulation> Cars => racers;
         public TrackDefinition Track { get; }
         public TrackQueries Queries { get; }
@@ -300,6 +338,7 @@ namespace RoadsterRace.Core.Simulation
             LapCount = lapCount;
             GridRotation = gridRotation;
             racers = new CarSimulation[routes.Count];
+            buffers = new StepBuffers(routes.Count);
             for (int i = 0; i < racers.Length; i++) racers[i] = new CarSimulation(routes[i], track, queries, lapCount);
             if (routes.Count > 1)
             {
@@ -331,7 +370,7 @@ namespace RoadsterRace.Core.Simulation
         public void Step()
         {
             if (Finished) return;
-            RaceStepper.Step(racers, Track, Queries, Time, Contacts, BroadPhase, Counters);
+            RaceStepper.Step(racers, Track, Queries, Time, Contacts, buffers, BroadPhase, Counters);
             Tick++;
         }
 
@@ -366,17 +405,21 @@ namespace RoadsterRace.Core.Simulation
             DrainEvents();
         }
 
-        /// <summary>drainEvents: the contact events, then each car's own events in seat order.</summary>
+        /// <summary>
+        /// drainEvents: the contact events, then each car's own events in seat order. The race reuses the returned list: it is
+        /// valid until the next DrainEvents or Restore, so copy the events to keep them longer.
+        /// </summary>
         public List<PlayerEvent> DrainEvents()
         {
-            var events = new List<PlayerEvent>(Contacts.Events);
+            drained.Clear();
+            foreach (var e in Contacts.Events) drained.Add(e);
             Contacts.Events.Clear();
             for (int i = 0; i < racers.Length; i++)
             {
-                foreach (var e in racers[i].Events) events.Add(new PlayerEvent(i, e));
+                foreach (var e in racers[i].Events) drained.Add(new PlayerEvent(i, e));
                 racers[i].Events.Clear();
             }
-            return events;
+            return drained;
         }
     }
 }

@@ -111,7 +111,7 @@ namespace RoadsterRace.Core.Computer
         internal static bool Takes(CompiledRoute route, string jump)
         {
             if (route.Jumps == null) return false;
-            foreach (var id in route.Jumps) if (id == jump) return true;
+            for (int i = 0; i < route.Jumps.Count; i++) if (route.Jumps[i] == jump) return true;
             return false;
         }
     }
