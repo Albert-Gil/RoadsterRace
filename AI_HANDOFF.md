@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-23 | U3 planning amendment: owner-approved acceleration and Claude effort window through Jan 4 | `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/native-unity-migration.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — ChatGPT/Codex (PM) — U3.0.2: acceleration and Claude effort window through Jan 4 (Q228)
+
+- **Commits.** Claim `372b7d6` on `90b375c`; plan records `7094609`; then this release. Fast-forward updates of GitHub main with expected-parent checks (local git network unavailable).
+- **Completed.** [U3 acceleration window](docs/plans/pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), owner Q228 in [decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14): aim for Build B 27–28 Dec, D 31 Dec–1 Jan, U3 2–3 Jan with 4 Jan contingency; dates conditional. Frequent Claude Opus 5.6 and XHigh for Claude models only through 4 Jan, normal routing thereafter; Codex stays at Medium/High. Group same-role tasks; add U3.1.4.1 repeatable visual comparisons in Graphics. All original 36 tasks, five iPhone sessions, three review points, physics/graphics/performance requirements and one-writer rule preserved.
+- **Queue.** U2 gate met every measured limit; Q227 still open. Removed completed rows, queued NET-03.1.5/.6 while waiting; after acceptance prioritise U3. Updated the parent migration status and moved the oldest PM handoff entry to the December archive.
+- **Checks.** Draft task-ID preservation (36 existing + one new), queue table/anchors, archived-link paths, whitespace/conflict scan passed; GitHub confirmed only the three planned documentation files in the planning commit and their exact blobs. Local `pnpm typecheck` could not start: Corepack tried to download pinned pnpm 11.25.0 and registry DNS is unavailable in this sandbox. `pnpm test`, `pnpm build`, browser/duel/legacy, .NET and Unity suites not rerun (documentation only; the preceding U2.1-G.3 turn's pnpm checks passed on unchanged code).
+- **Deployment.** None: documentation and handoff only, `[skip ci]`; no app or server changes.
+- **Unresolved.** Q227; AUD F3/F4/F6/F7/F8 heavy rooms; OI-8, OI-12 to OI-16, OI-18. No acceptance or hardware checks waived.
+- **Next action.** Owner answers [Q227](docs/benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227); if accepted, PM records it and queues U3 foundations.
 
 ### 2026-12-23 — Claude Code (Unity) — U2.1-G.3: the iPhone gate met every limit; the owner's acceptance (Q227) is open
 
@@ -120,14 +130,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Checks.** All links and anchors in the changed files, `git diff --check`, archived text compared with the original. Not run: every code suite (documentation only).
 - **Unresolved.** F1 to F8 stay open until their tasks have evidence. U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
 - **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), AUD-01.1.1.2 with AUD-01.1.3 and U2.1-G.2: `claude --agent unity` (Opus, High).
-
-### 2026-12-23 — Claude Code (PM) — Q215–Q220 answered A; U3 and NET-03.1 plans amended (AUD-01.1.1.3, AUD-01.1.4, AUD-01.1.5)
-
-- **Commits.** Claim `8d57531` on `0393503`, records `c950756`, then this release. `[skip ci]`, documentation only, **no Pages or Render deployment**.
-- **Owner decisions.** Q215–Q220, all A. [Decision log](docs/plans/PROGRESS.md#decision-log-owner-decisions-from-2026-12-14), [questions as asked](docs/plans/PROGRESS.md#questions-q215q220-as-asked). This replaces the open questions in the entry below.
-- **Completed.** The accepted text is in the tables of the [U3](docs/plans/pending/unity-u3-delivery.md#amendment-from-the-audit-aud-01113-and-aud-0115) and [NET-03.1](docs/plans/pending/net-03-1-prototype-server.md#amendment-from-the-audit-aud-0114) plans. ADR-0011 and the migration plan carry the Q220 meaning of "2 KB/s per seat". F3, F6, F7 and F8 are [answered in the report](docs/reviews/2026-12-22-codex-audit-01-1.md#response-by-the-authors-of-the-reviewed-work). The review index and the next audit date (2027-01-06) are corrected.
-- **Queue.** Eight rows. [Row 1](docs/plans/PROGRESS.md#next-queue) is the Unity turn on the PC checkers and the gate build name. The iPhone run (row 3) waits only for it.
-- **PM reading, correct it if wrong.** Q220 is recorded as an average from the start of the race to its finish.
-- **Checks.** Links and anchors in the changed files, `git diff --check`; each of the 447 tracked files in `unity/` and `dotnet/` has exactly one owner in U3. Not run: every code suite (documentation only).
-- **Unresolved.** All eight findings stay open until their tasks have evidence: F1, F2, F5 (row 1), F3, F4 (row 5), F6, F8 (NET-03.1), F7 (U3.1.2). U2.1-G, U2.0.2.3; OI-8, OI-12 to OI-16, OI-18.
-- **Next action.** Unity takes [AUD-01.1.1.2 with AUD-01.1.3 and U2.1-G.2](docs/plans/pending/unity-u2-delivery.md#checker-fixes-from-the-audit-aud-01112-and-aud-0113): `claude --agent unity` (Opus, High).
