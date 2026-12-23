@@ -33,7 +33,7 @@ Shader "RoadsterRace/Car"
             int part = (int)(joint.w + .5);
             if (part > 0)
             {
-                int wheel = (part - 1) % 4;
+                int wheel = (int)((uint)(part - 1) % 4u);
                 float3 p = position - joint.xyz;
                 if (part < 5) { p = About(p, float3(1,0,0), _Spin[wheel]); normal = About(normal, float3(1,0,0), _Spin[wheel]); }
                 if (wheel < 2) { p = About(p, float3(0,1,0), _Lean.w); normal = About(normal, float3(0,1,0), _Lean.w); }
@@ -104,8 +104,8 @@ Shader "RoadsterRace/Car"
 
                 half seen = SunSeen(i.world);
                 // The circuit is lit in display values. These are the same levels in linear light.
-                half3 above = pow(_VenueSky.rgb, 2.2), below = pow(_VenueGround.rgb, 2.2);
-                half3 sunlight = (pow(_VenueSky.rgb + _VenueSun.rgb, 2.2) - above) * lerp(_VenueSun.w * _VenueSun.w, 1, seen);
+                half3 above = pow(abs(_VenueSky.rgb), 2.2), below = pow(abs(_VenueGround.rgb), 2.2);
+                half3 sunlight = (pow(abs(_VenueSky.rgb + _VenueSun.rgb), 2.2) - above) * lerp(_VenueSun.w * _VenueSun.w, 1, seen);
                 half3 ambient = lerp(below, above, n.y * .5 + .5) * 1.45;
                 float3 h = normalize(sun + eye), r = reflect(-eye, n);
                 half nl = saturate(dot(n,sun)), nv = saturate(dot(n,eye)), lh = saturate(dot(sun,h));
@@ -120,7 +120,7 @@ Shader "RoadsterRace/Car"
                     + SkyIn(r, i.world, rough) * Mirror(mirror, rough, nv) * open;
                 if (coat > 0)
                 {
-                    half bend = pow(1 - nv, 5), over = (.04 + .96 * bend) * coat;
+                    half bend = pow(saturate(1 - nv), 5), over = (.04 + .96 * bend) * coat;
                     // From above, the camera itself stands where the coat would mirror the brightest sky.
                     c = c * (1 - over) + SkyIn(r, i.world, coatRough) * over * open * lerp(1, .45, smoothstep(.75, .98, r.y)) + sunlight * nl * coat * .04 * Highlight(n, h, lh, coatRough, 14);
                 }

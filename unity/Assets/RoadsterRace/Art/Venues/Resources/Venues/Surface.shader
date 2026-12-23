@@ -135,7 +135,7 @@ Shader "RoadsterRace/Venue"
                         // Sun is warm and shade is blue: more depth than one light colour gives.
                         tint = lerp(_VenueCool.rgb, _VenueWarm.rgb, saturate(dot(n, toSun) * 1.6) * SunShare(sun));
                         if (_Shelter > 0) light *= 1 - Hidden(i.world) * _Shelter * half3(1,.91,.76);
-                        if (_Mirror.x > 0) mirror = SkyIn(reflect(-toEye, n), i.world, _Mirror.y) * _Mirror.x * lerp(.55, 1.5, pow(1 - saturate(dot(n, toEye)), 3));
+                        if (_Mirror.x > 0) mirror = SkyIn(reflect(-toEye, n), i.world, _Mirror.y) * _Mirror.x * lerp(.55, 1.5, pow(saturate(1 - dot(n, toEye)), 3));
                     }
                 }
                 float3 lit = pow(max(saturate(light * _Paint.rgb + _Glow.rgb) * tone * picture.rgb * i.color.rgb * _Range + shine, 0), 2.2) * tint + mirror;
@@ -152,7 +152,7 @@ Shader "RoadsterRace/Venue"
                         lit *= lerp(half3(1,1,1), half3(.60,.56,.52), wet);
                         half deep = smoothstep(reach, 0, d);
                         lit = lerp(lit, OverSand * lerp(.62, 1, SunSeen(i.world)) * (1 + Net(i.world.xz) * 1.45 * deep), film * lerp(.3, 1, deep));
-                        lit += SkyIn(reflect(-toEye, half3(0,1,0)), i.world, .3) * (.02 + .5 * pow(1 - toEye.y, 5)) * wet;
+                        lit += SkyIn(reflect(-toEye, half3(0,1,0)), i.world, .3) * (.02 + .5 * pow(saturate(1 - toEye.y), 5)) * wet;
                         half rim = smoothstep(reach - .15, reach + .1, d) * smoothstep(reach + 1.5, reach + .2, d) * smoothstep(.25, .75, lace + .1);
                         lit = lerp(lit, half3(.86,.93,.92) * lerp(.55, 1, SunSeen(i.world)), rim * .9);
                     }

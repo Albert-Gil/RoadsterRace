@@ -76,7 +76,7 @@ Shader "RoadsterRace/Sea"
                 }
 
                 // The mirror of the sky grows toward the horizon.
-                half open = pow(1 - saturate(dot(n, eye)), 5);
+                half open = pow(saturate(1 - dot(n, eye)), 5);
                 c = lerp(c, SkyIn(reflect(-eye, n), i.world, .3) * half3(.55,.84,1.02), saturate(.045 + .75 * open));
                 float3 h = normalize(eye + sun);
                 half3 glint = normalize(half3(-(swell.x + chop.x + small.x * 1.6) * .16, 1, -(swell.y + chop.y + small.y * 1.6) * .16));
@@ -87,11 +87,11 @@ Shader "RoadsterRace/Sea"
                 half behind = frac(phase), step_ = max(fwidth(line_) * 1.5 / 8.5, .05), front = saturate((1 - behind) / step_);
                 half one = Noise(p / 88 + floor(phase) * .377).r, lace = Noise(p / 6.1 + slope).g * .75 + Noise(p / 9.7 - t * .006).r * .75;
                 half strong = smoothstep(.36, .60, one) * smoothstep(19, 6, d) * smoothstep(.6, 2.4, d);
-                half crest = pow(1 - behind, 7) * front, trail = pow(1 - behind, 2) * front;
+                half crest = pow(saturate(1 - behind), 7) * front, trail = pow(saturate(1 - behind), 2) * front;
                 half foam = saturate(crest * 1.25 + trail * smoothstep(.50, .95, lace) * .9) * strong;
                 // Before it breaks, a wave is only a brighter back and a darker face.
                 half rise = smoothstep(26, 12, d) * smoothstep(2, 7, d);
-                c *= 1 + rise * (pow(1 - behind, 3) * front * .22 - smoothstep(.60, .98, behind) * .14);
+                c *= 1 + rise * (pow(saturate(1 - behind), 3) * front * .22 - smoothstep(.60, .98, behind) * .14);
 
                 // The edge: a thin moving sheet of water with a white rim. The beach draws the part above the water line.
                 float reach = Reach(p);

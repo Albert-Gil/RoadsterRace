@@ -73,21 +73,21 @@ Shader "RoadsterRace/Puff"
                 if (i.kind.x > 1.5)
                 {
                     half along = p.y * .5 + .5;
-                    a = exp(-p.x * p.x * lerp(9, 3.5, along)) * pow(1 - along, 1.4) * smoothstep(0, .04, along);
+                    a = exp(-p.x * p.x * lerp(9, 3.5, along)) * pow(saturate(1 - along), 1.4) * smoothstep(0, .04, along);
                     light = 1.15;
                 }
                 else if (i.kind.x > .5)
                 {
                     half n = SAMPLE_TEXTURE2D(_VenueNoise, sampler_VenueNoise, p * .22 + i.kind.y).r;
                     half band = saturate(1 - abs(d - .82) * 6);
-                    a = band * band * pow(1 - share, 1.3) * (.45 + n);
+                    a = band * band * pow(saturate(1 - share), 1.3) * (.45 + n);
                 }
                 else
                 {
                     // Smoke breaks up from the edge inward as it ages.
                     half n = SAMPLE_TEXTURE2D(_VenueNoise, sampler_VenueNoise, p * .16 + i.kind.y * 7).r;
                     half body = saturate(1 - d);
-                    a = saturate((body * 2.1 - (1 - n) * (.6 + share * .9)) * 1.2) * pow(1 - share, 1.2) * saturate(share * 14 + .35);
+                    a = saturate((body * 2.1 - (1 - n) * (.6 + share * .9)) * 1.2) * pow(saturate(1 - share), 1.2) * saturate(share * 14 + .35);
                     // Lit from above: a soft underside gives it volume.
                     light = .84 + .22 * saturate(n * 1.3 - d * .35);
                 }
