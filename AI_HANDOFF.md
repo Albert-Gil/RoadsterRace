@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | U2.1-G.3: record the result of the iPhone gameplay gate | `docs/benchmarks/2026-12-23-u2-1-g-gate.md`, `docs/benchmarks/results/u2-1-g/`, `docs/benchmarks/README.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — U2.1-G.3: the iPhone gate met every limit; the owner's acceptance (Q227) is open
+
+- **Commits.** Claim `5bc994c` on `98bf0f6`; `2c8615b` result and records; then this release (`[skip ci]`).
+- **Result.** `ALL LIMITS MET` on four valid iPhone recordings of `unity-0.1.0-95cb5762`; none has to be repeated. [Record](docs/benchmarks/2026-12-23-u2-1-g-gate.md): 781.5 s, 59.994 fps, p95 and p99 16.668 ms, 304.5 MiB sustained, thermal nominal, launches of 2,447, 2,477 and 2,494 ms, 22 of 22 races equal to their recordings.
+- **Not decided.** The gate is not accepted and U3 stays blocked until the owner answers [Q227](docs/benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227).
+- **Also met.** U2.0.2.3: first stable frame 2,946.7, 2,976.5 and 2,993.0 ms (no limit). The phone confirmed the build ID.
+- **Limits.** The app compares hashes at the start, once a second and at the end of each race, so not every tick is proven. The phone preparation is taken on trust.
+- **Seen outside the gate run.** Each launch had one stall of 117 to 283 ms in the replay scenes. In the three cold launches it began about 0.1 s after the first touch; probably the first opening of Stats, not proven. [Points to watch](docs/benchmarks/2026-12-23-u2-1-g-gate.md#points-to-watch-from-2026-12-22)
+- **Raw exports.** Not committed. The originals are in the owner's `Desktop\RoadsterRace Benchmarks`, copies in the ignored `unity/Builds/u21g-gate`. Keep both, and the IPA folder in `unity/Builds/u202-hosted`, until Q227 is answered.
+- **CI.** The open run of the last entry passed: [51243368018](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51243368018) on `dbf8a7c`, x64 and arm64. Nothing else is outstanding.
+- **Deployment.** None: only `docs/` and this file changed.
+- **Checks run.** `pnpm test` 1,926 passed, 19 skipped, 0 failed, `pnpm typecheck`, `pnpm build`, the 42 tests of the PC tools, links, `git diff --check`.
+- **Not run.** Browser, duel and `test:legacy` suites, `dotnet test` on this PC, Unity EditMode and PlayMode: no code, app or fixture changed.
+- **For the PM.** Remove rows 1 to 3 and queue NET-03.1.5; after acceptance also the U3 rows. `unity/README.md` still says that no iPhone has run this build: it was left alone because a change there deploys Pages and builds the iOS test app. The milestone status in `native-unity-migration.md` is also older than this result.
+- **Unresolved.** Q227; F3, F4, F7, F6 and the heavy-room part of F8 until NET-03.1.5; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** The owner answers [Q227](docs/benchmarks/2026-12-23-u2-1-g-gate.md#owner-decision-q227). If accepted: `claude --agent pm` records it and refreshes the queue, then Netcode takes [row 5](docs/plans/PROGRESS.md#next-queue). While it is open, Netcode can take [NET-03.1.5](docs/plans/pending/net-03-1-prototype-server.md#tasks).
 
 ### 2026-12-23 — Claude Code (Netcode) — NET-03.1.3 and NET-03.1.4 done: prototype race server and bots, 100 real-time races without a mismatch
 
