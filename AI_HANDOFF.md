@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT/Codex (PM) | 2026-12-23 | GFX-01.1 deferred planning amendment (owner one-off authorization) | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/DECISIONS.md`, `docs/plans/pending/newport-visual-pass.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — ChatGPT/Codex (PM) — GFX-01.1: defer sea and ocean rendering improvements
+
+- **Commits.** Claim `b620bef`; planning `0a5a648`; this release.
+- **Completed.** Owner's [Q235](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14) playtest feedback and [GFX-01.1](docs/plans/pending/newport-visual-pass.md#gfx-011--sea-and-ocean-rendering) recorded in the existing plan and roadmap. Latest Unity sea reportedly looks worse than first Unity release, itself worse than the web version. Deferred after U6; Graphics, Unity only, high priority in that stage. Exact scope, date and measured performance gate require post-U6 approval. No current queue or parity gate changes.
+- **Authorization.** Owner explicitly allowed this one-off PM edit; Q233 remains in force for all other work.
+- **Skills used.** `unity:using-unity` index and project routing table to identify later Graphics skills; no Editor work or plugin changes.
+- **Checks run.** Verified task/decision IDs unused on the starting revision; checked new cross-links and identical Next queue. Not run: pnpm typecheck/test/build, Unity, browser, duel or device checks (documentation only; no gameplay, asset or workflow changes). Owner observation not independently simulated.
+- **Deployment.** Documentation-only commits use `[skip ci]`; no new game build or deployment requested.
+- **Unresolved.** Existing blockers and owner questions unchanged (including Q232 and Q234).
+- **Next action.** Resume [row 1, U3.1.5](docs/plans/PROGRESS.md#next-queue) starting with OI-21: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-23 — Claude Code (Graphics) — U3.1.4 + U3.1.4.1: Newport baked from the web game, repeatable web and Unity pictures
 
