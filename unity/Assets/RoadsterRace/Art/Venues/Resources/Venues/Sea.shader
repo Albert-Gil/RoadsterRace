@@ -99,7 +99,8 @@ Shader "RoadsterRace/Sea"
                 foam = saturate(max(foam, rim * .85));
                 c = lerp(c, half3(.86,.93,.92) * lerp(.55, 1, seen), foam);
 
-                half haze = 1 - exp(-max(0, away - 260) / 720);
+                // Across the water, not from the camera: seen from high above there is no horizon.
+                half haze = 1 - exp(-max(0, distance(_WorldSpaceCameraPos.xz, p) - 240) / 700);
                 half3 over = lerp(SRGBToLinear(Grade(c)) * Air(i.world, i.position.xy), _VenueHaze.rgb, haze);
                 return half4(over, 1);
             }
