@@ -290,6 +290,25 @@ namespace RoadsterRace.Tests.PlayMode
             return _recorder.Session.Record.Runs[0];
         }
 
+        /// <summary>U3.1.5: every measured screen has a run of its own, and afterwards the replay's name is back.</summary>
+        [UnityTest]
+        public IEnumerator ANamedScreenHasItsOwnRun()
+        {
+            FakePresents display = WithDisplay();
+            _recorder.SetReplay("coastal-launch","Newport Island",4,"High",1);
+            yield return ShownFrames(display,3,100);
+            _recorder.SetScreen("played-race-ugui-4",4,2);
+            _recorder.SetScreen("played-race-ugui-4",4,2);
+            yield return ShownFrames(display,3,100);
+            _recorder.SetScreen(null);
+            yield return ShownFrames(display,3,100);
+            EndedRun();
+            var runs = _recorder.Session.Record.Runs;
+            string[] modes = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(runs,r => r.Context.Mode + " " + r.Context.Cars + " " + r.Context.Laps));
+            CollectionAssert.AreEqual(new[] { "rendering-only-replay-4  ","played-race-ugui-4 4 2","rendering-only-replay-4  " },
+                System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Skip(modes,modes.Length-3)));
+        }
+
         [UnityTest]
         public IEnumerator DisplayTimesAreMeasuredApartFromUpdateAndPausesAreExcluded()
         {
