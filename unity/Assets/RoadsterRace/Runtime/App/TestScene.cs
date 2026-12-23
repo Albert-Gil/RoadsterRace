@@ -9,6 +9,7 @@ using RoadsterRace.Core.Host;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Venues;
 using UnityEngine;
 using Object = UnityEngine.Object;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -129,12 +130,8 @@ namespace RoadsterRace.Runtime.App
             }
             else
             {
-                Add(IslandGeometry.Terrain(Course),_scenery.Terrain);
-                Add(IslandGeometry.Road(Course),_scenery.Road);
+                VenueScene.Load(Course.id,_venue);
                 _gate = Add(IslandGeometry.TouchGate(Course));
-                Add(IslandGeometry.Parcels(Course));
-                foreach (var part in _scenery.Read("Island","Harbour","Clubhouse","Gardens","Shore"))
-                    _scenery.Attach(_venue,part.Mesh,cast: true);
             }
             _elapsed = 0;
             StopLive();

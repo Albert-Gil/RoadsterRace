@@ -70,25 +70,12 @@ function emit(path, bytes) {
   }
   console.log(path, data.length);
 }
-const { sceneTuning, paintFinishes, vehicleMaterials: mats, newportHarbour } = await import('../../src/presentation/themes.ts');
+const { sceneTuning, paintFinishes, vehicleMaterials: mats } = await import('../../src/presentation/themes.ts');
 const { RULES } = await import('../../src/core/rules.ts');
 const { FLIGHT_RULES } = await import('../../src/core/support.ts');
-const { NEWPORT, newportLandscapeLayout } = await import('../../src/presentation/newport-landscape.ts');
+const { NEWPORT } = await import('../../src/presentation/newport-landscape.ts');
 const { newportLayout } = await import('../../src/presentation/newport.ts');
-const { parseProps, propVertexData } = await import('../../src/presentation/props.ts');
-const { newportClubhouse } = await import('../../src/presentation/venue-landmarks.ts');
-const { plantGeometry } = await import('../../src/presentation/landscape/plants.ts');
-const { looseRocks } = await import('../../src/presentation/landscape/rocks.ts');
-const { projectToPolyline } = await import('../../src/core/geometry.ts');
-const { NEWPORT_WORLD_SCALE: scale } = await import('../../src/core/tracks/newport-layout.ts');
-const palms = [];
-for (const [i, [x,z]] of [[-77,-13],[-77,8],[-50,46],[-32,54],[-10,55],[12,55],[48,33],[72,11],[78,-19],[48,-50],[-17,-54],[-46,-49],[-28,3],[-21,8],[-13,4]].entries()) {
-  const point = { x: x * scale, z: z * scale };
-  if ((x > -30 && x < 7 && z > 48) || projectToPolyline(point, track.centerline, track.distances).distance <= 27) continue;
-  palms.push({ ...point, y: 0, heading: i*1.7, scale: (5.2+i%3*.6)/4.25*1.25,
-    key: i*1.7%2 < 1 ? 'palm-detailed-bend' : 'palm-detailed-straight' });
-}
-const { placements, boxes, islets } = newportLayout(NEWPORT.water, palms);
+const { islets } = newportLayout(NEWPORT.water, []);
 function course(file, { id, version, roadWidth, startFinish, barriers }, [left,right], race, scenery) {
   assert.deepEqual(race.versions.track, { id, version });
   assert.equal(race.positions.cars.length, 4);
@@ -122,15 +109,6 @@ function pack({positions, normals, colors, indices}, pivot = [0,0,0,0], mask = [
   indices.forEach((v,i)=>data.writeUInt32LE(v,24+n*20+i*4));
   return data;
 }
-const layout = newportLandscapeLayout(track, newportHarbour.piers.map(p=>p.angle));
-const { plants, loose } = layout.scatter();
-const props = parseProps(Uint8Array.from(readFileSync('public/assets/models/newport-props.bin')).buffer);
-emit('Island.bytes', gzipSync(Buffer.concat([
-  pack(propVertexData(props, placements, boxes)), pack(newportClubhouse(track).toVertexData()),
-  pack(plantGeometry([...plants,...layout.grovePlants],NEWPORT.plants).toVertexData()),
-  pack(looseRocks(loose,NEWPORT.rock,null).toVertexData()),
-])));
-
 // Same axis swap and mirrored wheel winding as VehicleView. Leave the brake discs fixed.
 const car = buildRoadsterGeometry('race'), factor = 2.2 / 2.0201642066907674;
 const geometry = () => ({ positions: [], normals: [], colors: [], indices: [], mask: [] });

@@ -5,6 +5,7 @@ using NUnit.Framework;
 using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Venues;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
@@ -142,10 +143,14 @@ namespace RoadsterRace.Tests.PlayMode
             var first = _scene.transform.Find("Roadster 1");
             var last = _scene.transform.Find("Roadster 4");
             var island = _scene.transform.Find("Newport Island");
+            var part = island.GetComponentInChildren<VenueScene>().GetComponentInChildren<MeshRenderer>();
+            var shape = part.GetComponent<MeshFilter>().sharedMesh;
+            var surface = part.sharedMaterial;
             Tap(Control.Circuit);
             yield return null;
             yield return null;
             Assert.IsTrue(island == null);
+            Assert.IsTrue(shape == null && surface == null,"The baked scenery must not stay in memory");
             Assert.AreEqual("snowy-tahoe",_scene.Course.id);
             var snow = _scene.transform.Find("Snowy Tahoe/Snow road").GetComponent<MeshFilter>().sharedMesh;
             Assert.Greater(snow.bounds.max.y,60);
@@ -184,8 +189,33 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual("coastal-launch",_scene.Course.id);
             Assert.AreEqual(1,_scene.CarCount);
             Assert.AreSame(first,_scene.transform.Find("Roadster 1"));
-            Assert.IsNotNull(_scene.transform.Find("Newport Island/Road and gate"));
+            Assert.IsNotNull(_scene.transform.Find("Newport Island/Drawing start"));
+            Assert.IsNotNull(_scene.transform.Find("Newport Island/Scenery/newport-harbour-props"));
             Assert.AreEqual(0,first.eulerAngles.x,.001f);
+        }
+
+        [UnityTest]
+        public IEnumerator BakedSceneryIsLitFromTheSceneSunAndHoldsStillOnRequest()
+        {
+            var venue = _scene.GetComponentInChildren<VenueScene>();
+            var sun = venue.Data.light.sun;
+            Assert.Less(Vector3.Angle(new Vector3(sun[0],sun[1],sun[2]),Object.FindAnyObjectByType<Light>().transform.forward),.1f);
+            var boat = venue.transform.Find("newport-boat-under-way-0");
+            var before = boat.position;
+            float start = Time.time;
+            while (Time.time < start+.5f) yield return null;
+            Assert.Greater(Vector3.Distance(before,boat.position),.1f);
+            try
+            {
+                VenueMotion.ReducedMotion = true;
+                yield return null;
+                VenueMotion.At(venue.Data.cruises[0],0,out var rest,out _);
+                Assert.Less(Vector3.Distance(rest,boat.position),.001f);
+                Assert.AreEqual(0,Shader.GetGlobalFloat("_VenueTime"));
+                yield return null;
+                Assert.Less(Vector3.Distance(rest,boat.position),.001f);
+            }
+            finally { VenueMotion.ReducedMotion = false; }
         }
 
         [UnityTest]

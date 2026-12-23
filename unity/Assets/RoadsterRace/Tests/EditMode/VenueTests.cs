@@ -1,0 +1,112 @@
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Venues;
+using UnityEngine;
+using UnityEngine.Rendering;
+using Object = UnityEngine.Object;
+
+namespace RoadsterRace.Tests.EditMode
+{
+    /// <summary>Baked scenery (unity/Tools/venue-bake.mjs) as the app loads it.</summary>
+    public sealed class VenueTests
+    {
+        private GameObject _root;
+        private VenueScene _venue;
+        private MeshRenderer[] _parts;
+
+        [OneTimeSetUp]
+        public void Load()
+        {
+            _root = new GameObject("Venue test");
+            _venue = VenueScene.Load("coastal-launch",_root.transform);
+            _parts = _venue.GetComponentsInChildren<MeshRenderer>();
+        }
+
+        [OneTimeTearDown]
+        public void Release()
+        {
+            // OnDestroy does not run in Edit Mode.
+            var owned = _parts.Select(p => (Object)p.GetComponent<MeshFilter>().sharedMesh).Concat(_parts.Select(p => p.sharedMaterial)).Distinct().ToArray();
+            Object.DestroyImmediate(_root);
+            foreach (var item in owned) Object.DestroyImmediate(item);
+        }
+
+        private static Mesh Shape(MeshRenderer part) => part.GetComponent<MeshFilter>().sharedMesh;
+
+        [Test]
+        public void EveryListedPartIsLoadedWithItsShapeSurfaceAndPictures()
+        {
+            Assert.AreEqual(Course.Load().version,_venue.Data.version);
+            Assert.AreEqual(_venue.Data.meshes.Length,_parts.Length);
+            for (int i = 0; i < _parts.Length; i++)
+            {
+                var from = _venue.Data.meshes[i];
+                var mesh = Shape(_parts[i]);
+                var surface = _venue.Data.materials[from.material];
+                Assert.AreEqual(from.name,_parts[i].name);
+                Assert.AreEqual(from.vertices,mesh.vertexCount,from.name);
+                Assert.AreEqual(from.indices,mesh.GetIndexCount(0),from.name);
+                Assert.Less(mesh.triangles.Max(),mesh.vertexCount,from.name);
+                Assert.AreEqual(surface.texture >= 0,_parts[i].sharedMaterial.GetTexture("_Map") != null,from.name);
+                Assert.AreEqual(from.cast ? ShadowCastingMode.On : ShadowCastingMode.Off,_parts[i].shadowCastingMode,from.name);
+                if (from.wave) continue;
+                var box = new Bounds(mesh.vertices[0],Vector3.zero);
+                foreach (var v in mesh.vertices) box.Encapsulate(v);
+                Assert.Less(Vector3.Distance(box.min,mesh.bounds.min)+Vector3.Distance(box.max,mesh.bounds.max),.01f,from.name);
+            }
+            Assert.IsEmpty(_root.GetComponentsInChildren<Collider>());
+        }
+
+        [Test]
+        public void PicturesKeepTheirDisplayValuesAndSize()
+        {
+            foreach (var picture in _venue.Data.textures)
+            {
+                var texture = Resources.Load<Texture2D>("Venues/coastal-launch/" + picture.name);
+                Assert.IsFalse(texture.isDataSRGB,picture.name);
+                Assert.AreEqual(picture.width,texture.width,picture.name);
+                Assert.AreEqual(picture.height,texture.height,picture.name);
+                Assert.Greater(texture.mipmapCount,1,picture.name);
+            }
+        }
+
+        [Test]
+        public void VisibleObstaclesCoverEveryBarrierFootprint()
+        {
+            var solid = new List<Vector3>();
+            for (int i = 0; i < _parts.Length; i++)
+                if (_venue.Data.materials[_venue.Data.meshes[i].material].order == 0 && _venue.Data.meshes[i].cruise < 0) solid.AddRange(Shape(_parts[i]).vertices);
+            foreach (var barrier in Course.Load().barriers)
+            {
+                var p = barrier.footprint;
+                foreach (var corner in p)
+                    Assert.IsTrue(solid.Any(v => v.y > .02f && Mathf.Abs(v.x-corner.x) < .01f && Mathf.Abs(v.z-corner.z) < .01f),barrier.id + " " + corner);
+                bool Inside(Vector3 v)
+                {
+                    bool result = false;
+                    for (int i = 0, j = p.Length-1; i < p.Length; j = i++)
+                        if (p[i].z > v.z != p[j].z > v.z && v.x < (p[j].x-p[i].x)*(v.z-p[i].z)/(p[j].z-p[i].z)+p[i].x) result = !result;
+                    return result;
+                }
+                Assert.IsTrue(solid.Any(v => v.y > barrier.height-.1f && Inside(v)),barrier.id + " is lower than its barrier");
+            }
+        }
+
+        [Test]
+        public void BoatsFollowTheWebFormula()
+        {
+            // unity/Tools/venue-bake.mjs `cruise` gave these for the first boat; the bake checks that function against the web game.
+            var boat = _venue.Data.cruises[0];
+            void Same(float time, Vector3 place, float yaw, float roll)
+            {
+                VenueMotion.At(boat,time,out var position,out var rotation);
+                Assert.Less(Vector3.Distance(place,position),.002f);
+                Assert.Less(Quaternion.Angle(Quaternion.Euler(0,yaw*Mathf.Rad2Deg,roll*Mathf.Rad2Deg),rotation),.05f);
+            }
+            Same(0,new Vector3(119.744837f,-1.104f,36.928152f),-.531351f,0);
+            Same(61,new Vector3(-15.023268f,-1.149844f,94.193727f),-1.659122f,-.022512f);
+        }
+    }
+}

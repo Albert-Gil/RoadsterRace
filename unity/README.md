@@ -13,6 +13,7 @@ The web client in `src/` stays the reference until native cutover.
 | `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` is the app's only component in the scene: it builds the parts in `App/` and connects them. `App/TestScene.cs` is the Newport and Tahoe test scene that the app opens on until there is a Home screen. `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
 | `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and both circuits |
+| `Assets/RoadsterRace/Art/Venues/` | Circuit scenery baked from the web game, with its shader and picture import rules; `Runtime/Venues/` loads and moves it ([below](#baked-venues-u314)) |
 | `Assets/RoadsterRace/Scenes/Bootstrap.unity` | The only scene in the build |
 | `Assets/RoadsterRace/Settings/` | URP asset (Forward, LDR, no post effects), renderer, global settings |
 | `Tools/build-ios-mac.sh` | Unsigned iOS build on a Mac: Unity export, `xcodebuild`, app checks, IPA, evidence |
@@ -71,6 +72,33 @@ A race with presses from people. No screen starts one yet: the pads come with U3
 - **Tahoe Live is excluded from the 16.7 ms limit** for the main thread: it is a diagnostic that plans and builds its races on the main thread.
 
 All 34 Solo races in the Editor instead of two (about two minutes): set `ROADSTER_SOLO_ALL=1` and run `PlayedPressesRepeatTheSoloRacesAtEveryTick`.
+
+## Baked venues (U3.1.4)
+
+[Evidence, differences and the ten-circuit report](../docs/plans/pending/unity-u3-evidence.md#u314-general-venue-baker). A circuit's scenery is
+designed in the web game only. [`venue-bake.mjs`](Tools/venue-bake.mjs) opens the running game at Medium, reads the finished meshes,
+materials, light and pictures, and writes files that Unity loads as they are. Newport is the first; Tahoe still uses the older bake.
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+$env:WEBGL_BACKEND = 'd3d11'
+node unity\Tools\venue-bake.mjs coastal-launch --bake     # writes Art/Venues/Resources/Venues/coastal-launch/
+node unity\Tools\venue-bake.mjs coastal-launch --check    # bakes again and compares; ends with an error if anything differs
+node unity\Tools\venue-bake.mjs all --report              # what each circuit would give, and what is still in the way
+node --test unity\Tools\venue-bake.test.mjs
+```
+
+Run `--bake` again after any web change to that circuit's scenery and commit the files with their `.meta` files. `--check` needs the computer
+that baked the files, because signs are drawn with its fonts.
+
+**To add a circuit:** run `--report`. The bake stops at anything it does not know: a part that moves, a hidden part, a new material feature or a
+browser warning. Describe each moving part in `motions` (scroll, pulse, wave or cruise; a new kind also needs `VenueMotion.cs`) and give each part that
+must stay out a reason in `exclusions`. The bake checks every motion against the running game at five moments. Then load it with
+`VenueScene.Load(id, parent)`.
+
+- `VenueScene` owns its meshes and materials and destroys them with its object. It has no colliders and the race never reads it.
+- `Venues/Surface.shader` repeats the web game's light and colour arithmetic on the web's own numbers. Pictures are therefore imported without sRGB.
+- `VenueMotion.ReducedMotion` holds all scenery still, as the web does when the player asks for less motion. No screen sets it yet.
 
 ## NET-02.3.2 full-corpus run
 
@@ -673,6 +701,8 @@ expires 2026-12-17 03:25 UTC. The verified local copy is
 `solo-normal-coastal-launch-1l` recording (1,228 ticks at 60 Hz). The one-car view isolates seat 0.
 The pads light and play sounds independently. Neither the pads nor the captured line changes the recording.
 Future simulation can supply `CarPose` to `VehicleView.Present`. The U1.6 probe is no longer mounted.
+
+**Since U3.1.4 the scenery comes from the [venue bake](#baked-venues-u314)**; `newport.mjs` keeps the course data, car, sounds, font and Tahoe.
 
 The [bake](Tools/newport.mjs) checks the source SHA-256 values before producing the U0.5 edges,
 gate, barriers, parcels, camera settings, delta columns and U0.4 test input. It uses the current

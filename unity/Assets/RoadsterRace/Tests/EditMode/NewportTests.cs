@@ -31,17 +31,6 @@ namespace RoadsterRace.Tests.EditMode
             Assert.IsFalse(_course.InGate(_course.AtGate(0,16.01f)));
             CollectionAssert.AreEqual(new[] {"gantry-support","grandstand","coastal-gardens","apex-rocks"},
                 _course.barriers.Select(b=>b.id));
-            foreach (var b in _course.barriers)
-            {
-                Mesh mesh = IslandGeometry.Parcel(b,_course.startFinish);
-                try
-                {
-                    Assert.That(mesh.bounds.max.y,Is.EqualTo(b.height).Within(.1));
-                    foreach (var p in b.footprint)
-                        Assert.IsTrue(mesh.vertices.Any(v => Mathf.Abs(v.x-p.x)<.001f && Mathf.Abs(v.z-p.z)<.001f));
-                }
-                finally { Object.DestroyImmediate(mesh); }
-            }
         }
 
         [Test]
