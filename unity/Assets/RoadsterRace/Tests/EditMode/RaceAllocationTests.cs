@@ -9,6 +9,7 @@ using NUnit.Framework;
 using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.State;
 using Unity.Profiling;
@@ -106,6 +107,8 @@ namespace RoadsterRace.Tests.EditMode
                     {
                         run = new LocalRace(routes,script.Track,script.Queries,race.Laps,race.GridRotation);
                         var computers = race.Difficulty.HasValue ? new ComputerController(run) : null;
+                        var rules = new RaceStandings(run);
+                        var places = new Standing[race.Cars];
                         int press = 0;
                         int count = Allocations(recorder,()=>
                         {
@@ -117,6 +120,7 @@ namespace RoadsterRace.Tests.EditMode
                                 computers?.Step();
                                 run.Step();
                                 run.DrainEvents();
+                                rules.Fill(places); // as a race screen does (AUD-01.1.6.1)
                             }
                             Allocate();
                         });

@@ -88,28 +88,47 @@ namespace RoadsterRace.Core.Rules
         public static double Hundredths(double seconds) => Round(seconds * 100);
 
         /// <summary>
-        /// Finished cars first by finish time in hundredths, then the others by progress. Equal cars keep seat order, so a
-        /// stable sort is required (OrderBy is stable; List.Sort is not).
+        /// Finished cars first by finish time in hundredths, then the others by progress. Equal cars keep seat order, so the
+        /// sort must be stable.
         /// </summary>
         public Standing[] Standings()
         {
-            var ordered = Enumerable.Range(0, race.Cars.Count)
-                .Select(player =>
-                {
-                    var s = race.Cars[player].State;
-                    return new Standing(player, CourseProgress(player), s.Finished, s.FinishTime, 0);
-                })
-                .OrderBy(s => s.Finished ? 0 : 1)
-                .ThenBy(s => s.Finished ? Hundredths(s.FinishTime.Value) : -s.Progress)
-                .ToArray();
-            for (int i = 0; i < ordered.Length; i++)
+            var standings = new Standing[race.Cars.Count];
+            Fill(standings);
+            return standings;
+        }
+
+        /// <summary>
+        /// <see cref="Standings()"/> into an array the caller keeps, one element per car, best place first. It allocates
+        /// nothing, so a race screen may call it every frame (AUD-01.1.6.1).
+        /// </summary>
+        public void Fill(Standing[] standings)
+        {
+            if (standings == null) throw new ArgumentNullException(nameof(standings));
+            int cars = race.Cars.Count;
+            if (standings.Length != cars) throw new ArgumentException($"The race has {cars} cars, not {standings.Length}.", nameof(standings));
+            // Insertion sort: stable, in place, and at most eight cars.
+            for (int player = 0; player < cars; player++)
             {
-                bool tied = i > 0 && ordered[i].Finished == ordered[i - 1].Finished && (ordered[i].Finished
-                    ? Hundredths(ordered[i].FinishTime.Value) == Hundredths(ordered[i - 1].FinishTime.Value)
-                    : Math.Abs(ordered[i].Progress - ordered[i - 1].Progress) < ProgressTie);
-                ordered[i] = ordered[i].Ranked(tied ? ordered[i - 1].Rank : i + 1);
+                var s = race.Cars[player].State;
+                var standing = new Standing(player, CourseProgress(player), s.Finished, s.FinishTime, 0);
+                int at = player;
+                for (; at > 0 && Compare(standing, standings[at - 1]) < 0; at--) standings[at] = standings[at - 1];
+                standings[at] = standing;
             }
-            return ordered;
+            for (int i = 0; i < cars; i++)
+            {
+                bool tied = i > 0 && standings[i].Finished == standings[i - 1].Finished && (standings[i].Finished
+                    ? Hundredths(standings[i].FinishTime.Value) == Hundredths(standings[i - 1].FinishTime.Value)
+                    : Math.Abs(standings[i].Progress - standings[i - 1].Progress) < ProgressTie);
+                standings[i] = standings[i].Ranked(tied ? standings[i - 1].Rank : i + 1);
+            }
+        }
+
+        private static int Compare(in Standing a, in Standing b)
+        {
+            if (a.Finished != b.Finished) return a.Finished ? -1 : 1;
+            return a.Finished ? Hundredths(a.FinishTime.Value).CompareTo(Hundredths(b.FinishTime.Value)) : (-a.Progress).CompareTo(-b.Progress);
         }
     }
 }

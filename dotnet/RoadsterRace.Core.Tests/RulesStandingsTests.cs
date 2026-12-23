@@ -115,6 +115,33 @@ namespace RoadsterRace.Core.Tests
         }
 
         [Fact]
+        public void FillsTheCallersArrayAtEveryTickWithoutAllocating()
+        {
+            // AUD-01.1.6.1: what a race screen does, over a race whose cars finish at different ticks.
+            RaceStandings rules = null;
+            Standing[] kept = null;
+            long allocated = 0;
+            int ticks = 0, finishedAndRacing = 0;
+            Replay("solo-u2", "solo-hard-snowy-tahoe-1l", G.Circuits(), race =>
+            {
+                rules ??= new RaceStandings(race);
+                kept ??= new Standing[race.Cars.Count];
+                if (ticks++ == 0) rules.Fill(kept);
+                GC.Collect(0); // see AllocationTests: leaves this thread no open allocation block to be counted
+                long before = GC.GetAllocatedBytesForCurrentThread();
+                rules.Fill(kept);
+                allocated += GC.GetAllocatedBytesForCurrentThread() - before;
+                Assert.Equal(Actual(rules.Standings()), Actual(kept));
+                if (kept.Any(s => s.Finished) && kept.Any(s => !s.Finished)) finishedAndRacing++;
+            });
+            Assert.Equal(0, allocated);
+            Assert.True(ticks > 1000 && finishedAndRacing > 0);
+            Assert.Throws<ArgumentException>(() => rules.Fill(new Standing[3]));
+            Assert.Throws<ArgumentException>(() => rules.Fill(new Standing[5]));
+            Assert.Throws<ArgumentNullException>(() => rules.Fill(null));
+        }
+
+        [Fact]
         public void MatchesTheTieBoundaryCases()
         {
             var circuits = G.Circuits();

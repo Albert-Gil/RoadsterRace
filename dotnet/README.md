@@ -162,6 +162,7 @@ and on two threads. **A 0 here does not prove a 0 in Unity:** the .NET compiler 
 - Return at most seven values in a tuple; the eighth is boxed in Unity.
 - Working memory belongs to one race (`StepBuffers`) or one car, never to `TrackQueries` or a static field: rooms share those.
 - `DrainEvents` returns a list the race reuses. Copy events to keep them past the next call.
+- For places on a race screen use `RaceStandings.Fill` with an array you keep; `Standings()` makes a new one each time.
 
 ## Rules: standings, points and series (NET-02.2c)
 
