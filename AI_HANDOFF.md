@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | U3.1.5 (with OI-21): UI framework test in UI Toolkit and uGUI on a played Newport race, ADR-0013 as Proposed, then hosted IPA A (owner approved the plan, the files and the build on 2026-12-23) | `unity/Assets/RoadsterRace/`: `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Runtime/UI/Spike/**`, `Runtime/Newport/Controls.cs`, `Runtime/Newport/ReplayHud.cs`, `Runtime/Diagnostics/DiagnosticsRecorder.cs`, `Runtime/RoadsterRace.Runtime.asmdef`, `Core/Host/RaceWorker.cs` (comment), `Tests/**`; `unity/Tools/newport.mjs`, `unity/README.md`, `docs/adr/0013-*`, `docs/**` for the records |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — U3.1.5: both UI frameworks on a played race, app ready for iPhone session A
+
+- **Commits.** Claim `2039c0b` on `af78b86`; `f0cd3b1` OI-21; `bfdac1f` cars and two-thumb pads; `6e17373` named runs in the export; `2ad242b` both variants; `08e31bc` fair comparison; `24158e2` a test; then the records and this release (`[skip ci]`).
+- **Completed.** The same setup list, race display, pause and results in UI Toolkit and uGUI, around a real four-car race with cars on screen and a finger each for Thrust and Hop. [ADR-0013](docs/adr/0013-unity-ui-framework.md) proposes **UI Toolkit** and says beforehand how session A decides; the owner accepts it in U3.1.6. OI-21 is closed.
+- **App for session A.** Built on GitHub from `24158e2` and already on the owner's PC, so the one-day limit does not matter: [check and install](unity/README.md#session-a-build), [steps](unity/README.md#owner-iphone-session-a-u316).
+- **Findings.** START RACE could stay grey after a fast load (fixed, tested); uGUI's font lacked accented letters (fixed); the older test overlay makes 736 bytes of garbage per frame, so check in U3.2.5 that no `OnGUI` runs in a race. [All of them](docs/plans/pending/unity-u3-evidence.md#found-on-the-way).
+- **Checks run.** Clean import and iOS export on `24158e2`: EditMode 157, PlayMode 47, none skipped. Hosted build: `result: PASS`. `pnpm typecheck`, `pnpm test` and `pnpm build` on `24158e2` (1,950 passed and 19 skipped when counted on `2ad242b`; only Unity files and the ADR changed since); `dotnet test` 284 and 80 races with 0 divergences on `2ad242b`, no Core or Game change since. [Runs that failed first, and why](docs/plans/pending/unity-u3-evidence.md#found-on-the-way).
+- **Also run.** Both variants in a throwaway Windows app of the same commit: drawn, touchable, both pads at once, no error in its log.
+- **Not run.** iPhone and VoiceOver: nothing here has run on one. Browser and duel suites locally: `src/` and `server/` did not change.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `create-ui`, `optimize-text-mesh-pro`, `craft-game-floors`.
+- **Deployment.** The push of `24158e2` started [Pages run 51403973422](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51403973422); **still running at this release**, with only `private-duels (1)` and the deployment left; read the result with `gh run view 51403973422`. The web app's test IPA (51403973500) and .NET (51403973496) passed. The web game itself did not change. [Hosted Unity build 51404311056](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51404311056) used the owner's approval for this turn (Q232 A); the temporary draft and exchange files are deleted.
+- **Review requests.** U3.2.8.a covers the code commits.
+- **Unresolved.** Q234 (needed during row 2); F6 and the heavy-room part of F8 (row 3); OI-8, OI-12 to OI-16, OI-19, OI-20.
+- **Next action.** Owner: [iPhone session A](unity/README.md#owner-iphone-session-a-u316), planned for 25 December. An agent may take [row 2](docs/plans/PROGRESS.md#next-queue) meanwhile (Q232 A).
 
 ### 2026-12-23 — ChatGPT/Codex (PM) — GFX-01.1: defer sea and ocean rendering improvements
 
@@ -96,18 +111,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Open for the owner.** Q234 (needed during row 5); the day for the hosted build of session A (Q232 A), needed before row 3 builds. Optional: run **Stats › Corpus** in session A, to check this Core on the phone earlier than session E.
 - **Unresolved.** F7 (row 1), F6 and the heavy-room part of F8 (row 6); OI-8, OI-12 to OI-16, OI-19, OI-20.
 - **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.2 + U3.1.3: `claude --agent unity --model opus --effort xhigh`.
-
-### 2026-12-23 — Claude Code (PM) — U3.2.1 + U3.2.2 queued, deploy-check failures explained (OI-19, OI-20)
-
-- **Commits.** Claim `baf9241` on `a9118f9`; `e4580f3` records; then this release, which also clarifies the U3.2.1 gate (`[skip ci]`).
-- **Owner answer.** "revise/modify/improve whatever necessary", taken as approval of the planning changes only ([decision log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)).
-- **Queue.** [Eight rows](docs/plans/PROGRESS.md#next-queue). New row 6: U3.2.1 + U3.2.2, which may run while iPhone session A is pending. NET-03.1.5 is now row 7 and OI-12.1 + OI-14.2 row 8. Rows 1 to 5 are unchanged.
-- **Plan.** [Porting notes](docs/plans/pending/unity-u3-delivery.md#porting-notes-for-u321-and-u322) carry the U3.1.1 findings. The U3.2.1 gate now names its one exception, the `PAR-071` message. Review U3.2.8.a also covers the Core turn commits.
-- **Findings (read in the job logs of Pages attempt 1).** [OI-19](docs/OPEN_ISSUES.md): one failed `/health` request fails the check. [OI-20](docs/OPEN_ISSUES.md): the Launchsite Hop check ran out of attempts after three pauses. The OI-14.2 fix does not work for OI-20, because the check runs the production build without the test clock.
-- **Pages.** [Run 51261587949](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51261587949) attempt 2: multiplayer and Launchsite passed; `private-duels (1)` was still running at this release, so U3.1.1 is not confirmed as deployed. OI-19 and OI-20 stay deferred until either fails again.
-- **Checks run.** All links and anchors in the six changed files, table columns, the 37 U3 task IDs before and after, `git diff --check`.
-- **Not run.** All code suites: documentation only.
-- **Deployment.** None.
-- **Open for the owner.** Q234 (backward-lap message in phone sectors), needed during row 6; the day for the hosted build of session A (Q232 A), needed before row 4 builds.
-- **Unresolved.** F3, F4 (row 1), F7 (row 2), F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-18 to OI-20.
-- **Next action.** Netcode takes [row 1](docs/plans/PROGRESS.md#next-queue), AUD-01.1.6 + AUD-01.1.2: `claude --agent netcode --model opus --effort xhigh`.

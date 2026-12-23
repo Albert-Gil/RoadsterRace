@@ -72,15 +72,13 @@ The first clean export of U3.1.3 failed on one frame of 24.8 ms while a line was
 ### For the tasks that build on it
 
 - A pause drops a pad press that has not reached a tick, as on the web.
-- `RaceRunner` has no pad input and shows no cars yet. U3.1.5 must add both.
-- Leaving Diagnostics stops the test scene's update, so a running Corpus would no longer be polled. No screen can do that before U3.1.5.
+- Done in U3.1.5: `RaceRunner` has its pads and shows the cars.
+- Leaving Diagnostics stops the test scene's update, so a running Corpus would no longer be polled. The test buttons of U3.1.5 do nothing while a Corpus runs; a later screen needs the same guard.
 - Rotation does not pause a race yet (U3.2.7). The web's pause after a 0.5 s render delay is not ported (PAR-032 stays open).
 - Preparing a Solo race takes up to 3.2 s in the Editor on Capitan Yosemite and under 1.2 s on the other circuits. A screen can plan the rivals
   earlier, while the player draws or looks at the preview.
 - **Capitan Yosemite is the heaviest circuit:** 300 racing ticks take about 1.4 s in the Editor, against 0.1 to 0.5 s on the others. Check it on the phone, for
-  example with Stats › Corpus in session A. Core is closed here, so any speed-up belongs to Netcode.
-- Two comments to correct in U3.1.5: `RaceWorker.cs` says that a collection stops the threads for under 4 ms with a 1 MB stack, but frames with one took, while compiling, up to 5.5 ms in the
-  player and 9.9 ms in the Editor; the frame test says that the first collection of a new worker is always measured, but the last stage only guarantees two collections.
+  example with Stats › Corpus; the steps of session A do not include it. Core is closed here, so any speed-up belongs to Netcode.
 - Tahoe Live is excluded from the 16.7 ms limit: it is a diagnostic that plans on the main thread.
 
 ## U3.1.4 General venue baker
@@ -160,3 +158,40 @@ Implemented and verified 2026-12-23 by Claude Code (Graphics), `4691402`. [How t
 - **Faults are refused** with an error: a missing picture, a picture of another view, a blank one and one with moving or different scenery. 19 tests cover the rules.
 - **Views:** three of Newport and one of Tahoe, at Medium. Drawing and racing views are refused until Unity has those screens (U3.2).
 - **Pictures for the owner**, on this PC only: `artifacts/visual-compare/after/`. `*-pair.png` shows web beside Unity, `*-against-before.png` also the Unity picture from before.
+
+## U3.1.5 UI framework test
+
+Implemented and verified 2026-12-23 by Claude Code (Unity): `f0cd3b1` (OI-21), `bfdac1f` (pads and cars), `6e17373` (named runs in the export), `2ad242b` (both variants), `08e31bc` (fair comparison) and `24158e2` (a test).
+Automated evidence only: no iPhone, no VoiceOver. Choice: [ADR-0013](../../adr/0013-unity-ui-framework.md), Proposed. Owner steps: [session A](../../../unity/README.md#owner-iphone-session-a-u316).
+
+- **A played race.** `RacePads` gives Thrust and Hop a finger each, `RaceView` moves the cars. Two simulated thumbs held both pads at once, each press counted once, and lifting one left the other held.
+- **Two variants of the same pages**, setup list, race display, pause and results, around a real four-car race. The same choices gave the same race time in both, 00:20.11.
+- **Simulated touches, in both variants:** a drag scrolls and chooses nothing, a tap chooses, a race ends normally after an interruption, Race again works, the pause button works with a thumb on a pad, and nothing of the
+  framework is left after closing.
+- **iPhone sizes.** Six models from SE to 16 Pro Max, both orientations, text at 1, 1.35 and 2 times: every control inside the safe area, at least 44 points, none over another, and the last one can be scrolled into view.
+- **Screen reader.** With Unity's screen reader switch forced on, every item has a label, the right state and position, and can be activated. A thumb that is also reported as an activation counts once. What VoiceOver
+  really says is unknown until session A.
+- **Garbage while racing** ([numbers](../../adr/0013-unity-ui-framework.md#what-was-compared)). Our page code and UI Toolkit: none. uGUI: only a text copy that TextMesh Pro makes in the Editor. What is left, 752 bytes per
+  frame, comes from the older test overlay (`OnGUI`, 736) and the diagnostics recorder (16). U3.2.5 removes the test scene; check then that nothing with `OnGUI` runs during a race.
+- **80 recorded races in the Editor:** 0 divergences.
+- **Clean import, all tests and iOS export** on `24158e2` (`hybrid-87toor0s`): EditMode 157, PlayMode 47, none failed or skipped. Archive SHA-256 `7ceff1d978f49efeefd19939708d64b4e6255b89862bc45a95991499d007f01b`.
+- **Hosted build.** [Run 51404311056](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51404311056) turned that export into the unsigned app in 12 minutes, after the harmless transfer check (run 51404023960).
+  `evidence.txt` ends with `result: PASS`; IPA SHA-256 `9fc001ca60989e0525bc9901baa2ebb248862eda38818d5145ef7e5684703474`, 64.1 MB. It is on the owner's PC, and the temporary draft and exchange files on GitHub are deleted.
+- **Windows app, both variants** (a throwaway build of the same commit with a script that taps, 440 x 956): list, race and results are drawn and react to touches, both pads were held at once, the race took 00:19.28 in both,
+  and its log has no error. It shows that nothing works in the Editor only; it says nothing about iOS.
+- **Frame data in the export:** both races (28.5 s each) and both lists, measured only while they scroll, have times under the names that the owner's check reads. Frame times shown on the display exist only on the iPhone.
+- **Other checks** on `24158e2`: `pnpm typecheck`, `pnpm test`, `pnpm build`, `newport.mjs --check`. On `2ad242b`: `dotnet test` 284 and the 80 races; no `Core` or `Game` file has changed since.
+- **Pictures.** Every page of both variants was looked at in portrait, and the list and the race also in landscape. They are not in the repository.
+
+### Found on the way
+
+- **START RACE could stay grey.** If the recorded line was read while the page was still being drawn, nothing drew the button again. A full test run showed it; a test now repeats it every time, and it is fixed.
+- **uGUI's font had no accented letters**, so "José" in session A would have failed uGUI for our font. It now has 315 letters. Nine rare ones are missing in Barlow itself.
+- **My first garbage comparison was wrong.** It saw only the start of a frame. A control with deliberate garbage exposed it; the ADR's numbers come from Unity's profiler.
+- **Both frameworks ignore touches without focus.** In a test process, or when another window is in front, their tests failed although the app was right. The tests now let those touches through. A race still pauses when the
+  Editor loses focus, so do not click elsewhere while Play mode tests run in an open Editor. The 180 s timeout of `AFullRaceWithAnInterruptionAndARestartRepeatsTheRecording` in one such run probably came from that; it passed in the rehearsal without a window.
+- **Cars beside the track while the tests run are expected.** `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` races on all ten circuits with Newport's scenery loaded, so the other nine races are drawn beside its
+  road and follow their own hills. Played races show their cars since `bfdac1f`. In the app only Newport can start one. The owner saw it and decided to leave it (2026-12-23).
+- **Not in session A:** racing speed on Capitan Yosemite, the heaviest circuit. The note above still stands.
+- **Runs that failed before the clean one.** In an open Editor 31 of 45 passed and without a window 37 of 47, both mainly for the lost focus above. One export was stopped because the PC had too little memory; it
+  went through after iCloud Photos (4.35 GB) was closed. The next gave 45 of 47: a test read the runs that earlier tests had left in the diagnostics record. It now reads only its own.

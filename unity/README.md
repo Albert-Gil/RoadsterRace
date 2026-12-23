@@ -91,6 +91,21 @@ Island, with a recorded line and three computer rivals. Only Newport can be chos
 
 The export counts the list only while it moves, and the race from the countdown to the end.
 
+### Session A build
+
+`24158e2` with both variants, built on GitHub on 2026-12-23 ([record](../docs/plans/pending/unity-u3-evidence.md#u315-ui-framework-test)). The app is on the owner's PC,
+so GitHub's one-day limit does not matter. It installs over the earlier Roadster Race U1. Check it:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$dir = "unity\Builds\u315-hosted\RoadsterRaceU1-24158e22560f4a6a78c62fd4fc1e608a6825ea4c"
+(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "9fc001ca60989e0525bc9901baa2ebb248862eda38818d5145ef7e5684703474"
+Get-Content "$dir\evidence.txt" -Tail 1
+explorer $dir
+```
+
+It must print `True` and `result: PASS`. Install it with Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12), step 3.
+
 ### Owner iPhone session A (U3.1.6)
 
 About 25 minutes on the iPhone 16 Pro Max. The app and its check are under [Session A build](#session-a-build).
@@ -134,11 +149,11 @@ $files = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction Silent
 foreach ($f in $files) {
   $j = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
   "$($f.Name)  build $($j.buildId)  strokes $($j.inkLatencyProxy.strokes)  SHA-256 $((Get-FileHash $f.FullName).Hash.ToLower())"
-  $j.races | Where-Object { $_.mode -match 'ui-toolkit|ugui' } | Format-Table mode, laps, @{n='seconds';e={[math]::Round($_.frames.racingMs/1000)}}, effectiveFps, @{n='p95';e={$_.frames.frameP95Ms}}, @{n='p99';e={$_.frames.frameP99Ms}}, @{n='over 20 ms';e={$_.frames.over20Frames}}
+  $j.races | Where-Object { $_.mode -match 'ui-toolkit|ugui' -and $_.frames.racingMs -gt 0 } | Format-Table mode, laps, @{n='seconds';e={[math]::Round($_.frames.racingMs/1000)}}, effectiveFps, @{n='p95';e={$_.frames.frameP95Ms}}, @{n='p99';e={$_.frames.frameP99Ms}}, @{n='over 20 ms';e={$_.frames.over20Frames}}
 }
 ```
 
-It must show two files, one with `ui-toolkit` rows and one with `ugui` rows, each with a list and a race. Send the agent this output and keep the files; do not commit them.
+It must show two files, one with `ui-toolkit` rows and one with `ugui` rows, each with at least one `setup-list` (measured while it scrolls) and one `played-race`. Send the agent this output and keep the files; do not commit them.
 
 ## Baked venues (U3.1.4)
 

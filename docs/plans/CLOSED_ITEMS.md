@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.1.5 implemented and verified 2026-12-23 by Claude Code (Unity) (former row 1; `bfdac1f`, `6e17373`, `2ad242b`, `08e31bc`, `24158e2`; [evidence](pending/unity-u3-evidence.md#u315-ui-framework-test)): a played race with cars and two-thumb pads, the same setup list and race display in UI Toolkit and uGUI, and the hosted app for iPhone session A. [ADR-0013](../adr/0013-unity-ui-framework.md) proposes UI Toolkit; the owner decides in U3.1.6. Automated evidence only.
+
 OI-21 closed 2026-12-23 by Claude Code (Unity), in the U3.1.5 turn: `unity/Tools/newport.mjs` expects the SHA-256 of the drawing recording that `f60b907` made again on 21 December, so `--check` runs to the end again. Every baked file matched; none had to change.
 
 U3.1.4 and U3.1.4.1 implemented and verified 2026-12-23 by Claude Code (Graphics) (former row 1; `8717421`, `4691402`, `f515eaa`, `c83db01`; [evidence](pending/unity-u3-evidence.md#u314-general-venue-baker)): a baker that takes a circuit's scenery from the running web game, with Newport as the first (40 meshes, the same as the web), and a tool that takes the same picture in the web game and in Unity. Same turn: TOOL-03 (`4bee9a6`).
