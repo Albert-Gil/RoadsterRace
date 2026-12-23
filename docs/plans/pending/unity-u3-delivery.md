@@ -114,9 +114,20 @@ not yet built are not shown.
 | U3.2.5 | P0 · M | UX/UI · Astra-M | Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Screens and copy match web captures at the same sizes in both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3 |
 | U3.2.6 | P0 · L | UX/UI · Astra-M | Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5; pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5 |
 | U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
-| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
+| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. **.a also covers the [Core turn](#core-turn-aud-0116-and-aud-0112) commits** (AUD-01.1.6, AUD-01.1.2; added 2026-12-23): U3 builds on them and no other item review includes them. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
 | U3.2.9 | P0 · S | Unity · Opus-H | After the [review fixes](#review-fixes-f7-q218-a) of the other roles: fix the Unity role's own accepted findings, integrate, hosted IPA B, owner steps. | Findings re-verified; IPA evidence `result: PASS` | – | U3.2.8 and its fix turns |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
+
+#### Porting notes for U3.2.1 and U3.2.2
+
+From the U3.1.1 turn (2026-12-23); full list in the [vector README](../../../fixtures/native/README.md#things-to-know-when-porting).
+
+- Take route digests from `fixtures/native/**`. The U0.4 drawing files hold native-math routes; their outcomes and messages are the same.
+- Compare `race-camera` within 1e-9 (its smoothing uses `Math.log`, which the Q146 math twin does not cover). Everything else is bit for bit.
+- Port the live zoom rule recorded as `raceZoom`. `pinchSpan` and `clampSpan` are called only by tests.
+- The 22 cases marked `PAR-071` record today's web answer. Unity corrects the backward-lap message (Q58 A), so they are expected to differ there.
+- **Q234, open (owner):** in phone sectors, a full lap drawn backwards gives no reason; the web shows only "Touch the glowing end to continue." (case `sectors-wrong-way`). **A (recommended):** Unity shows the
+  corrected direction message there too. **B:** Unity copies the web. Q58 A does not mention sectors. Needed before that message is written; nothing else in U3.2.1 waits for it.
 
 ### U3.3 · Other modes on Newport Island
 
@@ -274,7 +285,7 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | Unexplained iPhone readings from U2 (300 ms stall, slow replay after export) | Seen again in play | Examined in the audit and still unexplained ([checks to run if they return](../../reviews/2026-12-22-codex-audit-01-1.md#u2-evidence-and-residual-risk)); warm-up in U3.2.7 and slow-frame records in every export |
 | Web game changes during U3 | Parity target moves | Web fixes only for defects; each rule change re-records U3.1.1 vectors |
 
-**Open issues:** OI-15 and OI-16 can delay a hosted build and keep their recorded responses. OI-8 and OI-12 to OI-14 concern the web client or server and do not affect U3.
+**Open issues:** OI-15 and OI-16 can delay a hosted build and keep their recorded responses. OI-8 and OI-12 to OI-14 concern the web client or server and do not affect U3. OI-19 and OI-20 can stop the Pages deploy of a U3 turn that changes `tools/`, `fixtures/` or a workflow; they say nothing about the Unity work itself.
 
 **Effect on later packages:** NET-03.2 needs the interactive session (U3.1.3) and its two-iPhone test benefits from U3.2. NET-03.1 does not depend on U3. U5 receives the iPad check, save transfer,
 IOS-02, audio rights, hardware keyboard and pointer support (Q204 A) and any VoiceOver work beyond the Q203 A minimum.
