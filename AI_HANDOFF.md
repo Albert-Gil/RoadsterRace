@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| ChatGPT/Codex (PM) | 2026-12-23 | GFX-01.1 deferred planning amendment (owner one-off authorization) | `AI_HANDOFF.md`, `docs/plans/PROGRESS.md`, `docs/plans/DECISIONS.md`, `docs/plans/pending/newport-visual-pass.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
