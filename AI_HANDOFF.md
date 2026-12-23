@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Unity) | 2026-12-23 | U2.1-G.3: record the owner decision Q227 A | `docs/benchmarks/2026-12-23-u2-1-g-gate.md`, `docs/benchmarks/README.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/pending/unity-u2-delivery.md`, status lines only in `docs/plans/pending/unity-u3-delivery.md` and `docs/plans/pending/native-unity-migration.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
