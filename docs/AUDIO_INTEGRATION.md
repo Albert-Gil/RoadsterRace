@@ -64,6 +64,16 @@ The supplied 64-second track now uses a dedicated streamed media element routed 
 
 See `artifacts/audio/VERIFICATION.md` for the first audio batch and `artifacts/audio/MUSIC_VERIFICATION.md` for the motor/music addition. Physical iPhone/iPad Safari usability, decoder behavior and speaker balance remain pending real-device testing. No public build was updated.
 
+## Unity (U3.2.3, 2026-12-23)
+
+`Runtime/Audio/GameSound.cs` plays the same files with the levels of `audio-assets.ts` and `audio.ts`. The rules below apply to it too. Differences from the web:
+
+- **No MP3 files.** Unity keeps the silence that MP3 adds: 33 ms before every sound and a gap of about 60 ms in every loop. [`record.mjs`](../dotnet/RoadsterRace.Game.Tests/WebAudio/record.mjs) decodes them without it into WAV, and Ogg for ambience and music.
+- **No synthesis while playing.** The seven cues without a recording and the canyon wind are WAV files rendered by the web's own code.
+- **No compressor.** Everything gets the 1.53 times that the web's compressor adds to quiet sounds, as measured in Chrome. The loudest cues are therefore louder against the rest than on the web. Judge it by ear in iPhone session B.
+- **No Audio Mixer asset.** Unity cannot create one from a script. The levels are in code; a mixer made by hand in the Editor could add a compressor later.
+- **Not connected yet.** The app still plays the three test sounds. U3.2.7 replaces them with `GameSound` and `RaceSound`.
+
 ## Binding rules (moved from AGENTS.md, 2026-12-13)
 
 These rules were moved word for word from `AGENTS.md` (DOC-03) and remain binding for every agent.

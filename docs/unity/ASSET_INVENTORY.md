@@ -105,6 +105,8 @@ Use the **2026-10-29** steel-car source table in the [ledger](../ASSET_RIGHTS.md
 
 [Source mapping](../AUDIO_INTEGRATION.md) and `tools/prepare-audio.py` place masters under `artifacts/audio/source/`. The owner supplied `Electric_motor.wav` and `menu_background.wav` separately from the other 19 in `audio_files.zip`. Re-bake from WAV subject to rights confirmation, preserving loop boundaries and a separate streaming music voice. Roles follow `src/presentation/audio-assets.ts`.
 
+**In Unity since U3.2.3:** `unity/Assets/RoadsterRace/Art/Audio/Resources/Audio/` holds all 21 recordings and eight synthesized sounds, made by [`WebAudio/record.mjs`](../../dotnet/RoadsterRace.Game.Tests/WebAudio/record.mjs) from the MP3 files in this repository. The masters stay on the owner's PC, so a re-bake from them is still possible before U5.
+
 | File | Role | WAV master | Licence | Unity |
 | --- | --- | --- | --- | --- |
 | `public/audio/asphalt_drifting.mp3` | Tire scrub loop | `asphalt_drifting.wav` | Owner-supplied, unverified | Re-bake |
