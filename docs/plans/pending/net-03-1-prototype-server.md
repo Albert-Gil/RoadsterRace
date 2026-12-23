@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 is done ([evidence](#net-0311-evidence-2026-12-23)); next is NET-03.1.2.**
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)) and NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)) are done; next is NET-03.1.3 with NET-03.1.4, in one turn.**
 **Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
@@ -129,8 +129,30 @@ code and skip them (Q208 A), as Q200 A does for U3.
 - **(d) Drawn lines:** plain float64 as base64 text (Q224 A), at most 16,384 samples per line. The largest start falls from 302,013 to 210,281 bytes. All 46 races match every hash in this form, **checked in TypeScript**. C# has
   replayed such lines only in the ten six-lap races; its check of all 46 stays in the NET-03.1.2 gate.
 - **(e)** Section 5.1 of the contract says who receives drawn lines, and when.
-- **Open for NET-03.1.2:** `start` and `acks` need seats without gaps. How the room closes a gap when a player leaves before the start is not decided.
+- **Seat gaps** (`start` and `acks` need seats without gaps) were left open here and settled by Q226 A in NET-03.1.2.
 - **Limits chosen here (Q219 A):** `state` at most 8,192 characters, more than twice the built worst case of 2,880.
+
+### NET-03.1.2 evidence (2026-12-23)
+
+[`dotnet/RoadsterRace.Room`](../../../dotnet/README.md#race-room-net-0312) runs one room in virtual time. `Core/**`, the fixtures and every version did not change. 122 room tests pass:
+
+| Gate | Result |
+| --- | --- |
+| Press cases | All 16. The room itself, not the judge, refuses a press for another seat |
+| 26 server traces | Every message on every connection as recorded, [compared as above](#how-messages-are-compared), silent boundaries included. Every tick hash matches |
+| 46 `corpus-u2` races as `line` and `press` messages | All 119,486 ticks, 2,177 presses and finish results match. Presses arrived 1 to 6 ticks early, so they waited in the room and still acted at their recorded tick |
+| Checkpoints | Each one sent restores to its hash: 378 in the races, which carried 428 waiting presses, and all in the traces |
+| Drawn lines in C# | The C# text equals the TypeScript text for the trace races, unusual numbers keep every bit, and the 46 races start from this form |
+| Failing controls | A bootstrap built before the batch is judged (trace 13), a batch judged in arrival order (15), no fencing (11), no pending presses (05). Each is caught at the message that rule decides |
+| First `welcome` and `start`, `finish` | Own tests: the contract's fields and values; standings against `rules-u2`; a race ended by the time limit; a rejoin after the end |
+
+- **Seat gaps (Q226 A):** the race goes on without a player who leaves. The rule is [section 5.2](../../NET_PROTOCOL_V1.md#52-before-the-start) of the contract, which also states other things the text left open. No message field changed.
+- **Found in review and fixed before the push:** each leave shrank the room for good, so one player leaving and returning could have started a race without players still on their way. A test covers it.
+- **Values chosen here:** a dropped player keeps the seat for 30 s before the start, as in the live room, and the countdown is 3 s, as in the contract's example.
+- **A player who leaves during the race:** the car drives on without presses and its result counts, because every phone simulates it. Whether the final game should show it that way is a question for NET-04.1.
+- **For NET-03.1.3:** the host must drop a room that every player has disconnected from, because `RaceRoom.Empty` covers only players who left. If a room throws, the host closes that room alone. The room answers pings
+  at a tick boundary with `fraction` 0; the contract asks for "at once", which only the host can do. JSON reading and writing exist only as a test helper.
+- **Not shown:** real time, sockets, several rooms at once, the cost per tick, and any device. The 1,500-byte checkpoint target is unchanged and still with the PM.
 
 ## Sequence and economy
 
