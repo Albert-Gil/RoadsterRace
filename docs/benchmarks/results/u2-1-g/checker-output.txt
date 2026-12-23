@@ -1,0 +1,31 @@
+build unity-0.1.0-95cb5762
+
+cold1.json: cold launch, iPhone17,2, iOS 27.2.1
+  pass  cold launch 1: 2447 ms (at most 3000 ms)
+
+cold2.json: cold launch, iPhone17,2, iOS 27.2.1
+  pass  cold launch 2: 2477 ms (at most 3000 ms)
+
+cold3.json: cold launch, iPhone17,2, iOS 27.2.1
+  pass  cold launch 3: 2494 ms (at most 3000 ms)
+
+live.json: gate run, iPhone17,2, iOS 27.2.1
+  pass  races equal to the recording: 22 of 22 (all of them)
+  pass  effective FPS: 59.994 (at least 59)
+  pass  frame interval p95: 16.668 ms (at most 18 ms)
+  pass  frame interval p99: 16.668 ms (at most 20 ms)
+  pass  sustained footprint: 304.5 MiB (at most 400 MiB)
+  pass  memory warnings: 0 (none)
+  pass  thermal states other than nominal: 0 (none)
+
+reported, not gated:
+  unfinished race at the end: 9 of 1996 ticks of solo-normal-snowy-tahoe-1l, not compared
+  gameplay: 781.5 s active, 46887 intervals, longest 16.668 ms, 0 over 25 ms, 0 over 100 ms, 0 never shown
+  peak footprint: 334.4 MiB
+  footprint growth, minutes 2-4 to 10-12: 3.3 MiB, not flagged
+  simulation: 22 races, 42782 ticks, 746 compared hashes, step p95 3370.1 us, p99 3937.6 us, 233.333 ms dropped
+  first stable frame 1: 2946.7 ms (cold1.json)
+  first stable frame 2: 2976.5 ms (cold2.json)
+  first stable frame 3: 2993.0 ms (cold3.json)
+
+result: ALL LIMITS MET (the owner decides the gate)

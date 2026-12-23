@@ -1223,3 +1223,26 @@ The app did not change and no iPhone ran anything: U2.1-G and U2.0.2.3 stay open
   `unity/Builds/hybrid-*` copies; both IPAs match their SHA-256 and no tracked file was lost. After that ran: the tool tests, `test_hybrid.py`, the corpus export with a
   newly built and written math probe, typecheck, build and `pnpm test`. The broken-rule test, the real export format and the owner commands ran before, on the same checker code.
 - **Not run:** browser, duel and `test:legacy` suites (no `src/` or `server/` change), Unity EditMode and PlayMode (no app change), any device check.
+
+## U2.1-G.3 gate result (2026-12-23)
+
+**The checker reports `ALL LIMITS MET` on four valid iPhone recordings; none has to be repeated. The gate is not accepted: the owner decides (Q227).**
+Figures, limits and comparisons are in the [benchmark record](../../benchmarks/2026-12-23-u2-1-g-gate.md); this section says what was checked and how.
+
+- **U2.1-G.** iPhone 16 Pro Max, iOS 27.2.1: 781.5 s of gameplay, 59.994 fps, p95 and p99 16.668 ms, 304.5 MiB sustained, nominal thermal state, no memory warning, cold launches
+  of 2,447, 2,477 and 2,494 ms, and 22 of 22 races equal to their recordings.
+- **U2.0.2.3 is met.** The first stable frame was measured in all three launches: 2,946.7, 2,976.5 and 2,993.0 ms. It has no limit.
+- **Build ID confirmed by the phone.** All four exports carry `unity-0.1.0-95cb5762`, the form U2.1-G.2 had taken from the code. The local IPA still has its recorded SHA-256.
+- **Q217, Q221 and Q223.** No file was invalid, no first stable frame was missing and no clock adjustment was detected (one before the first clock reading cannot be seen, Q188 A), so none of the three rules had to be used.
+
+| Check | Result |
+| --- | --- |
+| Originals | Four files in the owner's Desktop folder, unchanged; the copies in `unity/Builds/u21g-gate` have the same SHA-256. No earlier export was in that folder, and `replaced/` is empty |
+| App and recordings | `git diff 335eb28..HEAD` is empty for `unity/Assets`, `unity/Packages`, `unity/ProjectSettings` and `fixtures/net/solo-u2` |
+| Checker | Unchanged since `ef0d8e4`. `node --test unity/Tools/*.test.mjs`: 42 of 42 |
+| `gate-result.mjs` | Exit code 0, [complete output](../../benchmarks/results/u2-1-g/checker-output.txt) |
+| `first-stable-frame.mjs` | Exit code 0, [complete output](../../benchmarks/results/u2-1-g/first-stable-frame-output.txt) |
+| Recomputed from the raw file | Tick and hash totals, race order, one result per race type, both memory means (301.2 and 304.5 MiB) |
+
+**Device evidence:** everything read from the four exports. **PC evidence:** the checks in this table and the Linux determinism runs. The phone preparation (battery, Do Not Disturb,
+**Limit Frame Rate**, ten-second wait) cannot be read from the exports and is taken on trust.

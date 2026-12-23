@@ -1,0 +1,18 @@
+setup: {"build":"unity-0.1.0-95cb5762","device":"iPhone17,2","ios":"27.2.1","refresh":"capped-60","circuit":"coastal-launch","cars":"rendering-only-replay-4","tier":"Medium","orientation":"portrait","lowPowerMode":false}
+
+launch 1: cold1.json
+  after process start: first clock reading 36.4 ms, first Update 2447.0 ms, ready mark 2914.4 ms, first visible frame 2946.7 ms
+  window: frames 23-83, drawables 86-146, display clock 1302851513.538-1302852513.63 ms (t0 1302848566.848)
+  first stable frame: 2946.7 ms
+
+launch 2: cold2.json
+  after process start: first clock reading 35.3 ms, first Update 2477.0 ms, ready mark 2944.3 ms, first visible frame 2976.5 ms
+  window: frames 23-83, drawables 86-146, display clock 1302913485.894-1302914485.986 ms (t0 1302910509.362)
+  first stable frame: 2976.5 ms
+
+launch 3: cold3.json
+  after process start: first clock reading 32.6 ms, first Update 2494.0 ms, ready mark 2960.7 ms, first visible frame 2993.0 ms
+  window: frames 23-83, drawables 86-146, display clock 1302989239.434-1302990239.526 ms (t0 1302986246.416)
+  first stable frame: 2993.0 ms
+
+result: 3 of 3 launches measured: 2946.7 ms, 2976.5 ms, 2993.0 ms
