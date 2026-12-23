@@ -19,6 +19,9 @@ namespace RoadsterRace.Runtime.App
         /// <summary>The pad's square in screen pixels from the bottom left; only the circle inside it counts.</summary>
         public Rect this[Ability ability] => _pads[(int)ability];
 
+        /// <summary>A finger landed on a pad, whether or not the car can use it now.</summary>
+        public event Action<Ability> Pressed;
+
         public bool Held(Ability ability) => _owners[(int)ability] != Free;
 
         /// <summary>Call it as often as the layout may have changed. A pad that moved lets go of its contact.</summary>
@@ -45,6 +48,7 @@ namespace RoadsterRace.Runtime.App
                 if (_owners[i] != Free || (position-_pads[i].center).magnitude > _pads[i].width/2) continue;
                 _owners[i] = id;
                 ability = (Ability)i;
+                Pressed?.Invoke(ability);
                 return true;
             }
             return false;

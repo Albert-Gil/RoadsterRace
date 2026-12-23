@@ -130,6 +130,19 @@ namespace RoadsterRace.Tests.EditMode
                 Assert.AreEqual(Control.Corpus,layout.Hit(corpus.center,true));
                 Assert.AreNotEqual(Control.Corpus,layout.Hit(corpus.center,false));
                 Assert.GreaterOrEqual(corpus.height,44*scale);
+                // U3.1.5: the two UI framework buttons share the row under it.
+                foreach (Control key in new[] { Control.Toolkit,Control.Canvas })
+                {
+                    var button = layout[key];
+                    Assert.IsTrue(safe.Contains(button.min) && safe.Contains(button.max-Vector2.one));
+                    foreach (Control other in new[] { Control.Tier,Control.Refresh,Control.Corpus,Control.Stats,Control.Export,Control.Copy })
+                        Assert.IsFalse(button.Overlaps(layout[other]),key + " over " + other);
+                    if (!rate.Overlaps(text)) Assert.IsFalse(button.Overlaps(text),key + " over the Stats text");
+                    Assert.AreEqual(key,layout.Hit(button.center,true));
+                    Assert.AreNotEqual(key,layout.Hit(button.center,false));
+                    Assert.GreaterOrEqual(button.height,44*scale);
+                }
+                Assert.IsFalse(layout[Control.Toolkit].Overlaps(layout[Control.Canvas]));
                 Assert.That(layout[Control.Hop].width/layout.Unit,Is.EqualTo(66).Within(.01f));
             }
             finally { DestroyCamera(camera); }

@@ -54,7 +54,7 @@ IPA of `a574848` is superseded; do not install it.
 ## Played race (U3.1.3)
 
 [Plan row](../docs/plans/pending/unity-u3-delivery.md#u31--foundations) · [evidence](../docs/plans/pending/unity-u3-evidence.md#u313-interactive-race-session).
-A race with presses from people. No screen starts one yet: the pads come with U3.1.5.
+A race with presses from people. The [UI framework test](#ui-framework-test-u315-and-iphone-session-a) starts one since U3.1.5.
 
 | Part | What it does |
 | --- | --- |
@@ -62,6 +62,8 @@ A race with presses from people. No screen starts one yet: the pads come with U3
 | `Core/Host/RaceWorker.cs` | One background thread that compiles a line, plans the CPU drivers and builds the race, also for Restart. A `RouteCompiler` must stay on this thread; `TrackQueries` can be shared because it never changes |
 | `Core/Host/RacePlan.cs` | `RaceSetup` is what the players chose and drew; `RacePlan` has every route compiled, and Restart uses it again |
 | `Runtime/App/RaceRunner.cs` | Connects the session to the phase machine. The screen that asked for a race stays until it is ready; leaving that screen cancels it. An interruption of the app pauses the race |
+| `Runtime/App/RacePads.cs` | Thrust and Hop. Each finger keeps its own pad until it lifts; every touch counts once. `Place` says where a pad is, `Held` whether a finger is on it. The UI framework never sees these touches |
+| `Runtime/App/RaceView.cs` | Moves the test scene's cars with the race, between two ticks |
 
 **For code that uses it:**
 
@@ -72,6 +74,71 @@ A race with presses from people. No screen starts one yet: the pads come with U3
 - **Tahoe Live is excluded from the 16.7 ms limit** for the main thread: it is a diagnostic that plans and builds its races on the main thread.
 
 All 34 Solo races in the Editor instead of two (about two minutes): set `ROADSTER_SOLO_ALL=1` and run `PlayedPressesRepeatTheSoloRacesAtEveryTick`.
+
+## UI framework test (U3.1.5) and iPhone session A
+
+[ADR-0013](../docs/adr/0013-unity-ui-framework.md) · [plan row](../docs/plans/pending/unity-u3-delivery.md#u31--foundations). In the app:
+**Stats › UI Toolkit** or **Stats › uGUI**. Both show the same setup list, race display, pause and results around a real race on Newport
+Island, with a recorded line and three computer rivals. Only Newport can be chosen, and the drawing view has no effect. U3.2.5 deletes
+`Runtime/UI/Spike/**` and both buttons.
+
+| Part | What it does |
+| --- | --- |
+| `SpikeHost.cs` | What a page says and does, for both frameworks. Names each screen in the export: `setup-list-ui-toolkit`, `played-race-ugui-4` and so on |
+| `ToolkitScreen.cs`, `CanvasScreen.cs` | The same page drawn by UI Toolkit and by uGUI |
+| `SpikeReader.cs` | The same page for VoiceOver, through Unity's accessibility hierarchy |
+| `SpikePlayTests.cs` | Scrolling, choosing, a real race with two thumbs, all iPhone sizes, screen reader, typed text, garbage. Simulated touches, so no device evidence |
+
+The export counts the list only while it moves, and the race from the countdown to the end.
+
+### Owner iPhone session A (U3.1.6)
+
+About 25 minutes on the iPhone 16 Pro Max. The app and its check are under [Session A build](#session-a-build).
+
+**Before:** charge to at least 50%, unplug, Low Power Mode off, VoiceOver off. In **Settings › Accessibility › Accessibility Shortcut**
+choose **VoiceOver**, so that three quick clicks of the side button turn it on and off.
+
+**Part 1 · UI Toolkit**
+
+1. Force-quit Roadster Race U1 and open it. Draw ten short strokes: put a finger in the green area at the start, drag over the line, lift.
+2. Tap **Stats**, then **UI Toolkit**. Scroll the list to the end and back for about 20 seconds.
+3. Tap the driver name, type a name with an accent, such as *José*, and close the keyboard. Can you see what you type?
+4. Choose a paint and **3** laps. Tap **START RACE**.
+5. Tap Thrust and Hop when they say READY. At least once, hold one down and press the other with the other thumb. Let the race end.
+6. Take a screenshot of the result. It should say **both held at once: yes**.
+7. Tap **RACE SETUP**, **CLOSE**, **Stats**, **Export JSON**, and choose **Save to Files › iCloud Drive › Downloads**.
+
+**Part 2 · uGUI.** Repeat steps 1 to 7 with **uGUI**. Force-quit first, so that each file holds one framework.
+
+**Part 3 · VoiceOver, once in each**
+
+1. Open **Stats › UI Toolkit** first, then turn VoiceOver on. The older test scene has nothing for VoiceOver, so turn it off again before you tap **CLOSE**.
+2. Swipe right from item to item, from the title to the end of the list. Is each one read, with *selected* or *dimmed* where it applies? Does the list follow?
+3. Double-tap **2 laps**, then **START RACE**.
+4. During the race, press both pads directly with your thumbs, also both at once. Then select a pad and double-tap it.
+5. Let the race end. Note the line *Pressed through the screen reader*. Turn VoiceOver off, then **RACE SETUP**, **CLOSE**.
+6. The same with **uGUI**.
+
+**Part 4 · Text size and rotation, once in each.** In **Settings › Display & Brightness › Text Size** choose the largest. Open each list and turn the
+phone on its side and back. Is the text larger, and is anything cut off? Restore your size.
+
+**Tell the agent**, for UI Toolkit and for uGUI: did the race end normally; both held at once, yes or no; could you see the typed name; what
+VoiceOver did not read or could not do; whether text was cut off; which one felt better, and why.
+
+Then check the two files on the PC:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
+$files = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 2
+foreach ($f in $files) {
+  $j = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+  "$($f.Name)  build $($j.buildId)  strokes $($j.inkLatencyProxy.strokes)  SHA-256 $((Get-FileHash $f.FullName).Hash.ToLower())"
+  $j.races | Where-Object { $_.mode -match 'ui-toolkit|ugui' } | Format-Table mode, laps, @{n='seconds';e={[math]::Round($_.frames.racingMs/1000)}}, effectiveFps, @{n='p95';e={$_.frames.frameP95Ms}}, @{n='p99';e={$_.frames.frameP99Ms}}, @{n='over 20 ms';e={$_.frames.over20Frames}}
+}
+```
+
+It must show two files, one with `ui-toolkit` rows and one with `ugui` rows, each with a list and a race. Send the agent this output and keep the files; do not commit them.
 
 ## Baked venues (U3.1.4)
 

@@ -5,6 +5,7 @@ using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.UI.Spike;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -24,6 +25,8 @@ namespace RoadsterRace.Runtime
 
         public PhaseMachine Flow { get; } = new PhaseMachine();
         public RaceRunner Race { get; private set; }
+        /// <summary>The UI framework test (U3.1.5), until U3.2.5 brings the real screens.</summary>
+        public SpikeHost Spike { get; private set; }
         public Course Course => _test.Course;
         public TouchOwners Touches => _test.Touches;
         public Controls Layout => _test.Layout;
@@ -39,6 +42,8 @@ namespace RoadsterRace.Runtime
             _test = new TestScene(gameObject,Camera.main,DiagnosticsPlatforms.Create());
             _input = new TouchInput(Receive);
             Race = new RaceRunner(Flow);
+            Spike = new SpikeHost(Flow,Race,_test,transform);
+            _test.Opening += control => Spike.Open(control == Control.Toolkit);
             // There is no Home screen before U3.2.5: the app opens on the test scene.
             Flow.Go(GamePhase.Diagnostics);
             Flow.Changed += (from,to) =>
@@ -63,6 +68,7 @@ namespace RoadsterRace.Runtime
 
         private void OnDestroy()
         {
+            Spike?.Dispose();
             Race?.Dispose();
             _test?.Dispose();
         }
@@ -109,6 +115,7 @@ namespace RoadsterRace.Runtime
             if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
             if (Testing) _test.Update();
             else _test.PresentRace(Race.Session);
+            Spike.Update();
         }
 
         private void OnGUI()

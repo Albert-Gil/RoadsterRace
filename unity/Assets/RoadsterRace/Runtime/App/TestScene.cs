@@ -106,6 +106,17 @@ namespace RoadsterRace.Runtime.App
             _audio.Motor(0);
         }
 
+        /// <summary>One of the UI framework test's buttons in Stats (U3.1.5; goes with the test in U3.2.5).</summary>
+        public event Action<Control> Opening;
+
+        /// <summary>A played race needs Newport.</summary>
+        public void OpenNewport()
+        {
+            if (!Course.Tahoe) return;
+            LoadCircuit(false);
+            Reframe();
+        }
+
         /// <summary>The test scene is back: its replay starts again.</summary>
         public void Return()
         {
@@ -331,6 +342,10 @@ namespace RoadsterRace.Runtime.App
                         Touches.CancelAll();
                         _stats.Visible = !_stats.Visible;
                     }
+                    break;
+                case Control.Toolkit:
+                case Control.Canvas:
+                    Opening?.Invoke(command);
                     break;
                 case Control.Export:
                 case Control.Copy:

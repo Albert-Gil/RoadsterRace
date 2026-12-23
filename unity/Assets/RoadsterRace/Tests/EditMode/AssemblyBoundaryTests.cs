@@ -70,11 +70,12 @@ namespace RoadsterRace.Tests.EditMode
                 string.Join(", ", player.compiledAssemblyReferences.Select(Path.GetFileName)));
         }
 
+        // U3.1.5: the last two are for the uGUI half of the UI framework test; ADR-0013 decides which framework stays.
         [Test]
-        public void RuntimeUsesOnlyCoreGameInputAndThePinnedRenderer()
+        public void RuntimeUsesOnlyCoreGameInputThePinnedRendererAndTheUiFrameworks()
         {
             AssemblyDefinition runtime = ReadDefinition("Runtime/RoadsterRace.Runtime.asmdef");
-            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "RoadsterRace.Game", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime" }, runtime.references);
+            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "RoadsterRace.Game", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.TextMeshPro", "UnityEngine.UI" }, runtime.references);
             Assert.IsEmpty(runtime.includePlatforms ?? Array.Empty<string>());
         }
 
