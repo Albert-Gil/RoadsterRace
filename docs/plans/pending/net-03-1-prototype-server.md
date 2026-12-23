@@ -61,7 +61,7 @@ Approved together with the plan (Q208 A).
 1. **Two new projects, outside Unity.** `dotnet/RoadsterRace.Room` (`netstandard2.1`, uses `Core`, no sockets, no JSON, no clock) holds the room rules. `dotnet/RoadsterRace.Server`
    (`net10.0`) holds the web host, JSON and timers. The room can then be tested in virtual time, and NET-03.2 can reuse its message types in Unity.
 2. **No new packages.** The WebSocket server and JSON reader ship with .NET (`Microsoft.AspNetCore.App`, `System.Text.Json`). If one proves insufficient, the turn stops and asks.
-3. **Compact checkpoints, as protocol version 2.** `state` becomes the base64 text of the NET-02.4 bytes; everything else stays JSON text. The contract says that a binary encoding needs a new
+3. **Compact checkpoints, as protocol version 2.** `state` becomes the base64 text of the NET-02.4 bytes. Drawn lines become base64 text too, as exact float64 numbers (Q224 A); everything else stays JSON text. The contract says that a binary encoding needs a new
    version, and no version 1 client was ever released. Compressing the WebSocket was considered: JSON checkpoints shrink to 2,293 B, but both ends must support it and Unity's client is not
    known to. Version 1 fixtures stay as the TypeScript reference.
 4. **One thread per room at a time.** Sockets only queue messages. The room handles them at the tick boundary in the contract's six steps. Lines compile on a worker, one compiler per job.
@@ -81,6 +81,7 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 | `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`: the load test (Q219 A) | .5 |
 | `tools/duel-audit/**`, `fixtures/net/server/**` (new), `tests/unit/net-*.test.ts` | .1 |
 | `dotnet/RoadsterRace.Divergence/**`: a command that reports checkpoint sizes and exports checkpoint bytes, because only C# can encode them | .1 |
+| One test file in `dotnet/RoadsterRace.Core.Tests/` (`ProtocolExampleTests.cs`) and a few lines in `dotnet/README.md` (Q225 A) | .1 |
 | `tools/reference-manifest.ts`: one entry, so the new fixture folder stays out of the historical manifest (Developer file, one-off) | .1 |
 | `.github/workflows/dotnet-core.yml`: one benchmark step, run only when started by hand | .5 |
 | `docs/NET_PROTOCOL_V1.md` | .1; later corrections found by .2 or .3 |
@@ -125,8 +126,10 @@ code and skip them (Q208 A), as Q200 A does for U3.
   to its hash and runs on to the finish as recorded.
 - **(c) Server traces:** 26 recorded, byte-identical on a second run. Every trace and every negative control keeps its expectations under the shared math, so the stop rule did not apply. One fix was
   needed first: the reference client called `Math.hypot` with three arguments, which the shared math refuses.
-- **(d) Drawn lines:** plain float64 as base64 text (Q224 A), at most 16,384 samples per line. The largest start falls from 302,013 to 210,281 bytes. All 46 races match every hash in this form.
+- **(d) Drawn lines:** plain float64 as base64 text (Q224 A), at most 16,384 samples per line. The largest start falls from 302,013 to 210,281 bytes. All 46 races match every hash in this form, **checked in TypeScript**. C# has
+  replayed such lines only in the ten six-lap races; its check of all 46 stays in the NET-03.1.2 gate.
 - **(e)** Section 5.1 of the contract says who receives drawn lines, and when.
+- **Open for NET-03.1.2:** `start` and `acks` need seats without gaps. How the room closes a gap when a player leaves before the start is not decided.
 - **Limits chosen here (Q219 A):** `state` at most 8,192 characters, more than twice the built worst case of 2,880.
 
 ## Sequence and economy
@@ -158,7 +161,7 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 ## What NET-03.2 receives
 
 - A server that runs on the PC, its bots, protocol version 2 and the server traces.
-- **Number parsing:** Unity's `double.Parse` returned some track numbers one bit wrong (Q185 A). The client must read drawn lines with an exact reader, or its routes can differ from the server's.
+- **Number parsing:** Unity's `double.Parse` returned some track numbers one bit wrong (Q185 A). Drawn lines no longer have this risk: version 2 sends them as float64 bytes (Q224 A). Other JSON numbers the client simulates with still need an exact reader.
 - **To check first:** Unity's WebSocket client on the iPhone, and Apple's rules for unencrypted local connections. Neither was examined here.
 - NET-03.2 also needs the interactive race session (U3.1.3), so it follows the start of U3.
 

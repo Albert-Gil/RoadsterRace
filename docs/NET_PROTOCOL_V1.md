@@ -4,13 +4,16 @@ Status: **draft contract, review findings closed** (NET-01.2.5, 2026-12-12; owne
 [NET-01.2.4](reviews/2026-12-12-codex-net-01-2-4.md). The timing values stay unqualified until NET-03.4 (section 6). Decision: [ADR-0011](adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Plans: [NET-01](plans/archive/net-01-contracts.md#tasks) (version 1), [NET-03.1](plans/pending/net-03-1-prototype-server.md) (version 2). Fixtures: section 9.
 
-**Version 2 (NET-03.1.1, 2026-12-23, Q208 A, Q219 A).** Version 1 was never released, and the file keeps its name so that links hold. Version 2 changes two fields and nothing about the rules:
+**Version 2 (NET-03.1.1, 2026-12-23, Q208 A, Q219 A).** Version 1 was never released, and the file keeps its name so that links hold. Version 2 changes the form of two fields, not the press, checksum or reconnect rules:
 
 - `checkpoint.state` is the base64 text of the compact checkpoint instead of a JSON snapshot (section 8).
 - Drawn lines (`line.samples`, `start.lines[].samples`) are one base64 text of exact float64 numbers instead of a JSON array (section 5.1).
 
+It also writes down what version 1 took for granted: the seats of a race are numbered from 0 without gaps (section 5, `start`).
+
 The TypeScript reference server and client (`tools/duel-audit/net-trace.ts`) still build version 1's JSON forms, and `fixtures/net/protocol/` stays as their fixture set. Everything a
 .NET or Unity program sends or reads is version 2. Sizes: [benchmark](benchmarks/2026-12-23-net-03-1-1-sizes.md).
+The [reference manifest](../fixtures/reference/manifest.json) lists those version 1 fixtures, so its `net.v` stays 1.
 
 This is the wire contract between the native (Unity) client and its room server. It is **not** the live web protocol:
 the Babylon client keeps Colyseus protocol 13 (`src/duels/protocol.ts`) until cutover, and nothing here changes it.
@@ -96,7 +99,7 @@ message is ignored, the connection stays).
 | --- | --- | --- |
 | `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. |
 | `reject` | `reason`, optional `server` (version set), optional `detail` | Reasons: `namespace`, `version-mismatch`, `room-full`, `room-not-found`, `invite-expired`, `bad-message`, `bad-line`, `not-your-seat`. |
-| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every racing seat's line, once each in seat order, with `samples` as uploaded (section 5.1: who receives them); each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
+| `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every racing seat's line, once each in seat order, seats 0 to n - 1 without gaps (as `acks` needs), with `samples` as uploaded (section 5.1: who receives them); each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
 | `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` is the server's next tick to simulate (negative during the countdown, 0 at its end), `fraction` the elapsed part of that tick, 0 to below 1. |
 | `relay` | `round`, `seat`, `ability`, `sequence`, `tick` | Sent to **every** seat, the presser included, once the server has accepted a press. `tick` is the effective tick (section 6), which may differ from the stamped tick. |
 | `press-result` | `round`, `sequence`, `ability`, `outcome`, `tick` | To the presser only. Decided on receipt (the press never reaches a step and the client cancels it, section 6.2): `too-late`, `too-early`, `duplicate`, `not-racing`; `tick` is then the server's next tick at receipt, never an instruction to fire. Decided at the effective step, after the `relay`: `fired`, `recharging`, `unavailable`; `tick` is the effective tick. |
@@ -108,11 +111,11 @@ message is ignored, the connection stays).
 
 **Form.** `samples` is the base64 text of the line's samples in order. Each sample is three little-endian IEEE 754 float64 numbers: `x` and `z` in metres, then the time in
 milliseconds. That is 24 bytes, so exactly 32 characters per sample and never any padding. The values are the drawn ones, **never rounded**: rounding can change the pace. The
-server relays the uploaded text unchanged. Height, section and course position are not sent; the compiler finds them again (checked: all 46 `corpus-u2` races keep every hash).
+server relays the uploaded text unchanged. Height, section and course position are not sent; the compiler finds them again (checked in TypeScript: all 46 `corpus-u2` races keep every hash; C# has done it for ten six-lap races, and for all 46 in NET-03.1.2).
 
 **Checks, in this order.** Text of at most 16,384 samples (524,288 characters, the live room's limit), before decoding; a length that is a multiple of 32 and not zero; the base64
-alphabet; every number finite. A failure is `bad-message`. The live room's bounds on values (`readStroke` in `server/duel-room.ts`: positions within 1,500 m, times that never go
-back, a bounded length) and the compiler decide `bad-line`.
+alphabet; every number finite. A failure is `bad-message`. The live room's bounds on values (`readStroke` in `server/duel-room.ts`: at least 4 samples, positions within 1,500 m, times from 0 to 3,600,000 ms that
+never go back, and a path of at most six circuit lengths) and the compiler decide `bad-line`.
 
 **Who receives them.** Opponents receive each other's complete timed lines, because every phone simulates every car. They receive them **only in `start`**: when the race begins, or
 on a rejoin that `seatId` and `seatKey` authorize (section 7.2). While players draw, the server tells the others at most that a line is ready, as the web game does, and it never sends a
