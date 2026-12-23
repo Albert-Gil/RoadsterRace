@@ -1,21 +1,13 @@
 using System;
-using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
-using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.State;
-using RoadsterRace.Game.Flow;
-using RoadsterRace.Runtime.App;
 using UnityEngine;
 using UnityEngine.Profiling;
-using Debug = UnityEngine.Debug;
 
 namespace RoadsterRace.Tests.EditMode
 {
@@ -113,77 +105,6 @@ namespace RoadsterRace.Tests.EditMode
             Assert.AreEqual(ticks/100,deliberate,"the deliberate allocations are counted");
             Assert.AreEqual(0,allocations,"allocations in " + ticks + " ticks");
             Debug.Log($"[U3.1.3] 0 allocations in {ticks} session ticks with {events} events; {deliberate} deliberate ones counted");
-        }
-
-        /// <summary>
-        /// From the lifted line to the race and again for Restart, the main thread is never held for a 60 Hz frame. It measures
-        /// the time between frames, not only inside them: a garbage collection caused by the worker stops the main thread anywhere.
-        /// </summary>
-        [Test, Timeout(1800000)]
-        public void StartAndRestartNeverHoldTheMainThreadOnAnyCircuit()
-        {
-            var lines = new List<string>();
-            var slow = new List<string>();
-            foreach (string circuit in Circuits)
-            {
-                var script = Read(circuit);
-                var race = script.Races.First(r => r.Set == "solo-u2");
-                var flow = new PhaseMachine();
-                using var runner = new RaceRunner(flow);
-                var report = new List<string>();
-                // Calls once and then runs frames without a rest until done; reports the longest time between two frames.
-                void Stage(string name,Action call,Func<bool> done)
-                {
-                    int collections = GC.CollectionCount(0), frames = 0;
-                    double longest = 0;
-                    var total = Stopwatch.StartNew();
-                    long last = Stopwatch.GetTimestamp();
-                    void Mark()
-                    {
-                        long now = Stopwatch.GetTimestamp();
-                        longest = Math.Max(longest,(now-last)*1000.0/Stopwatch.Frequency);
-                        last = now;
-                    }
-                    call();
-                    Mark();
-                    while (!done())
-                    {
-                        runner.Update(Frame);
-                        Thread.SpinWait(500);
-                        Mark();
-                        frames++;
-                        if (total.Elapsed.TotalSeconds > 60) Assert.Fail(circuit + " " + name);
-                    }
-                    report.Add($"{name} {total.Elapsed.TotalMilliseconds:0} ms, longest gap {longest:0.0}, {GC.CollectionCount(0)-collections} GC");
-                    if (longest > 1000/60.0) slow.Add($"{circuit} {name} {longest:0.0} ms");
-                }
-                void Race()
-                {
-                    Stage("countdown",() => { },() => flow.Current == GamePhase.Racing);
-                    Stage("300 ticks",() => { },() => runner.Session.Tick == 300);
-                }
-
-                foreach (var phase in new[] { GamePhase.Setup,GamePhase.Drawing }) Assert.IsTrue(flow.Go(phase));
-                Task<RouteResult> line = null;
-                Stage("line",() => line = runner.Compile(script.Track,race.Lines[0]),() => line.IsCompleted);
-                Assert.IsTrue(line.Result.Ok,circuit);
-                Assert.IsTrue(flow.Go(GamePhase.Preview));
-                var setup = new RaceSetup(script.Track,line.Result.Route) { Rivals = race.Cars-1,Difficulty = race.Difficulty.Value,Seed = race.Seed,Laps = race.Laps };
-                Stage("race",() =>
-                {
-                    Assert.IsTrue(runner.Start(setup));
-                    Assert.AreEqual(GamePhase.Preview,flow.Current,"the screen stays until the race is ready");
-                },() => flow.Current == GamePhase.Countdown);
-                Race();
-                Assert.IsTrue(runner.Pause());
-                Stage("restart",() => Assert.IsTrue(runner.Restart()),() => flow.Current == GamePhase.Countdown);
-                Assert.AreEqual(0,runner.Session.Tick);
-                Race();
-                lines.Add(circuit + ": " + string.Join("; ",report));
-            }
-            Debug.Log("[U3.1.3] " + string.Join("\n",lines));
-            Assert.AreEqual(10,lines.Count);
-            Assert.IsEmpty(slow,string.Join("; ",slow));
         }
     }
 }

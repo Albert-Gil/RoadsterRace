@@ -45,7 +45,11 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         [TearDown]
-        public void Close() => Time.captureDeltaTime = 0;
+        public void Close()
+        {
+            Time.captureDeltaTime = 0;
+            Application.targetFrameRate = 60;
+        }
 
         private IEnumerator Until(GamePhase phase,int frames = 3000)
         {
@@ -141,6 +145,84 @@ namespace RoadsterRace.Tests.PlayMode
             LogAssert.Expect(LogType.Exception,new Regex(".+"));
             Assert.IsTrue(_app.Race.Start(new RaceSetup(s_script.Track,new CompiledRoute[1])));
             yield return Until(GamePhase.Error);
+        }
+
+        /// <summary>
+        /// From the lifted line to the race and again for Restart, on every circuit, the main thread is never held for a 60 Hz
+        /// frame. It measures the time between frames, not only inside them, because a garbage collection caused by the worker
+        /// stops the main thread anywhere; the last stage compiles until two collections have happened, so the longer first one of
+        /// a new worker thread is always measured (it took over 20 ms while the worker had an 8 MB stack). It runs in the app
+        /// itself: Unity spreads a collection over real frames, which an EditMode test does not have.
+        /// </summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator StartAndRestartNeverHoldTheMainThreadOnAnyCircuit()
+        {
+            // No waiting for the next 60 Hz frame, so that a frame takes only as long as its work.
+            Application.targetFrameRate = -1;
+            var lines = new List<string>();
+            var slow = new List<string>();
+            string circuit = "";
+            var report = new List<string>();
+            // Runs frames until done and reports the longest time between two of them.
+            IEnumerator Stage(string name,System.Action call,System.Func<bool> done)
+            {
+                int collections = System.GC.CollectionCount(0);
+                double longest = 0, start = Time.realtimeSinceStartupAsDouble, last = start;
+                call();
+                do
+                {
+                    yield return null;
+                    double now = Time.realtimeSinceStartupAsDouble;
+                    longest = System.Math.Max(longest,now-last);
+                    last = now;
+                    Assert.Less(now-start,120,circuit + " " + name);
+                } while (!done());
+                report.Add($"{name} {(last-start)*1000:0} ms, longest frame {longest*1000:0.0}, {System.GC.CollectionCount(0)-collections} GC, heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()>>20} MB");
+                if (longest > 1/60.0) slow.Add($"{circuit} {name} {longest*1000:0.0} ms");
+            }
+            IEnumerator Race()
+            {
+                yield return Stage("countdown",() => { },() => _app.Flow.Current == GamePhase.Racing);
+                yield return Stage("300 ticks",() => { },() => _app.Race.Session.Tick >= 300);
+            }
+
+            foreach (string name in Resources.LoadAll<TextAsset>("Corpus").Select(a => a.name).Where(n => n != "Q146").ToArray())
+            {
+                circuit = name;
+                report.Clear();
+                using var stream = new GZipStream(new MemoryStream(Resources.Load<TextAsset>("Corpus/" + name).bytes),CompressionMode.Decompress);
+                var script = RaceScript.Read(stream);
+                var race = script.Races.First(r => r.Set == "solo-u2");
+                // Loading the pack is the test's own work.
+                yield return null;
+                yield return null;
+                System.Threading.Tasks.Task<RouteResult> line = null;
+                yield return Stage("line",() => line = _app.Race.Compile(script.Track,race.Lines[0]),() => line.IsCompleted);
+                Assert.IsTrue(line.Result.Ok,name);
+                Assert.IsTrue(_app.Flow.Go(GamePhase.Preview));
+                var setup = new RaceSetup(script.Track,line.Result.Route) { Rivals = race.Cars-1,Difficulty = race.Difficulty.Value,Seed = race.Seed,Laps = race.Laps };
+                yield return Stage("race",() => Assert.IsTrue(_app.Race.Start(setup)),() => _app.Flow.Current == GamePhase.Countdown);
+                yield return Race();
+                Assert.IsTrue(_app.Race.Pause());
+                yield return Stage("restart",() => Assert.IsTrue(_app.Race.Restart()),() => _app.Flow.Current == GamePhase.Countdown);
+                Assert.AreEqual(0,_app.Race.Session.Tick);
+                yield return Race();
+                Assert.IsTrue(_app.Race.Pause());
+                Assert.IsTrue(_app.Flow.Go(GamePhase.Drawing));
+                if (lines.Count == 9)
+                {
+                    int until = System.GC.CollectionCount(0)+2;
+                    yield return Stage("lines until 2 GC",() => line = _app.Race.Compile(script.Track,race.Lines[0]),() =>
+                    {
+                        if (line.IsCompleted) line = _app.Race.Compile(script.Track,race.Lines[0]);
+                        return System.GC.CollectionCount(0) >= until;
+                    });
+                }
+                lines.Add(name + ": " + string.Join("; ",report));
+            }
+            Debug.Log("[U3.1.3] incremental GC " + UnityEngine.Scripting.GarbageCollector.isIncremental + "\n" + string.Join("\n",lines) + "\nslow frames: " + slow.Count + " " + string.Join("; ",slow));
+            Assert.AreEqual(10,lines.Count);
+            Assert.IsEmpty(slow,string.Join("; ",slow));
         }
     }
 }

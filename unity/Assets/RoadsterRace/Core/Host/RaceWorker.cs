@@ -17,8 +17,9 @@ namespace RoadsterRace.Core.Host
     /// </summary>
     public sealed class RaceWorker : IDisposable
     {
-        // As in the corpus run: the default on iOS is 512 KB.
-        private const int StackBytes = 8 * 1024 * 1024;
+        // Not larger without measuring: the first garbage collection after starting a thread with 8 MB stops every thread for
+        // about 20 ms (Windows player and Editor), with 1 MB for under 4 ms. All recorded lines compile on 128 KB.
+        private const int StackBytes = 1024 * 1024;
 
         private readonly BlockingCollection<Action> _jobs = new BlockingCollection<Action>();
         private readonly CancellationTokenSource _closed = new CancellationTokenSource();
