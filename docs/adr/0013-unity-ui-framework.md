@@ -33,16 +33,15 @@ The same setup list, race display, pause and result pages around a real race, in
 | Code for the same pages | 340 lines + 52 lines of style | 535 lines |
 | Layout | Flexible rows as in CSS; web measurements carry over | Nested layout groups; each minimum width set by hand |
 | Faults while building | Text that hugs its width can wrap by a rounding error; fixed in the style | Words broken in the middle, buttons too tall or too wide, dark colours shifted to blue; each fixed in code |
-| Font | Uses the Barlow font file directly, so typed names can use every letter in it | Needs a generated font picture (1.1 MB) with a fixed set of letters; others need a fallback font |
+| Font | Uses the Barlow font file directly, so typed names can use every letter in it | Needs a generated font picture with a fixed set of letters, here Western and Central European; others need a fallback font |
 | Changing numbers | A new text needs a new string; one label per digit avoids it | `SetCharArray` avoids it |
-| Our code per racing frame (Editor) | 0 allocations | 0 allocations |
-| Whole frame with and without the framework's picture (Editor) | 42 and 42 allocations | 44 and 44 allocations |
+| Garbage per racing frame (Editor, Unity's profiler, 101 frames) | None from the framework or our page code | 359 bytes, from a text copy that TextMesh Pro makes only in the Editor; none expected on the phone |
 | VoiceOver ([manual](https://docs.unity3d.com/6000.3/Documentation/Manual/mobile-accessibility.html)) | Nothing by itself; Unity's separate accessibility hierarchy | The same |
 | Safe area, iOS text size | Nothing by itself; our layout code | The same |
 | Typed text | iOS keyboard through its text field | The same |
 
-The 42 and 44 allocations are the Editor's and the test's own; the framework adds none that can be counted. The Editor cannot say
-what a frame costs on the phone.
+The whole racing frame made 752 bytes with UI Toolkit: 736 from the older test overlay (`OnGUI`) and 16 from the diagnostics recorder, both older
+than this test. Five deliberate allocations showed up in the same measurement as exactly 660 more bytes. The Editor cannot say what a frame costs on the phone.
 
 **Not compared:** animations, gamepad focus, right-to-left text, and the circuit drawings on the cards.
 

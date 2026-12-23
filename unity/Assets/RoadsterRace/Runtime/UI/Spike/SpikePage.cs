@@ -165,6 +165,11 @@ namespace RoadsterRace.Runtime.UI.Spike
         // Made at once, so that a race creates none.
         private static readonly string[] Tenths = Enumerable.Range(0,101).Select(t => t/10 + "." + t%10 + "s").ToArray();
 
+        private static readonly string[] Parts = Enumerable.Range(0,100).Select(n => n/10 + "/" + n%10).ToArray();
+
+        /// <summary>"3/4", from a table; both below 10.</summary>
+        public static string Of(int part, int whole) => Parts[part*10+whole];
+
         /// <summary>mm:ss.hh, rounded to the shown hundredth as on the web; 8 characters.</summary>
         public static void Time(double seconds, char[] into)
         {

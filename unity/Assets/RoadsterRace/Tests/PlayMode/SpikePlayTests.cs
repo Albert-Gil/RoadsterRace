@@ -28,6 +28,8 @@ namespace RoadsterRace.Tests.PlayMode
         private static readonly bool[] Frameworks = { true,false };
         private BootstrapInfo _app;
         private Touchscreen _device;
+        private InputSettings.BackgroundBehavior _background;
+        private InputSettings.EditorInputBehaviorInPlayMode _editor;
 
         private SpikeHost Spike => _app.Spike;
 
@@ -46,7 +48,13 @@ namespace RoadsterRace.Tests.PlayMode
             yield return null;
             _app = Object.FindAnyObjectByType<BootstrapInfo>();
             _app.SendMessage("OnApplicationFocus",true);
+            // Both frameworks ignore touches without focus, which a test process never has. The pads do not need this.
+            _background = InputSystem.settings.backgroundBehavior;
+            _editor = InputSystem.settings.editorInputBehaviorInPlayMode;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             _device = InputSystem.AddDevice<Touchscreen>();
+            new GameObject("UI Toolkit events").AddComponent<UnfocusedEvents>();
         }
 
         [TearDown]
@@ -54,7 +62,35 @@ namespace RoadsterRace.Tests.PlayMode
         {
             Time.captureDeltaTime = 0;
             AssistiveSupport.screenReaderStatusOverride = AssistiveSupport.ScreenReaderStatusOverride.OSDriven;
-            if (_device != null) InputSystem.RemoveDevice(_device);
+            if (_device == null) return;
+            InputSystem.RemoveDevice(_device);
+            InputSystem.settings.backgroundBehavior = _background;
+            InputSystem.settings.editorInputBehaviorInPlayMode = _editor;
+        }
+
+        /// <summary>
+        /// UI Toolkit skips its events while the application has no focus, and no setting changes that (DefaultEventSystem in Unity's
+        /// reference source). This runs the skipped pass. An iPhone app on the screen always has focus.
+        /// </summary>
+        private sealed class UnfocusedEvents : MonoBehaviour
+        {
+            private const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance
+                | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+            private object _events, _always;
+            private System.Reflection.MethodInfo _update;
+
+            private void Awake()
+            {
+                var runtime = typeof(UnityEngine.UIElements.VisualElement).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility",true);
+                _events = runtime.GetProperty("defaultEventSystem",Any).GetValue(null);
+                _update = _events.GetType().GetMethod("Update",Any);
+                _always = System.Enum.Parse(_update.GetParameters()[0].ParameterType,"Always");
+            }
+
+            private void Update()
+            {
+                if (!Application.isFocused) _update.Invoke(_events,new[] { _always });
+            }
         }
 
         private void Touch(int id,Phase phase,Vector2 position) =>
@@ -206,8 +242,9 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         /// <summary>
-        /// Q216 A: racing frames create no garbage. The test's own code is held to that; what each framework adds in the rest of
-        /// the frame is reported for ADR-0013, next to the same frames with its picture switched off.
+        /// Q216 A: racing frames create no garbage. The race moves on before each measured call, so that the clock really changes. In the
+        /// Editor only, TextMesh Pro copies a changed text into a string (TMP_Text.SetCharArray), which takes two allocations.
+        /// Whole frames were compared with Unity's profiler; see ADR-0013.
         /// </summary>
         [UnityTest]
         public IEnumerator TheRacePageCreatesNoGarbage([ValueSource(nameof(Frameworks))] bool toolkit)
@@ -218,54 +255,34 @@ namespace RoadsterRace.Tests.PlayMode
             Time.captureDeltaTime = 1/60f;
             yield return Until(() => _app.Flow.Current == GamePhase.Racing,"the race starts");
             for (int i = 0; i < 60; i++) yield return null;
-            var main = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
-            main.FilterToCurrentThread();
-            using var frame = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory,"GC Allocated In Frame");
-            var report = new List<string>();
-            var own = new List<int>();
-            IEnumerator Measure(string name,bool recharging)
+            Touch(1,Phase.Began,Item("Thrust").Frame().center);
+            Touch(2,Phase.Began,Item("Hop").Frame().center);
+            yield return null;
+            Touch(1,Phase.Ended,Item("Thrust").Frame().center);
+            Touch(2,Phase.Ended,Item("Hop").Frame().center);
+            for (int i = 0; i < 20; i++) yield return null;
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            recorder.FilterToCurrentThread();
+            object kept = null;
+            int Allocations(System.Action action)
             {
-                if (recharging)
-                {
-                    Touch(1,Phase.Began,Item("Thrust").Frame().center);
-                    Touch(2,Phase.Began,Item("Hop").Frame().center);
-                    yield return null;
-                    Touch(1,Phase.Ended,Item("Thrust").Frame().center);
-                    Touch(2,Phase.Ended,Item("Hop").Frame().center);
-                    for (int i = 0; i < 20; i++) yield return null;
-                }
-                var bytes = new List<long>();
-                var counts = new List<int>();
-                for (int i = 0; i < 120; i++)
-                {
-                    main.enabled = false; main.enabled = true;
-                    yield return null;
-                    main.enabled = false;
-                    counts.Add(main.sampleBlockCount);
-                    bytes.Add(frame.LastValue);
-                }
-                counts.Sort(); bytes.Sort();
-                report.Add($"{name}: median {bytes[60]} B and {counts[60]} allocations per frame (10% {bytes[12]} B, 90% {bytes[108]} B)");
+                recorder.enabled = false; recorder.enabled = true;
+                action();
+                recorder.enabled = false;
+                return recorder.sampleBlockCount;
             }
-            var picture = toolkit ? (Behaviour)Object.FindAnyObjectByType<UnityEngine.UIElements.UIDocument>() : Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).First(c => c.isRootCanvas);
-            yield return Measure("clock running",false);
-            yield return Measure("both pads recharging",true);
-            // Our own share of a frame, in frames where no lap, place or tenth is new.
-            for (int i = 0; i < 60; i++)
+            var counts = new List<int>();
+            System.Action update = Spike.Update;
+            for (int i = 0; i < 120; i++)
             {
                 yield return null;
-                main.enabled = false; main.enabled = true;
-                Spike.Update();
-                main.enabled = false;
-                own.Add(main.sampleBlockCount);
+                _app.Race.Update(1/60f);
+                counts.Add(Allocations(update));
             }
-            picture.gameObject.SetActive(false);
-            yield return null;
-            var page = Spike.Screen;
-            yield return Measure("picture off",false);
-            main.CollectFromAllThreads();
-            Debug.Log($"[U3.1.5] {page.Name}: " + string.Join("; ",report) + $"; Spike.Update alone: {own.Sum()} allocations in {own.Count} frames");
-            Assert.AreEqual(0,own.Sum(),string.Join(" ",own));
+            int control = Allocations(() => { for (int i = 0; i < 5; i++) kept = new byte[100]; });
+            recorder.CollectFromAllThreads();
+            Assert.AreEqual(5,control,"the measurement sees deliberate garbage " + kept);
+            Assert.LessOrEqual(counts.Max(),toolkit ? 0 : 2,string.Join(" ",counts));
         }
 
         /// <summary>Screens from UIKit in points: size, then the safe area's insets upright (top, bottom) and on its side (left and right, bottom).</summary>
@@ -375,6 +392,7 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(AccessibilityRole.Header,Node("02 / GRID").role);
             Assert.AreEqual("Driver 1",Node("Driver name").value);
             Assert.IsFalse(SpikeReader.Invoke(Item("LAX circuit, 1313 metres")),"a disabled card does nothing");
+            Assert.IsTrue(SpikeReader.Invoke(Item("Driver name")),"a double tap opens the name field");
             Assert.IsTrue(SpikeReader.Invoke(Item("Hard rivals")));
             Assert.IsTrue((Node("Hard rivals").state & AccessibilityState.Selected) != 0,"the choice is spoken");
             Assert.IsTrue(SpikeReader.Invoke(Item("START RACE")));
@@ -440,16 +458,17 @@ namespace RoadsterRace.Tests.PlayMode
                 {
                     var field = UnityEngine.UIElements.UQueryExtensions.Q<UnityEngine.UIElements.TextField>(Object.FindAnyObjectByType<UnityEngine.UIElements.UIDocument>().rootVisualElement);
                     Assert.IsNotNull(field.focusController.focusedElement,"the tap gives it the keyboard");
-                    field.value = "Ana";
+                    field.value = "José";
                 }
                 else
                 {
                     var field = Object.FindAnyObjectByType<TMPro.TMP_InputField>();
                     Assert.IsTrue(field.isFocused,"the tap gives it the keyboard");
-                    field.text = "Ana";
+                    field.text = "José";
+                    Assert.IsTrue(field.fontAsset.HasCharacters("José Łukasz Zoë Çağla Ñ ß",out List<char> missing),"uGUI's font lacks " + string.Join(" ",missing ?? new List<char>()));
                 }
                 yield return null;
-                Assert.AreEqual("Ana",Item("Driver name").Value());
+                Assert.AreEqual("José",Item("Driver name").Value());
             }
             finally { InputSystem.RemoveDevice(keyboard); }
         }

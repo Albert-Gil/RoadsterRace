@@ -474,8 +474,8 @@ namespace RoadsterRace.Runtime.UI.Spike
             }
             if (changed) _time.SetCharArray(_clock,0,_clock.Length);
             // These change a few times per race, so a new string is fine.
-            if (_shownLap != hud.Lap) _lap.text = (_shownLap = hud.Lap) + "/" + hud.Laps;
-            if (_shownPlace != hud.Place) _place.text = (_shownPlace = hud.Place) + "/" + hud.Cars;
+            if (_shownLap != hud.Lap) _lap.text = SpikeText.Of(_shownLap = hud.Lap,hud.Laps);
+            if (_shownPlace != hud.Place) _place.text = SpikeText.Of(_shownPlace = hud.Place,hud.Cars);
             if (_shownCountdown != hud.Countdown) _countdown.text = (_shownCountdown = hud.Countdown) > 0 ? hud.Countdown.ToString() : "";
             _thrust.Draw(hud.Thrust);
             _hop.Draw(hud.Hop);
