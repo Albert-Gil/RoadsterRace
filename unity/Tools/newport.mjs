@@ -32,7 +32,7 @@ function fixture(path, hash) {
 const { track, derived } = fixture('tracks/coastal-launch.json', '707bdc0b74feb1883fdc9b0329ba7deb35a245cbafa06dce1e4bba9c1e42871a');
 const { gateRules } = fixture('tracks/index.json', '4b560c6133eeced1ffdfc8c8051137c42f0effba9a499a9c7cfff72aeae9230c');
 const race = fixture('races/solo-normal-coastal-launch-1l.json.gz', '7054170878be882cd9b3c0fd0f5e871db257925b917273b9fb9e2589a442b79c');
-const drawing = fixture('drawing/coastal-launch.json.gz', '2ce9c61fb027678252ff5299a689e8ac1f24dad93168b9e211714b445554cbe4');
+const drawing = fixture('drawing/coastal-launch.json.gz', '557aa97b49e803544883fa5fd10449078187d7301f9b45176a34c323cbd1ca2c');
 const clean = drawing.cases.find(c => c.id === 'clean').events;
 const mode = process.argv[2];
 if (mode === '--trace') {

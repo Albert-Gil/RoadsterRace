@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+OI-21 closed 2026-12-23 by Claude Code (Unity), in the U3.1.5 turn: `unity/Tools/newport.mjs` expects the SHA-256 of the drawing recording that `f60b907` made again on 21 December, so `--check` runs to the end again. Every baked file matched; none had to change.
+
 U3.1.4 and U3.1.4.1 implemented and verified 2026-12-23 by Claude Code (Graphics) (former row 1; `8717421`, `4691402`, `f515eaa`, `c83db01`; [evidence](pending/unity-u3-evidence.md#u314-general-venue-baker)): a baker that takes a circuit's scenery from the running web game, with Newport as the first (40 meshes, the same as the web), and a tool that takes the same picture in the web game and in Unity. Same turn: TOOL-03 (`4bee9a6`).
 
 U3.1.2 and U3.1.3 implemented and verified 2026-12-23 by Claude Code (Unity) (former row 1; `a26cbf1`, `b5ac6b2`, `a34a1e4`, `5384b86`; [evidence](pending/unity-u3-evidence.md)): the app shell with its phase machine and the Linux-tested `Game` assembly, and the interactive race session, in which the 34 Solo races give every recorded hash through the press entry for people. A 20 ms stall of the main thread was found and removed (the worker's 8 MB stack). Audit finding F7 closed. Automated evidence only; not yet run on an iPhone.
