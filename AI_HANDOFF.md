@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Netcode) | 2026-12-23 | Queue row 2: NET-03.1.1 (sizes, protocol version 2, server traces) | `tools/duel-audit/**`, `fixtures/net/server/**` (new), `tests/unit/net-*.test.ts`, `dotnet/RoadsterRace.Divergence/**`, one test file in `dotnet/RoadsterRace.Core.Tests/`, `dotnet/README.md`, one entry in `tools/reference-manifest.ts`; records in `AI_HANDOFF.md`, `docs/NET_PROTOCOL_V1.md`, `docs/benchmarks/**`, `docs/plans/PROGRESS.md`, `docs/plans/pending/net-03-1-prototype-server.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
