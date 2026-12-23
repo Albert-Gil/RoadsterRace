@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Graphics) | 2026-12-23 | U3.1.4 + U3.1.4.1: general venue baker piloted on Newport, then repeatable web/Unity captures | `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare.mjs`, `unity/Tools/visual-compare/**`; `unity/Assets/RoadsterRace/`: `Runtime/Venues/**`, `Art/Venues/**`, `Runtime/Newport/**` and `Art/Resources/Newport/**` (Graphics files), `Tests/**`; owner exceptions: `Runtime/App/TestScene.cs` (load the baked venue) and `unity/Tools/newport.mjs` (stop baking `Island.bytes`); `unity/README.md`, `docs/**` for the records |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
