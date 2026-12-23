@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| ChatGPT/Codex (PM) | 2026-12-23 | U3 planning amendment: owner-approved acceleration and Claude effort window through Jan 4 | `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/native-unity-migration.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
