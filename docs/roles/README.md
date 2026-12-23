@@ -9,6 +9,8 @@ Roles exist to keep each session small and focused: read your role file plus the
 when needed. Role knowledge lives in these files and in the canonical docs, not in long chats. Start a new session
 for each item; close it after the handoff.
 
+Every role loads its skills and plugins before planning: [Load skills first](../ai/tool-routing.md#load-skills-first).
+
 ## Roster
 
 | Role | File | Owns (may edit) | Canonical docs |

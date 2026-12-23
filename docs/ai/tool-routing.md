@@ -18,6 +18,37 @@ tool set. The turn, claim, review and after-U6 rules in [`AGENTS.md`](../../AGEN
   `.claude/settings.json` and `.claude/hooks/block-dangerous.mjs`.
 - Claude Code keeps using the `explore` and `test-runner` helpers; no agent teams.
 
+## Load skills first
+
+Owner rule, 2026-12-23 (TOOL-03). It applies to every agent, role and turn, whether or not the owner names a skill.
+
+1. **When:** before proposing the plan, and again when the work changes kind (for example from baking to shaders, or from
+   code to screenshots). After a context summary, reload any skill still in use whose text is gone.
+2. **Choose:** take the row for your role below, then check the session's own skill list for a closer match. Load every
+   skill that fits the work and none that does not. For any Unity work start with the `unity:using-unity` index.
+3. **Load, do not recall:** invoke the skill (Claude Code: the Skill tool; Codex: `$skill`), then read the reference files
+   it names for the step at hand. Mentioning a skill is not using it.
+4. **Order of authority:** the owner, then `AGENTS.md`, the approved plan and the project's docs, then the skill. A skill
+   never authorizes an install, a login, a push, a new package, a redesign or a file outside the role.
+5. **If one is missing or switched off:** use the fallback in the routing matrix and tell the owner which one was needed.
+   Only the owner turns plugins on.
+6. **Record it:** the plan names the skills it will use; the handoff names the skills loaded and what they changed.
+
+| Role | Load for the work | Add when the task includes it |
+| --- | --- | --- |
+| All, Unity work | `unity:using-unity`, `unity-cli`, `unity-pipeline` | `unity-package-management` (packages), `generate-editor-search-query` (finding assets) |
+| Graphics | `light-scene` (light, materials, custom shaders, sky, cost), `craft-game-floors` (art direction and visual scorecard) | `urp-postprocessing` (Volumes, bloom, tone), `shader-graph-create-custom-node`, `validate-urp-render-graph-renderer-feature`, `import-and-optimize-cad-models` or `transform-cli` (3D source files) |
+| UX/UI | `create-ui`, `craft-game-floors` (game shell and feel) | `optimize-text-mesh-pro` (TextMeshPro), `localize-unity-project` (languages) |
+| Developer | `craft-game-floors` (playable loop, feel, sound) when it is Unity gameplay | `optimize-audio`, `route-audio-to-mixer-groups`, `instrument-game-telemetry` (COM-01 only) |
+| Netcode | `build-multiplayer-game`, as reference only: our protocol is custom | `security-review` for `server/` changes |
+| Unity | `project-auditor-fixes` for audits | `optimize-audio`, `optimize-text-mesh-pro`, `manage-cloud-build` (owner approval first) |
+| PM | `unity:using-unity` when writing a Unity row, so that the row names its skills | `dataviz` (dashboards and charts) |
+| Reviewer | `code-review` | `security-review`, and the skill of the area under review |
+| Any, web client | `run` (start and drive the app) | `claude-in-chrome` before any Chrome tool |
+
+`docs/ART_DIRECTION.md` is the art bible that `craft-game-floors` asks for: do not write another. Skills that assume a new
+game (`new-unity-project`, the live-service floors) do not apply here.
+
 ## What is switched on in RoadsterRace sessions
 
 | Where | Setting | Effect |
@@ -77,7 +108,7 @@ Agents follow the role and preferred agent in the [Next queue](../plans/PROGRESS
 | U1.2, U1.2.1, U1.2.2, U1.3, U1.4 | Unity (Claude Code) | `unity` plugin: `unity-cli`, `new-unity-project`, `unity-pipeline`, `project-auditor-fixes`; Unity CLI for batch builds and tests | Editor by hand; CoplayDev MCP; Xcode tooling on macOS (hosted Xcode-only for U1.2.2) |
 | U1.5 | Graphics (Codex) | `urp-postprocessing`, `light-scene`, `migrate-birp-to-urp` (reference) | Claude Code with the same plugin |
 | U1.6, U2 | Netcode, Developer (Claude Code) | pure C# + `dotnet test`; `csharp-lsp` | Unity CLI test runner |
-| U3 | Unity (Claude Code), UX/UI (Codex), Graphics (Codex), Developer (Codex) | [U3 plan](../plans/pending/unity-u3-delivery.md) names agent, effort and folders per task (Q200 A). `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`; parity only, no redesign | Editor by hand |
+| U3 | Unity (Claude Code), UX/UI (Codex), Graphics (Codex), Developer (Codex) | [U3 plan](../plans/pending/unity-u3-delivery.md) names agent, effort and folders per task (Q200 A). Skills by role: [Load skills first](#load-skills-first). `create-ui`, `optimize-text-mesh-pro`, `optimize-audio`, `route-audio-to-mixer-groups`; parity only, no redesign | Editor by hand |
 | U4 (NET-02 onward) | Netcode (Claude Code) | pure C#, `csharp-lsp`; Unity's `build-multiplayer-game` as reference only (our design is custom) | — |
 | U5 | Unity + Owner | Xcode tooling on the Mac; `manage-cloud-build` only if the owner approves Unity Build Automation cost | owner's Mac |
 | U6 | Developer, PM | repo tools | — |

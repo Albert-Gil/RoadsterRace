@@ -9,4 +9,5 @@ Take one approved item on main. Stop if another agent holds the turn. Never merg
 Publish a claim-only commit based on the exact fetched head (or give the owner a claim-only bundle). Verify GitHub shows your claim before work.
 Stay within the row's file list. Run the role checks and distinguish device evidence from automated results.
 Publish the work and release commits (or return them as bundles) with a short handoff. Verify GitHub shows holder none before reporting release.
-Tools and skills: follow docs/ai/tool-routing.md; the repo checks stay the gates; no installs, tokens or logins without the owner.
+Skills and plugins: before the plan, and again when the work changes kind, load the ones that fit the task without being asked ("Load skills first" in docs/ai/tool-routing.md, row: Unity). Name them in the plan and the handoff.
+Tools: follow docs/ai/tool-routing.md; the repo checks stay the gates; no installs, tokens or logins without the owner.

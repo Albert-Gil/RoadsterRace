@@ -26,6 +26,9 @@ These rules apply to every agent; the product rules below them still apply in fu
   in [`docs/OPEN_ISSUES.md`](docs/OPEN_ISSUES.md); independent reviews in [`docs/reviews/`](docs/reviews/README.md);
   AI tools, plugins, skills and per-phase routing in [`docs/ai/tool-routing.md`](docs/ai/tool-routing.md).
   Update the matching file in the same commit as the change; do not create parallel trackers.
+- **Load skills and plugins first (owner 2026-12-23, TOOL-03):** before the plan, and again when the work changes kind,
+  load the skills and plugins that fit the task, without waiting to be asked. Follow
+  [Load skills first](docs/ai/tool-routing.md#load-skills-first), which lists them by role and kind of work.
 - **Keep `AGENTS.md` at or below 32 KiB:** put a new venue or feature rule in its doc's binding section with a one-line
   linked entry under **Venue and milestone rules**, not here (owner Q82, 2026-12-13).
 - **Documentation and usage efficiency:** Start with the required rules and current handoff. Use targeted searches,
