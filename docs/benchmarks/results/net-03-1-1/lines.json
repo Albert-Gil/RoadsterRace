@@ -1,0 +1,652 @@
+{
+ "corpus": [
+  {
+   "id": "canyon-south-rim-1p-1l",
+   "seats": 1,
+   "seconds": 41.93333333333333,
+   "points": 721,
+   "json": 37966,
+   "float64": 23097,
+   "packed": 7369,
+   "startJson": 38195,
+   "startFloat64": 23326
+  },
+  {
+   "id": "canyon-south-rim-2p-1l",
+   "seats": 2,
+   "seconds": 66.3,
+   "points": 1420,
+   "json": 74735,
+   "float64": 45489,
+   "packed": 14205,
+   "startJson": 74964,
+   "startFloat64": 45718
+  },
+  {
+   "id": "canyon-south-rim-4p-1l",
+   "seats": 4,
+   "seconds": 57.35,
+   "points": 2862,
+   "json": 150602,
+   "float64": 91681,
+   "packed": 28901,
+   "startJson": 150831,
+   "startFloat64": 91910
+  },
+  {
+   "id": "canyon-south-rim-6p-1l",
+   "seats": 6,
+   "seconds": 55.18333333333333,
+   "points": 4304,
+   "json": 226497,
+   "float64": 137873,
+   "packed": 43613,
+   "startJson": 226726,
+   "startFloat64": 138102
+  },
+  {
+   "id": "capitan-yosemite-1p-1l",
+   "seats": 1,
+   "seconds": 41.083333333333336,
+   "points": 610,
+   "json": 32894,
+   "float64": 19545,
+   "packed": 6621,
+   "startJson": 33123,
+   "startFloat64": 19774
+  },
+  {
+   "id": "capitan-yosemite-2p-1l",
+   "seats": 2,
+   "seconds": 34.18333333333333,
+   "points": 1128,
+   "json": 60090,
+   "float64": 36145,
+   "packed": 12493,
+   "startJson": 60319,
+   "startFloat64": 36374
+  },
+  {
+   "id": "capitan-yosemite-4p-1l",
+   "seats": 4,
+   "seconds": 56.833333333333336,
+   "points": 2348,
+   "json": 125894,
+   "float64": 75233,
+   "packed": 25749,
+   "startJson": 126123,
+   "startFloat64": 75462
+  },
+  {
+   "id": "capitan-yosemite-6p-1l",
+   "seats": 6,
+   "seconds": 41.75,
+   "points": 3568,
+   "json": 191675,
+   "float64": 114321,
+   "packed": 38997,
+   "startJson": 191904,
+   "startFloat64": 114550
+  },
+  {
+   "id": "coastal-launch-1p-1l",
+   "seats": 1,
+   "seconds": 20.766666666666666,
+   "points": 269,
+   "json": 14903,
+   "float64": 8633,
+   "packed": 3625,
+   "startJson": 15130,
+   "startFloat64": 8860
+  },
+  {
+   "id": "coastal-launch-2p-1l-hazard",
+   "seats": 2,
+   "seconds": 23.966666666666665,
+   "points": 538,
+   "json": 29826,
+   "float64": 17265,
+   "packed": 6753,
+   "startJson": 30053,
+   "startFloat64": 17492
+  },
+  {
+   "id": "coastal-launch-2p-1l",
+   "seats": 2,
+   "seconds": 30.933333333333334,
+   "points": 538,
+   "json": 29791,
+   "float64": 17265,
+   "packed": 7225,
+   "startJson": 30018,
+   "startFloat64": 17492
+  },
+  {
+   "id": "coastal-launch-3p-1l",
+   "seats": 3,
+   "seconds": 30.533333333333335,
+   "points": 807,
+   "json": 44692,
+   "float64": 25897,
+   "packed": 10849,
+   "startJson": 44919,
+   "startFloat64": 26124
+  },
+  {
+   "id": "coastal-launch-4p-1l",
+   "seats": 4,
+   "seconds": 25.316666666666666,
+   "points": 1076,
+   "json": 59566,
+   "float64": 34529,
+   "packed": 14473,
+   "startJson": 59793,
+   "startFloat64": 34756
+  },
+  {
+   "id": "coastal-launch-4p-2l",
+   "seats": 4,
+   "seconds": 44.71666666666667,
+   "points": 1076,
+   "json": 59566,
+   "float64": 34529,
+   "packed": 14473,
+   "startJson": 59793,
+   "startFloat64": 34756
+  },
+  {
+   "id": "coastal-launch-5p-1l",
+   "seats": 5,
+   "seconds": 30.933333333333334,
+   "points": 1345,
+   "json": 74451,
+   "float64": 43161,
+   "packed": 18097,
+   "startJson": 74678,
+   "startFloat64": 43388
+  },
+  {
+   "id": "coastal-launch-6p-1l",
+   "seats": 6,
+   "seconds": 31.533333333333335,
+   "points": 1614,
+   "json": 89344,
+   "float64": 51793,
+   "packed": 21693,
+   "startJson": 89571,
+   "startFloat64": 52020
+  },
+  {
+   "id": "golden-gate-1p-1l",
+   "seats": 1,
+   "seconds": 33.7,
+   "points": 421,
+   "json": 18113,
+   "float64": 13497,
+   "packed": 5001,
+   "startJson": 18337,
+   "startFloat64": 13721
+  },
+  {
+   "id": "golden-gate-2p-1l",
+   "seats": 2,
+   "seconds": 39.93333333333333,
+   "points": 868,
+   "json": 37492,
+   "float64": 27825,
+   "packed": 9645,
+   "startJson": 37716,
+   "startFloat64": 28049
+  },
+  {
+   "id": "golden-gate-3p-1l",
+   "seats": 3,
+   "seconds": 36.36666666666667,
+   "points": 1289,
+   "json": 55579,
+   "float64": 41321,
+   "packed": 14681,
+   "startJson": 55803,
+   "startFloat64": 41545
+  },
+  {
+   "id": "golden-gate-4p-1l",
+   "seats": 4,
+   "seconds": 40.28333333333333,
+   "points": 1710,
+   "json": 73666,
+   "float64": 54817,
+   "packed": 19705,
+   "startJson": 73890,
+   "startFloat64": 55041
+  },
+  {
+   "id": "golden-gate-5p-1l",
+   "seats": 5,
+   "seconds": 51.38333333333333,
+   "points": 2131,
+   "json": 91777,
+   "float64": 68313,
+   "packed": 24745,
+   "startJson": 92001,
+   "startFloat64": 68537
+  },
+  {
+   "id": "golden-gate-6p-1l",
+   "seats": 6,
+   "seconds": 40.483333333333334,
+   "points": 2552,
+   "json": 109867,
+   "float64": 81809,
+   "packed": 29745,
+   "startJson": 110091,
+   "startFloat64": 82033
+  },
+  {
+   "id": "la-nights-1p-1l",
+   "seats": 1,
+   "seconds": 46.71666666666667,
+   "points": 624,
+   "json": 28247,
+   "float64": 19993,
+   "packed": 6353,
+   "startJson": 28469,
+   "startFloat64": 20215
+  },
+  {
+   "id": "la-nights-2p-1l",
+   "seats": 2,
+   "seconds": 47.96666666666667,
+   "points": 1142,
+   "json": 52185,
+   "float64": 36593,
+   "packed": 12101,
+   "startJson": 52407,
+   "startFloat64": 36815
+  },
+  {
+   "id": "la-nights-4p-1l",
+   "seats": 4,
+   "seconds": 47.083333333333336,
+   "points": 2390,
+   "json": 108678,
+   "float64": 76577,
+   "packed": 24749,
+   "startJson": 108900,
+   "startFloat64": 76799
+  },
+  {
+   "id": "la-nights-6p-1l",
+   "seats": 6,
+   "seconds": 48.31666666666667,
+   "points": 3638,
+   "json": 165134,
+   "float64": 116561,
+   "packed": 37429,
+   "startJson": 165356,
+   "startFloat64": 116783
+  },
+  {
+   "id": "lax-1p-1l",
+   "seats": 1,
+   "seconds": 56.4,
+   "points": 1102,
+   "json": 50672,
+   "float64": 35289,
+   "packed": 9073,
+   "startJson": 50888,
+   "startFloat64": 35505
+  },
+  {
+   "id": "lax-2p-1l",
+   "seats": 2,
+   "seconds": 73.73333333333333,
+   "points": 2152,
+   "json": 99193,
+   "float64": 68913,
+   "packed": 18185,
+   "startJson": 99409,
+   "startFloat64": 69129
+  },
+  {
+   "id": "lax-4p-1l",
+   "seats": 4,
+   "seconds": 67.76666666666667,
+   "points": 4356,
+   "json": 200473,
+   "float64": 139489,
+   "packed": 36405,
+   "startJson": 200689,
+   "startFloat64": 139705
+  },
+  {
+   "id": "lax-6p-1l",
+   "seats": 6,
+   "seconds": 67.98333333333333,
+   "points": 6560,
+   "json": 301797,
+   "float64": 210065,
+   "packed": 54801,
+   "startJson": 302013,
+   "startFloat64": 210281
+  },
+  {
+   "id": "orbital-launchyard-1p-1l",
+   "seats": 1,
+   "seconds": 25.916666666666668,
+   "points": 399,
+   "json": 20408,
+   "float64": 12793,
+   "packed": 5065,
+   "startJson": 20639,
+   "startFloat64": 13024
+  },
+  {
+   "id": "orbital-launchyard-2p-1l",
+   "seats": 2,
+   "seconds": 43.6,
+   "points": 792,
+   "json": 40243,
+   "float64": 25393,
+   "packed": 10385,
+   "startJson": 40474,
+   "startFloat64": 25624
+  },
+  {
+   "id": "orbital-launchyard-4p-1l",
+   "seats": 4,
+   "seconds": 39.65,
+   "points": 1590,
+   "json": 80989,
+   "float64": 50977,
+   "packed": 20501,
+   "startJson": 81220,
+   "startFloat64": 51208
+  },
+  {
+   "id": "orbital-launchyard-6p-1l",
+   "seats": 6,
+   "seconds": 43.95,
+   "points": 2388,
+   "json": 121786,
+   "float64": 76561,
+   "packed": 30633,
+   "startJson": 122017,
+   "startFloat64": 76792
+  },
+  {
+   "id": "san-diego-fleet-1p-1l",
+   "seats": 1,
+   "seconds": 36.36666666666667,
+   "points": 624,
+   "json": 35869,
+   "float64": 19993,
+   "packed": 5585,
+   "startJson": 36097,
+   "startFloat64": 20221
+  },
+  {
+   "id": "san-diego-fleet-2p-1l",
+   "seats": 2,
+   "seconds": 40.53333333333333,
+   "points": 1120,
+   "json": 64379,
+   "float64": 35889,
+   "packed": 10241,
+   "startJson": 64607,
+   "startFloat64": 36117
+  },
+  {
+   "id": "san-diego-fleet-4p-1l",
+   "seats": 4,
+   "seconds": 40.55,
+   "points": 2368,
+   "json": 136058,
+   "float64": 75873,
+   "packed": 21425,
+   "startJson": 136286,
+   "startFloat64": 76101
+  },
+  {
+   "id": "san-diego-fleet-6p-1l",
+   "seats": 6,
+   "seconds": 47.71666666666667,
+   "points": 3616,
+   "json": 207774,
+   "float64": 115857,
+   "packed": 32609,
+   "startJson": 208002,
+   "startFloat64": 116085
+  },
+  {
+   "id": "santa-monica-1p-1l",
+   "seats": 1,
+   "seconds": 48.916666666666664,
+   "points": 576,
+   "json": 28456,
+   "float64": 18457,
+   "packed": 6421,
+   "startJson": 28681,
+   "startFloat64": 18682
+  },
+  {
+   "id": "santa-monica-2p-1l",
+   "seats": 2,
+   "seconds": 55.68333333333333,
+   "points": 1152,
+   "json": 56888,
+   "float64": 36913,
+   "packed": 12837,
+   "startJson": 57113,
+   "startFloat64": 37138
+  },
+  {
+   "id": "santa-monica-4p-1l",
+   "seats": 4,
+   "seconds": 41.416666666666664,
+   "points": 2304,
+   "json": 113818,
+   "float64": 73825,
+   "packed": 25657,
+   "startJson": 114043,
+   "startFloat64": 74050
+  },
+  {
+   "id": "santa-monica-6p-1l",
+   "seats": 6,
+   "seconds": 44.016666666666666,
+   "points": 3456,
+   "json": 170670,
+   "float64": 110737,
+   "packed": 38545,
+   "startJson": 170895,
+   "startFloat64": 110962
+  },
+  {
+   "id": "snowy-tahoe-1p-1l",
+   "seats": 1,
+   "seconds": 28.083333333333332,
+   "points": 476,
+   "json": 25697,
+   "float64": 15257,
+   "packed": 5177,
+   "startJson": 25921,
+   "startFloat64": 15481
+  },
+  {
+   "id": "snowy-tahoe-2p-1l",
+   "seats": 2,
+   "seconds": 38.68333333333333,
+   "points": 903,
+   "json": 48181,
+   "float64": 28945,
+   "packed": 9889,
+   "startJson": 48405,
+   "startFloat64": 29169
+  },
+  {
+   "id": "snowy-tahoe-4p-1l",
+   "seats": 4,
+   "seconds": 39.7,
+   "points": 1855,
+   "json": 99554,
+   "float64": 59457,
+   "packed": 20257,
+   "startJson": 99778,
+   "startFloat64": 59681
+  },
+  {
+   "id": "snowy-tahoe-6p-1l",
+   "seats": 6,
+   "seconds": 45.21666666666667,
+   "points": 2807,
+   "json": 150942,
+   "float64": 89969,
+   "packed": 30661,
+   "startJson": 151166,
+   "startFloat64": 90193
+  }
+ ],
+ "drawn": [
+  {
+   "id": "canyon-south-rim pauses-resting-finger",
+   "points": 844,
+   "json": 20127,
+   "float64": 27033,
+   "packed": 19525
+  },
+  {
+   "id": "canyon-south-rim loose-human",
+   "points": 523,
+   "json": 13204,
+   "float64": 16761,
+   "packed": 12889
+  },
+  {
+   "id": "capitan-yosemite pauses-resting-finger",
+   "points": 833,
+   "json": 20907,
+   "float64": 26681,
+   "packed": 19341
+  },
+  {
+   "id": "capitan-yosemite loose-human",
+   "points": 507,
+   "json": 12985,
+   "float64": 16249,
+   "packed": 12289
+  },
+  {
+   "id": "coastal-launch pauses-resting-finger",
+   "points": 783,
+   "json": 19525,
+   "float64": 25081,
+   "packed": 18609
+  },
+  {
+   "id": "coastal-launch loose-human",
+   "points": 464,
+   "json": 11737,
+   "float64": 14873,
+   "packed": 11193
+  },
+  {
+   "id": "golden-gate pauses-resting-finger",
+   "points": 793,
+   "json": 18965,
+   "float64": 25401,
+   "packed": 17429
+  },
+  {
+   "id": "golden-gate loose-human",
+   "points": 481,
+   "json": 11976,
+   "float64": 15417,
+   "packed": 11705
+  },
+  {
+   "id": "la-nights pauses-resting-finger",
+   "points": 835,
+   "json": 19809,
+   "float64": 26745,
+   "packed": 18433
+  },
+  {
+   "id": "la-nights loose-human",
+   "points": 509,
+   "json": 12972,
+   "float64": 16313,
+   "packed": 12361
+  },
+  {
+   "id": "lax pauses-resting-finger",
+   "points": 900,
+   "json": 21740,
+   "float64": 28825,
+   "packed": 19593
+  },
+  {
+   "id": "lax loose-human",
+   "points": 580,
+   "json": 14758,
+   "float64": 18585,
+   "packed": 14245
+  },
+  {
+   "id": "orbital-launchyard pauses-resting-finger",
+   "points": 791,
+   "json": 19185,
+   "float64": 25337,
+   "packed": 18765
+  },
+  {
+   "id": "orbital-launchyard loose-human",
+   "points": 477,
+   "json": 11639,
+   "float64": 15289,
+   "packed": 11753
+  },
+  {
+   "id": "san-diego-fleet pauses-resting-finger",
+   "points": 835,
+   "json": 21577,
+   "float64": 26745,
+   "packed": 20677
+  },
+  {
+   "id": "san-diego-fleet loose-human",
+   "points": 510,
+   "json": 13192,
+   "float64": 16345,
+   "packed": 12441
+  },
+  {
+   "id": "santa-monica pauses-resting-finger",
+   "points": 824,
+   "json": 20337,
+   "float64": 26393,
+   "packed": 19081
+  },
+  {
+   "id": "santa-monica loose-human",
+   "points": 501,
+   "json": 12751,
+   "float64": 16057,
+   "packed": 12165
+  },
+  {
+   "id": "snowy-tahoe pauses-resting-finger",
+   "points": 800,
+   "json": 19870,
+   "float64": 25625,
+   "packed": 19577
+  },
+  {
+   "id": "snowy-tahoe loose-human",
+   "points": 488,
+   "json": 12054,
+   "float64": 15641,
+   "packed": 11921
+  }
+ ]
+}

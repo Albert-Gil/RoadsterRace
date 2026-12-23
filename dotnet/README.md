@@ -161,8 +161,9 @@ ticks as bytes and restores it into a race built from the same lines, circuit, l
 everything `stateHash` v1 covers ([protocol section 8](../docs/NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1)),
 plus each car's CPU pace limit, which the hash leaves out but the next steps read. `Restore` checks length, version,
 circuit, seats, laps, checksum, exact length and state hash before it changes anything, and throws `FormatException`
-otherwise. The checksum finds damage, not forgery. It does not carry the wire message's `acks` or `pending`, and the
-[protocol](../docs/NET_PROTOCOL_V1.md) still sends `state` as JSON: NET-03.1 decides whether to carry these bytes.
+otherwise. The checksum finds damage, not forgery. It does not carry the wire message's `acks` or `pending`. Protocol
+version 2 sends these bytes as the base64 text of [`checkpoint.state`](../docs/NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1) (NET-03.1.1).
+A new layout therefore also needs a new protocol version.
 
 **Layout, version 1** (little-endian):
 
@@ -178,6 +179,10 @@ otherwise. The checksum finds damage, not forgery. It does not carry the wire me
 The usual value is what most cars hold, for example the car tick equals the race tick and `time` equals `tick * dt`. The
 field order is the single list in `CompactCheckpoint.Car`, which both writes and reads; changing it, the table or a
 usual value needs a new version.
+
+**Sizes and examples (NET-03.1.1).** `checkpoints --in DIR` replays the six-lap races that `tools/duel-audit/measure-net-sizes.mjs` writes and reports every scheduled
+checkpoint's size ([results](../docs/benchmarks/2026-12-23-net-03-1-1-sizes.md)). `checkpoints --race ID --tick N --out FILE` writes the state behind the protocol examples
+([`fixtures/net/server`](../fixtures/net/server/README.md)), which `ProtocolExampleTests` restores.
 
 ## Shared math (U2.R.1, Q146)
 
