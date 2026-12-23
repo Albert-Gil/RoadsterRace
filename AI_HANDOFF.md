@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Unity) | 2026-12-23 | U2.1-G.3: record the result of the iPhone gameplay gate | `docs/benchmarks/2026-12-23-u2-1-g-gate.md`, `docs/benchmarks/results/u2-1-g/`, `docs/benchmarks/README.md`, `docs/plans/pending/unity-u2-evidence.md`, `docs/plans/pending/unity-u2-delivery.md`, `docs/plans/PROGRESS.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
