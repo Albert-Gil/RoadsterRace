@@ -1,0 +1,29 @@
+{
+  "tier": "Medium",
+  "views": [
+    {
+      "circuit": "coastal-launch", "name": "newport-course", "phase": "scenery",
+      "about": "Whole course in portrait: the U1.5 camera",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [219.2054, 430.4533, 0.307569], "target": [-203.4126, -475.8547, 0.307569]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-start", "phase": "scenery",
+      "about": "Start line, gantry sign, clubhouse and garden walls",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [-78, 34, -92], "target": [-10, 1, -14]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-harbour", "phase": "scenery",
+      "about": "Grandstand, shore, piers and boats",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [30, 46, 146], "target": [-52, 0, 34]
+    },
+    {
+      "circuit": "snowy-tahoe", "name": "tahoe-course", "phase": "scenery",
+      "about": "Whole course in portrait: the U1.5 camera. Shows that Tahoe does not change",
+      "width": 1284, "height": 2778, "fov": 0.3,
+      "eye": [586.4001, 1202.286, 10.94698], "target": [163.7821, 295.978, 10.94698]
+    }
+  ]
+}

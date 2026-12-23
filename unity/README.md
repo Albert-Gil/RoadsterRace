@@ -100,6 +100,27 @@ must stay out a reason in `exclusions`. The bake checks every motion against the
 - `Venues/Surface.shader` repeats the web game's light and colour arithmetic on the web's own numbers. Pictures are therefore imported without sRGB.
 - `VenueMotion.ReducedMotion` holds all scenery still, as the web does when the player asks for less motion. No screen sets it yet.
 
+## Web and Unity side by side (U3.1.4.1)
+
+[`visual-compare.mjs`](Tools/visual-compare.mjs) takes the same view of a circuit in the web game and in Unity and joins the two pictures. The views are in
+[`views.json`](Tools/visual-compare/views.json): circuit, camera, size, Medium tier and phase. The owner judges the pictures (Q202 A); the tool only
+refuses a picture that is missing, blank or frozen, or a pair that does not show the same thing. Baked scenery must also have the same
+parts and triangle counts as the running web game.
+
+```powershell
+Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
+$env:WEBGL_BACKEND = 'd3d11'
+node unity\Tools\visual-compare.mjs --set after                                   # all views, web and Unity, joined
+node unity\Tools\visual-compare.mjs --set after --only newport-start --source unity
+node unity\Tools\visual-compare.mjs --set after --source join --against before     # adds the Unity picture of an earlier set
+node --test unity\Tools\visual-compare\checks.test.mjs
+Get-ChildItem artifacts\visual-compare\after\*-pair.png                            # the joined pictures
+```
+
+It opens the Unity Editor and closes it again. If the project is already open it uses that Editor and leaves it open, but refuses when Play Mode is running
+or the scene has unsaved changes. Only the scenery phase works so far: Unity has no drawing or racing screen before U3.2, and a view that
+asks for one is refused. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
+
 ## NET-02.3.2 full-corpus run
 
 [Plan](../docs/plans/pending/unity-u2-delivery.md#net-0232-full-corpus-run-on-the-iphone) ·
