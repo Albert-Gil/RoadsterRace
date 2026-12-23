@@ -195,3 +195,73 @@ Automated evidence only: no iPhone, no VoiceOver. Choice: [ADR-0013](../../adr/0
 - **Not in session A:** racing speed on Capitan Yosemite, the heaviest circuit. The note above still stands.
 - **Runs that failed before the clean one.** In an open Editor 31 of 45 passed and without a window 37 of 47, both mainly for the lost focus above. One export was stopped because the PC had too little memory; it
   went through after iCloud Photos (4.35 GB) was closed. The next gave 45 of 47: a test read the runs that earlier tests had left in the diagnostics record. It now reads only its own.
+
+## U3.2.1 Drawing a lap
+
+Implemented and verified 2026-12-23 by Claude Code (Unity), `1a92f9b`. Automated evidence only, no iPhone.
+
+- **Same answers as the web.** All recorded drawing vectors match bit for bit: the state after every call, sectors, sector count, Example line, cut-off lines, ramp warnings and the
+  table behind them. Every U0.4 drawing gives the recorded accept or reject and message.
+- **One intended difference (`PAR-071`, Q58 A, Q234 A).** A rejected line that ran backwards for at least a quarter of the lap says "Draw the way the big arrows in the start box point. Try the
+  other direction.", also in phone sectors. The web gives another reason, or none in phone sectors. A line that only starts backwards keeps the web's message.
+- **No second copy of the rules.** `Core/Host/DrawingQueries.cs` is the one new file in Core. It answers with the closed code's own gate, course and constants.
+- **Do the tests notice a fault?** Five faults put in on purpose: three were found, one showed a gap that a new test closes, one changes nothing that can be observed.
+
+## U3.2.2 Camera and framing
+
+Implemented and verified 2026-12-23 by Claude Code (Unity), `a23da98`. Automated evidence only, no iPhone.
+
+- **Race camera.** All 82 recorded vectors within 1e-9: pinch, buttons, wheel, reset, shared view of several cars.
+- **Fixed view.** Compared with 50 views read from the running web game (35 of them phone sectors): phone cameras within 1 mm, touches on the road within 2 cm. At 1366 x 1024 the web's own camera is
+  up to 0.14 m off, because the browser rounds the size of the picture.
+- **iPhone sizes, Editor only.** On 11 sizes in both orientations, road, start box and jumps of all ten circuits stay inside the safe rectangle with the 20-point margin. The sizes are in the test, not in
+  Unity's Device Simulator window: that needs a package that the owner decided not to install.
+- **Turning the phone.** The camera announces it before the view changes, and a test cancels the stroke there. The drawing screen (U3.2.6) must make that connection in the app.
+- **The web has a fault that Unity does not copy**, [OI-22](../../OPEN_ISSUES.md): its fixed view moves the course toward the larger of the top and bottom margins, up to 28 points on an iPhone. The
+  comparison above swaps the two margins to match it.
+- **Eight faults put in on purpose:** five were found, two showed gaps that new tests close, one (a height limit in the search for hidden road) changes nothing on today's circuits.
+
+## U3.2.3 Sound and preferences
+
+Implemented and verified 2026-12-23 by Claude Code (Unity), `59c9840` and `4f00454` (a test). Automated evidence only: nobody has listened to it, and it has not run on an iPhone.
+
+- **Each race event plays its cue once.** Recorded races on six circuits, at 60 and at 20 frames a second, contain all 12 kinds of event. The number of cues matches a separate count
+  under the web's rule that a cue does not repeat within its short pause. A countdown has three beats and a start, also after a pause and a restart. As in the web's `main.ts`, the events of all cars are heard.
+- **Levels.** Motor, tyres, sand and ambience have the web's levels on asphalt, dirt and snow; music plays only in menus and results; a pause is silent at once. No garbage in any frame of a race.
+- **Sound files.** 29 clips, 5.0 MB. Lengths are exact and loops have no gap ([what differs from the web](../../AUDIO_INTEGRATION.md#unity-u323-2026-12-23)). 2.1 MB of them stay decoded in memory.
+- **Preferences.** 94 recorded cases, damaged and old files among them, are read as on the web. They survive a cold start, on .NET and on Unity's own runtime. An interrupted write leaves the old or the new
+  file. Difficulty and the Sound switch last until the app closes, as on the web.
+- **Auto graphics** starts at Medium on an iPhone and High on an iPad and only steps down. It asks for a step; the app must apply it outside a race (U3.2.7).
+- **Do the tests notice a fault?** Eight faults in the save code: seven were found, one showed a gap that a new test closes. Four in the sound code: a cue that repeats without a pause, a beat in every frame and an old race that is still heard were
+  found; switching sound off without stopping the cue that plays was not, and `4f00454` adds a test for it.
+
+### Checks for U3.2.1 to U3.2.3
+
+- **Clean import and all Unity tests** on `59c9840` (`hybrid-5ixlv5v6`): EditMode 189, PlayMode 54, none failed or skipped, and no imported file changed. `4f00454` changes only one PlayMode test file; its
+  six sound tests passed in the working project.
+- **iOS export: not completed.** Claude Code stopped it because the PC ran low on memory, at step 2,596 of 2,612. Its log has no compile error up to there, but that is not a pass and there is no archive.
+  It was an extra, not one of the agreed checks. Run it before the next hosted build, with other programs closed.
+- **.NET:** 313 tests and 80 recorded races with 0 divergences, on Windows x64 (`59c9840`) and on Linux x64 and arm64 (`4f00454`, [run 51428923529](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51428923529)).
+- **Skipped:** `pnpm typecheck`, `test` and `build` (Q200 A: only `unity/Assets/**`, `dotnet/**` and documents changed).
+
+### For the tasks that build on them
+
+- **Nothing of this is visible or audible in the app yet.** The test scene keeps its own camera, drawing and three test sounds until U3.2.6 and U3.2.7 connect the parts below.
+- **U3.2.7: the fixed view of Tahoe and Yosemite is slow to calculate**, 33 to 77 ms on .NET and 1.4 to 1.8 s in the Editor. It is kept per screen size. Not measured on an iPhone. Calculate both orientations while
+  loading, or the first turn of the phone stalls. Newport has no such terrain.
+- **U3.2.7: three sounds exist twice**, in `Art/Resources/Newport` for the test scene and in `Art/Audio`. Delete the first with the test scene.
+- **Session B:** listen to the loudest cues against the music and the motor. The web softens them, Unity does not.
+
+| Part | What it does |
+| --- | --- |
+| `Game/Drawing/DrawingSession.cs` | One drawing turn, whole lap or phone sectors. `End` returns either a `CompileRequest` for the worker or a message; give the worker's result to `Accept` |
+| `Game/Drawing/PartialLine.cs`, `RampWarnings.cs` | Completes a cut-off line; warns about ramps taken too slowly |
+| `Core/Host/DrawingQueries.cs` | The start box, course position and Example line, asked from Core |
+| `Runtime/Camera/CourseCamera.cs` | The Unity camera: `SetScreen` for size and safe area, `Show` for a sector, `Follow` or `Share` while racing, `Ground` from a touch to the course. `Turning` fires before the view changes, so cancel the stroke there |
+| `Game/Camera/` | The rules behind it, without Unity: `CourseFit` (fixed view), `DrawingFocus` (sectors), `RaceCamera` and `RaceZoom` |
+| `Runtime/Audio/GameSound.cs` | All sound: `Enter(phase)`, `SetVenue`, `SetMuted`, `Cue` for buttons, `Update` once per frame |
+| `Runtime/Audio/RaceSound.cs` | Turns a race into sound: call `Present(session)` once per frame after `Advance`, and `Present(null)` when it closes |
+| `Game/Saves/GameSettings.cs` | Reads all stored choices at the start of the app, from `preferences.v1.json`, `graphics.v1.json`, `race-camera.txt` and `race-zoom.txt` in the folder it is given. The contents are those of the [web](../../unity/SAVE_SCHEMAS.md#preferences), without its `renderer`. Set `ZoomFactor` on pause and finish, not during a pinch |
+| `Game/Saves/GraphicsTier.cs` | Auto graphics. Give it every frame time and call `StepDown` only outside a race |
+
+`dotnet/RoadsterRace.Game.Tests/WebCamera/record.mjs` and `WebAudio/record.mjs` make the camera reference and the sound files again from the web game.

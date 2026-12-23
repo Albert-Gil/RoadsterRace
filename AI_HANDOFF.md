@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-23 | U3.2.1 drawing logic, U3.2.2 cameras and framing, U3.2.3 audio and preferences, one commit each (owner approved the plan, the files and the four recommended decisions on 2026-12-23, Q234 A included, and added U3.2.3 to the turn) | `unity/Assets/RoadsterRace/`: `Game/Drawing/**`, `Game/Camera/**`, `Game/Saves/**`, `Core/Host/DrawingQueries.cs` (new), `Runtime/Camera/**`, `Runtime/Audio/**`, `Art/Audio/**` (new), `Tests/**`; `dotnet/RoadsterRace.Game.Tests/**`; `docs/**` for the records |
+| none | 2026-12-23 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (Unity) — U3.2.1 to U3.2.3: drawing, cameras, sound and preferences
+
+- **Commits.** Claim `6e9245f` on `916a4d0`; `1a92f9b` U3.2.1; `a23da98` U3.2.2; `59c9840` U3.2.3; `4f00454` a sound test; then the records and this release (`[skip ci]`).
+- **Completed.** Drawing a lap by the web's rules, the fixed and race cameras for all ten circuits, the full sound mix, and stored preferences. The owner answered Q234 with A and added U3.2.3 to the turn. [Evidence, and a table of the parts for U3.2.6 and U3.2.7](docs/plans/pending/unity-u3-evidence.md#u321-drawing-a-lap).
+- **Not in the app yet.** No screen uses these parts until U3.2.6 and U3.2.7, so nothing looks or sounds different. The session A app is unaffected.
+- **Different from the plan.** The sound mix is in code, because Unity cannot create a mixer asset from a script, and the web's compressor is left out. Sound files are WAV and Ogg, because Unity keeps the silence that MP3 adds. iPhone sizes are in the tests, not in the Device Simulator window.
+- **Findings.** The web's fixed view moves the course toward the larger margin, up to 28 points on an iPhone: [OI-22](docs/OPEN_ISSUES.md), not copied. The fixed view of Tahoe and Yosemite takes 1.4 to 1.8 s in the Editor and is unmeasured on an iPhone, so U3.2.7 should calculate it while loading.
+- **Checks run.** Clean import on `59c9840`: EditMode 189, PlayMode 54, none skipped; the six sound tests again on `4f00454`. `dotnet test` 313 and 80 races with 0 divergences on Windows x64 and, on `4f00454`, on Linux x64 and arm64 ([run 51428923529](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51428923529)). Faults put in on purpose, `git diff --check`.
+- **Not completed: iOS export.** An extra, not an agreed check. It was stopped at step 2,596 of 2,612 because the PC ran low on memory. Run it before the next hosted build, with other programs closed.
+- **Not run.** iPhone: nothing here has run on one, and nobody has listened to the sound. `pnpm` checks (Q200 A) and browser or duel suites: no web file changed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `optimize-audio`, `route-audio-to-mixer-groups`.
+- **Deployment.** None: these paths do not deploy Pages, Render or an IPA. The previous turn's [Pages run 51403973422](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51403973422) finished successfully.
+- **Review requests.** U3.2.8.a covers the four commits.
+- **Unresolved.** F6 and the heavy-room part of F8 (row 2); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
+- **Next action.** PM: add U3.2.4 (Graphics) to the [Next queue](docs/plans/PROGRESS.md#next-queue). It may start before session A (Q232 A) but has no row of its own: `claude --agent pm --model opus --effort high`. The owner's [session A](unity/README.md#owner-iphone-session-a-u316) stays planned for 25 December.
 
 ### 2026-12-23 — Claude Code (Unity) — U3.1.5: both UI frameworks on a played race, app ready for iPhone session A
 
@@ -93,21 +109,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Open for the owner.** Q234 (needed during row 4); the day for the hosted build of session A (Q232 A), needed before row 2 builds. Optional: **Stats › Corpus** in session A, which also shows how heavy Capitan Yosemite is on the phone.
 - **Unresolved.** F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20.
 - **Next action.** Graphics takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.4 + U3.1.4.1: `claude --agent graphics --model opus --effort xhigh`.
-
-### 2026-12-23 — Claude Code (Netcode) — AUD-01.1.6, .6.1 and AUD-01.1.2: Core turn done, F3 and F4 closed
-
-- **Commits.** Claim `4411108` on `51d7899`; `6419e0d` no allocation per tick; `3c93bb8` live standings; `aef37e7` snapshot wording and test; `31f64fe` records; then this release (`[skip ci]`).
-- **AUD-01.1.6 (F3).** A warmed racing tick allocates **0 B** in all 80 races, on .NET and in the Unity Editor; a Profiler capture of the three Tahoe Solo races shows the same. Before: 1.4 to 10.5 KB on .NET. [Report](docs/benchmarks/2026-12-23-aud-01-1-6-allocations.md).
-- **AUD-01.1.6.1 (added with the owner's approval).** `RaceStandings.Fill` gives the places for a race HUD without allocating.
-- **AUD-01.1.2 (F4, OI-18).** A raw snapshot is now described as comparison data. The three Tahoe Solo races continue from tick 201 with the recorded hash through `CompactCheckpoint`, and not from the raw snapshot.
-- **For the next turns.**
-  - `DrainEvents` returns a list the race reuses: copy events to keep them (U3.1.3).
-  - .NET hides some allocations that Unity makes, so measure in the Editor. [Rules for code that runs while racing](dotnet/README.md#memory-allocated-while-racing-aud-0116).
-  - The EditMode suite takes about 105 s longer: `RaceAllocationTests` runs one Solo race per circuit. That file and its `.meta` were added to the Unity role's test folder with the owner's approval.
-- **Checks run.** `dotnet test` 271 passed (Core 95, Room 176); 80-race corpus and negative control on Windows x64 and, in [run 51297011234](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51297011234), Linux x64 and arm64; Editor corpus 0 divergences; EditMode 146; PlayMode 26; step times level in balanced runs; `git diff --check`. PlayMode, the Editor corpus and the 80-race capture ran just before the commits; only comments in Core and one test changed after them.
-- **Not run.** iPhone: neither memory nor the 80 races with this Core. IPA A (row 3) is the first build with it; the full Corpus on the phone is planned for session E (U3.6.4). `pnpm` checks and web duel suites: `src/` and `server/` did not change.
-- **Deployment.** None: these paths do not deploy Pages, Render or an IPA.
-- **Review requests.** U3.2.8.a covers the three code commits.
-- **Open for the owner.** Q234 (needed during row 5); the day for the hosted build of session A (Q232 A), needed before row 3 builds. Optional: run **Stats › Corpus** in session A, to check this Core on the phone earlier than session E.
-- **Unresolved.** F7 (row 1), F6 and the heavy-room part of F8 (row 6); OI-8, OI-12 to OI-16, OI-19, OI-20.
-- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.2 + U3.1.3: `claude --agent unity --model opus --effort xhigh`.
