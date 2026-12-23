@@ -86,14 +86,29 @@ namespace RoadsterRace.Room
     public sealed class LineJob
     {
         private readonly TrackDefinition track;
+        private volatile bool cancelled;
+        /// <summary>The same object for every line of one seat, so that a host can run them one after the other.</summary>
+        public object Seat { get; }
+        /// <summary>The player sent a newer line or left, so the result is no longer wanted. A seat has one other job at most.</summary>
+        public bool Cancelled => cancelled;
+        /// <summary>An unexpected error while checking; the line is then refused, and the room goes on.</summary>
+        public Exception Fault { get; private set; }
         /// <summary>The line as uploaded, which `start` repeats unchanged.</summary>
         internal string Samples { get; }
         internal CompiledRoute Route { get; private set; }
         internal Reject Refusal { get; private set; }
 
-        internal LineJob(string samples, TrackDefinition track) { Samples = samples; this.track = track; }
+        internal LineJob(string samples, TrackDefinition track, object seat) { Samples = samples; this.track = track; Seat = seat; }
+
+        internal void Cancel() => cancelled = true;
 
         public void Run()
+        {
+            try { Check(); }
+            catch (Exception e) { Fault = e; Refusal = new Reject(RejectReason.BadLine, "the line could not be checked"); }
+        }
+
+        private void Check()
         {
             var samples = DrawnLine.Decode(Samples, out string problem);
             if (problem != null) { Refusal = new Reject(RejectReason.BadMessage, problem); return; }

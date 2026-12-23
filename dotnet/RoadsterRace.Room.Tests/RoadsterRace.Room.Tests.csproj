@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- NET-03.1.2: the race room against the protocol fixtures and corpus-u2, in virtual time. Fixtures are read in place. -->
+  <!-- NET-03.1.2: the race room against the protocol fixtures and corpus-u2, in virtual time. NET-03.1.3: the server around it. Fixtures are read in place. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <IsPackable>false</IsPackable>
@@ -12,5 +12,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../RoadsterRace.Room/RoadsterRace.Room.csproj" />
+    <ProjectReference Include="../RoadsterRace.Server/RoadsterRace.Server.csproj" />
   </ItemGroup>
 </Project>

@@ -95,6 +95,12 @@
         "dependencies": {
           "RoadsterRace.Core": "[1.0.0, )"
         }
+      },
+      "roadsterrace.server": {
+        "type": "Project",
+        "dependencies": {
+          "RoadsterRace.Room": "[1.0.0, )"
+        }
       }
     }
   }

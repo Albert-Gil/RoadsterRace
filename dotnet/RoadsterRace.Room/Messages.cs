@@ -29,10 +29,12 @@ namespace RoadsterRace.Room
         public const string Fired = "fired", Recharging = "recharging", Unavailable = "unavailable";
     }
 
-    /// <summary>The `reason` values of a reject that a room can give (section 5); the others belong to the host.</summary>
+    /// <summary>The `reason` values of a reject (section 5) in use; the prototype has no invitations that expire.</summary>
     public static class RejectReason
     {
         public const string VersionMismatch = "version-mismatch", RoomFull = "room-full", BadMessage = "bad-message", BadLine = "bad-line", NotYourSeat = "not-your-seat";
+        /// <summary>Given by the host, before a room sees the message.</summary>
+        public const string Namespace = "namespace", RoomNotFound = "room-not-found";
     }
 
     public static class CheckpointReason

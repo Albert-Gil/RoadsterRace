@@ -9,6 +9,7 @@ using RoadsterRace.Core.Geometry;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.Track;
+using RoadsterRace.Server;
 
 namespace RoadsterRace.Room.Tests
 {
@@ -84,59 +85,18 @@ namespace RoadsterRace.Room.Tests
         public string Hash(long tick) => Hashes.Substring((int)tick * 16, 16);
     }
 
-    /// <summary>Messages as JSON, for comparing with the recordings; the server's own reader and writer come with NET-03.1.3.</summary>
+    /// <summary>Messages through the server's own JSON reader and writer, so every comparison with a recording checks those too.</summary>
     internal static class Wire
     {
         public static Ability Ability(string name) => name == "hop" ? Room.Ability.Hop : name == "thrust" ? Room.Ability.Thrust : throw new FormatException(name);
 
-        /// <summary>A recorded press, ping or resync; a recorded join holds no identity, so the caller builds it.</summary>
-        public static ClientMessage Read(JsonNode m) => (string)m["t"] switch
+        public static ClientMessage Read(JsonNode m)
         {
-            "press" => new Press((long)m["round"], (long)m["seat"], (long)m["tick"], Ability((string)m["ability"]), (long)m["sequence"]),
-            "ping" => new Ping((string)m["id"], (double)m["clientMs"]),
-            "resync" => new Resync((long)m["round"], (long)m["tick"]),
-            _ => throw new FormatException((string)m["t"]),
-        };
-
-        public static JsonNode Write(ServerMessage message)
-        {
-            static JsonArray List<T>(IEnumerable<T> items, Func<T, int, JsonNode> each) => new JsonArray(items.Select(each).ToArray());
-            var (type, fields) = message switch
-            {
-                Welcome w => ("welcome", new JsonObject { ["seat"] = w.Seat, ["seatId"] = w.SeatId, ["seatKey"] = w.SeatKey, ["room"] = w.Room, ["host"] = w.Host,
-                    ["round"] = w.Round, ["lastSequence"] = w.LastSequence, ["versions"] = Versions(w.Versions) }),
-                Reject r => ("reject", Optional(new JsonObject { ["reason"] = r.Reason }, ("detail", r.Detail), ("server", r.Server == null ? null : Versions(r.Server)))),
-                Start s => ("start", new JsonObject { ["round"] = s.Round, ["circuit"] = s.Circuit, ["laps"] = s.Laps, ["countdownTicks"] = s.CountdownTicks,
-                    ["gridRotation"] = s.GridRotation, ["timing"] = new JsonObject { ["lateTicks"] = s.Timing.LateTicks, ["earlyTicks"] = s.Timing.EarlyTicks,
-                        ["checksumEvery"] = s.Timing.ChecksumEvery, ["checkpointEvery"] = s.Timing.CheckpointEvery, ["marginTicks"] = s.Timing.MarginTicks },
-                    ["lines"] = List(s.Lines, (line, seat) => new JsonObject { ["seat"] = seat, ["samples"] = line }) }),
-                Pong p => ("pong", new JsonObject { ["id"] = p.Id, ["clientMs"] = p.ClientMs, ["tick"] = p.Tick, ["fraction"] = p.Fraction }),
-                Relay r => ("relay", new JsonObject { ["round"] = r.Round, ["seat"] = r.Seat, ["ability"] = Abilities.Name(r.Ability), ["sequence"] = r.Sequence, ["tick"] = r.Tick }),
-                PressResult r => ("press-result", new JsonObject { ["round"] = r.Round, ["sequence"] = r.Sequence, ["ability"] = Abilities.Name(r.Ability),
-                    ["outcome"] = r.Outcome, ["tick"] = r.Tick }),
-                Checksum c => ("checksum", new JsonObject { ["round"] = c.Round, ["tick"] = c.Tick, ["hash"] = c.Hash }),
-                Checkpoint c => ("checkpoint", new JsonObject { ["round"] = c.Round, ["reason"] = c.Reason, ["tick"] = c.Tick, ["hash"] = c.Hash, ["state"] = c.State,
-                    ["acks"] = List(c.Acks, (sequence, seat) => new JsonObject { ["seat"] = seat, ["sequence"] = sequence }),
-                    ["pending"] = List(c.Pending, (p, _) => new JsonObject { ["seat"] = p.Seat, ["ability"] = Abilities.Name(p.Ability), ["sequence"] = p.Sequence, ["tick"] = p.Tick }) }),
-                Finish f => ("finish", new JsonObject { ["round"] = f.Round, ["tick"] = f.Tick, ["standings"] = List(f.Standings, (s, _) => new JsonObject
-                    { ["seat"] = s.Seat, ["rank"] = s.Rank, ["finishMs"] = s.FinishMs, ["progressCm"] = s.ProgressCm }) }),
-                _ => throw new FormatException(message.GetType().Name),
-            };
-            fields["ns"] = Protocol.Namespace;
-            fields["v"] = Protocol.Version;
-            fields["t"] = type;
-            // Through text, so that numbers compare as a receiver reads them.
-            return JsonNode.Parse(fields.ToJsonString());
+            var message = ClientMessageReader.Read(JsonSerializer.SerializeToUtf8Bytes(m), VersionSet.Of(Fixtures.Newport), out var problem);
+            return problem == null ? message : throw new FormatException(problem.Detail);
         }
 
-        private static JsonObject Versions(VersionSet v) => new JsonObject { ["protocol"] = v.Protocol, ["rules"] = v.Rules, ["compiler"] = v.Compiler,
-            ["contact"] = v.Contact, ["track"] = new JsonObject { ["id"] = v.TrackId, ["version"] = v.TrackVersion }, ["stateHash"] = v.StateHash };
-
-        private static JsonObject Optional(JsonObject o, params (string Name, JsonNode Value)[] fields)
-        {
-            foreach (var (name, value) in fields) if (value != null) o[name] = value;
-            return o;
-        }
+        public static JsonNode Write(ServerMessage message) => JsonNode.Parse(ServerMessageWriter.Write(message));
     }
 
     /// <summary>One room and the sockets of its players, driven boundary by boundary.</summary>

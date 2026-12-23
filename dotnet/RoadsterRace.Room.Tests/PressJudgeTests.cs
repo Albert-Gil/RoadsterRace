@@ -13,6 +13,8 @@ namespace RoadsterRace.Room.Tests
             foreach (var c in cases)
             {
                 string name = (string)c["name"], expected = (string)c["expect"]["outcome"];
+                // The cases carry the version 1 envelope; a press has the same fields in both versions.
+                c["press"]["v"] = Protocol.Version;
                 var press = (Press)Wire.Read(c["press"]);
                 // The seat is the room's own check, before the judge (RoomTests).
                 if (expected == "not-your-seat") { Assert.NotEqual((long)c["sessionSeat"], press.Seat); continue; }

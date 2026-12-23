@@ -100,6 +100,9 @@ namespace RoadsterRace.Room
         /// <summary>The next tick to simulate; 0 during the countdown.</summary>
         private long Tick => race == null ? 0 : (long)race.Tick;
 
+        /// <summary>What a `pong` built at the next boundary says: that boundary's tick, negative during the countdown.</summary>
+        public long Clock => countdown > 0 ? -countdown : Tick;
+
         /// <summary>Runs one tick boundary.</summary>
         public RoomOutput Advance(IReadOnlyList<RoomInput> inputs)
         {
@@ -177,6 +180,7 @@ namespace RoadsterRace.Room
             // The other phones simulate this car too, so a started race keeps it and its accepted presses.
             if (race != null) { seat.Released = true; return; }
             int number = NumberOf(seat);
+            seat.Line?.Cancel();
             seats[number] = null;
             givenUp.Add(number);
             if (host == seat) host = seats.FirstOrDefault(s => s != null);
@@ -261,13 +265,14 @@ namespace RoadsterRace.Room
                 case null: seat.Connection = Nobody; break;
                 case Leave _: Release(seat); break;
                 // Before the start there is no race clock to report.
-                case Ping ping when race != null: Send(input.Connection, new Pong(ping.Id, ping.ClientMs, countdown > 0 ? -countdown : Tick)); break;
+                case Ping ping when race != null: Send(input.Connection, new Pong(ping.Id, ping.ClientMs, Clock)); break;
                 case Resync resync when race != null && resync.Round == Round: Send(input.Connection, CheckpointNow(CheckpointReason.Resync)); break;
                 case Line line when line.Seat != NumberOf(seat): Send(input.Connection, new Reject(RejectReason.NotYourSeat)); break;
                 case Line line when race != null || line.Round != 1: Send(input.Connection, new Reject(RejectReason.BadLine, "round")); break;
                 case Line line:
                     seat.Route = null;
-                    output.Jobs.Add(seat.Line = new LineJob(line.Samples, setup.Track));
+                    seat.Line?.Cancel();
+                    output.Jobs.Add(seat.Line = new LineJob(line.Samples, setup.Track, seat));
                     break;
             }
         }

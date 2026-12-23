@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "roadsterrace.core": {
+        "type": "Project"
+      },
+      "roadsterrace.room": {
+        "type": "Project",
+        "dependencies": {
+          "RoadsterRace.Core": "[1.0.0, )"
+        }
+      }
+    }
+  }
+}
