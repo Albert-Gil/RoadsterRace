@@ -104,7 +104,7 @@ Shader "RoadsterRace/Venue"
                 float3 c = Finish(saturate(light * _Paint.rgb + _Glow.rgb) * picture.rgb * i.color.rgb * _Range);
                 // The web mixes display values; Unity mixes linear light. This gives the web's result over the colour the
                 // bake found behind the surface, and over any colour when the surface is black or opaque.
-                float a = picture.a * i.color.a * _Paint.a, through = pow(1 - a, 2.2);
+                float a = saturate(picture.a * i.color.a * _Paint.a), through = pow(saturate(1 - a), 2.2);
                 float3 over = SRGBToLinear(a * c + (1 - a) * _Behind.rgb) - through * SRGBToLinear(float3(_Behind.rgb));
                 return half4(max(over,0), 1 - through);
             }
