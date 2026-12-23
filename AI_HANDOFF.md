@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Netcode) | 2026-12-23 | NET-03.1.3 with NET-03.1.4: server host and headless bots | `dotnet/RoadsterRace.Server/**` and `dotnet/RoadsterRace.Bots/**` (new), `dotnet/RoadsterRace.Room/**`, `dotnet/RoadsterRace.Room.Tests/**`, `dotnet/RoadsterRace.slnx`, `dotnet/README.md`; records in `AI_HANDOFF.md`, `docs/NET_PROTOCOL_V1.md`, `docs/plans/PROGRESS.md`, `docs/plans/pending/net-03-1-prototype-server.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
