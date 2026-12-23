@@ -31,7 +31,8 @@ loop the recorded easy, normal and hard Solo races: the scripted line and presse
 | Part | What it does |
 | --- | --- |
 | `Core/Host/FixedStepClock.cs` | Whole 60 Hz ticks from any frame time, at most six per frame. Longer frames drop time: the race slows on the clock and its result does not change |
-| `Core/Host/RaceHost.cs` | One race, tick by tick, in the Q180 A order. Keeps the last two poses for interpolation; a move over 2 m in a tick (a recovery) snaps |
+| `Core/Host/RaceDrive.cs` | One race, tick by tick, in the Q180 A order, for recorded and [played](#played-race-u313) races. Keeps the last two poses for interpolation; a move over 2 m in a tick (a recovery) snaps |
+| `Core/Host/RaceHost.cs` | A recorded race: feeds the recorded presses and compares the result |
 | `Core/Host/RaceLoop.cs` | Three-second countdown, race, three-second results, next race. Routes are planned when Live starts |
 | `Core/Host/RaceHashCheck.cs` | Compares the state hash at tick 0, each 60th tick and the final tick with the recording |
 | `Core/Host/RaceScript.cs`, `Art/Resources/Race/Tahoe.bytes` | Track contract, recorded lines, presses, finish times and hashes. Made by `node unity/Tools/race-script.mjs --bake`; `--check` verifies it against `fixtures/` |
@@ -48,6 +49,28 @@ there. The results pause is not gameplay (Q157); the countdown is.
 
 **Met 2026-12-22** ([evidence](../docs/plans/pending/unity-u2-evidence.md#owner-iphone-session-verification-2026-12-22)). Part of the [owner iPhone session](#owner-iphone-session-u201-u223-net-0232), steps 4 to 6. Each race must end with `hash OK`. The
 IPA of `a574848` is superseded; do not install it.
+
+## Played race (U3.1.3)
+
+[Plan row](../docs/plans/pending/unity-u3-delivery.md#u31--foundations) · [evidence](../docs/plans/pending/unity-u3-evidence.md#u313-interactive-race-session).
+A race with presses from people. No screen starts one yet: the pads come with U3.1.5.
+
+| Part | What it does |
+| --- | --- |
+| `Core/Host/RaceSession.cs` | Countdown, race, pause and results on the 60 Hz clock. `Press(seat, ability)` is for a pad and counts for the next tick; `Press(tick, seat, ability)` is for a recording. A pause drops a pad press that has not reached a tick, as on the web; Resume starts a full new countdown |
+| `Core/Host/RaceWorker.cs` | One background thread that compiles a line, plans the CPU drivers and builds the race, also for Restart. A `RouteCompiler` must stay on this thread; `TrackQueries` can be shared because it never changes |
+| `Core/Host/RacePlan.cs` | `RaceSetup` is what the players chose and drew; `RacePlan` has every route compiled, and Restart uses it again |
+| `Runtime/App/RaceRunner.cs` | Connects the session to the phase machine. The screen that asked for a race stays until it is ready; leaving that screen cancels it. An interruption of the app pauses the race |
+
+**For code that uses it:**
+
+- Subscribe to `Happened` for sound, effects and messages, and to `Stepped` for anything recorded per tick. Both arrive tick by tick, also when
+  one frame runs six ticks. Do not read events once per frame.
+- Code in these handlers runs while racing, so it must not allocate (Q216 A).
+- Change to Countdown only through `RaceRunner.Start`, `Restart` and `Resume`.
+- **Tahoe Live is excluded from the 16.7 ms limit** for the main thread: it is a diagnostic that plans and builds its races on the main thread.
+
+All 34 Solo races in the Editor instead of two (about two minutes): set `ROADSTER_SOLO_ALL=1` and run `PlayedPressesRepeatTheSoloRacesAtEveryTick`.
 
 ## NET-02.3.2 full-corpus run
 

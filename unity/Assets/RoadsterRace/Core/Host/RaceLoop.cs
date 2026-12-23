@@ -5,11 +5,13 @@ using RoadsterRace.Core.Route;
 
 namespace RoadsterRace.Core.Host
 {
-    public enum RacePhase { Countdown, Racing, Results }
+    /// <summary>Paused only in a <see cref="RaceSession"/>.</summary>
+    public enum RacePhase { Countdown, Racing, Results, Paused }
 
     /// <summary>
     /// U2.2: back-to-back scripted races on one 60 Hz clock: a countdown, the race, a short results pause, the next race.
-    /// Countdown and results are counted in the same ticks, so a phase always changes on a tick.
+    /// Countdown and results are counted in the same ticks, so a phase always changes on a tick. A diagnostic: it builds each
+    /// race on the calling thread, so a new race may take longer than a frame.
     /// </summary>
     public sealed class RaceLoop
     {

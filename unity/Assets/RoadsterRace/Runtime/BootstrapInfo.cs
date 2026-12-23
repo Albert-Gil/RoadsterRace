@@ -7,6 +7,7 @@ using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime
 {
@@ -22,6 +23,7 @@ namespace RoadsterRace.Runtime
         private bool _paused, _unfocused;
 
         public PhaseMachine Flow { get; } = new PhaseMachine();
+        public RaceRunner Race { get; private set; }
         public Course Course => _test.Course;
         public TouchOwners Touches => _test.Touches;
         public Controls Layout => _test.Layout;
@@ -29,14 +31,20 @@ namespace RoadsterRace.Runtime
         public double ReplayTime => _test.ReplayTime;
         public RaceLoop Live => _test.Live;
         public CorpusRunner Corpus => _test.Corpus;
+        private bool Testing => Flow.Current == GamePhase.Diagnostics;
 
         private void Awake()
         {
             Application.targetFrameRate = 60;
             _test = new TestScene(gameObject,Camera.main,DiagnosticsPlatforms.Create());
-            _input = new TouchInput(_test.Receive);
+            _input = new TouchInput(Receive);
+            Race = new RaceRunner(Flow);
             // There is no Home screen before U3.2.5: the app opens on the test scene.
             Flow.Go(GamePhase.Diagnostics);
+            Flow.Changed += (from,to) =>
+            {
+                if (from == GamePhase.Diagnostics) _test.Hide();
+            };
         }
 
         private void OnEnable()
@@ -52,18 +60,33 @@ namespace RoadsterRace.Runtime
             _test.Hide();
         }
 
-        private void OnDestroy() => _test?.Dispose();
+        private void OnDestroy()
+        {
+            Race?.Dispose();
+            _test?.Dispose();
+        }
 
         private void OnApplicationPause(bool paused)
         {
             _paused = paused;
-            _test?.Interrupt(_paused,_unfocused);
+            Interrupt();
         }
 
         private void OnApplicationFocus(bool focused)
         {
             _unfocused = !focused;
+            Interrupt();
+        }
+
+        private void Interrupt()
+        {
+            if (_paused || _unfocused) Race?.Pause();
             _test?.Interrupt(_paused,_unfocused);
+        }
+
+        private void Receive(int id, Phase phase, double time, Vector2 position)
+        {
+            if (Testing) _test.Receive(id,phase,time,position);
         }
 
         // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
@@ -79,9 +102,14 @@ namespace RoadsterRace.Runtime
         {
             _test.Reframe();
             _input.ReadMouse();
-            _test.Update();
+            // A race that is ready during an interruption waits for the player.
+            if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
+            if (Testing) _test.Update();
         }
 
-        private void OnGUI() => _test.Draw();
+        private void OnGUI()
+        {
+            if (Testing) _test.Draw();
+        }
     }
 }

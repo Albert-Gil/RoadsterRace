@@ -37,10 +37,10 @@ namespace RoadsterRace.Tests.EditMode
             (host.Tick+1)%RaceHostTests.Script.HashEvery == 0 || host.Tick+1 == host.Script.Ticks;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void Allocate() => GC.KeepAlive(new byte[64]);
+        internal static void Allocate() => GC.KeepAlive(new byte[64]);
 
         /// <summary>Unity's own count of managed allocations on this thread, as in Is.AllocatingGCMemory.</summary>
-        private static int Allocations(Recorder recorder,Action action)
+        internal static int Allocations(Recorder recorder,Action action)
         {
             recorder.enabled = false;
             recorder.FilterToCurrentThread();
