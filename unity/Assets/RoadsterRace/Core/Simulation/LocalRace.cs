@@ -374,7 +374,12 @@ namespace RoadsterRace.Core.Simulation
             Tick++;
         }
 
-        /// <summary>The full deterministic state (raceSnapshot in tools/duel-audit/net-corpus.ts).</summary>
+        /// <summary>
+        /// The comparison data of stateHash v1 (raceSnapshot in tools/duel-audit/net-corpus.ts), for hashing a race and for
+        /// naming the fields that differ. It is NOT everything the next step reads: it leaves out each CPU driver's pace limit
+        /// (<see cref="CarSimulation.PaceLimit"/>), so two races with equal hashes may still differ a tick later. To continue a
+        /// race, use <see cref="CompactCheckpoint"/>, which stores the pace (audit finding F4).
+        /// </summary>
         public RaceSnapshot Snapshot()
         {
             var contacts = new ContactState { Count = Contacts.Count };
@@ -389,7 +394,11 @@ namespace RoadsterRace.Core.Simulation
         /// <summary>stateHash v1 of <see cref="Snapshot"/>, as 16 lowercase hex characters.</summary>
         public string Hash() => StateHash.ComputeHex(Snapshot());
 
-        /// <summary>restoreSnapshot: a race built from the same routes, circuit, laps and rotation; pending events are dropped.</summary>
+        /// <summary>
+        /// restoreSnapshot: puts version 1 comparison data into a race built from the same routes, circuit, laps and rotation;
+        /// pending events are dropped. The race keeps the CPU pace limits it had, so on its own this continues only races
+        /// without CPU drivers; a Solo race goes on through <see cref="CompactCheckpoint.Restore"/>.
+        /// </summary>
         public void Restore(RaceSnapshot snapshot)
         {
             if (snapshot.Cars.Length != racers.Length) throw new ArgumentException($"snapshot has {snapshot.Cars.Length} cars, race has {racers.Length}");

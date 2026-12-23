@@ -38,8 +38,11 @@ The arithmetic was not at fault, and the math probe could not have found this. O
 ## Decision: ordinary floats
 
 - **Rule (Q-NET-4).** Keep floats if checkpoint corrections caused by device differences stay under 1 cm at p99.
-- **Result.** `stateHash` covers every state field as raw 64-bit values, without rounding ([contract](../NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1)).
-  Equal hashes at all 194,615 ticks therefore mean a correction of 0 m at every percentile.
+- **Result.** `stateHash` covers every field of its version 1 snapshot as raw 64-bit values, without rounding ([contract](../NET_PROTOCOL_V1.md#8-state-hash-and-snapshot-statehash-1)).
+  Equal hashes at all 194,615 ticks therefore mean a correction of 0 m at every percentile in these races.
+- **Corrected 2026-12-23 (audit finding F4, AUD-01.1.2).** This report said the hash covers every state field. It leaves out the pace limit of each CPU driver, so one equal
+  hash does not show that a Solo race can continue from that snapshot; `CompactCheckpoint` stores the pace and can. The decision stands: every tick was
+  compared, so a pace difference that changed how a car drives would show in the hashes that follow.
 - **Owner decision.** Q189 A keeps floats without another question when the iPhone shows 0 divergences. That condition is met. Fixed-point is not needed.
 - **Condition.** This holds because the core uses the shared math of Q146 A. The iPhone's own `sin`, `cos`, `atan2`, `exp`, `min` and `max` still
   differ from .NET, so simulation state must never depend on them. A text search found one platform `Math.Min` on doubles that feeds the simulation, in

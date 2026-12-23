@@ -6,8 +6,9 @@ namespace RoadsterRace.Core.Host
 {
     /// <summary>
     /// U2.2.3: compares a race with its recording while it runs: the state hash at tick 0, every
-    /// <see cref="RaceScript.HashEvery"/> ticks and at the final tick. The hash covers the whole simulation state, so the
-    /// final one alone decides the race; the others say when a difference began.
+    /// <see cref="RaceScript.HashEvery"/> ticks and at the final tick. The hash covers the version 1 comparison data
+    /// (<see cref="LocalRace.Snapshot"/>), which leaves out the CPU pace limits. The final one alone decides the race, because a
+    /// difference that changed how a car drives stays in its state; the others say when it began.
     /// </summary>
     public sealed class RaceHashCheck
     {

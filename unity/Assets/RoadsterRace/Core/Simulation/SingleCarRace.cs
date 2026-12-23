@@ -36,7 +36,7 @@ namespace RoadsterRace.Core.Simulation
         /// <summary>One 60 Hz tick as two shared substeps; progress is credited only after the contact passes.</summary>
         public void Step() => Race.Step();
 
-        /// <summary>The full deterministic state (tools/duel-audit/net-corpus.ts raceSnapshot): no car contacts, one car.</summary>
+        /// <summary>The comparison data of stateHash v1, as in <see cref="LocalRace.Snapshot"/>: no car contacts, one car.</summary>
         public RaceSnapshot Snapshot() => Race.Snapshot();
 
         /// <summary>stateHash v1 of <see cref="Snapshot"/>, as 16 lowercase hex characters.</summary>

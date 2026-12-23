@@ -197,6 +197,39 @@ namespace RoadsterRace.Core.Tests
             Assert.All(largest.Values, max => Assert.InRange(max, 1, Gate));
         }
 
+        // AUD-01.1.2 (audit finding F4): equal hashes do not make a raw snapshot resumable. It leaves out the CPU drivers' pace, so
+        // a Solo race restored from it has the recorded hash at tick 201 and another one a step later. The compact checkpoint
+        // carries the pace and goes on as recorded.
+        [Theory]
+        [InlineData("solo-easy-snowy-tahoe-1l", "b2abe2bad069e96c", "d3a56643ab30ea5b")]
+        [InlineData("solo-normal-snowy-tahoe-1l", "3f20d7322ac27577", "41b34137dfcbb8a2")]
+        [InlineData("solo-hard-snowy-tahoe-1l", "b30bc64437d9c2e8", "75cde3db234d8d3d")]
+        public void SoloRacesContinueFromTheCompactCheckpointAndNotFromTheRawSnapshot(string id, string at201, string at202)
+        {
+            var recording = Solo(id, G.Circuits());
+            Assert.Equal(at201, recording.Hash(201));
+            Assert.Equal(at202, recording.Hash(202));
+            var race = recording.Race;
+            var inputs = recording.Inputs(race);
+            while (race.Tick < 201) { inputs(); race.Step(); }
+
+            var compact = recording.Fresh();
+            CompactCheckpoint.Restore(compact, CompactCheckpoint.Encode(race));
+            var raw = recording.Fresh();
+            raw.Restore(race.Snapshot());
+            Assert.Equal(at201, compact.Hash());
+            Assert.Equal(at201, raw.Hash());
+            Assert.Equal(Paces(race), Paces(compact));
+            Assert.NotEqual(Paces(race), Paces(raw));
+
+            // No driver presses or decides at this tick, so one step without input is the recorded one.
+            compact.Step();
+            raw.Step();
+            output.WriteLine($"{id}: tick 202 compact {compact.Hash()}, raw {raw.Hash()}");
+            Assert.Equal(at202, compact.Hash());
+            Assert.NotEqual(at202, raw.Hash());
+        }
+
         [Fact]
         public void ReportsTheConstructedWorstCaseAndKeepsUnusualValues()
         {
