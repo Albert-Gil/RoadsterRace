@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-23 | Record Q229–Q232 (all A): queue U3.1, close U2 | `docs/plans/PROGRESS.md`, `DECISIONS.md`, `CLOSED_ITEMS.md`; the U2, U3, NET-03.1 and migration plans in `docs/plans/pending/`; `docs/roles/graphics.md`; `docs/reviews/README.md`; `AI_HANDOFF.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (PM) — Q229–Q232 answered A: U3.1 queued, U2 closed
+
+- **Commits.** Claim `cae8a0b` on `0dbc55a`; `91f0657` records; then this release (`[skip ci]`).
+- **Owner decisions.** Q229 A queue approved and U2 closed; Q230 A one-off permission for two files outside the PM role, used; Q231 A 1,500 bytes per checkpoint applies to the recorded races only, 2,000 B/s per seat decides for longer ones; Q232 A the build for iPhone session A starts on a day the owner names, and U3.2.1 to U3.2.4 may go ahead meanwhile. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
+- **Queue.** [Eight rows](docs/plans/PROGRESS.md#next-queue). Rows 1 and 2 do not depend on each other and may swap. NET-03.1.6 and OI-14.1.1 are in the waiting list.
+- **Plans.** The `core.trx` fix and the `unity/README.md` correction are now in the [U3.1.2 row](docs/plans/pending/unity-u3-delivery.md#u31--foundations). The U3.1.4.1 row says which capture tools exist. All 37 U3 task IDs and their order are unchanged.
+- **Settled from the entry below.** All its carried-over notes, except the broken `npx` on the owner's PC.
+- **Checks run.** Links and anchors in all changed files, 205 links into the roadmap, table columns, U3 task IDs before and after, `git diff --check`.
+- **Not run.** All code suites: documentation only.
+- **Deployment.** None.
+- **Unresolved.** F3, F4 (row 2), F7 (row 3), F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** Developer takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.1.1, on this PC: `.\tools\launch-codex.ps1 -Agent developer -Task U3.1.1` (GPT-6.2 Sol, High). If `pnpm` does not run there, Netcode takes row 2 first: `claude --agent netcode --model opus --effort xhigh`.
 
 ### 2026-12-23 — Claude Code (PM) — DOC-04.6: shorter files for every session (owner request)
 
