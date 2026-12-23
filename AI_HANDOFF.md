@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (PM) | 2026-12-23 | Record Q229–Q232 (all A): queue U3.1, close U2 | `docs/plans/PROGRESS.md`, `DECISIONS.md`, `CLOSED_ITEMS.md`; the U2, U3, NET-03.1 and migration plans in `docs/plans/pending/`; `docs/roles/graphics.md`; `docs/reviews/README.md`; `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
