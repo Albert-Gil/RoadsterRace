@@ -224,7 +224,8 @@ Then do the [gate run](#u21-g-gate-run). Its PC check collects the files and pri
 `unavailable` with the reason.
 
 **When to repeat a launch (Q221 A).** Only when the gate check names its file after `record again`: the app was prewarmed, was not in
-`capped-60`, or was not at nominal thermal state at the start. Any other launch stands, also after an early touch: its launch time counts,
+`capped-60`, or was not at nominal thermal state at the start, or iOS adjusted the clock so much that the launch could be on either side of
+3,000 ms (Q223 A). Any other launch stands, also after an early touch: its launch time counts,
 and a first stable frame that could not be measured is recorded as `unavailable` with the reason.
 
 For the frames and times behind each figure, after the gate check has collected the files:
@@ -306,7 +307,7 @@ which one does not belong. A file from another build is not copied.
 | `LIMIT MISSED` | A `FAIL` or `DIFFERENT` line says which. It is a valid result, so that file is not repeated. Another file can still be named after `record again` |
 | `INVALID RECORDING` | A file cannot be used and no valid file missed a limit. The `INVALID` lines say why |
 
-**If a line says `record again: <file>` (Q217 A, Q221 A)**, repeat only that cold launch, with the same app and iOS version. Every other file
+**If a line says `record again: <file>` (Q217 A, Q221 A, Q223 A)**, repeat only that cold launch, with the same app and iOS version. Every other file
 stands. Put the name from that line into the first command, let the phone cool, do the three steps of the
 [U2.0.2 procedure](#u202-first-stable-frame) once, save the new file and run the whole check above again:
 
@@ -323,7 +324,8 @@ The table must show the named file. It is kept, and the check leaves it out from
 The checker judges each file on its own and takes the frame figures from the display times. It compares each race with its recording in
 `fixtures/net/solo-u2`, refuses a run with a missing, repeated or only partly compared race, and never counts a missing figure as met. Peak
 footprint, the growth flag, the first stable frame, a resized window, lost focus, unordered display times and a race still going at the end
-are printed and not gated. **Clock note:** the launch time is a wall-clock difference. If iOS adjusted the clock during a launch, a `NOTE` says so and the time still counts.
+are printed and not gated. **Clock note:** the launch time is a wall-clock difference. If iOS adjusted the clock during a launch, a `NOTE`
+gives the shortest and longest time it can have taken. The launch counts if both are on the same side of 3,000 ms; otherwise its file is invalid and only that launch is repeated (Q223 A).
 
 **Known limit.** The app compares its state with the recording at the start, once a second and at the end of each race. The checker therefore
 cannot prove that every single tick was finite. A direct proof needs a new flag in the app and a new gate build.

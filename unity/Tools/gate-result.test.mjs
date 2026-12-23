@@ -220,9 +220,30 @@ test('a launch that was only touched too early keeps its launch time (Q221 A)', 
   assert.deepEqual([verdict(touched(2_900)), touched(2_900).invalid], [0, []]);
   assert(touched(2_900).reported.some(l => /^first stable frame 1: unavailable, the screen was touched/.test(l)));
   assert.deepEqual([verdict(touched(3_001)), touched(3_001).invalid, missed(touched(3_001))], [1, [], ['cold launch 1']]);
-  const clock = result((race, run, first) => { first.launchTrace.clocks.ready.epochMs -= 2_000; });
-  assert.equal(verdict(clock), 0);
-  assert(clock.reported.some(l => /^NOTE: the wall clock was adjusted by -2000\.0 ms .* cold launch 1 is not certain/.test(l)));
+});
+
+test('a clock adjustment makes a launch invalid only when it could change the result (Q223 A)', () => {
+  const adjusted = (ms, by) => {
+    const r = result((race, run, first) => {
+      Object.assign(first.launches[0], { processToSceneReadyMs: ms, at: iso(T - 100_000 + ms) });
+      first.launchTrace.clocks.ready.epochMs += by;
+    });
+    assert.equal(r.reported.some(l => /^NOTE: the wall clock was adjusted by .* cold launch 1 took/.test(l)), Math.abs(by) > 5);
+    return [verdict(r), r.invalid.length];
+  };
+  // Set back by 2 s, a launch of 4.7 s reads as 2.7 s. Set forward, one of 2.5 s reads as 3.5 s.
+  assert.deepEqual(adjusted(2_700, -2_000), [2, 1]);
+  assert.deepEqual(adjusted(3_500, 1_000), [2, 1]);
+  // On one side of the limit either way, the launch time counts: pass, and a miss stays a miss.
+  assert.deepEqual(adjusted(2_700, -300), [0, 0]);
+  assert.deepEqual(adjusted(2_700, -301), [2, 1]);
+  assert.deepEqual(adjusted(2_700, 1_000), [0, 0]);
+  assert.deepEqual(adjusted(3_500, 499), [1, 0]);
+  assert.deepEqual(adjusted(3_500, -1_000), [1, 0]);
+  // Up to 5 ms is drift between the two clocks, not an adjustment.
+  assert.deepEqual(adjusted(2_998, -5), [0, 0]);
+  const { invalid } = result((race, run, first) => { first.launches[0].processToSceneReadyMs = 2_700; first.launchTrace.clocks.ready.epochMs -= 2_000; });
+  assert.match(invalid[0], /^file1\.json: the wall clock was adjusted by -2000\.0 ms during the launch, so it took between 2700 and 4700 ms, on both sides of 3000 ms/);
 });
 
 test('a limit missed in a valid file is a result, whatever is wrong with another file (Q217 A)', () => {

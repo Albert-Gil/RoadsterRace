@@ -90,14 +90,20 @@ export function check(files, recorded, build) {
 
   function checkLaunch(file, n) {
     const { name, run } = file, ms = run.launches?.[0]?.processToSceneReadyMs, race = run.races[0], state = race?.start?.thermalState;
-    // Q221 A: only a setup that was wrong from the start makes a launch invalid. Otherwise its launch time counts.
+    // Q221 A: only a setup that was wrong from the start makes a launch invalid. Otherwise its launch time counts (but see clock below).
     need(file, run.launchTrace?.prewarmed === false, run.launchTrace ? 'iOS prewarmed the app, so this is not a cold launch' : 'no launch trace, so a prewarmed launch cannot be ruled out');
     need(file, race?.refresh?.mode === 'capped-60' && race.refresh.targetFrameRate === 60, `the refresh mode is ${race?.refresh?.mode}, not capped-60`);
     need(file, state === 'nominal', `the thermal state at the start was ${state ?? 'not reported'}, not nominal`);
     if (isNumber(ms) && ms > 0) limit(file, `cold launch ${n}`, ms, v => v <= LIMITS.coldLaunchMs, `at most ${LIMITS.coldLaunchMs} ms`, `${ms} ms`);
     const stable = measure(run), clock = stable.reasons.find(r => /wall clock was adjusted/.test(r));
     reported.push(`first stable frame ${n}: ` + (stable.reasons.length ? 'unavailable, ' + stable.reasons.join('; ') : stable.firstStable.toFixed(1) + ' ms') + ` (${name})`);
-    if (clock) reported.push(`NOTE: ${clock}, so the time of cold launch ${n} is not certain (${name})`);
+    if (clock) {
+      // Q223 A: the launch time is a wall-clock difference, so an adjustment may be in it. It counts unless that could change the result.
+      const { loaded, ready } = run.launchTrace.clocks, other = ms - ((ready.epochMs - ready.hostMs) - (loaded.epochMs - loaded.hostMs));
+      const [low, high] = [ms, other].sort((a, b) => a - b), took = `took between ${low.toFixed(0)} and ${high.toFixed(0)} ms`;
+      reported.push(`NOTE: ${clock}, so cold launch ${n} ${took} (${name})`);
+      need(file, high <= LIMITS.coldLaunchMs || low > LIMITS.coldLaunchMs, `${clock}, so it ${took}, on both sides of ${LIMITS.coldLaunchMs} ms`);
+    }
     reportWindow(race, `cold launch ${n}`);
   }
 
