@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+AUD-01.1.6, AUD-01.1.6.1 and AUD-01.1.2 closed 2026-12-23 by Claude Code (Netcode) (former row 1, the Core turn; `6419e0d`, `3c93bb8`, `aef37e7`): a warmed racing tick allocates 0 B on .NET and in the Unity Editor (before: 1.4 to 10.5 KB on .NET), all 80 races unchanged on x64, arm64 and in the Editor, live standings without allocation, and raw snapshots labelled and tested as comparison data ([report](../benchmarks/2026-12-23-aud-01-1-6-allocations.md)). Audit findings F3 and F4 and OI-18 closed. Not yet run on an iPhone.
+
 U3.0.3 completed 2026-12-23 (Q233): [temporary Claude-only non-review routing through 4 January](pending/unity-u3-delivery.md#acceleration-window-through-2027-01-04-q228), no task/gate/date change.
 
 U3.1.1 implemented and verified 2026-12-23 by Claude Code (Developer, `af5e17c`): [840 native reference cases in 11 files](../../fixtures/native/README.md), two byte-identical recordings, 1,950 tests passed/19 skipped, typecheck and build passed; iOS build passed. Existing fixtures and web game unchanged. Pages deployment still pending at this refresh (rerun of [51261587949](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51261587949)); do not call the deployment released until verified. Core turn is next. Capture the smoke-test weaknesses for PM triage if they recur; no game defect established by the first attempt.

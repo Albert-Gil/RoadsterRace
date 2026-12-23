@@ -114,7 +114,7 @@ not yet built are not shown.
 | U3.2.5 | P0 · M | UX/UI · Astra-M | Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Screens and copy match web captures at the same sizes in both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3 |
 | U3.2.6 | P0 · L | UX/UI · Astra-M | Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5; pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5 |
 | U3.2.7 | P0 · M | Unity · Opus-H | Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
-| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. **.a also covers the [Core turn](#core-turn-aud-0116-and-aud-0112) commits** (AUD-01.1.6, AUD-01.1.2; added 2026-12-23): U3 builds on them and no other item review includes them. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
+| U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2. **.a** Codex reviews the Claude Code commits; **.b** Claude Code reviews the Codex commits. **.a also covers the [Core turn](#core-turn-aud-0116-and-aud-0112) commits** (AUD-01.1.6, AUD-01.1.6.1, AUD-01.1.2: `6419e0d`, `3c93bb8`, `aef37e7`; added 2026-12-23): U3 builds on them and no other item review includes them. | Reports in `docs/reviews/`; P0 and P1 findings answered | – | U3.2.7 |
 | U3.2.9 | P0 · S | Unity · Opus-H | After the [review fixes](#review-fixes-f7-q218-a) of the other roles: fix the Unity role's own accepted findings, integrate, hosted IPA B, owner steps. | Findings re-verified; IPA evidence `result: PASS` | – | U3.2.8 and its fix turns |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
@@ -244,7 +244,7 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | --- | --- | --- |
 | 23 Dec | U2.1-G.3 done, gate accepted (Q227 A); PM queues U3 | Owner; PM Opus 5.6 High |
 | 23 Dec | U3.1.1 TypeScript reference vectors — **completed 23 Dec** | Actual: Claude Code Developer |
-| 23 Dec | AUD-01.1.6 + AUD-01.1.2 Core allocations and checkpoint evidence | Claude Opus 5.6 XHigh |
+| 23 Dec | AUD-01.1.6 + AUD-01.1.2 Core allocations and checkpoint evidence — **completed 23 Dec** | Actual: Claude Code Netcode, Opus 5.6 |
 | 24 Dec | U3.1.2 + U3.1.3 phase machine and interactive host | Claude Opus 5.6 XHigh |
 | 24–25 Dec | U3.1.4 + U3.1.4.1 universal scenery baker and repeatable capture | Claude Opus 5.6 XHigh |
 | 25 Dec | U3.1.5 UI framework spike, IPA A; U3.1.6 owner session A | Claude Opus 5.6 XHigh; owner |
@@ -297,12 +297,12 @@ iPhone sessions did not change. The ownership table and the rows U3.1.2, U3.1.3,
 
 ### Memory allocation while racing (F3, Q216 A)
 
-The race step in `Core/Simulation/LocalRace.cs` creates 14 scratch arrays on every tick, plus lists and text keys. The approved U3.2.7 asked for no allocation while the files responsible were closed.
+Until 2026-12-23 the race step in `Core/Simulation/LocalRace.cs` created 14 scratch arrays on every tick, plus lists and text keys. The approved U3.2.7 asked for no allocation while the files responsible were closed.
 
 - **Rule:** after one warm-up race, the racing loop makes **no managed allocation per frame**: input, race step, CPU drivers, events, camera, HUD, effects and sound.
 - **Not counted:** line compiling and CPU planning before the race, menus and results, and diagnostics or export when they are on. Each is named in the measurement.
 - **Who:** the Core turn below removes the race-step part; U3.2.7 proves the whole loop.
-- **The iPhone gate runs before this change,** on an app that still allocates. F3 stays open until AUD-01.1.6 has its evidence.
+- **The iPhone gate runs before this change,** on an app that still allocates. F3 closed on 2026-12-23 with AUD-01.1.6's [evidence](../../benchmarks/2026-12-23-aud-01-1-6-allocations.md).
 
 ### Core turn (AUD-01.1.6 and AUD-01.1.2)
 
@@ -311,11 +311,11 @@ file ownership; `Core/**` stays closed to the U3 roles.
 
 | ID | Work and files | Exit gate |
 | --- | --- | --- |
-| AUD-01.1.6 (F3) | Measure first, by source: contact scratch arrays, lists, pair keys, events, CPU drivers, host. Then reuse buffers that belong to one race. `DrainEvents()` keeps working for the race host and the NET-03.1 room. `Core/Simulation/**`, `Core/Host/**`, other `Core/**` files only if the measurement names them; `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/RoadsterRace.Divergence/**` for the probe. | Same-PC figures before and after, by the audit's method (before: 6,646,024 B easy, 6,833,104 B normal, 6,779,608 B hard per warmed Tahoe race); 0 B per warmed tick, or the remaining source is returned to the owner with its size. A Unity Profiler capture of a warmed four-car Tahoe race in the Editor shows the same for the race step, with warm-up and diagnostics identified. All 80 races match on x64, arm64 and in the Editor; contact, grid and checkpoint tests pass; two races run at once give the same hashes as alone |
-| AUD-01.1.2 (F4) | Label the raw `Snapshot()` and `Restore()` as the version 1 comparison data, not a resumable state: they leave out the CPU drivers' pace. Solo races continue only through `CompactCheckpoint`. Correct the same claim in the [NET-02.3.3 report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#decision-ordinary-floats). `Core/Simulation/LocalRace.cs` (comments), `dotnet/RoadsterRace.Core.Tests/**`, that report. | A test restores the three Tahoe Solo races at tick 201 through the compact checkpoint and gets the recorded hash at tick 202: easy `d3a56643ab30ea5b`, normal `41b34137dfcbb8a2`, hard `75cde3db234d8d3d`. State hash version 1 is unchanged |
+| AUD-01.1.6 (F3) | Measure first, by source: contact scratch arrays, lists, pair keys, events, CPU drivers, host. Then reuse buffers that belong to one race. `DrainEvents()` keeps working for the race host and the NET-03.1 room. `Core/Simulation/**`, `Core/Host/**`, other `Core/**` files only if the measurement names them; `dotnet/RoadsterRace.Core.Tests/**`, `dotnet/RoadsterRace.Divergence/**` for the probe. | Same-PC figures before and after, by the audit's method (before: 6,646,024 B easy, 6,833,104 B normal, 6,779,608 B hard per warmed Tahoe race); 0 B per warmed tick, or the remaining source is returned to the owner with its size. A Unity Profiler capture of a warmed four-car Tahoe race in the Editor shows the same for the race step, with warm-up and diagnostics identified. All 80 races match on x64, arm64 and in the Editor; contact, grid and checkpoint tests pass; two races run at once give the same hashes as alone. **Met 2026-12-23** (`6419e0d`, [report](../../benchmarks/2026-12-23-aud-01-1-6-allocations.md)) |
+| AUD-01.1.6.1 | Live standings without allocation, for the race HUD: `RaceStandings.Fill` writes the places into an array the caller keeps. Added with the owner's approval in this turn, because `Core/**` closes again for U3 and U3.2.7 would have met the same conflict. | 0 B on every tick; the same places as `Standings()` in all 80 races. **Met 2026-12-23** (`3c93bb8`) |
+| AUD-01.1.2 (F4) | Label the raw `Snapshot()` and `Restore()` as the version 1 comparison data, not a resumable state: they leave out the CPU drivers' pace. Solo races continue only through `CompactCheckpoint`. Correct the same claim in the [NET-02.3.3 report](../../benchmarks/2026-12-22-net-02-3-3-determinism.md#decision-ordinary-floats). `Core/Simulation/LocalRace.cs` (comments), `dotnet/RoadsterRace.Core.Tests/**`, that report. | A test restores the three Tahoe Solo races at tick 201 through the compact checkpoint and gets the recorded hash at tick 202: easy `d3a56643ab30ea5b`, normal `41b34137dfcbb8a2`, hard `75cde3db234d8d3d`. State hash version 1 is unchanged. **Met 2026-12-23** (`aef37e7`) |
 
-AUD-01.1.2 does not reopen the ordinary-floats decision (Q189 A): the audit confirms that every recorded race matches tick by tick. No planned task restores a Solo race before this turn; until then
-[OI-18](../../OPEN_ISSUES.md) holds the warning. Checks: `dotnet test`, the 80-race corpus on both CI architectures and in the Editor, EditMode and PlayMode,
+AUD-01.1.2 does not reopen the ordinary-floats decision (Q189 A): the audit confirms that every recorded race matches tick by tick. OI-18, which held the warning, is closed. Checks: `dotnet test`, the 80-race corpus on both CI architectures and in the Editor, EditMode and PlayMode,
 `git diff --check`; no `pnpm` checks, because only `unity/Assets/**`, `dotnet/**` and documentation change (as in Q200 A).
 
 ### Review fixes (F7, Q218 A)
