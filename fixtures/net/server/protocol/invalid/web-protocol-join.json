@@ -1,0 +1,10 @@
+{
+  "expect": "namespace",
+  "detail": "ns",
+  "message": {
+    "t": "join",
+    "protocol": 12,
+    "physics": 22,
+    "compiler": 21
+  }
+}

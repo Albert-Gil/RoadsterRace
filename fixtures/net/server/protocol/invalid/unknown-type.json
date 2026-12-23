@@ -1,0 +1,9 @@
+{
+  "expect": "bad-message",
+  "detail": "type",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "teleport"
+  }
+}

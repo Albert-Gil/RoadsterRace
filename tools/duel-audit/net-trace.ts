@@ -133,7 +133,8 @@ export function classifyDrift(client: RaceSnapshot, server: RaceSnapshot, tolera
     const b = server.cars[i];
     for (const f of EXACT_STATE_FIELDS) if (!same(pick(a.state, f), pick(b.state, f))) exactMismatches.push(`cars[${i}].${f}`);
     for (const f of EXACT_CHECKPOINT_FIELDS) if (!same(pick(a, f), pick(b, f))) exactMismatches.push(`cars[${i}].${f}`);
-    const error = Math.hypot(a.state.position.x - b.state.position.x, a.state.position.z - b.state.position.z, a.state.elevation - b.state.elevation);
+    // Two arguments at a time: the shared math (Q146) has no three-argument hypot.
+    const error = Math.hypot(Math.hypot(a.state.position.x - b.state.position.x, a.state.position.z - b.state.position.z), a.state.elevation - b.state.elevation);
     maxPositionError = Math.max(maxPositionError, Number.isNaN(error) ? Infinity : error);
   });
   const identical = JSON.stringify(encodeSnapshot(client)) === JSON.stringify(encodeSnapshot(server));
@@ -173,6 +174,11 @@ export function checkpointShapeProblem(m: unknown, seats?: number): string | nul
     if (!isObject(car) || car.v !== CHECKPOINT_VERSION) return 'car checkpoint version';
     if (car.queuedHop !== false || car.queuedThrust !== false) return 'queued press in state';
   }
+  return checkpointCursorProblem(m, n);
+}
+
+/** The part of the check that every protocol version shares: one cursor per seat and a consistent pending list. */
+export function checkpointCursorProblem(m: Record<string, unknown>, n: number): string | null {
   if (!Array.isArray(m.acks) || m.acks.length !== n) return 'acks: one per seat';
   const acks = new Map<number, number>();
   for (const a of m.acks as Record<string, unknown>[]) {
@@ -253,7 +259,17 @@ export interface TraceSpec {
    * consistency check compares a pending press's tick but not its ability).
    */
   ablate?: Ablation;
+  /** Receives every server boundary with traffic, for the NET-03.1.1 server traces (server-traces.ts). */
+  record?: (boundary: WireBoundary) => void;
 }
+/** One message on one seat's connection; connections are numbered from 1 per seat, a rejoin opens the next. */
+export interface WireMessage { seat: number; connection: number; message: Record<string, unknown> & { t: string } }
+/**
+ * One server boundary: what reached the server since the last one, in the order it was read (obsolete connections
+ * included), and what the server sent, in sending order, before the network delays, drops or corrupts it.
+ * `at` is the wall tick (negative in the countdown), `tick` the race tick before this boundary's step.
+ */
+export interface WireBoundary { at: number; tick: number; received: WireMessage[]; sent: WireMessage[] }
 
 type Msg = Record<string, unknown> & { t: string };
 interface Envelope { deliverAt: number; to: 'server' | number; epoch: number; msg: Msg }
@@ -479,7 +495,10 @@ export function runTrace(spec: TraceSpec) {
     if (kind === 'pending-ability') m.pending = m.pending.map((p, k) => (k ? p : { ...p, ability: p.ability === 'hop' ? 'thrust' : 'hop' }));
     return m;
   };
+  let boundary = null as WireBoundary | null;
   const toClient = (i: number, msg: Msg) => {
+    const seat = spec.clients[i].seat;
+    boundary?.sent.push({ seat, connection: server.epochs[seat], message: structuredClone(msg) });
     if (msg.t === 'checkpoint') { checkpointsSent[i]++; msg = corruptFor(i, msg); }
     send('server', i, msg, downOf(i), server.epochs[spec.clients[i].seat]);
   };
@@ -495,6 +514,10 @@ export function runTrace(spec: TraceSpec) {
     let batch = due('server');
     const seatOf = (env: Envelope) => spec.clients[env.msg.from as number].seat;
     if (spec.arrival === 'seat-descending') batch = [...batch].sort((a, b) => seatOf(b) - seatOf(a)); // stable: FIFO per connection kept
+    if (spec.record) boundary = { at: now, tick: server.race.tick, sent: [], received: batch.map(env => {
+      const { from: _from, ...message } = env.msg;
+      return { seat: seatOf(env), connection: env.epoch, message: structuredClone(message) as Msg };
+    }) };
     const joiners = new Set<number>();
     const handleJoin = (env: Envelope) => {
       const seat = seatOf(env);
@@ -765,6 +788,7 @@ export function runTrace(spec: TraceSpec) {
   for (let i = 0; i < clients.length; i++) { send(i, 'server', { t: 'ping', id: 'p0', clientMs: clientNowMs(i) }, spec.clients[i].up, 1); clients[i].lastPingMs = clientNowMs(i); }
   for (; now <= spec.ticks; now++) {
     serverBoundary();
+    if (boundary && (boundary.received.length || boundary.sent.length)) spec.record?.(boundary);
     clients.forEach((_, i) => clientFrame(i));
   }
   // Final agreement: every client's history matches the server at every tick both have, from its last adopted checkpoint on
@@ -788,5 +812,5 @@ export function runTrace(spec: TraceSpec) {
     return { matches: JSON.stringify(mine) === JSON.stringify(theirs), client: mine, server: theirs };
   });
   return { results: server.results, stats, agreement, appliedOrder, recoveries, serverTick: server.race.tick, clients, server: server.stats,
-    judged: server.judged, bootstraps: server.bootstraps, applied: server.applied, sentSequences };
+    judged: server.judged, bootstraps: server.bootstraps, applied: server.applied, sentSequences, hashes: server.hashes };
 }

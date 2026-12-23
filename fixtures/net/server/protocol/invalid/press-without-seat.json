@@ -1,0 +1,13 @@
+{
+  "expect": "bad-message",
+  "detail": "fields",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "press",
+    "round": 1,
+    "tick": 412,
+    "ability": "hop",
+    "sequence": 3
+  }
+}

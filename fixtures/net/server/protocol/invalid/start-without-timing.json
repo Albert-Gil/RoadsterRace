@@ -1,0 +1,24 @@
+{
+  "expect": "bad-message",
+  "detail": "fields",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "start",
+    "round": 1,
+    "circuit": "coastal-launch",
+    "laps": 2,
+    "countdownTicks": 180,
+    "gridRotation": 0,
+    "lines": [
+      {
+        "seat": 0,
+        "samples": "AAAAAAAAKcAAAAAAAABEQAAAAAAAAAAAzczMzMzMKMDNzMzMzAxKQAAAAAAAoHlAzczMzMzMJ8AzMzMzMxNQQAAAAAAAoIlA"
+      },
+      {
+        "seat": 1,
+        "samples": "AAAAAAAAKcAAAAAAAABEQAAAAAAAAAAAzczMzMzMKMDNzMzMzAxKQAAAAAAAoHlAzczMzMzMJ8AzMzMzMxNQQAAAAAAAoIlA"
+      }
+    ]
+  }
+}

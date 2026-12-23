@@ -38,6 +38,10 @@ namespace RoadsterRace.Divergence
     //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- corpus [--out DIR] [--expect-arch X64|Arm64]
     //     NET-02.3.1: replays every race of both sets (46 corpus-2 and 34 Solo) and writes report.json and report.md listing
     //     each race that does not match (Corpus.cs). --negative-control instead proves that tampered recordings are listed.
+    //   dotnet run --project dotnet/RoadsterRace.Divergence -c Release -- checkpoints --in DIR [--json FILE]
+    //     NET-03.1.1: replays the recorded races in DIR (tools/duel-audit/measure-net-sizes.mjs) against their hashes and
+    //     reports the size of every scheduled checkpoint, compact and as JSON (Checkpoints.cs). With --race ID --tick N
+    //     --out FILE instead, it writes the compact state of a corpus-2 race at a tick, for the protocol examples.
     // Exit code: 0 when everything matches, 1 on a divergence, an incomplete recording or a difference, 2 on a usage error.
     public static partial class Program
     {
@@ -55,6 +59,7 @@ namespace RoadsterRace.Divergence
                 if (args.Length >= 1 && args[0] == "replay") return Replay(args.Skip(1).ToArray());
                 if (args.Length >= 1 && args[0] == "solo") return Solo(args.Skip(1).ToArray());
                 if (args.Length >= 1 && args[0] == "corpus") return Corpus(args.Skip(1).ToArray());
+                if (args.Length >= 1 && args[0] == "checkpoints") return Checkpoints(args.Skip(1).ToArray());
                 if (args.Length == 3 && args[0] == "compare") return Compare(args[1], args[2]);
             }
             catch (ArgumentException e)
@@ -63,7 +68,8 @@ namespace RoadsterRace.Divergence
                 return 2;
             }
             Console.Error.WriteLine("usage: replay [--race ID]... [--repeat N] [--out DIR] [--json FILE] | solo [--race ID]... [--repeat N] | " +
-                "corpus [--out DIR] [--expect-arch ARCH] [--negative-control] | compare EXPECTED.json ACTUAL.json");
+                "corpus [--out DIR] [--expect-arch ARCH] [--negative-control] | " +
+                "checkpoints --in DIR [--json FILE] | checkpoints --race ID --tick N --out FILE | compare EXPECTED.json ACTUAL.json");
             return 2;
         }
 

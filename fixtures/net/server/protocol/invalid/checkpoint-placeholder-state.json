@@ -1,0 +1,32 @@
+{
+  "expect": "bad-message",
+  "detail": "state: not a checkpoint",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "checkpoint",
+    "round": 1,
+    "reason": "scheduled",
+    "tick": 600,
+    "hash": "690cefca23cc3f8a",
+    "state": "AAAA",
+    "acks": [
+      {
+        "seat": 0,
+        "sequence": 3
+      },
+      {
+        "seat": 1,
+        "sequence": 3
+      }
+    ],
+    "pending": [
+      {
+        "seat": 0,
+        "ability": "thrust",
+        "sequence": 3,
+        "tick": 600
+      }
+    ]
+  }
+}

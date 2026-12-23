@@ -1,0 +1,31 @@
+{
+  "expect": "bad-message",
+  "detail": "fields",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "checkpoint",
+    "round": 1,
+    "tick": 600,
+    "hash": "690cefca23cc3f8a",
+    "state": "wQECAYo/zCPK7wxpPM8/kAGwCQEKAQHzCAEB6wQAAQoAAAgA8HDVAzz8fxTB8RAABPABRKbjZEBECpG6Wl84QM3MzMzMzBZAFBYCCEL9malH+C5AwD0Tp9mfMUAPwl2PrfMVwGywNqkfvzdAJTixFoB6yD8miU5Yikr1Py2bXXUFfRnAw2NbNlFyNEDA34y9WsbaP4nzejRdiBFABAgCCoCMuxzbJWNAAnd3d3d39yhAtus8cqzZZECyAQEKAAAIAPDw9wM8/H8UwfIQAC8ELZdPLmRAtfFhjSJ1OEDMzMzMzEwjQGZmZmZm5itARERERETEIkACERERERERA0Am2ejTF+UxQOaFvy9b1iVASOOWbohKLcAA4O/VdZYzQEqly3tiv8a/ninMMkQtAEAaSz/1T50cwCize8o9DTRAgLxDyjC33T9hz/szM44NQAQIBAoH0pjuGetiQAAAwD93d3d3d/coQGdDofp6IWRAsgE=",
+    "acks": [
+      {
+        "seat": 0,
+        "sequence": 3
+      },
+      {
+        "seat": 1,
+        "sequence": 3
+      }
+    ],
+    "pending": [
+      {
+        "seat": 0,
+        "ability": "thrust",
+        "sequence": 3,
+        "tick": 600
+      }
+    ]
+  }
+}

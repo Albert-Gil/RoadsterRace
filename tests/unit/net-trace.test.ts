@@ -1,10 +1,13 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { RULES } from '../../src/core/rules';
 import { createRace, encodeSnapshot, raceSnapshot, stateHash, type CorpusRace } from '../../tools/duel-audit/net-corpus';
 import { classifyDrift, clientTarget, DRAFT_TIMING, MIN_PONGS, paceSteps, runTrace, SNAP_TICKS, timingProblems, verifyCheckpoint, type Bootstrap, type ClientStats,
   type CheckpointMessage, type CorruptKind, type ServerStats, type TraceClient, type TraceSpec } from '../../tools/duel-audit/net-trace';
+import { runDeterministicTask } from '../../tools/determinism/harness';
+import type { default as recordServerTraces, ServerTrace, TraceOutcome } from '../../tools/duel-audit/server-traces';
+import serverTraces from '../../fixtures/net/server/traces/index.json';
 
 // NET-01.2.1 / NET-01.2.3: message traces for docs/NET_PROTOCOL_V1.md sections 6 and 7, played by a reference server and one
 // client per seat over a deterministic network (delays in whole ticks, one ordered channel per connection and direction)
@@ -35,7 +38,7 @@ const play = (trace: Trace, ablate?: TraceSpec['ablate'], extra: Partial<TraceSp
     ticks: trace.ticks, timing: trace.timing, arrival: trace.arrival, clients: trace.clients, ablate, ...extra });
 };
 type Out = ReturnType<typeof runTrace>;
-const check = (out: Out, e: Expect) => {
+const check = (out: TraceOutcome, e: Expect) => {
   if (e.results) expect(out.results).toEqual(e.results);
   if (e.recoveries) expect(out.recoveries).toEqual(e.recoveries);
   for (const c of e.clients ?? []) expect(out.stats.find(s => s.seat === c.seat)).toMatchObject(c);
@@ -46,7 +49,7 @@ const check = (out: Out, e: Expect) => {
 };
 
 /** The contract every run must keep, whatever its network: checked independently of hash agreement. */
-const invariants = (out: Out, trace: Trace) => {
+const invariants = (out: TraceOutcome, trace: Trace) => {
   for (const [i, a] of out.agreement.entries()) {
     expect(a.compared, `client ${i} compared ticks`).toBeGreaterThanOrEqual(trace.expect.minCompared ?? 101);
     expect(a.differing, `client ${i} differing ticks`).toBe(0);
@@ -89,6 +92,40 @@ describe('native protocol message traces', () => {
       if (control.expect.diverges) expect(ablated.agreement.some(a => a.diverged > 0), `without ${control.ablate} a client diverges`).toBe(true);
     }
   }, 180_000);
+});
+
+// NET-03.1.1: the C# room is compared with fixtures/net/server/traces, recorded in the determinism worker under the shared
+// math (Q146) from the corpus-u2 lines. Every trace and control must keep its own expectations there too.
+describe('the traces under the shared math, as recorded for the C# room', () => {
+  const stored = new URL('../../fixtures/net/server/traces/', import.meta.url);
+  let fresh: ReturnType<typeof recordServerTraces>, trackChecksums: Readonly<Record<string, string>>;
+  beforeAll(async () => {
+    ({ result: fresh, trackChecksums } = await runDeterministicTask<typeof fresh>(new URL('../../tools/duel-audit/server-traces.ts', import.meta.url)));
+  }, 600_000);
+  it.each(traces.map(t => [t.name, t] as const))('%s', (_name, trace) => {
+    const file = fresh.recordings.find(r => r.trace.trace === trace.name)!.file;
+    const [run, ...controls] = fresh.runs.filter(r => r.file === file);
+    expect(run).toMatchObject({ ablate: null, error: null });
+    check(run.outcome!, trace.expect);
+    invariants(run.outcome!, trace);
+    expect(controls.map(c => c.ablate)).toEqual((trace.controls ?? []).map(c => c.ablate));
+    (trace.controls ?? []).forEach((control, i) => {
+      const { error, outcome } = controls[i];
+      if (control.expect.throws) { expect(error).toContain(control.expect.throws); return; }
+      expect(error).toBeNull();
+      check(outcome!, control.expect);
+      if (control.expect.diverges) expect(outcome!.agreement.some(a => a.diverged > 0), `without ${control.ablate} a client diverges`).toBe(true);
+    });
+  });
+  it('match the stored recordings (re-record with tools/duel-audit/record-server-traces.mjs)', () => {
+    expect(trackChecksums).toEqual(serverTraces.trackChecksums);
+    expect(readdirSync(stored).filter(f => f.endsWith('.json.gz')).sort()).toEqual(serverTraces.list.map(entry => entry.file));
+    expect(serverTraces.list.map(entry => entry.file)).toEqual(fresh.recordings.map(r => `${r.file}.json.gz`));
+    for (const { file, trace } of fresh.recordings) {
+      const recorded = JSON.parse(gunzipSync(readFileSync(new URL(`${file}.json.gz`, stored))).toString('utf8')) as ServerTrace;
+      expect(JSON.stringify(recorded) === JSON.stringify(trace), `${file} differs from a fresh recording`).toBe(true);
+    }
+  });
 });
 
 describe('round-2 regressions and interactions (NET-01.2.2 R2.1-R2.5)', () => {

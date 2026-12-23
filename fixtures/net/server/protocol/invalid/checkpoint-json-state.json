@@ -1,0 +1,35 @@
+{
+  "expect": "bad-message",
+  "detail": "fields",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "checkpoint",
+    "round": 1,
+    "reason": "scheduled",
+    "tick": 600,
+    "hash": "690cefca23cc3f8a",
+    "state": {
+      "tick": 600,
+      "cars": []
+    },
+    "acks": [
+      {
+        "seat": 0,
+        "sequence": 3
+      },
+      {
+        "seat": 1,
+        "sequence": 3
+      }
+    ],
+    "pending": [
+      {
+        "seat": 0,
+        "ability": "thrust",
+        "sequence": 3,
+        "tick": 600
+      }
+    ]
+  }
+}

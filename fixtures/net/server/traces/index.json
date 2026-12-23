@@ -1,0 +1,528 @@
+{
+  "protocol": 2,
+  "stateHash": 1,
+  "math": {
+    "set": "Q146",
+    "version": 1,
+    "functions": [
+      "atan2",
+      "cos",
+      "exp",
+      "hypot",
+      "max",
+      "min",
+      "round",
+      "sin"
+    ]
+  },
+  "trackChecksums": {
+    "coastal-launch": "707bdc0b74feb1883fdc9b0329ba7deb35a245cbafa06dce1e4bba9c1e42871a",
+    "orbital-launchyard": "59f506da3a300fe6ca84e9e4521778ff633c5e9520b9f50ae0f996e5942e33c4",
+    "golden-gate": "235315d27f68c5ffdfda26b5b2c82a117735c1dc5b7c931f0bb58fa838282962",
+    "santa-monica": "5a9a443159db2c280e46ba4a9f931fbb693956a81dab5b850fcb6ab8ae4cdd35",
+    "canyon-south-rim": "7b52d46bb56ce1aedbbb91622bbb0ce28b35adf909c78f7142412f5fd0d486f0",
+    "la-nights": "e89015ede36d3936cc41dbe823f47cd89372f4deb8fa9cafdb0d0e0f5147def6",
+    "snowy-tahoe": "45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad",
+    "capitan-yosemite": "8b61bf2940a6f73502cb574eaa580f659c69f0baa0402df7e3c8a3660d399d81",
+    "san-diego-fleet": "2817b2742f1304c50803c50cc9165ee89e6eff2d63f0e729997b7366f2304f78",
+    "lax": "fe5cc7d50723166a9ae1440b14f3eeedcc8f9d12bad5c3729e61dc19af06935e"
+  },
+  "traces": 26,
+  "totalBytes": 513202,
+  "list": [
+    {
+      "file": "01-on-time-two-seats.json.gz",
+      "trace": "two seats with asymmetric delays: every press lands on its stamped tick (client lead)",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 19437,
+      "ticks": 701,
+      "received": {
+        "ping": 56,
+        "press": 7
+      },
+      "sent": {
+        "pong": 56,
+        "checksum": 46,
+        "relay": 14,
+        "press-result": 7,
+        "checkpoint": 4
+      }
+    },
+    {
+      "file": "02-checksum-before-relay.json.gz",
+      "trace": "a press delayed by jitter is retimed; the checksum for tick 240 arrives before its relay and is deferred, not a resync",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15540,
+      "ticks": 401,
+      "received": {
+        "ping": 39,
+        "press": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 26,
+        "relay": 2,
+        "press-result": 1,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "03-rejected-hop.json.gz",
+      "trace": "a locally fired Hop arrives too late; the rejection removes it and the client replays from its tick",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15446,
+      "ticks": 401,
+      "received": {
+        "ping": 39,
+        "press": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 26,
+        "press-result": 1,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "04-simultaneous-abilities.json.gz",
+      "trace": "Hop and Thrust on the same tick, and a rival Hop on that tick, all fire at their stamped tick",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15460,
+      "ticks": 401,
+      "received": {
+        "ping": 36,
+        "press": 3
+      },
+      "sent": {
+        "pong": 36,
+        "checksum": 26,
+        "relay": 6,
+        "press-result": 3,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "05-reconnect-across-queued-press.json.gz",
+      "trace": "a Hop accepted early (received at 299 for 304) is lost with its relay when the connection drops; the cold rejoin bootstrap carries it as pending and the client fires it at 304",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21322,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "press": 1,
+        "join": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "checkpoint": 3,
+        "relay": 2,
+        "welcome": 1,
+        "start": 1,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "06-clock-ahead.json.gz",
+      "trace": "the client clock jumps 20 ticks ahead; its next press is too early and cancelled, it re-estimates from a new pong, holds until real time catches up, and later presses land on time",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 16694,
+      "ticks": 501,
+      "received": {
+        "ping": 46,
+        "press": 3
+      },
+      "sent": {
+        "pong": 46,
+        "checksum": 32,
+        "press-result": 3,
+        "relay": 4,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "07-hop-lane-on-time.json.gz",
+      "trace": "Launchsite: seat 1 takes the legal Hop lane (takeoff window ticks 431-466); with the client lead its press lands on its stamped tick and clears it",
+      "race": "orbital-launchyard-2p-1l",
+      "bytes": 25212,
+      "ticks": 901,
+      "received": {
+        "ping": 70,
+        "press": 1
+      },
+      "sent": {
+        "pong": 70,
+        "checksum": 60,
+        "checkpoint": 6,
+        "relay": 2,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "08-hop-lane-retimed-late.json.gz",
+      "trace": "Launchsite: the same Hop near the end of its window is delayed 7 ticks by jitter and retimed to 469, past the window; every device agrees that the car crashes (finding 1: retiming can cost a takeoff)",
+      "race": "orbital-launchyard-2p-1l",
+      "bytes": 25536,
+      "ticks": 901,
+      "received": {
+        "ping": 73,
+        "press": 1
+      },
+      "sent": {
+        "pong": 73,
+        "checksum": 60,
+        "checkpoint": 6,
+        "relay": 2,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "09-settled-correction-excludes-speculation.json.gz",
+      "trace": "R2.1: a 1e-12 m/s float glitch is corrected while an own Hop stamped 13 is still unjudged (the resync went out in a 20-tick upstream spike, the Hop behind it on the same socket); the correction compares the settled state, so it is one numeric correction, and the Hop retimed to 24 never rewinds below the adopted checkpoint",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21142,
+      "ticks": 421,
+      "received": {
+        "ping": 41,
+        "resync": 1,
+        "press": 1
+      },
+      "sent": {
+        "pong": 41,
+        "checksum": 420,
+        "checkpoint": 3,
+        "relay": 2,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "10-scheduled-checkpoint-during-correction.json.gz",
+      "trace": "R2.1: a scheduled checkpoint (every 20 ticks here) arrives while a resync reply is outstanding; it is reconciled like any checkpoint, the request stays open until its own reply, and the drift counts once",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 26455,
+      "ticks": 421,
+      "received": {
+        "ping": 41,
+        "resync": 1,
+        "press": 1
+      },
+      "sent": {
+        "pong": 41,
+        "checksum": 420,
+        "checkpoint": 43,
+        "relay": 2,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "11-old-socket-press-fenced.json.gz",
+      "trace": "R2.2: a Hop sent at 297 on the old socket with a 40-tick delay arrives after the rejoin (join at 303); the server has fenced that connection, so it never fires, and the new join is not held behind it",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21274,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "join": 1,
+        "press": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "checkpoint": 3,
+        "welcome": 1,
+        "start": 1
+      }
+    },
+    {
+      "file": "12-rejoin-sequence-continuity.json.gz",
+      "trace": "R2.2: after a rejoin at 300 the client presses nothing until its bootstrap and three fresh pongs; Hops at 305 and 315 then use sequences 1 and 2 on the new connection (no duplicate)",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21446,
+      "ticks": 421,
+      "received": {
+        "ping": 42,
+        "join": 1,
+        "press": 2
+      },
+      "sent": {
+        "pong": 42,
+        "checksum": 28,
+        "checkpoint": 3,
+        "welcome": 1,
+        "start": 1,
+        "relay": 4,
+        "press-result": 2
+      }
+    },
+    {
+      "file": "13-join-and-rival-press-same-boundary.json.gz",
+      "trace": "R2.3: the rejoin (sent 300, +3) and a rival Hop for 304 (sent 301, +2) arrive in the same batch at 303; the server fences, judges the batch, then bootstraps, so the Hop is in the bootstrap's pending list",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21318,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "join": 1,
+        "press": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "checkpoint": 3,
+        "relay": 1,
+        "welcome": 1,
+        "start": 1,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "14-press-due-at-join-boundary.json.gz",
+      "trace": "R2.3: a rival Hop stamped 303 arrives in the same batch as the rejoin at 303 and is due at that very boundary; the server judges the batch before bootstrapping, and builds the bootstrap before applying due presses, so it lists the Hop as pending at 303",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21337,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "join": 1,
+        "press": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "checkpoint": 3,
+        "relay": 1,
+        "welcome": 1,
+        "start": 1,
+        "press-result": 1
+      }
+    },
+    {
+      "file": "15-reversed-arrival-simultaneous-abilities.json.gz",
+      "trace": "R2.3: both seats press Hop and Thrust at 239 and the server receives the batch in descending seat order; it judges and applies in seat, then ability order, like every client",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15663,
+      "ticks": 421,
+      "received": {
+        "ping": 36,
+        "press": 4
+      },
+      "sent": {
+        "pong": 36,
+        "checksum": 28,
+        "relay": 8,
+        "press-result": 4,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "16-first-press-asymmetric-delays.json.gz",
+      "trace": "R2.4: each client starts its lead from its own pongs during the countdown, so a Hop at tick 0 lands at 0 with 8/2 and with 2/8 delays",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15669,
+      "ticks": 421,
+      "received": {
+        "ping": 38,
+        "press": 2
+      },
+      "sent": {
+        "pong": 38,
+        "relay": 4,
+        "press-result": 2,
+        "checksum": 28,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "17-corrupted-bootstrap.json.gz",
+      "trace": "R2.5: the rejoin bootstrap carries an altered speed with the original hash; the client verifies it in scratch state, discards it, asks again and bootstraps from the valid reply",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21759,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "press": 2,
+        "join": 1,
+        "resync": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "checkpoint": 4,
+        "relay": 4,
+        "welcome": 1,
+        "start": 1,
+        "press-result": 2
+      }
+    },
+    {
+      "file": "18-reconnect-at-tick-zero.json.gz",
+      "trace": "R2.2: the client drops at -10 and rejoins at -4; its bootstrap is at tick 0 and carries the rival's Hop accepted for tick 0 during the countdown",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 16310,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "join": 1,
+        "press": 2
+      },
+      "sent": {
+        "pong": 39,
+        "relay": 3,
+        "welcome": 1,
+        "start": 1,
+        "checkpoint": 3,
+        "press-result": 2,
+        "checksum": 28
+      }
+    },
+    {
+      "file": "19-repeated-disconnects.json.gz",
+      "trace": "Adversarial: four drops (one during a bootstrap), presses before, between and after; sequences continue on each connection and every client ends on the server's history",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 18952,
+      "ticks": 421,
+      "received": {
+        "ping": 50,
+        "press": 8,
+        "join": 4
+      },
+      "sent": {
+        "pong": 50,
+        "checksum": 28,
+        "relay": 16,
+        "press-result": 8,
+        "welcome": 4,
+        "start": 4,
+        "checkpoint": 6
+      }
+    },
+    {
+      "file": "20-clock-discontinuities.json.gz",
+      "trace": "Adversarial: seat 0 (2/8) has its clock step back 15 ticks and its upstream rise to 12 ticks; seat 1 (8/2) jumps 25 ahead. Late retimes and the too-early rejection trigger fresh estimates and later presses land on time",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 16239,
+      "ticks": 421,
+      "received": {
+        "ping": 47,
+        "press": 6
+      },
+      "sent": {
+        "pong": 47,
+        "checksum": 28,
+        "relay": 10,
+        "press-result": 6,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "21-duplicate-and-stale-replies.json.gz",
+      "trace": "Adversarial: seat 0 sends two accepted presses again on the wire; the server answers duplicate and the client ignores both answers, so neither accepted press is cancelled",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15937,
+      "ticks": 421,
+      "received": {
+        "ping": 37,
+        "press": 5
+      },
+      "sent": {
+        "pong": 37,
+        "checksum": 28,
+        "relay": 6,
+        "press-result": 5,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "22-reconnect-during-correction.json.gz",
+      "trace": "Adversarial: the connection drops at 20 while a resync reply and an own retimed Hop are outstanding; the bootstrap replaces both and the client continues without a full resync",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21806,
+      "ticks": 421,
+      "received": {
+        "ping": 41,
+        "resync": 1,
+        "press": 2,
+        "join": 1
+      },
+      "sent": {
+        "pong": 41,
+        "checksum": 420,
+        "checkpoint": 4,
+        "relay": 4,
+        "press-result": 2,
+        "welcome": 1,
+        "start": 1
+      }
+    },
+    {
+      "file": "23-delayed-packets-across-epochs.json.gz",
+      "trace": "Adversarial: server messages sent 285-297 take 40 ticks and a Thrust sent at 296 takes 45; all arrive after the rejoin on the old connection and are dropped on both sides",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 21490,
+      "ticks": 421,
+      "received": {
+        "ping": 39,
+        "press": 4,
+        "join": 1
+      },
+      "sent": {
+        "pong": 39,
+        "checksum": 28,
+        "relay": 6,
+        "press-result": 3,
+        "checkpoint": 3,
+        "welcome": 1,
+        "start": 1
+      }
+    },
+    {
+      "file": "24-early-finish-scheduled-checkpoint.json.gz",
+      "trace": "NET-01.2.5 P1 (OI-9): the client's cars all finish at tick 1216 after a drift, the server's at 1218; the scheduled checkpoint at 1218 has no settled state on the client, which counts one full resync and adopts instead of replaying a finished race forever",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 23016,
+      "ticks": 1218,
+      "received": {
+        "ping": 90
+      },
+      "sent": {
+        "pong": 90,
+        "checksum": 2,
+        "checkpoint": 2
+      }
+    },
+    {
+      "file": "25-early-finish-resync-reply.json.gz",
+      "trace": "NET-01.2.5 P1 (OI-9): the same early finish, found by the checksum at 1215; the resync reply (tick 1218, after the client's finish) is classified and adopted the same way",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 22932,
+      "ticks": 1218,
+      "received": {
+        "ping": 90,
+        "resync": 1
+      },
+      "sent": {
+        "pong": 90,
+        "checksum": 2,
+        "checkpoint": 1
+      }
+    },
+    {
+      "file": "26-relayed-ability-mismatch.json.gz",
+      "trace": "NET-01.2.5 P2: a scheduled checkpoint lists seat 1's relayed Hop (sequence 1, tick 300) as Thrust with a valid hash; the consistency check compares the full command, rejects it and asks again, and the reply corrects the drift without changing the press",
+      "race": "coastal-launch-2p-1l",
+      "bytes": 15810,
+      "ticks": 421,
+      "received": {
+        "ping": 37,
+        "press": 1,
+        "resync": 1
+      },
+      "sent": {
+        "pong": 37,
+        "relay": 2,
+        "checkpoint": 3,
+        "press-result": 1
+      }
+    }
+  ]
+}

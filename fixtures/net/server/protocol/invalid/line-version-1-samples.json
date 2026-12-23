@@ -1,0 +1,28 @@
+{
+  "expect": "bad-message",
+  "detail": "fields",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "line",
+    "round": 1,
+    "seat": 1,
+    "samples": [
+      [
+        -12.5,
+        40,
+        0
+      ],
+      [
+        -12.4,
+        52.1,
+        410
+      ],
+      [
+        -11.9,
+        64.3,
+        820
+      ]
+    ]
+  }
+}

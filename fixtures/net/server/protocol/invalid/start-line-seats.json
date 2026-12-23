@@ -1,0 +1,31 @@
+{
+  "expect": "bad-message",
+  "detail": "lines: one per seat, in seat order",
+  "message": {
+    "ns": "rr-native",
+    "v": 2,
+    "t": "start",
+    "round": 1,
+    "circuit": "coastal-launch",
+    "laps": 2,
+    "countdownTicks": 180,
+    "gridRotation": 0,
+    "timing": {
+      "lateTicks": 60,
+      "earlyTicks": 6,
+      "checksumEvery": 30,
+      "checkpointEvery": 300,
+      "marginTicks": 2
+    },
+    "lines": [
+      {
+        "seat": 1,
+        "samples": "AAAAAAAAKcAAAAAAAABEQAAAAAAAAAAAzczMzMzMKMDNzMzMzAxKQAAAAAAAoHlAzczMzMzMJ8AzMzMzMxNQQAAAAAAAoIlA"
+      },
+      {
+        "seat": 0,
+        "samples": "AAAAAAAAKcAAAAAAAABEQAAAAAAAAAAAzczMzMzMKMDNzMzMzAxKQAAAAAAAoHlAzczMzMzMJ8AzMzMzMxNQQAAAAAAAoIlA"
+      }
+    ]
+  }
+}
