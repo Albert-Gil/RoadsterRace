@@ -154,23 +154,29 @@ namespace RoadsterRace.Server
             long ran = Stopwatch.GetTimestamp();
 
             var refusals = new Dictionary<int, Reject>();
+            foreach (var sent in output.Sent)
+            {
+                if (sent.Message is Welcome && members.ContainsKey(sent.Connection)) seated.Add(sent.Connection);
+                // The first one answers the `join`.
+                if (sent.Message is Reject reject) refusals.TryAdd(sent.Connection, reject);
+            }
+            // Before anything is sent: a refused client may answer at once with another `join`, which must find its connection free.
+            var refused = new Dictionary<int, Connection>();
+            foreach (var (connection, again) in joining)
+            {
+                if (seated.Contains(connection.Id)) { everSeated = true; Interlocked.Increment(ref again ? ref stats.Rejoins : ref stats.Joins); continue; }
+                refused[connection.Id] = connection;
+                Forget(connection.Id);
+                if (refusals.TryGetValue(connection.Id, out var refusal) && refusal.Reason == RejectReason.NotYourSeat) server.Limiter.Wrong(connection.Address);
+                connection.Room = null;
+            }
             var starting = new List<Connection>();
             foreach (var sent in output.Sent)
             {
-                if (!members.TryGetValue(sent.Connection, out var to)) continue;
-                if (sent.Message is Reject reject) { stats.Rejected(reject.Reason); refusals[sent.Connection] = reject; }
-                if (sent.Message is Welcome) seated.Add(sent.Connection);
+                if (!members.TryGetValue(sent.Connection, out var to) && !refused.TryGetValue(sent.Connection, out to)) continue;
+                if (sent.Message is Reject reject) stats.Rejected(reject.Reason);
                 if (sent.Message is Start) starting.Add(to);
                 to.Send(Bytes(sent.Message), counted: !(sent.Message is Start));
-            }
-            foreach (var (connection, again) in joining)
-            {
-                if (seated.Contains(connection.Id)) { everSeated = true; Interlocked.Increment(ref again ? ref stats.Rejoins : ref stats.Joins); }
-                // Not a member any more: closed again in the same batch.
-                if (seated.Contains(connection.Id) || !members.ContainsKey(connection.Id)) continue;
-                Forget(connection.Id);
-                connection.Room = null;
-                if (refusals.TryGetValue(connection.Id, out var refusal) && refusal.Reason == RejectReason.NotYourSeat) server.Limiter.Wrong(connection.Address);
             }
             foreach (int gone in output.Closed) if (members.TryGetValue(gone, out var fenced)) { Forget(gone); fenced.Close(WebSocketCloseStatus.NormalClosure, "seat-released"); }
             foreach (var item in batch) if (item.Input.Job == null && item.Input.Message == null) Forget(item.From.Id);

@@ -44,5 +44,9 @@ namespace RoadsterRace.Server
 
         /// <summary>For tests: rooms get no thread of their own, and the test runs their boundaries.</summary>
         internal bool ManualClock { get; set; }
+        /// <summary>For tests: the clock of <see cref="GuessWindow"/>.</summary>
+        internal TimeProvider Time { get; set; } = TimeProvider.System;
+        /// <summary>For tests: what the operating system keeps of the bytes sent to one player. Null leaves its own size, which on Linux grows to megabytes.</summary>
+        internal int? SendBufferBytes { get; set; }
     }
 }

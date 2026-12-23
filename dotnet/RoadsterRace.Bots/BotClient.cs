@@ -44,7 +44,9 @@ namespace RoadsterRace.Bots
         public Finish Finish { get; private set; }
         public List<string> Problems { get; } = new List<string>();
         public int Planned => plan.Length;
-        public int Sent, OnTime, Retimed, Skipped, Rejected, Resyncs;
+        public int Sent, OnTime, Retimed, Rejected, Resyncs;
+        /// <summary>Planned presses that were never sent: due while away, due only after the race was over, or due before that and missed (a stalled machine, or a fault here).</summary>
+        public int Skipped, AfterFinish, Missed;
         /// <summary>Refused presses by the server's reason.</summary>
         public Dictionary<string, int> Refused { get; } = new Dictionary<string, int>();
         /// <summary>Presses whose connection, or whose race, ended before the answer came.</summary>
@@ -105,7 +107,12 @@ namespace RoadsterRace.Bots
                     if (unanswered.Remove(m.Sequence)) Refused[m.Outcome] = Refused.GetValueOrDefault(m.Outcome) + 1;
                     Estimate(now);
                     break;
-                case Finish m: Finish = m; Current.Events.Add(m); break;
+                case Finish m:
+                    for (; nextPlanned < plan.Length; nextPlanned++)
+                        if (plan[nextPlanned].Tick >= m.Tick) AfterFinish++; else if (returning) Skipped++; else Missed++;
+                    Finish = m;
+                    Current.Events.Add(m);
+                    break;
                 default: if (live) Current.Events.Add(message); break;
             }
         }

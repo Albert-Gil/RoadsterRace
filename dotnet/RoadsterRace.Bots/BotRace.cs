@@ -45,6 +45,9 @@ namespace RoadsterRace.Bots
         public Dictionary<string, int> Refused { get; set; }
         public int Unanswered { get; set; }
         public int NotSentWhileAway { get; set; }
+        public int DueAfterFinish { get; set; }
+        /// <summary>Due before the finish on a working connection, and still not sent.</summary>
+        public int Missed { get; set; }
         public int Reconnects { get; set; }
         /// <summary>Bots cut by the server that came back by themselves.</summary>
         public int CutByServer { get; set; }
@@ -176,6 +179,9 @@ namespace RoadsterRace.Bots
             report.Refused = clients.SelectMany(c => c.Refused).GroupBy(r => r.Key).ToDictionary(g => g.Key, g => g.Sum(r => r.Value));
             report.Unanswered = clients.Sum(c => c.Unanswered);
             report.NotSentWhileAway = clients.Sum(c => c.Skipped);
+            report.DueAfterFinish = clients.Sum(c => c.AfterFinish);
+            report.Missed = clients.Sum(c => c.Missed);
+            if (report.Finished && report.Planned != report.Sent + report.NotSentWhileAway + report.DueAfterFinish + report.Missed) report.Problems.Add("presses unaccounted for");
             report.Reconnects = players.Sum(p => p.Reconnects);
             report.CutByServer = players.Sum(p => p.Cut);
             report.LongestReturnMs = Math.Round(players.Max(p => p.LongestReturn), 1);

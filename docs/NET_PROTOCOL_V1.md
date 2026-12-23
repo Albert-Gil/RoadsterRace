@@ -142,10 +142,12 @@ Owner Q226 A, 2026-12-23, for the prototype. NET-04.1 designs the real lobby.
 
 What the prototype server does outside a room. The numbers are [`ServerOptions`](../dotnet/RoadsterRace.Server/ServerOptions.cs), which also gives the reasons; they are not part of the protocol, and NET-03.4 or the hosting choice may change them.
 
+- **Refused before the WebSocket opens,** by HTTP status: 400 for a request that is not a WebSocket; 403 for any request with an `Origin` header, which only browsers need, so a client library that adds one must not; 429 after too many
+  wrong guesses (below); 503 above 200 connections.
 - **A `reject` never closes the connection.** After a refused `join` the client may send another one on the same connection. Once it has a seat, or is waiting for the answer, another `join` gets `bad-message`.
 - **Before a seat:** `line` and `press` get `not-your-seat`; `ping`, `resync` and `leave` get no answer. A connection without a seat closes after 30 to 60 seconds. Creating a room when the server has no space for one gets `room-full`.
 - **Wrong room codes and seat keys:** ten in a minute from one address, as in the live server. Its connections are then closed at the next `join`, and new ones are refused with HTTP status 429 until the minute has passed.
-- **Too much from a client** closes the connection: a message above 768 KiB (close code 1009, the live server's limit) or more than 60 messages in a second (1008). The seat is kept, and the client may rejoin as after a lost network.
+- **Too much from a client** closes the connection: a message above 768 KiB (close code 1009, the live server's limit) more than 60 messages in a second (1008), or more than 1.5 MiB that its room has not taken yet (1008). The seat is kept, and the client may rejoin as after a lost network.
 - **A client that reads too slowly** is disconnected once 64 KiB wait for it, and may rejoin the same way. The one `start` of a connection does not count: it can be 3.1 MB in a legal race. At the 2,000 bytes per second of Q220 A, 64 KiB is about 30 seconds of racing.
 - **A room closes** when every player has left, after 30 seconds with nobody connected (so that all players can lose the network together), 60 seconds after `finish`, or 15 minutes after it opened without a start. If the server
   itself fails in a room, only that room closes (1011).

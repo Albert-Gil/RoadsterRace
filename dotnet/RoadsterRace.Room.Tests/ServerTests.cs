@@ -60,8 +60,8 @@ namespace RoadsterRace.Room.Tests
         {
             var race = RecordedRace.Load("coastal-launch-3p-1l");
             const int slow = 1;
-            await using var table = await ServerTable.Start(o => o.MaxUnsentBytes = 64 * 1024);
-            // A checkpoint for every tick: about 2 MB per player, far more than the operating system keeps for a stuck reader.
+            await using var table = await ServerTable.Start(o => { o.MaxUnsentBytes = 64 * 1024; o.SendBufferBytes = 16 * 1024; });
+            // A checkpoint for every tick: about 2 MB per player, far more than both operating systems keep with these buffers.
             var timing = new Timing(checksumEvery: 1, checkpointEvery: 1);
             var stuck = table.Open("STUCK", race, timing);
             var other = table.Open("OTHER", Two, EveryTick);
@@ -295,6 +295,8 @@ namespace RoadsterRace.Room.Tests
             old["versions"]["rules"] = 21;
             await player.Send(old);
             Assert.Equal(("version-mismatch", null), await Reason(player, ++refused));
+            await player.Send(TestSocket.JoinMessage(null, new JsonObject { ["seatId"] = "s-1", ["seatKey"] = "k-1" }));
+            Assert.Equal(("not-your-seat", null), await Reason(player, ++refused));
             Assert.Equal(0, table.Server.OpenRooms);
 
             await player.Send(TestSocket.JoinMessage(null));
@@ -370,7 +372,8 @@ namespace RoadsterRace.Room.Tests
         [Fact]
         public async Task GuessingCodesOrKeysBlocksTheAddress()
         {
-            await using var table = await ServerTable.Start(o => { o.MaxWrongGuesses = 4; o.GuessWindow = TimeSpan.FromSeconds(3); });
+            var time = new SetTime();
+            await using var table = await ServerTable.Start(o => { o.MaxWrongGuesses = 4; o.Time = time; });
             var room = table.Open("ROOM", One);
             var guesser = await TestSocket.Connect(table.Server);
             for (int i = 0; i < 2; i++) { await guesser.Send(TestSocket.JoinMessage("NOROOM")); Assert.Equal("room-not-found", (await Reason(guesser, i + 1)).Item1); }
@@ -384,8 +387,16 @@ namespace RoadsterRace.Room.Tests
             await guesser.Ended();
             Assert.Equal(WebSocketCloseStatus.PolicyViolation, guesser.Closed);
             Assert.Equal(HttpStatusCode.TooManyRequests, await Upgrade(table));
-            await Task.Delay(3200);
+            time.Now += TimeSpan.FromSeconds(59);
+            Assert.Equal(HttpStatusCode.TooManyRequests, await Upgrade(table));
+            time.Now += TimeSpan.FromSeconds(1);
             await room.Join(0);
+        }
+
+        private sealed class SetTime : TimeProvider
+        {
+            public DateTimeOffset Now = DateTimeOffset.UnixEpoch;
+            public override DateTimeOffset GetUtcNow() => Now;
         }
 
         private static async Task<HttpStatusCode> Upgrade(ServerTable table, string origin = null)
@@ -398,14 +409,22 @@ namespace RoadsterRace.Room.Tests
         }
 
         [Fact]
-        public async Task OnlyThisPcAndNoWebPageCanConnect()
+        public async Task AConnectionThatNeverJoinsIsClosed()
         {
-            await using var table = await ServerTable.Start(o => { o.MaxConnections = 1; o.MaxWaitForJoin = TimeSpan.FromSeconds(1); });
-            Assert.Equal(HttpStatusCode.Forbidden, await Upgrade(table, "https://example.com"));
+            await using var table = await ServerTable.Start(o => o.MaxWaitForJoin = TimeSpan.FromMilliseconds(300));
             var idle = await TestSocket.Connect(table.Server);
-            Assert.Equal(HttpStatusCode.ServiceUnavailable, await Upgrade(table));
             await idle.Ended();
             Assert.Equal(WebSocketCloseStatus.PolicyViolation, idle.Closed);
+            Assert.Equal(1, table.Server.Parts.Stats.ClosedFor("no-join"));
+        }
+
+        [Fact]
+        public async Task OnlyThisPcAndNoWebPageCanConnect()
+        {
+            await using var table = await ServerTable.Start(o => o.MaxConnections = 1);
+            Assert.Equal(HttpStatusCode.Forbidden, await Upgrade(table, "https://example.com"));
+            await using var only = await TestSocket.Connect(table.Server);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, await Upgrade(table));
             using var http = new HttpClient();
             Assert.Equal(HttpStatusCode.BadRequest, (await http.GetAsync($"http://127.0.0.1:{table.Server.Port}/race")).StatusCode);
             Assert.Equal(HttpStatusCode.NotFound, (await http.GetAsync($"http://127.0.0.1:{table.Server.Port}/")).StatusCode);

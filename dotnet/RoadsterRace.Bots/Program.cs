@@ -104,6 +104,8 @@ namespace RoadsterRace.Bots
             foreach (string kind in new[] { "steady", "reconnect", "joint-reconnect", "slow-reader", "delay" }) if (reports.All(r => r.Kind != kind)) missing.Add("no race: " + kind);
             // Both recordings with four seats start from a rotated grid, which a live room never does.
             foreach (int seats in new[] { 2, 3, 5, 6 }) if (!reports.Any(r => r.Seats == seats && r.Recording == "equal")) missing.Add($"no race of {seats} equal to its recording");
+            int missed = reports.Sum(r => r.Missed);
+            if (missed > 0) missing.Add($"{missed} presses due before the finish were not sent");
             return missing;
         }
 
@@ -117,7 +119,7 @@ namespace RoadsterRace.Bots
             longestReturnMs = reports.Max(r => r.LongestReturnMs), bootstrapsConfirmed = reports.Sum(r => r.BootstrapsConfirmed), bootstrapsUnconfirmed = reports.Sum(r => r.BootstrapsUnconfirmed),
             ticks = reports.Sum(r => r.Ticks), checksums = reports.Sum(r => r.Checksums), checkpoints = reports.Sum(r => r.Checkpoints), outcomes = reports.Sum(r => r.Outcomes),
             pressesPlanned = reports.Sum(r => r.Planned), pressesSent = reports.Sum(r => r.Sent), pressesOnTime = reports.Sum(r => r.OnTime), pressesRetimed = reports.Sum(r => r.Retimed),
-            pressesRefused = reports.SelectMany(r => r.Refused).GroupBy(r => r.Key).ToDictionary(g => g.Key, g => g.Sum(r => r.Value)), pressesUnanswered = reports.Sum(r => r.Unanswered), notSentWhileAway = reports.Sum(r => r.NotSentWhileAway),
+            pressesRefused = reports.SelectMany(r => r.Refused).GroupBy(r => r.Key).ToDictionary(g => g.Key, g => g.Sum(r => r.Value)), pressesUnanswered = reports.Sum(r => r.Unanswered), notSentWhileAway = reports.Sum(r => r.NotSentWhileAway), dueAfterFinish = reports.Sum(r => r.DueAfterFinish), missed = reports.Sum(r => r.Missed),
         };
     }
 }

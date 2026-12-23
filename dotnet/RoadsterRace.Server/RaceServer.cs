@@ -13,6 +13,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Server.Kestrel.Transport.Sockets;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Room;
 
@@ -51,7 +52,7 @@ namespace RoadsterRace.Server
             this.track = track;
             versions = VersionSet.Of(track);
             parts = new ServerParts { Options = options, Stats = new ServerStats(), Log = new ServerLog(log) };
-            parts.Limiter = new JoinLimiter(options.MaxWrongGuesses, options.GuessWindow, TimeProvider.System);
+            parts.Limiter = new JoinLimiter(options.MaxWrongGuesses, options.GuessWindow, options.Time);
             parts.Lines = new LineWorkers(options.LineWorkers, parts.Stats, parts.Log);
         }
 
@@ -73,6 +74,14 @@ namespace RoadsterRace.Server
                 kestrel.AddServerHeader = false;
                 kestrel.Listen(IPAddress.Loopback, options.Port);
             });
+            if (options.SendBufferBytes is int size)
+                builder.WebHost.UseSockets(sockets => sockets.CreateBoundListenSocket = endpoint =>
+                {
+                    // The accepted sockets inherit it.
+                    var listener = SocketTransportOptions.CreateDefaultBoundListenSocket(endpoint);
+                    listener.SendBufferSize = size;
+                    return listener;
+                });
             var app = server.app = builder.Build();
             app.UseWebSockets(new WebSocketOptions { KeepAliveInterval = options.KeepAliveInterval, KeepAliveTimeout = options.KeepAliveTimeout });
             app.Run(server.Handle);
@@ -207,6 +216,8 @@ namespace RoadsterRace.Server
         {
             refusal = null;
             if (!versions.Matches(join.Versions)) { refusal = new Reject(RejectReason.VersionMismatch, null, versions); return null; }
+            // A new room has no seat to return to.
+            if (join.SeatId != null || join.SeatKey != null) { refusal = new Reject(RejectReason.NotYourSeat); return null; }
             lock (opening)
             {
                 if (rooms.Count >= parts.Options.MaxRooms) { refusal = new Reject(RejectReason.RoomFull, "too many rooms"); return null; }
