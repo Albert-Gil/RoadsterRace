@@ -5,13 +5,13 @@ import { readFileSync } from 'node:fs';
 import { checkPair, checkPicture, direction, readViews } from './checks.mjs';
 
 const text = readFileSync(new URL('./views.json', import.meta.url), 'utf8');
-const { tier, views: [view] } = readViews(text);
-const good = (source, more) => ({ source, view: view.name, phase: view.phase, circuit: view.circuit, tier, width: view.width, height: view.height,
-  eye: view.eye, forward: direction(view), fov: view.fov, advanced: true, carsHidden: true, still: true, scenery: ['sand / sand: 12', 'boat / paint: 40'], ...more });
+const { views } = readViews(text), [view] = views, racing = views.find(v => v.phase === 'racing');
+const good = (source, more) => ({ source, view: view.name, phase: view.phase, circuit: view.circuit, tier: view.tier, width: view.width, height: view.height,
+  eye: view.eye, forward: direction(view), fov: view.fov, advanced: true, cars: 0, line: false, still: true, scenery: ['sand / sand: 12', 'boat / paint: 40'], ...more });
 
 test('the committed views are valid and a matching pair passes', () => {
-  assert.deepEqual(checkPicture(view, tier, good('web')), []);
-  assert.deepEqual(checkPair(view, tier, good('web'), good('unity')), []);
+  assert.deepEqual(checkPicture(view, good('web')), []);
+  assert.deepEqual(checkPair(view, good('web'), good('unity')), []);
 });
 
 for (const [what, change, says] of [
@@ -23,7 +23,9 @@ for (const [what, change, says] of [
   ['another field of view', { fov: .6 }, /field of view/],
   ['a missing value', { eye: undefined }, /camera is at/],
   ['a frozen picture', { advanced: false }, /frozen/],
-  ['a car in view', { carsHidden: false }, /car/],
+  ['a car in view', { cars: 1 }, /1 cars/],
+  ['a line in view', { line: true }, /a line/],
+  ['a missing count of cars', { cars: undefined }, /cars/],
   ['moving scenery', { still: false }, /moving/],
   ['another phase', { phase: 'racing' }, /phase/],
   ['another view', { view: 'other' }, /view is/],
@@ -31,10 +33,10 @@ for (const [what, change, says] of [
   ['a missing part', { scenery: ['sand / sand: 12'] }, /only on the web: boat/],
   ['an extra part', { scenery: ['sand / sand: 12', 'boat / paint: 40', 'boat / paint: 40'] }, /only in Unity: boat/],
   ['a part with fewer triangles', { scenery: ['sand / sand: 12', 'boat / paint: 39'] }, /only in Unity: boat \/ paint: 39/],
-]) test(`${what} is refused`, () => assert.match(checkPair(view, tier, good('web'), good('unity', change)).join('; '), says));
+]) test(`${what} is refused`, () => assert.match(checkPair(view, good('web'), good('unity', change)).join('; '), says));
 
 test('scenery that is not baked yet is not compared', () => {
-  assert.deepEqual(checkPair(view, tier, good('web'), good('unity', { scenery: [] })), []);
+  assert.deepEqual(checkPair(view, good('web'), good('unity', { scenery: [] })), []);
 });
 
 test('bad views are refused', () => {
@@ -44,5 +46,25 @@ test('bad views are refused', () => {
   assert.throws(change(m => { m.views[0].name = '../out'; }), /name/);
   assert.throws(change(m => { m.views[0].eye.pop(); }), /needed/);
   assert.throws(change(m => { m.views[0].width = 1285; }), /divide by 6/);
-  assert.throws(change(m => { m.views[0].phase = 'racing'; }), /U3\.2/);
+  assert.throws(change(m => { m.views[0].phase = 'racing'; }), /tick/);
+  assert.throws(change(m => { m.views[0].tier = 'Ultra'; }), /tier/);
+  assert.throws(change(m => { m.views.at(-1).phase = 'drawing'; }), /only Newport/);
+});
+
+test('a racing view needs its four cars and its line', () => {
+  const seen = { ...good('unity'), tier: racing.tier, width: racing.width, height: racing.height, eye: racing.eye, forward: direction(racing), fov: racing.fov };
+  assert.deepEqual(checkPicture(racing, { ...seen, cars: 4, line: true }), []);
+  assert.match(checkPicture(racing, { ...seen, cars: 3, line: true }).join(), /3 cars/);
+  assert.match(checkPicture(racing, { ...seen, cars: 4, line: false }).join(), /line is missing/);
+});
+
+test('a staged moment has every car at every tick, and the recorded presses', async () => {
+  const { stage } = await import('./stage.mjs');
+  const { cars, route } = await stage({ phase: 'racing', tick: 102, staged: [{ car: 0, drift: true }] });
+  assert.equal(cars.length, 4);
+  for (const car of cars) for (const [key, values] of Object.entries(car)) assert(values.length === 97 && values.every(Number.isFinite), key);
+  assert.deepEqual(cars.map(c => c.thrust.at(-1)), [0, 1, 1, 1]);
+  assert.deepEqual(cars.map(c => c.drift.at(-1)), [1, 0, 0, 0]);
+  assert(route.length > 100);
+  assert.equal(await stage({ phase: 'scenery' }), null);
 });

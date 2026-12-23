@@ -17,6 +17,7 @@ import { chromium } from '@playwright/test';
 import { browserOptions } from '../../tools/browser-options.mjs';
 import { exclusions } from './venue-bake.mjs';
 import { checkPair, checkPicture, readViews } from './visual-compare/checks.mjs';
+import { flat, stage } from './visual-compare/stage.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { values: options } = parseArgs({ options: {
@@ -31,11 +32,13 @@ for (const name of wanted ?? []) if (!views.some(v => v.name === name)) throw Er
 const folder = set => resolve(root, 'artifacts/visual-compare', set);
 const file = (view, kind, set = options.set) => resolve(folder(set), `${view.name}-${kind}`);
 mkdirSync(folder(options.set), { recursive: true });
+// The four paints of the recorded race, as Unity reads them.
+const { paints } = JSON.parse(readFileSync(resolve(root, 'unity/Assets/RoadsterRace/Art/Resources/Newport/Course.bytes'), 'utf8'));
 const git = (...args) => spawnSync('git', args, { cwd: root, encoding: 'utf8' }).stdout.trim();
 const commit = git('rev-parse', '--short=7', 'HEAD') + (git('status', '--porcelain') ? ' + changes' : '');
 
 function save(view, source, picture, seen) {
-  const problems = checkPicture(view, manifest.tier, seen);
+  const problems = checkPicture(view, seen);
   if (problems.length) throw Error(`${view.name} (${source}): ${problems.join('; ')}`);
   if (picture) writeFileSync(file(view, source) + '.png', picture);
   writeFileSync(file(view, source) + '.json', JSON.stringify({ view: view.name, source, commit, phase: view.phase, ...seen }, null, 2) + '\n');
@@ -54,7 +57,7 @@ async function captureWeb() {
       const page = await browser.newPage({ viewport: { width: view.width / 3, height: view.height / 3 },
         isMobile: true, hasTouch: true, deviceScaleFactor: 3, reducedMotion: 'reduce' });
       page.setDefaultTimeout(180000);
-      await page.goto(`http://127.0.0.1:5194/?circuit=${view.circuit}&graphics=${manifest.tier.toLowerCase()}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`http://127.0.0.1:5194/?circuit=${view.circuit}&graphics=${view.tier.toLowerCase()}`, { waitUntil: 'domcontentloaded' });
       await page.getByRole('button', { name: 'Time Trial', exact: true }).click();
       await page.getByRole('button', { name: 'Draw racing line', exact: true }).click();
       await page.waitForFunction(() => window.__roadster.getGraphics().renderReady);
@@ -73,18 +76,37 @@ async function captureWeb() {
         const to = camera.position.clone().set(...target);
         to.z += 1e-5; // Babylon moves the eye when the target has exactly the same z.
         camera.setTarget(to);
+        camera.computeWorldMatrix(true);
       }, view);
+      const moment = await stage(view);
+      if (moment) await page.evaluate(({ cars, stroke, route, start, paints }) => {
+        const world = window.__roadster.getWorld();
+        world.setPlayers(Math.max(1, cars.length));
+        world.setDriverPaints(paints);
+        world.showVehicles(null, cars.length);
+        if (stroke.length) world.drawLine(stroke);
+        if (route.length) world.drawRaceLines([{ points: route.map(p => ({ x: p.x, z: p.z, desiredSpeed: p.speed })) }]);
+        cars.forEach((car, i) => {
+          const vehicle = world.vehicles[i];
+          // The page asks for less motion so that the scenery holds still. The cars' effects are what these views show.
+          vehicle.reducedMotion = { matches: false };
+          vehicle.clearEffects();
+          car.x.forEach((x, k) => vehicle.update({ x, y: car.y[k], z: car.z[k], heading: car.heading[k], airborne: car.y[k] > .01, shadowY: 0, supportY: 0,
+            hopAge: car.hopAge[k] < 0 ? undefined : car.hopAge[k] }, car.speed[k], !!car.thrust[k], start + k / 60, car.sand[k], !!car.drift[k], car.steering[k], car.acceleration[k]));
+        });
+      }, { ...moment, paints });
+      if (moment) await page.waitForFunction(() => window.__roadster.getGraphics().renderReady);
       await page.waitForTimeout(1500);
       const seen = await page.evaluate(patterns => {
         const outside = patterns.map(p => new RegExp(p));
         const world = window.__roadster.getWorld(), { camera, scene } = world, canvas = world.canvas;
         return { circuit: world.track.id, tier: world.graphicsLevel, eye: camera.position.asArray(), forward: camera.getForwardRay().direction.asArray(),
           fov: camera.fov, renderWidth: canvas.width, renderHeight: canvas.height, frame: scene.getFrameId(),
-          carsHidden: world.vehicles.every(v => !v.root.isEnabled()),
+          cars: world.vehicles.filter(v => v.root.isEnabled()).length, line: world.visibleRouteCount > 0,
           still: matchMedia('(prefers-reduced-motion: reduce)').matches,
           scenery: scene.meshes.filter(m => m.isEnabled() && m.isVisible && m.getTotalVertices() && !outside.some(p => p.test(m.name))).map(m => `${m.name} / ${m.material.name}: ${m.getTotalIndices() / 3}`),
           meshes: scene.meshes.filter(m => m.isEnabled() && m.isVisible && m.getTotalVertices()).length };
-      }, exclusions.map(([p]) => p.source));
+      }, [...exclusions.map(([p]) => p.source), '^pace-route']);
       const picture = await page.locator('#race-canvas').screenshot({ scale: 'device' });
       const after = await page.evaluate(() => window.__roadster.getWorld().scene.getFrameId());
       const size = { width: picture.readUInt32BE(16), height: picture.readUInt32BE(20) };
@@ -119,7 +141,7 @@ const script = (entry, ...args) => {
   return JSON.parse(find(reply, 'result'));
 };
 
-function captureUnity() {
+async function captureUnity() {
   const running = find(unity(['status'], { allow: true }), 'instances') ?? [];
   const opened = !running.length;
   if (opened) {
@@ -142,8 +164,8 @@ function captureUnity() {
     };
     advance();
     for (const view of views) {
-      const request = file(view, 'request') + '.json', picture = file(view, 'unity') + '.png';
-      writeFileSync(request, JSON.stringify({ circuit: view.circuit, tier: manifest.tier, width: view.width, height: view.height, fov: view.fov, eye: view.eye, target: view.target }));
+      const request = resolve(folder(options.set), `${view.name}-request.json`), picture = file(view, 'unity') + '.png';
+      writeFileSync(request, JSON.stringify({ circuit: view.circuit, tier: view.tier, width: view.width, height: view.height, fov: view.fov, eye: view.eye, target: view.target, phase: view.phase, tick: view.tick ?? 0, ...flat(await stage(view)) }));
       const posed = script('Pose', request);
       advance();
       unity(['command', 'capture', 'game_view', '--source', 'camera', '--overlay', 'false', '--width', String(view.width), '--height', String(view.height), '--output-path', picture]);
@@ -171,7 +193,7 @@ async function join() {
       const parts = [['Web', web], ...(options.against ? [[`Unity, ${options.against}`, load(view, 'unity', options.against)]] : []), [options.against ? `Unity, ${options.set}` : 'Unity', now]];
       for (const [label, part] of parts.slice(1)) {
         // An earlier Unity picture only has to show the same view: its scenery may be what changed.
-        const problems = part === now ? checkPair(view, manifest.tier, web.data, part.data) : checkPicture(view, manifest.tier, part.data);
+        const problems = part === now ? checkPair(view, web.data, part.data) : checkPicture(view, part.data);
         if (problems.length) throw Error(`${view.name}, ${label}: ${problems.join('; ')}`);
       }
       const tall = view.height > view.width, width = tall ? 520 : 1400;
@@ -200,5 +222,5 @@ async function join() {
 }
 
 if (['all', 'web'].includes(options.source)) await captureWeb();
-if (['all', 'unity'].includes(options.source)) captureUnity();
+if (['all', 'unity'].includes(options.source)) await captureUnity();
 if (['all', 'join'].includes(options.source)) await join();

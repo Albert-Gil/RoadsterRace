@@ -45,11 +45,7 @@ Shader "RoadsterRace/Venue"
             #pragma fragment Frag
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             TEXTURE2D(_Map); SAMPLER(sampler_Map);
-            float _VenueTime;
-            half4 _VenueSun, _VenueSky, _VenueGround;   // sun.w: how much sun a shadow lets through
-            half4 _VenueSunShine, _VenueSkyShine;
-            half4 _VenueFinish;                         // exposure, contrast
-            half4 _VenueBright, _VenueMiddle, _VenueDark;
+            #include "Assets/RoadsterRace/Art/Venues/VenueLight.hlsl"
             struct Varyings
             {
                 float4 position : SV_POSITION;
@@ -76,20 +72,6 @@ Shader "RoadsterRace/Venue"
                 o.uv = uv + _Scroll.xy * _VenueTime;
                 return o;
             }
-            // Display value in, display value out: Babylon's image processing at Medium, without its vignette.
-            float3 Finish(float3 c)
-            {
-                c = pow(max(c,0), 2.2) * _VenueFinish.x;
-                c = float3(dot(c,float3(.59719,.35458,.04823)), dot(c,float3(.07600,.90834,.01566)), dot(c,float3(.02840,.13383,.83777)));
-                c = (c * (c + .0245786) - .000090537) / (c * (.983729 * c + .4329510) + .238081);
-                c = float3(dot(c,float3(1.60475,-.53108,-.07367)), dot(c,float3(-.10208,1.10813,-.00605)), dot(c,float3(-.00327,-.07276,1.07602)));
-                c = pow(saturate(c), 1 / 2.2);
-                c = lerp(c, c * c * (3 - 2 * c), _VenueFinish.y - 1);
-                float luma = dot(c, float3(.2126,.7152,.0722));
-                float2 ends = saturate(float2(luma * 3 - 1.5, 1.5 - luma * 3));
-                float4 curve = _VenueMiddle + ends.x * _VenueBright - ends.y * _VenueDark;
-                return saturate(lerp(luma, c * curve.rgb, curve.a));
-            }
             half4 Frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
                 // Not URP's macro: that one sharpens pictures when the scene is drawn small, and the web does not.
@@ -100,9 +82,7 @@ Shader "RoadsterRace/Venue"
                 {
                     half3 n = SafeNormalize(i.normal);
                     if (_TwoSided > 0 && !front) n = -n;
-                    // The scene's light sets its own shadow strength for the cars. Undo it, then use the web's.
-                    half seen = saturate(1 - (1 - MainLightRealtimeShadow(TransformWorldToShadowCoord(i.world))) / max(GetMainLightShadowStrength(), .001));
-                    half sun = lerp(_VenueSun.w, 1, seen);
+                    half sun = lerp(_VenueSun.w, 1, SunSeen(i.world));
                     float3 toSun = GetMainLight().direction, toEye = normalize(_WorldSpaceCameraPos - i.world);
                     light = lerp(_VenueGround.rgb, _VenueSky.rgb, n.y * .5 + .5) + _VenueSun.rgb * saturate(dot(n, toSun)) * sun;
                     // The sky light shines from straight above.

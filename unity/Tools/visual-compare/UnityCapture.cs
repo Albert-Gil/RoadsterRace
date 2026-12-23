@@ -4,8 +4,14 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Threading.Tasks;
+using RoadsterRace.Core;
+using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Track;
 using RoadsterRace.Runtime;
+using RoadsterRace.Runtime.Effects;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Vehicles;
 using RoadsterRace.Runtime.Venues;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -15,10 +21,15 @@ public static class UnityCapture
 {
     [Serializable] public sealed class View
     {
-        public string circuit, tier;
-        public int width, height;
-        public float fov;
+        public string circuit, tier, phase;
+        public int width, height, tick;
+        public float fov, start;
         public float[] eye, target;
+        // The recorded moment (visual-compare/stage.mjs): every tick of car 1, then car 2, ... Plain arrays, because
+        // JsonUtility does not see nested classes of a script that is compiled on the fly.
+        public int cars, ticks;
+        public float[] car_x, car_y, car_z, car_heading, car_speed, car_distance, car_steering, car_acceleration, car_hopAge, car_sand, car_thrust, car_drift;
+        public double[] stroke_x, stroke_z, stroke_time, route_x, route_z, route_speed;
     }
 
     [Serializable] public sealed class Report
@@ -26,8 +37,8 @@ public static class UnityCapture
         public string circuit, tier;
         public float[] eye, forward;
         public float fov, aspect, renderScale, shadowDistance, timeScale;
-        public int msaa, shadowMap, frame, meshes, triangles;
-        public bool carsHidden, still;
+        public int msaa, shadowMap, frame, meshes, triangles, cars;
+        public bool line, still;
         public string[] scenery;
     }
 
@@ -65,7 +76,7 @@ public static class UnityCapture
         Time.timeScale = 0;
         // Venue motion at time zero, as the web shows it with reduced motion. Leaving Play Mode reloads the code and resets it.
         VenueMotion.ReducedMotion = true;
-        foreach (var car in Field<VehicleView[]>("_views")) car.Show(false);
+        Scene.enabled = true;
         var gate = Field<Transform>("_gate");
         if (gate) foreach (var part in gate.GetComponentsInChildren<Renderer>(true)) part.enabled = false;
 
@@ -76,7 +87,88 @@ public static class UnityCapture
         camera.fieldOfView = view.fov * Mathf.Rad2Deg;
         camera.transform.SetPositionAndRotation(eye,Quaternion.LookRotation(forward));
         rendering.Fit(camera,Scene.Course);
+        Stage(view,camera);
         return Read();
+    }
+
+    // The recorded moment, tick by tick, so that wheels, lean and effects build up as they do in a race.
+    private static void Stage(View view, Camera camera)
+    {
+        // Let the scene settle once, then hold it: without focus it would clear the line again.
+        Test.GetType().GetMethod("Update").Invoke(Test,null);
+        Scene.enabled = false;
+        var cars = Field<VehicleView[]>("_views");
+        for (int i = 0; i < cars.Length; i++) { cars[i].Rest(); cars[i].Show(i < view.cars); }
+        for (int t = 0; t < view.ticks; t++)
+            for (int i = 0; i < view.cars; i++)
+            {
+                int k = i*view.ticks+t;
+                cars[i].Present(new CarPose(view.car_x[k],view.car_y[k],view.car_z[k],view.car_heading[k],view.car_speed[k],view.car_distance[k]),Scene.Course,i,0,new CarMotion
+                {
+                    Time = view.start+t/60f, Steering = view.car_steering[k], Acceleration = view.car_acceleration[k], Sand = view.car_sand[k], HopAge = view.car_hopAge[k],
+                    Thrust = view.car_thrust[k] > 0, Drifting = view.car_drift[k] > 0, Airborne = view.car_y[k] > .01f,
+                });
+            }
+        Field<GroundMarks>("_marks").Flush();
+        var route = Field<RouteLine>("_route");
+        Scene.Touches.Discard();
+        for (int i = 0; view.stroke_x != null && i < view.stroke_x.Length; i++)
+        {
+            Scene.Touches.Ink.Add(new Vector3((float)view.stroke_x[i],.15f,(float)view.stroke_z[i]));
+            route.Stamp(Scene.Touches,view.stroke_time[i]/1000);
+        }
+        route.Fit(camera,3f*camera.pixelHeight/view.height);
+        route.Refresh(Scene.Touches,Scene.Course.Length());
+        if (view.route_x == null || view.route_x.Length == 0) return;
+        // The route is the web compiler's own. The game's constructor for one is internal to Core.
+        var path = new CompiledRoute();
+        typeof(CompiledRoute).GetProperty("Points").SetValue(path,Enumerable.Range(0,view.route_x.Length)
+            .Select(i => new RoutePoint(new TrackPoint(view.route_x[i],view.route_z[i]),0,view.route_speed[i],0)).ToArray());
+        route.Show(path);
+    }
+
+    /// <summary>
+    /// What a view costs while the replay runs at this number of cars: median draw calls, and median and p95 CPU and GPU
+    /// milliseconds. It draws to a picture of the view's own size, so the Editor's window does not matter.
+    /// </summary>
+    public static async Task<string> Cost(string file, int cars)
+    {
+        Pose(file);
+        var view = JsonUtility.FromJson<View>(File.ReadAllText(file));
+        var camera = Camera.main;
+        var target = new RenderTexture(view.width,view.height,24,UnityEngine.Experimental.Rendering.GraphicsFormat.R8G8B8A8_SRGB);
+        int rate = Application.targetFrameRate, sync = QualitySettings.vSyncCount;
+        try
+        {
+            camera.targetTexture = target;
+            Application.targetFrameRate = -1;
+            QualitySettings.vSyncCount = 0;
+            Time.timeScale = 1;
+            VenueMotion.ReducedMotion = false;
+            Scene.enabled = true;
+            Test.GetType().GetMethod("SetCars",Hidden).Invoke(Test,new object[] { cars });
+            const int warm = 60, count = 300;
+            var draws = new double[count]; var cpu = new double[count]; var gpu = new double[count];
+            var timing = new FrameTiming[1];
+            for (int i = -warm; i < count; i++)
+            {
+                await Awaitable.EndOfFrameAsync();
+                FrameTimingManager.CaptureFrameTimings();
+                if (i < 0 || FrameTimingManager.GetLatestTimings(1,timing) == 0) continue;
+                draws[i] = UnityEditor.UnityStats.drawCalls;
+                cpu[i] = timing[0].cpuMainThreadFrameTime + timing[0].cpuRenderThreadFrameTime;
+                gpu[i] = timing[0].gpuFrameTime;
+            }
+            string At(double[] all, double share) => all.OrderBy(v => v).ElementAt((int)(share*(count-1))).ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
+            return $"{{\"cars\":{cars},\"draws\":{At(draws,.5)},\"drawsMax\":{At(draws,1)},\"cpuMs\":{At(cpu,.5)},\"cpuP95\":{At(cpu,.95)},\"gpuMs\":{At(gpu,.5)},\"gpuP95\":{At(gpu,.95)}}}";
+        }
+        finally
+        {
+            camera.targetTexture = null;
+            Application.targetFrameRate = rate;
+            QualitySettings.vSyncCount = sync;
+            target.Release();
+        }
     }
 
     /// <summary>What the scene really shows, read back from its own objects.</summary>
@@ -100,7 +192,8 @@ public static class UnityCapture
             // Baked scenery only, named as the web game names it. Snowy Tahoe is not baked yet (U3.2).
             scenery = Scene.GetComponentsInChildren<VenueScene>().SelectMany(v => v.GetComponentsInChildren<MeshRenderer>())
                 .Select(r => r.name + " / " + r.sharedMaterial.name + ": " + r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3).ToArray(),
-            carsHidden = Enumerable.Range(1,4).All(i => !Scene.transform.Find("Roadster " + i).gameObject.activeSelf),
+            cars = Enumerable.Range(1,4).Count(i => Scene.transform.Find("Roadster " + i).gameObject.activeSelf),
+            line = Field<RouteLine>("_route").Points > 1,
         });
     }
 }

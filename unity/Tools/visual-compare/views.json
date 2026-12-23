@@ -20,6 +20,43 @@
       "eye": [30, 46, 146], "target": [-52, 0, 34]
     },
     {
+      "circuit": "coastal-launch", "name": "newport-harbour-high", "phase": "scenery", "tier": "High",
+      "about": "The harbour with bloom and ambient occlusion",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [30, 46, 146], "target": [-52, 0, 34]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-drawing", "phase": "drawing", "drawn": 0.8,
+      "about": "A line being drawn on the whole course, in its pace colours",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [219.2054, 430.4533, 0.307569], "target": [-203.4126, -475.8547, 0.307569]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-racing", "phase": "racing", "tick": 102,
+      "about": "The game's own race camera, 86 m: four cars after the start, three with Thrust",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [57.17, 152.62, -35], "target": [-14, 0, -35]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-racing-high", "phase": "racing", "tick": 102, "tier": "High",
+      "about": "The same moment with bloom and ambient occlusion",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [57.17, 152.62, -35], "target": [-14, 0, -35]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-corner", "phase": "racing", "tick": 380,
+      "staged": [{ "car": 0, "drift": true }, { "car": 1, "sand": 0.8 }],
+      "about": "Fast corner from a low camera: tire marks behind one car, dust behind another",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [96, 24, -46], "target": [69, 0, -12]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-car", "phase": "racing", "tick": 0,
+      "about": "Close view of four paints, glass and wheels on the starting row",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [-13.5, 5.5, -21.5], "target": [-24.5, 0.5, -35.8]
+    },
+    {
       "circuit": "snowy-tahoe", "name": "tahoe-course", "phase": "scenery",
       "about": "Whole course in portrait: the U1.5 camera. Shows that Tahoe does not change",
       "width": 1284, "height": 2778, "fov": 0.3,

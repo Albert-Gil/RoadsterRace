@@ -80,12 +80,5 @@ namespace RoadsterRace.Runtime.Newport
             Edge(At(a,c),At(b,c)); Edge(At(a,-c),At(b,-c));
             return g.Finish("Drawing start");
         }
-
-        public static Mesh Contact(float scale)
-        {
-            var g = new IslandGeometry();
-            g.Block(Vector3.zero,Vector3.right*2.36f*scale,Vector3.forward*5.26f*scale,.001f,0x252326);
-            return g.Finish("Roadster contact");
-        }
     }
 }

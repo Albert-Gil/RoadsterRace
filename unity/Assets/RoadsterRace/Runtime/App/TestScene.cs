@@ -8,7 +8,9 @@ using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
+using RoadsterRace.Runtime.Effects;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Vehicles;
 using RoadsterRace.Runtime.Venues;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -28,7 +30,8 @@ namespace RoadsterRace.Runtime.App
         private readonly SceneMeshes _assets;
         private readonly ReplayAudio _audio;
         private readonly ReplayHud _hud;
-        private readonly InkLine _ink;
+        private readonly RouteLine _route;
+        private readonly GroundMarks _marks;
         private readonly Camera _camera;
         private readonly MobileRendering _rendering;
         private readonly DiagnosticsOverlay _stats;
@@ -39,6 +42,7 @@ namespace RoadsterRace.Runtime.App
         private RaceScript _script;
         private Transform _gate;
         private Vector2 _screen;
+        private float _length;
         private ScreenOrientation _orientation;
         private double _elapsed, _droppedSeconds;
         private bool _gameplay = true;
@@ -68,12 +72,13 @@ namespace RoadsterRace.Runtime.App
             _assets = new SceneMeshes();
             LoadCircuit(false);
             var car = _assets.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
-            var shadow = _assets.Own(IslandGeometry.Contact(Course.scale));
-            for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,shadow);
+            var whole = CarMesh.Join(_assets,car);
+            _marks = new GroundMarks(_root,_assets,_views.Length);
+            for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,whole,_marks);
+            _route = new RouteLine(_root,_assets);
             _audio = new ReplayAudio(root);
-            _race = new RaceView(_views,_audio);
+            _race = new RaceView(_views,_route,_marks,_audio);
             _hud = new ReplayHud(_assets);
-            _ink = new InkLine(_root,_assets.Surface);
             _stats = DiagnosticsRecorder.Instance?.GetComponent<DiagnosticsOverlay>();
             Reframe();
         }
@@ -84,6 +89,7 @@ namespace RoadsterRace.Runtime.App
             SetGameplay(true);
             _rendering.Dispose();
             _scenery.Dispose();
+            _marks.Dispose();
             _assets.Dispose();
         }
 
@@ -100,9 +106,10 @@ namespace RoadsterRace.Runtime.App
             Hide();
             if (Live != null) SetLive(false);
             Touches.Discard();
-            _ink.Refresh(Touches,_camera);
+            _route.Refresh(Touches,_length);
             if (_gate) _gate.gameObject.SetActive(false);
             foreach (var view in _views) view.Show(false);
+            _marks.Flush();
             _audio.Motor(0);
         }
 
@@ -152,6 +159,7 @@ namespace RoadsterRace.Runtime.App
                 Layout = null;
             }
             Course = Course.Load(tahoe);
+            _length = Course.Length();
             _replay = new Replay(Course.ticks,Course.every,Course.cars);
             _venue = new GameObject(Course.Name).transform;
             _venue.SetParent(_root,false);
@@ -160,6 +168,7 @@ namespace RoadsterRace.Runtime.App
             if (tahoe)
             {
                 _gate = null;
+                VenueSky.Snow();
                 Add(IslandGeometry.SnowGate(Course));
                 var parts = _scenery.Read("Alpine","Snow road","Hills and forest","Resort");
                 _scenery.Attach(_venue,parts[0].Mesh,_scenery.Road);
@@ -248,6 +257,7 @@ namespace RoadsterRace.Runtime.App
             CarCount = cars;
             _elapsed = 0;
             for (int i = 0; i < _views.Length; i++) _views[i].Show(i < cars);
+            _marks.Flush();
             if (Live != null) SetLive(true);
             else RecordSetup();
         }
@@ -270,7 +280,7 @@ namespace RoadsterRace.Runtime.App
             Layout = new Controls(safe,size,scale,Course.camera,Course.Tahoe);
             CourseView.Fit(_camera,Course,Layout.Area,size,Layout.Phone);
             _rendering.Fit(_camera,Course);
-            _ink.Fit(_camera,scale);
+            _route.Fit(_camera,scale);
         }
 
         // Diagnostic only: the default stays 60 (BootstrapInfo); a tap on Stats > Refresh switches the open run's mode and target.
@@ -300,6 +310,7 @@ namespace RoadsterRace.Runtime.App
             if (Course.Tahoe && (hit == Control.Drawing || hit == Control.Trace)) hit = Control.None;
             int revision = Touches.Revision;
             var command = Touches.Receive(id,phase,time,hit,CourseView.Ground(_camera,position),Course);
+            _route.Stamp(Touches,time);
             // U1.7.3 proxy: the first ink point of a stroke, stamped with the touch event's own time.
             if (phase == Phase.Began && Touches.Revision != revision && Touches.Ink.Count == 1)
                 DiagnosticsRecorder.Instance?.InkLatency.Begin(time);
@@ -370,7 +381,8 @@ namespace RoadsterRace.Runtime.App
             if (Corpus.Poll()) SetGameplay(true);
             if (Live != null) PresentLive();
             else PresentReplay();
-            if (_ink.Refresh(Touches,_camera)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
+            _marks.Flush();
+            if (_route.Refresh(Touches,_length)) DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
             if (_gate) _gate.gameObject.SetActive(!Touches.Held(Control.Drawing));
         }
 
@@ -380,7 +392,7 @@ namespace RoadsterRace.Runtime.App
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = _replay.Sample(i,_elapsed);
-                _views[i].Present(pose,Course,i,_elapsed);
+                _views[i].Present(pose,Course,i,_elapsed,CarMotion.Of(_replay,i,_elapsed));
                 if (i == 0) _audio.Motor(pose.Speed);
             }
         }
@@ -398,7 +410,7 @@ namespace RoadsterRace.Runtime.App
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = Live.Pose(i);
-                _views[i].Present(pose,Course,_script.Queries);
+                _views[i].Present(pose,Course,_script.Queries,CarMotion.Of(Live.Host.Race.Cars[i].State));
                 if (i == 0) _audio.Motor(Live.Phase == RacePhase.Racing ? pose.Speed : 0);
             }
         }

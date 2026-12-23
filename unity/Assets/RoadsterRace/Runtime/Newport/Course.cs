@@ -43,6 +43,15 @@ namespace RoadsterRace.Runtime.Newport
             return g.center + g.forward * along + Vector3.Cross(Vector3.up, g.forward) * across;
         }
 
+        /// <summary>Metres around the middle of the road, for the pace of a drawn line.</summary>
+        public float Length()
+        {
+            float sum = 0;
+            for (int i = 0; i < left.Length; i++)
+                sum += Vector3.Distance(left[i]+right[i],left[(i+1)%left.Length]+right[(i+1)%right.Length])*.5f;
+            return sum;
+        }
+
         public float HalfSpan => startFinish.width * .5f + gateRules.lateralTolerance;
 
         public bool InGate(Vector3 point)

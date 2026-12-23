@@ -167,6 +167,7 @@ namespace RoadsterRace.Runtime.Venues
             Shader.SetGlobalVector("_VenueBright",Four(light.positive,light.positive[3]));
             Shader.SetGlobalVector("_VenueMiddle",Four(light.neutral,light.neutral[3]));
             Shader.SetGlobalVector("_VenueDark",Four(light.negative,light.negative[3]));
+            VenueSky.Coast();
         }
 
         private static Vector3 Point(float[] v) => new Vector3(v[0],v[1],v[2]);
