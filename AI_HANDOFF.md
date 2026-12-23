@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-23 | — | — |
+| Claude Code (Unity) | 2026-12-23 | U3.1.5 (with OI-21): UI framework test in UI Toolkit and uGUI on a played Newport race, ADR-0013 as Proposed, then hosted IPA A (owner approved the plan, the files and the build on 2026-12-23) | `unity/Assets/RoadsterRace/`: `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Runtime/UI/Spike/**`, `Runtime/Newport/Controls.cs`, `Runtime/Newport/ReplayHud.cs`, `Runtime/Diagnostics/DiagnosticsRecorder.cs`, `Runtime/RoadsterRace.Runtime.asmdef`, `Core/Host/RaceWorker.cs` (comment), `Tests/**`; `unity/Tools/newport.mjs`, `unity/README.md`, `docs/adr/0013-*`, `docs/**` for the records |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
