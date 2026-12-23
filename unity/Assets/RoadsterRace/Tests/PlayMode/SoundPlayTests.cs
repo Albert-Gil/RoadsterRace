@@ -75,9 +75,11 @@ namespace RoadsterRace.Tests.PlayMode
                         var expected = new Dictionary<SoundCue, int>();
                         var last = new Dictionary<SoundCue, double>();
                         double now = 0;
+                        int thrusts = 0;
                         session.Happened += e =>
                         {
                             total[e.Event.Type] = total.TryGetValue(e.Event.Type, out int n) ? n + 1 : 1;
+                            if (e.Event.Type == "thrust") thrusts++;
                             var cue = SoundCues.For(e.Event.Type);
                             double pause = e.Event.Type == "thrust" ? .055 : e.Event.Type == "drift" ? .6 : .12;
                             if (last.TryGetValue(cue, out double before) && now - before < pause - 1e-6) { repeats++; return; }
@@ -97,6 +99,7 @@ namespace RoadsterRace.Tests.PlayMode
                         foreach (SoundCue cue in Enum.GetValues(typeof(SoundCue)))
                             if (!expected.ContainsKey(cue)) Assert.AreEqual(cue == SoundCue.Countdown ? 3 : cue == SoundCue.Start ? 1 : 0, cue == SoundCue.Ready ? 0 : _sound.Played(cue), label + cue);
                         Assert.AreEqual(expected.ContainsKey(SoundCue.Thrust), _sound.Played(SoundCue.Ready) > 0, label + "a used Thrust recharges");
+                        Assert.LessOrEqual(_sound.Played(SoundCue.Ready), thrusts, label + "and says so once");
                         yield return null;
                     }
             }
@@ -221,6 +224,22 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(20);
             Assert.AreEqual(1, _sound.Played(SoundCue.Ready));
             Assert.AreEqual(.3f * Master, music.volume, 3e-3f);
+        }
+
+        [Test]
+        public void SwitchingSoundOffOrPausingCutsACueShort()
+        {
+            bool Heard() => _host.GetComponents<AudioSource>().Any(s => s.isPlaying);
+            _sound.Cue(SoundCue.Finish);
+            Assert.IsTrue(Heard());
+            _sound.SetMuted(true);
+            Assert.IsFalse(Heard());
+            _sound.SetMuted(false);
+            Settle();
+            _sound.Cue(SoundCue.Finish);
+            Assert.IsTrue(Heard());
+            _sound.Enter(GamePhase.Paused);
+            Assert.IsFalse(Heard());
         }
 
         [Test]
