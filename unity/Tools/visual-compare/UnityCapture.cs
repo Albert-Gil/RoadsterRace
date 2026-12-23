@@ -135,8 +135,9 @@ public static class UnityCapture
     /// <summary>
     /// A picture as the phone shows it. URP ignores the tier's render scale and smoothing when a camera draws to a texture,
     /// so this one has the tier's real size and samples. It is then enlarged with the filter that URP would use.
+    /// `seconds` moves only the scenery: 0 is the still picture that the web game is compared with.
     /// </summary>
-    public static string Shoot(string picture, int width, int height)
+    public static string Shoot(string picture, int width, int height, float seconds)
     {
         var camera = Camera.main;
         var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
@@ -148,6 +149,7 @@ public static class UnityCapture
         {
             pipeline.renderScale = 1;
             camera.targetTexture = small;
+            foreach (var motion in UnityEngine.Object.FindObjectsByType<VenueMotion>(FindObjectsSortMode.None)) motion.Show(seconds);
             camera.Render();
             bool whole = pipeline.upscalingFilter == UpscalingFilterSelection.Auto && small.width * Mathf.RoundToInt(1/scale) == width && small.height * Mathf.RoundToInt(1/scale) == height;
             small.filterMode = whole ? FilterMode.Point : FilterMode.Bilinear;

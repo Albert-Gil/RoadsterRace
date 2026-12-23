@@ -17,6 +17,7 @@ Shader "RoadsterRace/Venue"
         _TwoSided ("Lit from both sides", Float) = 0
         _Wave ("Wave fronts per second", Float) = 0
         _Shelter ("Darker beside tall things", Float) = 0
+        _Beach ("Wet where the sea reaches it", Float) = 0
         _Mirror ("Mirrors the sky: how much, how rough; grain on walls", Vector) = (0,0,0,0)
         _Grain ("Grain: kind, tiles per metre, relief, tone", Vector) = (0,0,0,0)
         [HideInInspector] _Cull ("Cull", Float) = 0
@@ -34,7 +35,7 @@ Shader "RoadsterRace/Venue"
             float4 _Shine;
             float4 _Scroll, _Mirror, _Grain;
             float _Wave;
-            half _Lit, _Range, _TwoSided, _Shelter;
+            half _Lit, _Range, _TwoSided, _Shelter, _Beach;
         CBUFFER_END
         ENDHLSL
         Pass
@@ -49,6 +50,7 @@ Shader "RoadsterRace/Venue"
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             TEXTURE2D(_Map); SAMPLER(sampler_Map);
             #include "Assets/RoadsterRace/Art/Venues/VenueLight.hlsl"
+            #include "Assets/RoadsterRace/Art/Venues/VenueShore.hlsl"
             TEXTURE2D(_VenueSkyline); SAMPLER(sampler_VenueSkyline);
             float4 _VenueSkylineAt, _VenueSkylineTall;  // left, near edge, 1/width, 1/depth; and lowest, range
             TEXTURE2D_ARRAY(_VenueGrain); SAMPLER(sampler_VenueGrain);
@@ -136,7 +138,26 @@ Shader "RoadsterRace/Venue"
                         if (_Mirror.x > 0) mirror = SkyIn(reflect(-toEye, n), i.world, _Mirror.y) * _Mirror.x * lerp(.55, 1.5, pow(1 - saturate(dot(n, toEye)), 3));
                     }
                 }
-                float3 c = Grade(pow(max(saturate(light * _Paint.rgb + _Glow.rgb) * tone * picture.rgb * i.color.rgb * _Range + shine, 0), 2.2) * tint + mirror);
+                float3 lit = pow(max(saturate(light * _Paint.rgb + _Glow.rgb) * tone * picture.rgb * i.color.rgb * _Range + shine, 0), 2.2) * tint + mirror;
+                if (_Beach > 0 && _VenueTier.x > .5 && i.world.y < .3)
+                {
+                    float d = ShoreDistance(i.world.xz);
+                    if (d > -7)
+                    {
+                        // Sand keeps the sea's mark: dark and smooth where a wave has just been, dry again farther up.
+                        float reach = Reach(i.world.xz);
+                        half lace = Noise(i.world.xz / 6.1).g * .75 + Noise(i.world.xz / 9.7).r * .75;
+                        half wet = smoothstep(-5.2, -2.2, d + (lace - .5) * 1.2), film = smoothstep(reach - .1, reach + 1.1, d);
+                        half3 toEye = normalize(_WorldSpaceCameraPos - i.world);
+                        lit *= lerp(half3(1,1,1), half3(.60,.56,.52), wet);
+                        half deep = smoothstep(reach, 0, d);
+                        lit = lerp(lit, OverSand * lerp(.62, 1, SunSeen(i.world)) * (1 + Net(i.world.xz) * 1.45 * deep), film * lerp(.3, 1, deep));
+                        lit += SkyIn(reflect(-toEye, half3(0,1,0)), i.world, .3) * (.02 + .5 * pow(1 - toEye.y, 5)) * wet;
+                        half rim = smoothstep(reach - .15, reach + .1, d) * smoothstep(reach + 1.5, reach + .2, d) * smoothstep(.25, .75, lace + .1);
+                        lit = lerp(lit, half3(.86,.93,.92) * lerp(.55, 1, SunSeen(i.world)), rim * .9);
+                    }
+                }
+                float3 c = Grade(lit);
                 // The web mixes display values; Unity mixes linear light. This gives the web's result over the colour the
                 // bake found behind the surface, and over any colour when the surface is black or opaque.
                 float a = saturate(picture.a * i.color.a * _Paint.a), through = pow(saturate(1 - a), 2.2);

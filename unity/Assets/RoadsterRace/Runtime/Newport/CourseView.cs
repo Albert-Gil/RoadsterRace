@@ -15,7 +15,7 @@ namespace RoadsterRace.Runtime.Newport
             camera.nearClipPlane = 1;
             camera.farClipPlane = 3000;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = course.Tahoe ? new Color32(177,211,227,255) : new Color32(31,119,142,255);
+            camera.backgroundColor = course.Tahoe ? new Color32(177,211,227,255) : Venues.VenueSky.SeaHaze;
             // Keep the near hillside below the sightline to the valley on larger screens too.
             float pitch = phone || course.Tahoe ? lens.compactElevationDegrees : lens.elevationDegrees;
             float ty = Mathf.Tan(fov / 2), tx = ty * camera.aspect;

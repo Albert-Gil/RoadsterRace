@@ -28,11 +28,13 @@ namespace RoadsterRace.Tests.EditMode
         public void Release()
         {
             // OnDestroy does not run in Edit Mode.
-            var owned = _parts.Select(p => (Object)p.GetComponent<MeshFilter>().sharedMesh).Concat(_parts.Select(p => p.sharedMaterial)).Distinct().ToArray();
+            var owned = _parts.Select(p => (Object)p.GetComponent<MeshFilter>().sharedMesh).Concat(_parts.Select(p => p.sharedMaterial))
+                .Append(Sea.GetComponent<MeshFilter>().sharedMesh).Append(Sea.sharedMaterial).Distinct().ToArray();
             Object.DestroyImmediate(_root);
             foreach (var item in owned) Object.DestroyImmediate(item);
         }
 
+        private MeshRenderer Sea => _root.transform.Find("Sea").GetComponent<MeshRenderer>();
         private static Mesh Shape(MeshRenderer part) => part.GetComponent<MeshFilter>().sharedMesh;
 
         [Test]
@@ -76,6 +78,21 @@ namespace RoadsterRace.Tests.EditMode
             Assert.AreEqual(new Vector2(-115,-87),new Vector2(at.x,at.y));
             Assert.AreEqual(238,1/at.z,.001f);
             Assert.AreEqual(-.46f,_venue.Water.Value,.0001f);
+        }
+
+        [Test]
+        public void OneSeaTakesOverTheBakedWaterLayersAtTheSameHeight()
+        {
+            // The layers stay in the scene, so that visual-compare can still match every part with the web game.
+            CollectionAssert.AreEquivalent(new[] { "open-water","water-depth-coastal","sea-glint_merged","lagoon-shelf_merged","coherent-shore-surf" },
+                _parts.Where(p => !p.enabled).Select(p => p.name));
+            Assert.AreEqual(_venue.Water.Value,Shape(Sea).bounds.center.y,.0001f);
+            Assert.IsTrue(Sea.sharedMaterial.shader.isSupported);
+            Assert.IsFalse(Sea.transform.IsChildOf(_venue.transform));
+            CollectionAssert.AreEquivalent(new[] { "terrain","wet-sand" },
+                _parts.Select(p => p.sharedMaterial).Distinct().Where(m => m.GetFloat("_Beach") > 0).Select(m => m.name));
+            var tall = Shader.GetGlobalVector("_VenueShoreTall");
+            Assert.AreEqual(new Vector2(-8,72),new Vector2(tall.x,tall.y));
         }
 
         [Test]

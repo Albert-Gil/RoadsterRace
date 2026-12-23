@@ -185,7 +185,7 @@ must stay out a reason in `exclusions`. The bake checks every motion against the
 ## Web and Unity side by side (U3.1.4.1)
 
 [`visual-compare.mjs`](Tools/visual-compare.mjs) takes the same view of a circuit in the web game and in Unity and joins the two pictures. The views are in
-[`views.json`](Tools/visual-compare/views.json): circuit, camera, size, Medium tier and phase. The owner judges the pictures (Q202 A); the tool only
+[`views.json`](Tools/visual-compare/views.json): circuit, camera, size, tier (Medium unless it says otherwise) and phase. The owner judges the pictures (Q202 A); the tool only
 refuses a picture that is missing, blank or frozen, or a pair that does not show the same thing. Baked scenery must also have the same
 parts and triangle counts as the running web game.
 
@@ -195,13 +195,21 @@ $env:WEBGL_BACKEND = 'd3d11'
 node unity\Tools\visual-compare.mjs --set after                                   # all views, web and Unity, joined
 node unity\Tools\visual-compare.mjs --set after --only newport-start --source unity
 node unity\Tools\visual-compare.mjs --set after --source join --against before     # adds the Unity picture of an earlier set
+node unity\Tools\visual-compare.mjs --set after --only newport-harbour --source unity --moments 2,4,6   # also the moving sea at 2, 4 and 6 s
 node --test unity\Tools\visual-compare\checks.test.mjs
 Get-ChildItem artifacts\visual-compare\after\*-pair.png                            # the joined pictures
 ```
 
 It opens the Unity Editor and closes it again. If the project is already open it uses that Editor and leaves it open, but refuses when Play Mode is running
-or the scene has unsaved changes. Only the scenery phase works so far: Unity has no drawing or racing screen before U3.2, and a view that
-asks for one is refused. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
+or the scene has unsaved changes. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
+
+- **Phases.** `scenery` shows the empty circuit. `drawing` and `racing` add the cars, route lines and effects of one moment (`tick`) of the recorded
+  race, the same in both games. [`stage.mjs`](Tools/visual-compare/stage.mjs) prepares it. Unity shows it in the test scene, without buttons and panels.
+- **Real size.** `UnityCapture.Shoot` draws at the tier's own render scale and smoothing and then enlarges the picture, as the phone does. URP ignores both
+  when a camera draws to a texture, so Unity pictures from before `08b457a` are sharper than the phone. Compare them only with each other.
+- **Time.** Everything stands still at second 0, so that both games match. `--moments` adds Unity pictures of later seconds.
+- **Cost.** `UnityCapture.Cost(request, cars, whole)` runs in Play Mode and gives draw calls and CPU and GPU milliseconds of a view: median and 95th percentile.
+  `whole` draws every pixel, as the measurements before `08b457a` did.
 
 ## NET-02.3.2 full-corpus run
 

@@ -122,6 +122,32 @@ namespace RoadsterRace.Runtime.Venues
                 if (part.cruise >= 0) movers[part.cruise] = node.transform;
             }
             gameObject.AddComponent<VenueMotion>().Begin(Data,movers,materials);
+            if (Water.HasValue && Place(folder+"Shore","_VenueShore","_VenueShoreAt","_VenueShoreTall")) Flood(Water.Value);
+        }
+
+        // The baked layers that the sea takes over. They stay in the scene, switched off, so that the scenery can still be
+        // compared with the web game part by part.
+        private static readonly string[] Layers = { "open-water","water-depth-coastal","sea-glint_merged","lagoon-shelf_merged","coherent-shore-surf" };
+
+        /// <summary>The sea stands beside the baked scenery, not in it.</summary>
+        private void Flood(float level)
+        {
+            foreach (var layer in GetComponentsInChildren<MeshRenderer>()) if (Array.IndexOf(Layers,layer.name) >= 0) layer.enabled = false;
+            const float Far = 2600;
+            var mesh = new Mesh { name = "Sea", vertices = new[] { new Vector3(-Far,level,-Far),new Vector3(-Far,level,Far),new Vector3(Far,level,-Far),new Vector3(Far,level,Far) },
+                triangles = new[] { 0,1,2,2,1,3 } };
+            mesh.UploadMeshData(!Application.isEditor);
+            var material = new Material(Resources.Load<Shader>("Venues/Sea")) { name = "Sea", renderQueue = (int)RenderQueue.Transparent };
+            _owned.Add(mesh);
+            _owned.Add(material);
+            var node = new GameObject("Sea",typeof(MeshFilter),typeof(MeshRenderer));
+            node.transform.SetParent(transform.parent,false);
+            node.GetComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = node.GetComponent<MeshRenderer>();
+            renderer.sharedMaterial = material;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.lightProbeUsage = LightProbeUsage.Off;
+            renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
         }
 
         // A picture with its place on the ground (`placed` in venue-bake.mjs): six numbers and a PNG.
@@ -203,6 +229,7 @@ namespace RoadsterRace.Runtime.Venues
                 m.SetFloat("_Range",from.range);
                 m.SetFloat("_TwoSided",from.twoSided ? 1 : 0);
                 m.SetFloat("_Wave",from.wave);
+                m.SetFloat("_Beach",from.name == "terrain" || from.name == "wet-sand" ? 1 : 0);
                 m.SetFloat("_Shelter",sheltered && Sheltered(from) ? .57f : 0);
                 var finish = Array.Find(finishes,f => f.name == from.name);
                 if (finish != null && from.lit && from.name != "water")

@@ -22,8 +22,12 @@ import { flat, stage } from './visual-compare/stage.mjs';
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const { values: options } = parseArgs({ options: {
   set: { type: 'string' }, only: { type: 'string' }, source: { type: 'string', default: 'all' }, against: { type: 'string' },
+  // Seconds, for more Unity pictures of what moves in the scenery: --moments 2,4,6
+  moments: { type: 'string', default: '' },
 } });
 if (!/^[a-z0-9-]+$/.test(options.set ?? '')) throw Error('Name the set: --set before');
+const moments = options.moments.split(',').filter(Boolean).map(Number);
+if (moments.some(m => !(m > 0))) throw Error('--moments is a list of seconds above zero');
 if (!['all', 'web', 'unity', 'join'].includes(options.source)) throw Error('--source is web, unity, join or all');
 const manifest = readViews(readFileSync(new URL('./visual-compare/views.json', import.meta.url), 'utf8'));
 const wanted = options.only?.split(',');
@@ -168,7 +172,8 @@ async function captureUnity() {
       writeFileSync(request, JSON.stringify({ circuit: view.circuit, tier: view.tier, width: view.width, height: view.height, fov: view.fov, eye: view.eye, target: view.target, phase: view.phase, tick: view.tick ?? 0, ...flat(await stage(view)) }));
       const posed = script('Pose', request);
       advance();
-      const drawn = script('Shoot', picture, view.width, view.height), seen = script('Read');
+      const drawn = script('Shoot', picture, view.width, view.height, 0), seen = script('Read');
+      for (const m of moments) script('Shoot', `${file(view, 'unity')}-${m}s.png`, view.width, view.height, m);
       const png = readFileSync(picture);
       save(view, 'unity', null, { ...seen, drawn, width: png.readUInt32BE(16), height: png.readUInt32BE(20), advanced: seen.frame > posed.frame });
     }

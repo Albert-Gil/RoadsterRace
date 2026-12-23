@@ -9,6 +9,12 @@
 // blended surface it also measures the colour behind it, which the Unity shader needs. The web game stays the only place
 // where scenery is designed.
 //
+// Beside Venue.bytes and the pictures, Unity's light and sea need (U3.2.4, GFX-01.1):
+//   Finish.json      the game's own surface table: kind of grain, relief, tone and mirror of each material
+//   Skyline.bytes    how high things stand around each point, from public/assets/venue-light
+//   Shore.bytes      how far each point is from the edge of the sand; only for circuits listed in `shores`
+//   shared/Grain.bytes  one square of surface grain for each kind, for all circuits
+//
 // Anything it does not know stops the bake: a warning, a failed download, a hidden mesh, a new material feature, or a
 // part that moves and is not listed in `motions`. Signs are drawn with this computer's fonts, so --check of the
 // textures is only expected to pass on the computer that baked them.

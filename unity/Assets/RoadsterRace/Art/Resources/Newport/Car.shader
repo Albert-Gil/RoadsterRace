@@ -94,6 +94,8 @@ Shader "RoadsterRace/Car"
                 half isPaint = i.color.a;
                 half3 base = i.color.rgb * lerp(half3(1,1,1), _Paint.rgb, isPaint);
                 half metal = lerp(i.look.x, _Finish.x, isPaint), rough = lerp(i.look.y, _Finish.y, isPaint), coat = lerp(i.look.z, _Finish.z, isPaint);
+                // Only glass is this smooth. Light goes through it, so little comes back from inside.
+                base *= lerp(smoothstep(.065, .12, i.look.y) * .7 + .3, 1, isPaint);
                 // Small sharp highlights would flicker at this resolution: widen them where the surface turns quickly.
                 float3 dx = ddx(n), dy = ddy(n);
                 half spread = min(.18, .5 * (dot(dx,dx) + dot(dy,dy)));
@@ -104,20 +106,23 @@ Shader "RoadsterRace/Car"
                 // The circuit is lit in display values. These are the same levels in linear light.
                 half3 above = pow(_VenueSky.rgb, 2.2), below = pow(_VenueGround.rgb, 2.2);
                 half3 sunlight = (pow(_VenueSky.rgb + _VenueSun.rgb, 2.2) - above) * lerp(_VenueSun.w * _VenueSun.w, 1, seen);
-                half3 ambient = lerp(below, above, n.y * .5 + .5) * 1.7;
+                half3 ambient = lerp(below, above, n.y * .5 + .5) * 1.45;
                 float3 h = normalize(sun + eye), r = reflect(-eye, n);
                 half nl = saturate(dot(n,sun)), nv = saturate(dot(n,eye)), lh = saturate(dot(sun,h));
                 // Low on the car the sky is hidden by the car itself and by the road.
-                half open = saturate(.35 + n.y * .5 + .35 * saturate(r.y + .4));
+                half open = saturate(.15 + n.y * .5 + .45 * saturate(r.y + .4));
 
-                half3 mirror = lerp(half3(.04,.04,.04), base, metal);
+                // Rough trim scatters its sheen: at full strength the black vents look beige in the sun.
+                half sheen = .04 * (1 - rough) * (1 - rough);
+                half3 mirror = lerp(half3(sheen,sheen,sheen), base, metal);
                 half3 c = base * (1 - metal) * (ambient + sunlight * nl)
                     + sunlight * nl * mirror * Highlight(n, h, lh, rough, lerp(6, .45, metal))
                     + SkyIn(r, i.world, rough) * Mirror(mirror, rough, nv) * open;
                 if (coat > 0)
                 {
                     half bend = pow(1 - nv, 5), over = (.04 + .96 * bend) * coat;
-                    c = c * (1 - over) + SkyIn(r, i.world, coatRough) * over * open + sunlight * nl * coat * .04 * Highlight(n, h, lh, coatRough, 14);
+                    // From above, the camera itself stands where the coat would mirror the brightest sky.
+                    c = c * (1 - over) + SkyIn(r, i.world, coatRough) * over * open * lerp(1, .45, smoothstep(.75, .98, r.y)) + sunlight * nl * coat * .04 * Highlight(n, h, lh, coatRough, 14);
                 }
                 half lamp = i.look.w >= 0 ? i.look.w : lerp(-i.look.w, 3.4, _Brake);
                 c += i.color.rgb * lamp * (1 - isPaint);

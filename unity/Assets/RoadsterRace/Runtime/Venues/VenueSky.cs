@@ -9,6 +9,8 @@ namespace RoadsterRace.Runtime.Venues
     public static class VenueSky
     {
         public const int Size = 256;
+        /// <summary>Where the sea ends: also the empty background, so that no edge shows.</summary>
+        public static readonly Color32 SeaHaze = new Color32(132,178,196,255);
         private static Texture2D _noise;
 
         /// <summary>A circuit without baked scenery (Snowy Tahoe until U3.4.2) still needs light for the cars.</summary>
@@ -27,7 +29,11 @@ namespace RoadsterRace.Runtime.Venues
         }
 
         /// <summary>A clear day by the sea.</summary>
-        public static void Coast() => Show(new Color(.12f,.28f,.56f),new Color(.50f,.64f,.76f),new Color(.27f,.25f,.21f),new Vector4(.34f,.6f));
+        public static void Coast()
+        {
+            Shader.SetGlobalVector("_VenueHaze",((Color)SeaHaze).linear);
+            Show(new Color(.12f,.28f,.56f),new Color(.50f,.64f,.76f),new Color(.27f,.25f,.21f),new Vector4(.34f,.6f));
+        }
 
         /// <param name="air">How dark a cloud's shade is, and how much the edge of the picture darkens. Zero where the ground does not show it yet.</param>
         private static void Show(Color zenith, Color horizon, Color land, Vector4 air)
