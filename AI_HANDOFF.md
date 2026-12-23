@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-23 | DOC-04.6: shorten the files every session reads (owner request); text moves only | `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md`, `docs/plans/PROGRESS.md`, `docs/plans/DECISIONS.md`, `docs/plans/CLOSED_ITEMS.md` |
+| none | 2026-12-23 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-23 — Claude Code (PM) — DOC-04.6: shorter files for every session (owner request)
+
+- **Commits.** Claim `2774a5e` on `c9532fe`; `0a32169` the move; then this release (`[skip ci]`).
+- **Completed.** Owner decisions are now in [DECISIONS.md](docs/plans/DECISIONS.md) and closed items in [CLOSED_ITEMS.md](docs/plans/CLOSED_ITEMS.md). Add new ones there, and search both files instead of reading them whole. The old headings stay in the [roadmap](docs/plans/PROGRESS.md) as pointers, so existing links work. Six older entries are in the [December archive](docs/handoff-archive/2026-12.md).
+- **Not changed.** No task, order, gate, decision or date. The Next queue is as Q227 left it; its refresh for U3 is proposed to the owner and not yet approved.
+- **Carried over from the archived entries, still open.**
+  - `dotnet-core.yml`: all test projects write `core.trx`, so the uploaded report holds only one of them. No plan has this yet.
+  - Whether to restate the 1,500-byte checkpoint target, and for NET-04.1 whether a player who leaves during the race keeps a result.
+  - Owner's PC: `npx` fails because a file is missing from the installed npm; `pnpm` works.
+- **Checks run.** Moved text compared with the original (identical apart from link targets), all links and anchors in the five files, 195 links into the roadmap from all tracked files, `git diff --check`.
+- **Not run.** All code suites: documentation only.
+- **Deployment.** None.
+- **Unresolved.** F3, F4, F7, F6 and the heavy-room part of F8; OI-8, OI-12 to OI-16, OI-18.
+- **Next action.** The owner answers the PM's queue proposal for [U3.1](docs/plans/pending/unity-u3-delivery.md#u31--foundations); the PM then records it: `claude --agent pm`.
 
 ### 2026-12-23 — Claude Code (Unity) — U2.1-G.3 done: the owner accepted the iPhone gate (Q227 A)
 
