@@ -10,6 +10,7 @@ Plans: [NET-01](plans/archive/net-01-contracts.md#tasks) (version 1), [NET-03.1]
 - Drawn lines (`line.samples`, `start.lines[].samples`) are one base64 text of exact float64 numbers instead of a JSON array (section 5.1).
 
 It also writes down what version 1 took for granted: the seats of a race are numbered from 0 without gaps (section 5, `start`).
+NET-03.1.2 (2026-12-23) added what the room needed and the text left open: section 5.2, `finish`, and where `line`, `leave` and `finish` fall in a tick boundary. No field changed.
 
 The TypeScript reference server and client (`tools/duel-audit/net-trace.ts`) still build version 1's JSON forms, and `fixtures/net/protocol/` stays as their fixture set. Everything a
 .NET or Unity program sends or reads is version 2. Sizes: [benchmark](benchmarks/2026-12-23-net-03-1-1-sizes.md).
@@ -83,12 +84,12 @@ so the client can say which side needs updating.
 
 | `t` | Fields | Notes |
 | --- | --- | --- |
-| `join` | `versions`, `room` (code, or `null` to create), `name`, `paint`, optional `circuit`, `laps`, `seats` (create only), optional `seatId` + `seatKey` (reconnect) | Answered by `welcome` or `reject`. A reconnect is answered by the bootstrap in section 7.2 and keeps the seat and its cooldowns. |
-| `line` | `round`, `seat`, `samples` | `samples` is the drawn line (section 5.1), exactly as drawn (counted lap only, as in `DrawingPacket` today). A text that is not a line gets `bad-message`; a line that breaks the live room's bounds or that the shared compiler refuses gets `bad-line`, and the seat may resend. |
+| `join` | `versions`, `room` (code, or `null` to create), `name`, `paint`, optional `circuit`, `laps`, `seats` (create only), optional `seatId` + `seatKey` (reconnect) | Answered by `welcome` or `reject`. A reconnect is answered by the bootstrap in section 7.2 and keeps the seat and its cooldowns. A wrong `seatId` or `seatKey` gets `not-your-seat`; a new player gets `room-full` once the race has started. |
+| `line` | `round`, `seat`, `samples` | `samples` is the drawn line (section 5.1), exactly as drawn (counted lap only, as in `DrawingPacket` today). A text that is not a line gets `bad-message`; a line that breaks the live room's bounds or that the shared compiler refuses gets `bad-line`, and the seat may resend. `round` is the round being drawn for, so 1 while `welcome.round` is 0; any other, or a line after `start`, gets `bad-line`. A newer line replaces the older one, accepted or not. |
 | `press` | `round`, `seat`, `tick`, `ability` (`"hop"` or `"thrust"`), `sequence` | `tick` is the tick at which the client applied the press locally (before that step, section 1.1). `sequence` starts at 1 each round and increases by 1 per press of that seat; after a reconnect it continues from `welcome.lastSequence + 1`. Section 6 says how the server judges it. |
-| `ping` | `id`, `clientMs` | Clock sample (section 6.1). `clientMs` is the client's monotonic clock in milliseconds, echoed back. |
+| `ping` | `id`, `clientMs` | Clock sample (section 6.1). `clientMs` is the client's monotonic clock in milliseconds, echoed back. Not answered before `start`: there is no race clock yet. |
 | `resync` | `round`, `tick` | Sent when a settled checksum disagrees (section 7), a relay is older than the history kept or than the last adopted checkpoint, or a checkpoint fails verification (section 7.1). Answered by a `checkpoint` with `reason` `"resync"`. |
-| `leave` | — | Releases the seat. |
+| `leave` | — | Releases the seat (section 5.2 before the start). During a race the car drives on without presses, because every phone simulates it, and its result counts; the seat cannot be taken again. |
 
 `seat` in `line` and `press` must equal the seat the session was given; otherwise `reject` `not-your-seat` (the
 message is ignored, the connection stays).
@@ -97,7 +98,7 @@ message is ignored, the connection stays).
 
 | `t` | Fields | Notes |
 | --- | --- | --- |
-| `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. |
+| `welcome` | `seat`, `seatId`, `seatKey`, `room`, `host` (seat), `round` (current round, 0 before the first), `lastSequence` (this seat's in that round, 0 if none), `versions` | `seatKey` is a reconnect secret for this seat only; never log it. A second `welcome` on the same connection, just before `start`, replaces the first (section 5.2). |
 | `reject` | `reason`, optional `server` (version set), optional `detail` | Reasons: `namespace`, `version-mismatch`, `room-full`, `room-not-found`, `invite-expired`, `bad-message`, `bad-line`, `not-your-seat`. |
 | `start` | `round`, `circuit`, `laps`, `countdownTicks`, `gridRotation`, `timing`, `lines` (`{ seat, samples }[]`) | Every racing seat's line, once each in seat order, seats 0 to n - 1 without gaps (as `acks` needs), with `samples` as uploaded (section 5.1: who receives them); each device compiles them with the same compiler version, so routes are identical. `timing` is `{ lateTicks, earlyTicks, checksumEvery, checkpointEvery, marginTicks }` (section 6), non-negative integers with `lateTicks`, `earlyTicks`, `checksumEvery`, `checkpointEvery` at least 1 and `marginTicks < earlyTicks`; a `start` that breaks this is malformed. Also re-sent in a reconnect bootstrap. |
 | `pong` | `id`, `clientMs`, `tick`, `fraction` | Answer to `ping`, sent at once: `tick` is the server's next tick to simulate (negative during the countdown, 0 at its end), `fraction` the elapsed part of that tick, 0 to below 1. |
@@ -105,13 +106,13 @@ message is ignored, the connection stays).
 | `press-result` | `round`, `sequence`, `ability`, `outcome`, `tick` | To the presser only. Decided on receipt (the press never reaches a step and the client cancels it, section 6.2): `too-late`, `too-early`, `duplicate`, `not-racing`; `tick` is then the server's next tick at receipt, never an instruction to fire. Decided at the effective step, after the `relay`: `fired`, `recharging`, `unavailable`; `tick` is the effective tick. |
 | `checksum` | `round`, `tick`, `hash` | Hash (section 8) of `H[tick]`, for every tick that is a multiple of `checksumEvery`. |
 | `checkpoint` | `round`, `reason` (`"scheduled"`, `"resync"` or `"bootstrap"`), `tick`, `hash`, `state`, `acks` (`{ seat, sequence }[]`), `pending` (`{ seat, ability, sequence, tick }[]`) | `state` is `H[tick]` as compact checkpoint text (section 8). `acks` is every seat's last judged sequence, one entry per seat; `pending` lists the accepted presses with effective tick `>= tick`, in application order (tick, then section 6.2 order), each with `sequence <=` its seat's ack and at most one per seat and ability. `reason` says why it was sent: every `checkpointEvery` ticks, in reply to `resync`, or as a reconnect bootstrap. The client verifies it before use (section 7.1). |
-| `finish` | `round`, `tick`, `standings` (`{ seat, rank, finishMs, progressCm }[]`) | Results decided by the server; `finishMs` is `null` for a car that did not finish. Ties share a rank. |
+| `finish` | `round`, `tick`, `standings` (`{ seat, rank, finishMs, progressCm }[]`) | Results decided by the server; `finishMs` is `null` for a car that did not finish. Ties share a rank. In order of rank; `finishMs` is the finish time and `progressCm` the course progress, each rounded to the nearest whole number as in the live room. Sent once, after the last tick's `checksum` and `checkpoint`. The server may end a race at a time limit (the prototype: 120 s per lap). |
 
 ### 5.1 Drawn lines
 
 **Form.** `samples` is the base64 text of the line's samples in order. Each sample is three little-endian IEEE 754 float64 numbers: `x` and `z` in metres, then the time in
 milliseconds. That is 24 bytes, so exactly 32 characters per sample and never any padding. The values are the drawn ones, **never rounded**: rounding can change the pace. The
-server relays the uploaded text unchanged. Height, section and course position are not sent; the compiler finds them again (checked in TypeScript: all 46 `corpus-u2` races keep every hash; C# has done it for ten six-lap races, and for all 46 in NET-03.1.2).
+server relays the uploaded text unchanged. Height, section and course position are not sent; the compiler finds them again (checked in TypeScript and in C#: all 46 `corpus-u2` races keep every hash).
 
 **Checks, in this order.** Text of at most 16,384 samples (524,288 characters, the live room's limit), before decoding; a length that is a multiple of 32 and not zero; the base64
 alphabet; every number finite. A failure is `bad-message`. The live room's bounds on values (`readStroke` in `server/duel-room.ts`: at least 4 samples, positions within 1,500 m, times from 0 to 3,600,000 ms that
@@ -121,7 +122,20 @@ never go back, and a path of at most six circuit lengths) and the compiler decid
 on a rejoin that `seatId` and `seatKey` authorize (section 7.2). While players draw, the server tells the others at most that a line is ready, as the web game does, and it never sends a
 line to someone who has no seat in that race. Lines, like seat keys, stay out of logs and measurements.
 
-Reference: [`net-lines.ts`](../tools/duel-audit/net-lines.ts).
+Reference: [`net-lines.ts`](../tools/duel-audit/net-lines.ts) and [`DrawnLine.cs`](../dotnet/RoadsterRace.Room/DrawnLine.cs).
+
+### 5.2 Before the start
+
+There is no start message from a player. **The race starts by itself once every seat the room waits for is taken and has an accepted line.** At first the room waits for all its seats.
+
+- **A player leaves, or stays disconnected for 30 seconds** (as in the live room): the room stops waiting for that player, but never starts with fewer than two. Until the start, a new player
+  may take the free seat, always the lowest free number, and the room then waits for that seat again. A seat nobody has taken yet is still waited for.
+- **After a rejoin before the start** (`welcome.round` 0) the client sends its line again. Lines are not acknowledged, so it cannot know whether the last one arrived or was refused.
+- **Seat numbers stay fixed while players draw**, so a `line` under way never carries a wrong number. If there is a gap at the start, the seats close up in order: every player gets a second
+  `welcome`, with the same `seatId` and `seatKey` and the new `seat` and `host`, directly followed by `start`. **A client always uses the seat of its newest `welcome`.**
+- **The host** is the first player. When the host leaves, the role passes to the lowest seat. It has no powers in this version.
+
+Owner Q226 A, 2026-12-23, for the prototype. NET-04.1 designs the real lobby.
 
 ## 6. Press timing
 
@@ -153,9 +167,10 @@ stamped `marginTicks` ahead must still be legal when it arrives a tick sooner th
 2. it drops every message from a fenced connection;
 3. it judges the batch's presses, seat by seat (each connection's own order kept), and relays the accepted ones;
 4. it sends each reconnect's bootstrap (section 7.2);
-5. it answers `ping` and `resync`; a `resync` reply is a checkpoint at this boundary;
+5. it answers `ping` and `resync` and handles `line`, `leave` and lost connections; a `resync` reply is a checkpoint at this boundary. Nothing counts after a `leave` on the same connection;
 6. once racing, it applies the presses due at this tick in section 6.2 order, steps, answers `fired`/`recharging`/`unavailable`,
-   and sends the `checksum` and scheduled `checkpoint` for the new tick.
+   and sends the `checksum` and scheduled `checkpoint` for the new tick, then `finish` if the race is over. Before the race, it checks the start (section 5.2) here instead; the boundary after
+   `start` is the first of the countdown. After the race it still does steps 1 to 5.
 
 Judging the whole batch before building any checkpoint, and applying in one shared order, makes the result independent of
 which connection's packet the server read first (trace [`15`](../fixtures/net/protocol/traces/15-reversed-arrival-simultaneous-abilities.json)).
@@ -302,6 +317,8 @@ sends `join` with `seatId` and `seatKey`. The server then:
    not relayed to the new connection: they are in `pending`. Every relay and checksum after it on the new connection
    is for later presses and ticks.
 
+A rejoin before the start gets only the `welcome`. One after the end gets the same three messages, then `finish`.
+
 The client is in an explicit **bootstrap** state from `join` until it has `welcome`, `start`, a verified checkpoint and
 three pongs on the new connection; nothing it receives on the old connection counts, a bootstrap at tick 0 is handled
 like any other (trace [`18`](../fixtures/net/protocol/traces/18-reconnect-at-tick-zero.json)), and a bad one is discarded
@@ -367,7 +384,8 @@ compiler, contact, checkpoint or track version change (ADR-0011 consequences).
 
 **Version 2** ([`fixtures/net/server/`](../fixtures/net/server/README.md), NET-03.1.1): valid and invalid message examples, and the 26 traces below as the server sees them, message by message, recorded under
 the shared math. [`net-messages.ts`](../tools/duel-audit/net-messages.ts) holds the field checks, [`net-server.test.ts`](../tests/unit/net-server.test.ts) and
-[`net-trace.test.ts`](../tests/unit/net-trace.test.ts) use them, and `ProtocolExampleTests` (C#) restores the checkpoint examples.
+[`net-trace.test.ts`](../tests/unit/net-trace.test.ts) use them, and `ProtocolExampleTests` (C#) restores the checkpoint examples. [`RoadsterRace.Room.Tests`](../dotnet/RoadsterRace.Room.Tests) (C#, NET-03.1.2) holds the .NET room to the press cases, the 26 traces and
+the 46 races.
 
 **Version 1** ([`fixtures/net/protocol/`](../fixtures/net/protocol/)), the TypeScript reference; the press cases and traces apply to version 2 as they are:
 

@@ -11,8 +11,10 @@ plain .NET library on Linux x64 and arm64, with no Unity installed. This is the 
 | `RoadsterRace.Core/` | `netstandard2.1` library. It compiles the Unity Core sources **in place** (one source of truth, no copies). `netstandard2.1` is the API level Unity uses on device ([ADR-0012](../docs/adr/0012-unity-ios-baseline.md)), so an API Unity lacks fails this build. |
 | `RoadsterRace.Core.Tests/` | xunit tests on `net10.0`. |
 | `RoadsterRace.Divergence/` | The NET-02.2a [first-divergence report](#races-and-first-divergence-report-net-022a-net-022b) tool (`net10.0` console); `solo` replays and times the [Solo races](#cpu-drivers-and-solo-parity-net-0252-net-0253); `corpus` is the [full-corpus run](#full-corpus-run-net-0231). |
+| `RoadsterRace.Room/` | `netstandard2.1` library: the [race room](#race-room-net-0312) and its message types. |
+| `RoadsterRace.Room.Tests/` | xunit tests of the room on `net10.0`. |
 | `Directory.Build.props` | C# 9 (Unity 6's level), warnings as errors, NuGet lock files. |
-| `RoadsterRace.slnx` | All three projects. |
+| `RoadsterRace.slnx` | All five projects. |
 
 New simulation files go in `unity/Assets/RoadsterRace/Core/` (with their Unity `.meta` files) and are picked up here
 automatically. Tests, tools and anything that needs a .NET-only API stay outside `Assets/`.
@@ -23,7 +25,7 @@ automatically. Tests, tools and anything that needs a .NET-only API stay outside
 - Library target: `netstandard2.1`; language: C# 9.
 - NuGet packages are pinned in the project files and in `packages.lock.json`; CI restores with `--locked-mode`.
 - There is no `global.json`: a strict 10.0 SDK pin would break machines that only have a newer SDK (the SDK builds
-  `net10.0` and the 10.0 runtime runs it). Change the pin here, in the two project files and in
+  `net10.0` and the 10.0 runtime runs it). Change the pin here, in the project files and in
   `.github/workflows/dotnet-core.yml` together.
 
 ## Run it
@@ -35,7 +37,7 @@ dotnet build RoadsterRace.slnx -c Release --no-restore
 dotnet test RoadsterRace.slnx -c Release --no-build
 ```
 
-The last line reports the total. The passing suite has zero failures or skips.
+Each test project reports its own total on its last line. A passing run has zero failures or skips.
 
 ## Rules for NET-02.2 onward
 
@@ -183,6 +185,18 @@ usual value needs a new version.
 **Sizes and examples (NET-03.1.1).** `checkpoints --in DIR` replays the six-lap races that `tools/duel-audit/measure-net-sizes.mjs` writes and reports every scheduled
 checkpoint's size ([results](../docs/benchmarks/2026-12-23-net-03-1-1-sizes.md)). `checkpoints --race ID --tick N --out FILE` writes the state behind the protocol examples
 ([`fixtures/net/server`](../fixtures/net/server/README.md)), which `ProtocolExampleTests` restores.
+
+## Race room (NET-03.1.2)
+
+[`RaceRoom`](RoadsterRace.Room/RaceRoom.cs) holds the rules of [protocol version 2](../docs/NET_PROTOCOL_V1.md) for one race, from the first join to the result. It has no sockets, JSON, clock or
+threads. The host (NET-03.1.3) calls `Advance` once per 60 Hz tick boundary with everything that arrived since the last one: messages, lost connections and checked lines. It then sends, closes and runs what comes back.
+
+- **Lines** are decoded, checked and compiled by `LineJob.Run`, which may run on a worker thread. The room uses the result only once the host hands the job back, and only if it is still that seat's newest line.
+- **Threads:** one at a time per room. Rooms share only the read-only `TrackDefinition`.
+- **Setup:** a `join` can only create Newport Island with 2 to 6 seats (`RoomSetup.FromJoin`). Tests in this solution can set any circuit, seat count, rotation and timing through an `internal` constructor.
+
+`dotnet test RoadsterRace.slnx -c Release --filter FullyQualifiedName~Room.Tests` runs the press cases, the 26 [server traces](../fixtures/net/server/README.md) message by message, the 46 races sent as `line` and
+`press` messages, and the join, leave, line and finish rules. Four rooms with one rule removed show that the trace comparison finds the fault.
 
 ## Shared math (U2.R.1, Q146)
 

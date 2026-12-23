@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NET-03.1.2: the rules of a native race room (docs/NET_PROTOCOL_V1.md, version 2). No sockets, no JSON and no clock, so
+    a room runs in virtual time. netstandard2.1 and C# 9, so the Unity client (NET-03.2) can use the message types.
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <RootNamespace>RoadsterRace.Room</RootNamespace>
+    <AssemblyName>RoadsterRace.Room</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../RoadsterRace.Core/RoadsterRace.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RoadsterRace.Room.Tests" />
+  </ItemGroup>
+</Project>
