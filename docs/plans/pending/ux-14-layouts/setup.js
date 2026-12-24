@@ -31,7 +31,7 @@ function setup({ mode = 'solo', players = 1, tour = '', stage = 'all', circuit =
     const distance = field('Laps', tour ? 'In every race' : 'You draw one line for all laps', `<div class="row lean choice laps" role="group" aria-label="Laps">${[1, 2, 3, 4, 5, 6].map(i => `<button class="plate dsp num ${i === laps ? 'on' : ''}" aria-pressed="${i === laps}" aria-label="${i} lap${i > 1 ? 's' : ''}">${i}</button>`).join('')}</div>`);
     const view = field('Drawing view', '', choice('Drawing view', ['Auto', 'By sector', 'Whole circuit'], 0));
     const drivers = field(players > 1 ? 'Drivers' : 'Driver', players > 1 ? 'Name and paint' : '', `<div class="crew n${players}">${crew.slice(0, players).map(([name, paint], i) => `<button class="driver ok-cut" style="--paint:${PAINT[paint][0]}" data-go="setup-driver${players > 1 ? 's' : stage === 'first' ? '-first' : ''}" aria-label="${players > 1 ? `Player ${i + 1}: ` : ''}${name}, ${PAINT_NAMES[paint]}. Change driver">${chip(i + 1, paint)}<span class="cut ok-cut name">${name}</span>${players === 1 ? `<span class="cap paint-name">${PAINT_NAMES[paint]}</span>` : ''}${carPicture(paint)}</button>`).join('')}</div>`, 'crew-field');
-    const start = main(tour ? 'Start tournament' : players > 1 ? 'Plan your lines' : 'Draw racing line', '', 'race-draw');
+    const start = main(tour ? 'Start tournament' : 'Start', '', tour ? `stages-tour${players > 1 ? '-four' : ''}` : mode === 'trial' ? 'stages-trial' : players > 1 ? 'stages-four' : 'stages-solo');
     return `${land ? art : ''}<div class="safe setup">${hero}<div class="rows">${land ? tools : ''}${who}${distance}${view}${drivers}${start}</div></div>`;
   };
 }

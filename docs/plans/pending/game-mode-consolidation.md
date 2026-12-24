@@ -99,6 +99,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | **not chosen** (Q251, 2026-12-24); kept as a record and for its [research](ux-14-layouts/redesign/RESEARCH.md) |
 | UX-14.6 | [The combined design: approved look, new structure](#ux-146-the-combined-design-q250) | **not chosen** (Q251, 2026-12-24), except its garage, which is now part of UX-14.2 |
 | UX-14.7 | [Home once the tutorial starts by itself](#ux-147-home-once-the-tutorial-starts-by-itself-deferred) | deferred; the owner's idea for later (Q251) |
+| UX-14.8 | [The stages of a race](#ux-148-the-stages-of-a-race-proposed) | the button "Start" is decided (Q252); **the stage screen is proposed and waits for the owner's approval (Q253)** |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -162,7 +163,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | State | What changes | Stage |
 | --- | --- | --- |
 | First version | Solo on Newport Island: no race format, circuit without **Change** | U3.2 |
-| Multiplayer | 2, 3 or 4 players; one car per driver; button "Plan your lines" | U3.3 |
+| Multiplayer | 2, 3 or 4 players; one car per driver | U3.3 |
 | Time Trial | best-lap ghost on or off in place of the rivals | U3.3 |
 | Tournament | section 02 becomes **Races** with small pictures of all rounds; button "Start tournament" | U3.3 |
 | Races | Full Tour, Custom Tour (2 to 12 races, order and circuit can change) or a cup; list of the rounds and the points | U3.3; cups U3.5.2 |
@@ -175,6 +176,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 - **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Copper Alloy, locked, needs 15 medals"; "Collection, 12 of 30 medals"; "Newport Island: 3 of 3 medals, best lap 24.46"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
 - **Large text:** checked at 1.35 times. Titles and buttons grow less than text; on small phones the paint name under a single driver goes away, and Random shows only its icon.
+- **The red button says "Start"** (owner, Q252), also in Time Trial; in a tournament it says "Start tournament". It opens the [stages of the race](#ux-148-the-stages-of-a-race-proposed).
 - **Copy changes from the web:** "Grid" is now "Rivals" or "Players", "Race distance" is "Laps"; the summary line, the Collection link beside the start button, a few hints and the tags "Opening race", "Round n" and "Finale" are gone; the races of a tournament are section 02 instead of part of 01.
 - **Pictures:** the circuit pictures are the game's own, 480 × 270; U3.2.5 needs them about three times larger for this screen. The ten car pictures (720 × 360) are renders of the game's own car made with `ux-14-layouts/studio/`; `ASSET_RIGHTS.md` needs one entry for them.
 
@@ -271,6 +273,28 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 696 layouts (23 screens, race setup at all ten circuits in all three modes) on three iPhone sizes, both directions, normal and large text, and 7,037 texts with enough contrast. `walk.mjs`: every main path at two widths, with a lap drawn by mouse and by simulated finger; `probe.mjs`: every button of every screen within reach in full screen at eight window sizes, and each one does something; also on the copy for the private page under the hosting rules for scripts and pictures. The hosted page itself was not opened (the browser extension was not connected); its files were compared by list only.
 - **Still to design if chosen:** ready and countdown, touch test, error screen, long names, very close finishes; first launch and tutorial, the steps of a cup, ties; ordering your own tour keeps the approved panel. Limits of the pictures as in UX-14.5.
 - Files: `others.mjs` makes the comparison pictures, `stage.py` the copy for the private page, `../studio/` the cup pictures (`cup-*`).
+
+##### UX-14.8 The stages of a race (proposed)
+
+**The owner asked (Q252, 2026-12-24):** "very explicitly say or show the stages of the race in a transition screen". Mockup: group "Race start" in [`ux-14-layouts/index.html`](ux-14-layouts/index.html), file `stages.js`. **Do not build the stage screen before he approves it (Q253).**
+
+- **One new screen, after Start.** Fields from edge to edge, parted by the white slash of the logo, so they do not look like buttons. Each has "Stage 1", "Stage 2", … , a name, one short line and a picture; the first one is marked in red. The red button says "Draw now". Back returns to race setup.
+- **Solo Race and Time Trial go on by themselves after 3 seconds,** and the button fills up meanwhile. A tap on it goes at once. With VoiceOver or Switch Control it waits for a tap. The touch that skips must never begin a line. Drawing has no time limit, so nothing is lost by going on.
+- **With friends it waits for a tap,** because the phone has to reach the first driver. "Pass to Maya" and "Take your corner" exist today and stay; they show the same stages in small, with a tick for what is done. The pass screen also shows who has drawn. It never shows a line.
+- **In a tournament the stages take the place of today's race intro,** with the strip of races and the points. It waits for a tap; the house saves and exits.
+- **Not shown** after Restart, "Draw new lines" or "New lines": those players know the stages.
+
+| Stages | Solo Race | Time Trial | Two to four players |
+| --- | --- | --- | --- |
+| 1 | Draw your line: "One lap. Your finger sets the pace." | the same | Draw your lines: "One at a time, Alber first." |
+| 2 | Race: "2 laps against three CPU drivers." | Race the clock: "3 laps. The fastest one counts." | Take your corner: "One pad for each driver." |
+| 3 | – | – | Race: "2 laps, all together." |
+
+- **Pictures:** only the circuit's outline and the car pictures in the drivers' paints, so nothing new is needed per circuit. The colours of the example line come from the bends of the outline; they are not a suggested line.
+- **Exception to a rule, from Q252:** `AGENTS.md` keeps explanatory copy in the Tutorial only and bans drawing instructions. This screen names the stages with one line each. Drawing, preview, countdown and racing stay free of it.
+- **Spoken:** "Stage 1 of 2: Draw your line. One lap. Your finger sets the pace."; on the small bar "Stage 2 of 3: Corners, now".
+- **Built in:** Solo in U3.2.6; Time Trial, friends and tournaments in U3.3.4.
+- **Checked** (this PC's Chrome only): all screens together, 828 combinations of screen, iPhone, direction and text size; Start from four kinds of race, the 3 seconds, skipping them and going back.
 
 ##### UX-14.7 Home once the tutorial starts by itself (deferred)
 
