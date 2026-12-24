@@ -27,9 +27,14 @@ namespace RoadsterRace.Tests.PlayMode
         [SetUp]
         public void Open()
         {
-            _host = new GameObject("Sound", typeof(AudioListener));
+            // The scene of an earlier test may still be open with its own listener. Alone, these tests have none.
+            _host = new GameObject("Sound");
+            if (Listeners() == 0) _host.AddComponent<AudioListener>();
+            Assert.AreEqual(1, Listeners(), "active listeners");
             _sound = new GameSound(_host);
         }
+
+        private static int Listeners() => UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Count(l => l.isActiveAndEnabled);
 
         [TearDown]
         public void Close() => UnityEngine.Object.DestroyImmediate(_host);
