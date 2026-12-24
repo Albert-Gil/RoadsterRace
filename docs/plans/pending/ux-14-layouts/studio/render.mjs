@@ -7,5 +7,5 @@ await new Promise(ok => server.listen(0, '127.0.0.1', ok));
 const b = await chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   const p = await b.newPage(); p.on('pageerror', e => console.log('ERROR', e.message)); await p.goto(`http://127.0.0.1:${server.address().port}/`); await p.waitForFunction('window.ready', null, { timeout: 60000 });
-  for (const name of asked.length ? asked : await p.evaluate('window.names')) { const url = await p.evaluate(([n, k]) => window.shoot(n, k), [name, +samples]); await writeFile(new URL(`../pictures/tile-${name}.webp`, import.meta.url), Buffer.from(url.split(',')[1], 'base64')); console.log(name); }
+  for (const name of asked.length ? asked : await p.evaluate('window.names')) { const url = await p.evaluate(([n, k]) => window.shoot(n, k), [name, +samples]); await writeFile(new URL(`../pictures/${/^(car|icon)-/.test(name) ? '' : 'tile-'}${name}.webp`, import.meta.url), Buffer.from(url.split(',')[1], 'base64')); console.log(name); }
 } finally { await b.close(); server.close(); }

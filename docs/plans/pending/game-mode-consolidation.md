@@ -93,7 +93,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | ID | Screen | Status |
 | --- | --- | --- |
 | UX-14.1 | Home (key art, mode buttons, Settings gear) | **layout approved 2026-12-24 (Q245)**, [spec](#ux-141-home-approved-layout); built in U3.2.5 |
-| UX-14.2 | Race setup (numbered sections, circuit cards) | layout queued; Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
+| UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
 | UX-14.3 | Results (single race and tournament) | layout queued; single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
 
@@ -109,7 +109,8 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 ##### One style (approved layout)
 
-- **Meaning of colour:** red = go, one per screen; white = chosen or first; steel = available. The coastal palette stays. Exact colours, six type sizes, spacing and heights are the variables at the top of `ux-14-layouts/kit.css`; the "Style" tab shows them in use.
+- **Meaning of colour:** a full red button = go, one per screen; white = chosen or first; steel = available. Since the owner chose the red header (Q247), red also marks the header, the section numbers and the left edge of a choice. The coastal palette stays. Exact colours, six type sizes, spacing and heights are the variables at the top of `ux-14-layouts/kit.css`; the "Style" tab shows them in use.
+- **Red header:** every full screen except Home starts with a red field that runs into the top left corner and ends in the white slash of the logo. It holds the title, and Back where there is one; Settings, Home and other buttons stand to its right on the dark ground.
 - **Shape:** one slanted plate (12°) for buttons and choices. Barlow for text, Barlow Condensed Bold Italic for names, titles and numbers. U3.2.5 must add that Bold Italic font to Unity.
 - **Buildable in UI Toolkit and in uGUI:** flat colours, gradients as pictures and four-point shapes. No blur, no blend modes.
 - **Race screens, pause and Settings** keep their steps, copy and control positions and take this style. Three differences from the web: Settings has no Renderer choice (Q91), the discard question makes "Keep it" the red button, and four players in landscape on smaller iPhones drop the word "Finished".
@@ -142,6 +143,31 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Large text:** checked at 1.35 times. Names grow up to 1.1 times so that MULTIPLAYER stays on one line. On an iPhone SE held upright with a saved tournament the tiles show only the name; VoiceOver still reads the full label.
 - **Copy changes from the web:** gone are "Your line. Your race.", "A little planning. A lot of racing." and "Turn your phone sideways for the best line."; new are the short lines in the tiles and the progress under Collection and Challenges (the numbers in the mockup are samples).
 - **Origin of the 20 pictures (for `ASSET_RIGHTS.md` in U3.2.5):** made for this project on 2026-12-24 with `ux-14-layouts/studio/`. The scenery is cut from the five Home paintings, which are AI-made and were supplied by the owner on 2026-10-26; the car is the game's own model; the rest is drawn by the studio. No outside asset. They are 960 × 600; the studio can render them larger.
+
+##### UX-14.2 Race setup (approved layout)
+
+- **Flow:** mode on Home → one screen with every choice and its default already set → the red button starts drawing. Only the circuit, the races and the drivers open a second screen; **Back**, **Done** or a tap on a circuit returns with everything kept. Changing the circuit or the format still discards drawn lines, as today.
+- **Upright:** red header with the mode, gear and Home; race format; the chosen circuit as a large picture with name, difficulty, length and **Change**; the other choices as rows; the red button at the bottom. **Sideways:** format and circuit on the left, rows with their names beside them on the right. Nothing scrolls on this screen, down to the iPhone SE.
+- **Sections in order:** 01 Race format, 02 Circuit (or Races), 03 Rivals (Players in Multiplayer, Ghost in Time Trial), 04 Laps, 05 Drawing view, 06 Driver(s). Time Trial has no race format, so its numbers start at the circuit.
+- **Drivers** are their cars: number, name and the car in the chosen paint, on the colour of that paint.
+- **Room for later:** Multiplayer can give 44 points of the picture to a row for Private Race and Speed Cup (UX-14.4).
+
+| State | What changes | Stage |
+| --- | --- | --- |
+| First version | Solo on Newport Island: no race format, circuit without **Change** | U3.2 |
+| Multiplayer | 2, 3 or 4 players; one car per driver; button "Plan your lines" | U3.3 |
+| Time Trial | best-lap ghost on or off in place of the rivals | U3.3 |
+| Tournament | section 02 becomes **Races** with small pictures of all rounds; button "Start tournament" | U3.3 |
+| Races | Full Tour, Custom Tour (2 to 12 races, order and circuit can change) or a cup; list of the rounds and the points | U3.3; cups U3.4 |
+| Driver | name, car, paint; with more players a tab for each and the corner where that player sits | U3.3 |
+| Typing a name | the name field is above the keyboard on every phone; an empty name becomes "Player 1" | U3.3 |
+| Rewards | up to ten paints, and badges; locked ones are not shown | U3.4 |
+| Choose a circuit | all ten cards: picture, outline, name, difficulty, length; Random except in Time Trial | U3.4 |
+
+- **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
+- **Large text:** checked at 1.35 times. Titles and buttons grow less than text; on small phones the paint name under a single driver goes away, and Random shows only its icon.
+- **Copy changes from the web:** "Grid" is now "Rivals" or "Players", "Race distance" is "Laps"; the summary line, the Collection link beside the start button, a few hints and the tags "Opening race", "Round n" and "Finale" are gone; the races of a tournament are section 02 instead of part of 01.
+- **Pictures:** the circuit pictures are the game's own, 480 × 270; U3.2.5 needs them about three times larger for this screen. The ten car pictures (720 × 360) are renders of the game's own car made with `ux-14-layouts/studio/`; `ASSET_RIGHTS.md` needs one entry for them.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 

@@ -1,6 +1,7 @@
-// Makes the 20 button pictures of Home: the game's own car, placed in the scenery of the five Home paintings.
-// 1. python plates.py   (cuts the scenery; needs numpy, scipy and Pillow)   2. node render.mjs   (writes ../pictures/tile-*.webp)
+// Makes the 20 button pictures of Home (the game's own car, placed in the scenery of the five Home paintings) and the car in its 10 paints.
+// 1. python plates.py   (cuts the scenery; needs numpy, scipy and Pillow)   2. node render.mjs   (writes ../pictures/tile-*.webp and car-*.webp)
 import * as THREE from 'three';
+import { RoomEnvironment } from '/three/examples/jsm/environments/RoomEnvironment.js';
 import { buildRoadsterGeometry } from '/geo.js';
 const PAINTS = { crimson: '#d8142a', cobalt: '#2f6fe8', solar: '#f5b81f', verdant: '#2fa56c' }, D = Math.PI / 180;
 const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.anisotropy = 16; return t; };
@@ -123,4 +124,25 @@ window.shoot = (name, samples = 96) => {
   renderer.setRenderTarget(null); renderer.render(out.s, flat);
   const small = document.createElement('canvas'); small.width = 960; small.height = 600; const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(renderer.domElement, 0, 0, 960, 600); return small.toDataURL('image/webp', .82);
 };
-window.names = Object.keys(SCENES); window.ready = true;
+
+/* ---------- the car alone in every paint, on a clear background (race setup and results) ---------- */
+const FINISHES = { steel: '#868d93', crimson: '#d51f35', cobalt: '#2a66d8', solar: '#f1b01e', verdant: '#2f9468', ultraviolet: '#8f5ddc', pearl: '#e6e6de', obsidian: '#1d2227', copper: '#a9643a', titanium: '#b3a487' };
+function shootCar(paint) {
+  const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(8.4, 2, .1, 100), W = 2880, H = 1440; r.setSize(W, H, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .03).texture; scene.environmentIntensity = .85; const sun = new THREE.DirectionalLight('#ffe7c8', 2.6); sun.position.set(3, 6, 7); scene.add(sun, new THREE.AmbientLight('#cfe0f2', .5)); scene.add(car(FINISHES[paint]));
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(5.7, 3.0), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvas(512, 512, c => { const g = c.createRadialGradient(256, 256, 60, 256, 256, 250); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(.55, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); }) })); shade.rotation.x = -Math.PI / 2; shade.position.y = .01; shade.renderOrder = -1; scene.add(shade);
+  cam.position.set(12, 3.7, 9.4); cam.lookAt(0, .60, 0); r.render(scene, cam); const small = document.createElement('canvas'); small.width = 720; small.height = 360; const c = small.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(r.domElement, 0, 0, 720, 360); r.dispose(); return small.toDataURL('image/webp', .86);
+}
+// The car alone for the app icon, on a clear background, 1536 px square.
+const ICONS = {
+  front: { eye: [6.3, 1.15, 2.7], at: [.55, .50, .22], fov: 37, sun: [5, 6, 7], shadow: true },
+};
+function shootIcon(name, paint = '#c4071c') {
+  const v = ICONS[name], W = 3072, r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(v.fov, 1, .1, 100); r.setSize(W, W, false); r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.05;
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), .02).texture; scene.environmentIntensity = paint === '#8f98a1' ? .8 : .5; const sun = new THREE.DirectionalLight('#ffe6c8', 2.8); sun.position.set(...v.sun); scene.add(sun);
+  const c = car(paint, undefined, 6); c.rotation.set((v.roll || 0) * D, 0, (v.pitch || 0) * D); scene.add(c);
+  if (v.shadow) { const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.4), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvas(512, 512, c => { const g = c.createRadialGradient(256, 256, 60, 256, 256, 250); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(.6, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 512, 512); }) })); m.rotation.x = -Math.PI / 2; m.position.y = .01; m.renderOrder = -1; scene.add(m); }
+  cam.up.set(...(v.up || [0, 1, 0])); cam.position.set(...v.eye); cam.lookAt(...v.at); r.render(scene, cam); const small = document.createElement('canvas'); small.width = small.height = 1024; const x = small.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(r.domElement, 0, 0, 1024, 1024); r.dispose(); return small.toDataURL('image/webp', .92);
+}
+const shootMode = window.shoot; window.shoot = (name, samples) => name.startsWith('car-') ? shootCar(name.slice(4)) : name.startsWith('icon-') ? shootIcon(name.slice(5).replace('-steel', ''), name.endsWith('-steel') ? '#8f98a1' : undefined) : shootMode(name, samples);
+window.names = [...Object.keys(SCENES), ...Object.keys(FINISHES).map(p => 'car-' + p), 'icon-front-steel']; window.ready = true;

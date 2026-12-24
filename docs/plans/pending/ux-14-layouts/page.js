@@ -1,11 +1,11 @@
 {
-const $ = id => document.getElementById(id), groups = [...new Set(Object.values(SCREENS).map(s => s.group))];
+const $ = id => document.getElementById(id), groups = ['Home', 'Setup', 'Results', 'Style', 'App icon'].filter(g => Object.values(SCREENS).some(s => s.group === g));
 const view = { id: 'home', device: 'promax', land: false, ts: 1, before: false };
 $('device').innerHTML = Object.entries(DEVICES).map(([id, d]) => `<option value="${id}">${d.name}</option>`).join('');
 $('groups').innerHTML = groups.map(g => `<button type="button" data-group="${g}">${g}</button>`).join('');
 const own = () => { const land = innerWidth > innerHeight; return { land, size: { w: innerWidth, h: innerHeight, top: 0, bottom: 0, side: 0, low: 0 } }; };
 function show() {
-  const screen = SCREENS[view.id], before = `before-${screen.group.toLowerCase()}`, has = screen.group !== 'Style';
+  const screen = SCREENS[view.id], before = `before-${screen.group.toLowerCase()}`, has = !['Style', 'App icon'].includes(screen.group);
   document.querySelectorAll('#groups button').forEach(b => b.setAttribute('aria-current', b.dataset.group === screen.group));
   $('states').innerHTML = Object.entries(SCREENS).filter(([, s]) => s.group === screen.group).map(([id, s]) => `<button type="button" data-id="${id}" aria-pressed="${id === view.id}">${s.title}</button>`).join('');
   $('note').textContent = screen.note; $('before').hidden = !has; $('before').setAttribute('aria-pressed', view.before && has);
@@ -14,7 +14,7 @@ function show() {
   fit.innerHTML = view.before && has ? `<img alt="Today’s version" src="${(window.PICTURES || 'pictures/')}${before}-${view.land ? 'l' : 'p'}.webp" style="width:${w}px;height:auto">` : drawPhone(view.id, { ...view });
   fit.style.width = w * k + 'px'; fit.style.height = h * k + 'px'; fit.firstElementChild.style.transform = k < 1 ? `scale(${k})` : '';
   $('scale').textContent = (view.before && has ? 'Today’s web version on an iPhone 16 Pro Max. ' : '') + (k < 1 ? `Shown at ${Math.round(k * 100)} % of full size.` : `Shown at full size, ${w} × ${h} points.`);
-  $('board').innerHTML = screen.group === 'Style' ? styleBoard() : '';
+  $('board').innerHTML = screen.group === 'Style' ? styleBoard() : screen.group === 'App icon' ? iconBoard() : ''; document.body.classList.toggle('board-first', screen.group === 'App icon');
   if (!$('cover').hidden) { const o = own(); $('big').innerHTML = drawPhone(view.id, { land: o.land, size: o.size, ts: view.ts, hardware: false }); }
 }
 const go = id => { if (!SCREENS[id]) return; view.id = id; view.before = false; history.replaceState(null, '', '#' + id); show(); document.querySelector('#states [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
