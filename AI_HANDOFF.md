@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Graphics) | 2026-12-23 | U3.2.4 and GFX-01.1: Newport car, effects, light and sea in Unity | `unity/Assets/RoadsterRace/`: `Runtime/{Vehicles,Effects,Venues,Newport}/**`, `Art/{Venues,Resources/Newport}/**`, `Settings/**`, `Tests/**`; Q236 A: `RaceView.cs`, `TestScene.cs`, `CourseView.cs`, `RoadsterRace.Runtime.asmdef`; `unity/Tools/venue-bake.mjs`, `unity/Tools/visual-compare*`, `unity/README.md` (capture section), `docs/ART_DIRECTION.md`, `docs/ASSET_RIGHTS.md`, `docs/plans/**`, `AI_HANDOFF.md` |
+| none | 2026-12-24 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -31,6 +31,23 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-24 — Claude Code (Graphics) — U3.2.4 + GFX-01.1: Newport's new look and its sea, in Unity
+
+- **Commits.** Claim `c9172a6` on `9e6523e`; `91d3708` .1 car and lines; `00a21f7` .2 effects; `08b457a` .3 light and High; `1faf6d8`, `54ad814` the sea; `ecf889a`, `62e1951`, `b2f7439`, `c266da6` corrections; `d57f586`, `deff7cf`, `3c11f9b` records; then this release (`[skip ci]`).
+- **Completed.** The whole of the former row 2. [What changed, costs, findings](docs/plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea). Owner's choices: all four parts in one turn; no number badge on the 3D car, as on the web.
+- **Open: U3.2.4.4, the owner's judgement.** Pictures on the owner's PC in `artifacts/visual-compare/u324-sea/` (`*-pair.png` is web beside Unity). Changes would be a second Graphics turn.
+- **Cost on this PC.** Medium: 84 draw calls with four cars and 78 with one (limits 150 and 90), CPU time about the same, **graphics time 21 to 33 % higher at Newport**. High: about three times as high, because it had no post effects before. **Nothing here has run on an iPhone.**
+- **Still worse than the web.** Jagged edges at Medium, darker wheel spokes, fainter shadows on the water. [List](docs/plans/pending/unity-u3-evidence.md#where-unity-still-looks-worse-than-the-web).
+- **Findings.** Unity pictures before `08b457a` were sharper than a phone's. A build rewrites two URP settings files when effects change, and the export refuses that; both are committed now. Claude Code stops the export on this PC when memory is low; the owner's own PowerShell window finished it.
+- **Proposed, not done (PM).** Put the [text for ADR-0012](docs/plans/pending/unity-u3-evidence.md#proposed-text-for-adr-0012) and the [parity rows](docs/plans/pending/unity-u3-evidence.md#parity-rows) into their files. Let session B compare Medium with and without 4× MSAA; U3.2.9 has to build that switch.
+- **Checks run.** Clean import, EditMode 200, PlayMode 55 and a complete iOS export on `c266da6`, run by the owner (`hybrid-dt5j03u5`, [SHA-256](docs/plans/pending/unity-u3-evidence.md#checks)). A Windows player at Low, Medium and High on the content of `b2f7439`. On `deff7cf`: 72 tool tests, both bake checks, `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped), `pnpm build`.
+- **Not run.** iPhone. Browser, duel and legacy suites: no web, Core, Game, .NET or server file changed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `light-scene`, `craft-game-floors`, `urp-postprocessing`.
+- **Review requests.** U3.2.8.b covers the nine code commits, the sea included.
+- **Deployment.** The push of `3c11f9b` started [Pages run 51494114217](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114217) and the [web test IPA 51494114233](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114233), because it changes files in `unity/Tools`. **Both were still running at this release**; read the results with `gh run view 51494114217` and `gh run view 51494114233`. The web game did not change. No Render deployment.
+- **Unresolved.** F6 and the heavy-room part of F8 (row 6); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
+- **Next action.** UX/UI takes [row 2](docs/plans/PROGRESS.md#next-queue), the new layouts UX-14.1 to 14.3: `claude --agent ux-ui --model opus --effort xhigh`.
+
 ### 2026-12-23 — Claude Code (PM) — Unity may look better than the web, new layouts for three screens, queue of eight rows
 
 - **Commits.** Claim `2cede26` on `cc81cca`; `3f21d3f` records; then this release (`[skip ci]`).
@@ -49,20 +66,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: documentation only, `[skip ci]`.
 - **Unresolved.** F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-19, OI-20.
 - **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent graphics --model opus --effort xhigh`. The owner's [session A](unity/README.md#owner-iphone-session-a-u316) can be done any day up to 25 December.
-
-### 2026-12-23 — Claude Code (PM) — U3.2.4 queued with its scope, U3.2.5 + U3.2.6 queued behind session A
-
-- **Commits.** Claim `c587484` on `6ecd2fc`; `28ea72c` records; then this release (`[skip ci]`).
-- **Owner answer.** "approve, recommended for all, record and push": [Q236 A, Q237 A, Q238 A](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
-- **Queue.** [Five rows](docs/plans/PROGRESS.md#next-queue). New row 2, U3.2.4 (Graphics), can start now. New row 3, U3.2.5 + U3.2.6 (UX/UI), waits for iPhone session A. NET-03.1.5 is now row 4 and OI-12.1 + OI-14.2 row 5.
-- **Plan.** [U3.2.4 in detail](docs/plans/pending/unity-u3-delivery.md#u324-in-detail): three commits, what the web does per tier, files, water scope and exit gate. The date table shows U3.1.4 to U3.2.3 as completed on 23 December.
-- **Findings (read in the code).** The car code gets no thrust, Hop, slip or impact data, so Graphics may edit named Unity-role files in that turn (Q236 A). On the web, bloom and ambient occlusion run only on High and Ultra, and the colour grade needs no extra render pass. `visual-compare` refuses drawing and racing views until U3.2.4 adds them.
-- **Assumed, not tried.** Post effects on High can be switched on while the app runs, without changing the start scene or its tests.
-- **OI-22** is deferred: web only, and Unity does not copy it.
-- **Reviews.** No new file in `docs/reviews/` since AUD-01.1. U3.2.8.a remains the next review of the U3 commits.
-- **Housekeeping.** Two older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
-- **Checks run.** All 40 internal links in the changed lines, `git diff --check`. **Not run:** `pnpm`, Unity, browser, duel and device checks (documentation only).
-- **Skills used.** `unity:using-unity` (index only, to name the skills in rows 2 and 3).
-- **Deployment.** None: documentation only, `[skip ci]`.
-- **Unresolved.** F6 and the heavy-room part of F8 (row 4); OI-8, OI-12 to OI-16, OI-19, OI-20. For the owner's picture check in U3.2.4: reflections on wet sand were not part of Q237 and will be listed as a difference.
-- **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.2.4: `claude --agent graphics --model opus --effort xhigh`. The owner's [session A](unity/README.md#owner-iphone-session-a-u316) stays planned for 25 December.
