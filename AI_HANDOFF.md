@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-24 | U3.2.8.a early independent review | docs/reviews/**, AI_HANDOFF.md |
+| none | 2026-12-24 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-24 — Codex (Reviewer) — U3.2.8.a early independent review
+
+- Claim `39240d37` on `4b4382e7`, [review](docs/reviews/2026-12-24-codex-u3-2-8-a.md) `d5cc1031`, then this release. Documentation only, `[skip ci]`. No deployment.
+- Q241 A covers the twelve listed commits. **Changes requested.** Two P1s concern shared framing on Newport and smoothing during recovery on Grand Canyon and Tahoe. Two P2s concern interrupted zoom saves and duplicate listeners in tests. No P0. Unity responses pending, P1 answers due before U3.2.9.
+- Passed .NET Release tests, 80-race replay and negative control, two vector comparisons, Unity EditMode 200/200 and PlayMode 55/55, pnpm typecheck, test (1,950 passed, 19 skipped), build and diff checks. No browser, duel or legacy suites under U3 gates. No fresh import, export, IPA or device run.
+- [Tools and limits](docs/reviews/2026-12-24-codex-u3-2-8-a.md#tools) include plugin discovery, GitHub Actions, Unity, camera and audio skills, batch CLI after `STATUS_NO_INSTANCES`, and F# probes. No delegates.
+- Owner session A (U3.1.6) and Q253 remain open. U3.2.8.b follows U3.2.7. OI-22 remains separate.
+- **Next action.** Claude Code PM, Opus 5.6 High, record U3.2.8.a and assign the Unity follow-up under [Q218 A](docs/plans/pending/unity-u3-delivery.md#review-fixes-f7-q218-a).
 
 ### 2026-12-24 — Claude Code (UX/UI) — "Start" in race setup, and a proposed screen with the stages of a race
 
