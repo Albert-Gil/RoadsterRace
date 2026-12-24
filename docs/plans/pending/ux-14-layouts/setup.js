@@ -42,20 +42,27 @@ const circuitPanel = ({ on = 'coastal-launch', random = true, title = 'Circuit',
   <div class="scroll cards" role="group" aria-label="Circuit">${Object.keys(CIRCUITS).map(id => `<button class="venue-card ${id === on ? 'on' : ''}" data-go="${back}" aria-pressed="${id === on}" aria-label="${spoken(id)}"><span class="view" style="background-image:url('${venuePicture(id)}')">${outline(id)}</span><span class="words"><span class="dsp">${CIRCUITS[id].name}</span><span class="cap">${facts(id)}</span></span></button>`).join('')}</div></div>`;
 
 const KEYBOARD = { promax: [346, 209], notch: [336, 219], se: [260, 200] }; // points, upright and sideways, with the bar above the keys
-function driverPanel({ who = 0, players = 1, all = false, badges = false, typing = false, empty = false, crew = CREW } = {}) {
-  return ({ land, h, short }) => {
-    const [name, paint] = crew[who], paints = Object.keys(PAINT_NAMES).slice(0, all ? 10 : 6);
+const LOCKED = { copper: 15, titanium: 24 }; // medals needed, docs/PROGRESSION.md
+/** The garage (taken over from the combined design, Q251): the car across the full width on its start line, behind the red header. Below it, or
+ *  beside it when sideways: the drivers, the name, the paint, the badge, and one row with the Collection and Done. While a name is typed only the drivers and the name stay, above the keyboard. */
+function garage({ who = 0, players = 1, first = false, open = false, typing = false, empty = false, crew = CREW } = {}) {
+  return ({ land, h, short, inset }) => {
+    const [name, paint] = crew[who], back = players > 1 ? 'setup-four' : 'setup-solo', keys = typing ? KEYBOARD[h > 900 || (land && h > 420) ? 'promax' : short ? 'se' : 'notch'][land ? 1 : 0] : 0;
+    const head = `<header class="head panel-head"><div class="band"><button class="round" data-go="${back}" aria-label="Back to race setup">${icons.back}</button>${players > 1 ? `<h1 class="setup-title"><span class="cap">Player ${who + 1} · ${SEATS[who].toLowerCase()}</span><span class="dsp">Garage</span></h1>` : '<h1 class="dsp page-title">Garage</h1>'}</div>${homeButton()}</header>`;
+    const studio = `<div class="podium" style="--paint:${PAINT[paint][0]}" aria-hidden="true"><span class="dsp num">${who + 1}</span><i class="floor"></i><div class="cars">${carPicture(paint)}</div></div>`;
     const tabs = players < 2 ? '' : `<div class="row lean tabs" role="tablist" aria-label="Drivers">${crew.slice(0, players).map(([nm, p], i) => `<button class="plate ${i === who ? 'on' : ''}" role="tab" aria-selected="${i === who}" aria-label="Player ${i + 1}, ${nm}">${chip(i + 1, p)}${land && short ? '' : `<span class="cut ok-cut">${nm}</span>`}</button>`).join('')}</div>`;
-    const field = `<section class="field"><h2 class="sec">Name<small class="num">${empty ? 0 : name.length} / 18</small></h2><label class="entry ${typing ? 'typing' : ''}"><input value="${empty ? '' : name}" placeholder="Player ${who + 1}" maxlength="18" aria-label="Name of player ${who + 1}" readonly>${typing ? '' : icons.draw}</label></section>`;
-    const garage = `<div class="garage" style="--paint:${PAINT[paint][0]}"><span class="dsp num big-number" aria-hidden="true">${who + 1}</span>${carPicture(paint)}${players > 1 ? `<span class="seat cap"><i class="seat-map s${who}" aria-hidden="true"></i>${SEATS[who]}</span>` : ''}</div>`;
-    const colours = `<section class="field"><h2 class="sec">Paint<small>${PAINT_NAMES[paint]}</small></h2><div class="paints" role="group" aria-label="Paint" style="--n:${paints.length > 6 ? 5 : 6}">${paints.map(p => `<button class="swatch ${p === paint ? 'on' : ''}" style="--paint:${PAINT[p][0]};--on:${PAINT[p][1]}" aria-pressed="${p === paint}" aria-label="${PAINT_NAMES[p]}">${p === paint ? plusMinus.check : ''}</button>`).join('')}</div></section>`;
-    const badge = badges ? `<section class="field"><h2 class="sec">Badge</h2><div class="badges choice" role="group" aria-label="Badge">${['No badge', 'Explorer', 'Precision', 'Pacific Cup'].map((b, i) => `<button class="plate ${i === 1 ? 'on' : ''}" aria-pressed="${i === 1}">${b}</button>`).join('')}</div></section>` : '';
-    const keys = typing ? `<div class="keyboard" style="height:${KEYBOARD[h > 900 || (land && h > 420) ? 'promax' : short ? 'se' : 'notch'][land ? 1 : 0]}px" aria-hidden="true"><span class="cap">The iPhone’s own keyboard</span><span class="cap key">Done</span></div>` : '';
-    const back = players > 1 ? 'setup-four' : 'setup-solo', done = main('Done', '', back);
-    const head = panelHead(players > 1 ? 'Drivers' : 'Driver', back, land ? tabs : '');
-    return `<div class="safe driver-panel">${head}${land ? `<div class="two-sides">${garage}<div class="side"><div class="scroll stack-fields">${field}${colours}${badge}</div>${done}</div></div>` : `${tabs}${field}${garage}${colours}${badge}${done}`}</div>${keys}`;
+    const field = `<label class="entry ${typing ? 'typing' : ''}"><input value="${empty ? '' : name}" placeholder="Player ${who + 1}" maxlength="18" aria-label="Name of player ${who + 1}" readonly>${typing ? `<span class="cap num">${empty ? 0 : name.length} / 18</span>` : icons.draw}</label>`;
+    const colours = `<section class="field"><h2 class="sec">Paint<small>${PAINT_NAMES[paint]}</small></h2><div class="paints" role="group" aria-label="Paint" style="--n:${first ? 6 : 5}">${Object.keys(PAINT_NAMES).slice(0, first ? 6 : 10).map(p => { const need = !open && LOCKED[p]; return `<button class="swatch ${p === paint ? 'on' : ''}${need ? ' locked' : ''}" style="--paint:${PAINT[p][0]};--on:${PAINT[p][1]}" aria-pressed="${p === paint}" aria-label="${PAINT_NAMES[p]}${need ? `, locked, needs ${need} medals` : ''}">${need ? I('<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>') : p === paint ? plusMinus.check : ''}</button>`; }).join('')}</div></section>`;
+    const badge = open ? `<section class="field"><h2 class="sec">Badge</h2><div class="badges choice" role="group" aria-label="Badge">${['None', 'Explorer', 'Precision', 'Pacific Cup'].map((b, i) => `<button class="plate ${i === 1 ? 'on' : ''}" aria-pressed="${i === 1}"${i ? '' : ' aria-label="No badge"'}>${b}</button>`).join('')}</div></section>` : '';
+    const foot = `<div class="row lean pair">${first ? '' : `<button class="plate" data-go="setup-collection" aria-label="Collection, ${open ? 25 : 12} of 30 medals"><span class="words"><span class="dsp">Collection</span><span class="cap">${open ? 25 : 12} of 30</span></span></button>`}${main('Done', '', back)}</div>`;
+    return `<div class="safe garage"${typing ? ` style="bottom:${keys}px"` : ''}>${head}${studio}<div class="bench"><div class="scroll stack-fields">${tabs}${field}${typing ? '' : colours + badge}</div>${typing ? '' : foot}</div></div>${typing ? `<div class="keyboard" style="height:${keys}px" aria-hidden="true"><span class="cap">The iPhone’s own keyboard</span><span class="cap key">Done</span></div>` : ''}`;
   };
 }
+
+/** The Collection behind the garage and behind its plate on Home: three medals and the best lap for each circuit. Example values. */
+const RECORDS = { 'coastal-launch': ['24.46', 3], 'orbital-launchyard': ['31.08', 2], 'golden-gate': ['35.71', 2], 'santa-monica': ['44.90', 2], 'canyon-south-rim': ['58.33', 1], 'la-nights': ['52.17', 1], 'snowy-tahoe': ['–', 1], 'capitan-yosemite': ['–', 0], 'san-diego-fleet': ['–', 0], lax: ['–', 0] };
+const collection = () => `<div class="safe"><header class="head panel-head"><div class="band"><button class="round" data-go="setup-driver" aria-label="Back">${icons.back}</button><h1 class="setup-title"><span class="cap">12 of 30 medals</span><span class="dsp">Collection</span></h1></div>${homeButton()}</header>
+  <div class="scroll records"><section class="reward"><b>3 more for Copper Alloy</b><span class="cap">Finish a race, drive a clean lap, beat Normal or Hard</span><i class="bar" aria-hidden="true"><i style="width:80%"></i></i></section>${Object.entries(RECORDS).map(([id, [time, n]]) => `<div class="record" role="listitem" aria-label="${CIRCUITS[id].name}: ${n} of 3 medals, best lap ${time === '–' ? 'none yet' : time}"><i class="thumb" style="background-image:url('${venuePicture(id)}')"></i><span class="words"><b class="cut ok-cut">${CIRCUITS[id].name}</b><span class="medals">${['Finish', 'Clean', 'Rival'].map((m, i) => `<span class="${i < n ? 'got' : ''}">${m}</span>`).join('')}</span></span><time class="dsp num">${time}</time></div>`).join('')}</div></div>`;
 
 function tourPanel({ on = 'Full Tour', custom = ['santa-monica', 'capitan-yosemite', 'snowy-tahoe', 'golden-gate', 'la-nights'] } = {}) {
   return ({ land, short }) => {
@@ -85,9 +92,11 @@ const LONG = [['Alber', 'crimson'], ['Maximiliano Ortega', 'cobalt'], ['Leo', 's
   ['setup-tour', 'Races: Full Tour', 'Choose the kind; the list shows what you get.', tourPanel()],
   ['setup-tour-custom', 'Races: Custom Tour', 'Tap a race to change its circuit; arrows change the order.', tourPanel({ on: 'Custom Tour' })],
   ['setup-tour-cup', 'Races: Pacific Cup', 'Three races.', tourPanel({ on: 'Pacific Cup' })],
-  ['setup-driver', 'Driver', 'Solo Race and Time Trial.', driverPanel()],
-  ['setup-drivers', 'Drivers', 'Tabs for the players, with the corner where each one sits.', driverPanel({ players: 4, who: 1, crew: LONG })],
-  ['setup-driver-all', 'Driver with rewards', 'All ten paints and some badges. Locked ones are not shown, as today.', driverPanel({ all: true, badges: true, crew: [['Alber', 'copper']] })],
-  ['setup-driver-name', 'Typing a name', 'The name is at the top, so the keyboard never covers it.', driverPanel({ players: 2, who: 1, typing: true })],
-  ['setup-driver-empty', 'Empty name', 'An empty name becomes “Player 1”.', driverPanel({ typing: true, empty: true })],
+  ['setup-driver', 'Garage', 'Solo Race and Time Trial. Taken from the combined design. A lock shows a paint that needs more medals.', garage()],
+  ['setup-drivers', 'Garage, four drivers', 'Tabs for the players; the header says in which corner each one sits.', garage({ players: 4, who: 1, crew: LONG })],
+  ['setup-driver-first', 'Garage, first version', 'Before the Collection exists: six paints and Done.', garage({ first: true })],
+  ['setup-driver-all', 'Garage with rewards', 'All ten paints unlocked, and the badges you own.', garage({ open: true, crew: [['Alber', 'copper']] })],
+  ['setup-driver-name', 'Typing a name', 'The drivers and the name move up, so the keyboard never covers them.', garage({ players: 2, who: 1, typing: true })],
+  ['setup-driver-empty', 'Empty name', 'An empty name becomes “Player 1”.', garage({ typing: true, empty: true })],
+  ['setup-collection', 'Collection', 'Behind the garage and behind Collection on Home. Medals and best laps are examples.', collection],
 ].forEach(([id, title, note, draw]) => add('Setup', id, title, note, draw));

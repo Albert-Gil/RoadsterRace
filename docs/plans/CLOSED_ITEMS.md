@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+UX-14.1, UX-14.2 and UX-14.3 layouts approved 2026-12-24 by the owner (Claude Code, UX/UI; former row 2; Q245 to Q248, Q251; [spec](pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12), [mockups](pending/ux-14-layouts/index.html)): Home, race setup with the garage and the Collection, results, one style for the whole app, and a new logo and app icon. Two other designs of the whole app, UX-14.5 and UX-14.6, were made on the owner's request and not chosen. Layouts only, no code; the screens are built in U3.2.5, U3.2.6, U3.3.4 and later rows.
+
 U3.2.4 and GFX-01.1 implemented and verified 2026-12-24 by Claude Code (Graphics) (former row 2; `91d3708`, `00a21f7`, `08b457a`, `1faf6d8`, `54ad814`, `ecf889a`, `62e1951`, `b2f7439`, `c266da6`; [evidence](pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)): the car as one mesh with real finishes, lines in pace colours, effects, soft light, the High look and the sea at Newport. 84 draw calls with four cars and 78 with one at Medium; 21 to 33 % more GPU time than before at Newport on this PC. Automated evidence only. The owner still has to judge the look, from the pictures and in session B.
 
 U3.2.1, U3.2.2 and U3.2.3 implemented and verified 2026-12-23 by Claude Code (Unity) (former row 2, U3.2.3 added by the owner; `1a92f9b`, `a23da98`, `59c9840`, `4f00454`; [evidence](pending/unity-u3-evidence.md#u321-drawing-a-lap)): drawing a lap, the fixed and race cameras, and sound with stored preferences, all checked against the web game. Not connected to the app until U3.2.7. Automated evidence only.

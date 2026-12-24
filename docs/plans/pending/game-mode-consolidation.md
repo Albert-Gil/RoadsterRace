@@ -88,16 +88,17 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 #### UX-14 — Screen redesigns (owner 2026-12-12)
 
-**Status: UX-14.1 to 14.3 are queued now, UX-14.4 stays deferred until after U6 (Q243, 2026-12-23).** The owner chose to redesign Home, race setup and results in Unity during U3 instead of copying the web. Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. For U3 the three layouts are written in one turn, because they share one style, and approved one by one; the screens are built in [U3.2.5 and U3.2.6](unity-u3-delivery.md#u32--complete-solo-race-on-newport-island).
+**Status: the layouts UX-14.1 to 14.3 are approved and ready to build (Q245 to Q248, Q251, 2026-12-24); UX-14.4 stays deferred until after U6 (Q243, 2026-12-23).** The owner chose to redesign Home, race setup and results in Unity during U3 instead of copying the web. Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. For U3 the three layouts are written in one turn, because they share one style, and approved one by one; the screens are built in [U3.2.5 and U3.2.6](unity-u3-delivery.md#u32--complete-solo-race-on-newport-island).
 
 | ID | Screen | Status |
 | --- | --- | --- |
 | UX-14.1 | Home (key art, mode buttons, Settings gear) | **layout approved 2026-12-24 (Q245)**, [spec](#ux-141-home-approved-layout); built in U3.2.5 |
-| UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
+| UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247), with the garage of UX-14.6 as its driver page (Q251)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
 | UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
-| UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | shown 2026-12-24 (Q249); the owner asked for a combination instead (Q250), see UX-14.6 |
-| UX-14.6 | [The combined design: approved look, new structure](#ux-146-the-combined-design-q250) | ready for the owner to choose since 2026-12-24 (Q251); may replace the layouts of UX-14.1 to 14.3 |
+| UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | **not chosen** (Q251, 2026-12-24); kept as a record and for its [research](ux-14-layouts/redesign/RESEARCH.md) |
+| UX-14.6 | [The combined design: approved look, new structure](#ux-146-the-combined-design-q250) | **not chosen** (Q251, 2026-12-24), except its garage, which is now part of UX-14.2 |
+| UX-14.7 | [Home once the tutorial starts by itself](#ux-147-home-once-the-tutorial-starts-by-itself-deferred) | deferred; the owner's idea for later (Q251) |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -148,10 +149,12 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 ##### UX-14.2 Race setup (approved layout)
 
-- **Flow:** mode on Home → one screen with every choice and its default already set → the red button starts drawing. Only the circuit, the races and the drivers open a second screen; **Back**, **Done** or a tap on a circuit returns with everything kept. Changing the circuit or the format still discards drawn lines, as today.
+- **Flow:** mode on Home → one screen with every choice and its default already set → the red button starts drawing. Only the circuit, the races and the drivers (the garage) open a second screen; **Back**, **Done** or a tap on a circuit returns with everything kept. Changing the circuit or the format still discards drawn lines, as today.
 - **Upright:** red header with the mode, gear and Home; race format; the chosen circuit as a large picture with name, difficulty, length and **Change**; the other choices as rows; the red button at the bottom. **Sideways:** format and circuit on the left, rows with their names beside them on the right. Nothing scrolls on this screen, down to the iPhone SE.
 - **Sections in order:** 01 Race format, 02 Circuit (or Races), 03 Rivals (Players in Multiplayer, Ghost in Time Trial), 04 Laps, 05 Drawing view, 06 Driver(s). Time Trial has no race format, so its numbers start at the circuit.
-- **Drivers** are their cars: number, name and the car in the chosen paint, on the colour of that paint.
+- **Drivers** are their cars: number, name and the car in the chosen paint, on the colour of that paint. A tap opens the garage.
+- **Garage (Q251, replaces the first driver page):** the car across the full width on a chequered line, on the colour of its paint, behind the red header. Below it, or beside it when sideways: a tab for each driver, the name, the paints, the badge, and one row with **Collection** (medals so far) and the red **Done**. With more than one driver the header says whose garage it is and where that player sits.
+- **Collection:** behind the garage, and behind the Collection plate on Home; Back returns to where it was opened. Progress to the next reward, then three medals and the best lap for each circuit.
 - **Room for later:** Multiplayer can give 44 points of the picture to a row for Private Race and Speed Cup (UX-14.4).
 
 | State | What changes | Stage |
@@ -161,12 +164,13 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | Time Trial | best-lap ghost on or off in place of the rivals | U3.3 |
 | Tournament | section 02 becomes **Races** with small pictures of all rounds; button "Start tournament" | U3.3 |
 | Races | Full Tour, Custom Tour (2 to 12 races, order and circuit can change) or a cup; list of the rounds and the points | U3.3; cups U3.4 |
-| Driver | name, car, paint; with more players a tab for each and the corner where that player sits | U3.3 |
-| Typing a name | the name field is above the keyboard on every phone; an empty name becomes "Player 1" | U3.3 |
-| Rewards | up to ten paints, and badges; locked ones are not shown | U3.4 |
+| Garage, first version | name, car, the six original paints and Done; with more players a tab for each and the corner where that player sits | U3.3 |
+| Typing a name | the name moves up above the keyboard on every phone and the rest makes room; an empty name becomes "Player 1" | U3.3 |
+| Garage with rewards | ten paints, those still locked with a lock; badges you own; the Collection plate | U3.4 |
+| Collection | medals and best laps for every circuit | U3.4 |
 | Choose a circuit | all ten cards: picture, outline, name, difficulty, length; Random except in Time Trial | U3.4 |
 
-- **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
+- **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Copper Alloy, locked, needs 15 medals"; "Collection, 12 of 30 medals"; "Newport Island: 3 of 3 medals, best lap 24.46"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
 - **Large text:** checked at 1.35 times. Titles and buttons grow less than text; on small phones the paint name under a single driver goes away, and Random shows only its icon.
 - **Copy changes from the web:** "Grid" is now "Rivals" or "Players", "Race distance" is "Laps"; the summary line, the Collection link beside the start button, a few hints and the tags "Opening race", "Round n" and "Finale" are gone; the races of a tournament are section 02 instead of part of 01.
 - **Pictures:** the circuit pictures are the game's own, 480 × 270; U3.2.5 needs them about three times larger for this screen. The ten car pictures (720 × 360) are renders of the game's own car made with `ux-14-layouts/studio/`; `ASSET_RIGHTS.md` needs one entry for them.
@@ -197,7 +201,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5h8pWjt8dv76wr8bgTTE9. The approved layouts stay on their own page: https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8. **Answer to Q250 (2026-12-24):** neither yet; he wants a balance of the approved design and this one: [UX-14.6](#ux-146-the-combined-design-q250).
 
-**Status: kept for comparison, not chosen.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. **U3.2.5 must not start until the owner has chosen between this, UX-14.6 and the approved layouts above**, which stay as they are for comparison.
+**Status: not chosen (Q251); kept as a record.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. The approved layouts above are built.
 
 **See it:** open [`redesign/index.html`](ux-14-layouts/redesign/index.html) in a browser from a checkout. It is a working phone: tap through it, draw a lap, turn it sideways and compare each screen with the approved one. The [research](ux-14-layouts/redesign/RESEARCH.md) holds the sources, the skills to use and the Unity limits.
 
@@ -239,7 +243,7 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 
 ##### UX-14.6 The combined design (Q250)
 
-**Status: ready for the owner to choose (Q251): the combined design, the approved one, or the new one. Nothing is chosen yet, and no Unity screen is built before his answer.** The owner asked for "a good balance between the approved one, adding the things you learnt with your research". So the approved look is the base, and only what makes the way to the race shorter or shows more of the game was added.
+**Status: not chosen (Q251, 2026-12-24): the owner prefers the approved design and took over only the garage, see [UX-14.2](#ux-142-race-setup-approved-layout). Kept as a record.** The owner had asked for "a good balance between the approved one, adding the things you learnt with your research". So the approved look is the base, and only what makes the way to the race shorter or shows more of the game was added.
 
 **See it:** private page (owner only): https://claude.ai/artifact/FnwPruuQeNMnQnX2rKZjoX, or open [`blend/index.html`](ux-14-layouts/blend/index.html) in a browser from a checkout: a working phone, with the approved and the new version of every screen one tap away or side by side.
 
@@ -261,9 +265,19 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **By stage:** as in UX-14.5. The first version (U3.2) shows one large picture that opens Solo at Newport, plus Garage and Draw line.
 - **Rules it would change (only if chosen, in a later PM turn):** race setup without numbers and without race format, which moves to Cups; no drawing rail; Tutorial and Drawing view in Settings; Collection in the Garage and Challenges in Cups instead of Home. The red header, the names, the gear on Home and race setup and all other rules stay.
 - **Compared with UX-14.5:** it keeps the slanted plates and red header that racing games such as Asphalt also use. The painting, the live circuits and the drawn line are what set it apart.
-- **Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 696 layouts (23 screens, race setup at all ten circuits in all three modes) on three iPhone sizes, both directions, normal and large text, and 7,037 texts with enough contrast. `walk.mjs`: every main path at two widths, with a lap drawn by mouse and by simulated finger, also on the copy for the private page under the hosting rules for scripts and pictures. The hosted page itself was not opened (the browser extension was not connected); its files were compared by list only.
+- **Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 696 layouts (23 screens, race setup at all ten circuits in all three modes) on three iPhone sizes, both directions, normal and large text, and 7,037 texts with enough contrast. `walk.mjs`: every main path at two widths, with a lap drawn by mouse and by simulated finger; `probe.mjs`: every button of every screen within reach in full screen at eight window sizes, and each one does something; also on the copy for the private page under the hosting rules for scripts and pictures. The hosted page itself was not opened (the browser extension was not connected); its files were compared by list only.
 - **Still to design if chosen:** ready and countdown, touch test, error screen, long names, very close finishes; first launch and tutorial, the steps of a cup, ties; ordering your own tour keeps the approved panel. Limits of the pictures as in UX-14.5.
 - Files: `others.mjs` makes the comparison pictures, `stage.py` the copy for the private page, `../studio/` the cup pictures (`cup-*`).
+
+##### UX-14.7 Home once the tutorial starts by itself (deferred)
+
+**The owner's idea for later (Q251, 2026-12-24); he asked to leave Home as it is for now.** No layout yet.
+
+- The tutorial runs by itself the first time the app is opened. Settings then needs an entry to repeat it.
+- The **Tutorial** tile on Home becomes **Garage** or **Online**.
+- With that change Multiplayer must say that it is local: the tile named "Local multiplayer", or its short line "2–4 players, local".
+- **Suggestion, not decided:** Online, together with UX-14.4 and U4, because the garage is already one tap from race setup; and the short line, because "Local multiplayer" does not fit on one line in a tile.
+- **Starts when** the tutorial exists in Unity (U3.3) and, for Online, online play (U4). It needs a small layout for the owner's approval first.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 
