@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-24 | — | — |
+| Claude Code (Unity) | 2026-12-24 | U3.2.8.a.1 to .4: answer and fix the four findings of the early review | `unity/Assets/RoadsterRace/Game/Camera/**`, `unity/Assets/RoadsterRace/Game/Saves/**`, `unity/Assets/RoadsterRace/Tests/**`, `dotnet/RoadsterRace.Game.Tests/**`, `docs/plans/pending/unity-u3-evidence.md`, `docs/reviews/2026-12-24-codex-u3-2-8-a.md` (response), `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
