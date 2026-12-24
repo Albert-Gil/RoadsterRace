@@ -82,6 +82,71 @@ namespace RoadsterRace.Game.Cameras
             return new CameraPose(TowardCourse(f, center, distance), distance);
         }
 
+        /// <summary>
+        /// Unity only (U3.2.8.a.1): the web's shared view can lose a car that is far from the course. This is the nearest pose that
+        /// holds every car inside the safe rectangle. The view slides over the ground, and moves away only where no view from this
+        /// distance holds them all, at most to the whole course. Where even that is too close, the cars come nearer to the edges
+        /// than the rectangle allows, on all sides by the same least amount.
+        /// </summary>
+        public static CameraPose Contain(CourseFrame f, CameraPose pose, ReadOnlySpan<Vec3> cars)
+        {
+            if (TryContain(f, pose, cars, 0, out var held)) return held;
+            // Half a screen more on each side is far beyond any car of a race.
+            double tooLittle = 0, enough = 1;
+            if (!TryContain(f, pose, cars, enough, out held)) return pose;
+            for (int i = 0; i < 24; i++)
+            {
+                double extra = (tooLittle + enough) / 2;
+                if (TryContain(f, pose, cars, extra, out var closer))
+                {
+                    enough = extra;
+                    held = closer;
+                }
+                else tooLittle = extra;
+            }
+            return held;
+        }
+
+        /// <param name="extra">Enlarges the rectangle on each side, as a share of half the screen's height.</param>
+        private static bool TryContain(CourseFrame f, CameraPose pose, ReadOnlySpan<Vec3> cars, double extra, out CameraPose held)
+        {
+            // The edges of the rectangle as slopes from the camera's axis. Each car limits the camera's place to the right and up,
+            // by an amount that depends only on how far away the camera is, so four numbers stand for all cars.
+            double rx = f.Rx + extra / f.Aspect, ry = f.Ry + extra;
+            double left = (f.Cx - rx) * f.Tangent * f.Aspect, right = (f.Cx + rx) * f.Tangent * f.Aspect;
+            double bottom = (f.Cy - ry) * f.Tangent, top = (f.Cy + ry) * f.Tangent;
+            double minX = double.NegativeInfinity, maxX = double.PositiveInfinity, minY = minX, maxY = maxX;
+            foreach (var p in cars)
+            {
+                double across = Vec3.Dot(p, f.Right), up = Vec3.Dot(p, f.Up), depth = Vec3.Dot(p, f.Away);
+                minX = Math.Max(minX, across + right * depth);
+                maxX = Math.Min(maxX, across + left * depth);
+                minY = Math.Max(minY, up + top * depth);
+                maxY = Math.Min(maxY, up + bottom * depth);
+            }
+            var eye = f.Position(pose);
+            double x = Vec3.Dot(eye, f.Right), y = Vec3.Dot(eye, f.Up), away = Vec3.Dot(eye, f.Away);
+            held = pose;
+            if (x >= minX - right * away && x <= maxX - left * away && y >= minY - top * away && y <= maxY - bottom * away) return true;
+
+            // A slide up the screen by one metre of ground lifts the view by the camera's steepness and brings it nearer by its slant.
+            // The lower limit keeps the highest car in view, the upper ones the lowest car and the width that the cars need.
+            double steep = f.Away.Y, slant = f.Up.Y, half = ry * f.Tangent;
+            double low = (minY - top * away - y) / (steep - top * slant), lowPerMetre = -half / (steep - top * slant);
+            double high = (maxY - bottom * away - y) / (steep - bottom * slant), highPerMetre = half / (steep - bottom * slant);
+            double wide = (away - (minX - maxX) / (right - left)) / slant, widePerMetre = 1 / slant;
+            double farther = Math.Max(0, Math.Max((low - high) / (highPerMetre - lowPerMetre), (low - wide) / (widePerMetre - lowPerMetre)));
+            if (farther > Math.Max(0, f.Course.Distance - pose.Distance)) return false;
+            double slide = Math.Max(low + lowPerMetre * farther, Math.Min(0, Math.Min(high + highPerMetre * farther, wide + widePerMetre * farther)));
+
+            away += farther - slant * slide;
+            x -= f.Cx * f.Tangent * f.Aspect * farther;
+            double sideways = Math.Max(minX - right * away, Math.Min(maxX - left * away, x)) - x;
+            var ground = new Vec3(f.Up.X, 0, f.Up.Z) * (slide / steep);
+            held = new CameraPose(pose.Center + ground + f.Right * sideways, pose.Distance + farther);
+            return true;
+        }
+
         /// <summary>Moves toward a goal at the same speed for every frame rate. Zoom is eased in proportion to the distance.</summary>
         /// <param name="hysteresis">Shared view: ignore a slightly closer goal, so that a pack does not make the view pump.</param>
         public static CameraPose Smooth(CameraPose current, CameraPose goal, double dtMs, bool hysteresis = false)

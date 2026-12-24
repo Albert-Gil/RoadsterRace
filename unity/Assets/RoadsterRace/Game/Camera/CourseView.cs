@@ -99,7 +99,7 @@ namespace RoadsterRace.Game.Cameras
 
         /// <summary>Frames every car that still races this frame. The caller owns the buffer.</summary>
         public void Share(ReadOnlySpan<Vec3> cars, double dtMs) =>
-            Aim(RaceCamera.Shared(Frame, cars), Math.Min(LongestFrameMs, dtMs), true);
+            Aim(RaceCamera.Contain(Frame, RaceCamera.Shared(Frame, cars), cars), Math.Min(LongestFrameMs, dtMs), true);
 
         private void Aim(CameraPose goal, double dtMs, bool shared)
         {
