@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-24 | UX-14.8: "Start" in race setup and a transition screen with the stages of a race (owner, Q252); layouts only, no code | `docs/plans/pending/ux-14-layouts/**`, the UX-14 section of `docs/plans/pending/game-mode-consolidation.md`; records only: `docs/plans/PROGRESS.md`, `docs/plans/CLOSED_ITEMS.md`, `docs/plans/DECISIONS.md`, UX-14 references in `docs/plans/pending/unity-u3-delivery.md`; `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-24 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -31,6 +31,20 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-24 — Claude Code (UX/UI) — "Start" in race setup, and a proposed screen with the stages of a race
+
+- **Commits.** Claim `80b0af3` on `7adbd6c`; `dab4983`, `92f3726` UX-14.8; then this release (all `[skip ci]`).
+- **Owner answer.** **Q252**: he likes the approved layouts with the garage as they are; "Draw racing line" and "Plan your lines" become "Start"; a transition screen must say very explicitly which stages a race has. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
+- **Completed.** The button, and a [proposal for the stage screen](docs/plans/pending/game-mode-consolidation.md#ux-148-the-stages-of-a-race-proposed), as a mockup only (tab "Race start" of the [private page](https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8)).
+- **Open: Q253.** Does the owner approve the stage screen, and does Solo Race go on by itself after 3 seconds (recommended) or wait for a tap? **Do not build that screen before his answer;** the rest of row 3 does not depend on it.
+- **Proposed, not done (PM).** In `AGENTS.md`, after "Explanatory copy and the practice line belong only to the Tutorial": "Exception for Unity (Q252): the stage screen after Start names the stages of the race with one short line each." The three proposals of the entry below stay open.
+- **Checks run** (this PC's Chrome only). 852 combinations of screen, iPhone, direction and text size; taps from seven kinds of race; the same on a copy laid out like the private page.
+- **Not run.** iPhone, VoiceOver, Unity; the private page itself was not opened. `pnpm`, browser and duel suites: no code changed.
+- **Skills used.** `game-ui-design`, `game-hud`, `craft-game-floors`, `create-ui` (loaded earlier in the session).
+- **Deployment.** None: documentation only, `[skip ci]`.
+- **Unresolved.** As in the entry below.
+- **Next action.** The owner's answer to Q253 and his [iPhone session A](unity/README.md#owner-iphone-session-a-u316) (row 1); then row 3: `claude --agent ux-ui --model opus --effort xhigh`.
+
 ### 2026-12-24 — Claude Code (UX/UI) — Layouts for Home, race setup with a garage, and results approved
 
 - **Commits.** Claim `74ed835` on `092d81c`; `c2227a7` Home and style; `d1bde00` logo and icon; `5b3c361` setup; `578d767` results; `6219861`, `b4ab7ac`, `b508f87`, `bdc20dc` UX-14.5; `cdbeab7`, `f3609df`, `3f90f02` UX-14.6; `d5de18b`, `54c364aa` garage and records; then this release (all `[skip ci]`).
@@ -46,20 +60,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: documentation only, `[skip ci]`.
 - **Unresolved.** U3.2.4.4 (owner's judgement of Newport); F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
 - **Next action.** The owner's [iPhone session A](unity/README.md#owner-iphone-session-a-u316) (row 1), then row 3: `claude --agent ux-ui --model opus --effort xhigh`. The review in row 2 can run at any time.
-
-### 2026-12-24 — Claude Code (Graphics) — U3.2.4 + GFX-01.1: Newport's new look and its sea, in Unity
-
-- **Commits.** Claim `c9172a6` on `9e6523e`; `91d3708` .1 car and lines; `00a21f7` .2 effects; `08b457a` .3 light and High; `1faf6d8`, `54ad814` the sea; `ecf889a`, `62e1951`, `b2f7439`, `c266da6` corrections; `d57f586`, `deff7cf`, `3c11f9b` records; then this release (`[skip ci]`).
-- **Completed.** The whole of the former row 2. [What changed, costs, findings](docs/plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea). Owner's choices: all four parts in one turn; no number badge on the 3D car, as on the web.
-- **Open: U3.2.4.4, the owner's judgement.** Pictures on the owner's PC in `artifacts/visual-compare/u324-sea/` (`*-pair.png` is web beside Unity). Changes would be a second Graphics turn.
-- **Cost on this PC.** Medium: 84 draw calls with four cars and 78 with one (limits 150 and 90), CPU time about the same, **graphics time 21 to 33 % higher at Newport**. High: about three times as high, because it had no post effects before. **Nothing here has run on an iPhone.**
-- **Still worse than the web.** Jagged edges at Medium, darker wheel spokes, fainter shadows on the water. [List](docs/plans/pending/unity-u3-evidence.md#where-unity-still-looks-worse-than-the-web).
-- **Findings.** Unity pictures before `08b457a` were sharper than a phone's. A build rewrites two URP settings files when effects change, and the export refuses that; both are committed now. Claude Code stops the export on this PC when memory is low; the owner's own PowerShell window finished it.
-- **Proposed, not done (PM).** Put the [text for ADR-0012](docs/plans/pending/unity-u3-evidence.md#proposed-text-for-adr-0012) and the [parity rows](docs/plans/pending/unity-u3-evidence.md#parity-rows) into their files. Let session B compare Medium with and without 4× MSAA; U3.2.9 has to build that switch.
-- **Checks run.** Clean import, EditMode 200, PlayMode 55 and a complete iOS export on `c266da6`, run by the owner (`hybrid-dt5j03u5`, [SHA-256](docs/plans/pending/unity-u3-evidence.md#checks)). A Windows player at Low, Medium and High on the content of `b2f7439`. On `deff7cf`: 72 tool tests, both bake checks, `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped), `pnpm build`.
-- **Not run.** iPhone. Browser, duel and legacy suites: no web, Core, Game, .NET or server file changed.
-- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `light-scene`, `craft-game-floors`, `urp-postprocessing`.
-- **Review requests.** U3.2.8.b covers the nine code commits, the sea included.
-- **Deployment.** The push of `3c11f9b` started [Pages run 51494114217](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114217) and the [web test IPA 51494114233](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114233), because it changes files in `unity/Tools`. **Both were still running at this release**; read the results with `gh run view 51494114217` and `gh run view 51494114233`. The web game did not change. No Render deployment.
-- **Unresolved.** F6 and the heavy-room part of F8 (row 6); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
-- **Next action.** UX/UI takes [row 2](docs/plans/PROGRESS.md#next-queue), the new layouts UX-14.1 to 14.3: `claude --agent ux-ui --model opus --effort xhigh`.
