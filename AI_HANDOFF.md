@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-24 | U3.2.8.a.1 to .4: answer and fix the four findings of the early review | `unity/Assets/RoadsterRace/Game/Camera/**`, `unity/Assets/RoadsterRace/Game/Saves/**`, `unity/Assets/RoadsterRace/Tests/**`, `dotnet/RoadsterRace.Game.Tests/**`, `docs/plans/pending/unity-u3-evidence.md`, `docs/reviews/2026-12-24-codex-u3-2-8-a.md` (response), `AI_HANDOFF.md` |
+| none | 2026-12-25 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,26 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-25 — Claude Code (Unity) — The four findings of the early review are fixed
+
+- **Commits.** Claim `ea0a680e` on `1804834f`; `5b513df0` U3.2.8.a.1; `588aa410` .2; `9029e17d` .3; `9c1e159c` .4; `15b59222` records; then this release (both `[skip ci]`).
+- **Completed.** Row 2. All four findings reproduced first and accepted, two of them adapted ([answers](docs/reviews/2026-12-24-codex-u3-2-8-a.md#response-by-the-author), [evidence](docs/plans/pending/unity-u3-evidence.md#u328a1-to-4-fixes-from-the-early-review)).
+  - **Shared race camera:** every racing car stays between the controls in all 70 recorded races with two or more cars. Before, 26 of them lost a car. One exception, listed by race and tick: a six-car race on Newport, where two cars are up to 5 points beyond the screen edge for at most 10 ticks. One phone cannot have that race.
+  - **Saves:** a half-written file is never read, and the last good save survives an interruption at any step.
+  - **Sound tests:** one listener, 0 warnings instead of 965.
+- **Not in the app yet.** No screen uses these parts, so nothing looks different. The session A app is unaffected.
+- **To judge on the iPhone (session C):** when a car is put back on the track, the shared view may jump and zoom out in that one frame. That is intended: without it the car is out of sight.
+- **Findings.** `CarLookTests.ABusyRaceAllocatesNothingPerFrame` (Graphics) failed once in three full EditMode runs, while the .NET tests also ran on the PC. Cause not proven, and no connection to these fixes found.
+- **Wrong comment in a test.** Above `TheCorrectionIsNoLargerThanNeeded` in `SharedCameraTests.cs` it says that the recorded races need no wider view. They do, in 72 frames. The test itself is right; correct the comment in the next Unity turn that opens the file.
+- **Proposed, not done (PM).** Close row 2 in the queue and the plan; correct "Unity response pending" in `docs/reviews/README.md`; decide whether the single test failure becomes an open issue.
+- **Checks run.** Unity: EditMode 206 of 206 twice (205 in the first run, see above), PlayMode 55 of 55, sound tests alone 6 of 6. .NET: 334 tests on Windows x64; the same on Linux x64 and arm64, with all 80 recorded races unchanged ([run 51682331565](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51682331565)). `git diff --check`.
+- **Not run.** iPhone, clean import, iOS export. `pnpm` checks (Q200 A) and browser, duel or legacy suites: no web file changed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`: the batch test commands. No Editor was open, so nothing was driven live.
+- **Deployment.** None. The push started only the Linux .NET tests, not Pages, Render or an IPA.
+- **Review requests.** U3.2.8.b rechecks the four fixes.
+- **Unresolved.** Owner: session A (row 1) and the look of Newport (U3.2.4.4). F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22, OI-23.
+- **Next action.** The owner's [session A](unity/README.md#owner-iphone-session-a-u316) (row 1). Done: UX/UI takes [row 3](docs/plans/PROGRESS.md#next-queue), `claude --agent ux-ui --model opus --effort xhigh`. Still pending: Netcode takes row 5, `claude --agent netcode --model opus --effort xhigh`.
 
 ### 2026-12-24 — Claude Code (PM) — Early review's fixes queued before the screens, stage screen approved
 
