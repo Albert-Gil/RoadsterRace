@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-24 | — | — |
+| Claude Code (UX/UI) | 2026-12-24 | UX-14.1 to 14.3: layouts for Home, race setup and results, and one style for the app (no code) | `docs/plans/pending/ux-14-layouts/**`, the UX-14 section of `docs/plans/pending/game-mode-consolidation.md`; owner permission 2026-12-24, only to record approvals and close the row: `docs/plans/PROGRESS.md`, `docs/plans/CLOSED_ITEMS.md`, `docs/plans/DECISIONS.md`, UX-14 status in `docs/plans/pending/unity-u3-delivery.md`; `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
