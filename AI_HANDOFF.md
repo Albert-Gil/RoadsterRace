@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-24 | Planning: queue update, record Q253 to Q256 | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/adr/0012-*`, `docs/PROGRESSION.md`, `docs/unity/PARITY_MATRIX.md`, `AGENTS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-24 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -31,6 +31,23 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-24 — Claude Code (PM) — Early review's fixes queued before the screens, stage screen approved
+
+- **Commits.** Claim `c5948e9` on `8650def`; `b450193` records; then this release (all `[skip ci]`).
+- **Owner answers.** "approved, recommended" for the whole proposal. **Q253** the stage screen is approved, and Solo Race goes on by itself after 3 seconds. **Q254 A** the review fixes run now, also while session A is pending. **Q255 A** the web camera is not fixed (OI-23). **Q256 A** three files outside the PM role. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
+- **Queue.** [Six rows](docs/plans/PROGRESS.md#next-queue). U3.2.8.a is closed. New row 2: [U3.2.8.a.1 to .4](docs/plans/pending/unity-u3-delivery.md#review-fixes-u328a1-to-4), one Unity turn. The order of the rest is unchanged; if session A is still pending after row 2, NET-03.1.5 goes next.
+- **Plan.** U3.2.8.b rechecks those fixes. U3.2.9 keeps only the Unity findings of U3.2.8.b, and builds the switch for Medium with and without 4× MSAA; session B compares them. The saved-tournament card on Home belongs to U3.3.4. UX-14.7 is looked at again after session C.
+- **Outside the PM's files, with the owner's permission (Q256 A).** `AGENTS.md` (exception for the stage screen, Unity only), `docs/PROGRESSION.md` (locked paints in the garage), `docs/unity/PARITY_MATRIX.md` (progress at Newport). Also the Graphics text for ADR-0012. All PM proposals of the two entries below are done.
+- **Dates.** Unchanged: screens 27 December, all of U3 2–3 January. This needs session A by the 26th.
+- **Findings.** The web game uses the same shared camera formulas as the Unity port, so it probably has the same fault. Read in the code, not reproduced. The review's four findings were not reproduced in this turn either; row 2 does that first.
+- **Issues.** New: OI-23, deferred. No other change. The Pages and web test IPA runs of `3c11f9b` both passed.
+- **Housekeeping.** No entries moved: those before the previous planning entry are already in the archive.
+- **Checks run.** Every internal link and anchor in the changed files, `git diff --check`, the SHA-256 and `result: PASS` of the session A app. **Not run:** `pnpm`, Unity, browser, duel and device checks (documentation only).
+- **Skills used.** `unity:using-unity` (index only, to name the skills in row 2).
+- **Deployment.** None: documentation only, `[skip ci]`.
+- **Unresolved.** Owner: session A (row 1) and the look of Newport (U3.2.4.4). F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22, OI-23.
+- **Next action.** Unity takes [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort high`. The owner's [session A](unity/README.md#owner-iphone-session-a-u316) can be done at any time meanwhile.
+
 ### 2026-12-24 — Codex (Reviewer) — U3.2.8.a early independent review
 
 - Claim `39240d37` on `4b4382e7`, [review](docs/reviews/2026-12-24-codex-u3-2-8-a.md) `d5cc1031`, then this release. Documentation only, `[skip ci]`. No deployment.
@@ -44,7 +61,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 - **Commits.** Claim `80b0af3` on `7adbd6c`; `dab4983`, `92f3726` UX-14.8; then this release (all `[skip ci]`).
 - **Owner answer.** **Q252**: he likes the approved layouts with the garage as they are; "Draw racing line" and "Plan your lines" become "Start"; a transition screen must say very explicitly which stages a race has. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
-- **Completed.** The button, and a [proposal for the stage screen](docs/plans/pending/game-mode-consolidation.md#ux-148-the-stages-of-a-race-proposed), as a mockup only (tab "Race start" of the [private page](https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8)).
+- **Completed.** The button, and a [proposal for the stage screen](docs/plans/pending/game-mode-consolidation.md#ux-148-the-stages-of-a-race), as a mockup only (tab "Race start" of the [private page](https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8)).
 - **Open: Q253.** Does the owner approve the stage screen, and does Solo Race go on by itself after 3 seconds (recommended) or wait for a tap? **Do not build that screen before his answer;** the rest of row 3 does not depend on it.
 - **Proposed, not done (PM).** In `AGENTS.md`, after "Explanatory copy and the practice line belong only to the Tutorial": "Exception for Unity (Q252): the stage screen after Start names the stages of the race with one short line each." The three proposals of the entry below stay open.
 - **Checks run** (this PC's Chrome only). 852 combinations of screen, iPhone, direction and text size; taps from seven kinds of race; the same on a copy laid out like the private page.
