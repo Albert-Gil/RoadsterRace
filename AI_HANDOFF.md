@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-24 | — | — |
+| Claude Code (UX/UI) | 2026-12-24 | UX-14.8: "Start" in race setup and a transition screen with the stages of a race (owner, Q252); layouts only, no code | `docs/plans/pending/ux-14-layouts/**`, the UX-14 section of `docs/plans/pending/game-mode-consolidation.md`; records only: `docs/plans/PROGRESS.md`, `docs/plans/CLOSED_ITEMS.md`, `docs/plans/DECISIONS.md`, UX-14 references in `docs/plans/pending/unity-u3-delivery.md`; `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
