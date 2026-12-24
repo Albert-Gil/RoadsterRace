@@ -265,3 +265,90 @@ Implemented and verified 2026-12-23 by Claude Code (Unity), `59c9840` and `4f004
 | `Game/Saves/GraphicsTier.cs` | Auto graphics. Give it every frame time and call `StepDown` only outside a race |
 
 `dotnet/RoadsterRace.Game.Tests/WebCamera/record.mjs` and `WebAudio/record.mjs` make the camera reference and the sound files again from the web game.
+
+
+## U3.2.4 and GFX-01.1 Newport's look and the sea
+
+Implemented 2026-12-23 and 24 by Claude Code (Graphics): `91d3708` (.1 car and lines), `00a21f7` (.2 effects), `08b457a` (.3 light), `1faf6d8` and `54ad814` (GFX-01.1 sea), `ecf889a` (car trim), `62e1951` (High) and
+`b2f7439` (last corrections). The numbers and pictures below are from `b2f7439` unless they name another commit.
+Automated evidence on this PC only, no iPhone. The owner judges the look from the pictures, then in session B (Q242 A).
+
+**Pictures**, on this PC only, in `artifacts/visual-compare/u324-sea/`: `*-pair.png` is web beside Unity, `*-against-u324-before.png` also shows Unity before this turn. Ten views: scenery, drawing and racing at
+Medium, two at High. `newport-harbour-unity-2s.png`, `-4s` and `-6s` show the moving sea.
+
+### What changed
+
+- **Car.** One mesh and one draw call per car instead of eight parts, with a finish for each material: clear-coated paint, dark glass, metal rims, brake lamps. Wheels turn and steer in the shader. Triangles, size and
+  footprint are unchanged. No number badge on the 3D car, as on the web (owner, option A).
+- **Lines.** Pace colours and the web's widths, 10/14 px while drawing and 8/11 px while racing.
+- **Effects.** Tire marks, tire smoke, sand and dust, thrust vapour with jets, Hop gas, landing puff and splash. Two pooled meshes for all cars. A car that recovers is hidden, as on the web.
+- **Light.** Shadow edges are soft from Medium up. Corners beside walls and trees are darker, from the web's own venue-light pictures. Drifting cloud shade, a quiet dark frame, warm sun and blue shade. Glass and rails
+  mirror the sky. The web's own surface grain on sand, asphalt, grass and concrete.
+- **High only.** Ambient occlusion in a second renderer and restrained bloom in a prefab. Medium and Low have no depth or colour copy and no post pass.
+- **Sea.** One surface replaces five baked water layers: colour by distance to the shore, swell, glitter, light on the bottom, waves that break on the beach, wet sand, haze at the horizon. The old layers stay in the
+  scene, switched off, so that `visual-compare` still matches every part with the web. The water height did not change.
+- **New baked files** ([list](../../../unity/Tools/venue-bake.mjs)): `Skyline.bytes`, `Shore.bytes` and `Finish.json` per circuit, one shared `Grain.bytes`; 0.5 MB together. `Venue.bytes` and all pictures are unchanged.
+
+### Where Unity still looks worse than the web
+
+- **Edges at Medium are jagged,** on cars, white lines and rails. Medium draws at half size without smoothing, and that setting was not part of this item. Enlarging is now smooth instead of doubling every pixel, which costs
+  nothing. **Recommendation for session B: Medium with 4× MSAA.** On this PC it costs 0.39 → 0.63 ms GPU in the racing view and one more draw call. Pictures: `artifacts/visual-compare/u324-medium-msaa4/`.
+- **Wheel spokes** are darker than on the web, and the windscreen mirrors less detail of the sky.
+- **Smoke and dust** are fuller than on the web, on purpose, but still cover a little more of a car behind another one.
+- **The sea is bluer** than the web's turquoise, on purpose. The rest of the ten views is at least equal, in Claude Code's judgement.
+
+### Cost
+
+This PC, Editor, Direct3D 11, Medium, median of the running replay. "Before" is `9e6523e`. Every pixel is drawn, as in the earlier measurements.
+
+| View, cars | Draw calls | CPU ms | GPU ms |
+| --- | --- | --- | --- |
+| Newport course, 1 car | 86 → 78 | 1.33 → 1.39 | 0.78 → 1.03 |
+| Newport course, 4 cars | 110 → 84 | 1.55 → 1.54 | 0.79 → 1.05 |
+| Newport racing, 1 car | 74 → 64 | 1.64 → 1.42 | 0.81 → 0.98 |
+| Newport racing, 4 cars | 98 → 70 | 1.62 → 1.58 | 0.83 → 1.01 |
+| Tahoe course, 4 cars | 56 → 34 | 2.09 → 1.47 | 0.79 → 0.81 |
+| Newport harbour at High, 4 cars | 107 → 95 | 2.26 → 2.39 | 0.73 → 2.29 |
+
+Fewer draw calls and about the same CPU time, but **21 to 33 % more GPU time at Newport at Medium** and three times as much at High, which had no post effects before.
+
+- **At the tier's real size** the phone draws a quarter of those pixels at Medium: 0.42 ms GPU in the course view and 0.40 ms in the racing view, with four cars. Low: 0.24 ms in the racing view (`ecf889a`).
+- **High** adds 14 screen passes: 92 draw calls with one car and 98 with four in the course view, 1.26 and 1.25 ms GPU at real size. The limits of 90 and 150 are for scene draw calls at Medium; the web's High adds 5 to 15 passes.
+- **Race results are not touched.** `Core/**`, `Game/**`, `src/**`, `fixtures/**` and `dotnet/**` have no change since the claim. `VenueTests` still finds the four barrier footprints, and `NewportPlayTests` the car's size and 9,892 triangles.
+- **Garbage:** 0 bytes per frame from cars, lines and effects after warm-up (`CarLookTests`). The sea and the light run no code per frame.
+- **Not measured on an iPhone.** Each pixel of the new sea takes 16 picture reads and 4 shadow reads at Medium, 12 and 1 at Low. It is the first thing to check in session B if a frame is late.
+
+### Findings
+
+- **Unity pictures before `08b457a` were too sharp.** URP ignores the tier's render scale and smoothing when a camera draws to a picture. The tool now draws at the real size. `u324-before`, `u324-1` and `u324-2` were
+  taken the old way: compare them with each other, and allow for the extra sharpness beside newer ones.
+- **Medium's enlarging doubled pixels.** With the filter on Auto, URP uses point sampling at exactly half size.
+- **Low has the new sea too,** without the net of light, small waves and wet sand.
+- **The other circuits (U3.4)** get light, grain and mirror with their bake. A coastal one also needs a line in `shores` (`venue-bake.mjs`) with the name of its sand; without it the baked water stays.
+- **iPhones calculate `half` numbers in 16 bits, this PC in 32.** The first version of the car highlights, glitter and smoke could have broken up only on the phone. They now use full precision. No picture from this PC can
+  prove it, so look at sharp highlights and smoke in session B.
+- **Only a real build showed two faults at High:** the occlusion pattern changed in every frame, so that hedges shimmered (0.73 % of pixels between two pictures of one frozen frame), and bloom changed almost nothing.
+  Fixed in `62e1951`: the two pictures are now identical in the player.
+- **A build rewrites the URP settings file** (`m_Prefilter*` in `RoadsterRace_URP.asset`) when a renderer's effects change, and `export_ios.py` refuses files that a build changes. After such a change, commit the values that the build writes.
+
+### Parity rows
+
+For the PM ([matrix](../../unity/PARITY_MATRIX.md) not edited, it is not a Graphics file): PAR-090, 091, 094 and 095 and the look of PAR-120 are done at Newport, with automated evidence on this PC. PAR-093 is done except the boil-off of Launchsite's rockets.
+
+### Proposed text for ADR-0012
+
+For the PM, in the row **Rendering**, after "no post effects for the skeleton":
+
+> Since U3.2.4: colour grade, vignette and soft shadows are part of the venue and car shaders on every tier, so Low and Medium have no post pass, depth texture or colour copy. High alone uses a second Forward renderer
+> (`RoadsterRace_High.asset`) with ambient occlusion after opaque objects, and bloom from the prefab `HighLook`. Both are assets, so that builds keep them. HDR stays off. Enlarging uses the Linear filter.
+
+### Checks
+
+- **Unity tests** on `b2f7439`, working project: EditMode 200 of 200. New tests cover the car mesh and finishes, line widths and colours, every effect, 0 bytes per frame, that every shader compiles, grain and shade, one sea, and High on and off per tier.
+- **Clean import and all Unity tests** on `62e1951` (`hybrid-tph1a7ig`): EditMode 200, PlayMode 55, none failed or skipped, and no imported file changed. The export of this run did not finish: Claude Code stopped it at step 2,596 of 2,612
+  because the PC ran low on memory, as in the turn before.
+- **Windows player** on the content of `b2f7439`: 0 errors, 0 warnings; Low, Medium and High run without an error in the log, and at High occlusion and bloom each change the picture.
+- **Tools:** `node --test` for `unity/Tools` 72 of 72; `venue-bake.mjs coastal-launch --check` and `newport.mjs --check` pass; `test_hybrid.py` 49 of 49.
+- **Repo:** `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` pass; no web file changed.
+- **Clean run with a completed iOS export on the last commit: pending.**
+- **Not run:** iPhone (session B), browser, duel and legacy checks (no web or rules file changed).

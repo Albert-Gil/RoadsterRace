@@ -61,3 +61,15 @@ The third venue is Golden Gate: an original miniature factory/bridge scene with 
 The Bay palette lives alongside coastal/spaceport palettes in themes.ts. The current factory/bridge scene is a playable procedural art pass, designed for replacement/refinement rather than final production artwork. No new external bitmap or downloaded architecture asset is included. Course silhouettes come from actual centerlines.
 
 White/cool-gray thrust vapor uses one pooled billboard mesh per car and a shared radial texture. Jet cores, expansion and fade are centrally editable. Contact reuses restrained impact dust/body feedback with distinct synthesized crash and scrape roles. Cosmetic feedback never decides collision response, points or timing. See GOLDEN_GATE_TOURNAMENT.md and SOUND_GUIDE.md.
+
+## Unity look, set at Newport Island — December 24, 2026
+
+Newport sets the look for all circuits (Q242 A): the web picture is the reference and the minimum, not the target. [Pictures, costs and findings](plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea).
+
+- **Light:** late-morning sun, a little warm, with cool shade. Asphalt stays neutral grey; if it turns brown, the warm tint is too strong. Shadow edges are soft and corners beside walls are darker. Colour, contrast and the quiet dark frame come from the material shaders on every tier.
+- **Surfaces:** each has its own small grain, always the web's own (`Grain.bytes`), never a new photo. Only glass, rails and car paint mirror the sky.
+- **Car:** clear-coated paint, dark glass, metal rims, black trim that stays black. Highlights stay small, so that the six paints remain easy to tell apart from above.
+- **Sea:** colour follows the distance to the shore: clear over sand, turquoise, then deep blue. Waves break only at the beach; open water has swell and glitter. It fades into the sky at the horizon, without a hard line. Boats, piers and the water height stay as baked.
+- **Effects:** fuller than on the web, but they never hide a car, the line or the road edge. They fade within about a second; tire marks stay longer.
+- **High:** adds ambient occlusion and a bloom that only lines, glitter and bright trim notice. Large light areas such as sand must not glow.
+- **Next circuits (U3.4):** bake first, then compare with the web, then give each circuit its own light and water values (`VenueSky.cs` has only Newport's day today). Do not repair a look in the baked scenery.
