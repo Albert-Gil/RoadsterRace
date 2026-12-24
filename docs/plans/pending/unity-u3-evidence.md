@@ -329,7 +329,8 @@ Fewer draw calls and about the same CPU time, but **21 to 33 % more GPU time at 
   prove it, so look at sharp highlights and smoke in session B.
 - **Only a real build showed two faults at High:** the occlusion pattern changed in every frame, so that hedges shimmered (0.73 % of pixels between two pictures of one frozen frame), and bloom changed almost nothing.
   Fixed in `62e1951`: the two pictures are now identical in the player.
-- **A build rewrites the URP settings file** (`m_Prefilter*` in `RoadsterRace_URP.asset`) when a renderer's effects change, and `export_ios.py` refuses files that a build changes. After such a change, commit the values that the build writes.
+- **A build rewrites two URP settings files** when a renderer's effects change: `m_Prefilter*` in `RoadsterRace_URP.asset`, and the list of parts the app needs (`m_RuntimeSettings`) in `UniversalRenderPipelineGlobalSettings.asset`.
+  `export_ios.py` refuses files that a build changes, so commit both as an iOS build writes them. Unity refills them the same way at every build.
 
 ### Parity rows
 
@@ -350,5 +351,6 @@ For the PM, in the row **Rendering**, after "no post effects for the skeleton":
 - **Windows player** on the content of `b2f7439`: 0 errors, 0 warnings; Low, Medium and High run without an error in the log, and at High occlusion and bloom each change the picture.
 - **Tools:** `node --test` for `unity/Tools` 72 of 72; `venue-bake.mjs coastal-launch --check` and `newport.mjs --check` pass; `test_hybrid.py` 49 of 49.
 - **Repo:** `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` pass; no web file changed.
-- **Clean run with a completed iOS export on the last commit: pending.**
+- **Clean import, tests and export** on `d57f586`, run by the owner (`hybrid-n91owyk1`): EditMode 200, PlayMode 55, none failed or skipped. The iOS build succeeded with 0 errors and 0 warnings, but the tool then refused it, because the build had added
+  the ambient occlusion shader to the list above. That line is now committed. **A complete run with an archive is pending.**
 - **Not run:** iPhone (session B), browser, duel and legacy checks (no web or rules file changed).
