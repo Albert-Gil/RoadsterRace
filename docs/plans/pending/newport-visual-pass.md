@@ -1,6 +1,6 @@
 # GFX-01 · Newport Island visual pass
 
-Status: **GFX-01.1 (the sea at Newport) is queued now with U3.2.4 (Q242 A, 2026-12-23); the rest stays deferred until after native cutover (U6). Unity only** (owner 2026-12-12, supersedes Q18 A). Role: Graphics. Preferred agent: ChatGPT/Codex (owner Q20). Prefix `GFX-`
+Status: **GFX-01.1 (the sea at Newport) is implemented and verified since 2026-12-24 with U3.2.4 ([evidence](unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); the owner still has to judge it from the pictures and in iPhone session B. The rest stays deferred until after native cutover (U6). Unity only** (owner 2026-12-12, supersedes Q18 A). Role: Graphics. Preferred agent: ChatGPT/Codex (owner Q20). Prefix `GFX-`
 for Graphics items (owner Q17, 2026-12-12).
 
 ## Goal
@@ -13,7 +13,7 @@ Do not implement this pass in Babylon/Vite. Light, sky, materials, car, effects 
 
 ## GFX-01.1 — Sea and ocean rendering
 
-**Queued 2026-12-23 with [U3.2.4](unity-u3-delivery.md#u324-in-detail), Unity only (Q242 A, which replaces the deferral of Q235).** Newport first; the other coastal circuits follow in U3.4. The files, performance limits and exit gate of U3.2.4 apply.
+**Done at Newport 2026-12-24 (`1faf6d8`, `54ad814`, `b2f7439`) with [U3.2.4](unity-u3-delivery.md#u324-in-detail), Unity only (Q242 A, which replaces the deferral of Q235).** Newport first; the other coastal circuits follow in U3.4. The files, performance limits and exit gate of U3.2.4 apply.
 
 - **Owner feedback (2026-12-23):** the current Unity sea/visualization looks worse than the first Unity release, and that first release was already worse than the latest Babylon web version. The owner wants more work on the sea and explicitly allows deferral to the graphics stage. This is a subjective playtest observation, not an independently measured result.
 - **Goal:** bring the sea at least to the visual quality of the latest shipped web version and preferably improve on it, first at Newport Island. Check applicability to other ocean-facing venues when the post-U6 scope is approved. Assess water material and colour, reflections, waves/surf, shoreline transitions, transparency and lighting. Keep all water support, collision, course geometry, shortcuts and race results unchanged.

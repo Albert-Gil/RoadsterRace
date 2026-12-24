@@ -340,7 +340,7 @@ For the PM ([matrix](../../unity/PARITY_MATRIX.md) not edited, it is not a Graph
 
 For the PM, in the row **Rendering**, after "no post effects for the skeleton":
 
-> Since U3.2.4: colour grade, vignette and soft shadows are part of the venue and car shaders on every tier, so Low and Medium have no post pass, depth texture or colour copy. High alone uses a second Forward renderer
+> Since U3.2.4: colour grade and vignette are part of the venue and car shaders on every tier, and soft shadow edges from Medium up, so Low and Medium have no post pass, depth texture or colour copy. High alone uses a second Forward renderer
 > (`RoadsterRace_High.asset`) with ambient occlusion after opaque objects, and bloom from the prefab `HighLook`. Both are assets, so that builds keep them. HDR stays off. Enlarging uses the Linear filter.
 
 ### Checks
@@ -351,6 +351,15 @@ For the PM, in the row **Rendering**, after "no post effects for the skeleton":
 - **Windows player** on the content of `b2f7439`: 0 errors, 0 warnings; Low, Medium and High run without an error in the log, and at High occlusion and bloom each change the picture.
 - **Tools:** `node --test` for `unity/Tools` 72 of 72; `venue-bake.mjs coastal-launch --check` and `newport.mjs --check` pass; `test_hybrid.py` 49 of 49.
 - **Repo:** `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` pass; no web file changed.
-- **Clean import, tests and export** on `d57f586`, run by the owner (`hybrid-n91owyk1`): EditMode 200, PlayMode 55, none failed or skipped. The iOS build succeeded with 0 errors and 0 warnings, but the tool then refused it, because the build had added
-  the ambient occlusion shader to the list above. That line is now committed. **A complete run with an archive is pending.**
+- **Clean import, all tests and a complete iOS export** on `c266da6`, the last commit of this item, run by the owner in a separate PowerShell window (`hybrid-dt5j03u5`): EditMode 200, PlayMode 55, none failed or skipped, and no project file
+  changed. `export.zip` has 304,839,381 bytes, SHA-256 `908a646b4f5f86a5915015176c0112408887de35ad3899e71ee32d4b28ba2dfb`. The run before it, on `d57f586`, built without errors but was refused: the build had added the ambient occlusion shader to
+  the list named above. `c266da6` commits that line.
 - **Not run:** iPhone (session B), browser, duel and legacy checks (no web or rules file changed).
+
+### For the tasks that build on the new look
+
+- **U3.2.7 connects all of it as `Runtime/App/RaceView.cs` does now:** once per frame `RaceEffects.Begin(seconds)`, then `VehicleView.Present(…, CarMotion.Of(state, seconds))` for each car, then `Flush()`; `Clear()` for a new race. The seconds are the race clock, so
+  a pause holds the effects. A car that waits for recovery is hidden there. `RouteLine.Fit(camera, pixelsPerPoint)` keeps the line width when the camera moves.
+- **Reduced motion** keeps only the nozzle jets: Settings (U3.2.5) must set both `CarMotion.Reduced` and `VenueMotion.ReducedMotion`; the second also stops the sea.
+- **U3.2.9 and session B:** give the test build a way to compare Medium with and without 4× MSAA. The PM asks the owner afterwards which one ships; `MobileRendering.cs` holds the setting and tests pin it.
+- **Export on this PC:** Claude Code stopped it twice for low memory with about 7.5 GB free. In the owner's own PowerShell window, with Chrome closed, it finished twice.
