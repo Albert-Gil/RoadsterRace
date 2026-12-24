@@ -24,7 +24,10 @@ try {
     for (const shot of group) {
       const seen = await page.evaluate(shot => {
         const g = window.__roadster, world = g.getWorld(), camera = world.camera, track = g.getTrack(), route = g.getRoute(), c = track.centerline, n = c.length - 1;
-        const total = route.points.length, k = Math.round((shot.at ?? 0) * (total - 1)), p = route.points[k], q = route.points[(k + 3) % (total - 1)];
+        const total = route.points.length, k0 = Math.round((shot.at ?? 0) * (total - 1)), way = i => { const a = route.points[(i + total - 1) % (total - 1)], b = route.points[(i + 2 + total - 1) % (total - 1)]; return Math.atan2(b.x - a.x, b.z - a.z); }, per = (total - 1) / route.length;
+        const turn = i => { let s = 0; for (let m = -20; m < 6; m += 2) { const d = way(Math.round(i + (m + 2) * per)) - way(Math.round(i + m * per)); s += Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); } return s; }; // straight: the straightest spot within 45 m
+        let k = k0; if (shot.straight) for (let d = 0; d <= 45; d += 3) for (const s of [-1, 1]) { const i = (Math.round(k0 + s * d * per) + total - 1) % (total - 1); if (turn(i) < turn(k) - .05) k = i; }
+        const p = route.points[k], q = route.points[(k + 3) % (total - 1)];
         const len = Math.hypot(q.x - p.x, q.z - p.z) || 1, f = { x: (q.x - p.x) / len, z: (q.z - p.z) / len }, r = { x: f.z, z: -f.x }, base = p.y ?? 0;
         const put = (along, side, up) => [p.x + f.x * along + r.x * side, base + up, p.z + f.z * along + r.z * side];
         world.holdDrawingView?.(); world.showStart(false);
@@ -37,9 +40,11 @@ try {
         world.drawRaceLines(shot.line === false ? [] : (shot.offsets ?? [0]).map(across));
         if (shot.sky) { const c = world.scene.clearColor, v = parseInt(shot.sky.slice(1), 16); c.r = (v >> 16) / 255; c.g = (v >> 8 & 255) / 255; c.b = (v & 255) / 255; }
         if (shot.hide) for (const m of world.scene.meshes) if (new RegExp(shot.hide).test(m.name)) m.isVisible = false;
-        cars.forEach(([along, side, speed = 0], i) => { const v = world.vehicles[i], [x, y, z] = put(along, side, 0); v.clearEffects?.();
+        cars.forEach(([along, side, speed = 0], i) => { const v = world.vehicles[i]; let [x, y, z] = put(along, side, 0), heading = Math.atan2(f.x, f.z); v.clearEffects?.();
+          if (shot.follow) { const j = Math.round(k + along * (total - 1) / route.length + total - 1) % (total - 1), a = route.points[j], b = route.points[(j + 2) % (total - 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; heading = Math.atan2(b.x - a.x, b.z - a.z); x = a.x + (b.z - a.z) / l * side; z = a.z - (b.x - a.x) / l * side; y = a.y ?? 0; } // along the bend, not beside it
+          (window.spots ??= [])[i] = { x, y: y + 2, z }; window.spots.length = cars.length;
           for (const m of v.root.getChildMeshes()) m.visibility = shot.ghost === i ? .32 : 1;
-          v.update({ x, y, z, heading: Math.atan2(f.x, f.z), airborne: false, shadowY: y, supportY: y }, speed, false, 1, 0, false, 0, 0); });
+          v.update({ x, y, z, heading, airborne: false, shadowY: y, supportY: y }, speed, false, 1, 0, false, 0, 0); });
         const fit = window.fitted, eye = shot.fixed ? fit.eye : shot.free ? shot.free.eye : put(-shot.eye.back, shot.eye.side, shot.eye.up), look = shot.fixed ? fit.to : shot.free ? shot.free.look : put(shot.look.ahead, shot.look.side ?? 0, shot.look.up ?? 0);
         const pose = () => { camera.position.set(...eye); camera.fov = shot.fixed ? fit.fov : shot.fov ?? .8; const reach = Math.hypot(...eye.map((v, i) => v - look[i])); camera.minZ = Math.max(.4, reach / 100); camera.maxZ = Math.max(1600, reach + 900);
         const to = camera.position.clone().set(...look); to.z += 1e-5; camera.setTarget(to); camera.computeWorldMatrix(true); };
@@ -58,7 +63,7 @@ try {
         await page.evaluate(() => { delete window.flight; }); console.log(shot.name, 'flight'); continue;
       }
       await page.waitForTimeout(shot.wait ?? 1400);
-      writeFileSync(`${out}/${shot.name}.png`, await page.locator('#race-canvas').screenshot({ scale: 'device' })); if (shot.points) writeFileSync(`${out}/${shot.name}.json`, JSON.stringify(seen.route)); console.log(shot.name, JSON.stringify(seen.names ?? seen.bounds));
+      writeFileSync(`${out}/${shot.name}.png`, await page.locator('#race-canvas').screenshot({ scale: 'device' })); if (shot.tags) writeFileSync(`${out}/${shot.name}.tags.json`, JSON.stringify(await page.evaluate(() => window.spots.map(a => { const s = window.__roadster.getWorld().project(a); return [Math.round(s.x), Math.round(s.y)]; })))); if (shot.points) writeFileSync(`${out}/${shot.name}.json`, JSON.stringify(seen.route)); console.log(shot.name, JSON.stringify(seen.names ?? seen.bounds));
     }
     await page.close();
   }

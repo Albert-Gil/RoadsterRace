@@ -198,12 +198,13 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 **See it:** open [`redesign/index.html`](ux-14-layouts/redesign/index.html) in a browser from a checkout. It is a working phone: tap through it, draw a lap, turn it sideways and compare each screen with the approved one. The [research](ux-14-layouts/redesign/RESEARCH.md) holds the sources, the skills to use and the Unity limits.
 
-- **Idea:** the circuit is the menu and the drawn line is the thread. Home is the starting grid of the next race; Draw flies the camera up to the drawing view.
+- **Idea:** the circuit is the menu and the drawn line is the thread. Draw flies the camera from the menu picture up to the drawing view.
 - **Three places** instead of Home plus a long setup page, always on top with the gear: **Race** (circuit, who races, options, Draw), **Cups** (saved tour first, new cups, challenges), **Garage** (name, paint, medals, badges, best laps). Circuits, options and pause open over them.
-- **Taps from the menu to drawing:** same race 1 (approved: 2), another circuit 2 (3), friends 2 (2).
+- **Each way to race has its own picture** behind the menu and on its tile: Solo from behind with the rivals, Friends from the front with everyone's name (two to four cars), Time Trial with the ghost. The chosen tile gets a chalk outline; no tile is larger or filled.
+- **Taps from Home to drawing:** same race 1 (approved: 2); any other circuit from the pictures 3 (4), a neighbouring one with the arrows 2; friends 2 (2).
 - **Style:** ink `#11151a` panels, chalk `#f7f4ed` for what is chosen, red `#d81f33` only for the one button that goes on; the pace colours belong to the line. Rounded shapes; the slant stays in the logo. One typeface, Archivo: extra wide 800 for names and numbers, 500 and 600 for the rest, 14 to 76 points. The logo and icon (Q246) stay.
 - **Movement:** press 0.12 s, change of screen 0.13 + 0.26 s, flight 0.7 s; Reduce Motion turns all of it off.
-- **Race display:** one strip with place, lap and time; pads keep their size (73.6 and 66) and places, and a white ring shows how full they are. Four friends: the strip sits below the upper pads when upright.
+- **Race display:** one strip with place, lap and time; pads keep their size (73.6 and 66), corners and live places (P1 #3), and a white ring shows how full they are.
 
 **By stage**
 
@@ -214,11 +215,23 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | Garage | Name and paint | Best laps | Medals, badges, locked paints |
 | Tutorial | – | Offered at first launch, later in Settings | – |
 
-**Rules it would change (only if chosen; `AGENTS.md` is edited in a later PM turn):** setup sections numbered with the race format first → no setup page, tournaments under Cups; gear on Home and race setup → gear on Race, Cups and Garage; the Home key-art rotation → the live circuit; one compact rail (side or bottom) while drawing → Home and Start again in the upper corners, buttons at the bottom or right after the line; race screens "keep copy and positions" → the strip above, Pause in the upper right corner. **Unchanged:** all other rules, among them Home exactly once per screen, 44-point controls, 16-point form text, safe areas, touch ownership, pad sizes and seats, player numbers, fixed drawing camera, minimal circuit cards, no driving advice, no shortcut hints, the three direct result actions, tournament save safeguards and spoken labels.
+**What it would change (only if chosen; `AGENTS.md` is edited in a later PM turn)**
 
-**Checked:** `node check.mjs` in `redesign/`: 19 screens on 3 iPhones, upright and sideways, normal and large text (228 layouts), and 1,347 pieces of text for contrast; `node walk.mjs`: every step tapped at two page widths. On this PC's Chrome only, not on an iPhone and not in Unity.
+- No setup page: no numbered sections with the race format first; tournaments move to Cups.
+- Home: the four mode tiles become three; Tutorial moves to first launch and Settings, Collection to the Garage, Challenges to Cups. "Multiplayer" is called Friends and "Solo Race" Solo. The live circuit replaces the rotating key art.
+- The gear is on Race, Cups and Garage, not on a setup page. No red header.
+- Drawing and preview: no rail and no Setup button; Home and Start again in the upper corners, Redraw and Race at the bottom, or in a column on the right when sideways (the course then sits further left).
+- Racing: the timing becomes one strip. Pause is in the upper right corner; with four friends it stands beside the strip, at the top or below the upper pads.
+- **Unchanged:** all other rules, among them Home exactly once per screen, 44-point controls, 16-point form text, safe areas, touch ownership, pad sizes and seats, player numbers, fixed drawing camera, minimal circuit cards, no driving advice, no shortcut hints, the three direct result actions, tournament save safeguards and spoken labels.
 
-**Still to design if chosen:** first launch and tutorial, the steps of a cup (intro, standings, final), discard question, medals, badges and best-lap lists, touch test, error screen, long names, ties and photo finishes. The gantry over Newport's start line is left out of the menu view, because it would cross the picture; the Unity camera or that object must do the same. In the mockup the cars on the circuit keep their colours when the paint changes, and only Newport can be driven.
+**Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 636 layouts (21 screens, and Home at all ten circuits in all three ways to race) on three iPhone sizes, both directions, normal and large text: nothing overlaps, leaves the safe area or is smaller than 44 points, and 4,935 texts have enough contrast. `walk.mjs`: the page clicked through at two widths, with a lap drawn by mouse and by simulated finger; the page does not scroll while drawing.
+
+**Still to design if chosen**
+
+- Needed for U3.2: ready and countdown, touch test, error screen, long names, very close finishes.
+- For U3.3 and later: first launch and tutorial, the steps of a cup (intro, standings, final), the discard question, ties, two and three players, medals, badges and best-lap lists.
+
+**Limits of the mockup:** its pictures come from today's web game, so Unity will look different. The gantry over Newport's start line is left out of the menu view because it would cross the picture; Unity must do the same. The cars on the circuit keep their colours when the paint changes, only Newport can be driven, and the other circuits show four friends whatever the number of players.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 
