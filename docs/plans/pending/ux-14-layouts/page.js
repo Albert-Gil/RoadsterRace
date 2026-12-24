@@ -18,14 +18,14 @@ function show() {
   if (!$('cover').hidden) { const o = own(); $('big').innerHTML = drawPhone(view.id, { land: o.land, size: o.size, ts: view.ts, hardware: false }); }
 }
 let timer = 0; // only after a tap on Start: Solo Race and Time Trial go on by themselves
-let came = ''; // where the Collection was opened, for its Back button
-const go = id => { if (!SCREENS[id]) return; clearTimeout(timer); if (id === 'setup-collection' && view.id !== id) came = view.id; view.id = id; view.before = false; history.replaceState(null, '', '#' + id); show(); document.querySelector('#states [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+let came = ''; // where the Collection or the stages were opened, for their Back button; empty when chosen from the list
+const go = (id, from = '') => { if (!SCREENS[id]) return; clearTimeout(timer); if (id !== view.id) came = from; view.id = id; view.before = false; history.replaceState(null, '', '#' + id); show(); document.querySelector('#states [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.group) return go(Object.keys(SCREENS).find(id => SCREENS[id].group === b.dataset.group));
   if (b.dataset.id) return go(b.dataset.id);
   if (b.hasAttribute('data-back') && came) return go(came);
-  if (b.dataset.go) { const start = view.id.startsWith('setup') && b.dataset.go.startsWith('stages'); go(b.dataset.go); if (start) document.querySelectorAll('.steps').forEach(s => s.classList.add('running-in')); const timed = start && document.querySelectorAll('.stages .timed'); if (timed?.length) { timed.forEach(t => t.classList.add('running')); timer = setTimeout(() => go('race-draw'), 3000); } return; }
+  if (b.dataset.go) { const start = view.id.startsWith('setup') && b.dataset.go.startsWith('stages'); go(b.dataset.go, view.id); if (start) document.querySelectorAll('.steps').forEach(s => s.classList.add('running-in')); const timed = start && document.querySelectorAll('.stages .timed'); if (timed?.length) { timed.forEach(t => t.classList.add('running')); timer = setTimeout(() => go('race-draw'), 3000); } return; }
   if (b.dataset.paint) { // the garage: a locked paint only says what it needs, any other goes on the car
     const garage = b.closest('.garage'), p = b.dataset.paint, say = garage.querySelector('.field small');
     if (b.dataset.need) { say.textContent = `${PAINT_NAMES[p]}: ${b.dataset.need} medals`; return; }

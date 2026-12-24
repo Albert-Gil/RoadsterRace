@@ -281,20 +281,21 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **One new screen, after Start.** Fields from edge to edge, parted by the white slash of the logo, so they do not look like buttons. Each has "Stage 1", "Stage 2", … , a name, one short line and a picture; the first one is marked in red. The red button says "Draw now". Back returns to race setup.
 - **Solo Race and Time Trial go on by themselves after 3 seconds,** and the button fills up meanwhile. A tap on it goes at once. With VoiceOver or Switch Control it waits for a tap. The touch that skips must never begin a line. Drawing has no time limit, so nothing is lost by going on.
 - **With friends it waits for a tap,** because the phone has to reach the first driver. "Pass to Maya" and "Take your corner" exist today and stay; they show the same stages in small, with a tick for what is done. The pass screen also shows who has drawn. It never shows a line.
-- **In a tournament the stages take the place of today's race intro,** with the strip of races and the points. It waits for a tap; the house saves and exits.
+- **In a tournament the stages take the place of today's race intro,** with the strip of races, before every race. It waits for a tap; the house saves and exits.
 - **Not shown** after Restart, "Draw new lines" or "New lines": those players know the stages.
 
 | Stages | Solo Race | Time Trial | Two to four players |
 | --- | --- | --- | --- |
 | 1 | Draw your line: "One lap. Your finger sets the pace." | the same | Draw your lines: "One at a time, Alber first." |
-| 2 | Race: "2 laps against three CPU drivers." | Race the clock: "3 laps. The fastest one counts." | Take your corner: "One pad for each driver." |
+| 2 | Race: "2 laps against three CPU drivers." | Race the clock: "3 laps. The fastest one counts." | Take your corner: "One corner for each driver." |
 | 3 | – | – | Race: "2 laps, all together." |
 
+- **Copy that differs from today** on the screens that already exist: "I'm Maya" is "Draw now", "TAP READY" is "Tap", "1 of 4 lines locked in" is a tick on the driver's number (still spoken), and the intro of a tournament race loses its tagline. The hint for the player's corner and the note that cars pass through each other for the first 3 s stay.
 - **Pictures:** only the circuit's outline and the car pictures in the drivers' paints, so nothing new is needed per circuit. The colours of the example line come from the bends of the outline; they are not a suggested line.
 - **Exception to a rule, from Q252:** `AGENTS.md` keeps explanatory copy in the Tutorial only and bans drawing instructions. This screen names the stages with one line each. Drawing, preview, countdown and racing stay free of it.
 - **Spoken:** "Stage 1 of 2: Draw your line. One lap. Your finger sets the pace."; on the small bar "Stage 2 of 3: Corners, now".
 - **Built in:** Solo in U3.2.6; Time Trial, friends and tournaments in U3.3.4.
-- **Checked** (this PC's Chrome only): all screens together, 828 combinations of screen, iPhone, direction and text size; Start from four kinds of race, the 3 seconds, skipping them and going back.
+- **Checked** (this PC's Chrome only): all screens together, 852 combinations of screen, iPhone, direction and text size; Start from seven kinds of race with its exact target, the 3 seconds, skipping them and going back; the pictures looked at for all ten circuits, twelve races and an 18-letter name.
 
 ##### UX-14.7 Home once the tutorial starts by itself (deferred)
 

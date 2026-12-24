@@ -11,6 +11,8 @@ const facts = id => `${CIRCUITS[id].level} · ${CIRCUITS[id].metres} m`;
 const spoken = id => `${CIRCUITS[id].name}, ${CIRCUITS[id].level.replace(' / ', ' ')}, ${CIRCUITS[id].metres} metres`;
 const plusMinus = { check: I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'), less: I('<path d="M5 12h14"/>'), more: I('<path d="M5 12h14M12 5v14"/>'), higher: I('<path d="m6 14 6-6 6 6"/>'), lower: I('<path d="m6 10 6 6 6-6"/>'), dice: I('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.500 8.500v.1m7 0v.1m-3.500 3.400v.1m-3.500 3.400v.1m7 0v.1" stroke-width="2.600"/>') };
 
+const roundsOf = tour => tour === 'Full Tour' ? Object.keys(CIRCUITS) : CUPS[tour] ?? ['santa-monica', 'capitan-yosemite', 'snowy-tahoe', 'golden-gate', 'la-nights'];
+
 function setup({ mode = 'solo', players = 1, tour = '', stage = 'all', circuit = 'coastal-launch', laps = 2, level = 1, ghost = true, crew = CREW } = {}) {
   return ({ land, short }) => {
     let n = 0;
@@ -18,7 +20,7 @@ function setup({ mode = 'solo', players = 1, tour = '', stage = 'all', circuit =
     const title = `<div class="band"><h1 class="setup-title"><span class="cap">Race setup</span><span class="dsp">${{ solo: 'Solo race', multi: 'Multiplayer', trial: 'Time trial' }[mode]}</span></h1></div>`;
     const tools = `<div class="setup-tools">${gearButton()}${homeButton()}</div>`;
     const format = mode === 'trial' || stage === 'first' ? '' : field('Race format', '', choice('Race format', ['Single race', 'Tournament'], tour ? 1 : 0));
-    const rounds = tour === 'Full Tour' ? Object.keys(CIRCUITS) : CUPS[tour] ?? ['santa-monica', 'capitan-yosemite', 'snowy-tahoe', 'golden-gate', 'la-nights'], shown = tour ? rounds[0] : circuit;
+    const rounds = tour ? roundsOf(tour) : [], shown = tour ? rounds[0] : circuit;
     const change = `<span class="plate change">Change</span>`;
     const number = `<span class="sec"><b class="dsp num">${String(++n).padStart(2, '0')}</b>${tour ? 'Races' : 'Circuit'}</span>`;
     const venue = tour
@@ -31,7 +33,7 @@ function setup({ mode = 'solo', players = 1, tour = '', stage = 'all', circuit =
     const distance = field('Laps', tour ? 'In every race' : 'You draw one line for all laps', `<div class="row lean choice laps" role="group" aria-label="Laps">${[1, 2, 3, 4, 5, 6].map(i => `<button class="plate dsp num ${i === laps ? 'on' : ''}" aria-pressed="${i === laps}" aria-label="${i} lap${i > 1 ? 's' : ''}">${i}</button>`).join('')}</div>`);
     const view = field('Drawing view', '', choice('Drawing view', ['Auto', 'By sector', 'Whole circuit'], 0));
     const drivers = field(players > 1 ? 'Drivers' : 'Driver', players > 1 ? 'Name and paint' : '', `<div class="crew n${players}">${crew.slice(0, players).map(([name, paint], i) => `<button class="driver ok-cut" style="--paint:${PAINT[paint][0]}" data-go="setup-driver${players > 1 ? 's' : stage === 'first' ? '-first' : ''}" aria-label="${players > 1 ? `Player ${i + 1}: ` : ''}${name}, ${PAINT_NAMES[paint]}. Change driver">${chip(i + 1, paint)}<span class="cut ok-cut name">${name}</span>${players === 1 ? `<span class="cap paint-name">${PAINT_NAMES[paint]}</span>` : ''}${carPicture(paint)}</button>`).join('')}</div>`, 'crew-field');
-    const start = main(tour ? 'Start tournament' : 'Start', '', tour ? `stages-tour${players > 1 ? '-four' : ''}` : mode === 'trial' ? 'stages-trial' : players > 1 ? 'stages-four' : 'stages-solo');
+    const start = main(tour ? 'Start tournament' : 'Start', '', tour ? `stages-tour${players > 1 ? '-four' : ''}` : mode === 'trial' ? 'stages-trial' : players > 1 ? `stages-${players > 2 ? 'four' : 'two'}` : 'stages-solo');
     return `${land ? art : ''}<div class="safe setup">${hero}<div class="rows">${land ? tools : ''}${who}${distance}${view}${drivers}${start}</div></div>`;
   };
 }
