@@ -365,3 +365,38 @@ For the PM, in the row **Rendering**, after "no post effects for the skeleton":
 - **Reduced motion** keeps only the nozzle jets: Settings (U3.2.5) must set both `CarMotion.Reduced` and `VenueMotion.ReducedMotion`; the second also stops the sea.
 - **U3.2.9 and session B:** give the test build a way to compare Medium with and without 4× MSAA. The PM asks the owner afterwards which one ships; `MobileRendering.cs` holds the setting and tests pin it.
 - **Export on this PC:** Claude Code stopped it twice for low memory with about 7.5 GB free. In the owner's own PowerShell window, with Chrome closed, it finished twice.
+
+## U3.2.8.a.1 to .4 Fixes from the early review
+
+Implemented and verified 2026-12-24 by Claude Code (Unity), `5b513df0`, `588aa410`, `9029e17d` and `9c1e159c`, after the
+[early review](../../reviews/2026-12-24-codex-u3-2-8-a.md). Automated evidence only, no iPhone. No screen uses these parts yet, so nothing looks different in the app.
+
+- **Shared race camera (.1, .2).** Checked on all 70 recorded races with two or more cars, all cars sharing the view, 171,742 ticks: on the largest iPhone (956 x 440) and the smallest screen (568 x 320), in both
+  orientations, at 60 and 20 frames per second. "In view" means inside the insets and control rails, which is stricter than the review's whole screen.
+
+| | Before | After |
+| --- | --- | --- |
+| Races that lose a car on at least one screen | 26 | 1, the exception below |
+| Farthest outside the usable area | 285 points (`canyon-south-rim-2p-1l`) | 5 points |
+| Changes of zoom direction over all views, 60 / 20 frames per second | 1,868 / 1,913 | 1,868 / 1,913, the same in every race |
+
+- **One exception, listed as the gate asks:** `coastal-launch-6p-1l`, ticks 1202 to 1206 in landscape and 1197 to 1206 in portrait on the large iPhone. The five cars that still race are too far apart for any view as wide as the whole course. The two outermost
+  ones are shared out evenly, and because there is no inset at those edges, the middle of each is up to 5 points (landscape) or 2.5 points (portrait) beyond the edge of the screen. One phone has at most four players, so this cannot happen there.
+- **How it is judged.** The tests project the cars and search for a better view themselves, without the code under test. 1,500 random cases also check that the camera moves farther away only when it must. In the recorded races it does so in
+  72 frames, spread over 45 of the 280 views.
+- **Intended difference from the web** (Q255 A, [OI-23](../../OPEN_ISSUES.md)): Unity corrects the web's shared view after calculating it. Where that view already holds the cars, both are identical. The formulas, the fixed view, the view of a
+  single followed car and `fixtures/native/` are unchanged.
+- **What a player may notice.** When a car is put back on the track, the view can jump in that one frame, at most 416 points (Grand Canyon, portrait, tick 569), and zoom out at once, at most by
+  62% (Yosemite, small portrait screen, tick 422). Otherwise it moves at most about 40 points per frame, as before. Measured once
+  with temporary code. Judge it on the iPhone when Multiplayer has screens (session C).
+- **Saves (.3).** Every state in which closing the app can leave the folder, and a failure at every step of a write, keep the last good text, on .NET and partly on Unity's Mono. No app has used these files, so nothing needs migrating. Losing power
+  on a device is untested.
+- **Sound tests (.4).** Duplicate-listener warnings: 965 before and 0 after in the full PlayMode run, 0 and 0 with the sound tests alone.
+
+### Checks for the fixes
+
+- **Unity**, working project on `9c1e159c`: PlayMode 55 of 55, and the six sound tests alone. EditMode 206 of 206 in two runs. In the first run one test failed, 205 of 206: `CarLookTests.ABusyRaceAllocatesNothingPerFrame` counted a memory allocation in the car effects. These fixes do not touch
+  that code. The .NET tests ran on the PC at the same time, but the cause is not proven. If it fails again, look for it in the effects (Graphics).
+- **.NET**, Windows x64: 334 tests (63 Game, 95 Core, 176 Room). The same 334 on Linux x64 and arm64, where all 80 recorded races match too (194,615 tick hashes, 0 divergences; [run 51682331565](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51682331565)).
+- **Memory:** 0 bytes per frame for the shared view, on .NET and in the Editor.
+- **Skipped:** `pnpm typecheck`, `test` and `build` (Q200 A: only `unity/Assets/**`, `dotnet/**` and documents changed). **Not run:** a clean import, an iOS export, an iPhone, browser, duel and legacy checks.
