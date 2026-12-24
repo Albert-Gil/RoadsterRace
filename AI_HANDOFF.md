@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-24 | UX-14.1 to 14.3: layouts (all three approved); UX-14.5 new design (Q249) and UX-14.6 combined design (Q250), no code; the owner chooses one of the three (Q251). Do not build any of them yet | `docs/plans/pending/ux-14-layouts/**`, the UX-14 section of `docs/plans/pending/game-mode-consolidation.md`; owner permission 2026-12-24, only to record approvals and close the row: `docs/plans/PROGRESS.md`, `docs/plans/CLOSED_ITEMS.md`, `docs/plans/DECISIONS.md`, UX-14 status in `docs/plans/pending/unity-u3-delivery.md`; `AI_HANDOFF.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-24 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -31,6 +31,22 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-24 — Claude Code (UX/UI) — Layouts for Home, race setup with a garage, and results approved
+
+- **Commits.** Claim `74ed835` on `092d81c`; `c2227a7` Home and style; `d1bde00` logo and icon; `5b3c361` setup; `578d767` results; `6219861`, `b4ab7ac`, `b508f87`, `bdc20dc` UX-14.5; `cdbeab7`, `f3609df`, `3f90f02` UX-14.6; `d5de18b`, `54c364aa` garage and records; then this release (all `[skip ci]`).
+- **Completed.** The former row 2. [Spec](docs/plans/pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12); mockups in `docs/plans/pending/ux-14-layouts/index.html` ([private page of the owner](https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8)). Layouts only: nothing is built in Unity.
+- **Owner answers.** Q245 to Q248 approve Home, icon, race setup and results. Q249 and Q250 asked for two other designs of the whole app; **Q251** keeps the approved one and takes only the garage of the combined one. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
+- **For row 3.** Build from `ux-14-layouts/`, **not** from its folders `redesign/` and `blend/`. U3.2.5 needs Home, Solo setup, the first garage and typing a name; it also adds the Bold Italic font, larger circuit pictures, the car pictures, the logo and the app icon, with their `ASSET_RIGHTS.md` entries.
+- **Rule that changes in Unity.** The garage shows locked paints with a lock; until now they were visible only in the Collection.
+- **Proposed, not done (PM).** (1) Say so in `docs/PROGRESSION.md`, "locked previews are in Collection". (2) Decide whether the saved-tournament card on Home belongs to U3.3.4 or U3.5.2; the plan names both. (3) Decide when [UX-14.7](docs/plans/pending/game-mode-consolidation.md#ux-147-home-once-the-tutorial-starts-by-itself-deferred) starts: tutorial at first launch, its tile becomes Garage or Online, Multiplayer says that it is local.
+- **Checks run** (this PC's Chrome only). Approved mockup: 720 combinations of screen, iPhone, direction and text size; taps through the garage and the Collection, also on a copy laid out like the private page. Combined mockup: 696 layouts, walk-through and every button. Links in the changed files.
+- **Not run.** iPhone, VoiceOver, Unity. The private pages themselves were not opened (Chrome was not connected). `pnpm`, browser and duel suites: no code changed.
+- **Skills used.** `game-ui-design`, `game-hud`, `craft-game-floors`, `create-ui`, `unity:using-unity`. Subframe did not connect; Canva image generation is switched off for the owner's team.
+- **Review requests.** None; U3.2.8.b covers the screens once they are built.
+- **Deployment.** None: documentation only, `[skip ci]`.
+- **Unresolved.** U3.2.4.4 (owner's judgement of Newport); F6 and the heavy-room part of F8 (row 5); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
+- **Next action.** The owner's [iPhone session A](unity/README.md#owner-iphone-session-a-u316) (row 1), then row 3: `claude --agent ux-ui --model opus --effort xhigh`. The review in row 2 can run at any time.
+
 ### 2026-12-24 — Claude Code (Graphics) — U3.2.4 + GFX-01.1: Newport's new look and its sea, in Unity
 
 - **Commits.** Claim `c9172a6` on `9e6523e`; `91d3708` .1 car and lines; `00a21f7` .2 effects; `08b457a` .3 light and High; `1faf6d8`, `54ad814` the sea; `ecf889a`, `62e1951`, `b2f7439`, `c266da6` corrections; `d57f586`, `deff7cf`, `3c11f9b` records; then this release (`[skip ci]`).
@@ -47,22 +63,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** The push of `3c11f9b` started [Pages run 51494114217](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114217) and the [web test IPA 51494114233](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51494114233), because it changes files in `unity/Tools`. **Both were still running at this release**; read the results with `gh run view 51494114217` and `gh run view 51494114233`. The web game did not change. No Render deployment.
 - **Unresolved.** F6 and the heavy-room part of F8 (row 6); OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22.
 - **Next action.** UX/UI takes [row 2](docs/plans/PROGRESS.md#next-queue), the new layouts UX-14.1 to 14.3: `claude --agent ux-ui --model opus --effort xhigh`.
-
-### 2026-12-23 — Claude Code (PM) — Unity may look better than the web, new layouts for three screens, queue of eight rows
-
-- **Commits.** Claim `2cede26` on `cc81cca`; `3f21d3f` records; then this release (`[skip ci]`).
-- **Owner answers.** "I approve the changes" for the proposal: Q239 A, Q240 A, Q241 A. New direction: the look need not match the web, it should be "great/very professional". Then two choices: **Q242 A** Newport sets the look now, **Q243** redesign Home, race setup and results now. **Q244 A** correct three outdated files. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
-- **Queue.** [Eight rows](docs/plans/PROGRESS.md#next-queue). Row 2 is U3.2.4 with a higher goal and the sea (GFX-01.1). New: row 3 layouts UX-14.1 to 14.3, row 4 early review U3.2.8.a, row 6 U3.2.7. The screens are row 5; NET-03.1.5 is row 7 and OI-12.1 + OI-14.2 row 8.
-- **For Graphics.** Improve on top of the baked scenery, in shaders, materials, light and settings; `venue-bake.mjs --check` must still pass.
-- **Plan.** [U3 plan](docs/plans/pending/unity-u3-delivery.md): new [visual acceptance](docs/plans/pending/unity-u3-delivery.md#visual-acceptance) (the web is a reference and the minimum, not the target), goal for U3.2.4, files for row 5, [findings carried into U3.2.7](docs/plans/pending/unity-u3-delivery.md#carried-into-u327), two scopes for the U3.2 review. GFX-01, UX-14 and the migration plan follow.
-- **Findings (read in the code).** Deleting the framework test breaks `BootstrapInfo.cs`, so row 5 needs files outside the UX/UI folders. `visual-compare` reads the test scene by name, so the scene stays until U3.6.3. No turn was assigned to record session A; row 5 now does it.
-- **Unchanged.** Track shape, collisions, race results, 60 fps limits, draw-call limits, binding venue rules, and new scenery models after U6.
-- **Schedule.** The extra work comes before session B. The 2–3 January target may slip; no new forecast was made. The PM sets dates after U3.2.4.
-- **Outside the PM's files, with the owner's permission (Q244 A).** The lines that still gave the old rule are corrected in `docs/roles/ux-ui.md`, `docs/ai/tool-routing.md` and `docs/unity/PARITY_MATRIX.md` (PAR-130, PAR-131).
-- **Reviews and issues.** No new review. OI-19 and OI-20 did not return in the last three Pages runs. No issue changed.
-- **Housekeeping.** Three older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
-- **Checks run.** Internal links and anchors in the changed files, `git diff --check`. **Not run:** `pnpm`, Unity, browser, duel and device checks (documentation only).
-- **Skills used.** `unity:using-unity` (index only, to name the skills in the rows).
-- **Deployment.** None: documentation only, `[skip ci]`.
-- **Unresolved.** F6 and the heavy-room part of F8 (row 7); OI-8, OI-12 to OI-16, OI-19, OI-20.
-- **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent graphics --model opus --effort xhigh`. The owner's [session A](unity/README.md#owner-iphone-session-a-u316) can be done any day up to 25 December.
