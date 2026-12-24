@@ -96,6 +96,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
 | UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
+| UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | in progress since 2026-12-24 (Q249); may replace the layouts of UX-14.1 to 14.3 |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -190,6 +191,10 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Spoken labels:** each row is one sentence, for example "2nd: Apex, computer, 00:51.92, +1.28 s"; "Restart with the same lines"; "Draw new lines"; "Next race, Santa Monica"; "Player 3: Race again"; "Race 4, Santa Monica, next".
 - **Large text:** checked at 1.35 times. On small phones the Home icon inside a vote button goes away, and "+10 this race" becomes "+10"; VoiceOver keeps the full sentence.
 - **Copy changes from the web:** "Classification" is "Results"; "Lap splits" is the tab "Lap times"; the fastest lap is marked; the Collection and Challenges links are gone (both are on Home); the vote says "Waiting for players 3, 4"; "Keep this page open" is "Keep the app open".
+
+##### UX-14.5 Redesign of the whole app (Q249)
+
+**Status: in progress, nothing chosen yet.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. Work is in [`ux-14-layouts/redesign/`](ux-14-layouts/redesign/RESEARCH.md); the approved layouts above stay as they are, as the version to compare with. **U3.2.5 must not start until the owner has chosen between the two.**
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 
