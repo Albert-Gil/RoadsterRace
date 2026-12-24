@@ -96,7 +96,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
 | UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
-| UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | in progress since 2026-12-24 (Q249); may replace the layouts of UX-14.1 to 14.3 |
+| UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | ready for the owner to choose since 2026-12-24 (Q249, Q250); may replace the layouts of UX-14.1 to 14.3 |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -194,7 +194,31 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 ##### UX-14.5 Redesign of the whole app (Q249)
 
-**Status: in progress, nothing chosen yet.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. Work is in [`ux-14-layouts/redesign/`](ux-14-layouts/redesign/RESEARCH.md); the approved layouts above stay as they are, as the version to compare with. **U3.2.5 must not start until the owner has chosen between the two.**
+**Status: ready for the owner to choose (Q250), nothing chosen yet.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. **U3.2.5 must not start until the owner has chosen between this and the approved layouts above**, which stay as they are for comparison.
+
+**See it:** open [`redesign/index.html`](ux-14-layouts/redesign/index.html) in a browser from a checkout. It is a working phone: tap through it, draw a lap, turn it sideways and compare each screen with the approved one. The [research](ux-14-layouts/redesign/RESEARCH.md) holds the sources, the skills to use and the Unity limits.
+
+- **Idea:** the circuit is the menu and the drawn line is the thread. Home is the starting grid of the next race; Draw flies the camera up to the drawing view.
+- **Three places** instead of Home plus a long setup page, always on top with the gear: **Race** (circuit, who races, options, Draw), **Cups** (saved tour first, new cups, challenges), **Garage** (name, paint, medals, badges, best laps). Circuits, options and pause open over them.
+- **Taps from the menu to drawing:** same race 1 (approved: 2), another circuit 2 (3), friends 2 (2).
+- **Style:** ink `#11151a` panels, chalk `#f7f4ed` for what is chosen, red `#d81f33` only for the one button that goes on; the pace colours belong to the line. Rounded shapes; the slant stays in the logo. One typeface, Archivo: extra wide 800 for names and numbers, 500 and 600 for the rest, 14 to 76 points. The logo and icon (Q246) stay.
+- **Movement:** press 0.12 s, change of screen 0.13 + 0.26 s, flight 0.7 s; Reduce Motion turns all of it off.
+- **Race display:** one strip with place, lap and time; pads keep their size (73.6 and 66) and places, and a white ring shows how full they are. Four friends: the strip sits below the upper pads when upright.
+
+**By stage**
+
+| Part | U3.2 | U3.3 | U3.4 and later |
+| --- | --- | --- | --- |
+| Race | Solo at Newport, laps, rivals (state "first version") | Friends, Time Trial, passing the phone | Circuit choice, swipe, map cards |
+| Cups | hidden | Full Tour, own cup, saved tour | Pacific, Frontier and Fleet Cup, challenges |
+| Garage | Name and paint | Best laps | Medals, badges, locked paints |
+| Tutorial | – | Offered at first launch, later in Settings | – |
+
+**Rules it would change (only if chosen; `AGENTS.md` is edited in a later PM turn):** setup sections numbered with the race format first → no setup page, tournaments under Cups; gear on Home and race setup → gear on Race, Cups and Garage; the Home key-art rotation → the live circuit; one compact rail (side or bottom) while drawing → Home and Start again in the upper corners, buttons at the bottom or right after the line; race screens "keep copy and positions" → the strip above, Pause in the upper right corner. **Unchanged:** all other rules, among them Home exactly once per screen, 44-point controls, 16-point form text, safe areas, touch ownership, pad sizes and seats, player numbers, fixed drawing camera, minimal circuit cards, no driving advice, no shortcut hints, the three direct result actions, tournament save safeguards and spoken labels.
+
+**Checked:** `node check.mjs` in `redesign/`: 19 screens on 3 iPhones, upright and sideways, normal and large text (228 layouts), and 1,347 pieces of text for contrast; `node walk.mjs`: every step tapped at two page widths. On this PC's Chrome only, not on an iPhone and not in Unity.
+
+**Still to design if chosen:** first launch and tutorial, the steps of a cup (intro, standings, final), discard question, medals, badges and best-lap lists, touch test, error screen, long names, ties and photo finishes. The gantry over Newport's start line is left out of the menu view, because it would cross the picture; the Unity camera or that object must do the same. In the mockup the cars on the circuit keep their colours when the paint changes, and only Newport can be driven.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 

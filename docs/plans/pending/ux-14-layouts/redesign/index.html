@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadster Race new design</title>
+<meta name="claude:search" content="A clickable phone mockup of a complete new look for Roadster Race, a phone racing game where you draw your racing line with a finger. Tap through the menus, draw a line, race and see the results, upright or sideways, and compare each screen with the approved version. Full-screen race scenes, wide bold letters, one red button. Also: UI prototype, redesign, app menu.">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="page.css"></head>
+<body>
+<section id="try">
+  <div id="words"><h1>Roadster Race, a new design</h1><p>This phone works. Tap Draw, then draw a lap with your finger or mouse.</p>
+    <div class="row-ctl"><button class="ctl" id="turn" type="button" aria-pressed="false">Sideways</button><button class="ctl" id="compare" type="button" aria-pressed="false">Compare with approved</button><button class="ctl" id="full" type="button">Fill my screen</button><button class="ctl" id="text" type="button" aria-pressed="false">Large text</button><label><span hidden>Phone</span><select class="ctl" id="device" aria-label="Phone"></select></label></div>
+    <h2 id="name"></h2><p id="note"></p></div>
+  <div id="stage"><div id="pair"><figure><div class="fit" id="fit"></div><figcaption id="cap" hidden>New design</figcaption></figure><figure id="old" hidden><div class="fit" id="oldfit"></div><figcaption>Approved</figcaption></figure></div><p id="say" role="status"></p></div>
+</section>
+<section id="all"><h2>All the new screens</h2><p>Tap one to open it in the phone above. Names, times and medals are examples.</p><div class="thumbs" id="thumbs"></div></section>
+<section id="map"><h2>Three places instead of a long setup page</h2>
+  <div class="places3"><div><h3>Race</h3><ul><li>The next race<span>Circuit, who races, laps, rivals</span></li><li>Solo<span>In the first Unity version, at Newport</span></li><li>Friends and Time Trial<span>Next version, with the tutorial</span></li><li>All ten circuits<span>Later version</span></li></ul></div>
+  <div><h3>Cups</h3><ul><li>Your saved tour<span>Always first, one tap to go on</span></li><li>Full Tour and your own cup<span>Next version</span></li><li>Pacific, Frontier and Fleet Cup<span>Later version</span></li><li>Challenges<span>Later version</span></li></ul></div>
+  <div><h3>Garage</h3><ul><li>Your name and paint<span>In the first Unity version</span></li><li>Medals, badges and rewards<span>Later version</span></li><li>Best laps<span>Next version, with Time Trial</span></li></ul></div></div>
+  <h3>Taps until you can draw</h3><div class="taps" id="taps"></div>
+</section>
+<section id="why"><h2>What the best games taught me</h2><div class="lessons">
+  <div><h3>Show the game, not a menu</h3><p>The strongest main menus put their own world on the whole screen behind a few big words. Here the menu is the starting grid, and tapping Draw flies you up to the drawing view.</p><p class="src">Seen in Hades, Overwatch 2, Spider-Man 2 and Need for Speed Heat. <a href="https://territorystudio.com/project/need-for-speed/">Need for Speed: “an image led front end”</a></p></div>
+  <div><h3>Use what only your game has</h3><p>The approved style, dark blue with slanted plates, looks a lot like Asphalt. Nobody else has a line that you draw. So the line marks where you are, explains the three ways to race and shows progress.</p><p class="src"><a href="https://interfaceingame.com/screenshots/asphalt-9-legends-race-end-leaderboard/">Asphalt 9 results</a>, <a href="https://www.gamesradar.com/games/jrpg/the-lead-ui-designer-on-metaphor-refantazio-had-never-designed-for-a-game-before-he-just-rolled-up-and-made-some-of-the-best-ui-ive-ever-seen-in-a-jrpg">Metaphor’s UI designer</a></p></div>
+  <div><h3>Play first</h3><p>One clear button starts the next race with your last choices. Everything else is optional.</p><p class="src"><a href="https://www.nintendo.com/en-gb/News/2025/May/Ask-the-Developer-Vol-18-Mario-Kart-World-Chapter-4-2832777.html">Mario Kart World: “get started right away”</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/designing-for-games.md">Apple on games</a></p></div>
+  <div><h3>Group things, and repeat one pattern</h3><p>Asphalt 8 grew too complicated and was rebuilt around one play hub. Here every choice works the same way: white means chosen, red means go.</p><p class="src"><a href="https://www.gameloft.com/blog/players/modernizing-asphalt-8-airborne-uiux">Gameloft on Asphalt 8</a></p></div>
+  <div><h3>Few typefaces, big letters</h3><p>Players mocked Marathon for its many typefaces. This design uses one family, Archivo: extra wide for names, plain for the rest, and never below 14 points.</p><p class="src"><a href="https://www.gamesradar.com/games/fps/the-first-ever-fontslop-game-marathon-players-are-already-sick-of-looking-at-the-upcoming-bungie-shooters-eye-sore-ui">Marathon’s “fontslop”</a>, <a href="https://developer.apple.com/design/human-interface-guidelines/typography.md">Apple on type</a></p></div>
+  <div><h3>Quick, quiet movement</h3><p>A press takes 0.12 seconds, a sheet 0.26, the flight to the drawing view 0.7. With Reduce Motion on, screens change without moving.</p><p class="src"><a href="https://nngroup.com/articles/animation-duration">Nielsen Norman Group on timing</a>, <a href="https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/">Apple Design Awards 2026</a></p></div>
+</div></section>
+<div id="cover" hidden><div id="big"></div><button class="ctl" id="leave" type="button" aria-label="Leave full screen">×</button></div>
+<script src="config.js"></script><script src="lines.js"></script><script src="app.js"></script><script src="page.js"></script>
+</body></html>

@@ -1,0 +1,180 @@
+/* UX-14.5 redesign. Every size is in points. Only flat colours, picture gradients, rounded corners, moves and fades, so both UI frameworks of Unity can build it. */
+@font-face { font-family: "Archivo Wide"; font-weight: 800; src: url(fonts/ArchivoWide-ExtraBold.ttf) }
+@font-face { font-family: Archivo; font-weight: 600; src: url(fonts/Archivo-SemiBold.ttf) }
+@font-face { font-family: Archivo; font-weight: 500; src: url(fonts/Archivo-Medium.ttf) }
+:root { --ink: #11151a; --ink-2: #1d232a; --ink-3: #2c343d; --chalk: #f7f4ed; --soft: #c3cad1; --go: #d81f33; --go-deep: #ab1526; --slow: #ff4c48; --mid: #ffd15a; --fast: #4ce879; --glass: rgba(30, 37, 45, .93); --edge: rgba(255, 255, 255, .14) }
+.phone { position: relative; width: var(--w); height: var(--h); overflow: hidden; background: var(--ink); color: var(--chalk); font: 500 calc(16px * var(--ts))/1.3 Archivo, sans-serif; border-radius: 52px; user-select: none; -webkit-tap-highlight-color: transparent; text-align: left }
+.phone[data-hw="0"] { border-radius: 0 }
+.phone * { box-sizing: border-box; margin: 0 }
+.phone button, .phone input { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation }
+.phone button:focus-visible, .phone input:focus-visible { outline: 3px solid var(--mid); outline-offset: 2px }
+.wide { font: 800 calc(24px * var(--td))/1 "Archivo Wide", Archivo, sans-serif; letter-spacing: -.02em }
+.small { font-size: calc(14px * var(--ts)); color: var(--soft) }
+.strong { font-weight: 600 }
+.icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; flex: none; display: block }
+
+/* The world: the circuit itself, always behind the menus */
+.world, .world img, .world svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.world img { object-fit: cover; object-position: 50% 42% }
+.world img.in { animation: appear .32s ease-out }
+.drift .world img { animation: drift 26s ease-in-out infinite alternate }
+.shade { position: absolute; inset: 0; pointer-events: none }
+.shade.menu { background: linear-gradient(rgba(10, 14, 18, .86), rgba(10, 14, 18, .68) 27%, rgba(10, 14, 18, 0) 43%, rgba(10, 14, 18, 0) 58%, rgba(10, 14, 18, .7) 80%, rgba(10, 14, 18, .92)) }
+.land .shade.menu { background: linear-gradient(rgba(10, 14, 18, .84), rgba(10, 14, 18, .46) 34%, rgba(10, 14, 18, 0) 54%, rgba(10, 14, 18, .72) 88%) }
+.shade.page { background: rgba(12, 16, 20, .8) }
+.shade.sheeted { background: rgba(10, 14, 18, .55) }
+.shade.finish { background: linear-gradient(rgba(10, 14, 18, .5), rgba(10, 14, 18, 0) 16%, rgba(10, 14, 18, 0) 42%, rgba(10, 14, 18, .82) 62%, rgba(10, 14, 18, .92)) }
+.land .shade.finish { background: linear-gradient(90deg, rgba(10, 14, 18, .93), rgba(10, 14, 18, .86) 40%, rgba(10, 14, 18, 0) 62%) }
+
+.ui { position: absolute; inset: var(--st) var(--sr) var(--sb) var(--sl); display: flex; flex-direction: column; gap: 12px; min-height: 0 }
+.grow { flex: 1; min-height: 0 }
+.row { display: flex; gap: 8px; align-items: center }
+.scroll { overflow-y: auto; scrollbar-width: none; overscroll-behavior: contain }
+.scroll::-webkit-scrollbar { display: none }
+
+/* Buttons */
+.round { width: 48px; height: 48px; border-radius: 50%; background: var(--glass) !important; display: grid; place-items: center; flex: none }
+.pill { min-height: 52px; border-radius: 30px; background: var(--glass) !important; padding: 0 22px !important; display: flex; align-items: center; justify-content: center; gap: 10px; font-weight: 600 !important; font-size: calc(17px * var(--ts)) !important; line-height: 1.15 !important; text-align: center }
+.phone .chalk { background: var(--chalk) !important; color: var(--ink) }
+.phone .go { background: var(--go) !important; color: #fff; min-height: 72px; border-radius: 36px; padding: 0 26px !important; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex: 1; font: 800 calc(28px * var(--td))/1 "Archivo Wide", Archivo, sans-serif; letter-spacing: -.02em; text-align: left }
+.phone .go .icon { width: 30px; height: 30px; stroke-width: 3 }
+.phone button { transition: transform .12s ease-out }
+.phone button:active { transform: scale(.96) }
+.phone .go:active { background: var(--go-deep) !important }
+
+/* Top bar */
+.bar-top { display: flex; align-items: center; gap: 2px; min-height: 48px }
+.bar-top .logo { width: 50px; height: 32px; object-fit: contain; object-position: 0 50%; margin-right: 8px; flex: none }
+.tab { min-height: 48px; padding: 0 12px !important; font-weight: 600 !important; font-size: calc(18px * var(--td)) !important; position: relative; color: var(--chalk) }
+.tab[aria-current=page]::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 5px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--fast), var(--mid)) }
+.bar-top .round { margin-left: auto }
+.page-top { display: flex; align-items: center; gap: 12px; min-height: 48px }
+.page-top h1 { font-size: calc(34px * var(--td)); flex: 1 }
+
+/* Home */
+.place { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px }
+.place h1 { font-size: calc(48px * var(--td)); line-height: .94 }
+.place p { margin-top: 10px; font-weight: 600; font-size: calc(17px * var(--ts)) }
+.phone .map-button { width: 104px; flex: none; text-align: center; position: relative }
+.map-button img { width: 104px; height: 104px; border-radius: 22px; object-fit: cover; display: block; box-shadow: 0 0 0 3px var(--chalk) }
+.map-button span { position: absolute; inset: auto 0 0; padding: 22px 4px 8px; border-radius: 0 0 22px 22px; background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, .9) 52%); font-weight: 600; font-size: calc(15px * var(--ts)); line-height: 1.1 }
+.turns { display: flex; justify-content: space-between; margin: 0 -6px }
+.modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
+.phone .mode { min-height: 122px; border-radius: 24px; background: var(--glass); display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 14px 14px 13px !important; font-weight: 600; font-size: calc(18px * var(--td)); line-height: 1.05; text-align: left }
+.phone .mode[aria-pressed=true] { background: var(--chalk); color: var(--ink) }
+.mode svg { width: 100%; height: 54px; overflow: visible }
+.launch { display: flex; gap: 8px }
+.phone .options { min-height: 72px; border-radius: 36px; background: var(--glass); padding: 0 20px !important; text-align: left; font-weight: 600; font-size: calc(16px * var(--ts)); line-height: 1.2; min-width: 138px; display: flex; align-items: center; gap: 12px }
+.resume { display: flex; align-items: center; gap: 14px; border-radius: 24px; background: var(--glass) !important; padding: 12px 18px !important; text-align: left; width: 100%; min-height: 64px }
+.resume .words { flex: 1 }
+.stops { display: flex; align-items: center; margin-top: 9px }
+.stops i { width: 11px; height: 11px; border-radius: 50%; background: var(--ink-3); flex: none; box-shadow: 0 0 0 2px var(--soft) inset }
+.stops i.done { background: var(--fast); box-shadow: none } .stops i.next { background: var(--chalk); box-shadow: 0 0 0 4px rgba(255, 255, 255, .25) }
+.stops b { height: 3px; flex: 1; background: var(--ink-3) } .stops b.done { background: var(--fast) }
+.land .modes { grid-template-columns: repeat(3, 108px) } .land .mode { min-height: 92px; padding: 11px 12px !important; font-size: calc(16px * var(--td)) } .land .mode svg { height: 34px }
+.land .foot { display: flex; align-items: flex-end; gap: 10px } .land .foot .launch { flex: 1; justify-content: flex-end } .land .foot .launch .go { flex: 0 1 236px; min-height: 76px } .land .options { min-height: 76px }
+.land .place h1 { font-size: calc(40px * var(--td)) } .land .map-button, .land .map-button img { width: 88px } .land .map-button img { height: 88px }
+.land .place p { margin-top: 6px } .land .ui { gap: 8px } .land .turns { justify-content: flex-start; gap: 8px; margin: 8px 0 0 }
+
+/* Sheets */
+.sheet { background: var(--ink); border-radius: 32px; padding: 20px; display: flex; flex-direction: column; gap: 14px; max-height: 100% }
+.port .ui.low { inset: var(--st) 8px 8px; justify-content: flex-end } .port .ui.low .sheet { padding-bottom: max(20px, calc(var(--sb) - 4px)); border-radius: 32px 32px 44px 44px }
+.land .ui.low { flex-direction: row; justify-content: flex-end; align-items: flex-end } .land .sheet { width: 430px; padding: 14px 18px; gap: 10px }
+.sheet h1 { font-size: calc(28px * var(--td)); flex: 1 }
+.sheet h2, .group-title { font: 600 calc(15px * var(--ts))/1.2 Archivo, sans-serif; color: var(--soft) }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px }
+.phone .seg button { min-height: 52px; border-radius: 18px; background: var(--ink-2); font-weight: 600; font-size: calc(17px * var(--ts)); display: grid; place-items: center }
+.phone .seg button[aria-pressed=true] { background: var(--chalk); color: var(--ink) }
+.land .seg button { min-height: 46px }
+.switch-row { display: flex; align-items: center; gap: 12px; min-height: 56px; width: 100%; background: var(--ink-2) !important; border-radius: 18px; padding: 8px 16px !important; text-align: left; font-weight: 600 !important }
+.switch-row > span { flex: 1 } .switch-row small { display: block; font-weight: 500; font-size: calc(14px * var(--ts)); color: var(--soft) }
+.switch { width: 54px; height: 32px; border-radius: 16px; background: var(--ink-3); position: relative; flex: none } .switch::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--soft); transition: transform .15s ease-out }
+.switch.on { background: var(--fast) } .switch.on::after { transform: translateX(22px); background: var(--ink) }
+.player { display: flex; align-items: center; gap: 10px; background: var(--ink-2); border-radius: 18px; padding: 4px 6px 4px 10px; min-height: 54px }
+.badge { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 16px; background: var(--paint); color: var(--on); flex: none }
+.player input { flex: 1; min-width: 0; min-height: 46px; font-weight: 600; font-size: max(16px, calc(17px * var(--ts))); cursor: text }
+.player .small { white-space: nowrap }
+.phone .dot { width: 46px; height: 46px; display: grid; place-items: center; flex: none } .dot i { width: 30px; height: 30px; border-radius: 50%; background: var(--paint); box-shadow: 0 0 0 2px var(--ink-2), 0 0 0 4px var(--soft) }
+
+/* Circuits, cups, garage */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 4px 4px 12px; margin: 0 -4px }
+.land .grid { grid-template-columns: repeat(4, 1fr) }
+.phone .card { position: relative; height: 178px; border-radius: 26px; overflow: hidden; text-align: left; display: flex; align-items: flex-end }
+.land .card { height: 150px }
+.card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 38% }
+.card span { position: relative; width: 100%; padding: 34px 14px 12px; background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, .88) 56%); font-weight: 600; font-size: calc(17px * var(--ts)); line-height: 1.15 }
+.card small { display: block; font-weight: 500; font-size: calc(14px * var(--ts)); margin-top: 3px }
+.card[aria-pressed=true] { box-shadow: 0 0 0 4px var(--chalk) }
+.cup { background: var(--glass) !important; border-radius: 26px; padding: 14px !important; width: 100%; text-align: left; display: flex; align-items: center; gap: 14px }
+.trio { display: flex; flex: none } .trio img { width: 62px; height: 62px; border-radius: 50%; object-fit: cover; object-position: 50% 40%; box-shadow: 0 0 0 3px var(--ink) } .trio img + img { margin-left: -16px }
+.cup b { font: 800 calc(19px * var(--td))/1.1 "Archivo Wide", Archivo, sans-serif; letter-spacing: -.02em; display: block } .cup .words { flex: 1; min-width: 0 } .cup .small { display: block; margin-top: 4px }
+.feature { background: var(--chalk) !important; color: var(--ink); border-radius: 30px; padding: 18px !important; display: flex; flex-direction: column; gap: 14px } .feature .small { color: #4a545d } .feature h2 { font-size: calc(28px * var(--td)) } .feature .stops i { background: #fff; box-shadow: 0 0 0 2px #7b858e inset } .feature .stops b { background: #c9ccc9 } .feature .stops .done { background: #1d9b55 } .feature .stops i.done { box-shadow: none } .feature .stops i.next { background: var(--go); box-shadow: 0 0 0 4px rgba(216, 31, 51, .22) }
+.list { display: flex; flex-direction: column; gap: 8px } .land .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start } .port .columns { display: flex; flex-direction: column; gap: 16px }
+.stage { position: absolute; inset: 0; background: radial-gradient(120% 60% at 50% 34%, var(--paint), var(--deep) 78%) } .stage svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.world .stage .car { inset: auto; left: 50%; top: 18%; width: 100%; height: auto; translate: -50% 0; object-fit: contain; animation: none; -webkit-mask-image: linear-gradient(#000 86%, transparent); mask-image: linear-gradient(#000 86%, transparent) } .port .stage.flat .car { top: 27% } .land .stage .car { left: 27%; top: 27%; width: 50% }
+.garage { background: var(--ink); border-radius: 32px; padding: 18px; display: flex; flex-direction: column; gap: 14px } .port .garage { margin: 0 -8px calc(8px - var(--sb)); padding-bottom: max(18px, var(--sb)); border-radius: 32px 32px 44px 44px }
+.land .half { display: flex; justify-content: flex-end; flex: 1; min-height: 0 } .land .garage { width: 392px; padding: 14px 16px; gap: 10px }
+.name { display: flex; align-items: center; gap: 10px } .name input { flex: 1; min-width: 0; min-height: 48px; font: 800 calc(30px * var(--td))/1 "Archivo Wide", Archivo, sans-serif; letter-spacing: -.02em }
+.paints { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px }
+.phone .paint { min-height: 52px; border-radius: 18px; background: var(--paint); position: relative; display: grid; place-items: center; color: var(--on) } .paint[aria-pressed=true] { box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px var(--chalk) } .phone .paint[data-lock] { opacity: .55 } .land .paint { min-height: 44px }
+.track-bar { height: 10px; border-radius: 5px; background: var(--ink-3); overflow: hidden } .track-bar i { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--fast), var(--mid)) }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .phone .tile { background: var(--ink-2); border-radius: 20px; padding: 12px 14px !important; text-align: left; min-height: 64px } .tile b { display: block; font: 800 calc(21px * var(--td))/1.1 "Archivo Wide", Archivo, sans-serif } .tile .small { display: block; margin-top: 3px }
+
+/* Drawing and racing */
+.board { position: absolute } .world .board img { object-fit: fill; animation: none }
+.redraw { min-height: 72px !important; border-radius: 36px !important } .column { position: absolute; right: 0; bottom: 0; width: 150px; display: flex; flex-direction: column; gap: 8px } .column .redraw { min-height: 52px !important } .column .go { flex: none; padding: 0 20px !important } .column .float { font-size: calc(15px * var(--ts)); padding: 12px 14px } .short.land .column { width: 116px } .short.land .column .go { min-height: 60px; font-size: 22px; padding: 0 14px !important; gap: 4px } .land .who-pill { margin-left: auto }
+.float { background: var(--glass); border-radius: 22px; padding: 12px 16px; display: flex; gap: 12px; align-items: center; font-weight: 600; line-height: 1.3 }
+.strip { display: flex; align-items: center; gap: 8px } .strip > :last-child:not(:first-child) { margin-left: auto }
+.timing { background: var(--glass); border-radius: 26px; min-height: 52px; padding: 0 18px; display: flex; align-items: center; gap: 18px; font-weight: 600; font-size: calc(17px * var(--ts)); white-space: nowrap } .timing b { font: 800 calc(24px * var(--td))/1 "Archivo Wide", Archivo, sans-serif } .timing small { font-size: calc(14px * var(--ts)); color: var(--soft) }
+.pads { position: absolute; right: 0; bottom: 0; display: flex; align-items: flex-end; gap: 12px } .pads.bl { right: auto; left: 0; flex-direction: row-reverse } .pads.tr, .pads.tl { bottom: auto; top: 0; rotate: 180deg; flex-direction: row-reverse } .pads.tl { right: auto; left: 0; flex-direction: row }
+.land .pads { flex-direction: column; align-items: center; gap: 8px }
+.center { position: absolute; top: 0; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 10px } .port .center { top: 92px }
+.who-pill { background: var(--glass); border-radius: 26px; min-height: 48px; padding: 0 18px 0 8px; display: flex; align-items: center; gap: 10px; font-weight: 600 }
+.phone .pad { border-radius: 50%; display: grid; place-content: center; text-align: center; font-weight: 600; font-size: 14px; line-height: 1.1; background: conic-gradient(#fff var(--fill), rgba(255, 255, 255, .28) 0); padding: 0 !important; position: relative; isolation: isolate; color: #fff } .pad::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: var(--paint); z-index: -1 } .pad[data-wait]::before { background: var(--ink-2) }
+.pad.thrust { width: 73.6px; height: 73.6px } .pad.hop { width: 66px; height: 66px }
+.stroke-under { fill: none; stroke: var(--ink); stroke-width: 14; stroke-linecap: round; stroke-linejoin: round } .finger { fill: #fff; stroke: var(--ink); stroke-width: 4 }
+
+/* Results */
+.end h1 { font-size: calc(46px * var(--td)); line-height: .96 } .land .end h1 { font-size: calc(34px * var(--td)) }
+.end { justify-content: flex-end } .land .end { justify-content: flex-start; width: 452px; max-width: 56% }
+.places { display: flex; flex-direction: column; gap: 5px }
+.placing { display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 0 14px 0 16px; background: var(--glass); border-radius: 16px; font-weight: 600; font-size: calc(17px * var(--ts)) } .placing.first { background: var(--chalk); color: var(--ink) }
+.placing b { font: 800 calc(20px * var(--td))/1 "Archivo Wide", Archivo, sans-serif; width: 20px; flex: none } .placing .badge { width: 26px; height: 26px; font-size: 14px } .placing .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .placing .gap { font-weight: 500; font-size: calc(14px * var(--ts)); color: var(--soft) } .placing.first .gap { color: #4a545d }
+.placing time { min-width: 5.2em; text-align: right }
+.laps { display: grid; grid-template-columns: 3.6em repeat(4, 1fr); gap: 5px; font-weight: 600; font-size: calc(15px * var(--ts)) } .laps > * { min-height: 42px; border-radius: 12px; background: var(--glass); display: grid; place-items: center } .laps .key { background: none } .laps .best { background: var(--chalk); color: var(--ink) }
+.land .end .placing { min-height: 42px } .land .end .go { min-height: 62px } .land .laps > * { min-height: 40px }
+
+.turn { display: flex; flex-direction: column; gap: 6px } .turn h1 { font-size: calc(58px * var(--td)); line-height: .94; overflow-wrap: anywhere } .turn p { font-weight: 600; font-size: calc(20px * var(--ts)) } .turn .badge { width: 54px; height: 54px; font-size: 26px; background: var(--ink); color: var(--chalk); margin-bottom: 8px }
+.stage.flat { background: var(--paint) } .on-paint { color: var(--on) } .on-paint .go { background: var(--ink) !important } .on-paint .round, .on-paint .pill { color: var(--chalk) }
+.tour .world img { scale: 1.12; translate: 0 -6% }
+.record { font-size: calc(76px * var(--td)); line-height: .9 } .land .end .record { font-size: calc(54px * var(--td)) }
+
+.phone .new-lines { min-height: 72px; border-radius: 36px; flex: none; width: 128px; padding: 0 14px !important } .land .new-lines { min-height: 62px }
+
+/* Small phones and large text */
+.short.land .end { gap: 6px } .short.land .end .placing { min-height: 38px } .short.land .end .places { gap: 4px } .short.land .end .seg button { min-height: 44px } .short.land .end .go, .short.land .end .new-lines { min-height: 56px } .short.port .launch .go { font-size: calc(26px * var(--td)); padding: 0 20px !important } .short.port .new-lines { width: 116px; padding: 0 10px !important }
+.short.port .end { gap: 8px } .short.port .end h1 { font-size: calc(38px * var(--td)) } .short.port .end .placing { min-height: 42px } .short.port .end .seg button { min-height: 46px } .short.port:has(.shade.finish) .world img { object-position: 50% 78% }
+.short.land .turn { max-width: 300px } .short.land .turn + .launch { max-width: 300px } .short.land .stage.flat .car { width: 46%; left: 26%; top: 30% } .short.land .on-paint.half > div { width: 300px !important } .short.land .turn h1 { font-size: 46px }
+.short.port .place h1 { font-size: calc(40px * var(--td)) } .short.port .mode { min-height: 98px; padding: 11px 12px !important } .short.port .mode svg { height: 38px } .short.port .go, .short.port .options { min-height: 64px } .short.port .map-button, .short.port .map-button img { width: 84px } .short.port .map-button img { height: 84px }
+.short.port .ui { gap: 10px } .short.port .bar-top .logo { width: 42px; margin-right: 2px } .short.port .tab { padding: 0 9px !important }
+.short.land .modes { grid-template-columns: repeat(3, 92px) } .short.land .mode { min-height: 80px } .short.land .mode svg { height: 26px } .short.land .launch .go, .short.land .options { min-height: 66px } .short.land .options { min-width: 0; padding: 0 16px !important } .short.land .foot { gap: 8px }
+.big .tab { padding: 0 8px !important } .big .bar-top .logo { width: 40px; margin-right: 2px } .big .go { font-size: 30px } .big .options { min-width: 0 } .big .options .icon { display: none } .big .trio img { width: 48px; height: 48px }
+.big.port .place h1 { font-size: 46px } .big.port.short .place h1 { font-size: 38px } .big.land .place h1 { font-size: 40px } .big .end h1 { font-size: 40px } .big.land .end h1 { font-size: 32px } .big .page-top h1 { font-size: 36px } .big .garage .name input { font-size: 30px }
+.phone .mode { overflow: hidden }
+
+.big.port .placing .gap { display: none } .big.short.land .mode { font-size: 15.5px } .big.short.land .placing .gap { display: none } .big.short.land .end .placing { min-height: 36px } .big.short.land .end { gap: 4px } .big.short.land .end .go, .big.short.land .end .new-lines { min-height: 52px } .big.short.port .launch .go { font-size: 24px; padding: 0 16px !important; gap: 6px } .big.short.port .new-lines { font-size: 18px !important }
+
+/* The iPhone's own parts */
+.hw i { position: absolute; background: #000; border-radius: 20px } .hw b { position: absolute; background: #fff; border-radius: 3px; opacity: .9 } .hw { position: absolute; inset: 0; pointer-events: none; z-index: 9 }
+
+/* Motion: quick, ease-out, only moves and fades */
+@keyframes appear { from { opacity: 0 } }
+@keyframes drift { from { transform: scale(1) } to { transform: scale(1.06) translate(-1%, 1%) } }
+@keyframes rise { from { opacity: 0; transform: translateY(28px) } }
+@keyframes up { from { transform: translateY(100%) } }
+@keyframes aside { from { transform: translateX(110%) } }
+.enter .bar-top, .enter .page-top, .enter .strip { animation: appear .2s ease-out } .enter .place, .enter .modes, .enter .launch, .enter .resume, .enter .list > *, .enter .grid, .enter .garage, .enter .end > * { animation: rise .26s cubic-bezier(.2, .8, .2, 1) both } .enter .launch { animation-delay: .05s } .enter .placing { animation: rise .24s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * .05s) }
+.port .enter.low .sheet { animation: up .26s cubic-bezier(.2, .8, .2, 1) } .land .enter.low .sheet { animation: aside .26s cubic-bezier(.2, .8, .2, 1) }
+.leave { transition: opacity .16s, transform .22s ease-in; opacity: 0; transform: translateY(36px) }
+@media (prefers-reduced-motion: reduce) { .phone *, .phone { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important } .drift .world img { animation: none } }
+.column .go { justify-content: center !important } .column .go .icon { display: none !important }

@@ -1,0 +1,1270 @@
+[
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-solo-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 37,
+"side": 9,
+"up": 26
+},
+"look": {
+"ahead": 8,
+"side": -0.6,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9
+],
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-friends-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 37,
+"side": 9,
+"up": 26
+},
+"look": {
+"ahead": 8,
+"side": -0.6,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9,
+5.6,
+-1.9,
+-5.6
+],
+"apart": 1,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#e8edf0",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-trial-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 37,
+"side": 9,
+"up": 26
+},
+"look": {
+"ahead": 8,
+"side": -0.6,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+9,
+-1.9
+]
+],
+"ghost": 1,
+"offsets": [
+1.9
+],
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "race-p",
+"w": 440,
+"h": 956,
+"at": 0.2,
+"eye": {
+"back": 26,
+"side": 0,
+"up": 52
+},
+"look": {
+"ahead": 10,
+"side": 0,
+"up": 0
+},
+"cars": [
+[
+4,
+1.6,
+24
+],
+[
+-3,
+-1.4,
+23
+],
+[
+-9,
+2.2,
+22
+],
+[
+-15,
+-2.6,
+22
+]
+],
+"points": true,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "win-p",
+"w": 440,
+"h": 956,
+"cars": [
+[
+3,
+1.2
+],
+[
+-9,
+-3.4
+],
+[
+-15,
+4.4
+],
+[
+-21,
+-2
+]
+],
+"line": false,
+"eye": {
+"back": -20,
+"side": 10,
+"up": 7.6
+},
+"look": {
+"ahead": 0,
+"side": -0.7,
+"up": -4.2
+},
+"fov": 0.85,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "draw-p",
+"w": 440,
+"h": 956,
+"fixed": true,
+"cars": [
+[
+0,
+40
+]
+],
+"line": false,
+"points": true,
+"gantry": true
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-solo-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9
+],
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-friends-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9,
+5.6,
+-1.9,
+-5.6
+],
+"apart": 1,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#e8edf0",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "home-trial-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+9,
+-1.9
+]
+],
+"ghost": 1,
+"offsets": [
+1.9
+],
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "race-l",
+"w": 956,
+"h": 440,
+"at": 0.2,
+"eye": {
+"back": 20,
+"side": 0,
+"up": 44
+},
+"look": {
+"ahead": 10,
+"side": 0,
+"up": 0
+},
+"cars": [
+[
+4,
+1.6,
+24
+],
+[
+-3,
+-1.4,
+23
+],
+[
+-9,
+2.2,
+22
+],
+[
+-15,
+-2.6,
+22
+]
+],
+"points": true,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "win-l",
+"w": 956,
+"h": 440,
+"cars": [
+[
+3,
+1.2
+],
+[
+-9,
+-3.4
+],
+[
+-15,
+4.4
+],
+[
+-21,
+-2
+]
+],
+"line": false,
+"eye": {
+"back": -17,
+"side": 7,
+"up": 5.4
+},
+"look": {
+"ahead": -3,
+"side": 6.5,
+"up": 0
+},
+"fov": 0.75,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "draw-l",
+"w": 1096,
+"h": 440,
+"fixed": true,
+"cars": [
+[
+0,
+40
+]
+],
+"line": false,
+"points": true,
+"gantry": true
+},
+{
+"circuit": "orbital-launchyard",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#d5e4ea",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-orbital-launchyard-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "orbital-launchyard",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#d5e4ea",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-orbital-launchyard-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "golden-gate",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#a9d3e3",
+"at": 0.5,
+"hide": "gantry|banner|start-light",
+"name": "venue-golden-gate-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "golden-gate",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#a9d3e3",
+"at": 0.5,
+"hide": "gantry|banner|start-light",
+"name": "venue-golden-gate-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "santa-monica",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#f2c89b",
+"at": 0.12,
+"hide": "gantry|banner|start-light",
+"name": "venue-santa-monica-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "santa-monica",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#f2c89b",
+"at": 0.12,
+"hide": "gantry|banner|start-light",
+"name": "venue-santa-monica-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "canyon-south-rim",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#f3cf9c",
+"at": 0.37,
+"hide": "gantry|banner|start-light",
+"name": "venue-canyon-south-rim-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "canyon-south-rim",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#f3cf9c",
+"at": 0.37,
+"hide": "gantry|banner|start-light",
+"name": "venue-canyon-south-rim-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "la-nights",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#141c30",
+"at": 0.25,
+"hide": "gantry|banner|start-light",
+"name": "venue-la-nights-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "la-nights",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#141c30",
+"at": 0.25,
+"hide": "gantry|banner|start-light",
+"name": "venue-la-nights-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "snowy-tahoe",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#cfe4f0",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-snowy-tahoe-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "snowy-tahoe",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#cfe4f0",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-snowy-tahoe-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "capitan-yosemite",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#bcd9e2",
+"at": 0.12,
+"hide": "gantry|banner|start-light",
+"name": "venue-capitan-yosemite-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "capitan-yosemite",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#bcd9e2",
+"at": 0.12,
+"hide": "gantry|banner|start-light",
+"name": "venue-capitan-yosemite-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "san-diego-fleet",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#9fd0e0",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-san-diego-fleet-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "san-diego-fleet",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#9fd0e0",
+"at": 0,
+"hide": "gantry|banner|start-light",
+"name": "venue-san-diego-fleet-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"circuit": "lax",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#b9d4e2",
+"at": 0.25,
+"hide": "gantry|banner|start-light",
+"name": "venue-lax-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 31,
+"side": 12,
+"up": 21
+},
+"look": {
+"ahead": 11,
+"side": 0,
+"up": 0
+}
+},
+{
+"circuit": "lax",
+"dpr": 1.5,
+"paints": [
+"#d51f35"
+],
+"sky": "#b9d4e2",
+"at": 0.25,
+"hide": "gantry|banner|start-light",
+"name": "venue-lax-l",
+"w": 956,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+}
+},
+{
+"name": "map-coastal-launch",
+"circuit": "coastal-launch",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-orbital-launchyard",
+"circuit": "orbital-launchyard",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-golden-gate",
+"circuit": "golden-gate",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-santa-monica",
+"circuit": "santa-monica",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-canyon-south-rim",
+"circuit": "canyon-south-rim",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-la-nights",
+"circuit": "la-nights",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-snowy-tahoe",
+"circuit": "snowy-tahoe",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-capitan-yosemite",
+"circuit": "capitan-yosemite",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-san-diego-fleet",
+"circuit": "san-diego-fleet",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"name": "map-lax",
+"circuit": "lax",
+"w": 420,
+"h": 420,
+"dpr": 1.5,
+"fixed": true,
+"cars": [
+[
+0,
+60
+]
+],
+"offsets": [
+0
+]
+},
+{
+"circuit": "coastal-launch",
+"dpr": 1,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "fly-p",
+"w": 440,
+"h": 956,
+"eye": {
+"back": 37,
+"side": 9,
+"up": 26
+},
+"look": {
+"ahead": 8,
+"side": -0.6,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9
+],
+"gantry": false,
+"fly": 12,
+"line": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 1,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "fly-l",
+"w": 1096,
+"h": 440,
+"eye": {
+"back": 24,
+"side": 9,
+"up": 13
+},
+"look": {
+"ahead": 7,
+"side": -8,
+"up": 0
+},
+"cars": [
+[
+-1,
+1.9
+],
+[
+-1,
+5.6
+],
+[
+-1,
+-1.9
+],
+[
+-1,
+-5.6
+]
+],
+"offsets": [
+1.9
+],
+"gantry": false,
+"fly": 12,
+"line": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "win-trial-p",
+"w": 440,
+"h": 956,
+"cars": [
+[
+3,
+1.2
+]
+],
+"line": false,
+"eye": {
+"back": -20,
+"side": 10,
+"up": 7.6
+},
+"look": {
+"ahead": 0,
+"side": -0.7,
+"up": -4.2
+},
+"fov": 0.85,
+"gantry": false
+},
+{
+"circuit": "coastal-launch",
+"dpr": 2,
+"paints": [
+"#d51f35",
+"#2467d1",
+"#e9b61c",
+"#1d9b63"
+],
+"hide": "gantry|banner|start-light",
+"sky": "#8fcfe0",
+"name": "win-trial-l",
+"w": 956,
+"h": 440,
+"cars": [
+[
+3,
+1.2
+]
+],
+"line": false,
+"eye": {
+"back": -17,
+"side": 7,
+"up": 5.4
+},
+"look": {
+"ahead": -3,
+"side": 6.5,
+"up": 0
+},
+"fov": 0.75,
+"gantry": false
+}
+]
