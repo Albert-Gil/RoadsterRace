@@ -138,21 +138,68 @@ namespace RoadsterRace.Game.Tests
             Assert.Equal(4, Directory.GetFiles(_path).Length);
         }
 
+        private void Put(string name, string text) => File.WriteAllText(Path.Combine(_path, name), text);
+        private string[] Names() => Directory.GetFiles(_path).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+
+        /// <summary>U3.2.8.a.3: "2" is the start of "2.75", and a valid zoom of its own.</summary>
         [Fact]
-        public void AnInterruptedWriteLeavesTheOldOrTheNewText()
+        public void APartlyWrittenFirstSaveIsNeverRead()
         {
+            Directory.CreateDirectory(_path);
+            Put("race-zoom.txt.new", "2");
+            var settings = new GameSettings(new SaveFolder(_path));
+            Assert.Equal(1, settings.ZoomFactor);
+            settings.ZoomFactor = 2.75;
+            Assert.Equal(2.75, new GameSettings(new SaveFolder(_path)).ZoomFactor);
+            Assert.Equal(new[] { "race-zoom.txt" }, Names());
+        }
+
+        /// <summary>Every state in which closing the app can leave the folder, in the order of a write; "" is a missing file.</summary>
+        [Theory]
+        [InlineData("old", "", "", "old")]
+        [InlineData("old", "ne", "", "old")]
+        [InlineData("old", "new", "", "old")]
+        [InlineData("", "new", "old", "old")]
+        [InlineData("new", "", "old", "new")]
+        [InlineData("new", "", "", "new")]
+        [InlineData("", "ne", "old", "old")]
+        [InlineData("", "ne", "", null)]
+        public void AnInterruptedWriteLeavesTheOldOrTheNewText(string file, string next, string old, string kept)
+        {
+            Directory.CreateDirectory(_path);
+            foreach (var (name, text) in new[] { ("a", file), ("a.new", next), ("a.old", old) })
+                if (text != "") Put(name, text);
             var folder = new SaveFolder(_path);
-            Assert.Null(folder.Read("a"));
-            Assert.True(folder.Write("a", "old"));
-            // Closed while the new text was being written: the old one counts.
-            File.WriteAllText(Path.Combine(_path, "a.new"), "ne");
-            Assert.Equal("old", folder.Read("a"));
-            Assert.True(folder.Write("a", "new"));
-            Assert.Equal("new", folder.Read("a"));
-            Assert.Equal(new[] { "a" }, Directory.GetFiles(_path).Select(Path.GetFileName));
-            // Closed in the fallback, between removing the old text and renaming the new one.
-            File.Move(Path.Combine(_path, "a"), Path.Combine(_path, "a.new"));
-            Assert.Equal("new", folder.Read("a"));
+            Assert.Equal(kept, folder.Read("a"));
+            Assert.True(folder.Write("a", "later"));
+            Assert.Equal("later", folder.Read("a"));
+            Assert.Equal(new[] { "a" }, Names());
+        }
+
+        /// <summary>
+        /// Each step of a write fails once: a folder with the name of a file stops it on every system. The last good text stays,
+        /// also when only its second copy is left from an earlier interruption, and the next write works again.
+        /// </summary>
+        [Theory]
+        [InlineData("a", "a.new")]
+        [InlineData("a", "a.old")]
+        [InlineData("a.old", "a.new")]
+        [InlineData("a.old", "a")]
+        public void AFailedWriteKeepsTheLastGoodText(string kept, string blocked)
+        {
+            Directory.CreateDirectory(_path);
+            Put(kept, "good");
+            string obstacle = Path.Combine(_path, blocked);
+            Directory.CreateDirectory(obstacle);
+            var folder = new SaveFolder(_path);
+            Assert.False(folder.Write("a", "never"));
+            Assert.Equal("good", folder.Read("a"));
+            Assert.False(folder.Write("a", "never"));
+            Assert.Equal("good", folder.Read("a"));
+            Directory.Delete(obstacle);
+            Assert.True(folder.Write("a", "better"));
+            Assert.Equal("better", folder.Read("a"));
+            Assert.Equal(new[] { "a" }, Names());
         }
 
         [Fact]

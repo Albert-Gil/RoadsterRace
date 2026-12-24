@@ -5,8 +5,9 @@ using System.Text;
 namespace RoadsterRace.Game.Saves
 {
     /// <summary>
-    /// One small text file per save. A new text replaces the old one whole: closing the app or losing power at any point leaves
-    /// one of the two. Nothing throws: without storage the game goes on with what it has in memory.
+    /// One small text file per save. A new text replaces the old one whole: closing the app at any point leaves one of the two.
+    /// ".new" is a text that may be half written, so nothing reads it; ".old" is the last good text while the new one takes its
+    /// place. Nothing throws: without storage the game goes on with what it has in memory.
     /// </summary>
     public sealed class SaveFolder
     {
@@ -21,40 +22,39 @@ namespace RoadsterRace.Game.Saves
             try
             {
                 string file = Path.Combine(_path, name);
-                // Only the fallback of Write leaves a complete new text without the old one.
-                if (!File.Exists(file)) file += ".new";
+                // Closed in the middle of Write: the last good text has not been replaced yet.
+                if (!File.Exists(file)) file += ".old";
                 // Not File.ReadAllText: it hides a byte order mark, which the web's reader rejects.
                 return File.Exists(file) ? Utf8.GetString(File.ReadAllBytes(file)) : null;
             }
             catch (Exception e) when (IsStorage(e)) { return null; }
         }
 
-        /// <summary>False when the text could not be stored; the old text is then still there.</summary>
+        /// <summary>False when the text could not be stored; the last good text is then still there.</summary>
         public bool Write(string name, string text)
         {
             try
             {
                 Directory.CreateDirectory(_path);
-                string file = Path.Combine(_path, name), next = file + ".new";
+                string file = Path.Combine(_path, name), next = file + ".new", old = file + ".old";
                 using (var stream = new FileStream(next, FileMode.Create, FileAccess.Write, FileShare.None))
                 {
                     byte[] bytes = Utf8.GetBytes(text);
                     stream.Write(bytes, 0, bytes.Length);
                     stream.Flush(true);
                 }
-                if (!File.Exists(file)) File.Move(next, file);
-                else
+                // Without a file, ".old" is the only good text: it stays until the new one is in place.
+                if (File.Exists(file))
                 {
-                    try { File.Replace(next, file, null); }
-                    catch (Exception e) when (IsStorage(e) && File.Exists(next))
-                    {
-                        File.Delete(file);
-                        File.Move(next, file);
-                    }
+                    File.Delete(old);
+                    File.Move(file, old);
                 }
-                return true;
+                File.Move(next, file);
             }
             catch (Exception e) when (IsStorage(e)) { return false; }
+            try { File.Delete(Path.Combine(_path, name + ".old")); }
+            catch (Exception e) when (IsStorage(e)) { } // The new text counts; the next write tries again.
+            return true;
         }
 
         private static bool IsStorage(Exception e) =>

@@ -117,8 +117,20 @@ namespace RoadsterRace.Tests.EditMode
                     Assert.IsTrue(settings.SaveRace());
                     settings.ZoomFactor = 1.2349 + start + 1;
                     settings.Graphics = (GraphicsChoice)(start + 1);
-                    Assert.IsEmpty(Directory.GetFiles(path, "*.new"));
+                    Assert.IsEmpty(Directory.GetFiles(path, "*.new").Concat(Directory.GetFiles(path, "*.old")));
                 }
+                // U3.2.8.a.3: closed while the zoom was being replaced, and before that while it was being written.
+                string zoom = Path.Combine(path, "race-zoom.txt");
+                File.Move(zoom, zoom + ".old");
+                File.WriteAllText(zoom + ".new", "2");
+                var again = new GameSettings(new SaveFolder(path));
+                Assert.AreEqual(4.235, again.ZoomFactor, 1e-12);
+                again.ZoomFactor = 1.5;
+                Assert.AreEqual(1.5, new GameSettings(new SaveFolder(path)).ZoomFactor);
+                Assert.IsEmpty(Directory.GetFiles(path, "*.new").Concat(Directory.GetFiles(path, "*.old")));
+                File.Delete(zoom);
+                File.WriteAllText(zoom + ".new", "2");
+                Assert.AreEqual(1, new GameSettings(new SaveFolder(path)).ZoomFactor);
             }
             finally { Directory.Delete(path, true); }
             Assert.AreEqual(2, RacePreferences.Parse("{\"version\":1,\"laps\":1e999}").Laps);
