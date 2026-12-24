@@ -98,8 +98,12 @@ namespace RoadsterRace.Game.Cameras
         }
 
         /// <summary>Frames every car that still races this frame. The caller owns the buffer.</summary>
-        public void Share(ReadOnlySpan<Vec3> cars, double dtMs) =>
+        public void Share(ReadOnlySpan<Vec3> cars, double dtMs)
+        {
             Aim(RaceCamera.Contain(Frame, RaceCamera.Shared(Frame, cars), cars), Math.Min(LongestFrameMs, dtMs), true);
+            // U3.2.8.a.2: a recovery puts a car elsewhere at once, and the easing would follow too late to show it.
+            Pose = RaceCamera.Contain(Frame, Pose, cars);
+        }
 
         private void Aim(CameraPose goal, double dtMs, bool shared)
         {

@@ -267,6 +267,48 @@ namespace RoadsterRace.Tests.EditMode
             }
         }
 
+        /// <summary>
+        /// U3.2.8.a: the three reviewed races on Unity's own camera, all cars on one phone. Every recorded race runs without
+        /// Unity in dotnet/RoadsterRace.Game.Tests/SharedCameraTests.cs.
+        /// </summary>
+        [Test]
+        public void ARecordedRaceKeepsEveryCarInsideTheCourseArea(
+            [Values("coastal-launch-2p-1l", "canyon-south-rim-2p-1l", "snowy-tahoe-4p-1l")] string id, [Values] bool portrait)
+        {
+            var script = Load(id.Substring(0, id.Length - 6));
+            var race = script.Races.Single(r => r.Id == id);
+            var session = new RaceSession(new RacePlan(script.Track, script.Queries, RaceHost.Plan(script, race), race.Lines.Count, race.Laps, race.GridRotation));
+            foreach (var press in race.Presses) session.Press((int)press.Tick, press.Seat, press.Ability == "hop" ? Ability.Hop : Ability.Thrust);
+            var course = new CourseCamera(_camera, script.Track, script.Queries);
+            var (pixels, safe) = Screen(Phones[Phones.Length - 1], portrait);
+            course.SetScreen(pixels, safe, 3, race.Cars);
+            var area = course.Area;
+            var cars = new Vector3[race.Cars];
+            while (session.Phase == RacePhase.Countdown) session.Advance(1 / 60.0);
+            int checkedCars = 0;
+            while (session.Phase == RacePhase.Racing)
+            {
+                session.Advance(1 / 60.0);
+                int count = 0;
+                for (int seat = 0; seat < race.Cars; seat++)
+                {
+                    if (session.Race.Cars[seat].State.Finished) continue;
+                    var pose = session.Pose(seat);
+                    cars[count++] = new Vector3(pose.X, pose.Y, pose.Z);
+                }
+                if (count == 0) break;
+                course.Share(cars, count, 1 / 60f);
+                for (int i = 0; i < count; i++, checkedCars++)
+                {
+                    var v = _camera.WorldToViewportPoint(cars[i]);
+                    double x = v.x * area.Width, y = v.y * area.Height;
+                    Assert.IsTrue(v.z > 0 && x >= area.Course.Left && x <= area.Width - area.Course.Right && y >= area.Course.Bottom && y <= area.Height - area.Course.Top,
+                        $"tick {session.Tick}: a car at {x:F0}, {y:F0} points");
+                }
+            }
+            Assert.Greater(checkedCars, race.Ticks);
+        }
+
         [Test]
         public void MovingTheCameraAllocatesNothing()
         {

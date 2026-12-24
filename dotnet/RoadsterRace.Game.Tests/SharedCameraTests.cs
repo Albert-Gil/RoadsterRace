@@ -4,7 +4,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using RoadsterRace.Core.Host;
-using RoadsterRace.Core.Vehicle;
 using RoadsterRace.Game.Cameras;
 using Xunit;
 using Xunit.Abstractions;
@@ -12,7 +11,7 @@ using Xunit.Abstractions;
 namespace RoadsterRace.Game.Tests
 {
     /// <summary>
-    /// U3.2.8.a.1: the shared race camera on every recorded race with two or more cars, all of them on one phone. A car counts
+    /// U3.2.8.a.1 and .2: the shared race camera on every recorded race with two or more cars, all of them on one phone. A car counts
     /// as visible inside the course area, without the safe-area insets and the control rails. Projected and searched here without
     /// the code under test.
     /// </summary>
@@ -115,9 +114,28 @@ namespace RoadsterRace.Game.Tests
             return string.Join(" ", spans.Select(s => s.From == s.To ? $"{s.From}" : $"{s.From}-{s.To}"));
         }
 
+        /// <summary>How often the zoom turns round, counting only moves of more than 1%.</summary>
+        private static int Turns(IReadOnlyList<double> distances)
+        {
+            int turns = 0, direction = 0;
+            double high = distances[0], low = high;
+            foreach (double d in distances)
+            {
+                high = Math.Max(high, d);
+                low = Math.Min(low, d);
+                int moved = direction <= 0 && d > low * 1.01 ? 1 : direction >= 0 && d < high / 1.01 ? -1 : 0;
+                if (moved == 0) continue;
+                if (direction != 0) turns++;
+                direction = moved;
+                high = low = d;
+            }
+            return turns;
+        }
+
         private sealed class Result
         {
             public List<int> Missed = new List<int>();
+            public List<double> Distances = new List<double>();
             public double Worst;
         }
 
@@ -132,6 +150,7 @@ namespace RoadsterRace.Game.Tests
                 var cars = run.Ticks[t];
                 if (cars.Length == 0) break;
                 var pose = show(cars, FrameMs * step);
+                result.Distances.Add(pose.Distance);
                 double miss = Miss(frame, area, pose, cars);
                 if (miss <= 0) continue;
                 result.Worst = Math.Max(result.Worst, miss);
@@ -153,6 +172,7 @@ namespace RoadsterRace.Game.Tests
             Assert.Equal(70, Runs.Value.Length);
             Assert.Equal(10, Runs.Value.Select(r => r.Circuit).Distinct().Count());
             Assert.Equal(171742, Runs.Value.Sum(r => r.Ticks.Count));
+            Assert.Equal((0, 0, 1, 2), (Turns(new[] { 100.0, 100.5, 100, 100.5 }), Turns(new[] { 100.0, 90, 80, 80.1 }), Turns(new[] { 100.0, 90, 80, 90, 100 }), Turns(new[] { 100.0, 102, 100, 102 })));
         }
 
         /// <summary>F1: on Newport the web's goal itself loses a car that is still racing.</summary>
@@ -230,6 +250,52 @@ namespace RoadsterRace.Game.Tests
                 var web = Watch(run, s, 1, (cars, _) => RaceCamera.Shared(frame, cars), false);
                 Assert.Equal(s == 0 ? "1169-1271" : "1158-1271", Spans(web.Missed));
                 Assert.Empty(Watch(run, s, 1, (cars, _) => Goal(frame, cars), false).Missed);
+            }
+        }
+
+        /// <summary>F2: the view that the player sees, at 60 and at 20 frames per second.</summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(3)]
+        public void EveryRacingCarStaysInTheViewThatIsShown(int step)
+        {
+            int before = 0, after = 0, most = 0;
+            foreach (var (run, s) in Every())
+            {
+                var (frame, view) = (run.Frames[s], new CourseView(run.Frames[s]));
+                var shown = Watch(run, s, step, (cars, ms) => { view.Share(cars, ms); return view.Pose; }, true);
+                string label = $"{run.Id}, {Screens[s].Name}";
+                Assert.True(shown.Missed.Count == 0, $"{label}: {shown.Worst:F1} points outside at ticks {Spans(shown.Missed)}");
+                Assert.True(shown.Distances.Max() <= frame.Course.Distance * (1 + 1e-12), label + " is wider than the whole course");
+
+                // CAM-02.2, no pumping: the correction may not make the zoom turn round more often than the web's view does.
+                var pose = frame.Course;
+                var web = Watch(run, s, step, (cars, ms) => pose = RaceCamera.Smooth(pose, RaceCamera.Shared(frame, cars), ms, true), false);
+                int was = Turns(web.Distances), now = Turns(shown.Distances);
+                before += was;
+                after += now;
+                most = Math.Max(most, now - was);
+                if (now != was) _output.WriteLine($"{label}: the zoom turns {now} times, {was} on the web");
+            }
+            _output.WriteLine($"zoom turns: {after}, {before} on the web; at most {most} more in one race");
+            Assert.True(after <= before && most <= 1, $"{after} zoom turns, {before} on the web, at most {most} more in one race");
+        }
+
+        /// <summary>The races and ticks of the review, on its screen; the web's formula must still lose the car there, or this proves nothing.</summary>
+        [Theory]
+        [InlineData("coastal-launch-2p-1l", "1176-1271")]
+        [InlineData("canyon-south-rim-2p-1l", "569-584")]
+        [InlineData("snowy-tahoe-4p-1l", "715-726")]
+        public void TheReviewedRacesKeepTheirCarsInView(string id, string lost)
+        {
+            var run = Runs.Value.Single(r => r.Id == id);
+            for (int s = 0; s < 2; s++)
+            {
+                var (frame, view, pose) = (run.Frames[s], new CourseView(run.Frames[s]), run.Frames[s].Course);
+                var web = Watch(run, s, 1, (cars, ms) => pose = RaceCamera.Smooth(pose, RaceCamera.Shared(frame, cars), ms, true), false);
+                if (s == 0) Assert.Equal(lost, Spans(web.Missed));
+                Assert.NotEmpty(web.Missed);
+                Assert.Empty(Watch(run, s, 1, (cars, ms) => { view.Share(cars, ms); return view.Pose; }, false).Missed);
             }
         }
     }
