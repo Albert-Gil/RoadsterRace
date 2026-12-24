@@ -16,6 +16,7 @@ const icons = {
   helmet: I('<path d="M3.500 14a8.500 8.500 0 0 1 17 0v4.500H11L3.500 16z"/><path d="M20.500 12.500H13a2 2 0 0 0 0 4h7.500"/>'), people: I('<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6"/><circle cx="17" cy="9" r="2.500"/><path d="M17 14c3 0 4.500 1.800 4.500 5"/>'), watch: I('<circle cx="12" cy="14" r="7.500"/><path d="M12 14v-4M9.500 3h5M12 3v3.500M18 7l1.500 1.500"/>'), setup: I('<path d="M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6"/>'), up: I('<path d="M12 16V3m-5 5 5-5 5 5M6 20h12"/>'), pause: I('<path d="M8 5v14M16 5v14"/>'), bulb: I('<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.500 10.900c.6.4 1 1.100 1 1.900V16h5v-.2c0-.8.4-1.500 1-1.900A6 6 0 0 0 12 3Z"/>'),
 };
 const asset = path => window.ASSETS + path;
+const LOGO = 'app-icon/logo.svg';
 /** Home button: exactly once per screen. */
 const homeButton = () => `<button class="round" data-go="home" aria-label="Home">${icons.home}</button>`;
 const gearButton = () => `<button class="round" data-go="app-settings" aria-label="Settings">${icons.gear}</button>`;

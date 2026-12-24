@@ -114,6 +114,13 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Buildable in UI Toolkit and in uGUI:** flat colours, gradients as pictures and four-point shapes. No blur, no blend modes.
 - **Race screens, pause and Settings** keep their steps, copy and control positions and take this style. Three differences from the web: Settings has no Renderer choice (Q91), the discard question makes "Keep it" the red button, and four players in landscape on smaller iPhones drop the word "Finished".
 
+##### Logo and app icon (approved 2026-12-24, Q246)
+
+- **Chosen:** the sharper R/: a white R on red, a white slash that runs off both edges, night behind it. Files in [`ux-14-layouts/app-icon/`](ux-14-layouts/app-icon/): `icon.svg`, `icon-1024.png` (square and opaque, because iOS cuts the corners) and `logo.svg` for the header of Home. It replaces `public/assets/mark.svg` in Unity.
+- **Kept for later (owner):** the steel car seen head-on, `alternative-head-on-1024.png`.
+- **Not done yet:** the Unity project has no app icon. U3.2.5 sets the icon and uses the logo. The web test client and its iOS wrapper keep the old mark unless the owner asks.
+- **Origin (for `ASSET_RIGHTS.md` in U3.2.5):** original vector drawing made for this project on 2026-12-24; the alternative adds a render of the game's own car model. No outside asset.
+
 ##### UX-14.1 Home (approved layout)
 
 - **Flow:** open the app → pick a mode → race setup, or the guided lap for Tutorial. The gear opens Settings. Home has no Home button.
