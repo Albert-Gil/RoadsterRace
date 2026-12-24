@@ -99,7 +99,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | **not chosen** (Q251, 2026-12-24); kept as a record and for its [research](ux-14-layouts/redesign/RESEARCH.md) |
 | UX-14.6 | [The combined design: approved look, new structure](#ux-146-the-combined-design-q250) | **not chosen** (Q251, 2026-12-24), except its garage, which is now part of UX-14.2 |
 | UX-14.7 | [Home once the tutorial starts by itself](#ux-147-home-once-the-tutorial-starts-by-itself-deferred) | deferred; the owner's idea for later (Q251) |
-| UX-14.8 | [The stages of a race](#ux-148-the-stages-of-a-race-proposed) | the button "Start" is decided (Q252); **the stage screen is proposed and waits for the owner's approval (Q253)** |
+| UX-14.8 | [The stages of a race](#ux-148-the-stages-of-a-race) | **approved 2026-12-24 (Q252, Q253)**; Solo built in U3.2.6, the rest in U3.3.4 |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -139,7 +139,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | Solo only | one large Solo Race tile; modes that do not exist yet are hidden, never greyed out | U3.2 |
 | Four modes | the four tiles, no bottom row | U3.3 |
 | Everything | Collection and Challenges with their progress | U3.5.2 |
-| Saved tournament | card with progress, leader, **Resume** as the only red button and Discard; mode icon tabs turn grey | U3.3.4 (resume, replace, exit) or U3.5.2 (saved-tour line) |
+| Saved tournament | card with progress, leader, **Resume** as the only red button and Discard; mode icon tabs turn grey | U3.3.4 |
 | Tournament from an old version | a notice in place of the card | U3.3 |
 | Discard question | "Keep it" is red, "Discard tournament" is steel | U3.3 |
 
@@ -176,7 +176,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 - **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Copper Alloy, locked, needs 15 medals"; "Collection, 12 of 30 medals"; "Newport Island: 3 of 3 medals, best lap 24.46"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
 - **Large text:** checked at 1.35 times. Titles and buttons grow less than text; on small phones the paint name under a single driver goes away, and Random shows only its icon.
-- **The red button says "Start"** (owner, Q252), also in Time Trial; in a tournament it says "Start tournament". It opens the [stages of the race](#ux-148-the-stages-of-a-race-proposed).
+- **The red button says "Start"** (owner, Q252), also in Time Trial; in a tournament it says "Start tournament". It opens the [stages of the race](#ux-148-the-stages-of-a-race).
 - **Copy changes from the web:** "Grid" is now "Rivals" or "Players", "Race distance" is "Laps"; the summary line, the Collection link beside the start button, a few hints and the tags "Opening race", "Round n" and "Finale" are gone; the races of a tournament are section 02 instead of part of 01.
 - **Pictures:** the circuit pictures are the game's own, 480 × 270; U3.2.5 needs them about three times larger for this screen. The ten car pictures (720 × 360) are renders of the game's own car made with `ux-14-layouts/studio/`; `ASSET_RIGHTS.md` needs one entry for them.
 
@@ -274,9 +274,9 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **Still to design if chosen:** ready and countdown, touch test, error screen, long names, very close finishes; first launch and tutorial, the steps of a cup, ties; ordering your own tour keeps the approved panel. Limits of the pictures as in UX-14.5.
 - Files: `others.mjs` makes the comparison pictures, `stage.py` the copy for the private page, `../studio/` the cup pictures (`cup-*`).
 
-##### UX-14.8 The stages of a race (proposed)
+##### UX-14.8 The stages of a race
 
-**The owner asked (Q252, 2026-12-24):** "very explicitly say or show the stages of the race in a transition screen". Mockup: group "Race start" in [`ux-14-layouts/index.html`](ux-14-layouts/index.html), file `stages.js`. **Do not build the stage screen before he approves it (Q253).**
+**The owner asked (Q252, 2026-12-24):** "very explicitly say or show the stages of the race in a transition screen". Mockup: group "Race start" in [`ux-14-layouts/index.html`](ux-14-layouts/index.html), file `stages.js`. **He approved this screen on 2026-12-24, and that Solo Race goes on by itself after 3 seconds (Q253).**
 
 - **One new screen, after Start.** Fields from edge to edge, parted by the white slash of the logo, so they do not look like buttons. Each has "Stage 1", "Stage 2", … , a name, one short line and a picture; the first one is marked in red. The red button says "Draw now". Back returns to race setup.
 - **Solo Race and Time Trial go on by themselves after 3 seconds,** and the button fills up meanwhile. A tap on it goes at once. With VoiceOver or Switch Control it waits for a tap. The touch that skips must never begin a line. Drawing has no time limit, so nothing is lost by going on.
@@ -305,6 +305,7 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - The **Tutorial** tile on Home becomes **Garage** or **Online**.
 - With that change Multiplayer must say that it is local: the tile named "Local multiplayer", or its short line "2–4 players, local".
 - **Suggestion, not decided:** Online, together with UX-14.4 and U4, because the garage is already one tap from race setup; and the short line, because "Local multiplayer" does not fit on one line in a tile.
+- **The PM looks at it again after iPhone session C** (U3.3.6).
 - **Starts when** the tutorial exists in Unity (U3.3) and, for Online, online play (U4). It needs a small layout for the owner's approval first.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.

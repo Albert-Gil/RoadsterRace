@@ -10,6 +10,11 @@ Purpose: one list of everything the web client does today, so U2–U4 do not red
 web behaviour or adds a feature. Product rules stay in `AGENTS.md` and the linked docs; this file points to them and
 does not restate them.
 
+**Native progress at Newport (U3.2.4, 2026-12-24).** PAR-090, 091, 094 and 095 and the look of PAR-120 are done there;
+PAR-093 too, except the boil-off of Launchsite's rockets. Automated evidence on the owner's PC only
+([evidence](../plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); no iPhone check yet, and
+the owner has not judged the look (U3.2.4.4).
+
 ## How to read this
 
 Target values:

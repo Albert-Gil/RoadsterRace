@@ -32,6 +32,7 @@ are historical and survive later track/physics/compiler revisions and abandoned 
 
 All original six finishes and all circuits stay available. Stainless steel remains first
 and the default. New finishes append only when unlocked; locked previews are in Collection.
+In Unity the garage in race setup also shows locked finishes, with a lock (owner Q251, 2026-12-24).
 Each local human can select an owned badge. Nothing is automatically equipped. Paint,
 badges and Collection never enter vehicle forces, collision shapes or timing.
 
