@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadster Race combined design</title>
+<meta name="claude:search" content="A clickable phone mockup that combines the approved look of Roadster Race with the shorter menus of the new design. Tap through Home, race setup, cups, garage and results, draw a racing line with a finger, and switch between the approved, combined and new version of every screen. Red header, slanted plates, live circuits. Also: UI prototype, menu redesign, racing game app.">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="page.css"></head>
+<body>
+<section id="try">
+  <div id="words"><h1>The combined design</h1><p>Your approved look, with the shorter way to the race from the new design. The phone works: tap Quick race, then draw a lap.</p>
+    <div class="row-ctl"><button class="ctl" id="turn" type="button" aria-pressed="false">Sideways</button><button class="ctl" id="all3" type="button" aria-pressed="false">All three side by side</button><button class="ctl" id="full" type="button">Fill my screen</button><button class="ctl" id="text" type="button" aria-pressed="false">Large text</button><select class="ctl" id="device" aria-label="Phone"></select></div>
+    <h2 id="name"></h2><p id="note"></p></div>
+  <div id="stage"><div class="designs" role="group" aria-label="Design to show"><button class="ctl" type="button" data-design="old" aria-pressed="false">Approved</button><button class="ctl" type="button" data-design="mix" aria-pressed="true">Combined</button><button class="ctl" type="button" data-design="new" aria-pressed="false">New</button></div>
+    <div id="trio"><figure id="old" hidden><div class="fit"></div><figcaption>Approved</figcaption></figure><figure id="mix"><div class="fit" id="fit"></div><figcaption>Combined</figcaption></figure><figure id="new" hidden><div class="fit"></div><figcaption>New</figcaption></figure></div><p id="say" role="status"></p></div>
+</section>
+<section id="all"><h2>All the combined screens</h2><p>Tap one to open it in the phone above. Names, times and medals are examples. The circuits are pictures from today’s web game, so Unity will look different.</p><div class="thumbs" id="thumbs"></div></section>
+<section id="from"><h2>What comes from where</h2><div class="mix-table">
+  <p class="top"></p><p class="top">Kept from the approved design</p><p class="top">Added from the new design</p>
+  <b>Home</b><p>Sunset painting, logo, four picture tiles.</p><p>Quick race starts your last kind of race with one tap. A cup tile holds tours and challenges.</p>
+  <b>Race setup</b><p>Red header, slanted plates, white for your choice.</p><p>The real circuit with your rivals behind it. Two choices instead of six numbered steps.</p>
+  <b>Circuits, cups</b><p>Picture cards with name, level and length.</p><p>The racing line shows each course, and marks how far you are in a tour.</p>
+  <b>Garage</b><p>The big car on its paint colour, name and paints.</p><p>Medals and best laps are here too, no longer on Home.</p>
+  <b>Drawing, racing</b><p>Timing strip and round pads in your paint.</p><p>The whole screen is free for your line. A ring shows how full Thrust and Hop are.</p>
+  <b>Results</b><p>Red header, “Alber takes it.”, white winner row, both buttons.</p><p>The real finish line instead of an empty studio.</p>
+</div></section>
+<section id="count"><h2>Taps until you can draw</h2><div class="taps" id="taps"></div></section>
+<div id="cover" hidden><div id="big"></div><button class="ctl" id="leave" type="button" aria-label="Leave full screen">×</button></div>
+<script src="config.js"></script><script src="../redesign/lines.js"></script><script src="../redesign/tags.js"></script><script src="app.js"></script><script src="page.js"></script>
+</body></html>

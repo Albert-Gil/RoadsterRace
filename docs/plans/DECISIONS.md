@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decision 2026-12-24 (Q250, UX/UI layout turn): **Q250** neither the approved nor the new design yet: "find an alternative that combines the previously approved option and the one you just designed", "a good balance between the approved one, adding the things you learnt with your research". Recorded as [UX-14.6](pending/game-mode-consolidation.md#ux-146-the-combined-design-q250). Which of the three is built is **Q251**, open.
+
 Owner request 2026-12-24 (Q249, UX/UI layout turn), after approving the three layouts: research today's best games and their menus, and which skills and plugins to use with Unity and Claude Opus 5.6; then redesign the menus and the whole UX/UI, with "full authority to redesign everything, from fontypes, colors, etc to grouping of features and menu architecture". Recorded as [UX-14.5](pending/game-mode-consolidation.md#ux-145-redesign-of-the-whole-app-q249). The layouts of Q245 to Q248 stay saved as the version to compare with. No screen is built until the owner has chosen.
 
 Owner decision 2026-12-24 (Q248, UX/UI layout turn): **Q248** the owner approved the [results layout](pending/game-mode-consolidation.md#ux-143-results-approved-layout), the last of the three.

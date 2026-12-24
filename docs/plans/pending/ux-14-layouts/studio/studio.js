@@ -1,4 +1,4 @@
-// Makes the 20 button pictures of Home (the game's own car, placed in the scenery of the five Home paintings) and the car in its 10 paints.
+// Makes the 25 button pictures of Home (the game's own car, placed in the scenery of the five Home paintings) and the car in its 10 paints.
 // 1. python plates.py   (cuts the scenery; needs numpy, scipy and Pillow)   2. node render.mjs   (writes ../pictures/tile-*.webp and car-*.webp)
 import * as THREE from 'three';
 import { RoomEnvironment } from '/three/examples/jsm/environments/RoomEnvironment.js';
@@ -81,6 +81,11 @@ const puffMap = canvas(256, 256, (c, w) => { for (let i = 0; i < 90; i++) { cons
 const dust = (S, x, z, n, spread, size, alpha, back = 5) => { if (!['canyon-jump', 'thruster-hop', 'door-to-door'].includes(S.k)) return; const col = S.k === 'canyon-jump' ? new THREE.Color('#e0a070').multiplyScalar(1.15) : S.k === 'door-to-door' ? new THREE.Color('#8c8078').multiplyScalar(.6) : new THREE.Color('#d9c5ae'); const A = S.k === 'canyon-jump' ? alpha : alpha * .38; for (let i = 0; i < n; i++) { const t = rnd(), m = new THREE.Sprite(new THREE.SpriteMaterial({ map: puffMap, color: col, transparent: true, opacity: A * (1 - t * .6), depthWrite: false, rotation: rnd() * 6 })); const q = size * (.5 + t * 1.3); m.scale.set(q * 1.5, q, 1); m.position.set(x - t * back, q * .30, z + (rnd() - .5) * spread * (.6 + t)); m.renderOrder = 3; S.s.add(m); } };
 const blueGhost = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: 0, vertexShader: 'varying vec3 n,v;void main(){vec4 m=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-m.xyz;gl_Position=projectionMatrix*m;}', fragmentShader: 'varying vec3 n,v;void main(){float f=1.-abs(dot(normalize(n),normalize(v)));vec3 c=mix(vec3(.02,.20,.62),vec3(.35,1.15,2.1),pow(f,1.6));gl_FragColor=vec4(c,.34+.55*pow(f,1.2));}' });
 const racer = p => { const c = car(PAINTS[p], null, 1.5); c.traverse(o => { if (o.material?.metalness === .55) { o.material.metalness = .22; o.material.roughness = .34; } }); return c; };
+/** The winner's cup: turned gold on a dark foot, 1.6 m tall in this scene so that it reads at button size. */
+const trophy = () => { const g = new THREE.Group(), gold = new THREE.MeshPhysicalMaterial({ color: '#ffc94a', metalness: .72, roughness: .24, clearcoat: 1, clearcoatRoughness: .06, emissive: '#6b3d00', emissiveIntensity: .55, side: 2 }), dark = new THREE.MeshPhysicalMaterial({ color: '#15161a', metalness: .1, roughness: .28, clearcoat: 1 }), add = (geometry, m, y = 0) => { const o = new THREE.Mesh(geometry, m); o.position.y = y; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+  add(new THREE.CylinderGeometry(.36, .42, .24, 64), dark, .12); add(new THREE.CylinderGeometry(.425, .425, .03, 64), gold, .015);
+  const p = [[.30, .24], [.30, .28], [.20, .33], [.10, .42], [.075, .52], [.13, .56], [.075, .60], [.09, .68], [.22, .76], [.38, .90], [.47, 1.08], [.52, 1.30], [.545, 1.50], [.575, 1.53], [.575, 1.56], [.53, 1.56], [.50, 1.30], [.44, 1.08], [.33, .92], [.02, .82]].map(([x, y]) => new THREE.Vector2(x, y)); add(new THREE.LatheGeometry(new THREE.SplineCurve(p).getPoints(160), 128), gold);
+  for (const s of [1, -1]) add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.50, 1.42], [.70, 1.47], [.84, 1.34], [.80, 1.12], [.62, .96], [.40, .93]].map(([x, y]) => new THREE.Vector3(0, y, s * x))), 80, .042, 16), gold); return g; };
 const PLACE = {
   solo(k) { const view = { eye: [7.7, 1.35, 3.1], at: [-.15, .80, .10], fov: 27 }, S = stage(k, view, { edge: 14, zoom: 1.2, shift: .02 });
     S.add(racer('crimson')); if (S.H.ground === 'asphalt') { checks(S.s, 3.9, 0, 15); kerb(S.s, 60, -10, -4.2); } if (S.H.ground === 'planks') kerb(S.s, 60, -10, -4.2, 0, .5); dust(S, -2.6, 0, 34, 2.4, 1.5, .34, 7);
@@ -88,6 +93,9 @@ const PLACE = {
   multi(k) { const view = { eye: [15, 2.35, 0], at: [-.6, 1.02, 0], fov: 28.5 }, S = stage(k, view, { edge: 13, zoom: 1.05 }), cars = new THREE.Group();
     [['crimson', -.2, 4.05], ['cobalt', .55, 1.35], ['solar', .55, -1.35], ['verdant', -.2, -4.05]].forEach(([p, x, z]) => { const c = racer(p); c.position.set(x, 0, z); cars.add(c); if (S.H.ground !== 'dirt') box(S.s, x - .2, z); dust(S, x - 2.4, z, 9, 1.8, 1.5, .30, 4); }); S.add(cars);
     if (S.H.ground === 'asphalt') checks(S.s, 5.2, 0, 24); return { ...view, s: S.s, focus: 13.2, lens: .04, bloom: .22 }; },
+  cup(k) { const view = { eye: [6.4, 1.30, 1.5], at: [-.1, .84, -.08], fov: 21 }, S = stage(k, view, { edge: 14, zoom: 1.2, shift: .02 });
+    const g = trophy(); g.scale.setScalar(.88); g.position.set(.6, 0, -.62); S.add(g); const lamp = new THREE.PointLight('#ffe9c4', k === 'door-to-door' ? 10 : 16, 9, 1.6); lamp.position.set(3.6, 1.9, .7); S.s.add(lamp); const c = racer('crimson'); c.position.set(-2.6, 0, 1.0); S.add(c); if (S.H.ground === 'asphalt') checks(S.s, 1.3, 0, 15); dust(S, -5.0, 1.0, 16, 2.0, 1.3, .24, 6);
+    return { ...view, s: S.s, focus: 5.9, lens: .05, bloom: .30 }; },
   trial(k) { const view = { eye: [5.9, 1.75, 8.2], at: [-.12, .80, .1], fov: 29.5 }, S = stage(k, view, { edge: 14, zoom: 1.2, shift: -.06 });
     const c = racer('crimson'); c.position.set(1.35, 0, -.2); S.add(c); const g = car('', blueGhost); g.position.set(-2.0, 0, .75); g.traverse(o => { o.renderOrder = 4; }); S.add(g, false); dust(S, -1.4, -.4, 26, 2.2, 1.3, .30, 7); if (S.H.ground !== 'dirt') kerb(S.s, 70, 0, 3.1);
     return { ...view, s: S.s, focus: 8.2, lens: .03, bloom: .22 }; },
