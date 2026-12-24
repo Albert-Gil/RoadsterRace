@@ -6,7 +6,9 @@ const NEW = { home: 'home', 'home-saved': 'home-saved', 'home-first': 'home-firs
 const ids = Object.keys(PLACES), view = { id: 'home', device: 'promax', land: false, ts: 1, design: 'mix', all: false }; let busy = 0, sayTimer = 0;
 $('device').innerHTML = Object.entries(DEVICES).map(([id, d]) => `<option value="${id}">${d.name}</option>`).join('');
 const host = () => $('cover').hidden ? $('fit') : $('big'), phone = () => host().querySelector('.phone'), base = id => Object.keys(SCREENS).find(k => SCREENS[k].draw === SCREENS[id].draw);
-const how = () => $('cover').hidden ? { device: view.device, land: view.land, ts: view.ts } : { land: innerWidth > innerHeight, ts: view.ts, hardware: false, size: { w: innerWidth, h: innerHeight, top: 0, bottom: 0, side: 0, low: 0 } };
+/** Full screen keeps a strip free for the way back, at the top or on the left, where a phone has its camera: it can never lie on a button.
+ * A browser window can be lower than any iPhone; then the phone is laid out at the lowest real height and shrunk to fit. */
+const STRIP = 46, how = () => { if ($('cover').hidden) return { device: view.device, land: view.land, ts: view.ts }; const land = innerWidth > innerHeight, w = innerWidth - (land ? STRIP : 0), h = innerHeight - (land ? 0 : STRIP), k = Math.min(1, h / (land ? 375 : 600)); return { land, ts: view.ts, hardware: false, k, size: { w: w / k, h: h / k, top: 0, bottom: 0, side: 0, low: 0 } }; };
 const say = text => { $('say').textContent = text; clearTimeout(sayTimer); sayTimer = setTimeout(() => $('say').textContent = '', 5000); };
 /** The name of the shown state, for its note and for the other two designs. */
 const shown = () => ({ home: S.first ? 'home-first' : S.saved ? 'home-saved' : 'home', setup: S.mode === 'solo' ? 'setup' : `setup-${S.mode}`, garage: S.mode === 'friends' && S.from !== 'home' ? 'garage-friends' : 'garage', race: S.mode === 'friends' ? 'race-four' : 'race', results: S.mode === 'trial' ? 'results-trial' : S.tab === 'Result' ? 'results' : 'results-laps' })[view.id] ?? view.id;
@@ -27,7 +29,7 @@ function show(quiet = false) {
   host().innerHTML = drawPhone(view.id, how()); const now = phone();
   if (quiet) { now.querySelector('.enter')?.classList.remove('enter'); now.querySelectorAll('.scroll').forEach((e, i) => e.scrollTop = scrolls[i] ?? 0); if (keep) [...now.querySelectorAll('button')].find(b => ['set', 'act', 'flip', 'pick', 'paint'].some(k => keep[k] && b.dataset[k] === keep[k]))?.focus({ preventScroll: true }); }
   const top = now.querySelector('.world > .frame'); if (from && top && from.dataset.name !== top.dataset.name) { const under = from.cloneNode(true); under.style.animation = 'none'; under.setAttribute('inert', ''); top.before(under); top.classList.add('in'); setTimeout(() => under.remove(), 340); }
-  if ($('cover').hidden) size(); words(); clock(); ready();
+  if ($('cover').hidden) size(); else { now.style.transformOrigin = '0 0'; now.style.transform = `scale(${how().k})`; } words(); clock(); ready();
 }
 const loaded = new Set(); /** Fetches the flight and the neighbours of the shown picture early. */
 function ready() { if (!['home', 'setup'].includes(view.id)) return; const k = how().land ? 'l' : 'p', keep = S, names = [], small = !how().land && phone().matches('.short');
@@ -71,12 +73,12 @@ addEventListener('click', e => {
   const b = e.target.closest('button'), d = b?.dataset ?? {};
   if (!b) { if (view.id === 'race' && e.target.closest('#fit .phone, #big .phone')) go('results', { tab: 'Result' }); return; }
   if (d.open) { S = { ...start(), ...SCREENS[d.open].state }; ++busy; view.id = base(d.open); view.design = 'mix'; show(); if (view.id === 'draw') draw(); $('try').scrollIntoView(); return; }
-  if (!b.closest('.phone')) { if (d.design) { view.design = d.design; view.all = false; size(); words(); return; } if (b.id === 'turn') view.land = !view.land; else if (b.id === 'all3') view.all = !view.all; else if (b.id === 'text') view.ts = view.ts > 1 ? 1 : 1.35; else if (b.id === 'full') { view.design = 'mix'; $('cover').hidden = false; } else if (b.id === 'leave') { $('cover').hidden = true; $('big').innerHTML = ''; } S.line = null; ++busy; show(); if (view.id === 'draw') draw(); return; }
+  if (!b.closest('.phone')) { if (d.design) { view.design = d.design; view.all = false; size(); words(); return; } if (b.id === 'turn') view.land = !view.land; else if (b.id === 'all3') view.all = !view.all; else if (b.id === 'text') view.ts = view.ts > 1 ? 1 : 1.35; else if (b.id === 'full') { view.design = 'mix'; $('cover').hidden = false; } else if (b.id === 'leave') { $('cover').hidden = true; $('big').innerHTML = ''; } document.body.classList.toggle('covered', !$('cover').hidden); S.line = null; ++busy; show(); if (view.id === 'draw') draw(); return; }
   if (d.set) { const [key, value] = d.set.split('='); S[key] = /^\d$/.test(value) ? +value : value; show(true); }
   else if (d.paint) { S.crew[S.mode === 'friends' && S.from !== 'home' ? Math.min(S.who, S.players - 1) : 0][1] = d.paint; show(true); }
   else if (d.flip) { S[d.flip] = !S[d.flip]; show(true); }
   else if (d.pick) go('setup', { circuit: d.pick });
-  else if (d.act) act(d.act); else if (b.matches('[data-lock]')) say(b.getAttribute('aria-label'));
+  else if (b.matches('.pad')) say('Thrust and Hop only show their look here. Tap the circuit to finish the race.'); else if (d.act) act(d.act); else if (b.matches('[data-lock]')) say(b.getAttribute('aria-label'));
 });
 addEventListener('change', e => { if (e.target.matches('.entry input')) { const i = S.mode === 'friends' && S.from !== 'home' ? Math.min(S.who, S.players - 1) : 0; S.crew[i][0] = e.target.value.trim() || `Player ${i + 1}`; e.target.value = S.crew[i][0]; } });
 let swipe = null; addEventListener('pointerdown', e => { swipe = view.id === 'setup' && e.target.closest('#fit .phone, #big .phone') && !e.target.closest('button') ? [e.clientX, e.clientY] : null; }); addEventListener('pointerup', e => { if (swipe && Math.abs(e.clientX - swipe[0]) > 40 && Math.abs(e.clientY - swipe[1]) < 60) step(e.clientX < swipe[0] ? 1 : -1); swipe = null; });
