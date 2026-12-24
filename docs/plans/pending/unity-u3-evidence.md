@@ -292,9 +292,11 @@ Medium, two at High. `newport-harbour-unity-2s.png`, `-4s` and `-6s` show the mo
 ### Where Unity still looks worse than the web
 
 - **Edges at Medium are jagged,** on cars, white lines and rails. Medium draws at half size without smoothing, and that setting was not part of this item. Enlarging is now smooth instead of doubling every pixel, which costs
-  nothing. **Recommendation for session B: Medium with 4× MSAA.** On this PC it costs 0.39 → 0.63 ms GPU in the racing view and one more draw call. Pictures: `artifacts/visual-compare/u324-medium-msaa4/`.
+  nothing. **Recommendation for session B: Medium with 4× MSAA.** On this PC it costs 0.39 → 0.63 ms GPU in the racing view and one more draw call (`ecf889a`). Pictures: `artifacts/visual-compare/u324-medium-msaa4/`.
 - **Wheel spokes** are darker than on the web, and the windscreen mirrors less detail of the sky.
 - **Smoke and dust** are fuller than on the web, on purpose, but still cover a little more of a car behind another one.
+- **Shadows on the water** of the grandstand and the boats are fainter than on the web, under the waves and the light on the bottom.
+- **Wet sand** darkens and mirrors the sky, but not boats or buildings. This was left open in the PM's handoff of 23 December.
 - **The sea is bluer** than the web's turquoise, on purpose. The rest of the ten views is at least equal, in Claude Code's judgement.
 
 ### Cost
@@ -325,7 +327,7 @@ Fewer draw calls and about the same CPU time, but **21 to 33 % more GPU time at 
 - **Medium's enlarging doubled pixels.** With the filter on Auto, URP uses point sampling at exactly half size.
 - **Low has the new sea too,** without the net of light, small waves and wet sand.
 - **The other circuits (U3.4)** get light, grain and mirror with their bake. A coastal one also needs a line in `shores` (`venue-bake.mjs`) with the name of its sand; without it the baked water stays.
-- **iPhones calculate `half` numbers in 16 bits, this PC in 32.** The first version of the car highlights, glitter and smoke could have broken up only on the phone. They now use full precision. No picture from this PC can
+- **iPhones calculate `half` numbers in 16 bits, this PC in 32.** The first version of the car highlights, glitter and smoke could have broken up only on the phone. They now use full precision, and the other shaders were read for the same fault without a finding. No picture from this PC can
   prove it, so look at sharp highlights and smoke in session B.
 - **Only a real build showed two faults at High:** the occlusion pattern changed in every frame, so that hedges shimmered (0.73 % of pixels between two pictures of one frozen frame), and bloom changed almost nothing.
   Fixed in `62e1951`: the two pictures are now identical in the player.
@@ -349,8 +351,8 @@ For the PM, in the row **Rendering**, after "no post effects for the skeleton":
 - **Clean import and all Unity tests** on `62e1951` (`hybrid-tph1a7ig`): EditMode 200, PlayMode 55, none failed or skipped, and no imported file changed. The export of this run did not finish: Claude Code stopped it at step 2,596 of 2,612
   because the PC ran low on memory, as in the turn before.
 - **Windows player** on the content of `b2f7439`: 0 errors, 0 warnings; Low, Medium and High run without an error in the log, and at High occlusion and bloom each change the picture.
-- **Tools:** `node --test` for `unity/Tools` 72 of 72; `venue-bake.mjs coastal-launch --check` and `newport.mjs --check` pass; `test_hybrid.py` 49 of 49.
-- **Repo:** `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` pass; no web file changed.
+- **Tools and repo** on `deff7cf` (`c266da6` plus documents): `node --test` for `unity/Tools` 72 of 72; `venue-bake.mjs coastal-launch --check` and `newport.mjs --check` pass; `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped) and `pnpm build` pass.
+  `test_hybrid.py` 49 of 49 on `62e1951`. No web, Core, Game, .NET or server file changed since the claim.
 - **Clean import, all tests and a complete iOS export** on `c266da6`, the last commit of this item, run by the owner in a separate PowerShell window (`hybrid-dt5j03u5`): EditMode 200, PlayMode 55, none failed or skipped, and no project file
   changed. `export.zip` has 304,839,381 bytes, SHA-256 `908a646b4f5f86a5915015176c0112408887de35ad3899e71ee32d4b28ba2dfb`. The run before it, on `d57f586`, built without errors but was refused: the build had added the ambient occlusion shader to
   the list named above. `c266da6` commits that line.

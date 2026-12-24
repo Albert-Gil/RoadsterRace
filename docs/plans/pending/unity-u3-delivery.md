@@ -156,6 +156,7 @@ road, kerbs, sand and buildings are already close to the web. In both games buil
 | U3.2.4.1 | Refined roadster, wheels, paints, badges and nozzles; route lines at 10/14 px while drawing and 8/11 px while racing, with live pace colours |
 | U3.2.4.2 | Tire marks, thrust vapour, cold-gas and Hop puffs, landing feedback, exhaust and restrained dust, all pooled |
 | U3.2.4.3 | Shadows (contact, car, static, cloud), sky, soft venue light, reflections on metal rails and glass, colour grade and vignette, and bloom and ambient occlusion on High |
+| U3.2.4.4 | **Owner, open, any time:** judge Newport's look from the [pictures](unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea). Changes go to a second Graphics turn; the iPhone check follows in session B |
 | [GFX-01.1](newport-visual-pass.md#gfx-011--sea-and-ocean-rendering) | The sea at Newport: waves, depth colour, reflections and glitter, surf, wet sand and shoreline, and the horizon. After .3, because it depends on sky and light |
 
 This may take a second Graphics turn. The Q236 file exception covers one turn, so a second one stays in Graphics' own folders or asks the owner.
