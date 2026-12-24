@@ -58,7 +58,7 @@
 .phone .map-button { width: 104px; flex: none; text-align: center; position: relative }
 .map-button img { width: 104px; height: 104px; border-radius: 22px; object-fit: cover; display: block; box-shadow: 0 0 0 3px var(--chalk) }
 .map-button span { position: absolute; inset: auto 0 0; padding: 22px 4px 8px; border-radius: 0 0 22px 22px; background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, .9) 52%); font-weight: 600; font-size: calc(15px * var(--ts)); line-height: 1.1 }
-.turns { display: flex; gap: 8px; margin-top: 9px } .middle { display: flex; align-items: center; justify-content: space-between; margin: 0 -6px } .phone.port .place h1 { font-size: min(var(--name, calc(48px * var(--td))), calc((var(--w) - var(--beside, 150px)) / var(--em))) }
+.turns { display: flex; gap: 8px; margin-top: 9px } .phone .middle button { position: absolute; top: 55%; translate: 0 -50%; left: -6px } .phone .middle button + button { left: auto; right: -6px } .tour.short .middle button { top: 48% } /* always the same spot, for repeated taps */ .phone.port .place h1 { font-size: min(var(--name, calc(48px * var(--td))), calc((var(--w) - var(--beside, 150px)) / var(--em))) }
 .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px }
 .phone .mode { position: relative; height: 150px; border-radius: 26px; overflow: hidden; display: flex; align-items: flex-end; text-align: center }
 .mode img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40% } .mode > span { position: relative; width: 100%; padding: 36px 4px 13px; background: linear-gradient(rgba(10, 14, 18, 0), rgba(10, 14, 18, .9) 52%); font-weight: 600; font-size: calc(18px * var(--td)); line-height: 1.05 }

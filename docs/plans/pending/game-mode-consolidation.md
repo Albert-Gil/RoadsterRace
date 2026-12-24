@@ -194,6 +194,8 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 ##### UX-14.5 Redesign of the whole app (Q249)
 
+Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5h8pWjt8dv76wr8bgTTE9. The approved layouts stay on their own page: https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8. **Open question Q250:** the new design, the approved one, or the new structure with changes he names. No Unity screen is built before his answer.
+
 **Status: ready for the owner to choose (Q250), nothing chosen yet.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. **U3.2.5 must not start until the owner has chosen between this and the approved layouts above**, which stay as they are for comparison.
 
 **See it:** open [`redesign/index.html`](ux-14-layouts/redesign/index.html) in a browser from a checkout. It is a working phone: tap through it, draw a lap, turn it sideways and compare each screen with the approved one. The [research](ux-14-layouts/redesign/RESEARCH.md) holds the sources, the skills to use and the Unity limits.
