@@ -92,7 +92,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 | ID | Screen | Status |
 | --- | --- | --- |
-| UX-14.1 | Home (key art, mode buttons, Settings gear) | layout queued; built in U3.2.5 |
+| UX-14.1 | Home (key art, mode buttons, Settings gear) | **layout approved 2026-12-24 (Q245)**, [spec](#ux-141-home-approved-layout); built in U3.2.5 |
 | UX-14.2 | Race setup (numbered sections, circuit cards) | layout queued; Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
 | UX-14.3 | Results (single race and tournament) | layout queued; single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
@@ -104,6 +104,37 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Rules that stay:** all rules in `AGENTS.md`, among them: Home reachable exactly once per screen; the Settings gear only on Home and race setup; single-race results with Restart (same lines), Draw new lines and Home as direct actions; numbered setup sections in screen order, with the race format first; circuit cards with only name, map, difficulty and length; controls of at least 44 px; form text of at least 16 px; no driving advice in results; the Home key-art rules; tournament exit safeguards; a spoken label for every control. If a better layout needs one of these changed, ask the owner in the spec.
 - **Where:** the approved mockups are committed in `docs/plans/pending/ux-14-layouts/`, because U3.2.5, U3.2.6 and U3.3.4 are judged against them. The UX/UI role may write there and in this section in the layout turn.
 - **Exit gate:** the owner approves each of the three layouts, or says what to change, and the approved mockups are in that folder. No screen is built before its layout is approved.
+
+**Mockups:** open [`ux-14-layouts/index.html`](ux-14-layouts/index.html) in a browser from a checkout of the repository. It shows every state on three iPhones, upright and sideways, at normal and large text, next to today's web version. `node check.mjs` in that folder checks every combination for the safe area, 44-point controls, overlaps, cut or hidden text and missing labels (on this PC's Chrome, not on an iPhone).
+
+##### One style (approved layout)
+
+- **Meaning of colour:** red = go, one per screen; white = chosen or first; steel = available. The coastal palette stays. Exact colours, six type sizes, spacing and heights are the variables at the top of `ux-14-layouts/kit.css`; the "Style" tab shows them in use.
+- **Shape:** one slanted plate (12°) for buttons and choices. Barlow for text, Barlow Condensed Bold Italic for names, titles and numbers. U3.2.5 must add that Bold Italic font to Unity.
+- **Buildable in UI Toolkit and in uGUI:** flat colours, gradients as pictures and four-point shapes. No blur, no blend modes.
+- **Race screens, pause and Settings** keep their steps, copy and control positions and take this style. Three differences from the web: Settings has no Renderer choice (Q91), the discard question makes "Keep it" the red button, and four players in landscape on smaller iPhones drop the word "Finished".
+
+##### UX-14.1 Home (approved layout)
+
+- **Flow:** open the app → pick a mode → race setup, or the guided lap for Tutorial. The gear opens Settings. Home has no Home button.
+- **Upright:** name and gear on top, key art over the top 60 %, four equal mode tiles in two rows, then Collection and Challenges. **Sideways:** key art, name, Collection and Challenges on the left; gear and tiles on the right.
+- **Mode tile:** picture, red icon tab at the top left, solid strip with the name (34 pt) and one short line. All four modes weigh the same. The whole tile is the button.
+- **Pictures follow the background:** each of the five key-art paintings has its own four pictures (`ux-14-layouts/pictures/tile-<mode>-<art>.webp`) and is loaded with them. Solo Race: one red car. Multiplayer: a red, a blue, a yellow and a green car. Time Trial: the red car and its blue ghost. Tutorial: the green line with the touch ring. The key-art rules stay (random on every arrival, never the previous one, stable while Home is open).
+- **Kept for later (owner):** the state "Alternative: big icons" shows one large icon per tile instead of a picture. It is not built now.
+
+| State | What changes | Stage |
+| --- | --- | --- |
+| Solo only | one large Solo Race tile; modes that do not exist yet are hidden, never greyed out | U3.2 |
+| Four modes | the four tiles, no bottom row | U3.3 |
+| Everything | Collection and Challenges with their progress | U3.4 |
+| Saved tournament | card with progress, leader, **Resume** as the only red button and Discard; mode icon tabs turn grey | U3.3 |
+| Tournament from an old version | a notice in place of the card | U3.3 |
+| Discard question | "Keep it" is red, "Discard tournament" is steel | U3.3 |
+
+- **Spoken labels:** "Solo Race, vs 3 CPU", "Multiplayer, 2–4 players", "Time Trial, Best lap", "Tutorial, 1 guided lap", "Collection, 12 of 30 medals", "Challenges, 1 of 3 complete", "Resume tournament", "Discard tournament", "Settings".
+- **Large text:** checked at 1.35 times. Names grow up to 1.1 times so that MULTIPLAYER stays on one line. On an iPhone SE held upright with a saved tournament the tiles show only the name; VoiceOver still reads the full label.
+- **Copy changes from the web:** gone are "Your line. Your race.", "A little planning. A lot of racing." and "Turn your phone sideways for the best line."; new are the short lines in the tiles and the progress under Collection and Challenges (the numbers in the mockup are samples).
+- **Origin of the 20 pictures (for `ASSET_RIGHTS.md` in U3.2.5):** made for this project on 2026-12-24 with `ux-14-layouts/studio/`. The scenery is cut from the five Home paintings, which are AI-made and were supplied by the owner on 2026-10-26; the car is the game's own model; the rest is drawn by the studio. No outside asset. They are 960 × 600; the studio can render them larger.
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 

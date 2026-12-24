@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadster Race screen layouts</title>
+<meta name="claude:search" content="Clickable mockups of the menu screens of Roadster Race, a phone racing game. Pick a screen and a state, choose an iPhone size, turn it sideways, enlarge the text or fill the phone's own screen, and compare with the current version. Dark steel panels, slanted plates and one red button over sunset racing art. Also: UI prototype, wireframe, screen design review.">
+<link rel="stylesheet" href="kit.css"><link rel="stylesheet" href="page.css"></head>
+<body>
+<header class="bar"><h1>Screen layouts</h1><nav id="groups" aria-label="Screens"></nav></header>
+<main>
+  <section class="side"><div id="states" role="group" aria-label="States"></div><p id="note"></p>
+    <div class="tools-row"><label>Phone <select id="device"></select></label><button id="turn" type="button">Turn sideways</button><button id="text" type="button" aria-pressed="false">Large text</button><button id="before" type="button" aria-pressed="false">Show today’s version</button><button id="full" type="button">Fill my screen</button></div></section>
+  <section class="stage" aria-label="Mockup"><div id="fit"></div><p id="scale"></p></section>
+</main>
+<section id="board"></section>
+<div id="cover" hidden><div id="big"></div><button id="leave" type="button" aria-label="Leave full screen">×</button></div>
+<script src="config.js"></script><script src="fonts.js"></script><script src="kit.js"></script><script src="home.js"></script><script src="style.js"></script><script src="page.js"></script>
+</body></html>
