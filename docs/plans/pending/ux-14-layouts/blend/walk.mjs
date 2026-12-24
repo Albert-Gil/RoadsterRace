@@ -1,9 +1,9 @@
-// Taps through the working phone like a player: node walk.mjs <picture folder> [another index.html]. Reports every step that does not arrive.
+// Taps through the working phone like a player: node walk.mjs <picture folder> [another index.html or address]. Reports every step that does not arrive.
 import { createRequire } from 'node:module'; const { chromium } = createRequire(import.meta.url)('@playwright/test'), out = process.argv[2], faults = [];
 const b = await chromium.launch({ channel: 'chrome' });
 for (const [w, h, name] of [[1440, 900, 'wide'], [390, 844, 'phone']]) {
   const p = await b.newPage({ viewport: { width: w, height: h }, hasTouch: name === 'phone' }); p.on('pageerror', e => faults.push(`${name} ERROR ${e.message}`)); p.on('requestfailed', r => faults.push(`${name} missing ${r.url()}`)); p.on('console', m => m.type() === 'error' && faults.push(`${name} ${m.text()}`));
-  await p.goto(process.argv[3] ? 'file:///' + process.argv[3] : new URL('index.html', import.meta.url).href); await p.waitForTimeout(1200);
+  await p.goto(process.argv[3] ? (/^http/.test(process.argv[3]) ? '' : 'file:///') + process.argv[3] : new URL('index.html', import.meta.url).href); await p.waitForTimeout(1200);
   const tap = async (label, ms = 450) => { await p.locator(`#fit .phone button[aria-label^="${label}"], #fit .phone button:text-is("${label}")`).first().click({ timeout: 4000 }); await p.waitForTimeout(ms); };
   const at = async (id, what) => { const now = await p.evaluate(() => document.querySelector('#fit .phone').dataset.screen); if (now !== id) faults.push(`${name}: ${what}: on ${now}, not ${id}`); };
   const has = async (text, what) => { if (!(await p.locator('#fit .phone').innerText()).toLowerCase().includes(text.toLowerCase())) faults.push(`${name}: ${what}: no "${text}"`); }, said = async text => { if (!(await p.locator('#say').innerText()).includes(text)) faults.push(`${name}: nothing said about ${text}`); };

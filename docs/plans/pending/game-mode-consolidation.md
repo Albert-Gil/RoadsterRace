@@ -241,7 +241,7 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 
 **Status: ready for the owner to choose (Q251): the combined design, the approved one, or the new one. Nothing is chosen yet, and no Unity screen is built before his answer.** The owner asked for "a good balance between the approved one, adding the things you learnt with your research". So the approved look is the base, and only what makes the way to the race shorter or shows more of the game was added.
 
-**See it:** open [`blend/index.html`](ux-14-layouts/blend/index.html) in a browser from a checkout: a working phone, with the approved and the new version of every screen one tap away or side by side.
+**See it:** private page (owner only): https://claude.ai/artifact/FnwPruuQeNMnQnX2rKZjoX, or open [`blend/index.html`](ux-14-layouts/blend/index.html) in a browser from a checkout: a working phone, with the approved and the new version of every screen one tap away or side by side.
 
 | Screen | Kept from the approved design | Added from UX-14.5 |
 | --- | --- | --- |
@@ -261,7 +261,7 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **By stage:** as in UX-14.5. The first version (U3.2) shows one large picture that opens Solo at Newport, plus Garage and Draw line.
 - **Rules it would change (only if chosen, in a later PM turn):** race setup without numbers and without race format, which moves to Cups; no drawing rail; Tutorial and Drawing view in Settings; Collection in the Garage and Challenges in Cups instead of Home. The red header, the names, the gear on Home and race setup and all other rules stay.
 - **Compared with UX-14.5:** it keeps the slanted plates and red header that racing games such as Asphalt also use. The painting, the live circuits and the drawn line are what set it apart.
-- **Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 696 layouts (23 screens, race setup at all ten circuits in all three modes) on three iPhone sizes, both directions, normal and large text, and 7,037 texts with enough contrast. `walk.mjs`: every main path at two widths, with a lap drawn by mouse and by simulated finger.
+- **Checked** (this PC's Chrome only; not on an iPhone, not in Unity): `check.mjs`: 696 layouts (23 screens, race setup at all ten circuits in all three modes) on three iPhone sizes, both directions, normal and large text, and 7,037 texts with enough contrast. `walk.mjs`: every main path at two widths, with a lap drawn by mouse and by simulated finger, also on the copy for the private page under the hosting rules for scripts and pictures. The hosted page itself was not opened (the browser extension was not connected); its files were compared by list only.
 - **Still to design if chosen:** ready and countdown, touch test, error screen, long names, very close finishes; first launch and tutorial, the steps of a cup, ties; ordering your own tour keeps the approved panel. Limits of the pictures as in UX-14.5.
 - Files: `others.mjs` makes the comparison pictures, `stage.py` the copy for the private page, `../studio/` the cup pictures (`cup-*`).
 
