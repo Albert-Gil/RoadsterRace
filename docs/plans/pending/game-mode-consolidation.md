@@ -94,7 +94,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | --- | --- | --- |
 | UX-14.1 | Home (key art, mode buttons, Settings gear) | **layout approved 2026-12-24 (Q245)**, [spec](#ux-141-home-approved-layout); built in U3.2.5 |
 | UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
-| UX-14.3 | Results (single race and tournament) | layout queued; single race built in U3.2.6, tournament in U3.3.4 |
+| UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); single race built in U3.2.6, tournament in U3.3.4 |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
@@ -168,6 +168,28 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Large text:** checked at 1.35 times. Titles and buttons grow less than text; on small phones the paint name under a single driver goes away, and Random shows only its icon.
 - **Copy changes from the web:** "Grid" is now "Rivals" or "Players", "Race distance" is "Laps"; the summary line, the Collection link beside the start button, a few hints and the tags "Opening race", "Round n" and "Finale" are gone; the races of a tournament are section 02 instead of part of 01.
 - **Pictures:** the circuit pictures are the game's own, 480 × 270; U3.2.5 needs them about three times larger for this screen. The ten car pictures (720 × 360) are renders of the game's own car made with `ux-14-layouts/studio/`; `ASSET_RIGHTS.md` needs one entry for them.
+
+##### UX-14.3 Results (approved layout)
+
+- **Flow:** the race ends → results → **Restart** (same lines), **Draw new lines** or Home, each one tap. After a tournament race the way forward is **Next race**. With two to four people on one phone, a vote replaces the buttons.
+- **Upright:** red header with circuit and laps, and Home; the winner; the table; the next step at the bottom. **Sideways:** the winner on the left, table and next step on the right; during a vote the table moves under the winner and the vote takes the right side.
+- **Winner:** the car in its paint on a chequered line, on the colour of that paint, with a large 1 behind it and the headline below. After a tie, both cars. When there is little height the 1 goes first, then the car; the headline always stays.
+- **Table:** one tab for the result, one for lap times (laps as rows, cars as columns, the fastest lap of the race in white). White row = first place; a red edge = the person playing against CPU drivers. All four cars are always visible; only long lap and all-race tables may scroll.
+
+| State | What changes | Stage |
+| --- | --- | --- |
+| Solo Race won or lost | the winner on top is the player or the CPU driver | U3.2 |
+| Vote, two to four players | one row per player with Race again, New lines, Home; the Home button goes away, because Home is a vote; choices can change until all have chosen | U3.3 |
+| Shared victory | two cars, "1=" and "Shared 1st" | U3.3 |
+| Time Trial | "Personal best lap." or "Time trial complete.", the fastest lap in large numbers, every lap, total, thrust bursts and best lap | U3.3 |
+| After a tournament race | points of this race and total, a strip of all races, second tab with this race | U3.3 |
+| Tournament complete | third tab with the points of every race; "Race tournament again", or a vote with Replay championship and Home | U3.3 |
+| Saving failed | a notice until saving works | U3.3 |
+| Award or challenge | one line each, only when there is one; the award opens the Collection | U3.4 |
+
+- **Spoken labels:** each row is one sentence, for example "2nd: Apex, computer, 00:51.92, +1.28 s"; "Restart with the same lines"; "Draw new lines"; "Next race, Santa Monica"; "Player 3: Race again"; "Race 4, Santa Monica, next".
+- **Large text:** checked at 1.35 times. On small phones the Home icon inside a vote button goes away, and "+10 this race" becomes "+10"; VoiceOver keeps the full sentence.
+- **Copy changes from the web:** "Classification" is "Results"; "Lap splits" is the tab "Lap times"; the fastest lap is marked; the Collection and Challenges links are gone (both are on Home); the vote says "Waiting for players 3, 4"; "Keep this page open" is "Keep the app open".
 
 **UX-14.4 after U6:** prepare a Unity-native layout spec, ownership and device verification plan for approval before code. The following original web criteria are retained as reference only; replace web-specific paths and tests with native ones before execution.
 

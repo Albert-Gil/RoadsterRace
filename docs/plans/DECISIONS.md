@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decision 2026-12-24 (Q248, UX/UI layout turn): **Q248** the owner approved the [results layout](pending/game-mode-consolidation.md#ux-143-results-approved-layout), the last of the three.
+
 Owner decision 2026-12-24 (Q247, UX/UI layout turn): **Q247** the owner approved the [race setup layout](pending/game-mode-consolidation.md#ux-142-race-setup-approved-layout) with the red header. Not chosen: red only on the start button, all choices on a red panel, tiles with arrows. The red header then also applies to the circuit, races, driver, Settings and results screens.
 
 Owner decision 2026-12-24 (Q246, UX/UI layout turn): **Q246** the owner asked for new logo and app icon options and adopted the [sharper R/](pending/game-mode-consolidation.md#logo-and-app-icon-approved-2026-12-24-q246); the head-on car is kept as a future option. Not chosen: the R as a racing line, the R as a circuit, the car on its line, the jump at sunset.

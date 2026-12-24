@@ -7,7 +7,7 @@ const own = () => { const land = innerWidth > innerHeight; return { land, size: 
 function show() {
   const screen = SCREENS[view.id], before = `before-${screen.group.toLowerCase()}`, has = !['Style', 'App icon'].includes(screen.group);
   document.querySelectorAll('#groups button').forEach(b => b.setAttribute('aria-current', b.dataset.group === screen.group));
-  $('states').innerHTML = Object.entries(SCREENS).filter(([, s]) => s.group === screen.group).map(([id, s]) => `<button type="button" data-id="${id}" aria-pressed="${id === view.id}">${s.title}</button>`).join('');
+  $('states').innerHTML = Object.entries(SCREENS).filter(([, s]) => s.group === screen.group && !s.parent).map(([id, s]) => `<button type="button" data-id="${id}" aria-pressed="${id === (screen.parent ?? view.id)}">${s.title}</button>`).join('');
   $('note').textContent = screen.note; $('before').hidden = !has; $('before').setAttribute('aria-pressed', view.before && has);
   $('turn').textContent = view.land ? 'Turn upright' : 'Turn sideways'; $('text').setAttribute('aria-pressed', view.ts > 1);
   const d = DEVICES[view.device], w = view.land ? d.h : d.w, h = view.land ? d.w : d.h, room = $('fit').parentElement.clientWidth, k = Math.min(1, room / w), fit = $('fit');
