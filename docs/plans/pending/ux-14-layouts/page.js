@@ -17,12 +17,21 @@ function show() {
   $('board').innerHTML = screen.group === 'Style' ? styleBoard() : screen.group === 'App icon' ? iconBoard() : ''; document.body.classList.toggle('board-first', screen.group === 'App icon');
   if (!$('cover').hidden) { const o = own(); $('big').innerHTML = drawPhone(view.id, { land: o.land, size: o.size, ts: view.ts, hardware: false }); }
 }
-const go = id => { if (!SCREENS[id]) return; view.id = id; view.before = false; history.replaceState(null, '', '#' + id); show(); document.querySelector('#states [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
+let came = ''; // where the Collection was opened, for its Back button
+const go = id => { if (!SCREENS[id]) return; if (id === 'setup-collection' && view.id !== id) came = view.id; view.id = id; view.before = false; history.replaceState(null, '', '#' + id); show(); document.querySelector('#states [aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); };
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.group) return go(Object.keys(SCREENS).find(id => SCREENS[id].group === b.dataset.group));
   if (b.dataset.id) return go(b.dataset.id);
+  if (b.hasAttribute('data-back') && came) return go(came);
   if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.paint) { // the garage: a locked paint only says what it needs, any other goes on the car
+    const garage = b.closest('.garage'), p = b.dataset.paint, say = garage.querySelector('.field small');
+    if (b.dataset.need) { say.textContent = `${PAINT_NAMES[p]}: ${b.dataset.need} medals`; return; }
+    say.textContent = PAINT_NAMES[p]; garage.querySelector('.podium').style.setProperty('--paint', PAINT[p][0]); garage.querySelector('.car').src = picture('car-' + p);
+    for (const o of garage.querySelectorAll('.swatch:not(.locked)')) { const on = o === b; o.classList.toggle('on', on); o.setAttribute('aria-pressed', on); o.innerHTML = on ? plusMinus.check : ''; }
+    const tab = garage.querySelector('.tabs .on .chip'); if (tab) { tab.style.setProperty('--paint', PAINT[p][0]); tab.style.setProperty('--on', PAINT[p][1]); } return;
+  }
   if (b.closest('.choice') && b.matches('.plate')) { for (const o of b.parentElement.children) { o.classList.toggle('on', o === b); o.setAttribute('aria-pressed', o === b); } return; }
   if (b.matches('.setting[aria-pressed]')) { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.querySelector('.switch').classList.toggle('on', on); return; }
   if (b.id === 'turn') view.land = !view.land; else if (b.id === 'text') view.ts = view.ts > 1 ? 1 : 1.35; else if (b.id === 'before') view.before = !view.before;

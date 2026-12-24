@@ -137,8 +137,8 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | --- | --- | --- |
 | Solo only | one large Solo Race tile; modes that do not exist yet are hidden, never greyed out | U3.2 |
 | Four modes | the four tiles, no bottom row | U3.3 |
-| Everything | Collection and Challenges with their progress | U3.4 |
-| Saved tournament | card with progress, leader, **Resume** as the only red button and Discard; mode icon tabs turn grey | U3.3 |
+| Everything | Collection and Challenges with their progress | U3.5.2 |
+| Saved tournament | card with progress, leader, **Resume** as the only red button and Discard; mode icon tabs turn grey | U3.3.4 (resume, replace, exit) or U3.5.2 (saved-tour line) |
 | Tournament from an old version | a notice in place of the card | U3.3 |
 | Discard question | "Keep it" is red, "Discard tournament" is steel | U3.3 |
 
@@ -154,7 +154,9 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 - **Sections in order:** 01 Race format, 02 Circuit (or Races), 03 Rivals (Players in Multiplayer, Ghost in Time Trial), 04 Laps, 05 Drawing view, 06 Driver(s). Time Trial has no race format, so its numbers start at the circuit.
 - **Drivers** are their cars: number, name and the car in the chosen paint, on the colour of that paint. A tap opens the garage.
 - **Garage (Q251, replaces the first driver page):** the car across the full width on a chequered line, on the colour of its paint, behind the red header. Below it, or beside it when sideways: a tab for each driver, the name, the paints, the badge, and one row with **Collection** (medals so far) and the red **Done**. With more than one driver the header says whose garage it is and where that player sits.
-- **Collection:** behind the garage, and behind the Collection plate on Home; Back returns to where it was opened. Progress to the next reward, then three medals and the best lap for each circuit.
+- **Collection:** behind the garage, and behind the Collection plate on Home; Back returns to where it was opened. Progress to the next reward, all rewards including the locked ones, then three medals and the best lap for each circuit.
+- **Locked paints: a change of today's rule, which follows from Q251.** [PROGRESSION](../../PROGRESSION.md) says that locked finishes appear only in the Collection. In Unity the garage shows them too, with a lock. A tap on one does not change the car; the line next to "Paint" says "Copper Alloy: 15 medals". Locked badges stay in the Collection only. The web keeps its rule.
+- **Not drawn yet:** the Challenges page. It follows the Collection page in U3.5.2.
 - **Room for later:** Multiplayer can give 44 points of the picture to a row for Private Race and Speed Cup (UX-14.4).
 
 | State | What changes | Stage |
@@ -163,11 +165,12 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | Multiplayer | 2, 3 or 4 players; one car per driver; button "Plan your lines" | U3.3 |
 | Time Trial | best-lap ghost on or off in place of the rivals | U3.3 |
 | Tournament | section 02 becomes **Races** with small pictures of all rounds; button "Start tournament" | U3.3 |
-| Races | Full Tour, Custom Tour (2 to 12 races, order and circuit can change) or a cup; list of the rounds and the points | U3.3; cups U3.4 |
-| Garage, first version | name, car, the six original paints and Done; with more players a tab for each and the corner where that player sits | U3.3 |
-| Typing a name | the name moves up above the keyboard on every phone and the rest makes room; an empty name becomes "Player 1" | U3.3 |
-| Garage with rewards | ten paints, those still locked with a lock; badges you own; the Collection plate | U3.4 |
-| Collection | medals and best laps for every circuit | U3.4 |
+| Races | Full Tour, Custom Tour (2 to 12 races, order and circuit can change) or a cup; list of the rounds and the points | U3.3; cups U3.5.2 |
+| Garage, first version | name, car, the six original paints and Done | **U3.2.5** |
+| Garage, two to four drivers | a tab for each driver; the header says whose garage it is and in which corner that player sits | U3.3.4 |
+| Typing a name | the name moves up above the keyboard on every phone and the rest makes room; an empty name becomes "Player 1" | **U3.2.5** |
+| Garage with rewards | ten paints, those still locked with a lock; each driver's badge, only the ones you own; the Collection plate. Sideways with several drivers the paints are one row that scrolls and starts at the chosen paint | U3.5.2 |
+| Collection | progress to the next reward, all seven rewards with a lock and the medals they need, then medals and best lap for every circuit | U3.5.2 |
 | Choose a circuit | all ten cards: picture, outline, name, difficulty, length; Random except in Time Trial | U3.4 |
 
 - **Spoken labels:** "Circuit: Newport Island, CLUB 2, 351 metres. Change circuit"; "Races: Full Tour, 10 races, first Newport Island. Change races"; "3 laps"; "Player 2: Maya, Cobalt blue. Change driver"; "Copper Alloy, locked, needs 15 medals"; "Collection, 12 of 30 medals"; "Newport Island: 3 of 3 medals, best lap 24.46"; "Best-lap ghost on"; "Random circuit"; "Round 3: Snowy Tahoe. Change circuit"; "Move round 3 up"; "One race more"; "Back to race setup"; every choice says whether it is chosen. The section numbers are not needed for VoiceOver.
@@ -191,7 +194,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | After a tournament race | points of this race and total, a strip of all races, second tab with this race | U3.3 |
 | Tournament complete | third tab with the points of every race; "Race tournament again", or a vote with Replay championship and Home | U3.3 |
 | Saving failed | a notice until saving works | U3.3 |
-| Award or challenge | one line each, only when there is one; the award opens the Collection | U3.4 |
+| Award or challenge | one line each, only when there is one; the award opens the Collection | U3.5.2 |
 
 - **Spoken labels:** each row is one sentence, for example "2nd: Apex, computer, 00:51.92, +1.28 s"; "Restart with the same lines"; "Draw new lines"; "Next race, Santa Monica"; "Player 3: Race again"; "Race 4, Santa Monica, next".
 - **Large text:** checked at 1.35 times. On small phones the Home icon inside a vote button goes away, and "+10 this race" becomes "+10"; VoiceOver keeps the full sentence.
@@ -201,7 +204,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5h8pWjt8dv76wr8bgTTE9. The approved layouts stay on their own page: https://claude.ai/artifact/7KVbGSBQSfEaZLf1e4agN8. **Answer to Q250 (2026-12-24):** neither yet; he wants a balance of the approved design and this one: [UX-14.6](#ux-146-the-combined-design-q250).
 
-**Status: not chosen (Q251); kept as a record.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. The approved layouts above are built.
+**Status: not chosen (Q251); kept as a record.** The owner asked for research and a new design of everything: menu structure, grouping, type, colour and every screen. The approved layouts above are the ones to build, in U3.2.5, U3.2.6 and later rows.
 
 **See it:** open [`redesign/index.html`](ux-14-layouts/redesign/index.html) in a browser from a checkout. It is a working phone: tap through it, draw a lap, turn it sideways and compare each screen with the approved one. The [research](ux-14-layouts/redesign/RESEARCH.md) holds the sources, the skills to use and the Unity limits.
 
