@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using RoadsterRace.Core.Determinism;
 using RoadsterRace.Core.Geometry;
 using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Server;
@@ -41,7 +42,7 @@ namespace RoadsterRace.Room.Tests
         /// <param name="passes">The first one only warms up and is not counted.</param>
         public static JsonObject Measure(RecordedRace recorded, int passes)
         {
-            Times create = new Times(), step = new Times(), hash = new Times(), checkpoint = new Times(), checksumJson = new Times(), checkpointJson = new Times();
+            Times create = new Times(), step = new Times(), hash = new Times(), checkpoint = new Times(), checksumJson = new Times(), checkpointJson = new Times(), standings = new Times();
             var timing = new Timing();
             var presses = recorded.Presses.ToLookup(p => p.Tick);
             var acks = new long[recorded.Lines.Length];
@@ -50,7 +51,7 @@ namespace RoadsterRace.Room.Tests
             var routes = recorded.Lines.Select(line => compiler.Compile(DrawnLine.Decode(line, out _)).Route).ToArray();
             for (int pass = 0; pass < passes; pass++)
             {
-                if (pass == 1) foreach (var times in new[] { create, step, hash, checkpoint, checksumJson, checkpointJson }) times.Clear();
+                if (pass == 1) foreach (var times in new[] { create, step, hash, checkpoint, checksumJson, checkpointJson, standings }) times.Clear();
                 // What a room does once, at the boundary that sends `start`; the lines are compiled before.
                 var race = create.Of(() => new LocalRace(routes, track, new TrackQueries(track), recorded.Laps, recorded.GridRotation));
                 while (!race.Finished)
@@ -72,11 +73,13 @@ namespace RoadsterRace.Room.Tests
                     string state = checkpoint.Of(() => Convert.ToBase64String(CompactCheckpoint.Encode(race)));
                     checkpointJson.Of(() => ServerMessageWriter.Write(new Checkpoint(1, CheckpointReason.Scheduled, tick, text, state, acks, Array.Empty<PendingPress>())));
                 }
+                // Once per race, at the boundary that sends `finish`.
+                standings.Of(() => new RaceStandings(race).Standings());
             }
             return new JsonObject
             {
                 ["circuit"] = recorded.Circuit, ["cars"] = recorded.Lines.Length, ["ticks"] = recorded.Ticks, ["passes"] = passes - 1, ["stepMeanUs"] = Math.Round(step.Mean, 2),
-                ["createRace"] = create.Summary(), ["step"] = step.Summary(), ["hash"] = hash.Summary(), ["checkpoint"] = checkpoint.Summary(), ["checksumJson"] = checksumJson.Summary(), ["checkpointJson"] = checkpointJson.Summary(),
+                ["createRace"] = create.Summary(), ["step"] = step.Summary(), ["hash"] = hash.Summary(), ["checkpoint"] = checkpoint.Summary(), ["checksumJson"] = checksumJson.Summary(), ["checkpointJson"] = checkpointJson.Summary(), ["standings"] = standings.Summary(),
             };
         }
 
