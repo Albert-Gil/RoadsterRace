@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-25 | Queue refresh after NET-03.1.5 and U3.2.8.a.1 to .4 (Q257 to Q260) | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `docs/reviews/README.md`, `docs/reviews/2026-12-22-codex-audit-01-1.md` |
+| none | 2026-12-25 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-25 — Claude Code (PM) — Server measurements and review fixes closed, next reviews queued
+
+- **Commits.** Claim `2ab2ae34` on `def38547`; `a7df6467` records; then this release (all `[skip ci]`).
+- **Owner answers.** Approved as recommended. **Q257 A** limits for the start and a rejoin: 400,000 bytes. **Q258 A** the logic of U3.3.1 to .3 may start before sessions A and B if session A is late. **Q259 A** two review files outside the PM role. **Q260** Newport's look (U3.2.4.4) is accepted for now; he may ask for redesigned circuits later. [Decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14).
+- **Closed.** U3.2.8.a.1 to .4, U3.2.4.4, NET-03.1.5, audit findings F6 and F8. The owner accepted two deviations: one six-car Newport race where two cars are briefly off screen, and slow-reader and reconnect tests with four rooms only.
+- **Queue.** [Seven rows](docs/plans/PROGRESS.md#next-queue). New: U3.2.8.b (row 4), [NET-03.1.6](docs/plans/pending/net-03-1-prototype-server.md#scope-of-the-review-net-0316) (row 5), U3.3.1 to .3 under a condition (row 7).
+- **Finding.** The 53 ms of the final standings are very likely the creation of `RaceStandings` (read in the code, not timed separately). The app would meet the same cost, so it is in rows 2 and 3 and [Carried into U3.2.7](docs/plans/pending/unity-u3-delivery.md#carried-into-u327).
+- **Issues.** New: OI-24, deferred (a memory test of the car effects failed once).
+- **Proposed, not done.** `docs/unity/PARITY_MATRIX.md` still says that the owner has not judged Newport's look; not in this turn's files. The next Unity or PM turn can correct it.
+- **Dates.** Unchanged: screens 27 December, all of U3 2–3 January. This needs session A by the 26th.
+- **Housekeeping.** Three entries older than the previous planning entry moved to the [December archive](docs/handoff-archive/2026-12.md).
+- **Checks run.** Every internal link and anchor in the changed files, `git diff --check`, the SHA-256 and `result: PASS` of the session A app. **Not run:** `pnpm`, Unity, .NET, browser, duel and device checks (documentation only).
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the Unity rows).
+- **Deployment.** None: documentation only, `[skip ci]`.
+- **Unresolved.** Owner: session A (row 1). OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22 to OI-24.
+- **Next action.** Codex reviews NET-03.1.6 ([row 5](docs/plans/PROGRESS.md#next-queue)). The owner's [session A](unity/README.md#owner-iphone-session-a-u316) can be done at the same time; once it is done, row 2 goes next: `claude --agent ux-ui --model opus --effort xhigh`.
 
 ### 2026-12-25 — Claude Code (Netcode) — The prototype race server is measured
 
