@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-25 | NET-03.1.6 independent prototype race server review | docs/reviews/2026-12-25-codex-net-03-1-6.md, docs/reviews/README.md, AI_HANDOFF.md |
+| none | 2026-12-25 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-25 — Codex (Reviewer) — NET-03.1.6 prototype race server
+
+- **Commits.** Claim `2bb0b1e3` on `17076ee5`, index added to claim `4bb156ef`, [review](docs/reviews/2026-12-25-codex-net-03-1-6.md) `8c1f3a65`, then this release. Documentation only, all `[skip ci]`. No deployment.
+- **Findings.** F1 P1 reproduced on sockets. A superseded same-seat rejoin got no close or reply after 3.5 s. F2–F5 P2 cover missed bot messages, 18 unconfirmed PC reconnect states, time-limit results and resumed measurements. Netcode responses pending, F1 required before NET-03.2 relies on the server. No fixes in this turn. F8 isolation stands. Early standings matched 92/92 comparisons.
+- **Checks.** Release build with warnings as errors, .NET 336 passed, opt-in measurement skipped. Local x64 80/80 races and negative control, existing Linux x64 and arm64 jobs verified. F# Interactive probes, Node raw results, pnpm typecheck, test (1,950 passed, 19 skipped), build and legacy (30/30 against `d4855bad`), links and diff checks passed. Sandboxed typecheck missed Node types and Babylon exports, approved host rerun passed. Long bot and load runs read, not rerun. No browser, web duel, Unity, device or hosting checks.
+- **Tools.** Read and applied advertised `plugin-management` for directory search and `build-multiplayer-game` for authority, rejoin and traffic, with stack, gameplay, lifecycle and performance references. Custom .NET server only. Catalog, connector and MCP discovery found no callable `code-review`, `security-review` or C# LSP. Used manual scoped diff and protocol checks, compiler and tests. Invoked GitHub file and workflow tools, git and gh. No delegates.
+- **Open.** U3.1.6 owner session A pending. Q257 field checks remain for NET-03.4. OI-8, OI-12 through OI-16, OI-19, OI-20 and OI-22 through OI-24 unchanged.
+- **Next.** While session A is pending, [row 6](docs/plans/PROGRESS.md#next-queue) OI-12.1 then OI-14.2 in one Developer turn, Claude Code Sonnet High. Stop if OI-12.1 misses its gate.
 
 ### 2026-12-25 — Claude Code (PM) — Server measurements and review fixes closed, next reviews queued
 
