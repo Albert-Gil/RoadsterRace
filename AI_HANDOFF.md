@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-25 | — | — |
+| Claude Code (Netcode) | 2026-12-25 | NET-03.1.5, measure the prototype race server | `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`, `.github/workflows/dotnet-core.yml`, `docs/benchmarks/**`, the NET-03.1 plan |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
