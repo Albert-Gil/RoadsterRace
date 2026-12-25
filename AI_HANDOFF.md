@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Developer) | 2026-12-25 | Row 6: OI-12.1, then OI-14.2 | `vite.config.ts`, `tests/browser/prototype.spec.ts`, `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md` (row 6), `docs/plans/CLOSED_ITEMS.md`, `AI_HANDOFF.md` |
+| none | 2026-12-25 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-25 — Claude Code (Developer) — Dev server loads quickly again, held-thrust test fixed
+
+- **Commits.** Claim `41c3130a` on `1509a06d`; `fe5fa6b3` OI-12.1; `e826d4e3` OI-14.2; `1fec4485` records; then this release (claim and release `[skip ci]`).
+- **Completed.** Row 6. **OI-12 and OI-14 are closed**; figures in the [closed log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10).
+  - **OI-12.1:** the dev server no longer watches `unity/` and `artifacts/`. First page load on a new server: 246 s before, 51 s and 18 s after (limit 180 s). An edit in `src/` still refreshes the page. All 492 built files are identical, site and iOS bundle.
+  - **OI-14.2:** the held-thrust test uses `REAL_SPEED`. It passes twice with software rendering and once with `d3d11`; the whole file went from 9 of 10 to 10 of 10.
+- **Findings.** The "before" time is lower than the 799 s of 2026-12-22, probably because `unity/` shrank from about 601,000 to 69,000 files (assumed). Most of the remaining first load is Vite's dependency scan (server log). The ignore pattern also covers `docs/unity/`, and would cover any future folder named `unity` or `artifacts` inside `src/`.
+- **Queue.** Row 6 removed and the four mentions of it corrected. Row 5 still shows as open although its [review](docs/reviews/2026-12-25-codex-net-03-1-6.md) is filed: for the PM.
+- **Checks run.** `pnpm typecheck`, `pnpm test` (1,950 passed, 19 skipped), `pnpm build`, the runs above, `git diff --check`. **Not run:** `test:legacy`, local duel suites and the other browser specs locally (no game code changed).
+- **Deployment.** GitHub Pages redeployed with the same game: [run 51837092597](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51837092597) passed, with `deploy` and `public-smoke`. The unsigned iOS test build passed too ([run 51837092492](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51837092492)). No `server/` change for Render.
+- **Skills used.** `run` (starting and driving the app); the repo's own Playwright did the driving. `test-runner` ran the final checks.
+- **Unresolved.** Owner: session A (row 1), optional OI-14.1.1. Netcode: the five findings of NET-03.1.6, F1 (P1) before NET-03.2. OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-24.
+- **Next action.** If session A is still pending, [row 7](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`. If it is done, row 2: `claude --agent ux-ui --model opus --effort xhigh`.
 
 ### 2026-12-25 — Codex (Reviewer) — NET-03.1.6 prototype race server
 
