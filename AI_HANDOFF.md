@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Netcode) | 2026-12-25 | NET-03.1.5, measure the prototype race server | `dotnet/RoadsterRace.Bots/**`, `dotnet/RoadsterRace.Room.Tests/**`, `.github/workflows/dotnet-core.yml`, `docs/benchmarks/**`, the NET-03.1 plan |
+| none | 2026-12-25 | — | — |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,31 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-25 — Claude Code (Netcode) — The prototype race server is measured
+
+- **Commits.** Claim `8a42db3a` on `672dfc23`; `35ca9667` the measurement; `5aa3a0ad` six-lap files without finish times; `a1aac4b9` a stopped run can go on; `438aa018` the standings timed, table script; `876fdf89` results; then this release (the claim and the last two `[skip ci]`).
+- **Completed.** Row 5, NET-03.1.5: [report](docs/benchmarks/2026-12-25-net-03-1-5-load.md), [evidence against the gate](docs/plans/pending/net-03-1-prototype-server.md#net-0315-evidence-2026-12-25). 253 races in real time on the PC and on GitHub's Linux x64, all finished, 0 problems.
+  - **Racing traffic:** at most 1,086 B/s to one player (six cars, six laps), limit 2,000.
+  - **Start and rejoin:** at most 211 and 213 KB.
+  - **Load:** rooms without a problem player stay equal to their recordings beside a slow reader and a joint reconnect.
+- **Deviation.** The slow-reader and reconnect scenarios ran with four rooms only; the row says one to four.
+- **Findings, not changed** (`Core`, `Room` and `Server` were closed):
+  - `RaceStandings` takes 53 ms on Capitan Yosemite, once, when the result is sent. Verified alone; that it is the longest tick (126 ms on Linux) is inferred. Driving is not affected.
+  - A slow reader finished 42 s behind without reaching the limit on unsent bytes. For NET-03.2.
+  - Whether one server's memory grows over many races is not shown. For NET-03.4.
+  - On Linux two Newport rooms had one late press each. Bots and server agreed.
+- **Owner question, the next free number is Q257** (needed before NET-03.4): the [limits for the start and a rejoin](docs/benchmarks/2026-12-25-net-03-1-5-load.md#proposed-limits-for-start-and-rejoin). A, recommended: 400,000 bytes, the start before the countdown ends, racing again within 3 s. B: 250,000 bytes, the same times.
+- **Proposed, not done (PM).** Close row 5, F6 and F8 in the queue, and row 2, which is still shown as open; queue the review NET-03.1.6; record the question above; decide whether the standings become an open issue. `dotnet/README.md` could mention `NET_LOAD` (not in this turn's files).
+- **Disk cleanup on the PC, asked for by the owner (for the Unity role).** In `unity/Builds/hybrid-*`, ignored by git: 30 import caches (`unity/Library`) and 22 unpacked `xcode` folders deleted, about 78 GB. Each `xcode` folder was first compared with its `export.zip`; only the Burst debug files are lost.
+  Kept: every log, test result, `source.zip` and `export.zip`; the unpacked `dt5j03u5` (newest) and `5ixlv5v6`, `5p39ccwo`, `7npwypw0`, `n91owyk1` (no `export.zip`); the working project's cache; the session A app, whose SHA-256 still matches.
+- **Checks run.** .NET on Windows: Core 95, Game 63, Room 178 passed, 1 skipped (the measurement itself). Linux x64 and arm64 with all 80 recorded races on `438aa018` ([run 51816489552](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51816489552)); the Linux measurement ([run 51804824973](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51804824973)). 100 Newport races against the separate server before the first push. Links and anchors of the changed documents, `git diff --check`.
+- **Not run.** `pnpm` checks and duel suites (Q208 A: no web or `server/` file changed). Render, a real network, iPhone, hand-drawn lines.
+- **Skills used.** `build-multiplayer-game`, as reference only: this server does not use Unity's netcode packages.
+- **Deployment.** `35ca9667` changed a workflow file, so it rebuilt GitHub Pages and the iOS test app with an unchanged game; both passed. The later pushes started only the Linux .NET tests or nothing. Render was not touched.
+- **Review requests.** NET-03.1.6 (Codex) covers NET-03.1.1 to .5, once the PM has queued it.
+- **Unresolved.** Owner: session A (row 1), the look of Newport (U3.2.4.4), the limits above. OI-8, OI-12 to OI-16, OI-19, OI-20, OI-22, OI-23.
+- **Next action.** The owner's [session A](unity/README.md#owner-iphone-session-a-u316) (row 1); row 3 waits for it. Meanwhile the PM can take the proposals above: `claude --agent pm`.
 
 ### 2026-12-25 — Claude Code (Unity) — The four findings of the early review are fixed
 
