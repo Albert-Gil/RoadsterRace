@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Threading.Tasks;
 using RoadsterRace.Bots;
+using RoadsterRace.Core.Track;
 using RoadsterRace.Server;
 using Xunit;
 
@@ -76,8 +77,10 @@ namespace RoadsterRace.Room.Tests
         // ---- Virtual time.
 
         /// <summary>One room and its bots, one boundary per tick, with every message as bytes. Presses always arrive in time.</summary>
-        private sealed class VirtualRace
+        internal sealed class VirtualRace
         {
+            private readonly TrackDefinition track;
+            private readonly VersionSet versions;
             private readonly RaceRoom room;
             private readonly List<RoomInput> next = new List<RoomInput>();
             private readonly int[] connection;
@@ -86,18 +89,22 @@ namespace RoadsterRace.Room.Tests
             public readonly RecordedRace Race;
             public double Now;
             /// <summary>Changes, replaces (or drops, with null) a message to a bot.</summary>
-            public Func<int, JsonObject, JsonObject> Tamper = (_, m) => m;
+            public Func<int, JsonObject, JsonObject> Tamper;
 
             public VirtualRace(RecordedRace race)
             {
                 Race = race;
-                room = new RaceRoom(new RoomSetup("CODE", Fixtures.Newport, race.Lines.Length, race.Laps, race.GridRotation));
-                Bots = race.Lines.Select((line, seat) => new BotClient(Fixtures.Newport, line, race.Presses.Where(p => p.Seat == seat).Select(p => (p.Tick, p.Ability)))).ToArray();
+                track = Fixtures.Tracks[race.Circuit];
+                versions = VersionSet.Of(track);
+                room = new RaceRoom(new RoomSetup("CODE", track, race.Lines.Length, race.Laps, race.GridRotation));
+                Bots = race.Lines.Select((line, seat) => new BotClient(track, line, race.Presses.Where(p => p.Seat == seat).Select(p => (p.Tick, p.Ability)))).ToArray();
                 connection = new int[Bots.Length];
                 for (int i = 0; i < Bots.Length; i++) { Bots[i].Enter("CODE"); connection[i] = ++lastConnection; }
             }
 
             public long Tick => room.Race == null ? -1 : (long)room.Race.Tick;
+            public bool Finished => room.Finished;
+            public string Hash() => room.Race.Hash();
 
             public void Drop(int bot) { next.Add(RoomInput.Dropped(connection[bot])); connection[bot] = 0; }
             public void Return(int bot) { Bots[bot].Return(); connection[bot] = ++lastConnection; }
@@ -109,8 +116,8 @@ namespace RoadsterRace.Room.Tests
                 {
                     if (connection[i] == 0) continue;
                     Bots[i].Run(Now);
-                    while (Bots[i].TryTake(out var message))
-                        next.Add(RoomInput.Received(connection[i], ClientMessageReader.Read(BotMessages.Write(message), Versions, out _)));
+                    while (Bots[i].Take() is byte[] message)
+                        next.Add(RoomInput.Received(connection[i], ClientMessageReader.Read(message, versions, out _)));
                 }
                 var batch = next.ToArray();
                 next.Clear();
@@ -120,8 +127,10 @@ namespace RoadsterRace.Room.Tests
                 {
                     int bot = Array.IndexOf(connection, sent.Connection);
                     if (bot < 0) continue;
-                    var message = Tamper(bot, JsonNode.Parse(ServerMessageWriter.Write(sent.Message)).AsObject());
-                    if (message != null) Bots[bot].Receive(Utf8(message), Now);
+                    // Without a change the bot gets the server's own bytes: written again, a base64 text would be longer.
+                    byte[] json = ServerMessageWriter.Write(sent.Message);
+                    if (Tamper != null) json = Tamper(bot, JsonNode.Parse(json).AsObject()) is JsonObject message ? Utf8(message) : null;
+                    if (json != null) Bots[bot].Receive(json, Now);
                 }
             }
 
@@ -135,7 +144,7 @@ namespace RoadsterRace.Room.Tests
                 foreach (var bot in Bots)
                 {
                     problems.AddRange(bot.Problems);
-                    foreach (var segment in bot.Segments) hashes.Add(Replay.Check(segment, bot.Identity.Seat, Fixtures.Newport, problems, counts));
+                    foreach (var segment in bot.Segments) hashes.Add(Replay.Check(segment, bot.Identity.Seat, track, problems, counts));
                 }
                 return problems;
             }

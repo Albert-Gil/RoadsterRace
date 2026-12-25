@@ -27,7 +27,7 @@ namespace RoadsterRace.Bots
         private int nextPlanned, pongs, pings, lost;
         private double nextPing, staleBefore;
         private long sequence, floor;
-        private bool live, asked, lineSent, returning;
+        private bool live, asked, lineSent, returning, racing;
         private LocalRace scratch;
 
         public BotClient(TrackDefinition track, string line, IEnumerable<(long Tick, Ability Ability)> plan)
@@ -54,14 +54,26 @@ namespace RoadsterRace.Bots
         /// <summary>Racing on this connection, with everything a client needs before it may press.</summary>
         public bool Ready => live && pongs >= PingsAtFirst;
         public bool HasRace => live;
+        /// <summary>One per connection.</summary>
+        public List<Traffic> Traffic { get; } = new List<Traffic>();
+        private Window Window => !live ? Window.Join : !racing ? Window.Countdown : Finish == null ? Window.Racing : Window.After;
 
-        public bool TryTake(out ClientMessage message) => outgoing.TryDequeue(out message);
+        /// <summary>The next message as it goes to the socket, or null.</summary>
+        public byte[] Take()
+        {
+            if (!outgoing.TryDequeue(out var message)) return null;
+            byte[] json = BotMessages.Write(message);
+            Traffic[^1].Up[Window].Add(json.Length, masked: true);
+            return json;
+        }
 
         // ---- Connections.
 
         public void Create(int seats, int laps) => Join(new Join(VersionSet.Of(track), null, "Bot", "ember", track.Id, laps, seats));
         public void Enter(string room) => Join(new Join(VersionSet.Of(track), room, "Bot", "ember"));
         public void Return() => Join(new Join(VersionSet.Of(track), Identity.Room, "Bot", "ember", seatId: Identity.SeatId, seatKey: Identity.SeatKey));
+
+        public void Leave() => outgoing.Enqueue(new Leave());
 
         private void Join(Join join)
         {
@@ -72,8 +84,9 @@ namespace RoadsterRace.Bots
             returning = Segments.Count > 0;
             pongs = pings = 0;
             nextPing = staleBefore = double.NegativeInfinity;
-            live = asked = lineSent = false;
+            live = asked = lineSent = racing = false;
             floor = 0;
+            Traffic.Add(new Traffic { Returning = Traffic.Count > 0 });
             outgoing.Enqueue(join);
         }
 
@@ -82,7 +95,19 @@ namespace RoadsterRace.Bots
         public void Receive(ReadOnlySpan<byte> json, double now)
         {
             var message = BotMessages.Read(json, out string problem);
+            // The race begins with the first message that is not the answer to a ping of the countdown; `finish` still belongs to it.
+            bool joining = !live;
+            if (live && !(message is Pong { Tick: < 0 })) racing = true;
+            Traffic[^1].Received(message, json.Length, Window);
             if (problem != null) { Discard("message: " + problem); return; }
+            Take(message, now);
+            if (joining && message is Start) Traffic[^1].StartAt = now;
+            if (joining && live) Traffic[^1].StateAt = now;
+            if (message is Finish finish) (Traffic[^1].FinishAt, Traffic[^1].FinishTick) = (now, finish.Tick);
+        }
+
+        private void Take(ServerMessage message, double now)
+        {
             switch (message)
             {
                 case Welcome m:

@@ -10,10 +10,10 @@ using RoadsterRace.Room;
 
 namespace RoadsterRace.Bots
 {
-    /// <summary>A recorded Newport race: the lines and presses the bots play, and the hashes to compare with.</summary>
+    /// <summary>A recorded race: the lines and presses the bots play, and the hashes to compare with.</summary>
     internal sealed class Recording
     {
-        public string Id, Hashes;
+        public string Id, Circuit, Hashes;
         public int Laps, GridRotation;
         public string[] Lines;
         public (long Tick, Ability Ability)[][] Presses;
@@ -21,10 +21,12 @@ namespace RoadsterRace.Bots
         public string Hash(long tick) => Hashes.Substring((int)tick * 16, 16);
     }
 
-    /// <summary>Newport Island and its races from fixtures/net/corpus-u2.</summary>
+    /// <summary>Newport Island and its races from fixtures/net/corpus-u2, and on request the other circuits and races.</summary>
     internal sealed class Recordings
     {
-        public TrackDefinition Track { get; private set; }
+        private string corpus;
+        public IReadOnlyDictionary<string, TrackDefinition> Tracks { get; private set; }
+        public TrackDefinition Track => Tracks[RoomSetup.LiveCircuit];
         public IReadOnlyList<Recording> Races { get; private set; }
 
         /// <param name="folder">A folder inside the repository.</param>
@@ -40,14 +42,18 @@ namespace RoadsterRace.Bots
             var ids = index.RootElement.GetProperty("list").EnumerateArray().Select(e => e.GetProperty("id").GetString());
             return new Recordings
             {
-                Track = TrackCatalog.Load(Read("index.json"), checksums, Read).Circuits.Single(c => c.Definition.Id == RoomSetup.LiveCircuit).Definition,
-                Races = ids.Where(id => id.StartsWith(RoomSetup.LiveCircuit + "-", StringComparison.Ordinal)).Select(id => LoadRace(corpus, id)).ToArray(),
+                corpus = corpus,
+                Tracks = TrackCatalog.Load(Read("index.json"), checksums, Read).Circuits.ToDictionary(c => c.Definition.Id, c => c.Definition),
+                Races = ids.Where(id => id.StartsWith(RoomSetup.LiveCircuit + "-", StringComparison.Ordinal)).Select(id => LoadRace(Path.Combine(corpus, id + ".json.gz"))).ToArray(),
             };
         }
 
-        private static Recording LoadRace(string corpus, string id)
+        /// <param name="race">An ID of fixtures/net/corpus-u2, or a file in the same format (tools/duel-audit/measure-net-sizes.mjs).</param>
+        public Recording Race(string race) => LoadRace(race.EndsWith(".json.gz", StringComparison.Ordinal) ? race : Path.Combine(corpus, race + ".json.gz"));
+
+        private static Recording LoadRace(string path)
         {
-            using var file = File.OpenRead(Path.Combine(corpus, id + ".json.gz"));
+            using var file = File.OpenRead(path);
             using var gzip = new GZipStream(file, CompressionMode.Decompress);
             using var document = JsonDocument.Parse(gzip);
             var race = document.RootElement;
@@ -57,7 +63,7 @@ namespace RoadsterRace.Bots
                 Ability: p.GetProperty("ability").GetString() == "hop" ? Ability.Hop : Ability.Thrust)).ToArray();
             return new Recording
             {
-                Id = id, Hashes = race.GetProperty("hashes").GetString(), Laps = race.GetProperty("laps").GetInt32(), GridRotation = race.GetProperty("gridRotation").GetInt32(),
+                Id = race.GetProperty("id").GetString(), Circuit = race.GetProperty("circuit").GetString(), Hashes = race.GetProperty("hashes").GetString(), Laps = race.GetProperty("laps").GetInt32(), GridRotation = race.GetProperty("gridRotation").GetInt32(),
                 Lines = lines, Presses = lines.Select((_, seat) => presses.Where(p => p.Seat == seat).Select(p => (p.Tick, p.Ability)).ToArray()).ToArray(),
             };
         }

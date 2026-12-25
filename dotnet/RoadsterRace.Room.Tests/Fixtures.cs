@@ -68,12 +68,15 @@ namespace RoadsterRace.Room.Tests
 
         public static string[] Ids() => Fixtures.Json("net", "corpus-u2", "index.json")["list"].AsArray().Select(e => (string)e["id"]).ToArray();
 
-        public static RecordedRace Load(string id)
+        public static RecordedRace Load(string id) => LoadFile(Path.Combine(Fixtures.Root, "net", "corpus-u2", id + ".json.gz"));
+
+        /// <summary>A file in the same format, such as the six-lap races of tools/duel-audit/measure-net-sizes.mjs.</summary>
+        public static RecordedRace LoadFile(string path)
         {
-            var root = Fixtures.Json("net", "corpus-u2", id + ".json.gz");
+            var root = Fixtures.Json(path);
             return new RecordedRace
             {
-                Id = id, Circuit = (string)root["circuit"], Hashes = (string)root["hashes"], Laps = (int)root["laps"],
+                Id = (string)root["id"], Circuit = (string)root["circuit"], Hashes = (string)root["hashes"], Laps = (int)root["laps"],
                 GridRotation = (int)root["gridRotation"], Ticks = (long)root["ticks"],
                 Lines = root["lines"].AsArray().Select(line => DrawnLine.Encode(line.AsArray()
                     .Select(p => new DrawSample(new TrackPoint((double)p["x"], (double)p["z"]), (double)p["time"])).ToArray())).ToArray(),

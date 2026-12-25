@@ -15,10 +15,14 @@ namespace RoadsterRace.Bots
     //     Plays Newport Island races in real time with 2 to 6 bots each, some with reconnects, delay or a slow reader, and
     //     replays everything each bot received. Exit code: 0 when every race finished without a problem and the run covered what
     //     it should, 1 otherwise, 2 on a usage error.
+    //   dotnet run --project dotnet/RoadsterRace.Bots -c Release -- --load PLAN --json FILE
+    //     NET-03.1.5: plays the races of a LoadPlan in rooms that are already open, and writes a LoadResult. The measurement in
+    //     RoadsterRace.Room.Tests starts it.
     public static class Program
     {
         public static async Task<int> Main(string[] args)
         {
+            if (args.Length == 4 && args[0] == "--load" && args[2] == "--json") return await Load.Play(args[1], args[3]);
             int races = 100, parallel = 10;
             string server = "ws://127.0.0.1:2568/race", json = null;
             for (int i = 0; i < args.Length; i += 2)

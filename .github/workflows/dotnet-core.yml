@@ -2,7 +2,7 @@ name: Core on Linux .NET (NET-02.1, NET-02.3.1)
 
 # Builds the Unity Core and Game sources (unity/Assets/RoadsterRace/Core and Game) as plain .NET libraries on Linux x64
 # and arm64, runs their tests, and replays the full U2 corpus (NET-02.3.1), with no Unity, no secrets and no deployment.
-# Each leg uploads its divergence report and one test report per project. See dotnet/README.md,
+# Each leg uploads its divergence report and one test report per project. Started by hand, x64 also measures the race server. See dotnet/README.md,
 # docs/plans/pending/unity-u2-delivery.md and docs/plans/pending/unity-u3-delivery.md.
 on:
   push:
@@ -47,7 +47,8 @@ jobs:
           - { leg: x64, runner: ubuntu-24.04, arch: X64 }
           - { leg: arm64, runner: ubuntu-24.04-arm, arch: Arm64 }
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    # A push takes about 7 minutes. Only the measurement below, started by hand, needs more.
+    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 60 || 15 }}
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
       DOTNET_NOLOGO: 'true'
@@ -99,6 +100,14 @@ jobs:
             echo "No corpus report was written on ${{ matrix.leg }}." >> "$GITHUB_STEP_SUMMARY"
           fi
           printf '\nTests (CPU routes, rules, checkpoints, math and query vectors): %s\n' "${TESTS:-not run}" >> "$GITHUB_STEP_SUMMARY"
+      # NET-03.1.5: server time, memory and traffic with real races, about 30 minutes. The machine is shared, so its times say
+      # less than those of a quiet PC, and nothing about Render.
+      - name: Measure the race server (by hand, x64)
+        if: ${{ github.event_name == 'workflow_dispatch' && matrix.leg == 'x64' && steps.test.outcome == 'success' }}
+        env:
+          NET_LOAD: ci
+          NET_LOAD_OUT: ${{ runner.temp }}/report/net-03-1-5
+        run: dotnet test dotnet/RoadsterRace.Room.Tests -c Release --no-build --filter "FullyQualifiedName~LoadTests.Measure"
       - name: Upload the report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

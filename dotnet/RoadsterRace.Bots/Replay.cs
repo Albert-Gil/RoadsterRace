@@ -35,13 +35,18 @@ namespace RoadsterRace.Bots
 
         public static LocalRace Race(Start start, TrackDefinition track)
         {
-            var routes = start.Lines.Select(line => Routes.GetOrAdd(track.Id + line, _ => new Lazy<CompiledRoute>(() =>
-            {
-                var compiled = new RouteCompiler(track).Compile(DrawnLine.Decode(line, out string _));
-                return compiled.Ok ? compiled.Route : throw new FormatException("start: a line does not compile");
-            })).Value).ToArray();
+            var routes = start.Lines.Select(line => Route(line, track)).ToArray();
             return new LocalRace(routes, track, new TrackQueries(track), start.Laps, start.GridRotation);
         }
+
+        private static CompiledRoute Route(string line, TrackDefinition track) => Routes.GetOrAdd(track.Id + line, _ => new Lazy<CompiledRoute>(() =>
+        {
+            var compiled = new RouteCompiler(track).Compile(DrawnLine.Decode(line, out string _));
+            return compiled.Ok ? compiled.Route : throw new FormatException("start: a line does not compile");
+        })).Value;
+
+        /// <summary>Compiles a race's lines ahead of time.</summary>
+        public static void Prepare(Recording recording, TrackDefinition track) { foreach (string line in recording.Lines) Route(line, track); }
 
         /// <summary>Section 7.1, step 4: why a checkpoint may not be used, or null. Leaves the race at its tick.</summary>
         public static string RestoreProblem(Checkpoint checkpoint, LocalRace scratch)

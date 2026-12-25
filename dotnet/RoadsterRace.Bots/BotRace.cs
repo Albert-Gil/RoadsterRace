@@ -16,6 +16,8 @@ namespace RoadsterRace.Bots
         public Network Network = new Network();
         /// <summary>Loses its connection when its own clock reaches the tick, and comes back after so many milliseconds.</summary>
         public (long Tick, int Away)[] Drops = Array.Empty<(long, int)>();
+        /// <summary>Stops reading for good when its own clock reaches the tick, until the server ends that connection.</summary>
+        public long? BlocksAt;
     }
 
     internal sealed class RaceScript
@@ -27,6 +29,13 @@ namespace RoadsterRace.Bots
         public int Laps = 1;
         public BotScript[] Bots;
         public int Seed;
+        /// <summary>A room that is already open and waits for this race; null to create one.</summary>
+        public string Room;
+        /// <summary>
+        /// When the last player joins, by <see cref="BotRace.Now"/>. The others' lines are checked by then, so rooms with the same
+        /// race start almost together, or a chosen time apart. Null for at once.
+        /// </summary>
+        public double? LastJoinAt;
     }
 
     /// <summary>The result of one race, without anything that names a room or a player.</summary>
@@ -90,10 +99,14 @@ namespace RoadsterRace.Bots
             report = new RaceReport { Kind = script.Kind, Lines = script.Recording?.Id ?? "mixed", Seats = players.Length, Laps = script.Laps };
         }
 
-        private static double Now => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
+        /// <summary>The bots' clock, in milliseconds.</summary>
+        internal static double Now => Stopwatch.GetTimestamp() * 1000.0 / Stopwatch.Frequency;
 
         /// <summary>For the test that no report holds any of it.</summary>
         internal IEnumerable<Welcome> Identities => players.Select(p => p.Client.Identity);
+
+        /// <summary>Per player, what each of its connections carried.</summary>
+        internal IEnumerable<List<Traffic>> Traffic => players.Select(p => p.Client.Traffic);
 
         /// <summary>Plays the race in real time. <see cref="Verify"/> comes later, so that its work does not disturb other races.</summary>
         public async Task Play()
@@ -103,6 +116,7 @@ namespace RoadsterRace.Bots
             // One after the other, because a new player gets the lowest free seat.
             foreach (var player in players)
             {
+                if (player.Index == players.Length - 1) while (Now < script.LastJoinAt) await Task.Delay(1);
                 running.Add(Play(player, latest));
                 while (Locked(player, c => c.Identity == null) && Now < latest && !running[^1].IsCompleted) await Task.Delay(2);
             }
@@ -114,6 +128,7 @@ namespace RoadsterRace.Bots
         private async Task Play(Player player, double latest)
         {
             var drops = new Queue<(long Tick, int Away)>(player.Script.Drops);
+            long? blocksAt = player.Script.BlocksAt;
             for (int connection = 0; ; connection++)
             {
                 double began = Now;
@@ -122,8 +137,18 @@ namespace RoadsterRace.Bots
                 lock (player.Client)
                 {
                     if (player.Client.Identity != null) player.Client.Return();
+                    else if (script.Room != null) player.Client.Enter(script.Room);
                     else if (player.Index == 0) player.Client.Create(players.Length, script.Laps);
                     else player.Client.Enter(Locked(players[0], c => c.Identity.Room));
+                    player.Client.Traffic[^1].BeganAt = began;
+                }
+                void Count(bool broken)
+                {
+                    lock (player.Client)
+                    {
+                        var traffic = player.Client.Traffic[^1];
+                        (traffic.SocketIn, traffic.SocketOut, traffic.HandshakeIn, traffic.HandshakeOut, traffic.Broken) = (socket.In, socket.Out, socket.HandshakeIn, socket.HandshakeOut, broken);
+                    }
                 }
                 bool returning = connection > 0;
                 int away = -1;
@@ -133,19 +158,22 @@ namespace RoadsterRace.Bots
                     lock (player.Client)
                     {
                         player.Client.Run(Now);
-                        while (player.Client.TryTake(out var message)) socket.Send(BotMessages.Write(message));
-                        if (player.Client.Finish != null) socket.Send(BotMessages.Write(new Leave()));
-                        else if (player.Client.Ready)
+                        if (player.Client.Finish != null) player.Client.Leave();
+                        while (player.Client.Take() is byte[] message) socket.Send(message);
+                        if (player.Client.Finish == null && player.Client.Ready)
                         {
                             if (returning) { returning = false; player.LongestReturn = Math.Max(player.LongestReturn, Now - began); }
-                            drop = drops.Count > 0 && player.Client.Target(Now) >= drops.Peek().Tick;
+                            long target = player.Client.Target(Now);
+                            drop = drops.Count > 0 && target >= drops.Peek().Tick;
+                            if (target >= blocksAt) { blocksAt = null; socket.Block(); }
                         }
                     }
                     if (Now > latest) { player.Client.Problems.Add("the race did not finish in time"); return; }
                     // The room closes the connection once it has the `leave`.
-                    if (player.Client.Finish != null) { for (double sent = Now; !socket.Ended && Now < sent + 3000;) await Task.Delay(5); return; }
+                    if (player.Client.Finish != null) { for (double sent = Now; !socket.Ended && Now < sent + 3000;) await Task.Delay(5); Count(broken: !socket.Ended); return; }
                     if (drop) { away = drops.Dequeue().Away; await socket.Drop(); } else await Task.Delay(2);
                 }
+                Count(broken: true);
                 if (player.Client.Finish != null) return;
                 if (player.Client.Identity == null) { player.Client.Problems.Add("the connection ended before a seat was given"); return; }
                 player.Reconnects++;
@@ -214,7 +242,7 @@ namespace RoadsterRace.Bots
         {
             var recording = script.Recording;
             if (recording == null) return "mixed lines";
-            if (recording.GridRotation != 0) return "rotated grid";
+            if (recording.GridRotation != 0 && script.Room == null) return "rotated grid";
             if (report.OnTime != report.Planned) return "presses late or not sent";
             // After a joint reconnect a few ticks may be missing here; the states after them still depend on all presses before.
             if (report.Ticks == recording.Ticks && known.ContainsKey(recording.Ticks) && known.All(k => k.Value == recording.Hash(k.Key))) return "equal";
