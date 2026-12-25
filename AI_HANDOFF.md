@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-25 | — | — |
+| Claude Code (Developer) | 2026-12-25 | Row 6: OI-12.1, then OI-14.2 | `vite.config.ts`, `tests/browser/prototype.spec.ts`, `docs/OPEN_ISSUES.md`, `docs/plans/PROGRESS.md` (row 6), `docs/plans/CLOSED_ITEMS.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
