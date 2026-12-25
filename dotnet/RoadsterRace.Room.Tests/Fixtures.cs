@@ -81,7 +81,7 @@ namespace RoadsterRace.Room.Tests
                 Lines = root["lines"].AsArray().Select(line => DrawnLine.Encode(line.AsArray()
                     .Select(p => new DrawSample(new TrackPoint((double)p["x"], (double)p["z"]), (double)p["time"])).ToArray())).ToArray(),
                 Presses = root["presses"].AsArray().Select(p => ((long)p["tick"], (int)p["seat"], Wire.Ability((string)p["ability"]))).ToList(),
-                FinishTimes = root["summary"]["finishTimes"].AsArray().Select(f => (double)f).ToArray(),
+                FinishTimes = root["summary"]["finishTimes"]?.AsArray().Select(f => (double)f).ToArray(),
             };
         }
 

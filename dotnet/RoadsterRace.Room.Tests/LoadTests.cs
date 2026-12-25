@@ -108,7 +108,7 @@ namespace RoadsterRace.Room.Tests
             // ---- Six laps on every circuit, in virtual time.
             string sixLaps = Path.Combine(Repository, Setting("NET_LOAD_SIX_LAPS") ?? Path.Combine("artifacts", "net-03-1-1", "races"));
             string Six(string circuit) => Path.Combine(sixLaps, circuit + "-6p-6l.json.gz");
-            if (Mode == "pc" && only == "") foreach (string circuit in circuits) Write("six-laps.jsonl", SixLaps(RecordedRace.LoadFile(Six(circuit))));
+            if (Mode == "pc" && "virtual six laps".StartsWith(only, StringComparison.Ordinal)) foreach (string circuit in circuits) Write("six-laps.jsonl", SixLaps(RecordedRace.LoadFile(Six(circuit))));
 
             // ---- Real time.
             var recordings = Recordings.Load(Repository);
@@ -149,7 +149,8 @@ namespace RoadsterRace.Room.Tests
             foreach (var scenario in scenarios.Where(s => s.Name.StartsWith(only, StringComparison.Ordinal)))
             {
                 try { Write("scenarios.jsonl", await scenario.Play(recordings)); }
-                catch (Exception e) when (e is TimeoutException || e is InvalidOperationException) { problems.Add(e.Message); continue; }
+                // The other scenarios still count, and the run fails at the end.
+                catch (Exception e) { problems.Add($"{scenario.Name}: {e.GetType().Name} {e.Message}"); continue; }
                 foreach (var race in scenario.Result.Races)
                     problems.AddRange((race.Report.Finished ? race.Report.Problems : race.Report.Problems.Append("not finished")).Select(p => $"{scenario.Name}, {race.Report.Kind}: {p}"));
                 if (scenario.Stats.RoomsFailed > 0) problems.Add(scenario.Name + ": a room failed");
