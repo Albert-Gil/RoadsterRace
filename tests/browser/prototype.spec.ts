@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { waitForPhase } from './ui';
+import { REAL_SPEED, waitForPhase } from './ui';
 import { formatTime } from '../../src/ui/format';
 
 const state = (page: Page) => page.evaluate(() => (window as any).__roadster.getState());
@@ -65,7 +65,7 @@ test('early lift is rejected with useful recovery', async ({ page }) => {
 });
 
 test('two-lap race, held thrust, pause/resume, results and retry', async ({ page }) => {
-  await ready(page); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
+  await ready(page, REAL_SPEED); await page.getByRole('button', { name: "Time Trial" }).click(); await page.getByRole('button', { name: 'Draw racing line' }).click();
   await page.evaluate(() => (window as any).__roadster.usePracticeLine());
   await page.getByRole('button', { name: 'Race this line' }).click();
   await waitForPhase(page, 'racing');
