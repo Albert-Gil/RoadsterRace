@@ -1,6 +1,6 @@
 # ADR-0013: UI framework for the Unity client
 
-**Proposed 2026-12-23 · U3.1.5 · the owner accepts it, or not, after iPhone session A (U3.1.6).**
+**Accepted 2026-12-25 by the owner (Q261) after iPhone session A (U3.1.6): UI Toolkit.** Proposed 2026-12-23 in U3.1.5.
 [Plan](../plans/pending/unity-u3-delivery.md#u31--foundations) · [Evidence](../plans/pending/unity-u3-evidence.md)
 
 ## Context
@@ -61,6 +61,20 @@ Written before the session. Each variant is checked with these:
 | Only one passes | That one |
 | Both fail the same point | The framework is not the cause; repair it in U3.2.5 and decide on the other points |
 | Each fails a different point | The owner decides, with the cost of each repair |
+
+### Result of session A (2026-12-25)
+
+Both frameworks pass, so the table gives **UI Toolkit**. [Figures, limits of the evidence and hashes](../plans/pending/unity-u3-evidence.md#u316-iphone-session-a).
+
+| Point | UI Toolkit | uGUI | Source |
+| --- | --- | --- | --- |
+| 1. Race ends normally, both pads at once | Pass | Pass | Owner |
+| 2. VoiceOver | Pass | Pass, but pad activation through the screen reader worked only partly | Owner |
+| 3. Racing at Medium: 59 fps, p95 18 ms, p99 20 ms | 60 fps; worst p95 17.382, p99 18.298 | 60 fps; worst p95 17.768, p99 18.707 | Exports |
+| 4. Typing a name with an accent | Pass | Pass | Owner |
+| 5. Larger text, nothing cut off | Pass | Pass | Owner |
+
+The owner felt no real difference in speed. Every race was measured in portrait only.
 
 ## Alternatives
 

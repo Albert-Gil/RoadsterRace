@@ -196,6 +196,44 @@ Automated evidence only: no iPhone, no VoiceOver. Choice: [ADR-0013](../../adr/0
 - **Runs that failed before the clean one.** In an open Editor 31 of 45 passed and without a window 37 of 47, both mainly for the lost focus above. One export was stopped because the PC had too little memory; it
   went through after iCloud Photos (4.35 GB) was closed. The next gave 45 of 47: a test read the runs that earlier tests had left in the diagnostics record. It now reads only its own.
 
+## U3.1.6 iPhone session A
+
+**Closed 2026-12-25 with the owner's conditional approval (Q261); [ADR-0013](../../adr/0013-unity-ui-framework.md#result-of-session-a-2026-12-25) is accepted: UI Toolkit.** iPhone 16 Pro Max, iOS 27.2.1. Not a performance certificate: session B measures the real screens.
+
+**Reported by the owner.** The app check printed `True` and `result: PASS`, and the app installed. In both frameworks: drawing, list scrolling, accented name, both pads at once, end of the race, larger text, both orientations and turning the phone, VoiceOver navigation, states, scrolling and direct touches on two pads. Activating a pad through the screen reader worked in UI Toolkit and only partly in uGUI. No real difference in speed.
+
+**Which app.** The exports say `unity-0.1.0-1cac3de2`. That is the start of `build-guid` in `boot.config` inside the verified app of commit `24158e2` (IPA SHA-256 `9fc001ca…3474`, hashed again), so they come from that app; it is not a commit hash.
+
+**Checker** ([README](../../../unity/README.md#owner-iphone-session-a-u316)), with its folder and file names changed to the owner's; runs of 0 ms left out:
+
+| File | Run | Laps | Seconds | fps | p95 | p99 | Over 20 ms | Peak memory, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| stats1 | UI Toolkit list | – | 16.32 | 59.9 | 17.073 | 18.332 | 2 | – |
+| stats1 | UI Toolkit race | 3 | 55.95 | 60 | 17.276 | 17.870 | 2 | 384.5 |
+| stats2 | uGUI list | – | 6.35 | 57.3 | 17.204 | 21.749 | 4 | – |
+| stats2 | uGUI race | 3 | 54.38 | 60 | 17.412 | 18.234 | 0 | 351.9 |
+| stats2 | uGUI list, second time | – | 2.67 | 59.9 | 17.416 | 18.026 | 0 | – |
+| stats3 | UI Toolkit list, VoiceOver | – | 0.75 | 60 | 16.853 | 17.366 | 0 | – |
+| stats3 | UI Toolkit race, VoiceOver | 2 | 123.25 | 60 | 17.382 | 18.298 | 9 | 375.3 |
+| stats4 | uGUI list, VoiceOver | – | 0.70 | 60 | 17.076 | 17.997 | 0 | – |
+| stats4 | uGUI race, VoiceOver | 2 | 46.95 | 60 | 17.768 | 18.707 | 7 | 367.8 |
+
+SHA-256 (the files stay with the owner):
+
+- `stats1.json` `b24beb32d7a7285f3f9a2cbd574c25017dbef556294dbbf533063821afd7e205`
+- `stats2.json` `855df2ecfe1d51080cbe0312723569bfffa7ff8d02b2c771b275c7a687bce25b`
+- `stats3.json` `dddc11d24190c54ea63651874d5dec00b7e3ac3aaeeaa9a6573922f53f4af768`
+- `stats4.json` `92ef064f0d7408391abd344aa2d9b8fdf9225b326fe9cce71cb336df35f102df`
+
+**Also in the files.** Thermal state nominal in every reading, no memory warning, Low Power Mode off, no stall over 100 ms, 106 to 111 draw calls, GPU p95 at most 6.8 ms. Touch to ink (`stats1`, 11 strokes, a CPU-side proxy): median 19.8 ms to the line, 21.5 ms to the end of its frame. Two figures for session B to watch:
+
+- **First stable frame** (`first-stable-frame.mjs`): 2,984, 3,032 and 3,081 ms. Two of three starts are over the 3 s budget (Q201 A).
+- **Memory:** 401.9 MiB at most, in `stats1` outside the race, against a budget of 400 MiB.
+
+**Limits, accepted by the owner.** Lists and races of unequal length; every list shorter than the 20 s asked for. Only `stats1` has drawing strokes. `stats4` repeats the five runs of `stats3` (same start, same figures), counted once here. Races measured in portrait only. Memory allocation is not in the exports. The owner's iPhone text size was not set back during the session.
+
+**Defect, in both frameworks:** the player's car stays grey whatever paint is chosen. Cause not verified; [U3.2.7](unity-u3-delivery.md#carried-into-u327) finds and fixes it before session B.
+
 ## U3.2.1 Drawing a lap
 
 Implemented and verified 2026-12-23 by Claude Code (Unity), `1a92f9b`. Automated evidence only, no iPhone.
