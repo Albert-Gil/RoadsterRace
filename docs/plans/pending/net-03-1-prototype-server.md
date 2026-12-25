@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)), NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)), NET-03.1.3 and NET-03.1.4 ([evidence](#net-0313-and-net-0314-evidence-2026-12-23)) are done; next is NET-03.1.5.**
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)), NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)), NET-03.1.3 and NET-03.1.4 ([evidence](#net-0313-and-net-0314-evidence-2026-12-23)) and NET-03.1.5 ([evidence](#net-0315-evidence-2026-12-25)) are done; next is the review NET-03.1.6.**
 **Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
@@ -192,6 +192,27 @@ code and skip them (Q208 A), as Q200 A does for U3.
 - **What the 100 races do not show:** the ten slow readers paused 200 ms per message, and never had more than 2.8 KB waiting, so nobody was cut; only the test above shows the cut. Server and bots shared one PC without a real network. Render, Linux in real time and any device are not measured.
 - **For NET-03.1.5:** `/stats` has the time to run and send a boundary, lateness, discarded time, the largest unsent queue, the line backlog and collection pauses. Bytes per player and per window are not there yet. Heavy circuits open through `RaceServer.Open`.
 - **For NET-03.2:** the server listens on this PC only, so an iPhone cannot reach it yet. A client library must not send an `Origin` header.
+
+### NET-03.1.5 evidence (2026-12-25)
+
+[Full report](../../benchmarks/2026-12-25-net-03-1-5-load.md): 253 races in real time on the owner's PC and on GitHub's Linux x64. `Server`, `Room` and `Core` did not change; the measurement lives in the bots and the room tests.
+
+| Gate | Result |
+| --- | --- |
+| Every race finishes; bots and server agree | 253 of 253, 0 problems, no room failed |
+| Racing traffic, limit 2,000 B/s (Q220 A, Q231 A) | At most 1,001 B/s in one lap and **1,086 B/s in six laps with six cars** |
+| Start or rejoin | At most 210,578 and 212,724 bytes, both LAX. Without network delay: a checked state within 0.12 s, racing again within 0.22 s |
+| Four rooms of six cars, the heaviest circuit | 14% of one core on the PC, 23% on Linux. No race time discarded |
+| Slow reader, joint reconnect, both | Rooms without a problem player stay equal to their recordings |
+| Blocked player | Cut at 65,959 unsent bytes; came back; the other room unaffected |
+| Memory | Level within a six-lap race; longest pause seen 11.4 ms. Not shown: one server over many races |
+
+- **Deviation from the row:** the slow-reader and reconnect scenarios ran with four rooms, the hardest case, and not with one to three. Normal races ran with one to four.
+- **Exception:** on Linux two Newport rooms had one press each that arrived too late and was moved, so they differ from their recordings. Bots and server agreed.
+- **Found, not changed (`Core` is closed here):** `RaceStandings` takes 53 ms on Capitan Yosemite with six cars, once, in the tick that sends the result. It very likely explains the longest tick there (71 ms on the PC, 126 ms on Linux). Driving is not affected; the result leaves that much later.
+- **For NET-03.2:** a slow reader finished 42 s behind while the server's own queue stayed below 2.4 KB, because the system's buffers hold the rest. The limit on unsent bytes does not catch such a player. The time an iPhone needs to prepare six lines is not known.
+- **For the owner, before NET-03.4:** [limits for the start and a rejoin](../../benchmarks/2026-12-25-net-03-1-5-load.md#proposed-limits-for-start-and-rejoin).
+- **Not measured:** Render, a real network, TLS, an iPhone, hand-drawn lines.
 
 ## Sequence and economy
 
