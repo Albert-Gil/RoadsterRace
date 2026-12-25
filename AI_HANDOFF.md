@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-25 | — | — |
+| Claude Code (UX/UI) | 2026-12-25 | U3.1.6 records (session A), then U3.2.5 + U3.2.6 | `Runtime/UI/**`, `Art/UI/**`, the Q239 A files, `docs/ASSET_RIGHTS.md`, `docs/adr/0013-*`, U3 plan and evidence, `PROGRESS.md`, `DECISIONS.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
