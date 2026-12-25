@@ -89,6 +89,10 @@ namespace RoadsterRace.Room.Tests
             string folder = Path.Combine(Repository, Setting("NET_LOAD_OUT") ?? Path.Combine("artifacts", "net-03-1-5", Mode));
             string only = Setting("NET_LOAD_ONLY") ?? "";
             Directory.CreateDirectory(folder);
+            // A run that was stopped goes on after its last finished scenario. For a new measurement, use an empty folder.
+            string done = Path.Combine(folder, "scenarios.jsonl");
+            var finished = File.Exists(done) ? File.ReadLines(done).Select(l => (string)JsonNode.Parse(l)["name"]).ToHashSet() : new HashSet<string>();
+            bool started = File.Exists(Path.Combine(folder, "six-laps.jsonl"));
             void Write(string file, JsonObject line) => File.AppendAllText(Path.Combine(folder, file), line.ToJsonString() + "\n");
             Write("machine.jsonl", Machine());
 
@@ -97,9 +101,9 @@ namespace RoadsterRace.Room.Tests
             // One uncounted round first: the runtime improves its code while it runs, and the first circuits would pay for it.
             foreach (string c in circuits) TickCosts.Measure(RecordedRace.Load(c + "-6p-1l"), 2);
             var costs = circuits.Select(c => TickCosts.Measure(RecordedRace.Load(c + "-6p-1l"), Mode == "ci" ? 3 : 6)).ToArray();
-            foreach (var cost in costs) Write("tick-costs.jsonl", cost);
-            foreach (string c in new[] { Newport, "lax" }) Write("tick-costs.jsonl", TickCosts.Measure(RecordedRace.Load(c + "-4p-1l"), Mode == "ci" ? 3 : 6));
-            foreach (int bytes in new[] { 130, 2300 }) Write("send-costs.jsonl", await TickCosts.MeasureSend(bytes, 20_000));
+            if (!started) foreach (var cost in costs) Write("tick-costs.jsonl", cost);
+            if (!started) foreach (string c in new[] { Newport, "lax" }) Write("tick-costs.jsonl", TickCosts.Measure(RecordedRace.Load(c + "-4p-1l"), Mode == "ci" ? 3 : 6));
+            if (!started) foreach (int bytes in new[] { 130, 2300 }) Write("send-costs.jsonl", await TickCosts.MeasureSend(bytes, 20_000));
             string heaviest = (string)costs.OrderByDescending(c => (double)c["stepMeanUs"]).First()["circuit"];
             // LAX has the largest `start` and the longest race.
             var heavy = new[] { "lax", heaviest }.Distinct().ToArray();
@@ -108,7 +112,7 @@ namespace RoadsterRace.Room.Tests
             // ---- Six laps on every circuit, in virtual time.
             string sixLaps = Path.Combine(Repository, Setting("NET_LOAD_SIX_LAPS") ?? Path.Combine("artifacts", "net-03-1-1", "races"));
             string Six(string circuit) => Path.Combine(sixLaps, circuit + "-6p-6l.json.gz");
-            if (Mode == "pc" && "virtual six laps".StartsWith(only, StringComparison.Ordinal)) foreach (string circuit in circuits) Write("six-laps.jsonl", SixLaps(RecordedRace.LoadFile(Six(circuit))));
+            if (!started && Mode == "pc" && "virtual six laps".StartsWith(only, StringComparison.Ordinal)) foreach (string circuit in circuits) Write("six-laps.jsonl", SixLaps(RecordedRace.LoadFile(Six(circuit))));
 
             // ---- Real time.
             var recordings = Recordings.Load(Repository);
@@ -146,7 +150,7 @@ namespace RoadsterRace.Room.Tests
             // Everything is compiled by the runtime before the first figure counts.
             await new LoadScenario { Name = "warm-up", Rooms = new[] { "coastal-launch-6p-1l", "coastal-launch-4p-1l" } }.Play(recordings);
             var problems = new List<string>();
-            foreach (var scenario in scenarios.Where(s => s.Name.StartsWith(only, StringComparison.Ordinal)))
+            foreach (var scenario in scenarios.Where(s => s.Name.StartsWith(only, StringComparison.Ordinal) && !finished.Contains(s.Name)))
             {
                 try { Write("scenarios.jsonl", await scenario.Play(recordings)); }
                 // The other scenarios still count, and the run fails at the end.
@@ -155,7 +159,7 @@ namespace RoadsterRace.Room.Tests
                     problems.AddRange((race.Report.Finished ? race.Report.Problems : race.Report.Problems.Append("not finished")).Select(p => $"{scenario.Name}, {race.Report.Kind}: {p}"));
                 if (scenario.Stats.RoomsFailed > 0) problems.Add(scenario.Name + ": a room failed");
             }
-            File.WriteAllLines(Path.Combine(folder, "problems.txt"), problems);
+            File.AppendAllLines(Path.Combine(folder, "problems.txt"), problems);
             Assert.Empty(problems);
         }
 
