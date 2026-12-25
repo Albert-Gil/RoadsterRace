@@ -4,6 +4,12 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+NET-03.1.5 implemented and verified 2026-12-25 by Claude Code (Netcode) (former row 5; `35ca966`, `5aa3a0a`, `a1aac4b`, `438aa01`; [report](../benchmarks/2026-12-25-net-03-1-5-load.md)): 253 races in real time on the PC and on Linux, all finished; at most 1,086 B/s to one player while racing, limit 2,000. Accepted deviation: slow readers and joint reconnects ran with four rooms only. Audit findings F6 and F8 closed with it. The review NET-03.1.6 is queued.
+
+U3.2.8.a.1 to .4 implemented and verified 2026-12-25 by Claude Code (Unity) (former row 2; `5b513df`, `588aa41`, `9029e17`, `9c1e159`; [evidence](pending/unity-u3-evidence.md#u328a1-to-4-fixes-from-the-early-review)): the shared race camera keeps every racing car in view, an interrupted save keeps the last good value, and the sound tests use one listener. Accepted exception: one six-car race on Newport, two cars up to 5 points off screen for at most 10 ticks. Automated evidence only; U3.2.8.b rechecks the fixes.
+
+U3.2.4.4 closed 2026-12-25 by the owner (Q260): Newport's look is accepted for now, from the pictures. Session B checks it on the iPhone.
+
 U3.2.8.a early independent review filed 2026-12-24 by Codex (Reviewer) (former row 2; `d5cc103`; [report](../reviews/2026-12-24-codex-u3-2-8-a.md)): the rules, game logic and app core of twelve commits. Changes requested: no P0, two P1 in the shared race camera, two P2 in saves and sound tests. The review is done; its findings stay open as [U3.2.8.a.1 to .4](pending/unity-u3-delivery.md#review-fixes-u328a1-to-4).
 
 UX-14.1, UX-14.2 and UX-14.3 layouts approved 2026-12-24 by the owner (Claude Code, UX/UI; former row 2; Q245 to Q248, Q251; [spec](pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12), [mockups](pending/ux-14-layouts/index.html)): Home, race setup with the garage and the Collection, results, one style for the whole app, and a new logo and app icon. Two other designs of the whole app, UX-14.5 and UX-14.6, were made on the owner's request and not chosen. Layouts only, no code; the screens are built in U3.2.5, U3.2.6, U3.3.4 and later rows.

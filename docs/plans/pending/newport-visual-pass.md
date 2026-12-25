@@ -1,6 +1,6 @@
 # GFX-01 · Newport Island visual pass
 
-Status: **GFX-01.1 (the sea at Newport) is implemented and verified since 2026-12-24 with U3.2.4 ([evidence](unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); the owner still has to judge it from the pictures and in iPhone session B. The rest stays deferred until after native cutover (U6). Unity only** (owner 2026-12-12, supersedes Q18 A). Role: Graphics. Preferred agent: ChatGPT/Codex (owner Q20). Prefix `GFX-`
+Status: **GFX-01.1 (the sea at Newport) is implemented and verified since 2026-12-24 with U3.2.4 ([evidence](unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); the owner accepts it for now from the pictures (Q260, 2026-12-25); iPhone session B follows. The rest stays deferred until after native cutover (U6). Unity only** (owner 2026-12-12, supersedes Q18 A). Role: Graphics. Preferred agent: ChatGPT/Codex (owner Q20). Prefix `GFX-`
 for Graphics items (owner Q17, 2026-12-12).
 
 ## Goal

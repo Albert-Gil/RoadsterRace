@@ -97,8 +97,8 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 | NET-03.1.2 | **Room rules in virtual time:** messages, seats, judge, relay, results, checksums, checkpoints, resync, reconnect, finish. | M | All press cases pass. All 26 traces give the recorded server messages, [compared as below](#how-messages-are-compared). **All 46 `corpus-u2` races, sent as `line` and `press` messages, match every recorded hash.** Every sent checkpoint restores to its hash. One failing control each for batch order, fencing and pending presses | .1 |
 | NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. **Bounded work:** one waiting compile job per seat, where a newer line replaces the older one and a change of seat or round cancels it; a byte limit on unsent data per seat, where a seat over the limit is disconnected and may rejoin. Sending never delays the tick. Seat keys, raw lines and identifying data stay out of logs, `/stats` and benchmark files. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone. A blocked receiver does not change the ticks or hashes of its own room or another; stale compile jobs never reach a race; only joined racers receive lines | .2 |
 | NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. Bots can also read slowly and reconnect together. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected. Slow reading and a joint reconnect are each used in at least one automated race | .3 |
-| NET-03.1.5 | **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. **Traffic in three separate windows, each in both directions:** steady racing, start or rejoin (size and time), whole session; bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and bytes on the socket. Include a six-car, six-lap race, judged by the 2,000 B/s racing limit and not by checkpoint size (Q231 A). **Load:** one to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | S | Benchmark record with raw results and commands, including the largest queue, late ticks, compile backlog, reconnect time and disconnects. Unaffected rooms keep equal hashes. Says plainly that Render is not measured | .4 |
-| NET-03.1.6 | **Independent review** of .1 to .5 (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
+| NET-03.1.5 | **Done 2026-12-25 ([evidence](#net-0315-evidence-2026-12-25)).** **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. **Traffic in three separate windows, each in both directions:** steady racing, start or rejoin (size and time), whole session; bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and bytes on the socket. Include a six-car, six-lap race, judged by the 2,000 B/s racing limit and not by checkpoint size (Q231 A). **Load:** one to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | S | Benchmark record with raw results and commands, including the largest queue, late ticks, compile backlog, reconnect time and disconnects. Unaffected rooms keep equal hashes. Says plainly that Render is not measured | .4 |
+| NET-03.1.6 | **Independent review** of .1 to .5, [scope](#scope-of-the-review-net-0316) (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
 
 ### How messages are compared
 
@@ -211,8 +211,19 @@ code and skip them (Q208 A), as Q200 A does for U3.
 - **Exception:** on Linux two Newport rooms had one press each that arrived too late and was moved, so they differ from their recordings. Bots and server agreed.
 - **Found, not changed (`Core` is closed here):** `RaceStandings` takes 53 ms on Capitan Yosemite with six cars, once, in the tick that sends the result. It very likely explains the longest tick there (71 ms on the PC, 126 ms on Linux). Driving is not affected; the result leaves that much later.
 - **For NET-03.2:** a slow reader finished 42 s behind while the server's own queue stayed below 2.4 KB, because the system's buffers hold the rest. The limit on unsent bytes does not catch such a player. The time an iPhone needs to prepare six lines is not known.
-- **For the owner, before NET-03.4:** [limits for the start and a rejoin](../../benchmarks/2026-12-25-net-03-1-5-load.md#proposed-limits-for-start-and-rejoin).
+- **Limits for the start and a rejoin:** set in [Q257 A](#what-net-032-receives).
 - **Not measured:** Render, a real network, TLS, an iPhone, hand-drawn lines.
+
+### Scope of the review NET-03.1.6
+
+Queued 2026-12-25. Commits `d22f4d0a`, `fd578766` (.1), `b49debe1` (.2), `45b863ff`, `b548e8cc`, `1ac8edea`, `cb0292db`, `dbf8a7ce` (.3 and .4) and `35ca9667`, `5aa3a0ad`, `a1aac4b9`, `438aa018` (.5). Look also at:
+
+- **The accepted deviation** (owner, 2026-12-25): the slow-reader and reconnect scenarios ran with four rooms only. Is that enough for F8?
+- **The slow reader** that finished 42 s behind without reaching the limit on unsent bytes.
+- **Two late presses** on Linux, one in each of two Newport rooms.
+- **The standings:** `RaceRoom.cs` creates `RaceStandings` in the tick that sends the result (53 ms on Capitan Yosemite on the PC). Would creating it with the race be safe, without a change in `Core`?
+
+Accepted fixes are Netcode turns, NET-03.1.6.1 onward. The first of them also mentions `NET_LOAD` in `dotnet/README.md`.
 
 ## Sequence and economy
 
@@ -242,6 +253,9 @@ Four work turns and one review. No owner session, no iPhone, no hosted Unity bui
 
 ## What NET-03.2 receives
 
+- **Limits for the start and a rejoin (Q257 A):** at most 400,000 bytes to one player; `start` arrives before the 3-second countdown ends; a returning player races again within 3 s; both at 150 ± 40 ms round trip. Long drawings are never refused: the phone sends fewer points without changing the race. How is a design task for NET-03.2 or NET-04.
+- **To measure first:** how long an iPhone takes to prepare six lines. It must fit into those 3 seconds.
+- **To solve:** a player who reads slowly can fall far behind (42 s measured) without the server noticing. The phone has to ask for a new state.
 - A server that runs on the PC, its bots, protocol version 2 and the server traces.
 - **Number parsing:** Unity's `double.Parse` returned some track numbers one bit wrong (Q185 A). Drawn lines no longer have this risk: version 2 sends them as float64 bytes (Q224 A). Other JSON numbers the client simulates with still need an exact reader.
 - **To check first:** Unity's WebSocket client on the iPhone, and Apple's rules for unencrypted local connections. Neither was examined here.
@@ -255,7 +269,7 @@ include the accepted text. The number of tasks and turns, the order, Q210 A and 
 - **Why.** Spread over the race, the drawn lines alone come to 1,332–3,355 B/s for four seats and 2,714–4,591 B/s for six (audit count over the 46 `corpus-u2` races, without message overhead). The plan also set no limit on
   waiting compile jobs or unsent data. That was a risk in the plan, not an observed fault.
 - **What "2 KB/s per seat" counts (Q220 A, for Q-NET-7).** What the server sends one player while racing: **at most 2,000 bytes per second on average, from the start of the race to its finish**, counted as in
-  [this plan's table](#measured-for-this-plan). The `start` and rejoin messages are not in it. They get their own size and time limits, **which the owner sets from the NET-03.1.5 figures before NET-03.4.**
+  [this plan's table](#measured-for-this-plan). The `start` and rejoin messages are not in it. They get their own size and time limits, set by the owner on 2026-12-25 ([Q257 A](#what-net-032-receives)).
 - **Limits for the queue and the decoded size** are chosen in the task that builds them and recorded with their reason.
 - **Finding F4** does not affect NET-03.1: its races have no CPU drivers, and it already sends compact checkpoints.
 
