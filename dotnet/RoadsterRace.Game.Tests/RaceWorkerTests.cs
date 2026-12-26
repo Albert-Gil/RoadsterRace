@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.State;
 using Xunit;
 
@@ -35,9 +36,14 @@ namespace RoadsterRace.Game.Tests
                 Rivals = race.Cars - 1, Difficulty = race.Difficulty.Value, Seed = race.Seed, Laps = race.Laps, GridRotation = race.GridRotation,
             });
             Assert.Equal(1, session.Plan.Humans);
+            // The places are ready with the race, on its first tick.
+            var order = new Standing[race.Cars];
+            session.Standings.Fill(order);
+            Assert.Equal(Enumerable.Range(0, race.Cars), order.Select(s => s.Player).Order());
             Assert.Equal(race.Hashes[^1], Run(session, race));
             var again = await worker.Restart(session.Plan);
             Assert.NotSame(session.Race, again.Race);
+            Assert.NotSame(session.Standings, again.Standings);
             Assert.Equal(0, again.Tick);
             Assert.Equal(race.Hashes[^1], Run(again, race));
             Assert.Equal(race.Hashes[^1], StateHash.Compute(session.Race.Snapshot()));
@@ -52,7 +58,9 @@ namespace RoadsterRace.Game.Tests
             Assert.False(half.Ok);
             Assert.NotEmpty(half.Message);
             await Assert.ThrowsAnyAsync<Exception>(() => worker.Prepare(new RaceSetup(track, new CompiledRoute[1])));
-            // The thread goes on after a failure.
+            // The thread goes on after a failure, and after the player went Home.
+            Assert.True((await worker.Compile(track, Solo.Lines[0])).Ok);
+            await worker.Forget();
             Assert.True((await worker.Compile(track, Solo.Lines[0])).Ok);
         }
 

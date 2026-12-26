@@ -44,6 +44,9 @@ namespace RoadsterRace.Game.Cameras
             Changed?.Invoke();
         }
 
+        /// <summary>The player's stored zoom, for the race that begins.</summary>
+        public void Restore(double factor) => Factor = factor;
+
         public void Reset()
         {
             Factor = 1;

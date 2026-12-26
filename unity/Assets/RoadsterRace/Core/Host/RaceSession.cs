@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 
 namespace RoadsterRace.Core.Host
@@ -36,6 +37,11 @@ namespace RoadsterRace.Core.Host
 
         public RacePlan Plan { get; }
         public LocalRace Race => _drive.Race;
+        /// <summary>
+        /// The places, also during the race. Creating them projects every line onto the circuit, too slow for a frame, so it is part of
+        /// building the race; reading them with Fill then allocates nothing.
+        /// </summary>
+        public RaceStandings Standings { get; }
         public RacePhase Phase { get; private set; }
         /// <summary>Ticks raced so far.</summary>
         public int Tick => (int)Race.Tick;
@@ -55,6 +61,7 @@ namespace RoadsterRace.Core.Host
         {
             Plan = plan;
             _drive = new RaceDrive(plan);
+            Standings = new RaceStandings(Race);
             _pressed = new bool[plan.Humans * 2];
         }
 

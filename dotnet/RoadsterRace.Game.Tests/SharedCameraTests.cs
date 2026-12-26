@@ -198,8 +198,8 @@ namespace RoadsterRace.Game.Tests
         }
 
         /// <summary>
-        /// Any view and any cars, because the recorded races need no wider view: the correction moves away only when no nearer view
-        /// holds the cars, and at the whole course it finds the view that misses least.
+        /// Any view and any cars, because the recorded races need a wider view in only 72 frames: the correction moves away only when
+        /// no nearer view holds the cars, and at the whole course it finds the view that misses least.
         /// </summary>
         [Fact]
         public void TheCorrectionIsNoLargerThanNeeded()

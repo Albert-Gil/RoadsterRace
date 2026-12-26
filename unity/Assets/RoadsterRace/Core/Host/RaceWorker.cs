@@ -57,6 +57,14 @@ namespace RoadsterRace.Core.Host
         /// <summary>Builds the same race again, from the same lines.</summary>
         public Task<RaceSession> Restart(RacePlan plan, CancellationToken cancel = default) => Run(() => new RaceSession(plan), cancel);
 
+        /// <summary>Lets go of the last circuit and its working data; the next job loads what it needs.</summary>
+        public Task Forget() => Run(() =>
+        {
+            _compiler = null;
+            _queries = null;
+            return true;
+        }, default);
+
         /// <summary>Ends the thread after its current job. Waiting jobs are canceled.</summary>
         public void Dispose()
         {

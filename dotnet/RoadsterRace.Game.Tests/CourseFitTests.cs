@@ -175,5 +175,20 @@ namespace RoadsterRace.Game.Tests
                 }
             }
         }
+
+        /// <summary>Width, height, and the insets left, right, top, bottom of phones whose sizes are published, upright and turned.</summary>
+        [Theory]
+        [InlineData(402, 874, 62, 34, 62, 21)] // iPhone 17
+        [InlineData(390, 844, 47, 34, 47, 21)] // iPhone 14
+        [InlineData(375, 667, 0, 0, 0, 0)] // iPhone SE, whose status bar the app hides
+        public void ATurnedPhoneHasTheInsetsOfTheOtherSide(double width, double height, double top, double bottom, double sides, double under)
+        {
+            Insets upright = new(0, 0, top, bottom), side = new(sides, sides, 0, under);
+            Assert.Equal(side, ScreenArea.Turned(width, height, upright));
+            Assert.Equal(upright, ScreenArea.Turned(height, width, side));
+        }
+
+        [Fact]
+        public void ATurnedIPadKeepsItsInsets() => Assert.Equal(new Insets(0, 0, 24, 20), ScreenArea.Turned(834, 1194, new Insets(0, 0, 24, 20)));
     }
 }

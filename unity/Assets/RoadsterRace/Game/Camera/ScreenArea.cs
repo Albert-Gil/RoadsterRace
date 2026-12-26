@@ -50,6 +50,19 @@ namespace RoadsterRace.Game.Cameras
         /// <summary>How much larger the controls are: 1 up to a short side of 430 points, 1.6 at most on an iPad.</summary>
         public static double UiScale(double width, double height) => Math.Min(MaxScale, Math.Max(1, Math.Min(width, height) / ReferenceShortSide));
 
+        /// <summary>
+        /// The safe insets that iOS gives the same device once it is turned. The camera housing of an iPhone moves from the top to both
+        /// sides, and the home indicator takes 34 points upright and 21 on its side. An iPhone with a Home button has no insets, because
+        /// the app hides the status bar, and an iPad keeps its own. A wrong guess costs time and nothing else: the real view is then
+        /// calculated when the phone turns.
+        /// </summary>
+        public static Insets Turned(double width, double height, Insets safe)
+        {
+            if (Math.Min(width, height) > PhoneShortSide) return safe;
+            if (height >= width) return safe.Bottom > 0 ? new Insets(safe.Top, safe.Top, 0, 21) : default;
+            return safe.Bottom > 0 ? new Insets(0, 0, safe.Left, 34) : default;
+        }
+
         /// <summary>#course-space: the safe area without the control rails, at the sides or, in narrow portrait, above and below.</summary>
         public static ScreenArea WithRails(double width, double height, Insets safe, int players = 1)
         {
