@@ -27,8 +27,8 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsNotNull(cameraData);
             Assert.IsFalse(cameraData.renderPostProcessing);
             BootstrapInfo app = Object.FindObjectsByType<BootstrapInfo>(FindObjectsSortMode.None).Single();
-            Assert.AreEqual(GamePhase.Diagnostics, app.Flow.Current, "the test scene, until there is a Home screen");
-            Assert.AreEqual(GamePhase.Welcome, app.Flow.Origin);
+            Assert.AreEqual(GamePhase.Welcome, app.Flow.Current);
+            Assert.AreEqual("home", app.Ui.Page.Name);
             LogAssert.NoUnexpectedReceived();
         }
     }

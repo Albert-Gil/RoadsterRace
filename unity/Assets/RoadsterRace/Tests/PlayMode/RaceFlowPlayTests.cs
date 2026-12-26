@@ -40,7 +40,6 @@ namespace RoadsterRace.Tests.PlayMode
             _app.SendMessage("OnApplicationFocus",true);
             // One tick per frame, so that a press can be made for its recorded tick.
             Time.captureDeltaTime = 1/60f;
-            Assert.IsTrue(_app.Flow.Back());
             foreach (var phase in new[] { GamePhase.Setup,GamePhase.Drawing }) Assert.IsTrue(_app.Flow.Go(phase));
         }
 

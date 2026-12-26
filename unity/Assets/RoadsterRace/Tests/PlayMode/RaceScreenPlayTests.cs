@@ -52,7 +52,6 @@ namespace RoadsterRace.Tests.PlayMode
             using var stream = new GZipStream(new MemoryStream(Resources.Load<TextAsset>("Corpus/coastal-launch").bytes),CompressionMode.Decompress);
             var script = RaceScript.Read(stream);
             var race = script.Races.First(r => r.Set == "solo-u2");
-            Assert.IsTrue(_app.Flow.Back());
             foreach (var phase in new[] { GamePhase.Setup,GamePhase.Drawing,GamePhase.Preview }) Assert.IsTrue(_app.Flow.Go(phase));
             var line = _app.Race.Compile(script.Track,race.Lines[0]);
             while (!line.IsCompleted) yield return null;

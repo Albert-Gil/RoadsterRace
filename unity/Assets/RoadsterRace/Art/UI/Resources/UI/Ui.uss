@@ -1,0 +1,5 @@
+/* What cannot be set from code (Look.cs and Page.cs hold the style): Unity's own looks off. */
+.ui Label { margin: 0; padding: 0; white-space: nowrap; -unity-text-align: middle-left; }
+.press { margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); -unity-text-align: middle-left; }
+.entry { margin: 0; flex-grow: 1; flex-shrink: 1; min-width: 0; }
+.entry > .unity-text-field__input { margin: 0; padding: 0; border-width: 0; background-color: rgba(0, 0, 0, 0); color: rgb(244, 245, 246); --unity-cursor-color: rgb(244, 245, 246); }

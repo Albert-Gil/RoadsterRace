@@ -75,7 +75,7 @@ namespace RoadsterRace.Tests.EditMode
         public void RuntimeUsesOnlyCoreGameInputThePinnedRendererAndTheUiFrameworks()
         {
             AssemblyDefinition runtime = ReadDefinition("Runtime/RoadsterRace.Runtime.asmdef");
-            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "RoadsterRace.Game", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime", "Unity.TextMeshPro", "UnityEngine.UI" }, runtime.references);
+            CollectionAssert.AreEqual(new[] { CoreInfo.Name, "RoadsterRace.Game", "Unity.InputSystem", "Unity.RenderPipelines.Universal.Runtime" }, runtime.references);
             Assert.IsEmpty(runtime.includePlatforms ?? Array.Empty<string>());
         }
 

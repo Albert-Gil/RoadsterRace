@@ -36,6 +36,7 @@ namespace RoadsterRace.Tests.PlayMode
             yield return null;
             _scene = Object.FindAnyObjectByType<BootstrapInfo>();
             _scene.SendMessage("OnApplicationFocus",true);
+            Assert.IsTrue(_scene.Flow.Go(RoadsterRace.Game.Flow.GamePhase.Diagnostics));
             _device = InputSystem.AddDevice<Touchscreen>();
             yield return Tap(Control.Circuit);
             Assert.IsTrue(_scene.Course.Tahoe);

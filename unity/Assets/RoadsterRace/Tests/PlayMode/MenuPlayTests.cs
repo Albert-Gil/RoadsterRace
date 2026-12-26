@@ -1,0 +1,245 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using RoadsterRace.Core.Computer;
+using RoadsterRace.Game.Drawings;
+using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Saves;
+using RoadsterRace.Runtime.UI;
+using UnityEngine;
+using UnityEngine.Accessibility;
+using UnityEngine.InputSystem;
+using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using Phase = UnityEngine.InputSystem.TouchPhase;
+
+namespace RoadsterRace.Tests.PlayMode
+{
+    /// <summary>U3.2.5: Home, race setup, the garage, Settings, the touch test and the error screen.</summary>
+    public sealed class MenuPlayTests : UiPlay
+    {
+        [UnityTest]
+        public IEnumerator HomeLeadsToSetupAndEveryChoiceIsKept()
+        {
+            Assert.AreEqual("home",Ui.Page.Name);
+            Assert.AreEqual(0,Camera.main.cullingMask,"a full page needs no circuit behind it");
+            yield return Tap("Solo Race, vs 3 CPU");
+            Assert.AreEqual(GamePhase.Setup,App.Flow.Current);
+            Assert.AreEqual("setup",Ui.Page.Name);
+            var settings = Ui.Settings;
+            Assert.IsTrue(Item("Normal computer rivals").IsSelected && Item("2 laps").IsSelected && Item("Drawing view: Auto").IsSelected,"the web's defaults");
+            yield return Tap("Hard computer rivals");
+            yield return Tap("5 laps");
+            yield return Tap("Drawing view: By sector");
+            Assert.AreEqual((Difficulty.Hard,5,DrawingMode.Sectors),(settings.Difficulty,settings.Race.Laps,settings.Race.DrawingMode));
+            Assert.IsTrue(Item("5 laps").IsSelected && !Item("2 laps").IsSelected);
+
+            yield return Tap("Player 1, Stainless steel gray. Change driver");
+            Assert.AreEqual("garage",Ui.Page.Name);
+            yield return Tap("Crimson paint");
+            Assert.AreEqual("crimson",settings.Race.Drivers[0].Paint);
+            Assert.IsTrue(Item("Crimson paint").IsSelected && !Item("Stainless steel gray paint").IsSelected);
+            yield return Tap("Done");
+            Assert.IsTrue(Item("5 laps").IsSelected);
+            Assert.IsNotNull(Item("Player 1, Crimson. Change driver"));
+
+            int painting = Ui.Painting;
+            for (int i = 0; i < 6; i++)
+            {
+                yield return Tap("Home");
+                Assert.AreEqual("home",Ui.Page.Name);
+                Assert.AreNotEqual(painting,Ui.Painting,"another painting on every visit");
+                painting = Ui.Painting;
+                yield return Tap("Solo Race, vs 3 CPU");
+            }
+            Assert.IsTrue(Item("Hard computer rivals").IsSelected);
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsApplyAtOnceAndGoBackWhereTheyCameFrom()
+        {
+            yield return Tap("Solo Race, vs 3 CPU");
+            yield return Tap("Settings");
+            Assert.AreEqual("settings",Ui.Page.Name);
+            Assert.AreEqual(GamePhase.Setup,App.Flow.Current);
+            Assert.IsTrue(Item("Sound").IsSelected);
+            yield return Tap("Sound");
+            Assert.IsFalse(Ui.Sound || Item("Sound").IsSelected);
+            yield return Tap("Sound");
+            Assert.IsTrue(Ui.Sound);
+            yield return Tap("Race camera: Whole course");
+            Assert.IsFalse(Ui.Settings.FollowCamera);
+            yield return Tap("Race camera: Follow");
+            Assert.IsTrue(Ui.Settings.FollowCamera);
+            Ui.Settings.ZoomFactor = 1.5;
+            yield return Tap("Reset race zoom");
+            Assert.AreEqual(1,Ui.Settings.ZoomFactor);
+            yield return Tap("Graphics: Low");
+            Assert.AreEqual(GraphicsChoice.Low,Ui.Settings.Graphics);
+            StringAssert.StartsWith("Fixed",Ui.GraphicsNote);
+            yield return Tap("Graphics: Auto");
+            StringAssert.Contains("on this device",Ui.GraphicsNote);
+            yield return Tap("Close settings");
+            Assert.AreEqual("setup",Ui.Page.Name);
+            yield return Tap("Settings");
+            yield return Tap("Home");
+            Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page.Name));
+            yield return Tap("Settings");
+            yield return Tap("Home");
+            Assert.AreEqual("home",Ui.Page.Name);
+        }
+
+        [UnityTest]
+        public IEnumerator TheTestSceneIsBehindSettingsAndItsStatsLeadBack()
+        {
+            yield return Tap("Settings");
+            yield return Tap("Test scene");
+            Assert.AreEqual(GamePhase.Diagnostics,App.Flow.Current);
+            Assert.IsNull(Ui.Page);
+            Assert.AreNotEqual(0,Camera.main.cullingMask,"the circuit is drawn");
+            yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Stats].center);
+            yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Home].center);
+            Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page.Name));
+            StringAssert.Contains("\"settings\"",Export());
+        }
+
+        [UnityTest]
+        public IEnumerator EveryTouchStaysWithItsCornerInTheTouchTest()
+        {
+            yield return Tap("Settings");
+            yield return Tap("Touch test");
+            var page = (TouchTestPage)Ui.Page;
+            Vector2 At(int player) => Item("Player " + player + " touch pad").Frame.center;
+            Assert.Less(At(1).y,At(4).y);
+            Assert.Less(At(1).x,At(2).x);
+            for (int i = 1; i <= 4; i++) Touch(i,Phase.Began,At(i));
+            yield return null;
+            for (int i = 0; i < 4; i++) Assert.AreEqual((1,1),(page.Held(i),page.Presses(i)));
+            // Player 1 slides into player 2's corner: nothing changes hands.
+            Touch(1,Phase.Moved,At(2));
+            yield return null;
+            Assert.AreEqual((1,1),(page.Held(0),page.Held(1)));
+            Touch(1,Phase.Ended,At(2));
+            Touch(2,Phase.Canceled,At(2));
+            yield return null;
+            Assert.AreEqual((0,0),(page.Held(0),page.Cancels(0)));
+            Assert.AreEqual((0,1),(page.Held(1),page.Cancels(1)),"only the cancelled one counts as cancelled");
+            Assert.AreEqual((1,1),(page.Held(2),page.Held(3)),"the others are still held");
+            for (int i = 3; i <= 4; i++) Touch(i,Phase.Ended,At(i));
+            yield return null;
+            yield return Tap("Reset counts");
+            for (int i = 0; i < 4; i++) Assert.AreEqual((0,0,0),(page.Held(i),page.Presses(i),page.Cancels(i)));
+            yield return Tap("Back to settings");
+            Assert.AreEqual("settings",Ui.Page.Name);
+        }
+
+        [UnityTest]
+        public IEnumerator TheNameIsTypedAboveTheKeyboardAndCleaned()
+        {
+            yield return Tap("Solo Race, vs 3 CPU");
+            yield return Tap("Player 1, Stainless steel gray. Change driver");
+            var keyboard = InputSystem.AddDevice<Keyboard>();
+            try
+            {
+                yield return Tap("Driver name");
+                var page = (GaragePage)Ui.Page;
+                Assert.IsTrue(page.Typing,"a tap gives it the keyboard");
+                float keys = Ui.Frame().Screen.y*.4f;
+                Ui.Keyboard = () => keys;
+                yield return Frames(3);
+                Assert.GreaterOrEqual(Item("Driver name").Frame.yMin,keys,"the name stays above the keyboard");
+                Assert.IsFalse(Item("Done").Frame.height > 0,"only the car and the name stay");
+                var field = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<TextField>();
+                Assert.AreEqual(18,field.maxLength);
+                field.value = "  José  Łukasz ";
+                yield return null;
+                field.Blur();
+                Ui.Keyboard = () => 0;
+                yield return Frames(3);
+                Assert.IsFalse(page.Typing);
+                Assert.AreEqual("José Łukasz",Ui.Settings.Race.Drivers[0].Name);
+                Assert.AreEqual("José Łukasz",Item("Driver name").Value());
+                Assert.Greater(Item("Done").Frame.height,0);
+                yield return Tap("Driver name");
+                field.value = "";
+                yield return Tap("Done");
+                if (Ui.Page.Name == "garage") yield return Tap("Done");
+                Assert.IsNotNull(Item("Player 1, Stainless steel gray. Change driver"),"no name gives the default one");
+            }
+            finally { InputSystem.RemoveDevice(keyboard); }
+        }
+
+        [UnityTest]
+        public IEnumerator EveryMenuFitsOnEveryIPhone()
+        {
+            var problems = new List<string>();
+            yield return CheckLayout(problems);
+            Ui.OpenSettings();
+            yield return CheckLayout(problems);
+            Ui.OpenTouchTest();
+            yield return CheckLayout(problems);
+            Ui.GoHome();
+            // The longest name and paint.
+            Ui.Settings.Race.Drivers[0].Name = "WWWWWWWWWWWWWWWWWW";
+            Ui.GoSetup();
+            yield return Frames(2);
+            yield return CheckLayout(problems);
+            Ui.OpenGarage();
+            yield return CheckLayout(problems);
+            yield return Go(GamePhase.Error);
+            yield return CheckLayout(problems);
+            Report(problems);
+        }
+
+        [UnityTest]
+        public IEnumerator AScreenReaderFindsAndUsesTheMenus()
+        {
+            Assert.IsNull(AssistiveSupport.activeHierarchy);
+            yield return ReaderOn();
+            CheckReader();
+            Assert.AreEqual(AccessibilityRole.Header,Node("Roadster Race").role);
+            Assert.IsTrue(ScreenReader.Invoke(Item("Solo Race, vs 3 CPU")));
+            yield return Frames(3);
+            CheckReader();
+            Assert.AreEqual(AccessibilityRole.StaticText,Node("Newport Island, CLUB 2, 351 metres").role);
+            Assert.IsTrue(ScreenReader.Invoke(Item("Hard computer rivals")));
+            Assert.IsTrue((Node("Hard computer rivals").state & AccessibilityState.Selected) != 0,"the choice is spoken");
+            foreach (string page in new[] { "Settings","Player 1, Stainless steel gray. Change driver" })
+            {
+                Assert.IsTrue(ScreenReader.Invoke(Item(page)));
+                yield return Frames(3);
+                CheckReader();
+                if (page == "Settings") Assert.AreEqual(AccessibilityRole.Toggle,Node("Sound").role);
+                else
+                {
+                    Assert.AreEqual("Player 1",Node("Driver name").value);
+                    Assert.IsTrue(ScreenReader.Invoke(Item("Driver name")),"a double tap opens the name field");
+                    Assert.IsTrue(((GaragePage)Ui.Page).Typing);
+                }
+                Ui.Back();
+                yield return Frames(3);
+            }
+            yield return Go(GamePhase.Diagnostics);
+            Assert.IsNull(AssistiveSupport.activeHierarchy,"the test scene has nothing to read");
+        }
+
+        [UnityTest]
+        public IEnumerator PagesFadeInAndSlideOnlyWithoutReduceMotion()
+        {
+            var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            Ui.Calm = false;
+            Ui.OpenSettings();
+            yield return null;
+            Assert.Less(root[0].resolvedStyle.opacity,1);
+            Assert.Greater(root[0].resolvedStyle.translate.x,0);
+            yield return Until(() => root[0].resolvedStyle.opacity == 1,"the page is there",2);
+            Assert.AreEqual(0,root[0].resolvedStyle.translate.x);
+            Ui.Calm = true;
+            Ui.Back();
+            yield return null;
+            Assert.AreEqual(0,root[0].resolvedStyle.translate.x);
+            Assert.Less(root[0].resolvedStyle.opacity,1);
+        }
+    }
+}

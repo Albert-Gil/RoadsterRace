@@ -1,11 +1,12 @@
 using System.Collections.Generic;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
-using RoadsterRace.Runtime.UI.Spike;
+using RoadsterRace.Runtime.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -25,8 +26,8 @@ namespace RoadsterRace.Runtime
 
         public PhaseMachine Flow { get; } = new PhaseMachine();
         public RaceRunner Race { get; private set; }
-        /// <summary>The UI framework test (U3.1.5), until U3.2.5 brings the real screens.</summary>
-        public SpikeHost Spike { get; private set; }
+        /// <summary>The app's screens.</summary>
+        public UiHost Ui { get; private set; }
         public Course Course => _test.Course;
         public TouchOwners Touches => _test.Touches;
         public Controls Layout => _test.Layout;
@@ -42,10 +43,10 @@ namespace RoadsterRace.Runtime
             _test = new TestScene(gameObject,Camera.main,DiagnosticsPlatforms.Create());
             _input = new TouchInput(Receive);
             Race = new RaceRunner(Flow);
-            Spike = new SpikeHost(Flow,Race,_test,transform);
-            _test.Opening += control => Spike.Open(control == Control.Toolkit);
-            // There is no Home screen before U3.2.5: the app opens on the test scene.
-            Flow.Go(GamePhase.Diagnostics);
+            _test.Leave();
+            // Choices last until the app closes. U3.2.7 gives them their folder.
+            Ui = new UiHost(Flow,Race,_test,new GameSettings(new SaveFolder(null)),Camera.main,transform);
+            _test.Closing += () => Flow.Go(GamePhase.Welcome);
             Flow.Changed += (from,to) =>
             {
                 if (from == GamePhase.Diagnostics) _test.Leave();
@@ -57,6 +58,7 @@ namespace RoadsterRace.Runtime
         {
             _input.Enable();
             RenderPipelineManager.endContextRendering += RenderSubmitted;
+            Ui.Visible(true);
         }
 
         private void OnDisable()
@@ -64,11 +66,12 @@ namespace RoadsterRace.Runtime
             RenderPipelineManager.endContextRendering -= RenderSubmitted;
             _input.Disable();
             _test.Hide();
+            Ui.Visible(false);
         }
 
         private void OnDestroy()
         {
-            Spike?.Dispose();
+            Ui?.Dispose();
             Race?.Dispose();
             _test?.Dispose();
         }
@@ -82,12 +85,17 @@ namespace RoadsterRace.Runtime
         private void OnApplicationFocus(bool focused)
         {
             _unfocused = !focused;
+            if (focused) Ui?.ReadMotion();
             Interrupt();
         }
 
         private void Interrupt()
         {
-            if (_paused || _unfocused) Race?.Pause();
+            if (_paused || _unfocused)
+            {
+                Race?.Pause();
+                Ui?.Interrupt();
+            }
             _test?.Interrupt(_paused,_unfocused);
         }
 
@@ -95,7 +103,9 @@ namespace RoadsterRace.Runtime
         {
             if (Testing) { _test.Receive(id,phase,time,position); return; }
             if (phase == Phase.Began) _test.Gesture();
-            if (!_paused && !_unfocused) Race.Receive(id,phase,position);
+            if (_paused || _unfocused) return;
+            Race.Receive(id,phase,position);
+            Ui.Receive(id,phase,time,position);
         }
 
         // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
@@ -115,7 +125,7 @@ namespace RoadsterRace.Runtime
             if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
             if (Testing) _test.Update();
             else _test.PresentRace(Race.Session);
-            Spike.Update();
+            Ui.Update();
         }
 
         private void OnGUI()

@@ -57,8 +57,7 @@ namespace RoadsterRace.Runtime.Newport
                 Button(Control.Tier,"Tier · " + tier);
                 Button(Control.Refresh,"Rate · " + refresh,false,refresh != "60");
                 Button(Control.Corpus,corpus,false,corpusRunning);
-                Button(Control.Toolkit,"UI Toolkit");
-                Button(Control.Canvas,"uGUI");
+                Button(Control.Home,"Home");
             }
             else
             {

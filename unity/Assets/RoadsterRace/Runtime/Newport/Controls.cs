@@ -6,7 +6,7 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Runtime.Newport
 {
-    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Live, Circuit, Stats, Tier, Export, Copy, Refresh, Corpus, Toolkit, Canvas }
+    public enum Control { None, Drawing, Thrust, Hop, Cars, Audio, Trace, Live, Circuit, Stats, Tier, Export, Copy, Refresh, Corpus, Home }
 
     // All layout and hit testing use bottom-left screen pixels. Only OnGUI flips Y.
     public sealed class Controls
@@ -16,7 +16,7 @@ namespace RoadsterRace.Runtime.Newport
         /// <summary>Screen pixels per point.</summary>
         public readonly float Scale;
         public readonly bool Phone;
-        private readonly Rect[] _buttons = new Rect[(int)Control.Canvas + 1];
+        private readonly Rect[] _buttons = new Rect[(int)Control.Home + 1];
 
         public Rect this[Control key] => _buttons[(int)key];
 
@@ -54,10 +54,7 @@ namespace RoadsterRace.Runtime.Newport
             // Below the rate button, or beside it where a phone on its side has no height left above the Stats text.
             _buttons[(int)Control.Corpus] = landscape ? new Rect(safe.center.x+69*u,safe.yMax-152*u,130*u,44*u)
                 : new Rect(safe.center.x-65*u,safe.yMax-204*u,130*u,44*u);
-            // The two screens of the UI framework test (U3.1.5, removed in U3.2.5), side by side under the others.
-            float row = safe.yMax-(landscape ? 204 : 256)*u;
-            _buttons[(int)Control.Toolkit] = new Rect(safe.center.x-132*u,row,130*u,44*u);
-            _buttons[(int)Control.Canvas] = new Rect(safe.center.x+2*u,row,130*u,44*u);
+            _buttons[(int)Control.Home] = new Rect(safe.center.x-65*u,safe.yMax-(landscape ? 204 : 256)*u,130*u,44*u);
             _buttons[(int)Control.Export] = Flip(stats.Export,screen.y);
             _buttons[(int)Control.Copy] = Flip(stats.Copy,screen.y);
         }
@@ -72,8 +69,7 @@ namespace RoadsterRace.Runtime.Newport
                 if (this[Control.Tier].Contains(p)) return Control.Tier;
                 if (this[Control.Refresh].Contains(p)) return Control.Refresh;
                 if (this[Control.Corpus].Contains(p)) return Control.Corpus;
-                if (this[Control.Toolkit].Contains(p)) return Control.Toolkit;
-                if (this[Control.Canvas].Contains(p)) return Control.Canvas;
+                if (this[Control.Home].Contains(p)) return Control.Home;
                 if (this[Control.Export].Contains(p)) return Control.Export;
                 if (this[Control.Copy].Contains(p)) return Control.Copy;
                 return this[Control.Stats].Contains(p) ? Control.Stats : Control.None;

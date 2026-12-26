@@ -39,6 +39,7 @@ namespace RoadsterRace.Tests.PlayMode
             _scene = Object.FindAnyObjectByType<BootstrapInfo>();
             // A background Editor may be unfocused after scene reload. Simulate foreground input.
             _scene.SendMessage("OnApplicationFocus",true);
+            Assert.IsTrue(_scene.Flow.Go(RoadsterRace.Game.Flow.GamePhase.Diagnostics));
             _device = InputSystem.AddDevice<Touchscreen>();
         }
 

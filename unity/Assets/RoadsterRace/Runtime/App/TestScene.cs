@@ -6,6 +6,7 @@ using System.Text;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Core.Host;
+using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Effects;
@@ -19,8 +20,9 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 namespace RoadsterRace.Runtime.App
 {
     /// <summary>
-    /// The test scene the app opens on until U3.2.5 brings Home: the Newport and Tahoe replays, Tahoe Live, Corpus and the
-    /// Stats controls (U1.3 to U2.2). It is the Diagnostics phase and stays in test builds throughout U3.
+    /// The test scene behind Settings: the Newport and Tahoe replays, Tahoe Live, Corpus and the Stats controls (U1.3 to U2.2). It is
+    /// the Diagnostics phase and stays in test builds throughout U3 (Q240 A). It also holds the circuit, the cars and the sounds of
+    /// the race until U3.2.7 gives them their own place.
     /// </summary>
     public sealed class TestScene : IDisposable
     {
@@ -114,8 +116,12 @@ namespace RoadsterRace.Runtime.App
             _audio.Motor(0);
         }
 
-        /// <summary>One of the UI framework test's buttons in Stats (U3.1.5; goes with the test in U3.2.5).</summary>
-        public event Action<Control> Opening;
+        /// <summary>The Stats button that leaves for Home.</summary>
+        public event Action Closing;
+        public bool Muted => _audio.Muted;
+        public void ToggleSound() => _audio.Press(Control.Audio);
+        /// <summary>The player's graphics choice.</summary>
+        public void Render(GraphicsLevel level) => _rendering.Apply((RenderTier)(int)level);
 
         /// <summary>A played race needs Newport.</summary>
         public void OpenNewport()
@@ -356,9 +362,8 @@ namespace RoadsterRace.Runtime.App
                         _stats.Visible = !_stats.Visible;
                     }
                     break;
-                case Control.Toolkit:
-                case Control.Canvas:
-                    Opening?.Invoke(command);
+                case Control.Home:
+                    Closing?.Invoke();
                     break;
                 case Control.Export:
                 case Control.Copy:
