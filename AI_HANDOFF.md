@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-26 | – | – |
+| Claude Code (Unity) | 2026-12-26 | U3.2.7 Solo Race integration ([row 3](docs/plans/PROGRESS.md#next-queue)) | `unity/**` files of the Unity role, `dotnet/RoadsterRace.Game*/**`; by owner exception Q262 A, this turn only: `Runtime/UI/` `UiHost.cs`, `Page.cs`, `RaceCircuit.cs`, `RacePage.cs` and `Runtime/Newport/VehicleView.cs`; the U3 plan and evidence, `PROGRESS.md`, `DECISIONS.md`, `OPEN_ISSUES.md`, `AUDIO_INTEGRATION.md`, `PARITY_MATRIX.md`, this file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
