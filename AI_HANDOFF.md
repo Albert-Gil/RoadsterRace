@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-26 | U3.2.8.b independent review and U3.2.8.a recheck | docs/reviews/**, AI_HANDOFF.md |
+| none | 2026-12-26 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-26 — Codex (Reviewer) — U3.2.8.b · Hold IPA B for answers
+
+- Claim `e50873b6` on `f5f1ee78`, [review and index](docs/reviews/2026-12-26-codex-u3-2-8-b.md) `c6a55bfe`, then this release. Documentation only, all `[skip ci]`. No deployment.
+- Earlier F1–F4 closed. No P0. Seven P1s on test-scene exits, HUD rebuild, accessibility allocations, Profiler coverage, retained drawing, input replay and safe area. Three P2s. A 258.6 ms setup frame passed under deliberate delay. The earlier spontaneous 190–311 ms stalls remain unexplained.
+- Windows Unity 6000.3.30f1 with graphics. Stall and allocation alone passed, sound 6/6, PlayMode 67/67, EditMode 211/211. Camera/save .NET 28/28, direct replays, Node 30/30, Newport D3D11 bake, scratch fault probes (removed), links and diff checks. Confirmed Linux, browser and duel jobs on `53cd7bc0`. No local pnpm, browser, duel, legacy, full .NET, export, IPA or device run.
+- Skills used for batch tests, fault isolation, layout and tier checks included Unity index, CLI, pipeline, Workbench bug investigation, create-ui, craft-game-floors and light-scene. Used the Reviewer procedure in place of unavailable Claude code-review.
+- Open OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22–24 and NET-03.1.6 responses carried. Q216 A, Q218 A and Q262 A stand. B10 asks about error recovery. Owner look and MSAA choices remain for session B (Q242, Q243). No new Q ID assigned.
+- **Next action.** Claude Code (Opus 5.6 XHigh, Q228/Q233) answers B1–B10 in the [author response](docs/reviews/2026-12-26-codex-u3-2-8-b.md#response-by-the-author) for PM allocation under Q218 A.
 
 ### 2026-12-26 — Claude Code (Unity) — Solo Race is connected: camera, paint, saves, sound, app icon
 
