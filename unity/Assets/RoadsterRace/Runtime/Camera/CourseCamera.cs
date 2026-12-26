@@ -41,6 +41,21 @@ namespace RoadsterRace.Runtime.Cameras
         public event Action Turning;
 
         /// <summary>
+        /// Calculates the fixed view of this screen and of the same phone turned, for <see cref="SetScreen"/> to use later: on terrain
+        /// that takes over a second. It belongs into the loading of a circuit and may run on another thread.
+        /// </summary>
+        public void Prepare(Vector2 pixels, Rect safe, float scale)
+        {
+            var insets = InsetsOf(pixels, safe, scale);
+            double width = pixels.x / scale, height = pixels.y / scale;
+            _fit.Frame(ScreenArea.WithRails(width, height, insets));
+            _fit.Frame(ScreenArea.WithRails(height, width, ScreenArea.Turned(width, height, insets)));
+        }
+
+        private static Insets InsetsOf(Vector2 pixels, Rect safe, float scale) =>
+            new Insets(safe.xMin / scale, (pixels.x - safe.xMax) / scale, (pixels.y - safe.yMax) / scale, safe.yMin / scale);
+
+        /// <summary>
         /// Fits the course into the screen without its safe insets and control rails. True when that changed the picture; a
         /// sector view must then be shown again. Call it every frame or whenever the screen may have changed.
         /// </summary>
@@ -49,7 +64,7 @@ namespace RoadsterRace.Runtime.Cameras
         public bool SetScreen(Vector2 pixels, Rect safe, float scale, int players = 1, bool drawing = true)
         {
             double width = pixels.x / scale, height = pixels.y / scale;
-            var insets = new Insets(safe.xMin / scale, (pixels.x - safe.xMax) / scale, (pixels.y - safe.yMax) / scale, safe.yMin / scale);
+            var insets = InsetsOf(pixels, safe, scale);
             var area = drawing ? ScreenArea.WithRails(width, height, insets, players) : new ScreenArea(width, height, default);
             if (View != null && area.Equals(Area) && pixels == _pixels) return false;
             if (View != null && area.Portrait != Area.Portrait)

@@ -49,6 +49,12 @@ namespace RoadsterRace.Runtime.App
         /// <summary>Checks a drawn line off the main thread. Do not change the list before the task ends.</summary>
         public Task<RouteResult> Compile(TrackDefinition track, IReadOnlyList<DrawSample> line) => Worker.Compile(track,line);
 
+        /// <summary>Builds a race that nobody plays: the warm-up (UiHost.Rehearse). The phases do not follow it.</summary>
+        public Task<RaceSession> Rehearse(RaceSetup setup) => Worker.Prepare(setup);
+
+        /// <summary>The player left racing: lets go of the last circuit.</summary>
+        public void Forget() => _worker?.Forget();
+
         /// <summary>Builds a race; its countdown begins when it is ready. Leaving the current screen cancels it.</summary>
         public bool Start(RaceSetup setup) => Begin(cancel => Worker.Prepare(setup,cancel));
 

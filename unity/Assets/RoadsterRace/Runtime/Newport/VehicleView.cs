@@ -24,17 +24,16 @@ namespace RoadsterRace.Runtime.Newport
         private float _brake, _time, _impactAt = -9, _impact;
         private bool _airborne;
         private int _contacts;
-        public readonly Color Paint;
+        public Color Paint { get; private set; }
+        /// <summary>Where the car is drawn.</summary>
+        public Vector3 Position => _root.position;
 
         public VehicleView(Transform parent, Course course, int seat, SceneMeshes meshes, SceneMeshes.Part[] parts, Mesh car, RaceEffects effects)
         {
             _seat = seat;
             _effects = effects;
-            ColorUtility.TryParseHtmlString(course.paints[seat], out Paint);
             _material = meshes.Own(new Material(Resources.Load<Shader>("Newport/Car")));
-            _material.SetVector(PaintId,Paint.linear);
-            // Bare steel is the first paint; the others are metallic paint under a clear coat (paintFinishes in themes.ts).
-            _material.SetVector(FinishId,course.paints[seat] == "#aeb4b8" ? new Vector4(.86f,.32f,.28f) : new Vector4(.5f,.23f,1));
+            Dress(course);
             _root = new GameObject("Roadster " + (seat+1)).transform;
             _root.SetParent(parent, false);
             _root.localScale = Vector3.one * course.scale;
@@ -47,6 +46,21 @@ namespace RoadsterRace.Runtime.Newport
                 _radii[i] = part.Radius * course.scale;
                 _tyres[i] = new Vector3(part.Pivot.x,part.Pivot.y-part.Radius,part.Pivot.z) * course.scale;
             }
+        }
+
+        /// <summary>The paint of a driver. Bare steel is the first one; the others are metallic paint under a clear coat (paintFinishes in themes.ts).</summary>
+        public void Dress(Color paint, bool steel)
+        {
+            Paint = paint;
+            _material.SetVector(PaintId,paint.linear);
+            _material.SetVector(FinishId,steel ? new Vector4(.86f,.32f,.28f) : new Vector4(.5f,.23f,1));
+        }
+
+        /// <summary>The paint of this seat in the recorded replays.</summary>
+        public void Dress(Course course)
+        {
+            ColorUtility.TryParseHtmlString(course.paints[_seat],out var paint);
+            Dress(paint,course.paints[_seat] == "#aeb4b8");
         }
 
         public bool Shown => _root.gameObject.activeSelf;

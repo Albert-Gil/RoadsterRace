@@ -138,7 +138,6 @@ car.mounts.forEach((m,i)=>{
 });
 emit('Roadster.bytes',gzipSync(Buffer.concat([pack(body,undefined,body.mask),pack(brakes),...wheels])));
 await bakeTahoe();
-for (const clip of ['electric_motor','forward_thrust','hop_thrusters']) emit(clip+'.mp3',readFileSync('public/audio/'+clip+'.mp3'));
 emit('Barlow-SemiBold.ttf',readFileSync('public/assets/fonts/Barlow-SemiBold.ttf'));
 for (const license of ['RoadsterLAB','Barlow']) emit(license+'.bytes',readFileSync('public/licenses/'+license+'.txt','utf8').replaceAll('\r\n','\n'));
 

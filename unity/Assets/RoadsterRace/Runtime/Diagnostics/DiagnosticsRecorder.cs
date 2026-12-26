@@ -88,7 +88,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             Application.targetFrameRate = target;
             _refreshMode = mode;
             if (running) BeginRun();
-            if (_session != null) _status = StatusLine();
+            _newStatus = _session != null;
         }
 
         /// <summary>
@@ -159,6 +159,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         }
 
         private string _status = "Diagnostics starting";
+        private bool _newStatus;
         private string _lastExport = string.Empty;
         private PlatformReading _lastReading = new PlatformReading();
 
@@ -168,7 +169,16 @@ namespace RoadsterRace.Runtime.Diagnostics
         public DiagnosticsSession Session => _session;
 
         /// <summary>One or two short lines for the overlay, refreshed about once a second.</summary>
-        public string Status => _status;
+        public string Status
+        {
+            get
+            {
+                // Made for the display only while it shows: a race with the display off builds no text.
+                if (_newStatus) _status = StatusLine();
+                _newStatus = false;
+                return _status;
+            }
+        }
 
         public string LastExport => _lastExport;
 
@@ -401,7 +411,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             {
                 _session.NoteThermal(reading.Thermal.Value, _epochMs());
             }
-            _status = StatusLine();
+            _newStatus = true;
         }
 
         private PlatformReading ReadNow()
@@ -531,7 +541,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             bool shared = share && _platform.Share(path);
             _lastExport = "Saved " + Path.GetFileName(path) + (shared ? " (share sheet open)" : string.Empty);
             BeginRun();
-            _status = StatusLine();
+            _newStatus = true;
             return new ExportResult(path, json, shared);
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
@@ -6,6 +7,7 @@ using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Sounds;
 using RoadsterRace.Runtime.UI;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -22,12 +24,19 @@ namespace RoadsterRace.Runtime
     {
         private TouchInput _input;
         private TestScene _test;
+        private TestGui _gui;
+        private GameSound _sound;
+        private RaceSound _raceSound;
         private bool _paused, _unfocused;
+
+        /// <summary>Where the player's choices are stored: null for the app's own folder. Tests name another before the scene opens.</summary>
+        public static SaveFolder Saves { get; set; }
 
         public PhaseMachine Flow { get; } = new PhaseMachine();
         public RaceRunner Race { get; private set; }
         /// <summary>The app's screens.</summary>
         public UiHost Ui { get; private set; }
+        public GameSound Sound => _sound;
         public Course Course => _test.Course;
         public TouchOwners Touches => _test.Touches;
         public Controls Layout => _test.Layout;
@@ -40,17 +49,25 @@ namespace RoadsterRace.Runtime
         private void Awake()
         {
             Application.targetFrameRate = 60;
-            _test = new TestScene(gameObject,Camera.main,DiagnosticsPlatforms.Create());
+            _sound = new GameSound(gameObject);
+            _raceSound = new RaceSound(_sound);
+            _test = new TestScene(gameObject,Camera.main,DiagnosticsPlatforms.Create(),_sound);
+            _gui = gameObject.AddComponent<TestGui>();
+            _gui.Draw = _test.Draw;
+            _gui.enabled = false;
             _input = new TouchInput(Receive);
             Race = new RaceRunner(Flow);
             _test.Leave();
-            // Choices last until the app closes. U3.2.7 gives them their folder.
-            Ui = new UiHost(Flow,Race,_test,new GameSettings(new SaveFolder(null)),Camera.main,transform);
+            var saves = Saves ?? new SaveFolder(Path.Combine(Application.persistentDataPath,"saves"));
+            Ui = new UiHost(Flow,Race,_test,_sound,new GameSettings(saves),Camera.main,transform);
+            _sound.Enter(Flow.Current);
             _test.Closing += () => Flow.Go(GamePhase.Welcome);
             Flow.Changed += (from,to) =>
             {
                 if (from == GamePhase.Diagnostics) _test.Leave();
                 if (to == GamePhase.Diagnostics) _test.Return();
+                _gui.enabled = to == GamePhase.Diagnostics;
+                _sound.Enter(to);
             };
         }
 
@@ -59,6 +76,7 @@ namespace RoadsterRace.Runtime
             _input.Enable();
             RenderPipelineManager.endContextRendering += RenderSubmitted;
             Ui.Visible(true);
+            _gui.enabled = Testing;
         }
 
         private void OnDisable()
@@ -67,6 +85,7 @@ namespace RoadsterRace.Runtime
             _input.Disable();
             _test.Hide();
             Ui.Visible(false);
+            _gui.enabled = false;
         }
 
         private void OnDestroy()
@@ -74,6 +93,7 @@ namespace RoadsterRace.Runtime
             Ui?.Dispose();
             Race?.Dispose();
             _test?.Dispose();
+            _sound?.Dispose();
         }
 
         private void OnApplicationPause(bool paused)
@@ -95,14 +115,15 @@ namespace RoadsterRace.Runtime
             {
                 Race?.Pause();
                 Ui?.Interrupt();
+                _sound?.Silence();
             }
+            else _sound?.Enter(Flow.Current);
             _test?.Interrupt(_paused,_unfocused);
         }
 
         private void Receive(int id, Phase phase, double time, Vector2 position)
         {
             if (Testing) { _test.Receive(id,phase,time,position); return; }
-            if (phase == Phase.Began) _test.Gesture();
             if (_paused || _unfocused) return;
             Race.Receive(id,phase,position);
             Ui.Receive(id,phase,time,position);
@@ -124,13 +145,10 @@ namespace RoadsterRace.Runtime
             // A race that is ready during an interruption waits for the player.
             if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
             if (Testing) _test.Update();
-            else _test.PresentRace(Race.Session);
+            else _test.PresentRace(Race.Session ?? Ui.Rehearsing);
+            _raceSound.Present(Race.Session);
             Ui.Update();
-        }
-
-        private void OnGUI()
-        {
-            if (Testing) _test.Draw();
+            _sound.Update(Time.unscaledDeltaTime);
         }
     }
 }

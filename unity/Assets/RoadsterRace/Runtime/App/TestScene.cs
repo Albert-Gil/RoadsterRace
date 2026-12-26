@@ -14,9 +14,11 @@ using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Effects;
 using RoadsterRace.Runtime.Newport;
+using RoadsterRace.Runtime.Sounds;
 using RoadsterRace.Runtime.Vehicles;
 using RoadsterRace.Runtime.Venues;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using Object = UnityEngine.Object;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
@@ -24,8 +26,8 @@ namespace RoadsterRace.Runtime.App
 {
     /// <summary>
     /// The test scene behind Settings: the Newport and Tahoe replays, Tahoe Live, Corpus and the Stats controls (U1.3 to U2.2). It is
-    /// the Diagnostics phase and stays in test builds throughout U3 (Q240 A). It also holds the circuit, the cars and the sounds of
-    /// the race until U3.2.7 gives them their own place.
+    /// the Diagnostics phase and stays in test builds throughout U3 (Q240 A). It also holds the circuit and the cars of the race, until
+    /// the other circuits need a place of their own (U3.3).
     /// </summary>
     public sealed class TestScene : IDisposable
     {
@@ -48,7 +50,7 @@ namespace RoadsterRace.Runtime.App
         private RaceScript _script;
         private Transform _gate;
         private Vector2 _screen;
-        private float _length;
+        private float _length, _shadows;
         private ScreenOrientation _orientation;
         private double _elapsed, _droppedSeconds;
         private bool _gameplay = true;
@@ -66,7 +68,7 @@ namespace RoadsterRace.Runtime.App
         /// <summary>The full-corpus determinism run (NET-02.3.2), started from the Stats panel.</summary>
         public CorpusRunner Corpus { get; }
 
-        public TestScene(GameObject root, Camera camera, IDiagnosticsPlatform platform)
+        public TestScene(GameObject root, Camera camera, IDiagnosticsPlatform platform, GameSound sound)
         {
             _root = root.transform;
             _camera = camera;
@@ -82,8 +84,8 @@ namespace RoadsterRace.Runtime.App
             _effects = new RaceEffects(_root,_assets,_views.Length,Course.scale) { Water = _water };
             for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,whole,_effects);
             _route = new RouteLine(_root,_assets);
-            _audio = new ReplayAudio(root);
-            _race = new RaceView(_views,_route,_effects,_audio);
+            _audio = new ReplayAudio(root,sound);
+            _race = new RaceView(_views,_route,_effects);
             _hud = new ReplayHud(_assets);
             _stats = DiagnosticsRecorder.Instance?.GetComponent<DiagnosticsOverlay>();
             Reframe();
@@ -116,22 +118,43 @@ namespace RoadsterRace.Runtime.App
             if (_gate) _gate.gameObject.SetActive(false);
             foreach (var view in _views) view.Show(false);
             _effects.Flush();
-            _audio.Motor(0);
+            _audio.SetActive(false);
         }
 
         /// <summary>The Stats button that leaves for Home.</summary>
         public event Action Closing;
-        public bool Muted => _audio.Muted;
-        public void ToggleSound() => _audio.Press(Control.Audio);
-        /// <summary>The player's graphics choice.</summary>
-        public void Render(GraphicsLevel level) => _rendering.Apply((RenderTier)(int)level);
+        /// <summary>The graphics level in use. It takes a new image size and new shadow maps: never during a race.</summary>
+        public void Render(GraphicsLevel level)
+        {
+            if (_rendering.Tier == (RenderTier)(int)level) return;
+            _rendering.Apply((RenderTier)(int)level);
+            RecordSetup();
+        }
 
         /// <summary>Another view took over the camera (U3.2.6): shadows and line width follow it.</summary>
         public void Refit()
         {
             _rendering.Fit(_camera,Course);
+            _shadows = UniversalRenderPipeline.asset.shadowDistance;
             _route.Fit(_camera,Layout.Scale);
         }
+
+        /// <summary>
+        /// The race camera shows this share of the whole course: the shadows reach only as far as it sees, so that the same shadow map
+        /// is as fine on the followed car as its picture. It allocates nothing.
+        /// </summary>
+        public void Zoom(float share)
+        {
+            float distance = Mathf.Lerp(30,_shadows,share);
+            if (Mathf.Abs(UniversalRenderPipeline.asset.shadowDistance-distance) > .01f) UniversalRenderPipeline.asset.shadowDistance = distance;
+        }
+
+        /// <summary>The driver's paint on a car of the race.</summary>
+        public void Dress(int car, Color paint, bool steel) => _views[car].Dress(paint,steel);
+        /// <summary>Where a car of the race is drawn.</summary>
+        public Vector3 CarAt(int car) => _views[car].Position;
+        /// <summary>A car falls into the water; for the rehearsal, which has no such accident.</summary>
+        public void Splash(int car) => _effects.Splash(car,_views[car].Position);
 
         /// <summary>The line that is being drawn, or null for none. True when it was given new geometry.</summary>
         public bool DrawLine(IReadOnlyList<DrawSample> line, Func<TrackPoint, Vector3> place)
@@ -158,6 +181,8 @@ namespace RoadsterRace.Runtime.App
         public void Return()
         {
             PresentRace(null);
+            foreach (var view in _views) view.Dress(Course);
+            _audio.SetActive(true);
             SetCars(CarCount);
             // The race screens may have moved the camera.
             Layout = null;
@@ -166,9 +191,6 @@ namespace RoadsterRace.Runtime.App
 
         /// <summary>Call once per frame outside the Diagnostics phase: draws the race that is being played, if any.</summary>
         public void PresentRace(RaceSession session) => _race.Present(session,Course);
-
-        /// <summary>Sound may start only after a touch.</summary>
-        public void Gesture() => _audio.Gesture();
 
         /// <summary>The app was paused or left (only a pause stops the replay and Live), or came back.</summary>
         public void Interrupt(bool paused, bool unfocused)
@@ -339,7 +361,6 @@ namespace RoadsterRace.Runtime.App
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.Touched();
             if (_interrupted) return;
             Reframe();
-            if (phase == Phase.Began) _audio.Gesture();
             var hit = Layout.Hit(position,_stats && _stats.Visible);
             if (Course.Tahoe && (hit == Control.Drawing || hit == Control.Trace)) hit = Control.None;
             int revision = Touches.Revision;

@@ -90,8 +90,8 @@ namespace RoadsterRace.Runtime.UI
 
         protected void OnRefresh(Action refresh) => _refresh.Add(refresh);
 
-        /// <summary>A control of this page is under this touch.</summary>
-        protected bool Covered(Vector2 pixels)
+        /// <summary>A control of this page is under this touch. It allocates nothing.</summary>
+        internal bool Covered(Vector2 pixels)
         {
             foreach (var item in _items) if (item.IsControl && item.Frame.Contains(pixels)) return true;
             return false;
@@ -199,9 +199,14 @@ namespace RoadsterRace.Runtime.UI
 
         internal Press Pressable(VisualElement parent, string spoken, Action press, Action<Press,Painter2D,Rect> draw, Func<bool> on = null, Func<bool> enabled = null, UiKind kind = UiKind.Button)
         {
-            var button = new Press(press,draw);
+            void Heard()
+            {
+                press();
+                App.Hear(spoken);
+            }
+            var button = new Press(Heard,draw);
             parent.Add(button);
-            Item(kind,button,spoken,press,null,on,enabled);
+            Item(kind,button,spoken,Heard,null,on,enabled);
             if (on != null || enabled != null) _refresh.Add(() =>
             {
                 if (enabled != null) button.Enable(enabled());

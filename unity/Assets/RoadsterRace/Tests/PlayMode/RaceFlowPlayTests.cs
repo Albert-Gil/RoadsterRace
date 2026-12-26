@@ -156,6 +156,23 @@ namespace RoadsterRace.Tests.PlayMode
         [UnityTest, Timeout(1800000)]
         public IEnumerator StartAndRestartNeverHoldTheMainThreadOnAnyCircuit()
         {
+            // As for a player: the stage screen does not let him draw before the circuit is loaded and the warm-up has run. What that
+            // costs is reported, not limited: a menu shows and nobody drives.
+            Assert.IsTrue(_app.Flow.Go(GamePhase.Welcome));
+            yield return null;
+            Assert.IsTrue(_app.Flow.Go(GamePhase.Setup));
+            double from = Time.realtimeSinceStartupAsDouble, before = from, loading = 0;
+            while (_app.Ui.Circuit == null && before-from < 60)
+            {
+                yield return null;
+                double now = Time.realtimeSinceStartupAsDouble;
+                loading = System.Math.Max(loading,now-before);
+                before = now;
+            }
+            Assert.IsNotNull(_app.Ui.Circuit);
+            Debug.Log($"[U3.2.7] loading and warm-up in race setup {(before-from)*1000:0} ms, longest frame {loading*1000:0.0}");
+            _app.Ui.Settings.Race.DrawingMode = RoadsterRace.Game.Drawings.DrawingMode.Whole;
+            Assert.IsTrue(_app.Flow.Go(GamePhase.Drawing));
             // No waiting for the next 60 Hz frame, so that a frame takes only as long as its work.
             Application.targetFrameRate = -1;
             var lines = new List<string>();
@@ -166,18 +183,20 @@ namespace RoadsterRace.Tests.PlayMode
             IEnumerator Stage(string name,System.Action call,System.Func<bool> done)
             {
                 int collections = System.GC.CollectionCount(0);
-                double longest = 0, start = Time.realtimeSinceStartupAsDouble, last = start;
+                double longest = 0, start = Time.realtimeSinceStartupAsDouble, last = start, worked = Worked(), busy = 0;
                 call();
                 do
                 {
                     yield return null;
                     double now = Time.realtimeSinceStartupAsDouble;
-                    longest = System.Math.Max(longest,now-last);
-                    last = now;
+                    // How much of the longest frame this thread worked: a stall without work comes from outside the app.
+                    double work = Worked();
+                    if (now-last > longest) (longest,busy) = (now-last,work-worked);
+                    (last,worked) = (now,work);
                     Assert.Less(now-start,120,circuit + " " + name);
                 } while (!done());
                 report.Add($"{name} {(last-start)*1000:0} ms, longest frame {longest*1000:0.0}, {System.GC.CollectionCount(0)-collections} GC, heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()>>20} MB");
-                if (longest > 1/60.0) slow.Add($"{circuit} {name} {longest*1000:0.0} ms");
+                if (longest > 1/60.0) slow.Add($"{circuit} {name} {longest*1000:0.0} ms (this thread worked {busy*1000:0} ms, {System.GC.CollectionCount(0)-collections} GC in the stage)");
             }
             IEnumerator Race()
             {
@@ -198,7 +217,10 @@ namespace RoadsterRace.Tests.PlayMode
                 System.Threading.Tasks.Task<RouteResult> line = null;
                 yield return Stage("line",() => line = _app.Race.Compile(script.Track,race.Lines[0]),() => line.IsCompleted);
                 Assert.IsTrue(line.Result.Ok,name);
-                Assert.IsTrue(_app.Flow.Go(GamePhase.Preview));
+                // The screens belong to Newport and want a line of their own; the race behind them is this circuit's.
+                var end = Drawn();
+                yield return null;
+                yield return Stage("preview",end,() => _app.Flow.Current == GamePhase.Preview);
                 var setup = new RaceSetup(script.Track,line.Result.Route) { Rivals = race.Cars-1,Difficulty = race.Difficulty.Value,Seed = race.Seed,Laps = race.Laps };
                 yield return Stage("race",() => Assert.IsTrue(_app.Race.Start(setup)),() => _app.Flow.Current == GamePhase.Countdown);
                 yield return Race();
@@ -223,5 +245,37 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(10,lines.Count);
             Assert.IsEmpty(slow,string.Join("; ",slow));
         }
+
+        // A finger along the example line; the lift is returned, because the check of the line begins with it.
+        private System.Action Drawn()
+        {
+            var ui = _app.Ui;
+            var line = ui.Circuit.Example;
+            void Send(int i,UnityEngine.InputSystem.TouchPhase phase)
+            {
+                var (x,y) = ui.Circuit.Camera.Project(line[i].Point);
+                var points = new Vector2((float)x,(float)y);
+                ui.Drawing.Receive(1,phase,line[i].Time/1000,points*ui.Frame().Scale,points);
+            }
+            Send(0,UnityEngine.InputSystem.TouchPhase.Began);
+            for (int i = 1; i < line.Count; i++) Send(i,UnityEngine.InputSystem.TouchPhase.Moved);
+            return () => Send(line.Count-1,UnityEngine.InputSystem.TouchPhase.Ended);
+        }
+
+        /// <summary>Seconds of processor time of this thread, in steps of 16 ms; 0 where the test cannot know.</summary>
+        private static double Worked()
+        {
+#if UNITY_EDITOR_WIN
+            GetThreadTimes(GetCurrentThread(),out _,out _,out long kernel,out long user);
+            return (kernel+user)*1e-7;
+#else
+            return 0;
+#endif
+        }
+
+#if UNITY_EDITOR_WIN
+        [System.Runtime.InteropServices.DllImport("kernel32")] private static extern System.IntPtr GetCurrentThread();
+        [System.Runtime.InteropServices.DllImport("kernel32")] private static extern bool GetThreadTimes(System.IntPtr thread, out long created, out long ended, out long kernel, out long user);
+#endif
     }
 }

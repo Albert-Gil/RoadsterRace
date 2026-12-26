@@ -55,6 +55,16 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void TheAppHasItsOwnIcon()
+        {
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(ProjectSetup.AppIconPath);
+            Assert.AreEqual((1024, 1024), (icon.width, icon.height));
+            CollectionAssert.AreEqual(new[] { icon }, PlayerSettings.GetIcons(NamedBuildTarget.Unknown, IconKind.Any));
+            // No size of iOS has a picture of its own that would replace it.
+            CollectionAssert.IsEmpty(PlayerSettings.GetIcons(NamedBuildTarget.iOS, IconKind.Any).Where(i => i != null && i != icon));
+        }
+
+        [Test]
         public void NoSigningIdentityIsConfigured()
         {
             Assert.IsFalse(PlayerSettings.iOS.appleEnableAutomaticSigning);

@@ -165,6 +165,34 @@ namespace RoadsterRace.Tests.EditMode
             }
         }
 
+        /// <summary>
+        /// A view of terrain takes up to a second to calculate. The loading of a circuit does it for both ways of holding the phone, so
+        /// that neither the first picture nor a turn holds a frame.
+        /// </summary>
+        [Test]
+        public void BothWaysOfHoldingThePhoneAreReadyAfterLoading([Values("capitan-yosemite", "snowy-tahoe")] string circuit, [Values] bool portrait)
+        {
+            var script = Load(circuit);
+            foreach (var phone in new[] { Phones[0], Phones[2], Phones[8], Phones[10] })
+            {
+                var (pixels, safe) = Screen(phone, portrait);
+                var (turned, turnedSafe) = Screen(phone, !portrait);
+                var prepared = new CourseCamera(_camera, script.Track, script.Queries);
+                System.Threading.Tasks.Task.Run(() => prepared.Prepare(pixels, safe, phone.Scale)).Wait();
+                var watch = System.Diagnostics.Stopwatch.StartNew();
+                prepared.SetScreen(pixels, safe, phone.Scale);
+                double first = watch.Elapsed.TotalSeconds;
+                watch.Restart();
+                prepared.SetScreen(turned, turnedSafe, phone.Scale);
+                double second = watch.Elapsed.TotalSeconds;
+                Assert.Less(Math.Max(first, second), 1 / 60.0, $"{phone.Name}: {first * 1000:0.0} and {second * 1000:0.0} ms");
+                var pose = prepared.View.Pose;
+                var plain = new CourseCamera(_camera, script.Track, script.Queries);
+                plain.SetScreen(turned, turnedSafe, phone.Scale);
+                Assert.AreEqual(plain.View.Pose.Distance, pose.Distance, "the same picture as without");
+            }
+        }
+
         [Test]
         public void TurningThePhoneCancelsTheStrokeBeforeThePictureChanges()
         {

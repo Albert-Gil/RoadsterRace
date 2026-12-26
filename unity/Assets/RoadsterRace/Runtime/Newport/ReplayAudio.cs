@@ -1,20 +1,23 @@
+using RoadsterRace.Runtime.Sounds;
 using UnityEngine;
 
 namespace RoadsterRace.Runtime.Newport
 {
+    /// <summary>The motor, Thrust and Hop of the test scene. The Sound switch is the game's own.</summary>
     public sealed class ReplayAudio
     {
+        private readonly GameSound _sound;
         private readonly AudioSource _engine, _thrust, _hop;
-        private bool _unlocked, _interrupted;
-        public bool Muted { get; private set; }
+        private bool _active, _interrupted;
 
-        public ReplayAudio(GameObject host)
+        public ReplayAudio(GameObject host, GameSound sound)
         {
+            _sound = sound;
             AudioSource Source(string name, float level)
             {
                 var source = host.AddComponent<AudioSource>();
                 source.playOnAwake = false;
-                source.clip = Resources.Load<AudioClip>("Newport/" + name);
+                source.clip = Resources.Load<AudioClip>("Audio/" + name);
                 source.volume = level;
                 return source;
             }
@@ -24,31 +27,36 @@ namespace RoadsterRace.Runtime.Newport
             _hop = Source("hop_thrusters", .55f);
         }
 
+        public bool Muted => _sound.Muted;
+
+        /// <summary>The test scene is open.</summary>
+        public void SetActive(bool active)
+        {
+            _active = active;
+            Follow();
+        }
+
         public void SetInterrupted(bool interrupted)
         {
             _interrupted = interrupted;
-            if (_interrupted || Muted)
-            {
-                _engine.Stop(); _hop.Stop(); _thrust.Stop();
-            }
-            else if (_unlocked && !_engine.isPlaying) _engine.Play();
+            Follow();
         }
 
-        public void Gesture()
+        private void Follow()
         {
-            if (_unlocked) return;
-            _unlocked = true;
-            SetInterrupted(_interrupted);
+            bool on = _active && !_interrupted && !Muted;
+            if (!on) { _engine.Stop(); _hop.Stop(); _thrust.Stop(); }
+            else if (!_engine.isPlaying) _engine.Play();
         }
 
         public void Press(Control key)
         {
             if (key == Control.Audio)
             {
-                Muted = !Muted;
-                SetInterrupted(_interrupted);
+                _sound.SetMuted(!Muted);
+                Follow();
             }
-            if (Muted || _interrupted || !_unlocked) return;
+            if (!_active || _interrupted || Muted) return;
             if (key == Control.Hop) _hop.Play();
             if (key == Control.Thrust) _thrust.Play();
         }

@@ -21,63 +21,6 @@ namespace RoadsterRace.Tests.PlayMode
     /// <summary>U3.2.6: the stage screen, drawing, preview, the race, pause and results, with simulated fingers.</summary>
     public sealed class RacePlayTests : UiPlay
     {
-        private IEnumerator OpenDrawing()
-        {
-            yield return Go(GamePhase.Setup);
-            yield return Until(() => Ui.Circuit != null,"the circuit is read");
-            Ui.StartRace();
-            Ui.BeginDrawing();
-            yield return Frames(3);
-            Assert.AreEqual("drawing",Ui.Page.Name);
-        }
-
-        private Vector2 On(DrawSample sample)
-        {
-            var (x,y) = Ui.Circuit.Camera.Project(sample.Point);
-            return new Vector2((float)x,(float)y)*Ui.Frame().Scale;
-        }
-
-        /// <summary>One finger along the example line, up to this share of the lap.</summary>
-        private IEnumerator Draw(int id, float share, bool lift = true)
-        {
-            var line = Ui.Circuit.Drawing.ExampleLine();
-            int last = Mathf.RoundToInt((line.Length-1)*share), step = Mathf.Max(1,line.Length/90);
-            Touch(id,Phase.Began,On(line[0]));
-            yield return null;
-            for (int i = step; i < last; i += step)
-            {
-                Touch(id,Phase.Moved,On(line[i]));
-                yield return null;
-            }
-            Touch(id,Phase.Moved,On(line[last]));
-            yield return null;
-            if (lift) Touch(id,Phase.Ended,On(line[last]));
-            yield return null;
-        }
-
-        private IEnumerator OpenPreview()
-        {
-            yield return OpenDrawing();
-            yield return Draw(1,1);
-            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
-            yield return Frames(3);
-        }
-
-        private IEnumerator OpenRace()
-        {
-            yield return OpenPreview();
-            Ui.RaceThisLine();
-            yield return Racing();
-        }
-
-        private IEnumerator Racing()
-        {
-            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
-            Time.captureDeltaTime = 1/60f;
-            yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
-            yield return Frames(3);
-        }
-
         [UnityTest, Timeout(400000)]
         public IEnumerator ASoloRaceFromHomeToTheResultsAndAgain()
         {
@@ -336,7 +279,6 @@ namespace RoadsterRace.Tests.PlayMode
             Ui.RaceThisLine();
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
             Time.captureDeltaTime = .001f;
-            yield return Until(() => Ui.Standings != null,"the places are prepared");
             yield return Frames(3);
             yield return CheckLayout(problems);
             Time.captureDeltaTime = 1/60f;
@@ -399,7 +341,6 @@ namespace RoadsterRace.Tests.PlayMode
         public IEnumerator TheRacePageCreatesNoGarbage()
         {
             yield return OpenRace();
-            yield return Until(() => Ui.Standings != null,"the places are prepared");
             yield return Frames(60);
             Touch(1,Phase.Began,Item("Thrust").Frame.center);
             Touch(2,Phase.Began,Item("Hop").Frame.center);

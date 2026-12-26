@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Threading.Tasks;
+using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.Rules;
@@ -9,6 +11,7 @@ using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Cameras;
 using RoadsterRace.Runtime.Diagnostics;
+using RoadsterRace.Runtime.Sounds;
 using RoadsterRace.Runtime.Vehicles;
 using RoadsterRace.Runtime.Venues;
 using UnityEngine;
@@ -34,6 +37,7 @@ namespace RoadsterRace.Runtime.UI
 
         private readonly PhaseMachine _flow;
         private readonly TestScene _scene;
+        private readonly GameSound _sound;
         private readonly Camera _camera;
         private readonly GameObject _host;
         private readonly PanelSettings _panel;
@@ -47,8 +51,12 @@ namespace RoadsterRace.Runtime.UI
         private bool _moving, _slides, _keepsLine;
         private int _seed, _drawn = -1;
         private Task<RaceCircuit> _loading;
-        private Task<RaceStandings> _standings;
         private RaceSession _session;
+        private IEnumerator _rehearsal;
+        private VisualElement _unseen;
+        private RacePage _rehearsedPage;
+        private bool _rehearsed;
+        private SoundCue _cue;
 
         public Page Page { get; private set; }
         public ScreenReader Reader { get; } = new ScreenReader();
@@ -66,8 +74,8 @@ namespace RoadsterRace.Runtime.UI
         public int Painting { get; private set; } = -1;
         /// <summary>The test scene can be opened: only in builds with the diagnostics recorder.</summary>
         public bool TestBuild => DiagnosticsRecorder.Instance;
-        public bool Sound => !_scene.Muted;
-        /// <summary>The circuit for drawing and racing, or null until it is read.</summary>
+        public bool Sound => !_sound.Muted;
+        /// <summary>The circuit for drawing and racing, or null until it is read and, for the first race, rehearsed.</summary>
         public RaceCircuit Circuit { get; private set; }
         public DrawingTurn Drawing { get; private set; }
         public RaceNotices Notices { get; } = new RaceNotices();
@@ -76,20 +84,19 @@ namespace RoadsterRace.Runtime.UI
         {
             new Racer(Settings.Race.Drivers[0].Name,Settings.Race.Drivers[0].Paint,false), new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true),
         };
-        /// <summary>
-        /// Prepares the live places of a new race. It projects every route onto the course, too slow for a frame, so it runs beside the
-        /// countdown. U3.2.7 replaces it: the places have to be ready when the race is loaded.
-        /// </summary>
-        public Func<RaceSession, Task<RaceStandings>> PrepareStandings { get; set; } = session => Task.Run(() => new RaceStandings(session.Race));
-        /// <summary>The live places, or null until they are prepared.</summary>
-        public RaceStandings Standings => _standings != null && _standings.Status == TaskStatus.RanToCompletion ? _standings.Result : null;
+        /// <summary>The race that is being rehearsed behind a menu, or null.</summary>
+        public RaceSession Rehearsing { get; private set; }
         /// <summary>The circuit is on the screen, fitted between the controls.</summary>
         private bool OnCourse => _phase is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Paused;
+        /// <summary>The camera follows the player's car: only while it races, and only if the player wants it to.</summary>
+        private bool Following => _phase == GamePhase.Racing && _flow.Current == GamePhase.Racing && Settings.FollowCamera && Circuit?.Camera.View != null
+            && !Race.Session.Race.Cars[0].State.Finished;
 
-        public UiHost(PhaseMachine flow, RaceRunner race, TestScene scene, GameSettings settings, Camera camera, Transform parent)
+        public UiHost(PhaseMachine flow, RaceRunner race, TestScene scene, GameSound sound, GameSettings settings, Camera camera, Transform parent)
         {
             _flow = flow;
             _scene = scene;
+            _sound = sound;
             _camera = camera;
             _everything = camera.cullingMask;
             Race = race;
@@ -109,6 +116,7 @@ namespace RoadsterRace.Runtime.UI
             SetTextScale(AccessibilitySettings.fontScale);
             ReadMotion();
             _graphics = new GraphicsTier(settings.Graphics,Mathf.Min(Frame().Width,Frame().Height) > 500);
+            _scene.Render(_graphics.Level);
             _phase = _flow.Current;
             Arrive(_phase);
             Show(false);
@@ -118,6 +126,7 @@ namespace RoadsterRace.Runtime.UI
         {
             // The scene closes: an interrupted line changes no page any more.
             Drawing = null;
+            EndRehearsal();
             AccessibilitySettings.fontScaleChanged -= SetTextScale;
             Page?.Close();
             Page = null;
@@ -163,30 +172,53 @@ namespace RoadsterRace.Runtime.UI
                 Lay();
             }
             Course();
-            if (Page == null) return;
-            Animate();
-            Page.Update();
+            Govern();
+            if (Page != null)
+            {
+                Animate();
+                Page.Update();
+            }
+            // Last, because the screen that a button leads to may begin with silence.
+            if (_cue != SoundCue.None) _sound.Cue(_cue);
+            _cue = SoundCue.None;
             if (Page == null) return;
             if (Page.ListMoved(ref _scrolled)) Reader.Moved();
             Reader.Update();
         }
 
         /// <summary>Every touch outside the test scene.</summary>
-        public void Receive(int id, Phase phase, double time, Vector2 position) => Page?.Receive(id,phase,time,position);
+        public void Receive(int id, Phase phase, double time, Vector2 position)
+        {
+            Page?.Receive(id,phase,time,position);
+            // Two fingers on the course zoom; a thumb on a pad or on the pause button never does.
+            if (Following && (phase != UnityEngine.InputSystem.TouchPhase.Began || !Page.Covered(position))) Circuit.Camera.Pinch(id,phase,position);
+        }
 
-        /// <summary>The app was left or paused.</summary>
-        public void Interrupt() => Page?.Release();
+        /// <summary>The app was left or paused. It may not come back, so the zoom is stored now.</summary>
+        public void Interrupt()
+        {
+            if (_phase == GamePhase.Racing) KeepZoom();
+            Page?.Release();
+        }
 
         // ---- Pages
 
         private void Arrive(GamePhase from)
         {
             if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) { Drawing = null; _scene.DrawLine(null,null); }
+            // The test scene has a graphics button of its own.
+            if (from == GamePhase.Diagnostics) _scene.Render(_graphics.Level);
+            if (from == GamePhase.Racing) KeepZoom();
+            // Settings can reset the zoom between two races.
+            if (_phase == GamePhase.Countdown) Circuit?.Camera.Zoom.Restore(Settings.ZoomFactor);
+            // The next race begins with the whole course again, also when this one ended with the camera on the car.
+            if (!OnCourse && Circuit?.Camera.View != null) Circuit.Camera.EndRace(true);
             if (_phase == GamePhase.Setup)
             {
                 // The CPU drivers' lines stay the same until the player opens a new Solo Race.
                 if (from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
-                _loading ??= RaceCircuit.Load(Venue.Newport.Id,_camera);
+                if (Circuit == null) _loading ??= RaceCircuit.Load(Venue.Newport.Id,_camera,Frame(),Settings.ZoomFactor);
+                _sound.SetVenue(Venue.Newport.Id);
             }
             if (_phase == GamePhase.Drawing) NewLine();
             if (_phase != GamePhase.Welcome) return;
@@ -218,7 +250,11 @@ namespace RoadsterRace.Runtime.UI
         private void Show(bool animate)
         {
             // The countdown becomes the race on the same page, and a thumb may already rest on a pad.
-            if (_phase == GamePhase.Racing && Page is RacePage) { Reader.Refresh(); return; }
+            if (_phase == GamePhase.Racing && Page is RacePage)
+            {
+                if (ScreenReader.On) Reader.Refresh();
+                return;
+            }
             // Close first: the next page may load the same picture.
             Page?.Close();
             Page = Choose();
@@ -270,7 +306,8 @@ namespace RoadsterRace.Runtime.UI
 
         private void Prepare()
         {
-            if (Circuit == null && _loading != null && _loading.IsCompleted)
+            if (_phase == GamePhase.Welcome) Leave();
+            else if (Circuit == null && _loading != null && _loading.IsCompleted)
             {
                 if (_loading.IsFaulted)
                 {
@@ -278,31 +315,167 @@ namespace RoadsterRace.Runtime.UI
                     _loading = null;
                     _flow.Go(GamePhase.Error);
                 }
-                else
+                else if (!Warming(_loading.Result))
                 {
                     Circuit = _loading.Result;
+                    _loading = null;
+                    // The phone is being turned: the race waits for the player (PAR-032).
+                    Circuit.Camera.Turning += () => Race.Pause();
                     if (_phase == GamePhase.Drawing) BeginDrawing();
                 }
             }
             if (_session == Race.Session) return;
             _session = Race.Session;
-            _standings = _session != null ? PrepareStandings(_session) : null;
+            if (_session != null) Dress(_session);
             Notices.Follow(_session);
         }
 
-        private bool Fit(UiFrame frame)
+        // Home keeps no race and no circuit. One that is still being read is dropped when it arrives.
+        private void Leave()
         {
-            if (!Circuit.Camera.SetScreen(frame.Screen,frame.Safe,frame.Scale)) return false;
+            if (Circuit == null && (_loading == null || !_loading.IsCompleted)) return;
+            EndRehearsal();
+            Circuit = null;
+            _loading = null;
+            Race.Forget();
+        }
+
+        private void Dress(RaceSession session)
+        {
+            var racers = Racers;
+            for (int i = 0; i < session.Race.Cars.Count && i < racers.Length; i++) _scene.Dress(i,racers[i].Paint.Color,racers[i].Paint == Paint.All[0]);
+        }
+
+        private bool Fit(RaceCircuit circuit, UiFrame frame)
+        {
+            if (!circuit.Camera.SetScreen(frame.Screen,frame.Safe,frame.Scale)) return false;
             _scene.Refit();
             return true;
+        }
+
+        private void KeepZoom()
+        {
+            if (Circuit != null) Settings.ZoomFactor = Circuit.Camera.Zoom.Factor;
+        }
+
+        // Auto graphics: measured in every frame, but a step down takes a moment, so it waits for a screen on which nobody drives or draws.
+        private void Govern()
+        {
+            if (_phase == GamePhase.Diagnostics) return;
+            _graphics.Sample(Time.unscaledDeltaTime*1000.0);
+            if (!_graphics.StepDownPending || _phase is GamePhase.Drawing or GamePhase.Countdown or GamePhase.Racing or GamePhase.Paused || !_graphics.StepDown()) return;
+            _scene.Render(_graphics.Level);
+            _graphics.Restart();
+            Refresh();
+        }
+
+        // ---- Warm-up
+
+        private const int LettersAtOnce = 12, RehearsedFrames = 60;
+        // Everything a race page can say, and the rest of the keyboard for the names of the drivers.
+        private const string Letters = "0123456789.:/#+-– ·…’ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,;!?'&()";
+
+        /// <summary>
+        /// Before the first race of the app's life: true while a second of another race is raced behind the menu, where nobody sees it.
+        /// It makes what the first race would stop for: every letter with its kerning, the pictures of the race page, and the shaders of
+        /// the cars and their effects.
+        /// </summary>
+        private bool Warming(RaceCircuit circuit)
+        {
+            if (_rehearsed) return false;
+            // The test scene uses the same cars: start again when it is left.
+            if (_phase == GamePhase.Diagnostics) { EndRehearsal(); return true; }
+            _rehearsal ??= Rehearse(circuit);
+            try
+            {
+                // Without a menu that covers everything there is nothing to hide behind: the first race starts cold.
+                if (Page != null && Page.Covers && _rehearsal.MoveNext()) return true;
+            }
+            catch (Exception e)
+            {
+                // The warm-up is only for speed.
+                Debug.LogException(e);
+            }
+            EndRehearsal();
+            return !(_rehearsed = true);
+        }
+
+        private void EndRehearsal()
+        {
+            _rehearsal = null;
+            Rehearsing = null;
+            _rehearsedPage?.Close();
+            _rehearsedPage = null;
+            _unseen?.RemoveFromHierarchy();
+            _unseen = null;
+            if (_camera && Page != null && Page.Covers) _camera.cullingMask = 0;
+        }
+
+        private IEnumerator Rehearse(RaceCircuit circuit)
+        {
+            var line = Race.Compile(circuit.Track,circuit.Example);
+            while (!line.IsCompleted) yield return null;
+            var race = Race.Rehearse(new RaceSetup(circuit.Track,line.Result.Route) { Rivals = 3, Difficulty = Difficulty.Easy, Seed = 1 });
+            while (!race.IsCompleted) yield return null;
+            var session = race.Result;
+
+            // Below the page, which is opaque.
+            _unseen = new VisualElement { pickingMode = PickingMode.Ignore };
+            _unseen.Place(0,0,0,0);
+            _root.panel.visualTree.Insert(0,_unseen);
+            var letters = new Label { pickingMode = PickingMode.Ignore, enableRichText = false };
+            _unseen.Add(letters);
+            foreach (var font in new[] { Look.Semi,Look.Display,Look.Regular })
+            {
+                letters.style.unityFontDefinition = font;
+                for (int i = 0; i < Letters.Length; i += LettersAtOnce)
+                {
+                    letters.text = Letters.Substring(i,Math.Min(LettersAtOnce,Letters.Length-i));
+                    yield return null;
+                }
+            }
+
+            _rehearsedPage = new RacePage(session);
+            _rehearsedPage.Open(this,_unseen,Frame());
+            _unseen.Query().ForEach(element => element.pickingMode = PickingMode.Ignore);
+            yield return null;
+            Fit(circuit,Frame());
+            Dress(session);
+            Rehearsing = session;
+            for (int i = 0; i < RehearsedFrames; i++)
+            {
+                _camera.cullingMask = _everything;
+                if (i == 3) for (int tick = 0; tick < RaceSession.CountdownTicks; tick++) session.Advance(1/60.0);
+                if (i == 10) session.Press(0,Ability.Thrust);
+                if (i == 25) session.Press(0,Ability.Hop);
+                if (i == 40) _scene.Splash(0);
+                session.Advance(1/60.0);
+                if (i > 3) circuit.Camera.Follow(0,_scene.CarAt(0),1/60f);
+                _rehearsedPage.Update();
+                // Everything at once, for longer than the GPU lags behind: the lists inside UI Toolkit grow now and not in a race.
+                if (i >= RehearsedFrames-8) _unseen.Query().ForEach(element => element.MarkDirtyRepaint());
+                yield return null;
+            }
+            circuit.Camera.EndRace(true);
         }
 
         // The camera, and the line under the finger.
         private void Course()
         {
             if (!OnCourse || Circuit == null) return;
-            if (Fit(Frame())) Drawing?.Reframed();
-            Circuit.Camera.Tick(Time.unscaledDeltaTime);
+            if (Fit(Circuit,Frame())) Drawing?.Reframed();
+            var camera = Circuit.Camera;
+            if (Following)
+            {
+                Keys(camera);
+                camera.Follow(0,_scene.CarAt(0),Time.deltaTime);
+            }
+            else
+            {
+                if (camera.View.Racing) camera.EndRace(Calm);
+                camera.Tick(Time.unscaledDeltaTime);
+            }
+            _scene.Zoom((float)(camera.View.Pose.Distance/camera.View.Frame.Course.Distance));
             if (Drawing == null || !(_phase is GamePhase.Drawing or GamePhase.Preview)) return;
             Drawing.Update();
             int revision = Drawing.Session.Turn*100003+Drawing.Session.Revision;
@@ -311,6 +484,15 @@ namespace RoadsterRace.Runtime.UI
             Drawing.Session.Dirty = false;
             if (_scene.DrawLine(Drawing.Session.Samples,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
                 DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
+        }
+
+        // + and - of a keyboard, by their place as on the web.
+        private static void Keys(CourseCamera camera)
+        {
+            var keys = UnityEngine.InputSystem.Keyboard.current;
+            if (keys == null) return;
+            if (keys.equalsKey.wasPressedThisFrame || keys.numpadPlusKey.wasPressedThisFrame) camera.Zoom.In(camera.View.Frame);
+            if (keys.minusKey.wasPressedThisFrame || keys.numpadMinusKey.wasPressedThisFrame) camera.Zoom.Out(camera.View.Frame);
         }
 
         // Every screen is a run of its own in the export. A pause belongs to its race but is not measured (Q157).
@@ -364,7 +546,7 @@ namespace RoadsterRace.Runtime.UI
             // The stages wait for the circuit; any other way here waits on the empty page.
             if (Circuit == null) return;
             var frame = Frame();
-            if (Circuit.Camera.View == null) Fit(frame);
+            if (Circuit.Camera.View == null) Fit(Circuit,frame);
             int sectors = DrawingSectors.Count(Venue.Newport.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),false);
             var turn = Drawing = new DrawingTurn(Circuit,Race,sectors,() => Calm);
             turn.Changed += () => { if (Drawing == turn && Page is DrawingPage) Lay(); };
@@ -393,10 +575,17 @@ namespace RoadsterRace.Runtime.UI
 
         public void OpenTestScene() => _flow.Go(GamePhase.Diagnostics);
 
-        public void SetSound(bool on)
+        public void SetSound(bool on) => _sound.SetMuted(!on);
+
+        /// <summary>A control was used, by its spoken name: the sounds of src/main.ts. It is played at the end of the frame.</summary>
+        public void Hear(string control) => _cue = control switch
         {
-            if (on != Sound) _scene.ToggleSound();
-        }
+            // The race's own sounds follow, or silence.
+            "Pause race" or "Resume" or "Race this line" or "Sound" => SoundCue.None,
+            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" => SoundCue.UiBack,
+            "Start" or "Draw now" or "Restart with the same lines" => SoundCue.UiConfirm,
+            _ => SoundCue.UiSelect,
+        };
 
         public void SetGraphics(GraphicsChoice choice)
         {

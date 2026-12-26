@@ -30,6 +30,7 @@ namespace RoadsterRace.EditorTools
         public const string GlobalSettingsPath = SettingsFolder + "/UniversalRenderPipelineGlobalSettings.asset";
         public const string DefaultVolumeProfilePath = SettingsFolder + "/DefaultVolumeProfile.asset";
         public const string BootstrapScenePath = Root + "/Scenes/Bootstrap.unity";
+        public const string AppIconPath = Root + "/Art/UI/AppIcon.png";
 
         /// <summary>Active input handling: 0 = Input Manager (old), 1 = Input System (new), 2 = both.</summary>
         public const int InputSystemOnly = 1;
@@ -125,6 +126,8 @@ namespace RoadsterRace.EditorTools
             PlayerSettings.productName = ProductName;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, BundleId);
             PlayerSettings.colorSpace = ColorSpace.Linear;
+            // The default icon of every platform; Unity makes each iOS size from it.
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { AssetDatabase.LoadAssetAtPath<Texture2D>(AppIconPath) }, IconKind.Any);
 
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { GraphicsDeviceType.Metal });

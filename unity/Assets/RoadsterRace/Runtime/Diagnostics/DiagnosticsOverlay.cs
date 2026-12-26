@@ -11,7 +11,10 @@ namespace RoadsterRace.Runtime.Diagnostics
         private GUIStyle _button;
         private int _styleSize;
 
-        public bool Visible { get; set; }
+        /// <summary>Closed, the component is off: Unity then runs no OnGUI, which would cost memory in every racing frame.</summary>
+        public bool Visible { get => enabled; set => enabled = value; }
+
+        private void Awake() => enabled = false;
 
         public static void Press(DiagnosticsRecorder recorder, int button)
         {
@@ -39,7 +42,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         private void OnGUI()
         {
             DiagnosticsRecorder recorder = DiagnosticsRecorder.Instance;
-            if (!Visible || recorder == null || Event.current.type != EventType.Repaint)
+            if (recorder == null || Event.current.type != EventType.Repaint)
             {
                 return;
             }

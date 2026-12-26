@@ -111,7 +111,7 @@ namespace RoadsterRace.Tests.PlayMode
         public IEnumerator ReplaysShareTheRefinedMeshAndSplitDiagnosticRuns()
         {
             Assert.AreEqual(4,_scene.CarCount);
-            Assert.AreEqual(3,_scene.GetComponents<AudioSource>().Count(s=>s.clip != null));
+            CollectionAssert.IsSubsetOf(new[] { "electric_motor","forward_thrust","hop_thrusters" },_scene.GetComponents<AudioSource>().Where(s=>s.clip).Select(s=>s.clip.name).ToArray());
             Assert.IsTrue(_scene.Course.FitPoints().All(p=>p.sqrMagnitude < 10000));
             var first = _scene.transform.Find("Roadster 1");
             var second = _scene.transform.Find("Roadster 2");

@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using RoadsterRace.Core.Route;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.Diagnostics;
@@ -27,6 +28,8 @@ namespace RoadsterRace.Tests.PlayMode
     public abstract class UiPlay
     {
         protected BootstrapInfo App;
+        private string _checked;
+        private bool _raced;
         private Touchscreen _device;
         private InputSettings.BackgroundBehavior _background;
         private InputSettings.EditorInputBehaviorInPlayMode _editor;
@@ -77,7 +80,8 @@ namespace RoadsterRace.Tests.PlayMode
         {
             private const System.Reflection.BindingFlags Any = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Instance
                 | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
-            private object _events, _always;
+            private object _events;
+            private object[] _always;
             private System.Reflection.MethodInfo _update;
 
             private void Awake()
@@ -85,12 +89,12 @@ namespace RoadsterRace.Tests.PlayMode
                 var runtime = typeof(VisualElement).Assembly.GetType("UnityEngine.UIElements.UIElementsRuntimeUtility",true);
                 _events = runtime.GetProperty("defaultEventSystem",Any).GetValue(null);
                 _update = _events.GetType().GetMethod("Update",Any);
-                _always = Enum.Parse(_update.GetParameters()[0].ParameterType,"Always");
+                _always = new[] { Enum.Parse(_update.GetParameters()[0].ParameterType,"Always") };
             }
 
             private void Update()
             {
-                if (!Application.isFocused) _update.Invoke(_events,new[] { _always });
+                if (!Application.isFocused) _update.Invoke(_events,_always);
             }
         }
 
@@ -138,6 +142,65 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(3);
         }
 
+        // ---- On the way to a race
+
+        protected IEnumerator OpenDrawing()
+        {
+            yield return Go(GamePhase.Setup);
+            yield return Until(() => Ui.Circuit != null,"the circuit is read");
+            Ui.StartRace();
+            Ui.BeginDrawing();
+            yield return Frames(3);
+            Assert.AreEqual("drawing",Ui.Page.Name);
+        }
+
+        protected Vector2 On(DrawSample sample)
+        {
+            var (x,y) = Ui.Circuit.Camera.Project(sample.Point);
+            return new Vector2((float)x,(float)y)*Ui.Frame().Scale;
+        }
+
+        /// <summary>One finger along the example line, up to this share of the lap.</summary>
+        protected IEnumerator Draw(int id, float share, bool lift = true)
+        {
+            var line = Ui.Circuit.Drawing.ExampleLine();
+            int last = Mathf.RoundToInt((line.Length-1)*share), step = Mathf.Max(1,line.Length/90);
+            Touch(id,Phase.Began,On(line[0]));
+            yield return null;
+            for (int i = step; i < last; i += step)
+            {
+                Touch(id,Phase.Moved,On(line[i]));
+                yield return null;
+            }
+            Touch(id,Phase.Moved,On(line[last]));
+            yield return null;
+            if (lift) Touch(id,Phase.Ended,On(line[last]));
+            yield return null;
+        }
+
+        protected IEnumerator OpenPreview()
+        {
+            yield return OpenDrawing();
+            yield return Draw(1,1);
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
+            yield return Frames(3);
+        }
+
+        protected IEnumerator OpenRace()
+        {
+            yield return OpenPreview();
+            Ui.RaceThisLine();
+            yield return Racing();
+        }
+
+        protected IEnumerator Racing()
+        {
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            Time.captureDeltaTime = 1/60f;
+            yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
+            yield return Frames(3);
+        }
+
         // ---- Layout
 
         /// <summary>Screens from UIKit in points: size, then the safe area's insets upright (top, bottom) and on its side (left and right, bottom).</summary>
@@ -168,10 +231,12 @@ namespace RoadsterRace.Tests.PlayMode
         protected IEnumerator CheckLayout(List<string> problems)
         {
             var measured = Ui.Frame;
+            (_checked,_raced) = (Ui.Page.Name,App.Flow.Current == GamePhase.Racing);
             foreach (var (screen,frame) in Screens())
             {
                 Ui.Frame = () => frame;
                 yield return Frames(4);
+                yield return GoOnAfterATurn();
                 string name = Ui.Page.Name + ", " + screen + ": ";
                 float s = frame.Scale;
                 var safe = frame.Safe;
@@ -206,7 +271,17 @@ namespace RoadsterRace.Tests.PlayMode
                 if (last.Frame.yMin < safe.yMin-1 || last.Frame.yMax > safe.yMax+1) problems.Add(name + last.Label + " cannot be scrolled into view");
             }
             Ui.Frame = measured;
-            yield return Frames(3);
+            yield return Frames(4);
+            yield return GoOnAfterATurn();
+        }
+
+        /// <summary>Turning the phone pauses a race (PAR-032): go back to the page that was being checked.</summary>
+        private IEnumerator GoOnAfterATurn()
+        {
+            if (_checked != "race" || Ui.Page.Name != "paused") yield break;
+            Assert.IsTrue(App.Race.Resume());
+            for (int i = 0; _raced && i < 100 && App.Flow.Current != GamePhase.Racing; i++) App.Race.Update(.05);
+            yield return Frames(4);
         }
 
         private static void Texts(string name, UiFrame frame, List<string> problems)
