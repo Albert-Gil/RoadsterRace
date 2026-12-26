@@ -1,7 +1,13 @@
 using System;
+using System.Threading.Tasks;
+using RoadsterRace.Core.Host;
+using RoadsterRace.Core.Simulation;
+using RoadsterRace.Core.Rules;
+using RoadsterRace.Game.Drawings;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime.App;
+using RoadsterRace.Runtime.Cameras;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Vehicles;
 using RoadsterRace.Runtime.Venues;
@@ -24,7 +30,7 @@ namespace RoadsterRace.Runtime.UI
     {
         private const float FadeSeconds = .3f, SlideSeconds = .25f, SlidePoints = 24;
         /// <summary>A page on top of the phase's own.</summary>
-        public enum Extra { None, Settings, TouchTest, Garage }
+        public enum Extra { None, Settings, TouchTest, Garage, Stages }
 
         private readonly PhaseMachine _flow;
         private readonly TestScene _scene;
@@ -38,7 +44,11 @@ namespace RoadsterRace.Runtime.UI
         private Extra _extra;
         private GamePhase _phase;
         private float _textScale = 1, _scrolled, _shownAt;
-        private bool _moving, _slides;
+        private bool _moving, _slides, _keepsLine;
+        private int _seed, _drawn = -1;
+        private Task<RaceCircuit> _loading;
+        private Task<RaceStandings> _standings;
+        private RaceSession _session;
 
         public Page Page { get; private set; }
         public ScreenReader Reader { get; } = new ScreenReader();
@@ -57,7 +67,24 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The test scene can be opened: only in builds with the diagnostics recorder.</summary>
         public bool TestBuild => DiagnosticsRecorder.Instance;
         public bool Sound => !_scene.Muted;
-        public bool TabletSized => _frame.Width > 0 && Mathf.Min(_frame.Width,_frame.Height) > 500;
+        /// <summary>The circuit for drawing and racing, or null until it is read.</summary>
+        public RaceCircuit Circuit { get; private set; }
+        public DrawingTurn Drawing { get; private set; }
+        public RaceNotices Notices { get; } = new RaceNotices();
+        /// <summary>The player, then the CPU drivers, in the order of the cars.</summary>
+        public Racer[] Racers => new[]
+        {
+            new Racer(Settings.Race.Drivers[0].Name,Settings.Race.Drivers[0].Paint,false), new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true),
+        };
+        /// <summary>
+        /// Prepares the live places of a new race. It projects every route onto the course, too slow for a frame, so it runs beside the
+        /// countdown. U3.2.7 replaces it: the places have to be ready when the race is loaded.
+        /// </summary>
+        public Func<RaceSession, Task<RaceStandings>> PrepareStandings { get; set; } = session => Task.Run(() => new RaceStandings(session.Race));
+        /// <summary>The live places, or null until they are prepared.</summary>
+        public RaceStandings Standings => _standings != null && _standings.Status == TaskStatus.RanToCompletion ? _standings.Result : null;
+        /// <summary>The circuit is on the screen, fitted between the controls.</summary>
+        private bool OnCourse => _phase is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Paused;
 
         public UiHost(PhaseMachine flow, RaceRunner race, TestScene scene, GameSettings settings, Camera camera, Transform parent)
         {
@@ -83,12 +110,14 @@ namespace RoadsterRace.Runtime.UI
             ReadMotion();
             _graphics = new GraphicsTier(settings.Graphics,Mathf.Min(Frame().Width,Frame().Height) > 500);
             _phase = _flow.Current;
-            Arrive();
+            Arrive(_phase);
             Show(false);
         }
 
         public void Dispose()
         {
+            // The scene closes: an interrupted line changes no page any more.
+            Drawing = null;
             AccessibilitySettings.fontScaleChanged -= SetTextScale;
             Page?.Close();
             Page = null;
@@ -119,11 +148,13 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>Call once per frame, after the race has advanced.</summary>
         public void Update()
         {
+            Prepare();
             if (_flow.Current != _phase)
             {
+                var from = _phase;
                 _phase = _flow.Current;
                 _extra = Extra.None;
-                Arrive();
+                Arrive(from);
                 Show(true);
             }
             else if (Page != null && !Frame().Equals(_frame))
@@ -131,9 +162,11 @@ namespace RoadsterRace.Runtime.UI
                 Page.Release();
                 Lay();
             }
+            Course();
             if (Page == null) return;
             Animate();
             Page.Update();
+            if (Page == null) return;
             if (Page.ListMoved(ref _scrolled)) Reader.Moved();
             Reader.Update();
         }
@@ -146,8 +179,16 @@ namespace RoadsterRace.Runtime.UI
 
         // ---- Pages
 
-        private void Arrive()
+        private void Arrive(GamePhase from)
         {
+            if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) { Drawing = null; _scene.DrawLine(null,null); }
+            if (_phase == GamePhase.Setup)
+            {
+                // The CPU drivers' lines stay the same until the player opens a new Solo Race.
+                if (from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
+                _loading ??= RaceCircuit.Load(Venue.Newport.Id,_camera);
+            }
+            if (_phase == GamePhase.Drawing) NewLine();
             if (_phase != GamePhase.Welcome) return;
             // Another painting on every visit.
             int next = UnityEngine.Random.Range(0,HomePage.Paintings.Count-(Painting < 0 ? 0 : 1));
@@ -159,10 +200,16 @@ namespace RoadsterRace.Runtime.UI
             Extra.Settings => new SettingsPage(),
             Extra.TouchTest => new TouchTestPage(),
             Extra.Garage => new GaragePage(),
+            Extra.Stages => new StagesPage(),
             _ => _phase switch
             {
                 GamePhase.Welcome => new HomePage(),
                 GamePhase.Setup => new SetupPage(),
+                GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
+                GamePhase.Ready => new ReadyPage(),
+                GamePhase.Countdown or GamePhase.Racing => new RacePage(),
+                GamePhase.Paused => new PausedPage(),
+                GamePhase.Results => new ResultsPage(),
                 GamePhase.Error => new ErrorPage(),
                 _ => null,
             },
@@ -170,15 +217,16 @@ namespace RoadsterRace.Runtime.UI
 
         private void Show(bool animate)
         {
+            // The countdown becomes the race on the same page, and a thumb may already rest on a pad.
+            if (_phase == GamePhase.Racing && Page is RacePage) { Reader.Refresh(); return; }
             // Close first: the next page may load the same picture.
             Page?.Close();
             Page = Choose();
-            _slides = animate && _extra != Extra.None;
+            _slides = animate && _extra != Extra.None && _extra != Extra.Stages;
             _shownAt = animate ? Time.unscaledTime : -1;
             _moving = animate && Page != null;
-            // The test scene names its own runs.
-            if (animate) DiagnosticsRecorder.Instance?.SetScreen(Page?.Name);
             Lay();
+            Record(animate);
         }
 
         private void Lay()
@@ -218,6 +266,66 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The page shows something else now: build it again, without an animation.</summary>
         public void Repaint() => Lay();
 
+        // ---- The circuit behind the race screens
+
+        private void Prepare()
+        {
+            if (Circuit == null && _loading != null && _loading.IsCompleted)
+            {
+                if (_loading.IsFaulted)
+                {
+                    Debug.LogException(_loading.Exception.InnerException);
+                    _loading = null;
+                    _flow.Go(GamePhase.Error);
+                }
+                else
+                {
+                    Circuit = _loading.Result;
+                    if (_phase == GamePhase.Drawing) BeginDrawing();
+                }
+            }
+            if (_session == Race.Session) return;
+            _session = Race.Session;
+            _standings = _session != null ? PrepareStandings(_session) : null;
+            Notices.Follow(_session);
+        }
+
+        private bool Fit(UiFrame frame)
+        {
+            if (!Circuit.Camera.SetScreen(frame.Screen,frame.Safe,frame.Scale)) return false;
+            _scene.Refit();
+            return true;
+        }
+
+        // The camera, and the line under the finger.
+        private void Course()
+        {
+            if (!OnCourse || Circuit == null) return;
+            if (Fit(Frame())) Drawing?.Reframed();
+            Circuit.Camera.Tick(Time.unscaledDeltaTime);
+            if (Drawing == null || !(_phase is GamePhase.Drawing or GamePhase.Preview)) return;
+            Drawing.Update();
+            int revision = Drawing.Session.Turn*100003+Drawing.Session.Revision;
+            if (revision == _drawn) return;
+            _drawn = revision;
+            Drawing.Session.Dirty = false;
+            if (_scene.DrawLine(Drawing.Session.Samples,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
+                DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
+        }
+
+        // Every screen is a run of its own in the export. A pause belongs to its race but is not measured (Q157).
+        private void Record(bool shown)
+        {
+            var recorder = DiagnosticsRecorder.Instance;
+            if (!recorder || !shown) return;
+            // The test scene names its own runs.
+            if (Page == null) { recorder.SetScreen(null); return; }
+            if (_phase == GamePhase.Paused) { recorder.SetGameplay(false); return; }
+            bool racing = Page is RacePage;
+            recorder.SetScreen(Page.Name,racing ? Race.Session.Race.Cars.Count : (int?)null,racing ? Race.Session.Plan.Laps : (int?)null);
+            recorder.SetGameplay(true);
+        }
+
         private void Turn(Extra extra)
         {
             _extra = extra;
@@ -239,8 +347,50 @@ namespace RoadsterRace.Runtime.UI
         }
 
         public void GoSetup() => _flow.Go(GamePhase.Setup);
-        /// <summary>From race setup to the first stage. Comes with the race screens (U3.2.6).</summary>
-        public void StartRace() { }
+        /// <summary>From race setup to the screen with the stages of the race.</summary>
+        public void StartRace() => Turn(Extra.Stages);
+
+        /// <summary>A new line from the start box: from the stages, the rail, the pause or the results.</summary>
+        public void BeginDrawing()
+        {
+            if (_flow.Current != GamePhase.Drawing) { _flow.Go(GamePhase.Drawing); return; }
+            NewLine();
+            Lay();
+        }
+
+        private void NewLine()
+        {
+            if (_keepsLine) { _keepsLine = false; return; }
+            // The stages wait for the circuit; any other way here waits on the empty page.
+            if (Circuit == null) return;
+            var frame = Frame();
+            if (Circuit.Camera.View == null) Fit(frame);
+            int sectors = DrawingSectors.Count(Venue.Newport.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),false);
+            var turn = Drawing = new DrawingTurn(Circuit,Race,sectors,() => Calm);
+            turn.Changed += () => { if (Drawing == turn && Page is DrawingPage) Lay(); };
+            turn.Accepted += () => _flow.Go(GamePhase.Preview);
+            turn.Failed += error =>
+            {
+                Debug.LogException(error);
+                _flow.Go(GamePhase.Error);
+            };
+        }
+
+        /// <summary>A change to the drawn line; from the preview it goes back to drawing with what is left of it.</summary>
+        public void Edit(Func<DrawingTurn, bool> change)
+        {
+            if (!change(Drawing) || _flow.Current != GamePhase.Preview) return;
+            _keepsLine = true;
+            _flow.Go(GamePhase.Drawing);
+        }
+
+        /// <summary>The accepted line against three CPU drivers.</summary>
+        public void RaceThisLine()
+        {
+            Race.Start(new RaceSetup(Circuit.Track,Drawing.Route) { Rivals = 3, Difficulty = Settings.Difficulty, Seed = _seed, Laps = Settings.Race.Laps });
+            Refresh();
+        }
+
         public void OpenTestScene() => _flow.Go(GamePhase.Diagnostics);
 
         public void SetSound(bool on)

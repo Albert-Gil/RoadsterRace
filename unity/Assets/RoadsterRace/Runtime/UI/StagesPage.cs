@@ -1,0 +1,207 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace RoadsterRace.Runtime.UI
+{
+    /// <summary>
+    /// UX-14.8: what happens after Start, one line per stage. It goes on by itself after three seconds, but waits for a tap while a
+    /// screen reader is on.
+    /// </summary>
+    public sealed class StagesPage : Page
+    {
+        public const float Seconds = 3;
+        private const float SlideSeconds = .35f, Stagger = .1f, InkFrom = .3f, InkSeconds = 1.5f;
+        private float _opened = -1;
+        private bool _gone;
+        private VisualElement _main, _lap;
+        private readonly List<VisualElement> _steps = new List<VisualElement>();
+
+        public override string Name => "stages";
+        private float Since => Time.unscaledTime-_opened;
+        private static bool Waits => ScreenReader.On;
+
+        protected override void Build()
+        {
+            if (_opened < 0) _opened = Time.unscaledTime;
+            _steps.Clear();
+            var laps = Words.Laps(App.Settings.Race.Laps);
+            float foot = F.Short ? F.Landscape ? 64 : 70 : F.Landscape ? 72 : 80;
+            float wide = F.Width, high = F.Height-F.Bottom-foot, cut = F.Landscape ? 60 : 34;
+            var steps = Box(View);
+            steps.Place(0,0,0,null);
+            steps.style.height = high;
+            steps.style.overflow = Overflow.Hidden;
+            VisualElement first, last;
+            if (F.Landscape)
+            {
+                float share = (wide+cut-6-(F.Left-12))/2, left = F.Left-12+share;
+                first = Step(steps,new Rect(0,0,left,high),r => new[] { r.min,new Vector2(r.xMax,0),new Vector2(r.xMax-cut,r.yMax),new Vector2(0,r.yMax) },Look.Hex(0x1d2935),Look.Hex(0x2f4152),.05f);
+                last = Step(steps,new Rect(left-cut+6,0,share,high),r => new[] { new Vector2(cut,0),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) },Own(.30f),Own(.62f),.07f);
+            }
+            else
+            {
+                float head = F.Top+56, share = (high+cut-6-head)/2, top = head+share;
+                first = Step(steps,new Rect(0,0,wide,top),r => new[] { r.min,new Vector2(r.xMax,0),new Vector2(r.xMax,r.yMax-cut),new Vector2(0,r.yMax) },Look.Hex(0x1d2935),Look.Hex(0x2f4152),.05f);
+                last = Step(steps,new Rect(0,top-cut+6,wide,share),r => new[] { new Vector2(0,cut),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) },Own(.30f),Own(.62f),.07f);
+            }
+            float text = F.Large && F.Short ? 140 : 108;
+            _lap = Put(first,new Shape(Lap));
+            if (F.Landscape) _lap.Place(F.Left,F.Top+60,60,text+4);
+            else { _lap.Place(null,F.Top+56+8,8,F.Short ? 132 : 126); _lap.style.width = wide*.88f; }
+            Grid(last,cut);
+            // The left end of the floor reaches past the slanted edge.
+            if (F.Landscape) first.BringToFront();
+            Inside();
+            var head2 = Head(Safe);
+            Band(head2,"Solo race",Venue.Newport.Name + " · " + laps,App.Back);
+            HomeButton(head2);
+            Say(first,1,"Draw your line","One lap. Your finger sets the pace.",F.Landscape ? F.Left+4 : F.Left+4,F.Landscape ? 66 : F.Right+4,F.Landscape ? 12 : cut+4);
+            Say(last,2,"Race",laps + " against three CPU drivers.",F.Landscape ? 24 : F.Left+4,F.Right+4,F.Landscape ? 12 : 16);
+            var main = Main(Safe,"Draw now","Draw now",() => _gone = true,null,null,null,() => Waits ? 1 : Mathf.Clamp01(Since/Seconds));
+            main.style.marginTop = StyleKeyword.Auto;
+            _main = main;
+            Move();
+        }
+
+        private Color Own(float share) => Look.Mix(Look.Night,App.Racers[0].Paint.Color,share);
+
+        private VisualElement Step(VisualElement parent, Rect r, Func<Rect,Vector2[]> shape, Color top, Color low, float strength)
+        {
+            var step = new Shape((pen,area) =>
+            {
+                bool first = _steps.Count > 0 && r.min == Vector2.zero;
+                Draw.Studio(pen,area,shape(area),top,low,strength);
+                if (!first) return;
+                // The white slash of the logo along the edge to the next stage.
+                var p = shape(area);
+                if (F.Landscape) Draw.Fill(pen,Look.White,p[1],p[1]+new Vector2(7,0),p[2]+new Vector2(7,0),p[2]);
+                else Draw.Fill(pen,Look.White,p[2],p[2]+new Vector2(0,60),p[3]+new Vector2(0,60),p[3]);
+            });
+            step.Place(r.x,r.y,null,null);
+            step.style.width = r.width;
+            step.style.height = r.height;
+            parent.Add(step);
+            _steps.Add(step);
+            return step;
+        }
+
+        private void Say(VisualElement step, int number, string name, string line, float left, float right, float bottom)
+        {
+            var say = Box(step,false,5);
+            say.Place(left,null,right,bottom);
+            say.style.alignItems = Align.FlexStart;
+            var tag = new Shape((pen,r) => Draw.Fill(pen,number == 1 ? Look.Red : Look.Hex(0x4a5c6d),Draw.Slanted(r,6)));
+            tag.style.paddingLeft = 12; tag.style.paddingRight = 14; tag.style.paddingTop = 4; tag.style.paddingBottom = 5;
+            say.Add(tag);
+            Display(tag,"Stage " + number,F.Grown(18,1.15f));
+            Display(say,name,F.Grown(F.Landscape ? 42 : 50,1.1f));
+            var words = Write(say,line,F.Grown(16,1.25f),null,1.2f);
+            words.style.height = StyleKeyword.Auto;
+            words.style.whiteSpace = WhiteSpace.Normal;
+            if (number == 2) words.style.maxWidth = F.Grown(16,1.25f)*12.5f;
+            Item(UiKind.Text,say,"Stage " + number + " of 2: " + name + ". " + line);
+        }
+
+        // The cars on the start line, the player's in front.
+        private void Grid(VisualElement step, float cut)
+        {
+            float w = step.style.width.value.value, h = step.style.height.value.value, floor = h*(F.Landscape ? .58f : .46f);
+            var ground = Put(step,new Shape((pen,r) => Draw.Floor(pen,r,r.height*(F.Landscape ? .06f : .08f))));
+            ground.Place(0,null,0,0);
+            ground.style.height = floor;
+            var places = F.Landscape
+                ? new[] { (.66f,.78f,.05f,.30f), (.48f,.56f,.44f,.46f), (.42f,.48f,.06f,.57f), (.36f,.42f,.38f,.63f) }
+                : new[] { (.66f,1.18f,.02f,.07f), (.48f,.84f,.40f,.33f), (.42f,.74f,.04f,.45f), (.36f,.64f,.34f,.55f) };
+            for (int i = places.Length-1; i >= 0; i--)
+            {
+                var (share,most,right,bottom) = places[i];
+                var car = Box(step);
+                car.Place(null,null,right*w,bottom*h);
+                float wide = Mathf.Min(share*w,most*h);
+                car.style.width = wide;
+                car.style.height = wide/2;
+                car.style.backgroundImage = new StyleBackground(Load("car-" + App.Racers[i].Paint.Picture));
+            }
+            var shade = Put(step,new Shape((pen,r) =>
+            {
+                var field = F.Landscape ? new[] { new Vector2(cut,0),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) } : new[] { new Vector2(0,cut),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) };
+                if (F.Landscape) Draw.Shade(pen,field,r.min,new Vector2(0,r.yMax),(0,Look.Dark(0)),(.45f,Look.Dark(0)),(.76f,Look.Dark(.8f)),(1,Look.Dark(.8f)));
+                else Draw.Shade(pen,field,r.min,new Vector2(r.xMax,0),(0,Look.Dark(.82f)),(.14f,Look.Dark(.82f)),(.40f,Look.Dark(.48f)),(.62f,Look.Dark(0)),(1,Look.Dark(0)));
+            }));
+            shade.Place(0,0,0,0);
+        }
+
+        // A lap being drawn: the road, the line so far in its pace colours, and the finger.
+        private void Lap(Painter2D pen, Rect r)
+        {
+            var path = Venue.Newport.Outline;
+            Vector2 low = path[0], high = path[0];
+            foreach (var p in path) { low = Vector2.Min(low,p); high = Vector2.Max(high,p); }
+            low -= Vector2.one*14; high += Vector2.one*14;
+            var size = high-low;
+            float scale = Mathf.Min(r.width/size.x,r.height/size.y);
+            var shift = r.center-(low+size/2)*scale;
+            Vector2 At(int i) => shift+path[i%path.Length]*scale;
+            pen.lineCap = LineCap.Round;
+            pen.lineJoin = LineJoin.Round;
+            foreach (var (color,width) in new[] { (Look.White,17f), (Look.Hex(0x1a222b),14f) })
+            {
+                pen.BeginPath();
+                pen.MoveTo(At(0));
+                for (int i = 1; i < path.Length; i++) pen.LineTo(At(i));
+                pen.ClosePath();
+                pen.strokeColor = color;
+                pen.lineWidth = width*scale;
+                pen.Stroke();
+            }
+            int end = Mathf.RoundToInt(path.Length*.74f), drawn = App.Calm ? end : Mathf.RoundToInt(end*Mathf.Clamp01((Since-InkFrom)/InkSeconds));
+            pen.lineWidth = 5.5f*scale;
+            for (int i = 0; i < drawn; i++)
+            {
+                pen.BeginPath();
+                pen.MoveTo(At(i));
+                pen.LineTo(At(i+1));
+                pen.strokeColor = Pace(path,i);
+                pen.Stroke();
+            }
+            Draw.Circle(pen,At(drawn),13*scale,Look.Light(.28f,.3f),Color.white,2*scale);
+            Draw.Circle(pen,At(drawn),6*scale,Color.white);
+        }
+
+        private static float Turn(Vector2[] path, int i)
+        {
+            Vector2 a = path[Mathf.Max(0,i-2)], b = path[i], c = path[Mathf.Min(path.Length-1,i+2)];
+            return Mathf.Abs(Vector2.SignedAngle(b-a,c-b))*Mathf.Deg2Rad;
+        }
+
+        private static Color Pace(Vector2[] path, int i)
+        {
+            float turn = (Turn(path,i)+Turn(path,Mathf.Max(0,i-1))+Turn(path,Mathf.Min(path.Length-1,i+1)))/3;
+            return Look.Hex(turn > .62f ? 0xff5a4a : turn > .34f ? 0xffc247 : 0x5be36f);
+        }
+
+        private void Move()
+        {
+            for (int i = 0; i < _steps.Count; i++)
+            {
+                float left = App.Calm ? 0 : 1-Mathf.Clamp01((Since-i*Stagger)/SlideSeconds);
+                _steps[i].style.translate = new Translate(Length.Percent(-100*left*left*left),0);
+            }
+        }
+
+        public override void Update()
+        {
+            Move();
+            if (Since < InkFrom+InkSeconds+.2f) _lap.MarkDirtyRepaint();
+            if (!Waits) _main.MarkDirtyRepaint();
+            // The circuit is usually read long before; on a slow phone the last stage waits for it.
+            if (App.Circuit != null && (_gone || !Waits && Since >= Seconds)) App.BeginDrawing();
+        }
+
+        /// <summary>After a call or another app the three seconds start again.</summary>
+        public override void Release() { if (!_gone) _opened = Time.unscaledTime; }
+    }
+}

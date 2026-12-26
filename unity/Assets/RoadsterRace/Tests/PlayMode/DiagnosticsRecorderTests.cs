@@ -3,6 +3,7 @@ using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using RoadsterRace.Core.Diagnostics;
+using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.Diagnostics;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -121,6 +122,9 @@ namespace RoadsterRace.Tests.PlayMode
         [SetUp]
         public void SetUp()
         {
+            // The app of the test before would report its own frames to this test's recorder.
+            var app = UnityEngine.Object.FindAnyObjectByType<BootstrapInfo>();
+            if (app) UnityEngine.Object.DestroyImmediate(app.gameObject);
             // Replace the recorder that started with the player so this test owns the only one.
             if (DiagnosticsRecorder.Instance != null)
             {

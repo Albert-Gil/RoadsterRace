@@ -101,6 +101,19 @@ namespace RoadsterRace.Runtime.UI
             pen.Fill();
         }
 
+        public static void Rounded(Painter2D pen, Rect r, float radius, Color color)
+        {
+            pen.BeginPath();
+            pen.MoveTo(new Vector2(r.xMin+radius,r.yMin));
+            pen.ArcTo(new Vector2(r.xMax,r.yMin),r.max,radius);
+            pen.ArcTo(r.max,new Vector2(r.xMin,r.yMax),radius);
+            pen.ArcTo(new Vector2(r.xMin,r.yMax),r.min,radius);
+            pen.ArcTo(r.min,new Vector2(r.xMax,r.yMin),radius);
+            pen.ClosePath();
+            pen.fillColor = color;
+            pen.Fill();
+        }
+
         public static void Circle(Painter2D pen, Vector2 center, float radius, Color? fill, Color? edge = null, float width = 2)
         {
             pen.BeginPath();
@@ -249,6 +262,7 @@ namespace RoadsterRace.Runtime.UI
             for (int i = 0; i < _cells.Length; i++)
             {
                 Add(_cells[i] = new Label { pickingMode = PickingMode.Ignore, enableRichText = false });
+                _cells[i].style.unityFontDefinition = Look.Display;
                 _cells[i].style.fontSize = size;
                 _cells[i].style.width = size*(i == 2 || i == 5 ? .24f : .46f);
                 _cells[i].style.unityTextAlign = TextAnchor.MiddleCenter;

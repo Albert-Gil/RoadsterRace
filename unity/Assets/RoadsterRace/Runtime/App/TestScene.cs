@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
@@ -6,6 +7,8 @@ using System.Text;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Core.Host;
+using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
@@ -123,6 +126,26 @@ namespace RoadsterRace.Runtime.App
         /// <summary>The player's graphics choice.</summary>
         public void Render(GraphicsLevel level) => _rendering.Apply((RenderTier)(int)level);
 
+        /// <summary>Another view took over the camera (U3.2.6): shadows and line width follow it.</summary>
+        public void Refit()
+        {
+            _rendering.Fit(_camera,Course);
+            _route.Fit(_camera,Layout.Scale);
+        }
+
+        /// <summary>The line that is being drawn, or null for none. True when it was given new geometry.</summary>
+        public bool DrawLine(IReadOnlyList<DrawSample> line, Func<TrackPoint, Vector3> place)
+        {
+            Touches.Discard();
+            _route.Stamp(Touches,0);
+            for (int i = 0; line != null && i < line.Count; i++)
+            {
+                Touches.Ink.Add(place(line[i].Point));
+                _route.Stamp(Touches,line[i].Time/1000);
+            }
+            return _route.Refresh(Touches,_length);
+        }
+
         /// <summary>A played race needs Newport.</summary>
         public void OpenNewport()
         {
@@ -136,6 +159,9 @@ namespace RoadsterRace.Runtime.App
         {
             PresentRace(null);
             SetCars(CarCount);
+            // The race screens may have moved the camera.
+            Layout = null;
+            Reframe();
         }
 
         /// <summary>Call once per frame outside the Diagnostics phase: draws the race that is being played, if any.</summary>

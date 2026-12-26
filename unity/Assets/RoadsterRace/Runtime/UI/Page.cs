@@ -42,6 +42,8 @@ namespace RoadsterRace.Runtime.UI
         public virtual void Receive(int id, Phase phase, double time, Vector2 position) { }
         /// <summary>Another page follows, or the app was interrupted: let go of every touch.</summary>
         public virtual void Release() { }
+        /// <summary>The page is gone for good.</summary>
+        protected virtual void Closed() { }
 
         internal void Open(UiHost app, VisualElement root, UiFrame frame)
         {
@@ -57,6 +59,7 @@ namespace RoadsterRace.Runtime.UI
             Content.Add(View = new VisualElement { pickingMode = PickingMode.Ignore });
             View.style.width = frame.Width;
             View.style.height = frame.Height;
+            Content.style.flexShrink = View.style.flexShrink = 0;
             View.style.overflow = Overflow.Hidden;
             View.style.unityFontDefinition = Look.Regular;
             View.style.color = Look.Text;
@@ -73,6 +76,7 @@ namespace RoadsterRace.Runtime.UI
         internal void Close()
         {
             Release();
+            Closed();
             foreach (var picture in _pictures) Resources.UnloadAsset(picture);
             _pictures.Clear();
         }
@@ -339,10 +343,14 @@ namespace RoadsterRace.Runtime.UI
             return row;
         }
 
+        internal const float HeadRow = 48;
+        /// <summary>How far the band reaches below the safe area's top edge.</summary>
+        internal float BandHeight => F.Landscape ? F.Large ? 60 : 52 : F.Large ? 66 : 60;
+
         /// <summary>The red header with the white slash of the logo, from the top left corner of the phone to the buttons on its right.</summary>
         internal VisualElement Band(VisualElement parent, string title, string over = null, Action back = null, string backLabel = "Back to race setup")
         {
-            float top = F.Top, left = F.Left, high = top+(F.Landscape ? F.Large ? 60 : 52 : F.Large ? 66 : 60);
+            float top = F.Top, left = F.Left, high = top+BandHeight;
             var band = new Shape((pen,r) =>
             {
                 float lean = high*Look.Slant, red = r.width-19+top*Look.Slant, white = r.width+3+top*Look.Slant;
@@ -352,7 +360,7 @@ namespace RoadsterRace.Runtime.UI
             });
             band.style.flexDirection = FlexDirection.Row;
             band.style.alignItems = Align.Center;
-            band.style.height = 48;
+            band.style.height = HeadRow;
             band.style.flexShrink = 0;
             if (F.Landscape) { band.style.marginRight = StyleKeyword.Auto; band.style.paddingRight = 36; }
             else band.Fill();

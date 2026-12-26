@@ -95,11 +95,20 @@ namespace RoadsterRace.Runtime.UI
         public string Spoken => Name + ", " + Class.Replace(" /","") + ", " + Metres + " metres";
     }
 
+    /// <summary>A driver in the race. The CPU drivers' names and paints are the web's.</summary>
+    public readonly struct Racer
+    {
+        public readonly string Name;
+        public readonly Paint Paint;
+        public readonly bool Cpu;
+        public Racer(string name, string paint, bool cpu) { Name = name; Paint = Paint.Of(paint); Cpu = cpu; }
+    }
+
     /// <summary>Texts that change while racing, made once so that a racing frame creates none (Q216 A).</summary>
     public static class Words
     {
         private static readonly string[] Seconds = Table(1001,t => t/10 + "." + t%10 + " s"), Crashes = Table(601,t => "Crashed · +" + t/10 + "." + t%10 + " s"),
-            Numbers = Table(100,n => n.ToString()), Shares = Table(10,n => "/" + n);
+            Ghosts = Table(51,t => "Ghost start · " + t/10 + "." + t%10 + " s"), Numbers = Table(100,n => n.ToString()), Shares = Table(10,n => "/" + n);
 
         private static string[] Table(int count, Func<int,string> text)
         {
@@ -112,6 +121,7 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>"2.3 s"</summary>
         public static string Left(double seconds) => Seconds[Tenths(seconds,Seconds)];
         public static string Crashed(double penalty) => Crashes[Tenths(penalty,Crashes)];
+        public static string Ghost(double seconds) => Ghosts[Tenths(seconds,Ghosts)];
         public static string Number(int value) => Numbers[Math.Min(99,Math.Max(0,value))];
         /// <summary>"/4"</summary>
         public static string Of(int whole) => Shares[Math.Min(9,Math.Max(0,whole))];
