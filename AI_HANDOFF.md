@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-25 | U3.1.6 records (session A), then U3.2.5 + U3.2.6 | `Runtime/UI/**`, `Art/UI/**`, the Q239 A files, `docs/ASSET_RIGHTS.md`, `docs/adr/0013-*`, U3 plan and evidence, `PROGRESS.md`, `DECISIONS.md` |
+| none | 2026-12-26 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-26 — Claude Code (UX/UI) — Solo Race can be played from Home to the results in Unity
+
+- **Commits.** Claim `69015133` on `9e3e2b4b`; `f5c12234` session A records; `ab553728` U3.2.5; `3286b263` U3.2.6; records; then this release (claim, records and release `[skip ci]`).
+- **Completed.** Row 1 (session A: ADR-0013 accepted, Q261) and row 2. Home, Solo setup, garage, Settings, touch test, error screen; stage screen, drawing, preview, race with pads, pause and results, after the approved UX-14 layouts. [Evidence](docs/plans/pending/unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race) · [how it is built](unity/README.md#app-screens-u325-u326).
+- **Checks run.** EditMode 206 of 206. PlayMode 55 of 56 in the full run, then the seven race tests again after a last drawing fix. A race played through the screens ends with the same hash as without them; 0 allocations per update of the race page; every screen on six iPhone sizes, both ways up, at normal and largest text. Pictures beside the mockups: `artifacts/ui-u32/` (this PC only). Console 0 errors.
+- **One test fails:** `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit`, in every run, with and without the screens. One of its stalls comes from the screens: 19 to 22 ms when the race page opens for the first time. The others, up to 311 ms, have no known cause. [Figures](docs/plans/pending/unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race); handed to U3.2.7.
+- **Not run.** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks. `pnpm` and `dotnet test` skipped (Q200 A: only `unity/Assets/**` and documents).
+- **Not finished, for U3.2.7** ([list](docs/plans/pending/unity-u3-delivery.md#carried-into-u327)): standings ready while loading (now prepared beside the countdown), follow camera and pinch (the settings exist but change nothing), the chosen paint on the 3D car, saves folder, game sound, app icon, first iOS link of the Reduce Motion call.
+- **Files outside the list.** `DiagnosticsRecorderTests.cs`: four lines that close the app of the test before, whose frames it counted. That was the unknown cause of its occasional failure.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `craft-game-floors`; `create-ui` is written for Unity 6000.7, so only its checks were used and the pages follow ADR-0013's way.
+- **Deployment.** None: only `unity/` and documents changed, so the push neither redeploys GitHub Pages nor Render.
+- **Review.** None by this turn; Codex reviews the screens in U3.2.8.b, after U3.2.7.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-24. The five NET-03.1.6 findings. Row 5 still shows as open although its review is filed (PM).
+- **Next action.** [Row 3](docs/plans/PROGRESS.md#next-queue), U3.2.7: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-25 — Claude Code (Developer) — Dev server loads quickly again, held-thrust test fixed
 
