@@ -10,7 +10,7 @@ The web client in `src/` stays the reference until native cutover.
 | --- | --- |
 | `Assets/RoadsterRace/Core/` | Pure C# with no Unity dependencies: the race simulation, the line compiler, the CPU drivers and the race host. Shared with the .NET server |
 | `Assets/RoadsterRace/Game/` | Pure C# that depends only on `Core/`: the offline game logic (U3). `Flow/PhaseMachine.cs` holds the app's phases and the allowed transitions |
-| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` is the app's only component in the scene: it builds the parts in `App/` and connects them. `App/TestScene.cs` is the Newport and Tahoe test scene that the app opens on until there is a Home screen. `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
+| `Assets/RoadsterRace/Runtime/` | `BootstrapInfo` is the app's only component in the scene: it builds the parts in `App/` and connects them. `App/TestScene.cs` is the Newport and Tahoe test scene, reached from Settings. `UI/` holds the [app's screens](#app-screens-u325-u326). `Newport/` contains the shared circuit and replay adapters. `Diagnostics/` records and exports data using `Plugins/iOS/RoadsterPerfProbe.mm` for native readings |
 | `Assets/RoadsterRace/Editor/` | Editor only. `ProjectSetup.Apply` applies the ADR-0012 baseline; `BuildIOS.Build` exports the Xcode project |
 | `Assets/RoadsterRace/Tests/` | EditMode and PlayMode coverage for project configuration, assembly boundaries, diagnostics and both circuits |
 | `Assets/RoadsterRace/Art/Venues/` | Circuit scenery baked from the web game, with its shader and picture import rules; `Runtime/Venues/` loads and moves it ([below](#baked-venues-u314)) |
@@ -54,7 +54,7 @@ IPA of `a574848` is superseded; do not install it.
 ## Played race (U3.1.3)
 
 [Plan row](../docs/plans/pending/unity-u3-delivery.md#u31--foundations) · [evidence](../docs/plans/pending/unity-u3-evidence.md#u313-interactive-race-session).
-A race with presses from people. The [UI framework test](#ui-framework-test-u315-and-iphone-session-a) starts one since U3.1.5.
+A race with presses from people. The [app's screens](#app-screens-u325-u326) start one since U3.2.6.
 
 | Part | What it does |
 | --- | --- |
@@ -75,85 +75,31 @@ A race with presses from people. The [UI framework test](#ui-framework-test-u315
 
 All 34 Solo races in the Editor instead of two (about two minutes): set `ROADSTER_SOLO_ALL=1` and run `PlayedPressesRepeatTheSoloRacesAtEveryTick`.
 
-## UI framework test (U3.1.5) and iPhone session A
+## App screens (U3.2.5, U3.2.6)
 
-[ADR-0013](../docs/adr/0013-unity-ui-framework.md) · [plan row](../docs/plans/pending/unity-u3-delivery.md#u31--foundations). In the app:
-**Stats › UI Toolkit** or **Stats › uGUI**. Both show the same setup list, race display, pause and results around a real race on Newport
-Island, with a recorded line and three computer rivals. Only Newport can be chosen, and the drawing view has no effect. U3.2.5 deletes
-`Runtime/UI/Spike/**` and both buttons.
+Built in code with UI Toolkit ([ADR-0013](../docs/adr/0013-unity-ui-framework.md)) after the [approved layouts](../docs/plans/pending/game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12).
+The app opens on Home. The test scene is behind **Settings › Test scene** until U3.6.3; its **Close** goes back to Home.
 
-| Part | What it does |
+| Part of `Runtime/UI/` | What it does |
 | --- | --- |
-| `SpikeHost.cs` | What a page says and does, for both frameworks. Names each screen in the export: `setup-list-ui-toolkit`, `played-race-ugui-4` and so on |
-| `ToolkitScreen.cs`, `CanvasScreen.cs` | The same page drawn by UI Toolkit and by uGUI |
-| `SpikeReader.cs` | The same page for VoiceOver, through Unity's accessibility hierarchy |
-| `SpikePlayTests.cs` | Scrolling, choosing, a real race with two thumbs, all iPhone sizes, screen reader, typed text, garbage. Simulated touches, so no device evidence |
+| `UiHost.cs` | The app's screens: opens the page of each phase, lays it out again when the phone turns or the text size changes, fits the circuit behind the race screens |
+| `Look.cs`, `Shapes.cs`, `Page.cs` | The design system: colours, type and sizes; slanted plates, bands and floors; buttons, choices, lists and headers. A new page extends `Page` |
+| `UiFrame.cs` | Screen, safe area, points and text size (1 to 1.35), with the rules for small phones |
+| `ScreenReader.cs` | VoiceOver, from the same items as the picture and the tests: every control is an `Item` with a spoken label |
+| `HomePage`, `SetupPage`, `GaragePage`, `SettingsPage`, `TouchTestPage`, `ErrorPage` | The menus |
+| `StagesPage`, `DrawingPage`, `RacePage`, `ResultsPage` | Stage screen; drawing, preview and ready; race display, pads and pause; results |
+| `DrawingTurn.cs`, `RaceCircuit.cs` | One driver's turn at the line; the circuit read beside the main thread |
 
-The export counts the list only while it moves, and the race from the countdown to the end.
-
-### Session A build
-
-`24158e2` with both variants, built on GitHub on 2026-12-23 ([record](../docs/plans/pending/unity-u3-evidence.md#u315-ui-framework-test)). The app is on the owner's PC,
-so GitHub's one-day limit does not matter. It installs over the earlier Roadster Race U1. Check it:
-
-```powershell
-Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-$dir = "unity\Builds\u315-hosted\RoadsterRaceU1-24158e22560f4a6a78c62fd4fc1e608a6825ea4c"
-(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "9fc001ca60989e0525bc9901baa2ebb248862eda38818d5145ef7e5684703474"
-Get-Content "$dir\evidence.txt" -Tail 1
-explorer $dir
-```
-
-It must print `True` and `result: PASS`. Install it with Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12), step 3.
+- **Racing frames create no garbage.** Texts that change come from the tables in `Words`; times use `Digits`, one label per digit.
+- **Touches.** Pads and drawing read touches by ID (`TouchInput`); only menus use UI Toolkit's own events.
+- **Colours.** Unity blends in linear light. Use `Look.Dark` and `Look.Light` for see-through black and white, or they look weaker than in the mockups.
+- **Pictures** come from `Art/UI/Source~/build.mjs` ([README](Assets/RoadsterRace/Art/UI/Source~/README.md)); rights in [ASSET_RIGHTS](../docs/ASSET_RIGHTS.md).
+- **Tests:** `MenuPlayTests` and `RacePlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
 
 ### Owner iPhone session A (U3.1.6)
 
-About 25 minutes on the iPhone 16 Pro Max. The app and its check are under [Session A build](#session-a-build).
-
-**Before:** charge to at least 50%, unplug, Low Power Mode off, VoiceOver off. In **Settings › Accessibility › Accessibility Shortcut**
-choose **VoiceOver**, so that three quick clicks of the side button turn it on and off.
-
-**Part 1 · UI Toolkit**
-
-1. Force-quit Roadster Race U1 and open it. Draw ten short strokes: put a finger in the green area at the start, drag over the line, lift.
-2. Tap **Stats**, then **UI Toolkit**. Scroll the list to the end and back for about 20 seconds.
-3. Tap the driver name, type a name with an accent, such as *José*, and close the keyboard. Can you see what you type?
-4. Choose a paint and **3** laps. Tap **START RACE**.
-5. Tap Thrust and Hop when they say READY. At least once, hold one down and press the other with the other thumb. Let the race end.
-6. Take a screenshot of the result. It should say **both held at once: yes**.
-7. Tap **RACE SETUP**, **CLOSE**, **Stats**, **Export JSON**, and choose **Save to Files › iCloud Drive › Downloads**.
-
-**Part 2 · uGUI.** Repeat steps 1 to 7 with **uGUI**. Force-quit first, so that each file holds one framework.
-
-**Part 3 · VoiceOver, once in each**
-
-1. Open **Stats › UI Toolkit** first, then turn VoiceOver on. The older test scene has nothing for VoiceOver, so turn it off again before you tap **CLOSE**.
-2. Swipe right from item to item, from the title to the end of the list. Is each one read, with *selected* or *dimmed* where it applies? Does the list follow?
-3. Double-tap **2 laps**, then **START RACE**.
-4. During the race, press both pads directly with your thumbs, also both at once. Then select a pad and double-tap it.
-5. Let the race end. Note the line *Pressed through the screen reader*. Turn VoiceOver off, then **RACE SETUP**, **CLOSE**.
-6. The same with **uGUI**.
-
-**Part 4 · Text size and rotation, once in each.** In **Settings › Display & Brightness › Text Size** choose the largest. Open each list and turn the
-phone on its side and back. Is the text larger, and is anything cut off? Restore your size.
-
-**Tell the agent**, for UI Toolkit and for uGUI: did the race end normally; both held at once, yes or no; could you see the typed name; what
-VoiceOver did not read or could not do; whether text was cut off; which one felt better, and why.
-
-Then check the two files on the PC:
-
-```powershell
-Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
-$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
-$files = Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 2
-foreach ($f in $files) {
-  $j = Get-Content $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
-  "$($f.Name)  build $($j.buildId)  strokes $($j.inkLatencyProxy.strokes)  SHA-256 $((Get-FileHash $f.FullName).Hash.ToLower())"
-  $j.races | Where-Object { $_.mode -match 'ui-toolkit|ugui' -and $_.frames.racingMs -gt 0 } | Format-Table mode, laps, @{n='seconds';e={[math]::Round($_.frames.racingMs/1000)}}, effectiveFps, @{n='p95';e={$_.frames.frameP95Ms}}, @{n='p99';e={$_.frames.frameP99Ms}}, @{n='over 20 ms';e={$_.frames.over20Frames}}
-}
-```
-
-It must show two files, one with `ui-toolkit` rows and one with `ugui` rows, each with at least one `setup-list` (measured while it scrolls) and one `played-race`. Send the agent this output and keep the files; do not commit them.
+Done 2026-12-25 ([record](../docs/plans/pending/unity-u3-evidence.md#u316-iphone-session-a)). The framework test is deleted; its steps, build and
+file check are in [this file's history](https://github.com/Albert-Gil/RoadsterRace/blob/f5c122346703941c01efd407f73a5da1a6dc35c3/unity/README.md#ui-framework-test-u315-and-iphone-session-a).
 
 ## Baked venues (U3.1.4)
 

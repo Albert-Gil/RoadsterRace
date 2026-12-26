@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.2.5 and U3.2.6 implemented 2026-12-26 by Claude Code (UX/UI) (former row 2; `ab553728`, `3286b263`; [evidence](pending/unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race)): design system, menus and race screens of Solo Race on Newport Island, checked in the Editor only. One PlayMode test for stalls over 16.7 ms still fails, with and without the screens; U3.2.7 takes it. The review is U3.2.8.b.
+
 U3.1.6 closed 2026-12-25 by the owner, conditionally (Q261; former row 1; [evidence](pending/unity-u3-evidence.md#u316-iphone-session-a)): iPhone session A passed in both frameworks and ADR-0013 is accepted with UI Toolkit. Open from it: the player's car stays grey (U3.2.7).
 
 OI-12.1 and OI-14.2 implemented and verified 2026-12-25 by Claude Code (Developer) (former row 6; `fe5fa6b`, `e826d4e`); **OI-12 and OI-14 closed.** OI-12.1: the development server no longer watches `unity/` and `artifacts/`. First page load on a new server, dependency cache cleared, normal command, owner's PC: 246.4 s before, 51.4 s and 17.8 s after (limit 180 s); later loads 0.6 s before and after; an edit in `src/` refreshes the page in 1.0 s; all 492 built files are identical for the site and for the iOS bundle. OI-14.2: the held-thrust test uses the test clock; it passes twice with software rendering and once with `d3d11`, and the whole file went from 9 of 10 to 10 of 10. The optional held-key check OI-14.1.1 stays listed in the roadmap. Full diagnosis: [OI-14.1 handoff](../handoff-archive/2026-12.md#2026-12-22--claude-code-developer--oi-141-held-thrust-test-timeout-diagnosed-no-gameplay-defect-found).

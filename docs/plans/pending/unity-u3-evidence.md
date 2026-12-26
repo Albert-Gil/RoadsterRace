@@ -438,3 +438,52 @@ Implemented and verified 2026-12-24 by Claude Code (Unity), `5b513df0`, `588aa41
 - **.NET**, Windows x64: 334 tests (63 Game, 95 Core, 176 Room). The same 334 on Linux x64 and arm64, where all 80 recorded races match too (194,615 tick hashes, 0 divergences; [run 51682331565](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51682331565)).
 - **Memory:** 0 bytes per frame for the shared view, on .NET and in the Editor.
 - **Skipped:** `pnpm typecheck`, `test` and `build` (Q200 A: only `unity/Assets/**`, `dotnet/**` and documents changed). **Not run:** a clean import, an iOS export, an iPhone, browser, duel and legacy checks.
+
+## U3.2.5 and U3.2.6 The screens of Solo Race
+
+Implemented 2026-12-26 by Claude Code (UX/UI), `ab553728` (design system and menus) and `3286b263` (race screens), after the approved
+[UX-14 layouts](game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12). **Automated evidence from the Editor on Windows only: no iPhone, no VoiceOver, no iOS build.**
+How it is built: [README](../../../unity/README.md#app-screens-u325-u326).
+
+**What works.** Home, Solo setup, garage, Settings, touch test, error screen; stage screen, drawing by whole lap or by sector, preview, race with
+countdown, pads and pause, results with lap times, and from there Restart, Draw new lines, Setup and Home. Newport Island only.
+
+| Asked for | Evidence |
+| --- | --- |
+| Approved layouts, both orientations | Pictures beside the mockups, compared by eye, on this PC only: `artifacts/ui-u32/*-pair.png` (18 pairs, iPhone 16 Pro Max). The smallest iPhone (SE) at largest text was looked at too |
+| Safe area, 44 points, nothing cut off or overlapping | `EveryMenuFitsOnEveryIPhone`, `EveryRaceScreenFitsOnEveryIPhone`: six iPhone sizes, both ways up, text 1 and 1.35 |
+| Every control has a spoken label | The same items make the picture and the accessibility hierarchy. `AScreenReaderFindsAndUses…` compares names, places and states, and uses controls without a touch |
+| Pads 73.6 and 66 px, one owner per touch | `ASoloRaceFromHomeToTheResultsAndAgain`: sizes, two thumbs, a cancelled touch, a thumb kept on a pad while the other hand uses the menu |
+| Race results unchanged | The same test repeats the played race without screens, with the same lines and presses: same number of ticks and same final hash. `Core/` and `Game/` are untouched |
+| 0 bytes per racing frame | `TheRacePageCreatesNoGarbage`: 0 allocations in each of 180 page updates, with a control that finds five deliberate ones. The whole frame is U3.2.7's gate |
+
+**Checks.** EditMode 206 of 206 on `3286b263`. PlayMode 55 of 56 in the full run; after it only the white stripe of the stage screen changed, and the seven race
+tests passed again. Console: 0 errors, 0 warnings while the captures went through every screen. **Skipped:** `pnpm` checks and `dotnet test` (Q200 A: only `unity/Assets/**` and
+documents changed, `Core/` and `Game/` not at all). **Not run:** iOS export, clean import, iPhone, browser, duel and legacy checks. The Unity side of `visual-compare` compiles; no comparison was run.
+
+**The failing test: `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit`** (limit 16.7 ms between two frames). It failed in every run of this turn, with the screens and without them:
+
+| Run | Over the limit |
+| --- | --- |
+| Open Editor, three runs without the screens | 2 to 5 stages, 16.8 to 20.4 ms |
+| Open Editor, three runs with the screens | 4 to 6 stages, 16.9 to 25.6 ms |
+| Clean batch run without the screens, once | 2 stages, 191 and 303 ms, at different places |
+| Clean batch runs with the screens, three times | 3 stages each: 19 to 22 ms twice at the first race, and once 247 to 311 ms |
+
+- **From the screens:** opening the race page for the first time, before the countdown is seen. The page takes 11 to 13 ms then and 0.8 ms afterwards. U3.2.7's warm-up should cover it. A second stall, in the first racing frame, came from the letters of
+  "Ghost start"; they are now drawn unseen during the countdown (25.6 to about 16.5 ms).
+- **Not from the screens:** the other stalls, which also come without them. Their cause is not known. The test passed in clean runs up to U3.2.8.a; this PC had about 2.4 GB of free memory today, which may matter (assumed).
+
+**Fixed on the way.** `TheLaunchIsReadyOnceAtTheFirstSceneFrameAfterTheSplash`, listed above with an unknown cause: the app of the test before was still drawing, and its frames were counted. The recorder tests now close it first, and the full run passes.
+
+**Differences from the web or the mockups**
+
+- The race shows the whole course. **Settings › Race camera** and **Reset race zoom** are there but change nothing yet; follow camera and pinch are connected in U3.2.7 (PAR-053, PAR-065).
+- No car is shown while drawing, as in the mockup; the web shows one. A shared victory shows one car, not two; two cars follow with U3.3.
+- The error screen has no button, because the Error phase is never left; the web offers a reload. The touch test has no "Copy log". Neither screen has a mockup.
+- Text follows the iOS size only from 100% to 135%, so that every screen still fits the smallest iPhone.
+- In landscape, a message about the start stands at the top, because the start box is at the bottom left.
+- The web's "Shortcut cleared" message is left out: Newport has no shortcut.
+- Choices last until the app closes; U3.2.7 gives them their folder.
+
+**For session B, on the iPhone:** typing the driver name (the text field hides iOS's own bar above the keyboard); VoiceOver through the whole path; the stage screen with Switch Control, which it cannot detect, so it goes on after three seconds; Reduce Motion.

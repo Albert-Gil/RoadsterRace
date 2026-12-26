@@ -88,7 +88,7 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 
 #### UX-14 — Screen redesigns (owner 2026-12-12)
 
-**Status: the layouts UX-14.1 to 14.3 are approved and ready to build (Q245 to Q248, Q251, 2026-12-24); UX-14.4 stays deferred until after U6 (Q243, 2026-12-23).** The owner chose to redesign Home, race setup and results in Unity during U3 instead of copying the web. Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. For U3 the three layouts are written in one turn, because they share one style, and approved one by one; the screens are built in [U3.2.5 and U3.2.6](unity-u3-delivery.md#u32--complete-solo-race-on-newport-island).
+**Status: the layouts UX-14.1 to 14.3 are approved (Q245 to Q248, Q251, 2026-12-24) and built for Solo Race (U3.2.5 and U3.2.6, 2026-12-26); UX-14.4 stays deferred until after U6 (Q243, 2026-12-23).** The owner chose to redesign Home, race setup and results in Unity during U3 instead of copying the web. Unity only; no web redesign. Role: UX/UI. Preferred agent: ChatGPT/Codex (owner Q20). Q19 still preserves all four screen tasks, one per turn, in this order; the owner may reorder or drop any before it starts. For U3 the three layouts are written in one turn, because they share one style, and approved one by one; the screens are built in [U3.2.5 and U3.2.6](unity-u3-delivery.md#u32--complete-solo-race-on-newport-island).
 
 | ID | Screen | Status |
 | --- | --- | --- |
