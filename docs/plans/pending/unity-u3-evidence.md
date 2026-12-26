@@ -487,3 +487,59 @@ documents changed, `Core/` and `Game/` not at all). **Not run:** iOS export, cle
 - Choices last until the app closes; U3.2.7 gives them their folder.
 
 **For session B, on the iPhone:** typing the driver name (the text field hides iOS's own bar above the keyboard); VoiceOver through the whole path; the stage screen with Switch Control, which it cannot detect, so it goes on after three seconds; Reduce Motion.
+
+## U3.2.7 Solo Race connected
+
+Implemented 2026-12-26 by Claude Code (Unity), `d442840f`, `53cd7bc0`. **Automated evidence from the Editor on Windows only: no iPhone, no iOS build.** How it works: [README](../../../unity/README.md#how-solo-race-is-connected-u327).
+
+| Gate | Result |
+| --- | --- |
+| Full path in each difficulty, all three result actions | `TheFullPathInEachDifficulty`: Easy, Normal and Hard from Home through setup, garage, stage screen, a drawn line and the race to the results; then Restart, Draw new lines with a second race, and Home |
+| Race hash equal to a run without screens | The same test repeats the played race without any screen, with the same lines and presses: same number of ticks, same final hash. Last run: Easy `18067048802270222668` (1,285 ticks, 5 presses), Normal `11843690144819176801` and Hard `18396345127702549662` (1,279 ticks, 6 presses each). They differ from run to run, because the presses land on other ticks |
+| 0 bytes per racing frame after warm-up, with the Unity Profiler | `ARaceFrameAllocatesNothing`: **0 bytes in 3,635 whole frames** alone and in 3,736 in the full suite, from the countdown to the finish of a three-lap race, on every thread, with four cars, both pads, two-finger zoom, follow camera, sound and effects. A deliberate allocation is found. Not counted, by name: `DiagnosticsRecorder` (153 KB per race, almost all growing sample lists; Q216 A) and the Editor's own threads |
+| Standings ready while loading, Yosemite too | Made with the race on the worker thread (`RaceSession.Standings`). On Yosemite the longest frame while the race was built took 7.1 to 8.8 ms (five runs) |
+
+**Warm-up and the failing test.** `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` passes: five runs alone with graphics, the way it failed before, and in the full suite. The limit is still 1/60 s. The longest frame in the 405 measured stages took 15.2 ms (Yosemite, once in five runs; 7.7 to 8.6 ms in the others).
+
+| Stall | Cause, measured with the Unity Profiler | Now |
+| --- | --- | --- |
+| 19 to 22 ms when the race page opens | Everything happens for the first time: compiling C# (16.0 ms, 125 methods), one kerning table per font (9.2 ms), 28 new letters (6.1 ms) and loading pictures (2.0 ms). Measured with the profiler on, which makes the frame 47 ms instead of 20 | 4.8 ms |
+| 21 to 24 ms in the first racing frame | The same: compiling C# (12.7 to 16.1 ms, 43 methods), and kerning for new letters soon after | 2.7 ms |
+| 190 to 311 ms | **Not explained and not seen again** (below) | – |
+
+- An iPhone compiles no C# while running (IL2CPP; assumed, not measured), but it does load fonts, pictures and shaders. The warm-up covers all of these. Whether it also removes the launch stall of about 0.3 s on the iPhone is for session B.
+- The warm-up takes about 1.7 s in race setup, with circuit loading. Its longest frame was 31 to 33 ms alone and 57 ms in the full suite, behind a menu and once per app start. The test reports it but sets no limit for it.
+- **The test now goes through race setup like a player,** so the circuit is loaded and the warm-up has run before it measures. Before, it skipped setup and the app never loaded a circuit. Every earlier stage is still measured, and the opening of the preview was added. If a stage is too slow, the report now says how long the main thread really worked.
+- **The long stalls.** Last turn there were five in four clean runs (two of them in the run without the screens), at different places. The files of those runs show no screen code in the 310 ms frame, and in two of the five stalls no garbage collection and an unchanged heap. In this turn they did not return in **17 runs of the unchanged app**: alone, with 0.7 to 1.9 GB of free memory, with 20 busy processes, and with a second Unity using the graphics card. So neither the screens nor memory pressure alone explains them. A cause outside the app is likely but **not proven**.
+
+**Carried findings**
+
+| Finding | Result |
+| --- | --- |
+| Fixed views for both orientations | Calculated while loading. `BothWaysOfHoldingThePhoneAreReadyAfterLoading`: Tahoe and Yosemite, four iPhone sizes, under 16.7 ms afterwards. The safe area of the turned phone is predicted; a wrong guess costs time, not correctness |
+| Auto graphics steps only outside a race | Done, also not while drawing |
+| No `OnGUI` during a race | Both displays are off outside the test scene |
+| The web's pause after a frame of more than 0.5 s (PAR-032) | **Not ported.** iOS reports interruptions itself, and the race clock drops time beyond 100 ms per frame, so a hitch never moves the race |
+| Three sounds twice | The test scene uses `Art/Audio`; the copies are deleted |
+| Grey car | Cause confirmed: the cars wore the test scene's fixed colours; without the new call the paint test fails with the grey of the first car. The chosen paint and its finish are now on the car, for all four drivers, also after Restart |
+| Camera, pinch, zoom | Follow camera, two-finger zoom beside the pads, + and - on a keyboard; the zoom is kept and can be reset. Turning the phone pauses |
+| Saves | `saves/` in the app's data folder; kept after a restart. Difficulty and the sound switch last until the app closes, as on the web |
+| App icon | Assigned for all platforms and checked by a test; not seen on a home screen |
+| Memory after Home | Race and circuit are released: the number of objects stays the same over four rounds |
+| `CarLookTests.ABusyRaceAllocatesNothingPerFrame` | Not seen again: two full EditMode runs, and 0 bytes with effects in the gate above. Cause of the one failure still unknown (OI-24) |
+| Medium with and without 4× MSAA | Belongs to U3.2.9 (switch) and session B; unchanged |
+
+**Checks**
+
+- **PlayMode** 67 of 67 with graphics, the stall test included. After that run only `SoloRacePlayTests` changed (stricter); it passed again on the final state, 10 of 10. **EditMode** 211 of 211.
+- **The new tests find faults.** Six deliberate faults in a copy: no paint, no release on Home, no pause on turning, pinch over the pads, graphics step during a race, sound after leaving the app. The first version found four and missed paint and sound; after two stricter checks all six are found. Reduce Motion, saves and the warm-up were not tried this way.
+- **.NET** 340 passed, 1 skipped (load test on request): Game 67, Core 95, Room 178. **Tools** 72 of 72.
+- **`pnpm`** (needed, because `unity/ProjectSettings` changed): `typecheck` and `build` passed; `test` 1,950 passed, 19 skipped (11 minutes; a first run was cut off by my own 9-minute limit).
+- **Pictures** of the race and the follow camera, both ways up, and of the countdown in landscape, on one iPhone size. Compared by eye with last turn's, the race display, pads, notice and countdown look the same. A changing text can look cut out in these pictures: they are put together from two frames. Console: 0 errors, 0 warnings.
+
+**Not run:** iPhone, iOS export, clean import, browser, duel and legacy checks. **Not proven:** the iOS link of the Reduce Motion call (U3.2.9 is the first build), real sound, haptics and thermal behaviour.
+
+**For the review and later tasks**
+
+- A Restart now waits for new standings: 52 ms on Newport, 297 to 376 ms on Yosemite, on the worker thread. Restart uses the same lines, so they could be kept; that needs a change in `Core/Rules`, which is closed in U3.
+- The recorder's sample lists still grow during a race (16 KB at a time). They are part of the diagnostics of a test build.

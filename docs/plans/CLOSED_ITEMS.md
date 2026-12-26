@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.2.7 implemented 2026-12-26 by Claude Code (Unity) (former row 3; `d442840f`, `53cd7bc0`; [evidence](pending/unity-u3-evidence.md#u327-solo-race-connected)): Solo Race on Newport Island runs from Home to the results and back in every difficulty, with camera, paint, saves, sound and app icon. All four gates are met in the Editor; nothing was checked on an iPhone. The failing stall test passes with its limit unchanged; the stalls of 190 to 311 ms did not come back and are not explained. The review is U3.2.8.b.
+
 U3.2.5 and U3.2.6 implemented 2026-12-26 by Claude Code (UX/UI) (former row 2; `ab553728`, `3286b263`; [evidence](pending/unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race)): design system, menus and race screens of Solo Race on Newport Island, checked in the Editor only. One PlayMode test for stalls over 16.7 ms still fails, with and without the screens; U3.2.7 takes it. The review is U3.2.8.b.
 
 U3.1.6 closed 2026-12-25 by the owner, conditionally (Q261; former row 1; [evidence](pending/unity-u3-evidence.md#u316-iphone-session-a)): iPhone session A passed in both frameworks and ADR-0013 is accepted with UI Toolkit. Open from it: the player's car stays grey (U3.2.7).

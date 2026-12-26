@@ -72,7 +72,7 @@ See `artifacts/audio/VERIFICATION.md` for the first audio batch and `artifacts/a
 - **No synthesis while playing.** The seven cues without a recording and the canyon wind are WAV files rendered by the web's own code.
 - **No compressor.** Everything gets the 1.53 times that the web's compressor adds to quiet sounds, as measured in Chrome. The loudest cues are therefore louder against the rest than on the web. Judge it by ear in iPhone session B.
 - **No Audio Mixer asset.** Unity cannot create one from a script. The levels are in code; a mixer made by hand in the Editor could add a compressor later.
-- **Not connected yet.** The app still plays the three test sounds. U3.2.7 replaces them with `GameSound` and `RaceSound`.
+- **Connected since U3.2.7.** The app's screens, buttons and races use `GameSound` and `RaceSound`; the test scene takes its three sounds from the same files.
 
 ## Binding rules (moved from AGENTS.md, 2026-12-13)
 

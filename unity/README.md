@@ -58,12 +58,12 @@ A race with presses from people. The [app's screens](#app-screens-u325-u326) sta
 
 | Part | What it does |
 | --- | --- |
-| `Core/Host/RaceSession.cs` | Countdown, race, pause and results on the 60 Hz clock. `Press(seat, ability)` is for a pad and counts for the next tick; `Press(tick, seat, ability)` is for a recording. A pause drops a pad press that has not reached a tick, as on the web; Resume starts a full new countdown |
+| `Core/Host/RaceSession.cs` | Countdown, race, pause and results on the 60 Hz clock, with the live places (`Standings`), which are made with the race on the worker. `Press(seat, ability)` is for a pad and counts for the next tick; `Press(tick, seat, ability)` is for a recording. A pause drops a pad press that has not reached a tick, as on the web; Resume starts a full new countdown |
 | `Core/Host/RaceWorker.cs` | One background thread that compiles a line, plans the CPU drivers and builds the race, also for Restart. A `RouteCompiler` must stay on this thread; `TrackQueries` can be shared because it never changes |
 | `Core/Host/RacePlan.cs` | `RaceSetup` is what the players chose and drew; `RacePlan` has every route compiled, and Restart uses it again |
 | `Runtime/App/RaceRunner.cs` | Connects the session to the phase machine. The screen that asked for a race stays until it is ready; leaving that screen cancels it. An interruption of the app pauses the race |
 | `Runtime/App/RacePads.cs` | Thrust and Hop. Each finger keeps its own pad until it lifts; every touch counts once. `Place` says where a pad is, `Held` whether a finger is on it. The UI framework never sees these touches |
-| `Runtime/App/RaceView.cs` | Moves the test scene's cars with the race, between two ticks |
+| `Runtime/App/RaceView.cs` | Moves the cars and their effects with the race, between two ticks |
 
 **For code that uses it:**
 
@@ -82,7 +82,7 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 
 | Part of `Runtime/UI/` | What it does |
 | --- | --- |
-| `UiHost.cs` | The app's screens: opens the page of each phase, lays it out again when the phone turns or the text size changes, fits the circuit behind the race screens |
+| `UiHost.cs` | The app's screens: opens the page of each phase, lays it out again when the phone turns or the text size changes, fits the circuit behind the race screens. Also [connects the rest of the app](#how-solo-race-is-connected-u327) to them |
 | `Look.cs`, `Shapes.cs`, `Page.cs` | The design system: colours, type and sizes; slanted plates, bands and floors; buttons, choices, lists and headers. A new page extends `Page` |
 | `UiFrame.cs` | Screen, safe area, points and text size (1 to 1.35), with the rules for small phones |
 | `ScreenReader.cs` | VoiceOver, from the same items as the picture and the tests: every control is an `Item` with a spoken label |
@@ -90,11 +90,27 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 | `StagesPage`, `DrawingPage`, `RacePage`, `ResultsPage` | Stage screen; drawing, preview and ready; race display, pads and pause; results |
 | `DrawingTurn.cs`, `RaceCircuit.cs` | One driver's turn at the line; the circuit read beside the main thread |
 
-- **Racing frames create no garbage.** Texts that change come from the tables in `Words`; times use `Digits`, one label per digit.
+- **Racing frames create no garbage.** Texts that change come from the tables in `Words`; times use `Digits`, one label per digit. **Change no style during a race:** UI Toolkit copies memory for
+  every changed colour, opacity or display. Change a text or redraw a `Shape` instead, as `RacePage` does. `RaceFrameAllocationPlayTests` names the culprit with its call stack.
 - **Touches.** Pads and drawing read touches by ID (`TouchInput`); only menus use UI Toolkit's own events.
 - **Colours.** Unity blends in linear light. Use `Look.Dark` and `Look.Light` for see-through black and white, or they look weaker than in the mockups.
 - **Pictures** come from `Art/UI/Source~/build.mjs` ([README](Assets/RoadsterRace/Art/UI/Source~/README.md)); rights in [ASSET_RIGHTS](../docs/ASSET_RIGHTS.md).
 - **Tests:** `MenuPlayTests` and `RacePlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
+
+### How Solo Race is connected (U3.2.7)
+
+[Evidence](../docs/plans/pending/unity-u3-evidence.md#u327-solo-race-connected). Everything meets in `BootstrapInfo` (sound, saves, interruptions) and `UiHost` (the rest).
+
+| Part | How it works |
+| --- | --- |
+| Loading | Race setup starts it. A background thread reads the circuit and calculates the fixed view for both ways of holding the phone. The stage screen waits for it |
+| Warm-up | Once per app start, behind the race setup or stage screen: `UiHost.Rehearse` writes every letter and runs one second of a real race that nobody sees or hears, so the first race makes nothing for the first time. Only then is the circuit handed over |
+| Camera | Follows the player's car while he races, if **Settings › Race camera** says so; two fingers beside the pads zoom. The zoom is stored when the race stops, never during it. Turning the phone pauses the countdown and the race |
+| Paint | `UiHost.Dress` paints the cars when a race is ready. The test scene puts its own colours back |
+| Sound | `GameSound` belongs to the app and also plays the test scene's three sounds. `UiHost.Hear` gives each button its sound, by its spoken name |
+| Saves | `saves/` in the app's data folder. `BootstrapInfo.Saves` names another one before the scene opens; the PlayMode tests use none |
+| Graphics | Auto measures every frame but steps down only on a screen where nobody draws or drives |
+| Release | Home lets go of the race, the circuit and the worker's data |
 
 ### Owner iPhone session A (U3.1.6)
 

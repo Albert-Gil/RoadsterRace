@@ -15,6 +15,10 @@ PAR-093 too, except the boil-off of Launchsite's rockets. Automated evidence on 
 ([evidence](../plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); no iPhone check yet, and
 the owner has not judged the look (U3.2.4.4).
 
+**Native progress in Solo Race (U3.2.7, 2026-12-26).** PAR-001, 032, 053 and 065 (pinch and +/-) work on Newport, checked in the
+Editor only ([evidence](../plans/pending/unity-u3-evidence.md#u327-solo-race-connected)). One part of PAR-032 is not ported: the web's
+pause after a frame of more than 0.5 s, because iOS reports interruptions itself.
+
 ## How to read this
 
 Target values:

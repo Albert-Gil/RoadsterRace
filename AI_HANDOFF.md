@@ -31,6 +31,24 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ## Entries
 
+### 2026-12-26 — Claude Code (Unity) — Solo Race is connected: camera, paint, saves, sound, app icon
+
+- **Commits.** Claim `1acff826` on `42887ae7`; `d442840f` standings and turned view; `53cd7bc0` integration; records; then this release (claim, records and release `[skip ci]`).
+- **Completed.** Row 3, U3.2.7, on Newport Island. All four gates are met in the Editor; [evidence](docs/plans/pending/unity-u3-evidence.md#u327-solo-race-connected) · [how it works](unity/README.md#how-solo-race-is-connected-u327).
+  - Full path in Easy, Normal and Hard with Restart, Draw new lines and Home; same final hash as the same race without screens.
+  - 0 bytes in 3,635 whole race frames (Unity Profiler). The diagnostics recorder and the Editor's own threads are not counted and are named.
+  - Standings are made with the race on the worker thread; on Yosemite no frame over 8.8 ms meanwhile.
+- **The failing stall test passes,** alone five times and in the full suite, with its limit unchanged. It now goes through race setup like a player. The 19 to 24 ms stalls were first-time work (compiling C#, fonts, pictures); a warm-up behind race setup now does it once per app start. So that cost has moved, not gone: its longest frame, 31 to 57 ms behind the menu, is reported by the test but has no limit.
+- **Not explained:** the stalls of 190 to 311 ms. They did not come back in 17 runs of the old code nor in the new ones, so there is no proven cause and no proven fix. The test now reports the main thread's real work if one returns.
+- **Checks run.** PlayMode 67 of 67, then the ten Solo Race tests again after making them stricter; EditMode 211 of 211; `dotnet test` 340 passed, 1 skipped; tools 72 of 72; `pnpm typecheck` and `build` passed; `pnpm test` 1,950 passed, 19 skipped. Console 0 errors.
+- **Not run.** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks. No iOS build has linked the Reduce Motion call yet (U3.2.9).
+- **Files of other roles** (Q262 A, this turn only): four in `Runtime/UI/` and `VehicleView.cs`. `RacePage` now changes texts and drawings instead of styles; pictures look the same.
+- **For the review.** `UiHost` (warm-up, release on Home, zoom), `RacePage` (no style changes while racing), the changed stall test. A Restart waits 0.3 to 0.4 s for new standings on Yosemite, off the main thread; keeping them needs a change in the closed `Core/Rules`.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`; `project-auditor-fixes` was read, but no audit was run: the package `com.unity.project-auditor` is not in the project, and adding it needs the owner.
+- **Deployment.** `unity/ProjectSettings` and `unity/Tools` changed, so the push redeploys GitHub Pages with the same web code and starts the iOS test build of the web app. Not Render.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-24. The five NET-03.1.6 findings. Row 5 still shows as open although its review is filed (PM).
+- **Next action.** Codex reviews graphics, screens and integration: [row 4](docs/plans/PROGRESS.md#next-queue), U3.2.8.b.
+
 ### 2026-12-26 — Claude Code (UX/UI) — Solo Race can be played from Home to the results in Unity
 
 - **Commits.** Claim `69015133` on `9e3e2b4b`; `f5c12234` session A records; `ab553728` U3.2.5; `3286b263` U3.2.6; records; then this release (claim, records and release `[skip ci]`).
