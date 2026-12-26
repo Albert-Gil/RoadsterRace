@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-26 | U3.2.7 Solo Race integration ([row 3](docs/plans/PROGRESS.md#next-queue)) | `unity/**` files of the Unity role, `dotnet/RoadsterRace.Game*/**`; by owner exception Q262 A, this turn only: `Runtime/UI/` `UiHost.cs`, `Page.cs`, `RaceCircuit.cs`, `RacePage.cs` and `Runtime/Newport/VehicleView.cs`; the U3 plan and evidence, `PROGRESS.md`, `DECISIONS.md`, `OPEN_ISSUES.md`, `AUDIO_INTEGRATION.md`, `PARITY_MATRIX.md`, this file |
+| none | 2026-12-26 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -33,14 +33,14 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-26 — Claude Code (Unity) — Solo Race is connected: camera, paint, saves, sound, app icon
 
-- **Commits.** Claim `1acff826` on `42887ae7`; `d442840f` standings and turned view; `53cd7bc0` integration; records; then this release (claim, records and release `[skip ci]`).
+- **Commits.** Claim `1acff826` on `42887ae7`; `d442840f` standings and turned view; `53cd7bc0` integration; `f040c039` records; then this release (claim, records and release `[skip ci]`).
 - **Completed.** Row 3, U3.2.7, on Newport Island. All four gates are met in the Editor; [evidence](docs/plans/pending/unity-u3-evidence.md#u327-solo-race-connected) · [how it works](unity/README.md#how-solo-race-is-connected-u327).
   - Full path in Easy, Normal and Hard with Restart, Draw new lines and Home; same final hash as the same race without screens.
   - 0 bytes in 3,635 whole race frames (Unity Profiler). The diagnostics recorder and the Editor's own threads are not counted and are named.
   - Standings are made with the race on the worker thread; on Yosemite no frame over 8.8 ms meanwhile.
 - **The failing stall test passes,** alone five times and in the full suite, with its limit unchanged. It now goes through race setup like a player. The 19 to 24 ms stalls were first-time work (compiling C#, fonts, pictures); a warm-up behind race setup now does it once per app start. So that cost has moved, not gone: its longest frame, 31 to 57 ms behind the menu, is reported by the test but has no limit.
 - **Not explained:** the stalls of 190 to 311 ms. They did not come back in 17 runs of the old code nor in the new ones, so there is no proven cause and no proven fix. The test now reports the main thread's real work if one returns.
-- **Checks run.** PlayMode 67 of 67, then the ten Solo Race tests again after making them stricter; EditMode 211 of 211; `dotnet test` 340 passed, 1 skipped; tools 72 of 72; `pnpm typecheck` and `build` passed; `pnpm test` 1,950 passed, 19 skipped. Console 0 errors.
+- **Checks run.** PlayMode 67 of 67, then the ten Solo Race tests again after making them stricter; EditMode 211 of 211; `dotnet test` 340 passed, 1 skipped; tools 72 of 72; `pnpm typecheck` and `build` passed; `pnpm test` 1,950 passed, 19 skipped. Console 0 errors. On GitHub, for `53cd7bc0`: [.NET on Linux x64 and arm64](https://github.com/Albert-Gil/RoadsterRace/actions/runs/51967403683) passed (all 80 recorded races match, 194,615 tick hashes) and the iOS test build of the web app passed.
 - **Not run.** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks. No iOS build has linked the Reduce Motion call yet (U3.2.9).
 - **Files of other roles** (Q262 A, this turn only): four in `Runtime/UI/` and `VehicleView.cs`. `RacePage` now changes texts and drawings instead of styles; pictures look the same.
 - **For the review.** `UiHost` (warm-up, release on Home, zoom), `RacePage` (no style changes while racing), the changed stall test. A Restart waits 0.3 to 0.4 s for new standings on Yosemite, off the main thread; keeping them needs a change in the closed `Core/Rules`.
