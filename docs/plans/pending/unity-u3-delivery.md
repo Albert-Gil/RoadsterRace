@@ -124,8 +124,8 @@ not yet built are not shown.
 | U3.2.8.b.1 to .5 | P0 · M | UX/UI · Opus-H | **Done 2026-12-27 (`a18b52a3` to `af8e9087`; [evidence](unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens)); Editor only.** [Fix](#review-fixes-u328b1-to-12) B2, B3 + B9, B7, B5 and the page of B10. | [Exit gates](#review-fixes-u328b1-to-12) | 038 (page) | – |
 | U3.2.8.b.6 to .12 | P0 · M | Unity · Opus-XH | **Done 2026-12-27 (`934f0e12` to `247a7531`; [evidence](unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)); Editor only. OI-25 was investigated and stays open.** [Fix](#review-fixes-u328b1-to-12) B4, B1, B6, C1, B8 and the way out of B10; investigate OI-25. | [Exit gates](#review-fixes-u328b1-to-12) | 038 | U3.2.8.b.1 to .5 |
 | U3.2.8.b.13 | P1 · S | UX/UI · Opus-H | [Results ignore touches for the first 0.5 s](#follow-ups-u328b13-and-14) (OI-26, Q267 A), before IPA B. | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
-| U3.2.8.b.14 | P2 · S | Unity · Opus-XH | [Explain the unreliable memory test of the car effects](#follow-ups-u328b13-and-14) (OI-24). In the U3.2.9 turn, after .15 (Q274 A). | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
-| U3.2.8.b.15 | P2 · S | Unity · Opus-XH | [Make the race allocation test reliable](#follow-ups-u328b13-and-14) (OI-27). First commit of the U3.2.9 turn (Q273). | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
+| U3.2.8.b.14 | P2 · S | Unity · Opus-XH | [Explain the unreliable memory test of the car effects](#follow-ups-u328b13-and-14) (OI-24). **Done 2026-12-27 (`74d0629f`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
+| U3.2.8.b.15 | P2 · S | Unity · Opus-XH | [Make the race allocation test reliable](#follow-ups-u328b13-and-14) (OI-27). **Done 2026-12-27 (`a0cf9cc1`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
 | U3.2.9 | P0 · S | Unity · Opus-H | After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13, .15 and .14](#follow-ups-u328b13-and-14): integrate, re-verify the fixes together, build a switch (**done** in `f2f8ad6e`) in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus, the race allocation test also alone, both cases, 0 bytes (Q270 A), and the [rule for the known unreliable tests](#known-unreliable-tests-build-b-only-q268-a); IPA evidence `result: PASS` | – | U3.2.8.b.1 to .13, .15; .14 done or recorded as not found |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
@@ -204,7 +204,7 @@ Two turns: **UX/UI .1 to .5, then Unity .6 to .12**, top to bottom, one commit p
 
 #### Follow-ups U3.2.8.b.13 and .14
 
-**.13 done 2026-12-27** in `f8e1cd8a`, Editor only ([evidence](unity-u3-evidence.md#u328b13-the-results-ignore-early-touches)). **.15 added the same day** (OI-27, Q270 A). **.15 and .14 come before IPA B since Q273 and Q274 A,** in the Unity turn of U3.2.9; the heading keeps its name because older entries link to it.
+**.13 done 2026-12-27** in `f8e1cd8a`, Editor only ([evidence](unity-u3-evidence.md#u328b13-the-results-ignore-early-touches)). **.15 added the same day** (OI-27, Q270 A). **.15 and .14 come before IPA B since Q273 and Q274 A,** in the Unity turn of U3.2.9. **Both done 2026-12-27** in `a0cf9cc1` and `74d0629f` ([evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)): .14 found the cause in Unity's check, not in the car, so its failure is no longer allowed in the export. The heading keeps its name because older entries link to it.
 
 **Allocated 2026-12-27** (Q267 A, Q269 A) from the [Unity turn of that day](unity-u3-evidence.md#found-on-the-way-a-pad-tap-at-the-finish-restarts-the-race). Paths are under `unity/Assets/RoadsterRace/`.
 
@@ -348,6 +348,8 @@ Browser, duel and `test:legacy` suites are not needed, because U3 does not chang
 In the turn's own full runs before the export, Q268 A still holds for the same two tests: the only failure, passes alone, recorded. That does not use up the repeat of the export.
 
 Any other failure stops the build and returns to the owner. The rule ends with IPA B.
+
+**Two exceptions, build B only (owner, 2026-12-27; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)):** the bake `--check` of Newport may fail (OI-29), and three quiet runs of case `False` with 0 bytes stand in for one with 48 bytes (OI-27). Neither changes a test or the export script.
 
 ### Visual acceptance
 

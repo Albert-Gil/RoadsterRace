@@ -681,3 +681,62 @@ With two fingers on a page, the first one's press of a button is lost if the sec
 - **Memory.** Claude Code stopped its own export after about a minute. The owner's window ran it with other programs closed.
 
 **Re-verified together:** the tests of U3.2.8.b.1 to .13 are in the full runs above and passed, except the one case named. **Not run:** hosted build, iPhone, VoiceOver, iOS link of the Reduce Motion call, browser, duel and legacy checks; `pnpm` (Q200 A).
+
+## U3.2.8.b.15 and .14 Both memory tests
+
+2026-12-27, Claude Code (Unity). `a0cf9cc1` (.15) and `74d0629f` (.14), tests only: no app file changed. **Editor on Windows, no iPhone.**
+
+### .15 The race allocation test after other tests (OI-27)
+
+**Two causes, both in the test.** Weak references to every label of the old and the new app, and one search for what held them, showed:
+
+- What was counted belonged to the app of the test before, never to the measured one. One forced collection does not always find it: the corrected test needed up to **two**. In the failing runs the next one was the test's own collection in the race, at tick 720.
+- Case `True` was held up by the test itself: its field `_plant` kept the app of case `False` with all its pages. The [earlier note](#u328b6-to-12-fixes-by-unity) that UI Toolkit lets go of that page only at the next results was wrong.
+
+**Now** the test waits before the measured race until every element of earlier apps is gone (0 left, or it fails), and no longer collects in the countdown. The limit is still 0 bytes. The full PlayMode run keeps the test, so `test_count` in `export_ios.py` needs no change.
+
+| Shown to fail (local change, not committed) | Case `False`, first in the process | Case `True`, after another test |
+| --- | --- | --- |
+| Closed pages not kept during the race, as before `3b850b98` | 139 text labels and 176 layout nodes counted | Counted too; **the old test passed on this** |
+| 77 bytes planted at tick 1000 | Named | Named |
+
+### .14 The memory test of the car effects (OI-24)
+
+**The check was wrong, not the car.** `Is.Not.AllocatingGCMemory()` of the Unity Test Framework now and then counts one allocation that the block did not make.
+
+| Measurement | Result |
+| --- | --- |
+| Unity's check on an **empty** block, 3,000 times, no car code | Up to 145 false counts; 0 in other runs of the same process |
+| The same while two threads of the test allocate | 3 to 73 false counts in every round, also where the quiet rounds had none |
+| 108 traced blocks of 600 frames with four cars and all effects | **No allocation inside the block** |
+| The unchanged test alone | Failed in 1 of 8 |
+
+- **Not proven:** which allocation was counted in a failing run of the real test. No failure was caught in 27 traced processes. `Runtime/Effects` and `VehicleView` allocate nothing by reading either: fixed buffers and a seeded number generator.
+- **Tried and wrong:** that reading the counter after its thread filter is removed causes it. Both orders gave the same false counts.
+- **Now** the test reads what the profiler recorded for exactly this block on this thread, names every caller, and must find a control of its own. The new `AnAllocationInTheBlockIsFoundAndNamed` keeps the proof. An allocation planted in the race frames was named.
+- **For the PM:** `RaceAllocationTests.cs` counts with the same `Recorder`. It has not failed in any run on record, but it can. Not changed: outside the file list.
+
+### Checks on `74d0629f`
+
+| Check | Result |
+| --- | --- |
+| EditMode | **212 of 212**, none skipped |
+| `ABusyRaceAllocatesNothingPerFrame` alone | 10 of 10 (one comment changed after them) |
+| `ARaceFrameAllocatesNothing(True)` alone | **0 bytes** |
+| `ARaceFrameAllocatesNothing(False)` alone | **Failed once: 48 bytes.** Then 0 bytes in three runs on a quiet PC |
+| PlayMode, three full runs by the owner | **94 of 94, 94 of 94, 93 of 94**; none skipped. `ARaceFrameAllocatesNothing` counted 0 bytes in both cases in all three, after 232 to 1,873 elements of earlier apps had gone |
+| `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` alone, after it failed in the third run | Passed, no frame over 100 ms |
+| 80 recorded races | 80 of 80, `0 DIVERGENCES` |
+| .NET | 359 passed, 1 skipped (Core 95, Game 68, Room 196) |
+| `test_hybrid.py` | 49 of 49 |
+| `venue-bake.mjs coastal-launch --check` | **Failed in 7 of 7 tries** |
+
+**The 48 bytes.** One piece on the finalizer thread at tick 720, in the frame of the forced collection, for which the profiler had recorded no callers. The array pools of .NET (`Gen2GcCallback`, left out by name) tidy up there in pieces of exactly 48 bytes, so it is probably one of them. Not proven. The .NET tests ran on the PC at the same time.
+**Owner, 2026-12-27:** the three quiet runs count for build B, and the test stays strict. The same thing can still stop the export.
+
+**The third full run (OI-25).** The one failure was the stall test, with the [known pattern](#the-pause-of-oi-25-caught-once): 205.4 ms in the same last stage, no collection in that frame, this thread ran 0.9 ms and did not run for 205 ms, no wait of Unity over 1 ms. Windows logged nothing in those 24 seconds but six starts of PowerShell, as in the earlier case; which program started them was not checked. It was the only failure and passed alone, so the [rule for the turn's own full runs](unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a) (Q268 A) allows it. Read literally, the gate of .15 asks for three full runs that pass; the test of .15 passed in all three.
+
+**The bake check.** The first try ended in a page-load timeout, six on a graphics-driver speed warning of Chrome that the tool counts as a problem; it then compares nothing. A read-only copy that ignores the warning found the same 40 meshes, 171,921 triangles and 162,421 vertices, but **8 of 11 pictures differ**, and `Venue.bytes`, which holds their check sums. The 8 are drawn by the browser. Most differ by 1 or 2 of 255 steps; `newport-island.png` in 60% of its values, by 1.4 on average and 50 at most.
+Nothing that feeds the check changed since it passed on `f2f8ad6e` the same day, so the browser draws differently now. Why is not known: Chrome's program folder is from 24 December, and drawing without the graphics card differs too. The build uses the committed files. **Owner, 2026-12-27:** accepted for build B. New [OI-29](../../OPEN_ISSUES.md), Graphics.
+
+**Not run:** hosted build, iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A).
