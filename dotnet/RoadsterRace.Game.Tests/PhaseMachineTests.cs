@@ -11,7 +11,8 @@ namespace RoadsterRace.Game.Tests
     // from the buttons in src/ui/panels and the race loop).
     public sealed class PhaseMachineTests
     {
-        // "from: to ...", with "< a b" for the phases that Back can return to. Every phase also goes to Error.
+        // "from: to ...", with "< a b" for the phases that Back can return to. Every phase also goes to Error. The way from Error to
+        // Welcome is not the web's, which has to be loaded again: PAR-038 asks for "Try again" (U3.2.8.b.12).
         private const string Web = @"
             Welcome: Setup TutorialIntro TourIntro TourResume Results Collection Challenges Diagnostics
             Setup: Welcome Drawing TourIntro TourReplace TourExit Collection Diagnostics
@@ -32,7 +33,7 @@ namespace RoadsterRace.Game.Tests
             Collection: Setup Welcome Challenges TourExit < Welcome Setup Results
             Challenges: Drawing Welcome TourIntro TourReplace TourExit < Welcome Collection Results
             Diagnostics: < Welcome Setup
-            Error:";
+            Error: Welcome";
 
         private static readonly GamePhase[] All = Enum.GetValues<GamePhase>();
         private static readonly Dictionary<GamePhase, GamePhase[]> To = Read(0), BackTo = Read(1);
@@ -79,7 +80,7 @@ namespace RoadsterRace.Game.Tests
                     var changes = new List<(GamePhase, GamePhase)>();
                     machine.Changed += (a, b) => changes.Add((a, b));
                     Assert.Equal(back, machine.Origin);
-                    bool expected = from != Error && next != from && (next == Error || next == back || To[from].Contains(next));
+                    bool expected = next != from && (next == Error || next == back || To[from].Contains(next));
                     string step = $"{string.Join(", ", path)} then {next}";
                     Assert.True(expected == machine.CanGo(next), step);
                     Assert.True(expected == machine.Go(next), step);

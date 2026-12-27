@@ -104,6 +104,53 @@ namespace RoadsterRace.Tests.PlayMode
             StringAssert.Contains("\"settings\"",Export());
         }
 
+        public enum Failure { TheCircuitDoesNotLoad, TheCompilerFails, TheRaceBreaks }
+
+        /// <summary>
+        /// U3.2.8.b.12, PAR-038: whatever breaks shows the error screen; its button leads to Home, and from there a whole race works. The
+        /// faults are planted, because nothing in the app is known to cause them.
+        /// </summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator AfterAnErrorTheNextRaceWorks([Values] Failure failure)
+        {
+            const System.Reflection.BindingFlags any = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public;
+            LogAssert.Expect(LogType.Exception,new System.Text.RegularExpressions.Regex(".+"));
+            if (failure == Failure.TheCircuitDoesNotLoad)
+            {
+                yield return Tap("Solo Race, vs 3 CPU");
+                typeof(UiHost).GetField("_loading",any).SetValue(Ui,System.Threading.Tasks.Task.FromException<RaceCircuit>(new System.IO.IOException("planted")));
+            }
+            else if (failure == Failure.TheCompilerFails)
+            {
+                yield return OpenDrawing();
+                yield return Draw(1,1,lift: false);
+                var end = On(Ui.Circuit.Example.Last());
+                typeof(RaceCircuit).GetProperty("Track").SetValue(Ui.Circuit,null);
+                Touch(1,Phase.Ended,end);
+            }
+            else
+            {
+                yield return OpenPreview();
+                Assert.IsTrue(App.Race.Start(new RoadsterRace.Core.Host.RaceSetup(Ui.Circuit.Track,new RoadsterRace.Core.Route.CompiledRoute[1])));
+            }
+            yield return Until(() => App.Flow.Current == GamePhase.Error,"the error screen");
+            yield return Frames(2);
+            Assert.AreEqual("error",Ui.Page.Name);
+            // No way but Home.
+            foreach (GamePhase phase in System.Enum.GetValues(typeof(GamePhase))) Assert.AreEqual(phase == GamePhase.Welcome,App.Flow.CanGo(phase),phase.ToString());
+            Assert.IsFalse(App.Race.Restart());
+            yield return Tap("Try again");
+            Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page.Name));
+            Assert.IsNull(App.Race.Session);
+            Assert.IsNull(Ui.Circuit,"the circuit is loaded again");
+
+            yield return OpenRace();
+            for (int i = 0; i < 100000 && App.Flow.Current is GamePhase.Countdown or GamePhase.Racing; i++) App.Race.Update(.05);
+            yield return Frames(3);
+            Assert.AreEqual((GamePhase.Results,"results"),(App.Flow.Current,Ui.Page.Name));
+            Assert.IsTrue(App.Race.Session.Race.Cars.All(c => c.State.Finished));
+        }
+
         [UnityTest]
         public IEnumerator EveryTouchStaysWithItsCornerInTheTouchTest()
         {
@@ -193,8 +240,7 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         /// <summary>
-        /// U3.2.8.b.5: one way out of the error screen, by touch and by screen reader, to Home. Whether the app lets go of an error is
-        /// decided by the phases (U3.2.8.b.12); the button asks for it either way.
+        /// U3.2.8.b.5: one way out of the error screen, by touch and by screen reader, to Home.
         /// </summary>
         [UnityTest]
         public IEnumerator TheErrorScreenOffersOneWayOut()
@@ -209,10 +255,8 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual("Try again",controls.Single().Label);
             Assert.IsTrue(controls[0].IsEnabled);
             Assert.AreEqual(AccessibilityRole.Button,Node("Try again").role);
-            var expected = App.Flow.CanGo(GamePhase.Welcome) ? (GamePhase.Welcome,"home") : (GamePhase.Error,"error");
             yield return Tap("Try again");
-            Assert.AreEqual(expected,(App.Flow.Current,Ui.Page.Name));
-            if (expected.Item1 != GamePhase.Welcome) yield break;
+            Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page.Name));
             Assert.IsNull(Ui.Circuit,"a clean start");
             Assert.IsNull(App.Race.Session);
             yield return Go(GamePhase.Setup,GamePhase.Error);

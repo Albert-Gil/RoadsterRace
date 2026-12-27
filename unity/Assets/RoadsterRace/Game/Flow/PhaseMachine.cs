@@ -29,7 +29,9 @@ namespace RoadsterRace.Game.Flow
             (TourExit, new[] { Welcome }),
             (TourReplace, new[] { TourIntro, Results }),
             (Collection, new[] { Setup, Welcome, Challenges, TourExit }),
-            (Challenges, new[] { Drawing, Welcome, TourIntro, TourReplace, TourExit }));
+            (Challenges, new[] { Drawing, Welcome, TourIntro, TourReplace, TourExit }),
+            // Not on the web, which has to be loaded again: "Try again" (PAR-038).
+            (Error, new[] { Welcome }));
 
         // Phases with a Back action, and the phases that Back can return to.
         private static readonly GamePhase[][] Origins = Table(
@@ -49,12 +51,13 @@ namespace RoadsterRace.Game.Flow
         public event Action<GamePhase, GamePhase> Changed;
 
         /// <summary>
-        /// Error is always reachable, because a failure can happen anywhere, and never left: the app starts again. A phase with
-        /// a Back action returns only to the phase that opened it. Going to the current phase is not a transition.
+        /// Error is always reachable, because a failure can happen anywhere, and leads only to Home, where nothing of what failed
+        /// is left. A phase with a Back action returns only to the phase that opened it. Going to the current phase is not a
+        /// transition.
         /// </summary>
         public bool CanGo(GamePhase next)
         {
-            if (Current == Error || next == Current) return false;
+            if (next == Current) return false;
             return next == Error || next == Origin || Array.IndexOf(Forward[(int)Current], next) >= 0;
         }
 
