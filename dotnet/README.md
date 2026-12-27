@@ -259,6 +259,9 @@ an error on one side cannot hide on the other. The race mix is in [`Program.cs`]
 
 **Tests.** Where results must be exact, the test runs the boundaries itself, over real sockets, so nothing depends on the machine's speed. One test plays four races in real time.
 
+**Load measurement.** `LoadTests.Measure` (NET-03.1.5) is skipped unless `NET_LOAD` is set: `pc` for everything (about an hour on a quiet machine), `ci` for one round without six laps, `costs` for the parts of a tick alone. `NET_LOAD_ONLY`
+plays only the scenarios whose name starts with it, `NET_LOAD_OUT` names the result folder, and `NET_LOAD_SIX_LAPS` the six-lap races. Commands and results are in the [report](../docs/benchmarks/2026-12-25-net-03-1-5-load.md).
+
 ## Shared math (U2.R.1, Q146)
 
 [`SharedMath.cs`](../unity/Assets/RoadsterRace/Core/Determinism/SharedMath.cs) is the specification; this section explains it.

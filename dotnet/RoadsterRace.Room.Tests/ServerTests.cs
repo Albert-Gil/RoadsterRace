@@ -242,6 +242,67 @@ namespace RoadsterRace.Room.Tests
             SawTheRecording(room.Players[0], Two);
         }
 
+        /// <summary>Review finding F1: a phone may try again before its first return was answered, and both reach one boundary.</summary>
+        [Theory]
+        [InlineData(false, false)]
+        [InlineData(true, false)]
+        [InlineData(true, true)]
+        public async Task OfTwoReturnsAtOneBoundaryTheLaterOneRacesAndTheOthersAreClosed(bool racing, bool originalLost)
+        {
+            await using var table = await ServerTable.Start();
+            var room = table.Open("ROOM", Two, EveryTick);
+            if (racing) { await room.Start(); await room.Play(until: 12); }
+            else { await room.Join(0); await room.Join(1); }
+            var original = room.Players[0];
+            if (originalLost) { original.Drop(); await room.Step(lost: 1); }
+            var before = room.Host.Posted;
+            await using var first = await TestSocket.Connect(table.Server);
+            await first.Send(TestSocket.JoinMessage(room.Host.Code, original.Welcome));
+            await TestSocket.Until(() => room.Host.Posted.Messages == before.Messages + 1, "first return");
+            var second = room.Players[0] = await TestSocket.Connect(table.Server);
+            await second.Send(TestSocket.JoinMessage(room.Host.Code, original.Welcome));
+            await room.Step(2);
+
+            await second.Next(racing ? "checkpoint" : "welcome");
+            await first.Ended();
+            await original.Ended();
+            Assert.Equal(WebSocketCloseStatus.NormalClosure, first.Closed);
+            if (!originalLost) Assert.Equal(WebSocketCloseStatus.NormalClosure, original.Closed);
+            // Nothing of the race reaches the return that lost.
+            Assert.Empty(first.Types());
+            var stats = table.Server.Parts.Stats;
+            Assert.Equal((originalLost ? 1 : 2, 1L), (stats.ClosedFor("seat-released"), (long)stats.Rejoins));
+
+            if (!racing) { for (int seat = 0; seat < 2; seat++) await room.SendLine(seat); await room.Step(2); await room.Step(2); }
+            Assert.Equal(-1, await room.Play());
+            await second.Next("finish");
+            Assert.Null(second.Closed);
+            // One bootstrap in the running race, one `start` for the player who returned while drawing.
+            Assert.Equal((1, 1), (second.Of("welcome").Length, second.Of("start").Length));
+            Assert.Equal(racing ? 1 : 0, second.Of("checkpoint").Count(m => (string)m["reason"] == "bootstrap"));
+        }
+
+        [Fact]
+        public async Task ARefusedReturnMayTryAgainAtOnce()
+        {
+            await using var table = await ServerTable.Start();
+            var room = table.Open("ROOM", Two, EveryTick);
+            await room.Start();
+            await room.Play(until: 12);
+            var original = room.Players[0];
+            var wrong = original.Welcome.DeepClone().AsObject();
+            wrong["seatKey"] = (string)room.Players[1].Welcome["seatKey"];
+            var back = await room.Rejoin(0, wrong);
+            Assert.Equal("not-your-seat", (string)(await back.Next("reject"))["reason"]);
+            Assert.Equal((null, null), (back.Closed, original.Closed));
+            await back.Send(TestSocket.JoinMessage(room.Host.Code, original.Welcome));
+            await room.Step(1);
+            await back.Next("checkpoint");
+            await original.Ended();
+            Assert.Equal(new[] { "reject", "welcome", "start", "checkpoint" }, back.Types().Take(4));
+            Assert.Equal(-1, await room.Play());
+        }
+
         // ---- Who gets what.
 
         [Fact]

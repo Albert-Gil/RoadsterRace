@@ -323,7 +323,8 @@ sends `join` with `seatId` and `seatKey`. The server then:
 1. Fences the old connection at the boundary where the `join` arrives, before judging anything else in that batch: it
    closes it and ignores anything still arriving on it, presses included. Only one connection per seat. Each connection
    keeps its own order, so a packet delayed on the old socket can neither hold up the `join` nor act after it
-   (trace [`11`](../fixtures/net/protocol/traces/11-old-socket-press-fenced.json)).
+   (trace [`11`](../fixtures/net/protocol/traces/11-old-socket-press-fenced.json)). If several `join`s for one seat
+   arrive at the same boundary, the last one gets the seat; the others are fenced and closed too, without an answer.
 2. Sends, in this order and built at that one tick boundary (section 6, step 4: after judging every press received,
    before applying those due at that tick): `welcome` with `round` and `lastSequence`, the current round's `start`
    (lines, laps, grid rotation and timing), and a `checkpoint` with `reason` `"bootstrap"` for that tick, whose

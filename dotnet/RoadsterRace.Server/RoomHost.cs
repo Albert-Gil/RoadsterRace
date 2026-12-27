@@ -166,6 +166,8 @@ namespace RoadsterRace.Server
             foreach (var (connection, again) in joining)
             {
                 if (seated.Contains(connection.Id)) { everSeated = true; Interlocked.Increment(ref again ? ref stats.Rejoins : ref stats.Joins); continue; }
+                // Not refused: another return for its seat arrived at this same boundary and won. It stays a member, to be closed below.
+                if (output.Closed.Contains(connection.Id)) continue;
                 refused[connection.Id] = connection;
                 Forget(connection.Id);
                 if (refusals.TryGetValue(connection.Id, out var refusal) && refusal.Reason == RejectReason.NotYourSeat) server.Limiter.Wrong(connection.Address);
