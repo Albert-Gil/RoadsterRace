@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-27 | [Row 1](docs/plans/PROGRESS.md#next-queue): fixes U3.2.8.b.1 to .5 of the screens | `unity/Assets/RoadsterRace/Runtime/UI/` (`RacePage.cs`, `Look.cs`, `ScreenReader.cs`, `DrawingPage.cs`, `UiHost.cs`, `ErrorPage.cs`), `Tests/PlayMode/` (`RacePlayTests.cs`, `UiPlay.cs`, `SoloRacePlayTests.cs`, `MenuPlayTests.cs`), `docs/plans/pending/unity-u3-evidence.md`, response section of `docs/reviews/2026-12-26-codex-u3-2-8-b.md`, this file |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (UX/UI) — Screen fixes U3.2.8.b.1 to .5 done, PlayMode 71 of 73
+
+- **Commits.** Claim `bb373908` on `4ef5acaf`; `a18b52a3` (.1), `b4904c9e` (.2), `800e76b9` (.3), `f6e1078e` (.4), `af8e9087` (.5); `17474984` records; then this release.
+- **Completed.** Row 1. [Evidence](docs/plans/pending/unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens), [review response](docs/reviews/2026-12-26-codex-u3-2-8-b.md#fixes-of-the-screens-uxui-2026-12-27). Every fix has a test that fails on the old code or with its planted fault.
+  - .1 a rebuilt race page shows where the race is. .2 the race page allocates nothing with the screen reader on; one finish time for eye and ear, pads off. .3 all three pads inside the safe area. .4 the last drawing and circuit are let go. .5 "Try again" on the error page.
+  - **"Try again" does nothing until .12.** The full way was tried in a separate copy only. PAR-038 stays open.
+- **Failed tests, open.** The owner approved the push with these two PlayMode failures recorded. [Runs before and after](docs/plans/pending/unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens).
+  - `TheCameraFollowsThePlayerAndTwoFingersZoom`: C1, by chance, before these commits too. For .9.
+  - `ARaceFrameAllocatesNothing`: 4,800 bytes in both full runs. A garbage collection during a race makes UI Toolkit allocate for every element of closed pages; forced, it does the same before these commits. **Not known:** whether the changed app or the six added tests move the collection into the race. The old commit passed its one full run. For .6.
+- **For the PM.** OI-24 happened again (`ABusyRaceAllocatesNothingPerFrame`, 3 of 6 runs on the old commit too), so its condition is met. Queue row 1 can be closed.
+- **Findings.** `SendAnnouncement` allocates once at its first call, not for every notice (Editor); the VoiceOver question is still not needed. In a cold run with the reader on, .6 may see that one allocation.
+- **Checks run.** PlayMode 71 of 73, twice; EditMode 210 of 211, then 211 of 211; `git diff --check`; pictures before and after in `artifacts/ui-u328b/` (this PC only). **Not run:** `pnpm`, .NET (Q200 A), iPhone, VoiceOver, iOS export, browser, duel, legacy; full PlayMode with the new app and the old tests (stopped, low memory).
+- **Skills used.** `unity:using-unity`, `create-ui`, and the `unity-cli` and `unity-pipeline` guides: small edits only, no redesign.
+- **Deployment.** None: only `unity/Assets/**`, `docs/**` and this file, which the Pages and iOS workflows ignore.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-25. NET-03.1.6 F1 to F5.
+- **Next action.** Unity takes [row 2](docs/plans/PROGRESS.md#next-queue), starting with U3.2.8.b.6: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-27 — Claude Code (PM) — Fixes of review U3.2.8.b allocated, U3 now forecast for 6 to 7 January
 
