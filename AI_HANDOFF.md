@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-27 | iPhone session B moves to today (Q272); queue the Codex recheck of the server fixes | `docs/plans/**`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -33,7 +33,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-27 — Claude Code (PM) — iPhone session B moves to today, Codex recheck queued
 
-- **Commits.** Claim `a56847d3` on `e5f4abf6`; @@R@@ records; then this release (all `[skip ci]`).
+- **Commits.** Claim `a56847d3` on `e5f4abf6`; `39616ae5` records; then this release (all `[skip ci]`).
 - **Owner decision.** [Q272](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14): session B today, 27 December, instead of the 28th. Next free number: Q273.
 - **For U3.2.9, now.** Gates unchanged; no check is dropped to make today. Close other programs before the full test runs, run both cases of `ARaceFrameAllocatesNothing` alone on the build commit (0 bytes), then build IPA B and give the owner the steps for session B. If a gate is not met tonight, say so early: the session then moves to the 28th.
 - **New.** Row 5, [NET-03.1.7](docs/plans/pending/net-03-1-prototype-server.md#recheck-net-0317): Codex rechecks the five server fixes, F1 first, before NET-03.2 starts. Never ahead of a U3 row that can start.
