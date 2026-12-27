@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (Unity) | 2026-12-27 | [Row 2](docs/plans/PROGRESS.md#next-queue): fixes U3.2.8.b.6 to .12 | `unity/Assets/RoadsterRace/`: `Runtime/UI/UiHost.cs` (`Rehearse` only), `Runtime/BootstrapInfo.cs`, `Runtime/App/TestScene.cs`, `Runtime/App/RaceRunner.cs` (.6 only, owner 2026-12-27), `Game/Camera/CourseView.cs`, `Game/Flow/PhaseMachine.cs`, `Tests/PlayMode/` (`RaceFrameAllocationPlayTests.cs`, `MenuPlayTests.cs`, `SoloRacePlayTests.cs`, `RaceFlowPlayTests.cs`); `dotnet/RoadsterRace.Game.Tests/` (`RaceCameraTests.cs`, `PhaseMachineTests.cs`); `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, response section of `docs/reviews/2026-12-26-codex-u3-2-8-b.md`, this file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
