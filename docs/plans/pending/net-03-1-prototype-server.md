@@ -238,7 +238,7 @@ Role: Netcode, one turn (may be split after .1), one commit per ID, whenever no 
 | NET-03.1.6.4 | F4 · P2. The replay rejects a legal result at the time limit | `dotnet/RoadsterRace.Bots/**`, `Room.Tests/**` | A race ended at the limit with unfinished cars passes; the same result one tick earlier fails |
 | NET-03.1.6.5 | F5 · P2. Resuming a measurement can turn a failed run green | `dotnet/RoadsterRace.Room.Tests/**` | Resuming a folder that holds a finished row with one bot problem fails, and so does a missing selected case |
 
-**Checks:** Release build with warnings as errors, `dotnet test`, all 26 traces and 46 races unchanged, `git diff --check`; no `pnpm` checks (Q208 A). `Core/**` stays closed. The review's advice on slow readers, press timing and standings belongs to NET-03.2 and NET-03.4.
+**Checks:** Release build with warnings as errors, `dotnet test`, all 26 traces and 46 races unchanged, `git diff --check`; no `pnpm` checks (Q208 A). `Core/**` stays closed. The review's advice for later is in the [rows](native-unity-migration.md#net-03--prototypes-and-bake-off) of NET-03.2 (slow readers) and NET-03.4 (press timing, standings, checkpoint overlap).
 
 ### NET-03.1.6 fixes: evidence (2026-12-27)
 

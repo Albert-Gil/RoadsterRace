@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+NET-03.1.6.1 to .5 closed 2026-12-27 (former row 5; Claude Code, Netcode; `52997dc3`, `36e49f51`, `99c82f91`, `375d7bc5`, `0ef400a6`; [evidence](pending/net-03-1-prototype-server.md#net-0316-fixes-evidence-2026-12-27)): all five findings of review NET-03.1.6 accepted and fixed; F1 (P1) no longer blocks NET-03.2. Checked on the PC and on GitHub's Linux x64 and arm64, 80 of 80 races unchanged. Closed on the author's evidence; Codex has not rechecked it. Not settled: the 18 unconfirmed reconnect states of the published PC run, whose accepted presses were not stored. The review's advice for later is now in the rows of NET-03.2 and NET-03.4.
+
 U3.2.8.b.13 closed 2026-12-27 (former row 1; Claude Code, UX/UI; `f8e1cd8a`; [evidence](pending/unity-u3-evidence.md#u328b13-the-results-ignore-early-touches)): the results ignore touches that begin in their first 0.5 s. Editor on Windows only; EditMode 211 of 211, PlayMode 91 of 92. The one failure is OI-27, now U3.2.8.b.15. OI-26 stays open until session B confirms the fix on the iPhone. The recheck is U3.4.5.a.
 
 U3.2.8.b.6 to .12 closed 2026-12-27 (former row 2; Claude Code, Unity; `934f0e12`, `7e6908d5`, `8a97dd16`, `14514ca6`, `3b850b98`, `247a7531`, `6975e726`; [evidence](pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)): 0 bytes while racing on all threads in ten cold runs, test scene, replay check, camera zoom, limit for race setup and the way out of the error screen. Editor on Windows only; PlayMode 80 of 81. .11 closed as its gate allows: OI-25 was caught once, its cause is not proven, and the issue stays open. Found on the way: OI-26. The recheck is U3.4.5.a.
