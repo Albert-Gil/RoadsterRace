@@ -58,6 +58,9 @@ namespace RoadsterRace.Bots
             return scratch.Snapshot().Cars.Any(car => car.QueuedHop || car.QueuedThrust) ? "queued press in state" : null;
         }
 
+        /// <summary>When the server ends a race that is still running: 120 s per lap (NET-03.1 plan, decision 6). It sends the limit in no message.</summary>
+        internal static long LiveTickLimit(int laps) => 120L * RoomSetup.TicksPerSecond * laps;
+
         /// <summary>One step with the presses due at its tick, which leave the waiting list (section 6.2).</summary>
         private static List<PendingPress> Step(LocalRace race, List<PendingPress> waiting)
         {
@@ -88,7 +91,8 @@ namespace RoadsterRace.Bots
         /// none of them is missing. Adds what does not match to <paramref name="problems"/>. Returns the hash of each tick,
         /// from the first one it knows.
         /// </summary>
-        public static Dictionary<long, string> Check(Segment segment, int seat, TrackDefinition track, List<string> problems, Counts counts)
+        /// <param name="tickLimit">Where this server ends a race with unfinished cars; null for the live limit.</param>
+        public static Dictionary<long, string> Check(Segment segment, int seat, TrackDefinition track, List<string> problems, Counts counts, long? tickLimit = null)
         {
             var hashes = new Dictionary<long, string>();
             var race = Race(segment.Start, track);
@@ -190,7 +194,9 @@ namespace RoadsterRace.Bots
                         Arrived(f.Tick, f.Tick, f.Tick);
                         var places = new RaceStandings(race).Standings().Select(s => new FinishPlace(s.Player, s.Rank,
                             s.Finished ? (long)SharedMath.Round(s.FinishTime.Value * 1000) : (long?)null, (long)SharedMath.Round(s.Progress * 100)));
-                        if (!race.Finished) problems.Add("finish before every car had finished");
+                        long limit = tickLimit ?? LiveTickLimit(segment.Start.Laps);
+                        if (!race.Finished && f.Tick < limit) problems.Add("finish before every car had finished");
+                        if (f.Tick > limit) problems.Add("finish after the time limit");
                         if (!places.Select(Text).SequenceEqual(f.Standings.Select(Text))) problems.Add("other standings");
                         counts.Finishes++;
                         break;

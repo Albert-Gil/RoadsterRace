@@ -91,12 +91,13 @@ namespace RoadsterRace.Room.Tests
             /// <summary>Changes, replaces (or drops, with null) a message to a bot.</summary>
             public Func<int, JsonObject, JsonObject> Tamper;
 
-            public VirtualRace(RecordedRace race)
+            public VirtualRace(RecordedRace race, long? tickLimit = null, Func<RoomSetup, RaceRoom> create = null)
             {
                 Race = race;
                 track = Fixtures.Tracks[race.Circuit];
                 versions = VersionSet.Of(track);
-                room = new RaceRoom(new RoomSetup("CODE", track, race.Lines.Length, race.Laps, race.GridRotation));
+                var setup = new RoomSetup("CODE", track, race.Lines.Length, race.Laps, race.GridRotation, tickLimit: tickLimit);
+                room = create == null ? new RaceRoom(setup) : create(setup);
                 Bots = race.Lines.Select((line, seat) => new BotClient(track, line, race.Presses.Where(p => p.Seat == seat).Select(p => (p.Tick, p.Ability)))).ToArray();
                 connection = new int[Bots.Length];
                 for (int i = 0; i < Bots.Length; i++) { Bots[i].Enter("CODE"); connection[i] = ++lastConnection; }
@@ -136,7 +137,7 @@ namespace RoadsterRace.Room.Tests
 
             public void Run(long untilTick = long.MaxValue) { while (Tick < untilTick && !room.Finished) Step(); }
 
-            public List<string> Verify(out Counts counts, out List<Dictionary<long, string>> hashes)
+            public List<string> Verify(out Counts counts, out List<Dictionary<long, string>> hashes, long? tickLimit = null)
             {
                 counts = new Counts();
                 hashes = new List<Dictionary<long, string>>();
@@ -144,7 +145,7 @@ namespace RoadsterRace.Room.Tests
                 foreach (var bot in Bots)
                 {
                     problems.AddRange(bot.Problems);
-                    foreach (var segment in bot.Segments) hashes.Add(Replay.Check(segment, bot.Identity.Seat, track, problems, counts));
+                    foreach (var segment in bot.Segments) hashes.Add(Replay.Check(segment, bot.Identity.Seat, track, problems, counts, tickLimit));
                 }
                 return problems;
             }
@@ -244,6 +245,39 @@ namespace RoadsterRace.Room.Tests
             var problems = race.Verify(out _, out _);
             Assert.InRange(changed, 1, times);
             Assert.Contains(problems, p => p.StartsWith(problem, StringComparison.Ordinal));
+        }
+
+        /// <summary>Review finding F4: at the time limit a race legally ends with unfinished cars, and only then.</summary>
+        [Fact]
+        public void AcceptsUnfinishedCarsAtTheTimeLimitOnly()
+        {
+            // Between the finishes of the two cars, and long before both.
+            long between = (long)(Two.FinishTimes.Average() * 60);
+            foreach (long limit in new[] { between, 700 })
+            {
+                List<string> Verify(long ended, Func<int, JsonObject, JsonObject> tamper = null)
+                {
+                    var race = new VirtualRace(Two, ended) { Tamper = tamper };
+                    race.Run();
+                    Assert.Equal(ended, race.Tick);
+                    var finish = race.Bots[1].Finish;
+                    Assert.Equal((ended, limit == 700 ? 2 : 1), (finish.Tick, finish.Standings.Count(s => s.FinishMs == null)));
+                    return race.Verify(out _, out _, limit);
+                }
+                Assert.Empty(Verify(limit));
+                Assert.Equal(Enumerable.Repeat("finish before every car had finished", 2), Verify(limit - 1));
+                Assert.Equal("other standings", Assert.Single(Verify(limit, (bot, m) =>
+                {
+                    if (bot == 0 && (string)m["t"] == "finish") m["standings"].AsArray().Single(s => (int)s["rank"] == 2)["finishMs"] = 1000 * limit / 60;
+                    return m;
+                })));
+            }
+            // A race that goes on after the limit is as wrong as one that ends before it.
+            var late = new VirtualRace(Two);
+            late.Run();
+            Assert.Equal(Enumerable.Repeat("finish after the time limit", 2), late.Verify(out _, out _, Two.Ticks - 1));
+            // The bots know the live server's limit without being told.
+            foreach (int laps in new[] { 1, 6 }) Assert.Equal(new RoomSetup("CODE", Fixtures.Newport, 2, laps).TickLimit, Replay.LiveTickLimit(laps));
         }
 
         /// <summary>A connection that broke has no last message to count up to, but whatever came shows what must have come before it.</summary>
