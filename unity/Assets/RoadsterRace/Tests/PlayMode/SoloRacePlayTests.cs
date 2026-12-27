@@ -37,23 +37,46 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual((GamePhase.Results,"results"),(App.Flow.Current,Ui.Page.Name));
         }
 
-        private static (string Hash, int Tick) Alone(RacePlan plan, List<(int Tick, Ability Ability)> presses)
+        /// <summary>The race that these presses give without any screen.</summary>
+        private static (string Hash, int Ticks, string Took) Alone(RacePlan plan, IEnumerable<(int Tick, Ability Ability)> presses)
         {
             var alone = new RaceSession(plan);
+            var took = Effects(alone);
             foreach (var (at,ability) in presses) Assert.IsTrue(alone.Press(at,0,ability));
             for (int i = 0; i < 100000 && alone.Phase != RacePhase.Results; i++) alone.Advance(1/60.0);
-            return (StateHash.Compute(alone.Race.Snapshot()).ToString(),alone.Tick);
+            return End(alone,took);
+        }
+
+        private static (string Hash, int Ticks, string Took) End(RaceSession session, List<(int Tick, Ability Ability)> took) =>
+            (StateHash.Compute(session.Race.Snapshot()).ToString(),session.Tick,string.Join(" ",took));
+
+        /// <summary>The presses that the player's car obeys, with the tick for which they counted; a car ignores some.</summary>
+        private static List<(int Tick, Ability Ability)> Effects(RaceSession session)
+        {
+            var state = session.Race.Cars[0].State;
+            var took = new List<(int Tick, Ability Ability)>();
+            double thrusts = 0, hops = 0;
+            session.Stepped += now =>
+            {
+                if (state.ThrustCount > thrusts) took.Add((now.Tick-1,Ability.Thrust));
+                if (state.HopCount > hops) took.Add((now.Tick-1,Ability.Hop));
+                (thrusts,hops) = (state.ThrustCount,state.HopCount);
+            };
+            return took;
         }
 
         /// <summary>
         /// The gate of U3.2.7: the full path in each difficulty with the three actions of the results, the chosen paint on the car, and a
-        /// race that is bit for bit the one without any screen.
+        /// race that is bit for bit the one without any screen. The presses are noted when the finger lands, not when the car obeys, so
+        /// that a press that is lost or late on its way to the race is found (U3.2.8.b.8).
         /// </summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator TheFullPathInEachDifficulty([ValueSource(nameof(Ways))] (Difficulty Difficulty, string Paint, string Id) way)
         {
             var paint = Paint.Of(way.Id);
             yield return Tap("Solo Race, vs 3 CPU");
+            // The app rolls the CPU lines at every visit. With the same ones each time, the presses below always count.
+            typeof(UiHost).GetField("_seed",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(Ui,1);
             // The warm-up has dressed the cars already, so the paint has to change for the race itself.
             yield return Until(() => Ui.Circuit != null,"the circuit is loaded");
             yield return Tap(way.Difficulty + " computer rivals");
@@ -81,28 +104,37 @@ namespace RoadsterRace.Tests.PlayMode
             }
             Assert.AreSame(paint,Ui.Racers[0].Paint);
 
-            // Both pads twice. A press counts for the tick after it.
-            var state = session.Race.Cars[0].State;
-            var presses = new List<(int Tick, Ability Ability)>();
-            session.Stepped += now =>
+            // A finger that is put down now lands before the next tick, whatever the app does with it.
+            var landed = new List<(int Tick, Ability Ability)>();
+            var took = Effects(session);
+            void Land(int id, Ability ability)
             {
-                if (state.ThrustCount > presses.Count(p => p.Ability == Ability.Thrust)) presses.Add((now.Tick-1,Ability.Thrust));
-                if (state.HopCount > presses.Count(p => p.Ability == Ability.Hop)) presses.Add((now.Tick-1,Ability.Hop));
-            };
+                Touch(id,Phase.Began,App.Race.Pads[ability].center);
+                if (App.Flow.Current == GamePhase.Racing && !session.Race.Cars[0].State.Finished) landed.Add((session.Tick,ability));
+            }
             yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
             for (int frame = 0; App.Flow.Current != GamePhase.Results && frame < 30000; frame++)
             {
-                if (frame % 400 == 40) Touch(1,Phase.Began,App.Race.Pads[Ability.Thrust].center);
+                if (frame % 400 == 40) Land(1,Ability.Thrust);
                 if (frame % 400 == 60) Touch(1,Phase.Ended,App.Race.Pads[Ability.Thrust].center);
-                if (frame % 400 == 200) Touch(2,Phase.Began,App.Race.Pads[Ability.Hop].center);
-                if (frame % 400 == 220) Touch(2,Phase.Ended,App.Race.Pads[Ability.Hop].center);
+                if (frame % 800 == 200) Land(2,Ability.Hop);
+                if (frame % 800 == 220) Touch(2,Phase.Ended,App.Race.Pads[Ability.Hop].center);
                 yield return null;
             }
             yield return Frames(3);
             Assert.AreEqual((GamePhase.Results,"results"),(App.Flow.Current,Ui.Page.Name));
-            Assert.Greater(presses.Count,1);
-            Assert.AreEqual(Alone(session.Plan,presses),(StateHash.Compute(session.Race.Snapshot()).ToString(),session.Tick),"the screens changed the race");
-            Debug.Log($"[U3.2.7] {way.Difficulty}: {session.Tick} ticks, {presses.Count} presses, hash {StateHash.Compute(session.Race.Snapshot())}");
+            var raced = End(session,took);
+            Assert.AreEqual(Alone(session.Plan,landed),raced,"the screens changed the race");
+            Assert.IsTrue(took.Any(p => p.Ability == Ability.Thrust) && took.Any(p => p.Ability == Ability.Hop),"both pads did something: " + raced.Took);
+            CollectionAssert.AreEqual(landed,took,"a press that the car ignores could be lost without a trace: choose another moment for it");
+            Debug.Log($"[U3.2.7] {way.Difficulty}: {session.Tick} ticks, {landed.Count} presses landed, {took.Count} took effect, hash {raced.Hash}");
+            // The comparison notices a Hop that is dropped, one tick late or never made.
+            var hop = took.First(p => p.Ability == Ability.Hop);
+            Assert.Contains(hop,landed);
+            foreach (var (fault,presses) in new[]
+            {
+                ("dropped",landed.Where(p => p != hop)), ("late",landed.Select(p => p == hop ? (p.Tick+1,p.Ability) : p)), ("extra",landed.Append((hop.Tick-60,Ability.Hop))),
+            }) Assert.AreNotEqual(Alone(session.Plan,presses),raced,"a Hop is " + fault);
 
             yield return Tap("Restart with the same lines");
             yield return Until(() => App.Race.Session != session && App.Flow.Current == GamePhase.Racing,"the same race again");
