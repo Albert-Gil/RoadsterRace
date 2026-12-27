@@ -84,8 +84,9 @@ namespace RoadsterRace.Bots
         }
 
         /// <summary>
-        /// Plays one connection's race again and compares every checksum, checkpoint, press result and the standings. Adds what
-        /// does not match to <paramref name="problems"/>. Returns the hash of each tick, from the first one it knows.
+        /// Plays one connection's race again and compares every checksum, checkpoint, press result and the standings, and that
+        /// none of them is missing. Adds what does not match to <paramref name="problems"/>. Returns the hash of each tick,
+        /// from the first one it knows.
         /// </summary>
         public static Dictionary<long, string> Check(Segment segment, int seat, TrackDefinition track, List<string> problems, Counts counts)
         {
@@ -103,6 +104,28 @@ namespace RoadsterRace.Bots
             }
             hashes[(long)race.Tick] = race.Hash();
 
+            // What the server must still send for ticks that were played: a connection keeps its order (section 2), so each
+            // message shows that everything the server sends before it has arrived. Only what follows the last message of a
+            // connection that broke is unknown. A joining connection gets nothing for ticks up to its bootstrap.
+            int checksumEvery = segment.Start.Timing.ChecksumEvery, checkpointEvery = segment.Start.Timing.CheckpointEvery;
+            long nextChecksum = ((long)race.Tick / checksumEvery + 1) * checksumEvery, nextCheckpoint = ((long)race.Tick / checkpointEvery + 1) * checkpointEvery;
+            var owed = new List<PendingPress>();
+            void Periodic(string what, ref long next, int every, long upTo)
+            {
+                if (next > upTo) return;
+                long last = upTo / every * every;
+                problems.Add(next == last ? $"no {what} for tick {next}" : $"no {what} for ticks {next} to {last}");
+                next = last + every;
+            }
+            // In a tick: the results of its presses, then its checksum, then its checkpoint, then `finish` (section 6).
+            void Arrived(long resultsBefore, long checksumsTo, long checkpointsTo)
+            {
+                foreach (var p in owed.Where(p => p.Tick < resultsBefore)) problems.Add($"no result of press {p.Sequence} at tick {p.Tick}");
+                owed.RemoveAll(p => p.Tick < resultsBefore);
+                Periodic("checksum", ref nextChecksum, checksumEvery, checksumsTo);
+                Periodic("checkpoint", ref nextCheckpoint, checkpointEvery, checkpointsTo);
+            }
+
             // False, with a problem, when the race ends before the tick.
             bool PlayTo(long tick, string what)
             {
@@ -111,6 +134,7 @@ namespace RoadsterRace.Bots
                     long now = (long)race.Tick;
                     var due = Step(race, waiting);
                     foreach (var p in due.Where(p => p.Seat == seat)) outcomes[(p.Ability, p.Sequence)] = race.Cars[seat].TakeOutcome(p.Ability == Ability.Hop ? "hop" : "thrust") ?? "unavailable";
+                    owed.AddRange(due.Where(p => p.Seat == seat));
                     if (race.Tick == now) { problems.Add($"{what} for tick {tick}, but the race ended at {now}"); return false; }
                     hashes[(long)race.Tick] = race.Hash();
                 }
@@ -131,17 +155,27 @@ namespace RoadsterRace.Bots
                         break;
                     case PressResult r when r.Outcome == "fired" || r.Outcome == "recharging" || r.Outcome == "unavailable":
                         if (!PlayTo(r.Tick + 1, "press result")) return hashes;
+                        Arrived(r.Tick, r.Tick, r.Tick);
                         outcomes.TryGetValue((r.Ability, r.Sequence), out string own);
                         if (own != r.Outcome) problems.Add($"press result {r.Outcome} instead of {own ?? "none"} at tick {r.Tick}");
+                        if (owed.RemoveAll(p => p.Ability == r.Ability && p.Sequence == r.Sequence && p.Tick == r.Tick) == 0 && own != null)
+                            problems.Add($"press result for press {r.Sequence} at tick {r.Tick}, where none was due");
                         counts.Outcomes++;
                         break;
                     case Checksum c:
                         if (!PlayTo(c.Tick, "checksum")) return hashes;
+                        Arrived(c.Tick, c.Tick - 1, c.Tick - 1);
+                        if (c.Tick != nextChecksum) problems.Add($"checksum at tick {c.Tick}, where none was due");
+                        else nextChecksum += checksumEvery;
                         if (hashes[c.Tick] != c.Hash) problems.Add($"another checksum at tick {c.Tick}");
                         counts.Checksums++;
                         break;
                     case Checkpoint c:
                         if (!PlayTo(c.Tick, "checkpoint")) return hashes;
+                        bool scheduled = c.Reason == CheckpointReason.Scheduled;
+                        Arrived(c.Tick, c.Tick, scheduled ? c.Tick - 1 : c.Tick);
+                        if (scheduled && c.Tick != nextCheckpoint) problems.Add($"checkpoint at tick {c.Tick}, where none was due");
+                        else if (scheduled) nextCheckpoint += checkpointEvery;
                         if (hashes[c.Tick] != c.Hash) problems.Add($"another checkpoint at tick {c.Tick}");
                         if (RestoreProblem(c, scratch) is string wrong) problems.Add($"checkpoint at tick {c.Tick}: {wrong}");
                         // Section 7.1, step 5: the presses it lists are exactly the relayed ones that have not acted yet.
@@ -153,6 +187,7 @@ namespace RoadsterRace.Bots
                         break;
                     case Finish f:
                         if (!PlayTo(f.Tick, "finish")) return hashes;
+                        Arrived(f.Tick, f.Tick, f.Tick);
                         var places = new RaceStandings(race).Standings().Select(s => new FinishPlace(s.Player, s.Rank,
                             s.Finished ? (long)SharedMath.Round(s.FinishTime.Value * 1000) : (long?)null, (long)SharedMath.Round(s.Progress * 100)));
                         if (!race.Finished) problems.Add("finish before every car had finished");

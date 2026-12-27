@@ -212,6 +212,57 @@ namespace RoadsterRace.Room.Tests
             Assert.Contains(problems, p => p.StartsWith(problem, StringComparison.Ordinal));
         }
 
+        /// <summary>Review finding F2: what arrives may all be right while something that must arrive is missing.</summary>
+        [Theory]
+        [InlineData("press-result", 1, "no result of press 1 at tick")]
+        [InlineData("press-result too-late", 1, "press result too-late for press 1, which has its answer")]
+        [InlineData("press-result too-late", 1, "no result of press 1 at tick")]
+        [InlineData("press-result tick", 1, "press result for press 1 at tick")]
+        [InlineData("press-result twice", 1, "press result for press 1 at tick")]
+        [InlineData("checkpoint", int.MaxValue, "no checkpoint for tick 600")]
+        [InlineData("checksum", int.MaxValue, "no checksum for ticks 30 to ")]
+        [InlineData("checkpoint", 1, "no checkpoint for tick 300")]
+        [InlineData("checksum", 1, "no checksum for tick 30")]
+        [InlineData("relay own", 1, "no answer to press 1")]
+        public void NoticesWhatNeverArrived(string what, int times, string problem)
+        {
+            int changed = 0;
+            var race = new VirtualRace(Two);
+            race.Tamper = (bot, m) =>
+            {
+                if (bot != 0 || changed >= times || (string)m["t"] != what.Split(' ')[0] || what == "relay own" && (int)m["seat"] != 0) return m;
+                changed++;
+                switch (what)
+                {
+                    case "press-result too-late": m["outcome"] = "too-late"; return m;
+                    case "press-result tick": m["tick"] = (long)m["tick"] + 1; return m;
+                    case "press-result twice": race.Bots[0].Receive(Utf8(m), race.Now); return m;
+                    default: return null;
+                }
+            };
+            race.Run();
+            var problems = race.Verify(out _, out _);
+            Assert.InRange(changed, 1, times);
+            Assert.Contains(problems, p => p.StartsWith(problem, StringComparison.Ordinal));
+        }
+
+        /// <summary>A connection that broke has no last message to count up to, but whatever came shows what must have come before it.</summary>
+        [Fact]
+        public void NoticesWhatIsMissingBeforeAndAfterAReconnect()
+        {
+            foreach (bool after in new[] { false, true })
+            {
+                var race = new VirtualRace(Two);
+                race.Tamper = (bot, m) => bot == 1 && (string)m["t"] == "checksum" && (long)m["tick"] == (after ? 420 : 270) ? null : m;
+                race.Run(320);
+                race.Drop(1);
+                for (int i = 0; i < 10; i++) race.Step();
+                race.Return(1);
+                race.Run();
+                Assert.Equal(after ? "no checksum for tick 420" : "no checksum for tick 270", Assert.Single(race.Verify(out _, out _)));
+            }
+        }
+
         [Fact]
         public void ABadBootstrapIsNeverPlayedAndItsReplacementIs()
         {

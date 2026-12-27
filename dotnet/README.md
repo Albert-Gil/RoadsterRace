@@ -254,7 +254,7 @@ Invoke-RestMethod http://127.0.0.1:2568/stats | ConvertTo-Json -Depth 5
 - **Other circuits** run only through `RaceServer.Open`, which is `internal`: for tests and the NET-03.1.5 measurements.
 
 **Bots.** [`BotClient`](RoadsterRace.Bots/BotClient.cs) keeps the client rules the server relies on: pings, the lead, sequences, and checking a `start` or checkpoint before using it. It does not simulate during the race; the
-rewinding client is NET-03.2. Afterwards [`Replay`](RoadsterRace.Bots/Replay.cs) plays every connection's race again and compares each checksum, checkpoint, press result and the standings. The bots have their own JSON code, so
+rewinding client is NET-03.2. Afterwards [`Replay`](RoadsterRace.Bots/Replay.cs) plays every connection's race again and compares each checksum, checkpoint, press result and the standings, and reports any that never came. The bots have their own JSON code, so
 an error on one side cannot hide on the other. The race mix is in [`Program.cs`](RoadsterRace.Bots/Program.cs); a run that missed part of it also fails.
 
 **Tests.** Where results must be exact, the test runs the boundaries itself, over real sockets, so nothing depends on the machine's speed. One test plays four races in real time.

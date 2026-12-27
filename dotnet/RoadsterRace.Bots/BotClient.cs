@@ -124,12 +124,13 @@ namespace RoadsterRace.Bots
                     pongs++;
                     break;
                 case Reject m: Problems.Add($"rejected: {m.Reason} {m.Detail}"); break;
-                case Relay m when m.Seat == Identity.Seat && unanswered.Remove(m.Sequence, out long stamped):
+                case Relay m when m.Seat == Identity.Seat && Answered(m.Sequence, out long stamped):
                     if (m.Tick == stamped) OnTime++; else { Retimed++; Estimate(now); }
                     Current.Events.Add(m);
                     break;
                 case PressResult m when m.Outcome != Outcome.Fired && m.Outcome != Outcome.Recharging && m.Outcome != Outcome.Unavailable:
-                    if (unanswered.Remove(m.Sequence)) Refused[m.Outcome] = Refused.GetValueOrDefault(m.Outcome) + 1;
+                    if (Answered(m.Sequence, out _)) Refused[m.Outcome] = Refused.GetValueOrDefault(m.Outcome) + 1;
+                    else Problems.Add($"press result {m.Outcome} for press {m.Sequence}, which has its answer");
                     Estimate(now);
                     break;
                 case Finish m:
@@ -140,6 +141,22 @@ namespace RoadsterRace.Bots
                     break;
                 default: if (live) Current.Events.Add(message); break;
             }
+        }
+
+        /// <summary>
+        /// A press gets its answer, a relay or a refusal. The server judges a connection's presses in order (section 6), so an
+        /// earlier one without an answer will never get it.
+        /// </summary>
+        private bool Answered(long answered, out long stamped)
+        {
+            if (!unanswered.Remove(answered, out stamped)) return false;
+            foreach (long earlier in unanswered.Keys.Where(k => k < answered).ToArray())
+            {
+                Problems.Add($"no answer to press {earlier}");
+                unanswered.Remove(earlier);
+                lost++;
+            }
+            return true;
         }
 
         private void TakeStart(Start m)
