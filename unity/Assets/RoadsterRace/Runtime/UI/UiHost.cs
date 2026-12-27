@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
@@ -206,6 +207,7 @@ namespace RoadsterRace.Runtime.UI
 
         private void Arrive(GamePhase from)
         {
+            Keep(_phase is GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused);
             // A race has its own copy of the line and draws it itself, so the turn, and with it the circuit, is let go when one begins.
             if (_phase == GamePhase.Countdown || !OnCourse) Drawing = null;
             if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) _scene.DrawLine(null,null);
@@ -268,8 +270,32 @@ namespace RoadsterRace.Runtime.UI
             Record(animate);
         }
 
+        // Closed pages stay in memory while a race runs. A collection in the race would find them otherwise, and UI Toolkit allocates for
+        // every element that it takes back (U3.2.8.b.6). Collecting them in the countdown instead takes frames of over 16.7 ms.
+        private readonly List<WeakReference> _closed = new List<WeakReference>();
+        private readonly List<object> _kept = new List<object>();
+        private bool _keeping;
+
+        private void Closed(VisualElement element)
+        {
+            _closed.RemoveAll(old => !old.IsAlive);
+            _closed.Add(new WeakReference(element));
+            if (_keeping) _kept.Add(element);
+        }
+
+        private void Keep(bool on)
+        {
+            if (on == _keeping) return;
+            _keeping = on;
+            _kept.Clear();
+            if (!on) return;
+            // Also those from before the last race that nothing has collected yet.
+            foreach (var old in _closed) if (old.Target is object alive) _kept.Add(alive);
+        }
+
         private void Lay()
         {
+            foreach (var child in _root.Children()) Closed(child);
             _camera.cullingMask = Page != null && Page.Covers ? 0 : _everything;
             _frame = Frame();
             _panel.scale = _frame.Scale;
@@ -374,7 +400,9 @@ namespace RoadsterRace.Runtime.UI
 
         // ---- Warm-up
 
-        private const int LettersAtOnce = 12, RehearsedFrames = 60;
+        // More letters, words and lines than any text of a race.
+        private const string LongText = Letters + "\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16";
+        private const int LettersAtOnce = 12, TextsAtOnce = 96, RehearsedFrames = 60;
         // Everything a race page can say, and the rest of the keyboard for the names of the drivers.
         private const string Letters = "0123456789.:/#+-– ·…’ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,;!?'&()";
 
@@ -409,6 +437,7 @@ namespace RoadsterRace.Runtime.UI
             Rehearsing = null;
             _rehearsedPage?.Close();
             _rehearsedPage = null;
+            if (_unseen != null) Closed(_unseen);
             _unseen?.RemoveFromHierarchy();
             _unseen = null;
             if (_camera && Page != null && Page.Covers) _camera.cullingMask = 0;
@@ -437,6 +466,19 @@ namespace RoadsterRace.Runtime.UI
                     yield return null;
                 }
             }
+
+            // Unity writes texts on all its worker threads, and each keeps buffers that grow with the longest text it has had. Enough long
+            // ones at once give every worker its share now, or it would grow them in a race (U3.2.8.b.6).
+            var wall = new VisualElement { pickingMode = PickingMode.Ignore };
+            for (int i = 0; i < TextsAtOnce; i++) wall.Add(new Label(LongText) { pickingMode = PickingMode.Ignore, enableRichText = false });
+            _unseen.Add(wall);
+            for (int i = 0; i < 6; i++)
+            {
+                wall.Query().ForEach(element => element.MarkDirtyRepaint());
+                yield return null;
+            }
+            Closed(wall);
+            wall.RemoveFromHierarchy();
 
             _rehearsedPage = new RacePage(session);
             _rehearsedPage.Open(this,_unseen,Frame());

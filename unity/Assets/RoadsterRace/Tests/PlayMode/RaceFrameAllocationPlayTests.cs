@@ -1,10 +1,17 @@
 #if UNITY_EDITOR
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Runtime;
+using Unity.Collections;
+using Unity.Jobs;
 using UnityEditor.Profiling;
 using UnityEditorInternal;
 using UnityEngine;
@@ -15,53 +22,149 @@ using Phase = UnityEngine.InputSystem.TouchPhase;
 namespace RoadsterRace.Tests.PlayMode
 {
     /// <summary>
-    /// The gate of U3.2.7 (Q216 A), read from the Unity Profiler: after one race no frame of a race allocates managed memory. Whole
-    /// frames of the app, from the countdown to the finish: four cars, the race page, the follow camera, sound, effects, and fingers on
-    /// both pads and on the course. Every allocation of every thread is read with its call stack. Editor evidence: an iPhone runs the
-    /// same C# through IL2CPP.
+    /// The gate of U3.2.7 (Q216 A) in the form of review finding B4: after one race no frame of a race allocates managed memory, on any
+    /// thread. Whole frames of the app with four cars, the race page, the follow camera, sound, effects, fingers on both pads and on the
+    /// course, and a garbage collection in the middle. Every tick has to be found in the Unity Profiler, and every frame carries an
+    /// allocation of the test, so that a frame that was not read cannot pass. Editor evidence: an iPhone runs the same C# through IL2CPP.
     /// </summary>
     public sealed class RaceFrameAllocationPlayTests : UiPlay
     {
-        // The test runs inside the player loop. The recorder is the diagnostics of a test build (Q216 A does not count them).
-        private static readonly string[] NotTheRace = { "TestRunner","DiagnosticsRecorder.Update" };
-        private const int Batch = 100;
+        private const int Batch = 100, Tag = 1;
         private const string Main = "Main Thread";
+        private static readonly Guid Id = new Guid("5d0f3c1e-6c0b-4b51-9f3e-0b328b600001");
 
-        private sealed class Leak : MonoBehaviour
+        private const string Pools = "Gen2GcCallback";
+        /// <summary>What may allocate during a race, each with its reason. Everything else counts, also what has no name.</summary>
+        private static readonly (string Name, string Reason)[] Named =
+        {
+            ("Plant","the control of this test"),
+            ("TestRunner","the test runs inside the player loop"),
+            ("UnfocusedEvents","a helper of the tests"),
+            ("DiagnosticsRecorder","the recorder of a test build (Q216 A)"),
+            ("DebugUpdater","the render pipeline's debug menu, in the Editor and test builds only"),
+            (Pools,"the array pools of .NET tidy up on the finalizer thread after a collection, and this test forces one"),
+            ("Unity.Pipeline","the Editor package that lets the command line drive the Editor"),
+        };
+
+        /// <summary>One frame of the player loop, as the app saw it.</summary>
+        private struct Seen
+        {
+            public GamePhase Before, After;
+            public int TickBefore, Tick;
+            public bool Ran => Tick != TickBefore;
+        }
+
+        /// <summary>Marks every frame for the profiler and allocates a little in it.</summary>
+        [DefaultExecutionOrder(-32000)]
+        private sealed class Plant : MonoBehaviour
         {
             public static byte[] Kept;
-            public int Bytes;
+            public BootstrapInfo App;
+            public readonly List<Seen> Frames = new List<Seen>(20000);
+            public bool Elsewhere;
+            private NativeArray<int> _mark;
+            private Seen _now;
+            private JobHandle _job;
+
+            private struct Job : IJob
+            {
+                public void Execute() => OnAWorker();
+            }
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            private static void OnAWorker() => Kept = new byte[3000];
+
+            private int Tick => App.Race.Session?.Tick ?? -1;
+            private void Awake() => _mark = new NativeArray<int>(1,Allocator.Persistent);
+
+            private void OnDestroy()
+            {
+                _job.Complete();
+                _mark.Dispose();
+            }
+
             private void Update()
             {
-                if (Bytes > 0) Kept = new byte[Bytes];
-                Bytes = 0;
+                _now.Before = App.Flow.Current;
+                _now.TickBefore = Tick;
+                Kept = new byte[8];
+                _job.Complete();
+                if (!Elsewhere) return;
+                Elsewhere = false;
+                _job = new Job().Schedule();
+                JobHandle.ScheduleBatchedJobs();
+                // Complete would run it here if no worker had taken it.
+                while (!_job.IsCompleted) System.Threading.Thread.Yield();
+            }
+
+            private void LateUpdate()
+            {
+                _now.After = App.Flow.Current;
+                _now.Tick = Tick;
+                _mark[0] = Frames.Count;
+                Frames.Add(_now);
+                Profiler.EmitFrameMetaData(Id,Tag,_mark);
             }
         }
 
-        private readonly Dictionary<string, (long Bytes, int Times)> _found = new Dictionary<string, (long, int)>();
+        private readonly struct Found
+        {
+            public readonly int Frame;
+            public readonly long Bytes;
+            public readonly string At;
+            public Found(int frame, long bytes, string at) => (Frame,Bytes,At) = (frame,bytes,at);
+        }
+
+        private readonly List<Found> _found = new List<Found>();
+        private readonly HashSet<int> _read = new HashSet<int>();
         private readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
         private readonly List<ulong> _stack = new List<ulong>();
-        private int _frames;
+        private Plant _plant;
+        private int _next, _batches;
+
+        /// <summary>
+        /// The Editor's command line server writes a file every 15 s. The profiler cannot name all of what the timer behind it allocates, so
+        /// the timer rests meanwhile. A player has neither.
+        /// </summary>
+        private static void Heartbeat(bool on)
+        {
+            const BindingFlags any = BindingFlags.Static | BindingFlags.Instance | BindingFlags.NonPublic;
+            var publisher = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("Unity.Pipeline.PipelineDescriptorPublisher")).FirstOrDefault(t => t != null);
+            object file = publisher?.GetField("s_File",any)?.GetValue(null);
+            var timer = (System.Threading.Timer)file?.GetType().GetField("m_HeartbeatTimer",any)?.GetValue(file);
+            int period = on ? 15000 : System.Threading.Timeout.Infinite;
+            timer?.Change(period,period);
+            // The thread of the timers would still wake once for the old time. It does so now.
+            if (!on) new System.Threading.Timer(_ => { },null,0,System.Threading.Timeout.Infinite);
+        }
 
         [UnityTest, Timeout(900000)]
-        public IEnumerator ARaceFrameAllocatesNothing()
+        public IEnumerator ARaceFrameAllocatesNothing([Values(false,true)] bool reader)
         {
             Ui.Settings.FollowCamera = true;
+            if (reader) yield return ReaderOn();
             yield return OpenRace();
-            yield return Drive(null);
+            yield return Drive();
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
-            yield return Tap("Restart with the same lines");
-            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the measured race");
-            yield return Frames(3);
 
-            var leak = App.gameObject.AddComponent<Leak>();
+            Heartbeat(false);
+            _found.Clear();
+            _read.Clear();
+            _next = _batches = 0;
+            _plant = App.gameObject.AddComponent<Plant>();
+            _plant.App = App;
             ProfilerDriver.profileEditor = false;
             ProfilerDriver.ClearAllFrames();
             Profiler.enableAllocationCallstacks = true;
             ProfilerDriver.enabled = Profiler.enabled = true;
             try
             {
-                yield return Drive(leak);
+                yield return Frames(3);
+                // From here on every frame is read, so the first one of the countdown is among them.
+                yield return Tap("Restart with the same lines");
+                yield return Until(() => App.Flow.Current is GamePhase.Countdown or GamePhase.Racing,"the measured race");
+                yield return Drive();
+                yield return Collect();
             }
             finally
             {
@@ -69,28 +172,60 @@ namespace RoadsterRace.Tests.PlayMode
                 ProfilerDriver.ClearAllFrames();
             }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
-
-            string control = _found.Keys.SingleOrDefault(k => k.StartsWith(Main) && k.Contains("Leak.Update"));
-            Assert.IsNotNull(control,"a deliberate allocation is found");
-            Assert.AreEqual(1,_found[control].Times);
-            Assert.GreaterOrEqual(_found[control].Bytes,1000);
-            _found.Remove(control);
-            // Other threads: the Editor's own work, as long as nothing of the app is in it.
-            bool Counts(string at) => at.StartsWith(Main) ? !NotTheRace.Any(at.Contains) : at.Contains("RoadsterRace");
-            long Bytes(System.Func<string, bool> of) => _found.Where(f => of(f.Key)).Sum(f => f.Value.Bytes);
-            Debug.Log($"[U3.2.7] {_frames} frames of a race: {Bytes(Counts)} bytes. Not counted: {string.Join(", ",NotTheRace.Select(n => $"{n} {Bytes(k => k.StartsWith(Main) && k.Contains(n))}"))}, "
-                + $"other threads of the Editor {Bytes(k => !k.StartsWith(Main))}");
-            Assert.Greater(_frames,1200);
-            Assert.IsEmpty(_found.Where(f => Counts(f.Key)).Select(f => $"{f.Value.Bytes} bytes, {f.Value.Times} times: {f.Key}"));
+            Judge(reader);
         }
 
-        // One race to its end, with everything a player does; measured when there is a leak to find.
-        private IEnumerator Drive(Leak leak)
+        private void Judge(bool reader)
+        {
+            var frames = _plant.Frames;
+            bool Racing(int i) => frames[i].Before == GamePhase.Racing && frames[i].After == GamePhase.Racing;
+            bool Counting(int i) => frames[i].Before == GamePhase.Countdown && frames[i].After == GamePhase.Countdown;
+            // The race begins in one frame and ends in another. The last one also closes the page and opens the results: only its tick counts.
+            int start = frames.FindIndex(f => f.Before == GamePhase.Countdown && f.After == GamePhase.Racing);
+            int end = frames.FindIndex(f => f.Before == GamePhase.Racing && f.After == GamePhase.Results);
+            int first = frames.FindIndex(f => f.After == GamePhase.Countdown);
+            Assert.IsTrue(first >= 0 && first < start && start < end,$"{first} {start} {end}");
+
+            // Every tick: one after the other without a gap, each in a frame that the profiler gave us.
+            int tick = 0;
+            var missed = new List<string>();
+            for (int i = first; i <= end; i++)
+            {
+                if (_read.Contains(i)) { if (frames[i].Ran && i > first) { Assert.AreEqual(tick,frames[i].TickBefore); tick = frames[i].Tick; } continue; }
+                // While the test reads, the race stands still.
+                if (frames[i].Ran || !(Racing(i) || Counting(i))) missed.Add($"frame {i}, tick {frames[i].Tick}");
+            }
+            Assert.IsEmpty(missed,missed.Count + " frames were not read");
+            Assert.AreEqual(App.Race.Session.Tick,tick,"every tick was read");
+
+            // The control is found in every frame, and on a worker once in every batch.
+            var plants = _found.Where(f => f.At.Contains("Plant.Update") && f.At.StartsWith(Main)).Select(f => f.Frame).ToHashSet();
+            // The profiler is switched on in the middle of a frame, but never in one with a tick.
+            Assert.IsEmpty(Enumerable.Range(first,end-first+1).Where(i => frames[i].Ran && !plants.Contains(i)),"frames whose own allocation was not found");
+            int elsewhere = _found.Count(f => !f.At.StartsWith(Main) && f.Bytes > 3000 && f.At.Contains("Plant.OnAWorker"));
+            Assert.AreEqual(_batches,elsewhere,"allocations on a worker thread");
+
+            string Source(Found f) => Named.Select(n => n.Name).FirstOrDefault(n => f.At.Contains(n) && (n != Pools || f.At.StartsWith("Finalizer: ")));
+            bool InRace(Found f) => f.Frame >= start && f.Frame < end || f.Frame == end && f.At.Contains("RaceSession.Advance");
+            var race = _found.Where(InRace).ToArray();
+            string List(IEnumerable<Found> of) => string.Join("\n",of.GroupBy(f => f.At).OrderByDescending(g => g.Sum(f => f.Bytes))
+                .Select(g => $"  {g.Sum(f => f.Bytes)} bytes, {g.Count()} times, ticks {string.Join(" ",g.Select(f => frames[f.Frame].Tick).Distinct().Take(6))}: {g.Key}"));
+            var guilty = race.Where(f => Source(f) == null).ToArray();
+            var countdown = _found.Where(f => f.Frame > first && f.Frame < start && Source(f) == null).ToArray();
+            Debug.Log($"[U3.2.8.b.6] reader {reader}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
+                + $"Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
+                + string.Join(", ",Named.Select(n => $"{n.Name} {race.Where(f => Source(f) == n.Name).Sum(f => f.Bytes)}"))
+                + $". Countdown after its first frame, not part of the gate: {countdown.Sum(f => f.Bytes)} bytes in {countdown.Length} pieces\n{List(countdown)}\nRACING\n{List(guilty)}\nLEFT OUT\n{List(race.Where(f => Source(f) != null && !f.At.Contains("Plant")))}");
+            Assert.IsEmpty(guilty,$"{guilty.Sum(f => f.Bytes)} bytes while racing\n" + List(guilty));
+        }
+
+        // One race to its end, with everything a player does; read in batches when there is something to measure.
+        private IEnumerator Drive()
         {
             var frame = Ui.Frame();
             Vector2 middle = frame.Screen/2, apart = new Vector2(frame.Screen.x*.1f,0);
             var pads = App.Race.Pads;
-            int next = 0;
+            Time.captureDeltaTime = 1/60f;
             for (int i = 0; App.Flow.Current is GamePhase.Countdown or GamePhase.Racing && i < 20000; i++)
             {
                 int beat = i%300;
@@ -102,43 +237,74 @@ namespace RoadsterRace.Tests.PlayMode
                 if (beat == 201) Touch(4,Phase.Began,middle+apart);
                 if (beat > 201 && beat < 230) Touch(4,Phase.Moved,middle+apart*(1+(beat-201)*(i%600 < 300 ? .02f : -.02f)));
                 if (beat == 230) { Touch(3,Phase.Ended,middle); Touch(4,Phase.Ended,middle); }
-                if (leak && i == 250) leak.Bytes = 1000;
+                // What the Editor or iOS can do at any moment: whatever is left of closed pages is found now.
+                if (_plant && i == 900) GC.Collect();
                 yield return null;
-                if (!leak || i%Batch != Batch-1) continue;
-                // Off while the test reads, or it would measure itself. The profiler hands frames over a little later, and the race
-                // stands still meanwhile, so that no frame of it is missed.
-                float step = Time.captureDeltaTime;
-                Profiler.enabled = false;
-                Time.timeScale = 0;
-                yield return Frames(3);
-                int last = ProfilerDriver.lastFrameIndex;
-                for (int f = Mathf.Max(next,ProfilerDriver.firstFrameIndex); f <= last; f++) Read(f);
-                next = last+1;
-                Time.timeScale = 1;
-                Time.captureDeltaTime = step;
-                Profiler.enabled = true;
+                if (_plant && i%Batch == Batch-1) yield return Collect();
             }
+        }
+
+        /// <summary>Reads what the profiler has. The race stands still meanwhile, and the profiler is off, or it would measure the reading.</summary>
+        private IEnumerator Collect()
+        {
+            _plant.Elsewhere = true;
+            _batches++;
+            float step = Time.captureDeltaTime;
+            Time.timeScale = 0;
+            // The profiler hands frames over a little later.
+            yield return Frames(4);
+            Profiler.enabled = false;
+            yield return Frames(2);
+            int last = ProfilerDriver.lastFrameIndex;
+            for (int f = Mathf.Max(_next,ProfilerDriver.firstFrameIndex); f <= last; f++) Read(f);
+            _next = last+1;
+            Profiler.enabled = true;
             yield return Frames(3);
+            Time.timeScale = 1;
+            Time.captureDeltaTime = step;
         }
 
         private void Read(int index)
         {
+            int frame = -1;
             for (int thread = 0; ; thread++)
             {
                 using var view = ProfilerDriver.GetRawFrameDataView(index,thread);
                 if (!view.valid) return;
-                if (thread == 0) _frames++;
+                if (thread == 0)
+                {
+                    if (view.GetFrameMetaDataCount(Id,Tag) == 0) return;
+                    frame = view.GetFrameMetaData<int>(Id,Tag)[0];
+                    Assert.IsTrue(_read.Add(frame),"frame " + frame + " was read twice");
+                }
                 int marker = view.GetMarkerId("GC.Alloc");
                 for (int i = 0; i < view.sampleCount; i++)
                 {
                     if (view.GetSampleMarkerId(i) != marker) continue;
                     view.GetSampleCallstack(i,_stack);
-                    string at = view.threadName + ": " + string.Join(" < ",_stack.Select(a => Name(view,a)).Where(n => n != null));
-                    _found.TryGetValue(at,out var before);
-                    _found[at] = (before.Bytes+view.GetSampleMetadataAsLong(i,0),before.Times+1);
+                    string at = string.Join(" < ",_stack.Select(a => Name(view,a)).Where(n => n != null));
+                    if (at.Length == 0) at = "no name " + string.Join(" < ",_stack.Take(16).Select(a => { var m = view.ResolveMethodInfo(a); return a.ToString("x") + " " + m.methodName; }));
+                    _found.Add(new Found(frame,view.GetSampleMetadataAsLong(i,0),view.threadName + ": " + at));
                 }
             }
         }
+
+        // The profiler knows the methods of one of Mono's domains. The Editor has more, with the same finalizer thread.
+        private static string InAnyDomain(ulong at)
+        {
+            for (int id = 0; id < 64; id++)
+            {
+                var domain = mono_domain_get_by_id(id);
+                var info = domain == IntPtr.Zero ? IntPtr.Zero : mono_jit_info_table_find(domain,new IntPtr((long)at));
+                if (info != IntPtr.Zero) return $"domain {id}::{Marshal.PtrToStringAnsi(mono_method_full_name(mono_jit_info_get_method(info),false))}";
+            }
+            return null;
+        }
+
+        [DllImport("mono-2.0-bdwgc")] private static extern IntPtr mono_domain_get_by_id(int id);
+        [DllImport("mono-2.0-bdwgc")] private static extern IntPtr mono_jit_info_table_find(IntPtr domain, IntPtr at);
+        [DllImport("mono-2.0-bdwgc")] private static extern IntPtr mono_jit_info_get_method(IntPtr info);
+        [DllImport("mono-2.0-bdwgc")] private static extern IntPtr mono_method_full_name(IntPtr method, bool signature);
 
         // The C# methods only: looking up the engine's own takes seconds.
         private string Name(FrameDataView view, ulong at)
@@ -146,11 +312,16 @@ namespace RoadsterRace.Tests.PlayMode
             if (at > 0x7ff000000000) return null;
             if (_names.TryGetValue(at,out string name)) return name;
             name = view.ResolveMethodInfo(at).methodName;
-            return _names[at] = !string.IsNullOrEmpty(name) && name.Contains("::") ? name.Split('(')[0] : null;
+            if (string.IsNullOrEmpty(name)) name = InAnyDomain(at);
+            return _names[at] = name != null && name.Contains("::") ? name.Replace("(wrapper","[wrapper").Split('(')[0] : null;
         }
 
         [TearDown]
-        public void Restore() => Time.timeScale = 1;
+        public void Restore()
+        {
+            Time.timeScale = 1;
+            Heartbeat(true);
+        }
     }
 }
 #endif
