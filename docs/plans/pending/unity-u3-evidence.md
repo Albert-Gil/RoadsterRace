@@ -739,4 +739,29 @@ With two fingers on a page, the first one's press of a button is lost if the sec
 **The bake check.** The first try ended in a page-load timeout, six on a graphics-driver speed warning of Chrome that the tool counts as a problem; it then compares nothing. A read-only copy that ignores the warning found the same 40 meshes, 171,921 triangles and 162,421 vertices, but **8 of 11 pictures differ**, and `Venue.bytes`, which holds their check sums. The 8 are drawn by the browser. Most differ by 1 or 2 of 255 steps; `newport-island.png` in 60% of its values, by 1.4 on average and 50 at most.
 Nothing that feeds the check changed since it passed on `f2f8ad6e` the same day, so the browser draws differently now. Why is not known: Chrome's program folder is from 24 December, and drawing without the graphics card differs too. The build uses the committed files. **Owner, 2026-12-27:** accepted for build B. New [OI-29](../../OPEN_ISSUES.md), Graphics.
 
-**Not run:** hosted build, iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A).
+**Not run in these checks:** iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A). The hosted build followed, below.
+
+## U3.2.9 iPhone build B
+
+2026-12-27, Claude Code (Unity); the owner ran the export and the hosted build in his own window. Build commit `4d1a7eb2`. **IPA B exists and passed the build checks. Not yet installed on an iPhone.**
+
+| Step | Result |
+| --- | --- |
+| Export `hybrid-cgeyra4m`, first try, clean import | EditMode **212 of 212**, PlayMode **94 of 94**, none skipped or inconclusive. In it, `ARaceFrameAllocatesNothing` counted 0 bytes in both cases, and the stall test had no frame over 100 ms. The one allowed repeat was not used |
+| Archive | 315,068,762 bytes, SHA-256 `d09aee6a1d8452a893c8884db4c3de89c8a8704aa6ddce29c219ad64a1b86706` |
+| Hosted build, [run 52176695006](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52176695006) | `result: PASS`, 11 min 45 s, Xcode 26.6, iOS SDK 26.5. So the Reduce Motion call links on iOS for the first time |
+| IPA | 77,802,087 bytes, SHA-256 `3dd6ce638b7b408082e9a2a9877d90a37475ff4f7f0719468778d2167ac9af0b`; same value in `provenance.json` and on the owner's PC |
+| App | Build ID `unity-0.1.0-92951216`, `com.albertgil.roadsterrace.u1`, iOS 26.0 or later, ProMotion on, unsigned |
+
+**Both race cases alone** (Q270 A) ran on `74d0629f`. After it only documents changed; `unity/`, `dotnet/`, `src/` and `assets/` are the same in the build commit.
+
+### Two failed uploads before it: an expired certificate on the PC
+
+`probe_transfer.py` stopped twice at `stage=anonymous-denial`, once with the archive and once with the harmless text file. No workflow started, and both drafts were deleted.
+
+- **Cause:** Python refused the certificate of `api.github.com` ("certificate has expired", code 10), so the check that nobody can download the draft without a login never got an answer. The Windows store of the owner's account (`CurrentUser\CA`) still holds *ISRG Root X2 signed by ISRG Root X1*, expired 2025-09-15, SHA-1 `151682F5218C0A511C28F4060A73B9CA78CE9A53`. Python trusts what is in that store and prefers it to the valid one that GitHub sends.
+- **Proof:** a throwaway chain of the same shape gives the same error with the expired link and passes without it. In the owner's window all three GitHub addresses passed once this one certificate was ignored. For the first failure, which printed no reason, the same cause is very likely and not proven.
+- **Why only now:** the certificate that GitHub showed is from 26 December; the last hosted build was on 23 December. Not seen in Claude Code's own shell, where Avast signs these connections again with its own certificate.
+- **How the build ran:** the unchanged `probe_transfer.py`, started by a local helper that is not in the repository. It leaves out this one certificate and prints GitHub's answers. All certificate checks and the required 404 stayed on; both anonymous requests got 404 for the text file and for the archive. New [OI-30](../../OPEN_ISSUES.md) for a lasting fix.
+
+**Not run:** iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A).

@@ -885,7 +885,17 @@ deploy plugins or runtime server required.
 
 ### Owner iPhone session B (U3.2.10)
 
-**Wait for the build.** IPA B does not exist yet; the turn that builds it adds the download and hash check here. Then about 45 minutes on the iPhone 16 Pro Max.
+**The build is ready:** IPA B of `4d1a7eb2`, build ID `unity-0.1.0-92951216` ([record](../docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). It is on the owner's PC; the GitHub copy (run 52176695006) expires 2026-12-28 22:01 UTC. Check it:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$dir = "unity\Builds\u329-hosted\RoadsterRaceU1-4d1a7eb2"
+(Get-FileHash "$dir\RoadsterRaceU1-unsigned.ipa" -Algorithm SHA256).Hash.ToLower() -eq "3dd6ce638b7b408082e9a2a9877d90a37475ff4f7f0719468778d2167ac9af0b"
+Get-Content "$dir\evidence.txt" -Tail 1
+explorer $dir
+```
+
+It must print `True` and `result: PASS`. Install it with Sideloadly as in the [U1.2 owner gate](#owner-gate-mac-build-and-sideloadly-install-u12), over the app that is there. Then about 45 minutes on the iPhone 16 Pro Max.
 **Before:** at least 60% battery, unplugged, Low Power Mode off, VoiceOver off, sound on. Set the Accessibility Shortcut to VoiceOver (three clicks of the side button).
 
 **Part 1 · Three cold starts.** Three times: force-quit the app, wait ten seconds, open it, **do not touch it for 20 seconds**. Then **Settings › Test scene › Stats › Export JSON › Save to Files › iCloud Drive › Downloads**.
@@ -1056,6 +1066,8 @@ download was not confirmed, it cancels a run that is still active and waits for 
 unconfirmed ends with `FAIL stage=exchange-cleanup`. After interruption or cleanup failure, check the printed IDs and remove
 only that unpublished draft and its run's `receiver.pub` and `delivery.sealed` artifacts. Drafts have no
 automatic cleanup here. The exchange artifacts have a one-day retention limit.
+
+`FAIL stage=anonymous-denial` before any workflow run can come from an expired certificate in Windows ([OI-30](../docs/OPEN_ISSUES.md)).
 
 A successful download only confirms transfer. Check the printed run ID for the build result. Xcode runs
 Release for an unsigned iPhoneOS device with a restricted environment. The build verifies the bundle ID,

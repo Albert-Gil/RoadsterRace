@@ -126,7 +126,7 @@ not yet built are not shown.
 | U3.2.8.b.13 | P1 · S | UX/UI · Opus-H | [Results ignore touches for the first 0.5 s](#follow-ups-u328b13-and-14) (OI-26, Q267 A), before IPA B. | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
 | U3.2.8.b.14 | P2 · S | Unity · Opus-XH | [Explain the unreliable memory test of the car effects](#follow-ups-u328b13-and-14) (OI-24). **Done 2026-12-27 (`74d0629f`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
 | U3.2.8.b.15 | P2 · S | Unity · Opus-XH | [Make the race allocation test reliable](#follow-ups-u328b13-and-14) (OI-27). **Done 2026-12-27 (`a0cf9cc1`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
-| U3.2.9 | P0 · S | Unity · Opus-H | After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13, .15 and .14](#follow-ups-u328b13-and-14): integrate, re-verify the fixes together, build a switch (**done** in `f2f8ad6e`) in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus, the race allocation test also alone, both cases, 0 bytes (Q270 A), and the [rule for the known unreliable tests](#known-unreliable-tests-build-b-only-q268-a); IPA evidence `result: PASS` | – | U3.2.8.b.1 to .13, .15; .14 done or recorded as not found |
+| U3.2.9 | P0 · S | Unity · Opus-H | **Done 2026-12-27: IPA B is built from `4d1a7eb2`, `result: PASS` ([evidence](unity-u3-evidence.md#u329-iphone-build-b)).** After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13, .15 and .14](#follow-ups-u328b13-and-14): integrate, re-verify the fixes together, build a switch (**done** in `f2f8ad6e`) in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus, the race allocation test also alone, both cases, 0 bytes (Q270 A), and the [rule for the known unreliable tests](#known-unreliable-tests-build-b-only-q268-a); IPA evidence `result: PASS` | – | U3.2.8.b.1 to .13, .15; .14 done or recorded as not found |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
 #### Carried into U3.2.7
@@ -349,7 +349,7 @@ In the turn's own full runs before the export, Q268 A still holds for the same t
 
 Any other failure stops the build and returns to the owner. The rule ends with IPA B.
 
-**Two exceptions, build B only (owner, 2026-12-27; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)):** the bake `--check` of Newport may fail (OI-29), and three quiet runs of case `False` with 0 bytes stand in for one with 48 bytes (OI-27). Neither changes a test or the export script.
+**Two exceptions, build B only (owner, 2026-12-27; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)):** the bake `--check` of Newport may fail (OI-29), and three quiet runs of case `False` with 0 bytes stand in for one with 48 bytes (OI-27). Neither changes a test or the export script. **The rule ended with IPA B on 2026-12-27;** the repeat of the export was not needed.
 
 ### Visual acceptance
 
