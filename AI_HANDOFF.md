@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (UX/UI) | 2026-12-27 | [Row 1](docs/plans/PROGRESS.md#next-queue): U3.2.8.b.13, the results ignore touches for their first 0.5 s (OI-26) | `unity/Assets/RoadsterRace/Runtime/UI/ResultsPage.cs`, `Tests/PlayMode/` (`SoloRacePlayTests.cs`, `UiPlay.cs`), `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md` (OI-26), this file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
