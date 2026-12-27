@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | U3.3.1, U3.3.2, U3.3.3: logic of Time Trial, tournaments with saves and medals, multiplayer and tutorial; no screens. Session B may go on beside it (Q265 A) | `unity/Assets/RoadsterRace/Game/TimeTrial/**`, `Game/Tournament/**`, `Game/Progression/**`, `Game/Saves/**`, `Game/Session/**`, `Game/Tutorial/**`, `Core/Host/RaceSession.cs`, `dotnet/RoadsterRace.Game.Tests/**`, `docs/plans/pending/unity-u3-evidence.md`, `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-28 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-28 — Claude Code (Unity) — Time Trial, tournaments, multiplayer and tutorial: the logic is done
+
+- **Commits.** Claim `bc98248f` on `7844c8f3`; `b400800d` (U3.3.1), `86e88b15` (U3.3.2), `fccbe97d` (U3.3.3), `994379e2` records; then this release (all `[skip ci]`).
+- **Completed.** All web cases, championship cases and stored races of the three rows match ([evidence](docs/plans/pending/unity-u3-evidence.md#u331-to-u333-time-trial-tournaments-multiplayer-and-tutorial-without-screens)). 19 planted faults, all caught. Logic without screens: **the app does not use it yet, and there is no iPhone evidence.**
+- **Approved with the plan.** `Core/Host/RaceSession.cs` can freeze a race after a tick. Two differences from the web: a best lap is stored when the race ends or pauses, and loading a tournament awards a missed cup badge.
+- **Checks run.** .NET 381 passed, 1 skipped; EditMode 212 of 212; 80 of 80 recorded races; `git diff --check` (only Unity's own spaces in folder `.meta` files). **Failed:** PlayMode 93 of 94, the owner's full run: `ARaceFrameAllocatesNothing(False)` counted 48 bytes, then 0 alone. **Not run:** iPhone, VoiceOver, browser, duel, legacy; `pnpm` (Q200 A).
+- **Owner, 2026-12-28, for this turn only; the PM enters it in the decision log (next free number Q275, with those of build B):** that one failure is accepted.
+- **For the PM.** (1) **Before IPA C:** a Unity item that finds the source of the 48 bytes ([OI-27](docs/plans/pending/unity-u3-evidence.md#the-48-bytes-again-oi-27)); it can stop the export. (2) **Before U3.3.4:** no row connects this logic to the running app. (3) No row draws the ghost car. (4) U3.5.1: medals must not be stored during a race ([details](docs/plans/pending/unity-u3-evidence.md#for-the-pm)). Still open: OI-24, OI-29, and OI-30 before IPA C.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Deployment.** None: `[skip ci]`, nothing under `src/`, `assets/` or `server/`.
+- **Unresolved.** OI-24 to OI-30.
+- **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210), planned for today; its defects go first. Then the PM.
 
 ### 2026-12-27 — Claude Code (Unity) — iPhone build B is built; both memory tests are corrected
 
