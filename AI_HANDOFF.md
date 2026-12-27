@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-27 | [Row 1](docs/plans/PROGRESS.md#next-queue): U3.2.8.b.13, the results ignore touches for their first 0.5 s (OI-26) | `unity/Assets/RoadsterRace/Runtime/UI/ResultsPage.cs`, `Tests/PlayMode/` (`SoloRacePlayTests.cs`, `UiPlay.cs`), `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md` (OI-26), this file |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (UX/UI) — Late pad taps no longer restart the race, PlayMode 91 of 92
+
+- **Commits.** Claim `af1fa070` on `809799b1`; `f8e1cd8a` (U3.2.8.b.13); `272bf72c` records; then this release.
+- **Completed.** Row 1. The results page ignores touches that begin in its first 0.5 s, also when they are lifted later. The layout is unchanged. [Evidence](docs/plans/pending/unity-u3-evidence.md#u328b13-the-results-ignore-early-touches): 11 new test cases; the old page and two planted faults fail them.
+- **Failed test, open: new OI-27.** `ARaceFrameAllocatesNothing(False)` failed in the full PlayMode run (959 bytes, UI Toolkit clearing a closed page) and passed in a run of its own right after (0 bytes, 2 of 2). Probably the known weakness of this test after other tests; that this fix has no part in it is not proven. The owner approved the push with it recorded.
+- **For the PM, before U3.2.9.** (1) **OI-27 can stop build B:** the [Q268 A rule](docs/plans/pending/unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a) does not name this test. Ask the owner to add it, if it passes alone, or give the Unity role an item. (2) Queue row 1 can be closed. (3) Two fingers on a menu: the first one's press can be lost, with and without this fix ([record](docs/plans/pending/unity-u3-evidence.md#found-on-the-way-two-fingers-on-a-menu)); decide whether it becomes an issue.
+- **For session B.** Tap a pad as the race ends: the results must stay, and half a second must not feel slow. The row of OI-26 is deleted when that is confirmed.
+- **VoiceOver.** An activation works at once, also in the half second. Not tried on an iPhone.
+- **Checks run.** EditMode 211 of 211; PlayMode 91 of 92, run by the owner because Claude Code had stopped its own run for lack of memory; `git diff --check`; pictures before and after in `artifacts/ui-u328b13/` (this PC only). **Not run:** `pnpm`, .NET (Q200 A), iPhone, VoiceOver, iOS export, clean import, browser, duel, legacy.
+- **Skills used.** `unity:using-unity` (index), `unity-cli` (test runs), `unity-pipeline`, `create-ui` (neither changed the design).
+- **Deployment.** None: only `unity/Assets/**`, `docs/**` and this file.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-27. NET-03.1.6 F1 to F5.
+- **Next action.** The PM settles OI-27 and updates the [queue](docs/plans/PROGRESS.md#next-queue), so that U3.2.9 can start: `claude --agent pm`.
 
 ### 2026-12-27 — Claude Code (PM) — Twelve fixes closed, one more before iPhone build B
 
