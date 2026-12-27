@@ -321,16 +321,69 @@ namespace RoadsterRace.Tests.PlayMode
             }
         }
 
+        /// <summary>U3.2.8.b.4: the drawing is let go when the race begins, however the player goes on, and the race does not need it.</summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator ARaceKeepsNoDrawing()
+        {
+            var kept = new List<string>();
+            void Look(string where)
+            {
+                if (Ui.Drawing != null) kept.Add(where);
+            }
+            yield return OpenPreview();
+            Assert.IsNotNull(Ui.Drawing);
+            var line = Ui.Drawing.Route;
+            Ui.RaceThisLine();
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            yield return null;
+            Look("countdown");
+            Assert.AreSame(line,App.Race.Session.Plan.Routes[0],"the race has the line");
+            yield return Racing();
+            Look("race");
+
+            // Turning the phone still pauses the race and fits the circuit into the new screen.
+            var measured = Ui.Frame;
+            var other = Screens().First(s => s.Frame.Landscape != measured().Landscape).Frame;
+            var before = Ui.Circuit.Camera.View.Frame;
+            Ui.Frame = () => other;
+            yield return Frames(3);
+            Assert.AreEqual("paused",Ui.Page.Name);
+            Assert.AreNotSame(before,Ui.Circuit.Camera.View.Frame,"fitted again");
+            Look("pause");
+            Ui.Frame = measured;
+            yield return Frames(3);
+            Assert.IsTrue(App.Race.Resume());
+            yield return Racing();
+            yield return Finish();
+            Look("results");
+            for (int i = 0; i < 3; i++)
+            {
+                var last = App.Race.Session;
+                Assert.IsTrue(App.Race.Restart());
+                yield return Until(() => App.Race.Session != last && App.Flow.Current == GamePhase.Countdown,"the race again");
+                yield return Frames(3);
+                Look("countdown after restart " + i);
+                App.SendMessage("OnApplicationPause",true);
+                App.SendMessage("OnApplicationPause",false);
+                yield return Frames(3);
+                Assert.AreEqual("paused",Ui.Page.Name);
+                Look("interruption " + i);
+            }
+            yield return Tap("Home");
+            Look("Home");
+            Assert.IsEmpty(kept);
+        }
+
         /// <summary>Home keeps neither the race nor the circuit, and going round again and again leaves nothing behind.</summary>
         [UnityTest, Timeout(400000)]
         public IEnumerator HomeLetsGoOfTheRaceAndTheCircuit()
         {
-            var kept = new List<WeakReference>();
+            List<WeakReference> races = new List<WeakReference>(), circuits = new List<WeakReference>();
             var counts = new List<string>();
             for (int round = 0; round < 4; round++)
             {
                 yield return OpenRace();
-                Remember(kept);
+                Remember(races,circuits);
                 yield return Finish();
                 yield return Tap("Home");
                 Time.captureDeltaTime = 0;
@@ -341,16 +394,18 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(counts[1],counts[2]);
             Assert.AreEqual(counts[2],counts[3]);
             for (int i = 0; i < 5; i++) { GC.Collect(); yield return null; }
-            // The collector may take a number on the stack for a reference, so one race may seem to live.
-            int living = kept.Count(k => k.IsAlive);
-            Assert.LessOrEqual(living,2,living + " of " + kept.Count + " races and circuits are still held");
+            // Nothing of the rounds before; the last one is asked for by itself.
+            for (int round = 0; round < 3; round++) Assert.IsFalse(circuits[round].IsAlive || races[round].IsAlive,"round " + (round+1) + " is still held");
+            for (int i = 0; i < 5; i++) { yield return null; GC.Collect(); GC.WaitForPendingFinalizers(); }
+            Assert.IsFalse(circuits[3].IsAlive,"the last circuit is still held");
+            Assert.IsFalse(races[3].IsAlive,"the last race is still held");
         }
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        private void Remember(List<WeakReference> kept)
+        private void Remember(List<WeakReference> races, List<WeakReference> circuits)
         {
-            kept.Add(new WeakReference(App.Race.Session));
-            kept.Add(new WeakReference(Ui.Circuit));
+            races.Add(new WeakReference(App.Race.Session));
+            circuits.Add(new WeakReference(Ui.Circuit));
         }
 
         private static string Living() => string.Join(" ",new[] { typeof(GameObject),typeof(Mesh),typeof(Material),typeof(AudioClip),typeof(RenderTexture) }

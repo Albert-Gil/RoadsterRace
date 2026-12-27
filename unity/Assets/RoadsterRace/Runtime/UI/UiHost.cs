@@ -77,6 +77,7 @@ namespace RoadsterRace.Runtime.UI
         public bool Sound => !_sound.Muted;
         /// <summary>The circuit for drawing and racing, or null until it is read and, for the first race, rehearsed.</summary>
         public RaceCircuit Circuit { get; private set; }
+        /// <summary>The line that is being drawn or was just accepted; null from the countdown on and wherever there is no circuit.</summary>
         public DrawingTurn Drawing { get; private set; }
         public RaceNotices Notices { get; } = new RaceNotices();
         /// <summary>The player, then the CPU drivers, in the order of the cars.</summary>
@@ -205,7 +206,9 @@ namespace RoadsterRace.Runtime.UI
 
         private void Arrive(GamePhase from)
         {
-            if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) { Drawing = null; _scene.DrawLine(null,null); }
+            // A race has its own copy of the line and draws it itself, so the turn, and with it the circuit, is let go when one begins.
+            if (_phase == GamePhase.Countdown || !OnCourse) Drawing = null;
+            if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) _scene.DrawLine(null,null);
             // The test scene has a graphics button of its own.
             if (from == GamePhase.Diagnostics) _scene.Render(_graphics.Level);
             if (from == GamePhase.Racing) KeepZoom();
