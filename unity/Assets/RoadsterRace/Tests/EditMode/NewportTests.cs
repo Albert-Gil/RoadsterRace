@@ -130,12 +130,12 @@ namespace RoadsterRace.Tests.EditMode
                 Assert.AreEqual(Control.Corpus,layout.Hit(corpus.center,true));
                 Assert.AreNotEqual(Control.Corpus,layout.Hit(corpus.center,false));
                 Assert.GreaterOrEqual(corpus.height,44*scale);
-                // U3.2.5: the way back to Home sits under it.
+                // U3.2.5: the way back to Home sits under it. U3.2.9: the MSAA switch, beside the tier or under Home.
+                foreach (Control key in new[] { Control.Home,Control.Msaa })
                 {
-                    var key = Control.Home;
                     var button = layout[key];
                     Assert.IsTrue(safe.Contains(button.min) && safe.Contains(button.max-Vector2.one));
-                    foreach (Control other in new[] { Control.Tier,Control.Refresh,Control.Corpus,Control.Stats,Control.Export,Control.Copy })
+                    foreach (Control other in new[] { Control.Tier,Control.Refresh,Control.Corpus,Control.Stats,Control.Export,Control.Copy,key == Control.Home ? Control.Msaa : Control.Home })
                         Assert.IsFalse(button.Overlaps(layout[other]),key + " over " + other);
                     if (!rate.Overlaps(text)) Assert.IsFalse(button.Overlaps(text),key + " over the Stats text");
                     Assert.AreEqual(key,layout.Hit(button.center,true));

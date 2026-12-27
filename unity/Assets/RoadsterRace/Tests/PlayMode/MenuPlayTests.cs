@@ -147,6 +147,33 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(newport,App.Course.id);
         }
 
+        /// <summary>
+        /// U3.2.9: what the owner compares in session B. The switch of the test scene counts in the real race at Medium, and the export says
+        /// so. High and Low, chosen in Settings, stay as they are.
+        /// </summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator TheMsaaSwitchCountsInTheRace()
+        {
+            var pipeline = UnityEngine.Rendering.Universal.UniversalRenderPipeline.asset;
+            Ui.SetGraphics(GraphicsChoice.Medium);
+            Assert.AreEqual((1,.5f),(pipeline.msaaSampleCount,pipeline.renderScale));
+            yield return Tap("Settings");
+            yield return Tap("Test scene");
+            yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Stats].center);
+            yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Msaa].center);
+            yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Home].center);
+            Ui.SetGraphics(GraphicsChoice.High);
+            Assert.AreEqual((4,2f/3),(pipeline.msaaSampleCount,pipeline.renderScale));
+            Ui.SetGraphics(GraphicsChoice.Low);
+            Assert.AreEqual((1,1f/3),(pipeline.msaaSampleCount,pipeline.renderScale));
+            Ui.SetGraphics(GraphicsChoice.Medium);
+            yield return OpenRace();
+            yield return Frames(30);
+            Assert.AreEqual(GamePhase.Racing,App.Flow.Current);
+            Assert.AreEqual((4,.5f),(pipeline.msaaSampleCount,pipeline.renderScale));
+            StringAssert.IsMatch("\"mode\"\\s*:\\s*\"race\"[^{}]*\"choice\"\\s*:\\s*\"Medium 4x MSAA\"",Export());
+        }
+
         /// <summary>The runs of the export, in order. Only a run has these three side by side.</summary>
         private static List<(string CircuitId, string Mode)> Runs() =>
             System.Text.RegularExpressions.Regex.Matches(Export(),"\"circuitId\"\\s*:\\s*\"([^\"]*)\"\\s*,\\s*\"circuitName\"\\s*:\\s*\"[^\"]*\"\\s*,\\s*\"mode\"\\s*:\\s*\"([^\"]*)\"")

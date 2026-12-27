@@ -107,6 +107,46 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(1,((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline).msaaSampleCount);
         }
 
+        /// <summary>U3.2.9: the switch for session B changes the samples of Medium and nothing else, and names the measured runs.</summary>
+        [UnityTest]
+        public IEnumerator TheMsaaSwitchChangesOnlyMedium()
+        {
+            var pipeline = (UniversalRenderPipelineAsset)GraphicsSettings.currentRenderPipeline;
+            var look = Camera.main.GetUniversalAdditionalCameraData();
+            var record = DiagnosticsRecorder.Instance.Session.Record;
+            int start = record.Runs.Count;
+            IEnumerator Tap(Control key)
+            {
+                var p = _scene.Layout[key].center;
+                Send(22,Phase.Began,p);
+                Send(22,Phase.Ended,p);
+                yield return null;
+            }
+            void Is(int samples, float scale, int shadows, bool high)
+            {
+                Assert.AreEqual((samples,scale,shadows),(pipeline.msaaSampleCount,pipeline.renderScale,pipeline.mainLightShadowmapResolution));
+                Assert.AreEqual(high,look.renderPostProcessing);
+                Assert.AreEqual(high,look.scriptableRenderer != pipeline.GetRenderer(0));
+            }
+            Is(1,.5f,2048,false);
+            yield return Tap(Control.Stats);
+            yield return Tap(Control.Msaa);
+            Is(4,.5f,2048,false);
+            yield return Tap(Control.Tier);
+            Is(4,2f/3,2048,true);
+            yield return Tap(Control.Tier);
+            Is(1,1f/3,1024,false);
+            yield return Tap(Control.Tier);
+            Is(4,.5f,2048,false);
+            yield return Tap(Control.Msaa);
+            Is(1,.5f,2048,false);
+            CollectionAssert.AreEqual(new[] { "Medium","Medium 4x MSAA","High","Low","Medium 4x MSAA" },record.Runs.Skip(start).Select(run => run.Context.Choice));
+            yield return Tap(Control.Tier);
+            yield return Tap(Control.Msaa);
+            Is(4,.5f,2048,false);
+            Assert.AreEqual(1,((UniversalRenderPipelineAsset)GraphicsSettings.defaultRenderPipeline).msaaSampleCount,"the project's asset");
+        }
+
         [UnityTest]
         public IEnumerator ReplaysShareTheRefinedMeshAndSplitDiagnosticRuns()
         {

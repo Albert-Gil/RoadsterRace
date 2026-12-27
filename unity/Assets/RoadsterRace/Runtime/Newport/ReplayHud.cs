@@ -22,7 +22,7 @@ namespace RoadsterRace.Runtime.Newport
             _circle.Apply(false,true);
         }
 
-        public void Draw(Controls layout, TouchOwners touches, int cars, Color paint, bool muted, bool stats, string message, bool tahoe, RenderTier tier, string refresh = "60", bool live = false, string corpus = "Corpus", bool corpusRunning = false)
+        public void Draw(Controls layout, TouchOwners touches, int cars, Color paint, bool muted, bool stats, string message, bool tahoe, RenderTier tier, string refresh = "60", bool live = false, string corpus = "Corpus", bool corpusRunning = false, bool msaa = false)
         {
             if (Event.current.type != EventType.Repaint) return;
             _style ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, font = _font, padding = new RectOffset() };
@@ -57,6 +57,7 @@ namespace RoadsterRace.Runtime.Newport
                 Button(Control.Tier,"Tier · " + tier);
                 Button(Control.Refresh,"Rate · " + refresh,false,refresh != "60");
                 Button(Control.Corpus,corpus,false,corpusRunning);
+                Button(Control.Msaa,"MSAA · " + (msaa ? "4x" : "off"),false,msaa);
                 Button(Control.Home,"Home");
             }
             else

@@ -54,7 +54,7 @@ namespace RoadsterRace.Runtime.App
         private ScreenOrientation _orientation;
         private double _elapsed, _droppedSeconds;
         private bool _gameplay = true;
-        private bool _paused, _interrupted;
+        private bool _paused, _interrupted, _msaa;
         private string _message = "";
         private float _until;
 
@@ -131,7 +131,20 @@ namespace RoadsterRace.Runtime.App
         public void Render(GraphicsLevel level)
         {
             if (_rendering.Tier == (RenderTier)(int)level) return;
-            _rendering.Apply((RenderTier)(int)level);
+            Apply((RenderTier)(int)level);
+        }
+
+        /// <summary>
+        /// U3.2.9, session B: Medium with 4x MSAA, to compare. The switch is on the Stats display and also counts for the races, until the
+        /// app closes. Low and High stay as they are. The runs of the export say which one was measured.
+        /// </summary>
+        private bool SmoothMedium => _msaa && _rendering.Tier == RenderTier.Medium;
+
+        private void Apply(RenderTier tier)
+        {
+            _rendering.Apply(tier);
+            // The copy that MobileRendering works on, never the project's asset.
+            if (SmoothMedium) UniversalRenderPipeline.asset.msaaSampleCount = 4;
             RecordSetup();
         }
 
@@ -248,7 +261,7 @@ namespace RoadsterRace.Runtime.App
         private void RecordSetup(long loadMs = 0)
         {
             if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.SetReplay(Course.id,Course.Name,CarCount,
-                _rendering.Tier.ToString(),_rendering.Scale,loadMs,Live != null);
+                _rendering.Tier + (SmoothMedium ? " 4x MSAA" : ""),_rendering.Scale,loadMs,Live != null);
         }
 
         private void SetLive(bool live)
@@ -389,8 +402,12 @@ namespace RoadsterRace.Runtime.App
                     break;
                 case Control.Tier:
                     var next = _rendering.Tier == RenderTier.High ? RenderTier.Low : _rendering.Tier + 1;
-                    _rendering.Apply(next);
-                    RecordSetup();
+                    Apply(next);
+                    break;
+                case Control.Msaa:
+                    // Always seen at once: the switch is about Medium.
+                    _msaa = !_msaa;
+                    Apply(RenderTier.Medium);
                     break;
                 case Control.Circuit:
                     LoadCircuit(!Course.Tahoe);
@@ -489,7 +506,7 @@ namespace RoadsterRace.Runtime.App
         {
             if (Layout != null) _hud.Draw(Layout,Touches,CarCount,_views[0].Paint,_audio.Muted,
                 _stats && _stats.Visible,Time.unscaledTime < _until ? _message : LiveStatus(),Course.Tahoe,_rendering.Tier,
-                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate),Live != null,Corpus.Label,Corpus.Running);
+                RefreshModes.Label(DiagnosticsRecorder.Instance?.RefreshMode,Application.targetFrameRate),Live != null,Corpus.Label,Corpus.Running,_msaa);
         }
     }
 }
