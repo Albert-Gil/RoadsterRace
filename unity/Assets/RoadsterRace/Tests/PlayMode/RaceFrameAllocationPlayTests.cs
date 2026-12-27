@@ -30,6 +30,7 @@ namespace RoadsterRace.Tests.PlayMode
     public sealed class RaceFrameAllocationPlayTests : UiPlay
     {
         private const int Batch = 100, Tag = 1;
+        private bool _firstApp;
         private const string Main = "Main Thread";
         private static readonly Guid Id = new Guid("5d0f3c1e-6c0b-4b51-9f3e-0b328b600001");
 
@@ -213,7 +214,7 @@ namespace RoadsterRace.Tests.PlayMode
             var guilty = race.Where(f => Source(f) == null).ToArray();
             var countdown = _found.Where(f => f.Frame > first && f.Frame < start && Source(f) == null).ToArray();
             Debug.Log($"[U3.2.8.b.6] reader {reader}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
-                + $"Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
+                + $"First app of the process: {_firstApp}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
                 + string.Join(", ",Named.Select(n => $"{n.Name} {race.Where(f => Source(f) == n.Name).Sum(f => f.Bytes)}"))
                 + $". Countdown after its first frame, not part of the gate: {countdown.Sum(f => f.Bytes)} bytes in {countdown.Length} pieces\n{List(countdown)}\nRACING\n{List(guilty)}\nLEFT OUT\n{List(race.Where(f => Source(f) != null && !f.At.Contains("Plant")))}");
             Assert.IsEmpty(guilty,$"{guilty.Sum(f => f.Bytes)} bytes while racing\n" + List(guilty));
@@ -228,7 +229,9 @@ namespace RoadsterRace.Tests.PlayMode
             Time.captureDeltaTime = 1/60f;
             for (int i = 0; App.Flow.Current is GamePhase.Countdown or GamePhase.Racing && i < 20000; i++)
             {
-                int beat = i%300;
+                // No finger in the last seconds (the race ends near frame 3640). One that touches a pad then lands on Restart, which the
+                // results show in the same place, and one that is still down at the end takes part in every later tap.
+                int beat = i < 3480 ? i%300 : 299;
                 if (beat == 40) Touch(1,Phase.Began,pads[Ability.Thrust].center);
                 if (beat == 60) Touch(1,Phase.Ended,pads[Ability.Thrust].center);
                 if (beat == 150) Touch(2,Phase.Began,pads[Ability.Hop].center);
@@ -239,6 +242,9 @@ namespace RoadsterRace.Tests.PlayMode
                 if (beat == 230) { Touch(3,Phase.Ended,middle); Touch(4,Phase.Ended,middle); }
                 // What the Editor or iOS can do at any moment: whatever is left of closed pages is found now.
                 if (_plant && i == 900) GC.Collect();
+                // After other tests, once in the countdown too: UI Toolkit lets go of the last page of their app only now, and this app
+                // cannot know of it. A phone has one app. The full proof is a run of its own, which does not do this.
+                if (_plant && i == 60 && !_firstApp) GC.Collect();
                 yield return null;
                 if (_plant && i%Batch == Batch-1) yield return Collect();
             }
@@ -316,9 +322,14 @@ namespace RoadsterRace.Tests.PlayMode
             return _names[at] = name != null && name.Contains("::") ? name.Replace("(wrapper","[wrapper").Split('(')[0] : null;
         }
 
+        /// <summary>The app of the test before stays until the next one opens its own.</summary>
+        [OneTimeSetUp]
+        public void FindOutWhetherThisIsTheFirstApp() => _firstApp = !UnityEngine.Object.FindAnyObjectByType<BootstrapInfo>();
+
         [TearDown]
         public void Restore()
         {
+            _firstApp = false;
             Time.timeScale = 1;
             Heartbeat(true);
         }
