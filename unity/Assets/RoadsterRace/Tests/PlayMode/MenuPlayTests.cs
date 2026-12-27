@@ -104,6 +104,50 @@ namespace RoadsterRace.Tests.PlayMode
             StringAssert.Contains("\"settings\"",Export());
         }
 
+        /// <summary>
+        /// U3.2.8.b.7: the test scene is left from Tahoe with Live on, however it was opened. Nothing of it stays: Home shows, the circuit
+        /// is the one that is raced, and the export has one new run for Home and none in between.
+        /// </summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator LeavingTheTestSceneLeavesNothingBehind([Values] bool fromSetup)
+        {
+            const string newport = "coastal-launch";
+            if (fromSetup) yield return Tap("Solo Race, vs 3 CPU");
+            yield return Tap("Settings");
+            yield return Tap("Test scene");
+            Assert.AreEqual(GamePhase.Diagnostics,App.Flow.Current);
+            IEnumerator Press(RoadsterRace.Runtime.Newport.Control control) => Tap(App.Layout[control].center);
+            yield return Press(RoadsterRace.Runtime.Newport.Control.Circuit);
+            yield return Press(RoadsterRace.Runtime.Newport.Control.Live);
+            Assert.IsTrue(App.Course.Tahoe && App.Live != null,"Live on Tahoe");
+            yield return Frames(30);
+            var before = Runs();
+            Assert.AreEqual("snowy-tahoe",before[before.Count-1].CircuitId);
+            yield return Press(RoadsterRace.Runtime.Newport.Control.Stats);
+            yield return Press(RoadsterRace.Runtime.Newport.Control.Home);
+            yield return Frames(10);
+
+            Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page?.Name));
+            Assert.AreEqual(newport,App.Course.id);
+            Assert.IsNull(App.Live);
+            Assert.AreEqual(0,App.Touches.Ink.Count);
+            var gate = App.GetComponentsInChildren<Transform>(true).Single(t => t.name == "Drawing start");
+            Assert.IsFalse(gate.gameObject.activeInHierarchy,"the gate");
+            for (int i = 1; i <= 4; i++) Assert.IsFalse(App.transform.Find("Roadster " + i).gameObject.activeInHierarchy,"car " + i);
+            var after = Runs();
+            // The first export ended the run that was open, so Live has a second one.
+            CollectionAssert.AreEqual(new[] { ("snowy-tahoe","live-simulation-4"),(newport,"home") },after.Skip(before.Count),"no run in between");
+
+            yield return OpenRace();
+            Assert.AreEqual((newport,newport),(Ui.Circuit.Track.Id,App.Race.Session.Plan.Track.Id));
+            Assert.AreEqual(newport,App.Course.id);
+        }
+
+        /// <summary>The runs of the export, in order. Only a run has these three side by side.</summary>
+        private static List<(string CircuitId, string Mode)> Runs() =>
+            System.Text.RegularExpressions.Regex.Matches(Export(),"\"circuitId\"\\s*:\\s*\"([^\"]*)\"\\s*,\\s*\"circuitName\"\\s*:\\s*\"[^\"]*\"\\s*,\\s*\"mode\"\\s*:\\s*\"([^\"]*)\"")
+                .Cast<System.Text.RegularExpressions.Match>().Select(m => (m.Groups[1].Value,m.Groups[2].Value)).ToList();
+
         public enum Failure { TheCircuitDoesNotLoad, TheCompilerFails, TheRaceBreaks }
 
         /// <summary>

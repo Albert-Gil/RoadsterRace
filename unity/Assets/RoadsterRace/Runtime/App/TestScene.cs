@@ -108,10 +108,14 @@ namespace RoadsterRace.Runtime.App
             if (_stats) _stats.Visible = false;
         }
 
-        /// <summary>Another phase takes over the circuit and the cars (U3.1.5): the replay, Live, the ink and the gate go.</summary>
+        /// <summary>
+        /// Another phase takes over the circuit and the cars (U3.1.5): the replay, Live, the ink and the gate go, and the circuit is the
+        /// raced one again.
+        /// </summary>
         public void Leave()
         {
             Hide();
+            OpenNewport();
             if (Live != null) SetLive(false);
             Touches.Discard();
             _route.Refresh(Touches,_length);

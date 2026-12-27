@@ -67,7 +67,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         private ProfilerRecorder _drawCalls;
         private long? _peakDrawCalls;
         private int _firstSample;
-        private bool _launchReady;
+        private bool _launchReady, _held;
         private double? _touchedMs, _interruptedMs;
 
         /// <summary>The U1.7.3 mode of the open run (capped-60 until a diagnostic run selects native-max).</summary>
@@ -135,12 +135,23 @@ namespace RoadsterRace.Runtime.Diagnostics
             _live = live;
             _circuitId = id;
             _circuitName = name;
-            if (!running) return;
+            if (!running && !_held) return;
             if (changed) _session.AddCircuitLoad(new LoadRecord
             {
                 CircuitId = id, Choice = QualityName(), Ms = loadMs, Boot = false,
             });
-            BeginRun();
+            if (running) BeginRun();
+        }
+
+        /// <summary>
+        /// Ends the open run and begins the next one at the end of this frame: for several changes at once, which would each leave an
+        /// empty run (U3.2.8.b.7).
+        /// </summary>
+        public void Hold()
+        {
+            if (!_firstFrameSeen || !_session.Running) return;
+            EndRun(_epochMs());
+            _held = true;
         }
 
         /// <summary>
@@ -325,6 +336,14 @@ namespace RoadsterRace.Runtime.Diagnostics
                 _nextPollMs = now + PollIntervalMs;
                 Poll();
             }
+        }
+
+        // The screens have changed by now.
+        private void LateUpdate()
+        {
+            if (!_held) return;
+            _held = false;
+            if (!_session.Running) BeginRun();
         }
 
         private void OnFirstFrame(double now)

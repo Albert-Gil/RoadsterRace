@@ -61,10 +61,21 @@ namespace RoadsterRace.Runtime
             var saves = Saves ?? new SaveFolder(Path.Combine(Application.persistentDataPath,"saves"));
             Ui = new UiHost(Flow,Race,_test,_sound,new GameSettings(saves),Camera.main,transform);
             _sound.Enter(Flow.Current);
-            _test.Closing += () => Flow.Go(GamePhase.Welcome);
+            _test.Closing += () =>
+            {
+                // The test scene goes back only to where it was opened, and that can be race setup.
+                if (Flow.Go(GamePhase.Welcome)) return;
+                Flow.Back();
+                Flow.Go(GamePhase.Welcome);
+            };
             Flow.Changed += (from,to) =>
             {
-                if (from == GamePhase.Diagnostics) _test.Leave();
+                if (from == GamePhase.Diagnostics)
+                {
+                    // The circuit and the screen change in one frame: one run of the recorder, not two.
+                    if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.Hold();
+                    _test.Leave();
+                }
                 if (to == GamePhase.Diagnostics) _test.Return();
                 _gui.enabled = to == GamePhase.Diagnostics;
                 _sound.Enter(to);
