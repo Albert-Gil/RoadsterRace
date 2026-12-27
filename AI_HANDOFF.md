@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (PM) | 2026-12-27 | iPhone session B moves to today (Q272); queue the Codex recheck of the server fixes | `docs/plans/**`, `docs/handoff-archive/2026-12.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
