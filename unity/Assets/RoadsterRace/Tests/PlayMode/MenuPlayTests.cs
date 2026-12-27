@@ -98,9 +98,13 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(GamePhase.Diagnostics,App.Flow.Current);
             Assert.IsNull(Ui.Page);
             Assert.AreNotEqual(0,Camera.main.cullingMask,"the circuit is drawn");
+            // U3.2.9: the menu's dark ground stayed in front of it.
+            var screens = Object.FindAnyObjectByType<UnityEngine.UIElements.UIDocument>().rootVisualElement;
+            Assert.IsTrue(screens.resolvedStyle.display == UnityEngine.UIElements.DisplayStyle.None || screens.resolvedStyle.backgroundColor.a == 0,"and nothing covers it");
             yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Stats].center);
             yield return Tap(App.Layout[RoadsterRace.Runtime.Newport.Control.Home].center);
             Assert.AreEqual((GamePhase.Welcome,"home"),(App.Flow.Current,Ui.Page.Name));
+            Assert.AreEqual(UnityEngine.UIElements.DisplayStyle.Flex,screens.resolvedStyle.display,"Home shows");
             StringAssert.Contains("\"settings\"",Export());
         }
 

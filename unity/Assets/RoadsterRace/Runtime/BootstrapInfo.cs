@@ -78,6 +78,8 @@ namespace RoadsterRace.Runtime
                 }
                 if (to == GamePhase.Diagnostics) _test.Return();
                 _gui.enabled = to == GamePhase.Diagnostics;
+                // The test scene has no page, but the last menu's dark ground would stay in front of it (U3.2.9).
+                Ui.Visible(to != GamePhase.Diagnostics);
                 _sound.Enter(to);
             };
         }
@@ -86,7 +88,7 @@ namespace RoadsterRace.Runtime
         {
             _input.Enable();
             RenderPipelineManager.endContextRendering += RenderSubmitted;
-            Ui.Visible(true);
+            Ui.Visible(!Testing);
             _gui.enabled = Testing;
         }
 
