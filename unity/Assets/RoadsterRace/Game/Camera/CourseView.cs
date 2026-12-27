@@ -63,10 +63,13 @@ namespace RoadsterRace.Game.Cameras
         /// <summary>Stops a glide where it is.</summary>
         public void Hold() => _duration = 0;
 
-        /// <summary>Leaves the race camera: after the finish, or when the player chooses the whole course.</summary>
+        /// <summary>
+        /// Leaves the race camera: after the finish, or when the player chooses the whole course. Without motion it also ends a glide
+        /// that is under way, for example when the results come right after the player's finish.
+        /// </summary>
         public void EndRace(bool reduceMotion)
         {
-            if (Racing) Show(null, reduceMotion ? 0 : ReturnGlideMs);
+            if (Racing || reduceMotion && Gliding) Show(null, reduceMotion ? 0 : ReturnGlideMs);
         }
 
         /// <summary>Moves a glide on. Call once per frame.</summary>

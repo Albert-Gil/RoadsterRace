@@ -7,6 +7,7 @@ using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
+using RoadsterRace.Core.Route;
 using RoadsterRace.Core.State;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
@@ -241,6 +242,43 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"again");
             yield return Frames(2);
             Assert.AreEqual(whole,Height,.01f,"every race begins with the whole course");
+        }
+
+        /// <summary>
+        /// U3.2.8.b.9: the results come one frame after the player's finish, while the camera is on its way back. The next race still
+        /// begins with the whole course.
+        /// </summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator AFinishRightBeforeTheResultsLeavesNoGlide()
+        {
+            Ui.Settings.FollowCamera = true;
+            Ui.Calm = false;
+            yield return OpenPreview();
+            float whole = Height;
+            // The second car has the same line, drawn four times as slowly.
+            var slow = App.Race.Compile(Ui.Circuit.Track,Ui.Circuit.Example.Select(s => new DrawSample(s.Point,s.Time*4)).ToList());
+            yield return Until(() => slow.IsCompleted,"the second line");
+            Assert.IsTrue(slow.Result.Ok);
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Ui.Circuit.Track,Ui.Drawing.Route,slow.Result.Route)));
+            yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
+            Time.captureDeltaTime = 1/60f;
+            yield return Frames(90);
+            Assert.Less(Height,whole*.9f,"the camera follows the player");
+            var cars = App.Race.Session.Race.Cars;
+            Assert.AreEqual(2,cars.Count);
+            for (int i = 0; i < 100000 && !cars[0].State.Finished; i++) App.Race.Update(1/60.0);
+            Assert.AreEqual((true,false,GamePhase.Racing),(cars[0].State.Finished,cars[1].State.Finished,App.Flow.Current),"the player is first, tick " + App.Race.Session.Tick);
+            yield return null;
+            Assert.IsTrue(Ui.Circuit.Camera.View.Gliding,"on the way back");
+            Assert.Less(Height,whole*.95f);
+            for (int i = 0; i < 100000 && App.Flow.Current == GamePhase.Racing; i++) App.Race.Update(1/60.0);
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            yield return null;
+            Assert.IsTrue(App.Race.Restart());
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"again");
+            yield return null;
+            Assert.IsFalse(Ui.Circuit.Camera.View.Gliding);
+            Assert.AreEqual(whole,Height,.01f,"the next race begins with the whole course");
         }
 
         /// <summary>PAR-032: turning the phone pauses the countdown and the race, and the player goes on when he wants to.</summary>
