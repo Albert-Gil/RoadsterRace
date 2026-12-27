@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | [Row 2](docs/plans/PROGRESS.md#next-queue): fixes U3.2.8.b.6 to .12 | `unity/Assets/RoadsterRace/`: `Runtime/UI/UiHost.cs` (`Rehearse` only), `Runtime/BootstrapInfo.cs`, `Runtime/App/TestScene.cs`, `Runtime/App/RaceRunner.cs` (.6 only, owner 2026-12-27), `Game/Camera/CourseView.cs`, `Game/Flow/PhaseMachine.cs`, `Tests/PlayMode/` (`RaceFrameAllocationPlayTests.cs`, `MenuPlayTests.cs`, `SoloRacePlayTests.cs`, `RaceFlowPlayTests.cs`); `dotnet/RoadsterRace.Game.Tests/` (`RaceCameraTests.cs`, `PhaseMachineTests.cs`); `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, response section of `docs/reviews/2026-12-26-codex-u3-2-8-b.md`, this file |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (Unity) — Fixes U3.2.8.b.6 to .12: six done, OI-25 back to the PM, PlayMode 80 of 81
+
+- **Commits.** Claim `efbc2243`; `934f0e12` (.8), `7e6908d5` (.9), `8a97dd16` (.10), `14514ca6` (.12), `3b850b98` + `247a7531` (.6), `6975e726` (.7); `16b898f6` records; then this release. .6 and .7 come last because they waited for an owner decision.
+- **Completed.** Row 2 except .11. [Evidence](docs/plans/pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity), [review response](docs/reviews/2026-12-26-codex-u3-2-8-b.md#fixes-by-unity-2026-12-27).
+  - .6: 0 bytes while racing on all threads, ten cold runs, screen reader off and on. .7: the test scene leaves nothing behind. .8: lost, late and extra presses are found. .9: no zoom carried over. .10: 100 ms test limit in setup, with a report. .12: "Try again" works.
+- **Not finished: .11.** OI-25 did not appear in ten cold runs, then once in the last full PlayMode run (266.7 ms). The main thread stood still; the cause is not proven.
+- **Failed test, open.** `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit`, that same pause. The owner approved the push with it recorded.
+- **New: OI-26.** In the Unity app, a tap on Thrust or Hop just after the finish hits "Restart", and the results are gone. Simulated iPhone screens only. Not fixed: the results page is a UX/UI file.
+- **Owner decisions in this turn.** Files beyond the row: `UiHost.cs` outside `Rehearse` (.6) and `DiagnosticsRecorder.cs` (.7). `RaceRunner.cs` was allowed under a condition that failed, so it is unchanged.
+- **For the PM.** (1) Plan OI-26, best before session B on 28 December. (2) Decide on a system trace for OI-25. (3) Queue rows 1 and 2 can be closed, .11 apart; PAR-038 can be marked in the parity matrix. (4) OI-24 passed in this turn's full EditMode run, but its condition was already met in the turn before.
+- **For U3.4.5.a and U3.2.9.** The allocation test proves .6 only in a run of its own; after other tests it can pass on the old app too. Filters are in the evidence.
+- **Checks run.** EditMode 211 of 211; PlayMode 80 of 81, twice, with different failures (the first was the allocation test itself, corrected in `247a7531`); .NET 341 passed, 1 skipped; `git diff --check`. **Not run:** `pnpm` (Q200 A), iPhone, VoiceOver, iOS export, clean import, browser, duel, legacy. On GitHub: [.NET on Linux](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52111160112), x64 and arm64, passed on `16b898f6`.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Deployment.** None: only `unity/Assets/**`, `dotnet/**`, `docs/**` and this file.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-26. NET-03.1.6 F1 to F5.
+- **Next action.** The PM plans OI-26 and OI-25 and updates the [queue](docs/plans/PROGRESS.md#next-queue): `claude --agent pm`.
 
 ### 2026-12-27 — Claude Code (UX/UI) — Screen fixes U3.2.8.b.1 to .5 done, PlayMode 71 of 73
 
