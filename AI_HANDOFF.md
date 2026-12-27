@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (Netcode) | 2026-12-27 | NET-03.1.6.1 to .5: answer and fix the five findings of the server review (row 5, Q209 A) | `dotnet/RoadsterRace.Server/**`, `Room/**`, `Bots/**`, `Room.Tests/**`, `dotnet/README.md`, `docs/benchmarks/**`, `docs/NET_PROTOCOL_V1.md`, the review's response, NET-03.1 plan, PROGRESS |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
