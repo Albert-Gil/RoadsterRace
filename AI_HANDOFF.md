@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-27 | Close U3.2.8.b.13, allocate OI-27 and OI-28, rule for build B (Q270, Q271) | `AI_HANDOFF.md`, `docs/plans/`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/`, `docs/reviews/README.md` (one sentence) |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,22 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (PM) — Late-tap fix closed, iPhone build B is next
+
+- **Commits.** Claim `4625d704` on `ff51c9fb`; `fc27bc26` records; then this release (all `[skip ci]`).
+- **Owner answers** ([decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)), both as recommended. **Q270 A** build B may go ahead although the race allocation test failed in the full run, [under conditions](docs/plans/pending/unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a). **Q271 A** one sentence in `docs/reviews/README.md`, corrected. Next free number: Q272.
+- **Closed.** U3.2.8.b.13, on its author's evidence in the Editor on Windows. OI-26 stays open until session B confirms it.
+- **New.** [U3.2.8.b.15](docs/plans/pending/unity-u3-delivery.md#follow-ups-u328b13-and-14) (OI-27, Unity, first commit of the U3.3.1 turn, before IPA C). **OI-28,** two fingers on a menu: a test for it is now in the exit gate of U3.3.4.
+- **For U3.2.9.** Always run both cases of `ARaceFrameAllocatesNothing` alone on the build commit, 0 bytes each, also when the full run passed. Close other programs before the full runs. Start on 28 December, because GitHub keeps the IPA for one day.
+- **Queue.** [Five rows](docs/plans/PROGRESS.md#next-queue): U3.4.1 (Fleet and LAX, with U3.2.8.b.14 first) is added as row 4 and waits for session B. The forecast is unchanged: session B on 28 December, all of U3 on 6 to 7 January.
+- **Assumed, not proven.** That the late-tap fix has no part in OI-27.
+- **Housekeeping.** Three entries older than the previous planning entry moved to the [December archive](docs/handoff-archive/2026-12.md). It has one older broken link, `unity/README.md#session-a-build`.
+- **Checks run.** Links and anchors in the changed files (one bad, the older one above), `git diff --check`. **Not run:** `pnpm`, Unity, .NET, browser, duel, legacy and device checks (documents only). OI-8, OI-13, OI-15, OI-16, OI-19 and OI-20 were not looked at again.
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the Unity rows).
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-28. NET-03.1.6 F1 to F5.
+- **Next action.** On 28 December, Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.2.9: `claude --agent unity --model opus --effort high`.
 
 ### 2026-12-27 — Claude Code (UX/UI) — Late pad taps no longer restart the race, PlayMode 91 of 92
 
