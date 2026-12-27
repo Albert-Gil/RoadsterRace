@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-28 | – | – |
+| Codex (Reviewer) | 2026-12-28 | NET-03.1.7 · independent recheck of F1–F5 | `docs/reviews/2026-12-28-codex-net-03-1-6-round-2.md`, `docs/reviews/README.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
