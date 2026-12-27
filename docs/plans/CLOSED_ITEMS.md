@@ -4,6 +4,10 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.2.8.b closed 2026-12-27 (former row 4; Codex review `c6a55bfe`, answers `43debc9c`; [report](../reviews/2026-12-26-codex-u3-2-8-b.md)): review of graphics, screens and Solo Race integration, no P0, seven P1 and three P2. B1 to B9 accepted, B10 in part, C1 added by the author. The four findings of U3.2.8.a are confirmed fixed. The fixes are U3.2.8.b.1 to .12, all before U3.2.9. The 0-byte result of U3.2.7 below is not proven until .2 and .6 pass.
+
+NET-03.1.6 closed 2026-12-25, recorded 2026-12-27 (former row 5; Codex, `8c1f3a65`; [report](../reviews/2026-12-25-codex-net-03-1-6.md)): review of the prototype race server, one P1 and four P2. Answers and fixes are NET-03.1.6.1 to .5; F1 before NET-03.2.
+
 U3.2.7 implemented 2026-12-26 by Claude Code (Unity) (former row 3; `d442840f`, `53cd7bc0`; [evidence](pending/unity-u3-evidence.md#u327-solo-race-connected)): Solo Race on Newport Island runs from Home to the results and back in every difficulty, with camera, paint, saves, sound and app icon. All four gates are met in the Editor; nothing was checked on an iPhone. The failing stall test passes with its limit unchanged; the stalls of 190 to 311 ms did not come back and are not explained. The review is U3.2.8.b.
 
 U3.2.5 and U3.2.6 implemented 2026-12-26 by Claude Code (UX/UI) (former row 2; `ab553728`, `3286b263`; [evidence](pending/unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race)): design system, menus and race screens of Solo Race on Newport Island, checked in the Editor only. One PlayMode test for stalls over 16.7 ms still fails, with and without the screens; U3.2.7 takes it. The review is U3.2.8.b.
