@@ -108,7 +108,16 @@ namespace RoadsterRace.Runtime.UI
     public static class Words
     {
         private static readonly string[] Seconds = Table(1001,t => t/10 + "." + t%10 + " s"), Crashes = Table(601,t => "Crashed · +" + t/10 + "." + t%10 + " s"),
-            Ghosts = Table(51,t => "Ghost start · " + t/10 + "." + t%10 + " s"), Numbers = Table(100,n => n.ToString()), Shares = Table(10,n => "/" + n);
+            Ghosts = Table(51,t => "Ghost start · " + t/10 + "." + t%10 + " s"), Numbers = Table(100,n => n.ToString()), Shares = Table(10,n => "/" + n),
+            // What a screen reader says while racing. Twenty minutes are far more than six laps take.
+            Clock = Table(1200,Minutes), Parts = Table(100,i => i%10 + " of " + i/10), Starts = Table(4,n => "Starts in " + n);
+
+        private static string Minutes(int seconds)
+        {
+            int whole = seconds/60, rest = seconds%60;
+            string minutes = whole + (whole == 1 ? " minute" : " minutes"), left = rest + (rest == 1 ? " second" : " seconds");
+            return whole == 0 ? left : rest == 0 ? minutes : minutes + " " + left;
+        }
 
         private static string[] Table(int count, Func<int,string> text)
         {
@@ -125,13 +134,24 @@ namespace RoadsterRace.Runtime.UI
         public static string Number(int value) => Numbers[Math.Min(99,Math.Max(0,value))];
         /// <summary>"/4"</summary>
         public static string Of(int whole) => Shares[Math.Min(9,Math.Max(0,whole))];
+        /// <summary>"1 of 6", for one digit each</summary>
+        public static string Part(int part, int whole) => Parts[Math.Min(9,Math.Max(0,whole))*10+Math.Min(9,Math.Max(0,part))];
+        /// <summary>"Starts in 3"</summary>
+        public static string StartsIn(int seconds) => Starts[Math.Min(3,Math.Max(0,seconds))];
+        /// <summary>"1 minute 5 seconds": the whole seconds of what <see cref="Time(double, char[])"/> shows.</summary>
+        public static string Spoken(double seconds)
+        {
+            int whole = Hundredths(seconds)/100;
+            return whole < Clock.Length ? Clock[whole] : "Over 20 minutes";
+        }
+        private static int Hundredths(double seconds) => Math.Max(0,(int)Math.Floor(seconds*100+.5));
         public static string Laps(int laps) => laps + (laps == 1 ? " lap" : " laps");
         public static string Place(int rank) => rank + (rank == 1 ? "st" : rank == 2 ? "nd" : rank == 3 ? "rd" : "th");
 
         /// <summary>mm:ss.hh, rounded to the shown hundredth as on the web (formatTime); 8 characters.</summary>
         public static void Time(double seconds, char[] into)
         {
-            int cs = Math.Max(0,(int)Math.Floor(seconds*100+.5)), minutes = cs/6000%100;
+            int cs = Hundredths(seconds), minutes = cs/6000%100;
             into[0] = (char)('0'+minutes/10); into[1] = (char)('0'+minutes%10); into[2] = ':';
             into[3] = (char)('0'+cs%6000/1000); into[4] = (char)('0'+cs%1000/100); into[5] = '.';
             into[6] = (char)('0'+cs%100/10); into[7] = (char)('0'+cs%10);

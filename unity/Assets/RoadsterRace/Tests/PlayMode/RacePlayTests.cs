@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.State;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
@@ -385,6 +386,127 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(3);
             yield return Check("racing","","",0,"Running");
             Report(problems);
+        }
+
+        /// <summary>The same race every time: the example line over two laps against three drivers. The player only uses Thrust after five seconds, so he is overtaken by all, passes them again and finishes first.</summary>
+        private IEnumerator OpenKnownRace()
+        {
+            yield return OpenPreview();
+            var line = App.Race.Compile(Ui.Circuit.Track,Ui.Circuit.Example);
+            yield return Until(() => line.IsCompleted,"the example line is compiled");
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Ui.Circuit.Track,line.Result.Route) { Rivals = 3, Difficulty = Difficulty.Easy, Seed = 1, Laps = 2 }));
+            yield return Racing();
+            App.Race.Session.Stepped += session =>
+            {
+                var state = session.Race.Cars[0].State;
+                if (session.Tick >= 300 && state.ThrustReadyAt <= state.Time) session.Press(0,Ability.Thrust);
+            };
+        }
+
+        // Counted on this thread, for one call.
+        private static int Allocations(UnityEngine.Profiling.Recorder recorder, System.Action action)
+        {
+            recorder.enabled = false; recorder.enabled = true;
+            action();
+            recorder.enabled = false;
+            return recorder.sampleBlockCount;
+        }
+
+        /// <summary>
+        /// U3.2.8.b.2 (B3): with the screen reader on, the page and its spoken values create no garbage either, from the start to the last
+        /// frame, also after the player's finish. The values are read again in every frame here and not once a second, so that every
+        /// change is measured. A spoken notice creates none either, except for the first of the app's life: Unity's SendAnnouncement then
+        /// makes one allocation in the Editor.
+        /// </summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator TheScreenReaderCreatesNoGarbageWhileRacing()
+        {
+            yield return OpenKnownRace();
+            yield return ReaderOn();
+            yield return Frames(60);
+            var state = App.Race.Session.Race.Cars[0].State;
+            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
+            recorder.FilterToCurrentThread();
+            object kept = null;
+            int first = Allocations(recorder,() => ScreenReader.Say("Recovering"));
+            var found = new List<string>();
+            var said = new Dictionary<string,HashSet<string>> { ["Time"] = new HashSet<string>(), ["Lap"] = new HashSet<string>(), ["Position"] = new HashSet<string>(), ["Thrust"] = new HashSet<string>() };
+            System.Action update = Ui.Update, refresh = Ui.Reader.Refresh;
+            int frames = 0, after = 0;
+            for (; App.Flow.Current == GamePhase.Racing && frames < 20000; frames++)
+            {
+                yield return null;
+                App.Race.Update(1/60f);
+                if (App.Flow.Current != GamePhase.Racing) break;
+                int page = Allocations(recorder,update), values = Allocations(recorder,refresh);
+                if (page+values > 0) found.Add($"tick {App.Race.Session.Tick}: page {page}, values {values}");
+                foreach (var pair in said) pair.Value.Add(Node(pair.Key).value);
+                if (state.Finished) after++;
+            }
+            int control = Allocations(recorder,() => { for (int i = 0; i < 5; i++) kept = new byte[100]; });
+            var notices = new[] { "Lap 1 / 2","Final lap","Barrier contact","Recovering",Words.Crashed(1.5) }.Select(text => (text,Count: Allocations(recorder,() => ScreenReader.Say(text)))).ToArray();
+            recorder.CollectFromAllThreads();
+            Debug.Log($"[U3.2.8.b.2] {frames} frames, {after} after the player's finish. Said: {string.Join("; ",said.Select(s => s.Key + " " + s.Value.Count))}. "
+                + $"Allocations of SendAnnouncement: the first {first}, then " + string.Join(", ",notices.Select(n => n.text + " " + n.Count)));
+            Assert.AreEqual(5,control,"the measurement sees deliberate garbage " + kept);
+            Assert.IsEmpty(found);
+            Assert.Greater(after,10,"another car still races after the player's finish");
+            Assert.Greater(said["Time"].Count,10);
+            CollectionAssert.AreEquivalent(new[] { "1 of 2","2 of 2" },said["Lap"]);
+            CollectionAssert.AreEquivalent(new[] { "1 of 4","2 of 4","3 of 4","4 of 4" },said["Position"]);
+            CollectionAssert.IsSubsetOf(new[] { "Ready","Done" },said["Thrust"]);
+            Assert.LessOrEqual(first,1);
+            Assert.AreEqual(0,notices.Max(n => n.Count),"every later notice");
+        }
+
+        /// <summary>U3.2.8.b.2 (B9): after an early finish the eye and the ear get the same time, and the pads are off for both.</summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator AnEarlyFinishStopsTheClockAndThePadsForEveryone()
+        {
+            yield return OpenKnownRace();
+            yield return ReaderOn();
+            var session = App.Race.Session;
+            var state = session.Race.Cars[0].State;
+            for (int i = 0; i < 20000 && !state.Finished; i++) App.Race.Update(1/60f);
+            Assert.AreEqual(GamePhase.Racing,App.Flow.Current,"another car still races");
+            // Not a second later: the next frame already tells.
+            yield return Frames(2);
+            foreach (string pad in new[] { "Thrust","Hop" })
+            {
+                Assert.AreEqual("Done",Node(pad).value);
+                Assert.IsFalse(Item(pad).IsEnabled,pad);
+                Assert.IsTrue((Node(pad).state & AccessibilityState.Disabled) != 0,pad + " is told to be disabled");
+            }
+            var presses = (state.ThrustCount,state.HopCount);
+            Vector2 thrust = Item("Thrust").Frame.center, hop = Item("Hop").Frame.center;
+            string Shown() => string.Concat(Item("Time").Element.Query<Label>().ToList().Skip(1).Select(l => l.text));
+            foreach (string when in new[] { "at once","two seconds later" })
+            {
+                Assert.AreEqual(GamePhase.Racing,App.Flow.Current,"another car still races");
+                Assert.AreEqual(Words.Time(state.FinishTime.Value),Shown(),when);
+                Assert.AreEqual(Words.Spoken(state.FinishTime.Value),Item("Time").Value(),when);
+                Assert.AreEqual(Words.Spoken(state.FinishTime.Value),Node("Time").value,when);
+                Assert.IsFalse(ScreenReader.Invoke(Item("Thrust")) || ScreenReader.Invoke(Item("Hop")));
+                Touch(1,Phase.Began,thrust);
+                Touch(2,Phase.Began,hop);
+                yield return null;
+                Touch(1,Phase.Ended,thrust);
+                Touch(2,Phase.Ended,hop);
+                yield return null;
+                // Two seconds later the race clock has moved on, and the player's has not.
+                for (double end = session.Race.Time+2; session.Race.Time < end && App.Flow.Current == GamePhase.Racing;) { App.Race.Update(1/60f); yield return null; }
+                Ui.Reader.Refresh();
+            }
+            Assert.AreEqual(presses,(state.ThrustCount,state.HopCount));
+        }
+
+        [Test]
+        public void TheSpokenClockIsTheShownOneInWholeSeconds()
+        {
+            foreach (var (seconds,said) in new[] { (0.0,"0 seconds"), (1.994,"1 second"), (1.996,"2 seconds"), (59.99,"59 seconds"), (60.0,"1 minute"), (61.5,"1 minute 1 second"), (125.0,"2 minutes 5 seconds"), (1199.5,"19 minutes 59 seconds"), (1200.0,"Over 20 minutes") })
+                Assert.AreEqual(said,Words.Spoken(seconds));
+            StringAssert.StartsWith("00:02",Words.Time(1.996));
+            Assert.AreEqual(("3 of 4","Starts in 2"),(Words.Part(3,4),Words.StartsIn(2)));
         }
 
         /// <summary>

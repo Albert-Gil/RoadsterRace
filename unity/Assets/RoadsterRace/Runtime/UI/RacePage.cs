@@ -158,10 +158,12 @@ namespace RoadsterRace.Runtime.UI
         private Standing[] _order;
         private string _noted;
         private float _spoken;
-        private bool _resumed;
+        private bool _resumed, _toldFinish;
         // The race of the warm-up, or null for the one that is played.
         private readonly RaceSession _rehearsed;
         private RaceSession Session => _rehearsed ?? App.Race.Session;
+        /// <summary>The time for eye and ear: it stops when the player finishes, although others still race.</summary>
+        private double Clock => Session.Race.Cars[0].State.FinishTime ?? Session.Race.Time;
         private bool Counting => _rehearsed != null ? _rehearsed.Phase == RacePhase.Countdown : App.Phase == GamePhase.Countdown;
 
         public RacePage(RaceSession rehearsed = null) => _rehearsed = rehearsed;
@@ -185,9 +187,9 @@ namespace RoadsterRace.Runtime.UI
             timing.style.alignItems = land ? Align.FlexStart : Align.Stretch;
             var time = Value(timing,"Time",true);
             time.Add(_time = new Digits(22));
-            Item(UiKind.Text,time.parent,"Time",null,() => Words.Time(Session.Race.Time));
-            _lap = Counted(timing,"Lap",Words.Of(laps),() => Lap(Session) + " of " + laps);
-            _place = Counted(timing,"Position",Words.Of(cars),() => Place() + " of " + cars);
+            Item(UiKind.Text,time.parent,"Time",null,() => Words.Spoken(Clock));
+            _lap = Counted(timing,"Lap",Words.Of(laps),() => Words.Part(Lap(Session),laps));
+            _place = Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
 
             var pause = Round(Safe,"pause","Pause race",() => App.Race.Pause());
             if (land) { pause.Place(null,(F.Height-F.Top-F.Bottom)/2-22,0,null); } else pause.Place(0,null,null,0);
@@ -222,7 +224,7 @@ namespace RoadsterRace.Runtime.UI
             _under.style.marginTop = 10;
             // Readable over sand and road.
             _under.style.textShadow = new TextShadow { offset = new Vector2(0,1),blurRadius = 6,color = Look.Night };
-            Item(UiKind.Header,_countBox,"Race",null,() => App.Phase == GamePhase.Countdown ? "Starts in " + Session.CountdownSeconds : "Running");
+            Item(UiKind.Header,_countBox,"Race",null,() => App.Phase == GamePhase.Countdown ? Words.StartsIn(Session.CountdownSeconds) : "Running");
 
             // The pads: 8 points nearer to the side than everything else, as on the web.
             _hop = new PadView(false,racers[0].Paint,"P1");
@@ -248,7 +250,7 @@ namespace RoadsterRace.Runtime.UI
             {
                 // iOS may report a thumb on the pad as an activation too.
                 if (Time.unscaledTime-_touched[(int)ability] > Lately) App.Race.Press(0,ability);
-            },() => State(ability,out _),null,() => App.Phase == GamePhase.Racing);
+            },() => State(ability,out _),null,() => App.Phase == GamePhase.Racing && !Session.Race.Cars[0].State.Finished);
         }
 
         private void Plate(Painter2D pen, Rect r, float dark)
@@ -328,7 +330,7 @@ namespace RoadsterRace.Runtime.UI
             if (session == null) return;
             bool counting = Counting;
             var state = session.Race.Cars[0].State;
-            _time.Set(state.FinishTime ?? session.Race.Time);
+            _time.Set(Clock);
             Set(_lap,Words.Number(Lap(session)));
             int place = Place();
             Set(_place,place > 0 ? Words.Number(place) : "–");
@@ -354,8 +356,9 @@ namespace RoadsterRace.Runtime.UI
                 _noted = note;
                 _noteBox.MarkDirtyRepaint();
             }
-            // Values for the screen reader, once a second.
-            if (!ScreenReader.On || Time.unscaledTime-_spoken < 1) return;
+            // Values for the screen reader, once a second, and at once when the pads stop working.
+            if (!ScreenReader.On || state.Finished == _toldFinish && Time.unscaledTime-_spoken < 1) return;
+            _toldFinish = state.Finished;
             _spoken = Time.unscaledTime;
             App.Reader.Refresh();
         }
