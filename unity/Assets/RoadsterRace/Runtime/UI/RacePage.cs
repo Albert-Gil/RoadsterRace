@@ -16,6 +16,11 @@ namespace RoadsterRace.Runtime.UI
     internal sealed class PadView : Shape
     {
         public const float ThrustSize = 73.6f, HopSize = 66;
+        /// <summary>
+        /// Points from the right edge of the screen to every pad, for its picture and its touches: 8 nearer to the side than the other
+        /// controls, but never outside the safe area (Q263 A).
+        /// </summary>
+        public static float Side(UiFrame frame) => Mathf.Max(frame.Right-8,(frame.Screen.x-frame.Safe.xMax)/frame.Scale);
         private readonly TwoTone _name, _state, _seat;
         private readonly Icon _icon;
         private readonly Shades _look;
@@ -226,11 +231,10 @@ namespace RoadsterRace.Runtime.UI
             _under.style.textShadow = new TextShadow { offset = new Vector2(0,1),blurRadius = 6,color = Look.Night };
             Item(UiKind.Header,_countBox,"Race",null,() => App.Phase == GamePhase.Countdown ? Words.StartsIn(Session.CountdownSeconds) : "Running");
 
-            // The pads: 8 points nearer to the side than everything else, as on the web.
             _hop = new PadView(false,racers[0].Paint,"P1");
             _thrust = new PadView(true,racers[0].Paint,Seats[0]);
             var pads = Box(View,!land,land ? 5 : 6);
-            pads.Place(null,null,F.Right-8,F.Bottom);
+            pads.Place(null,null,PadView.Side(F),F.Bottom);
             pads.style.alignItems = Align.Center;
             pads.Add(_hop);
             pads.Add(_thrust);
@@ -244,7 +248,7 @@ namespace RoadsterRace.Runtime.UI
         // Center: points from the bottom right corner of the pads.
         private void Pad(PadView view, Ability ability, string name, Vector2 center)
         {
-            float size = ability == Ability.Thrust ? PadView.ThrustSize : PadView.HopSize, x = F.Width-(F.Right-8)-center.x, y = F.Bottom+center.y;
+            float size = ability == Ability.Thrust ? PadView.ThrustSize : PadView.HopSize, x = F.Width-PadView.Side(F)-center.x, y = F.Bottom+center.y;
             App.Race.Pads.Place(ability,new Rect((x-size/2)*F.Scale,(y-size/2)*F.Scale,size*F.Scale,size*F.Scale));
             Item(UiKind.Pad,view,name,() =>
             {

@@ -222,6 +222,9 @@ namespace RoadsterRace.Tests.PlayMode
                             : new Rect(0,phone.Bottom*s,size.x,size.y-(phone.Bottom+phone.Top)*s);
                         yield return ($"{phone.Name}{(side ? " on its side" : "")}, text {text}",new UiFrame(size,safe,s,text));
                     }
+            // No iPhone of today has these: one side needs more room than the other, and the phone can be turned either way.
+            foreach (var (left,right) in new[] { (62,20),(20,62) })
+                yield return ($"16 Pro Max on its side, insets {left} and {right}",new UiFrame(new Vector2(956,440)*3,new Rect(left*3,21*3,(956-left-right)*3,(440-21)*3),3,1));
         }
 
         /// <summary>
@@ -246,10 +249,9 @@ namespace RoadsterRace.Tests.PlayMode
                     var r = item.Frame;
                     if (item.Label.Length == 0) problems.Add(name + "an item without words");
                     if (!(r.width > 0 && r.height > 0)) { if (item.Element.resolvedStyle.display != DisplayStyle.None) problems.Add(name + item.Label + " has no size"); continue; }
-                    // The pads stand 8 points nearer to the side, as on the web, and so do round ones at the top.
-                    float loose = item.Kind == UiKind.Pad ? 9*s : 1;
-                    if (r.xMin < safe.xMin-loose || r.xMax > safe.xMax+loose) problems.Add(name + item.Label + " leaves the safe area sideways " + r);
-                    if (item.List == null && (r.yMin < safe.yMin-loose || r.yMax > safe.yMax+loose)) problems.Add(name + item.Label + " leaves the safe area " + r);
+                    if (r.xMin < safe.xMin-1 || r.xMax > safe.xMax+1) problems.Add(name + item.Label + " leaves the safe area sideways " + r);
+                    if (item.List == null && (r.yMin < safe.yMin-1 || r.yMax > safe.yMax+1)) problems.Add(name + item.Label + " leaves the safe area " + r);
+                    if (item.Kind == UiKind.Pad && Ui.Page is RacePage or ReadyPage) Pad(name,item,s,problems);
                     if (item.IsControl && Mathf.Min(r.width,r.height) < 44*s-.5f) problems.Add(name + item.Label + " is under 44 points " + r.size/s);
                 }
                 var controls = items.Where(i => i.IsControl && i.Frame.width > 0).ToArray();
@@ -273,6 +275,22 @@ namespace RoadsterRace.Tests.PlayMode
             Ui.Frame = measured;
             yield return Frames(4);
             yield return GoOnAfterATurn();
+        }
+
+        /// <summary>A pad has its size and is touched where it is drawn.</summary>
+        private void Pad(string name, UiItem item, float scale, List<string> problems)
+        {
+            var r = item.Frame;
+            float size = item.Label == "Hop" ? 66 : 73.6f;
+            if (Mathf.Abs(r.width-size*scale) > 1 || Mathf.Abs(r.height-size*scale) > 1) problems.Add(name + item.Label + " has another size " + r.size/scale);
+            if (!(Ui.Page is RacePage)) return;
+            var touched = App.Race.Pads[item.Label == "Hop" ? RoadsterRace.Core.Host.Ability.Hop : RoadsterRace.Core.Host.Ability.Thrust];
+            if ((touched.min-r.min).magnitude > 1.5f || (touched.max-r.max).magnitude > 1.5f) problems.Add(name + item.Label + " is touched at " + touched + " and drawn at " + r);
+            if (item.Label != "Hop") return;
+            // The space between the two: 5 points above each other, 6 side by side.
+            var other = Item("Thrust").Frame;
+            float gap = Ui.Frame().Landscape ? r.yMin-other.yMax : other.xMin-r.xMax;
+            if (Mathf.Abs(gap/scale-(Ui.Frame().Landscape ? 5 : 6)) > 1) problems.Add(name + "the pads are " + gap/scale + " points apart");
         }
 
         /// <summary>Turning the phone pauses a race (PAR-032): go back to the page that was being checked.</summary>

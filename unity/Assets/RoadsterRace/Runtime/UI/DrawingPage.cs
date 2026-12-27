@@ -227,7 +227,7 @@ namespace RoadsterRace.Runtime.UI
             Plate(row,"New lines","New lines",App.BeginDrawing,52).Fill();
             Plate(row,"Setup","Race setup",App.GoSetup,52).Fill();
             _pad = new PadView(true,App.Racers[0].Paint,"P1");
-            _pad.Place(null,null,F.Right-8,F.Bottom);
+            _pad.Place(null,null,PadView.Side(F),F.Bottom);
             View.Add(_pad);
             _pad.Show("Tap",true);
             Item(UiKind.Pad,_pad,"Player 1, " + App.Racers[0].Name + ": tap when ready",App.RaceThisLine,null,null,() => !App.Race.Preparing);
