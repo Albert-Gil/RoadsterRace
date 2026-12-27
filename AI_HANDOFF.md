@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-27 | Close queue row 5, NET-03.1.6.1 to .5 | `docs/plans/**`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -33,7 +33,7 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 
 ### 2026-12-27 — Claude Code (PM) — Server review fixes closed, build B is still next
 
-- **Commits.** Claim `abc52c14` on `345fdf01`; one records commit; then this release (all `[skip ci]`).
+- **Commits.** Claim `abc52c14` on `345fdf01`; `026d0cd4` records; then this release (all `[skip ci]`).
 - **Closed.** Row 5, [NET-03.1.6.1 to .5](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10). With it all of NET-03.1 is done. Closed on the author's evidence, by the same agent that wrote the fixes; Codex has not rechecked them.
 - **PM decision.** Preparing the standings before the race clock starts belongs to NET-03.4, before it measures. The review's other advice for later is now in the [rows](docs/plans/pending/native-unity-migration.md#net-03--prototypes-and-bake-off) of NET-03.2 and NET-03.4.
 - **Queue.** [Four rows](docs/plans/PROGRESS.md#next-queue), order unchanged. Forecast unchanged: session B on 28 December, all of U3 on 6 to 7 January.
