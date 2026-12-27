@@ -43,6 +43,8 @@ namespace RoadsterRace.Core.Host
         /// </summary>
         public RaceStandings Standings { get; }
         public RacePhase Phase { get; private set; }
+        /// <summary>The tutorial has frozen the race after its latest tick (<see cref="Hold"/>). The phase stays Racing.</summary>
+        public bool Held { get; private set; }
         /// <summary>Ticks raced so far.</summary>
         public int Tick => (int)Race.Tick;
         /// <summary>Whole seconds left in the countdown, 3 to 1.</summary>
@@ -68,7 +70,7 @@ namespace RoadsterRace.Core.Host
         /// <summary>A person's press, for the next tick. False when it cannot count: not racing, a CPU car or a finished one.</summary>
         public bool Press(int seat, Ability ability)
         {
-            if (Phase != RacePhase.Racing || !CanPress(seat)) return false;
+            if (Phase != RacePhase.Racing || Held || !CanPress(seat)) return false;
             _pressed[seat * 2 + (int)ability] = true;
             return true;
         }
@@ -95,26 +97,58 @@ namespace RoadsterRace.Core.Host
             return true;
         }
 
+        /// <summary>
+        /// Freezes the race right after the current tick, also between two ticks of one frame, until <see cref="Release"/>. Unlike
+        /// a pause it ends without a countdown. A pause may come on top; after its countdown the race is still held.
+        /// </summary>
+        public bool Hold()
+        {
+            if (Phase != RacePhase.Racing || Held) return false;
+            Array.Clear(_pressed, 0, _pressed.Length);
+            _drive.Settle();
+            return Held = true;
+        }
+
+        /// <summary>Ends <see cref="Hold"/> with this press and runs its tick at once, so that the ability answers without delay.</summary>
+        public bool Release(int seat, Ability ability)
+        {
+            if (!Held || Phase != RacePhase.Racing || !CanPress(seat)) return false;
+            Held = false;
+            RestartClock();
+            _pressed[seat * 2 + (int)ability] = true;
+            Step();
+            return true;
+        }
+
+        private void RestartClock()
+        {
+            _dropped = DroppedSeconds;
+            _clock.Reset();
+        }
+
         /// <summary>Goes on with a full new countdown.</summary>
         public bool Resume()
         {
             if (Phase != RacePhase.Paused) return false;
-            _dropped = DroppedSeconds;
-            _clock.Reset();
+            RestartClock();
             _drive.Settle();
             _left = CountdownTicks;
             Phase = RacePhase.Countdown;
             return true;
         }
 
-        /// <summary>Runs the ticks a frame of this length is due, up to a pause or the end, and returns how many ran.</summary>
+        /// <summary>Runs the ticks a frame of this length is due, up to a pause, a hold or the end, and returns how many ran.</summary>
         public int Advance(double seconds)
         {
-            if (Phase != RacePhase.Countdown && Phase != RacePhase.Racing) return 0;
+            if (Phase != RacePhase.Countdown && (Phase != RacePhase.Racing || Held)) return 0;
             int due = _clock.Advance(seconds), ran = 0;
             for (; ran < due; ran++)
             {
-                if (Phase == RacePhase.Racing) Step();
+                if (Phase == RacePhase.Racing)
+                {
+                    if (Held) break;
+                    Step();
+                }
                 else if (Phase != RacePhase.Countdown) break;
                 else if (--_left == 0) Phase = RacePhase.Racing;
             }
