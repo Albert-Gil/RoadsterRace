@@ -81,7 +81,7 @@ namespace RoadsterRace.Game.Tests
                         break;
                     case "parseProgression":
                     case "parseChallenges":
-                        break; // U3.3.2
+                        break; // TournamentTests
                     default:
                         Assert.Fail("Unknown function " + c.Function);
                         break;

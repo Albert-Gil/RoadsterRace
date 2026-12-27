@@ -29,6 +29,16 @@ namespace RoadsterRace.Game.Saves
         public static object Member(object value, string name) =>
             value is Dictionary<string, object> members && members.TryGetValue(name, out var member) ? member : null;
 
+        /// <summary>True when the object has the member, also with the value null.</summary>
+        public static bool Has(object value, string name) => value is Dictionary<string, object> members && members.ContainsKey(name);
+
+        /// <summary>A whole number that fits an int, as Number.isInteger on the web judges it.</summary>
+        public static bool Whole(object value, out int number)
+        {
+            number = value is double d && d == Math.Floor(d) && Math.Abs(d) <= int.MaxValue ? (int)d : 0;
+            return value is double same && same == number;
+        }
+
         /// <summary>Appends a string as JSON.stringify writes it.</summary>
         public static StringBuilder AppendQuoted(this StringBuilder text, string value)
         {

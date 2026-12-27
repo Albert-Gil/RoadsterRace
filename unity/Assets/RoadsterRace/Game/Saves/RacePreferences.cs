@@ -27,7 +27,8 @@ namespace RoadsterRace.Game.Saves
         public static readonly IReadOnlyList<string> RewardPaints = new[] { "reward-pearl", "reward-obsidian", "reward-copper", "reward-titanium" };
 
         private static readonly string[] SeatPaints = { "glacier", "cobalt", "solar", "verdant" };
-        private static readonly string[] Circuits =
+        /// <summary>Every circuit, in the order of the menu and of the Full Tour.</summary>
+        public static readonly IReadOnlyList<string> Circuits = new[]
         {
             "coastal-launch", "orbital-launchyard", "golden-gate", "santa-monica", "canyon-south-rim", "la-nights", "snowy-tahoe",
             "capitan-yosemite", "san-diego-fleet", "lax",
@@ -51,7 +52,7 @@ namespace RoadsterRace.Game.Saves
         public static string FindCircuit(string id)
         {
             if (id != null && Aliases.TryGetValue(id, out string current)) id = current;
-            return Array.IndexOf(Circuits, id) >= 0 ? id : DefaultCircuit;
+            return Circuits.Contains(id) ? id : DefaultCircuit;
         }
 
         public static bool IsPaint(string id) => Paints.Contains(id) || RewardPaints.Contains(id);

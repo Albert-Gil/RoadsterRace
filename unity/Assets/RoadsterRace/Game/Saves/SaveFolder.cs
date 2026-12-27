@@ -57,6 +57,27 @@ namespace RoadsterRace.Game.Saves
             return true;
         }
 
+        /// <summary>
+        /// Removes a save. Closing the app at any point leaves it whole or gone: an older ".old" goes before the text that
+        /// replaced it. False when a readable text is left.
+        /// </summary>
+        public bool Delete(string name)
+        {
+            string file = Path.Combine(_path, name);
+            foreach (string part in File.Exists(file) ? new[] { ".new", ".old", "" } : new[] { ".new", ".old" })
+                try { File.Delete(file + part); }
+                catch (DirectoryNotFoundException) { }
+                catch (Exception e) when (IsStorage(e)) { if (part != ".new") return false; }
+            return true;
+        }
+
+        /// <summary>False when the folder cannot be used. It creates the folder.</summary>
+        public bool CanWrite()
+        {
+            try { return Directory.CreateDirectory(_path).Exists; }
+            catch (Exception e) when (IsStorage(e)) { return false; }
+        }
+
         private static bool IsStorage(Exception e) =>
             e is IOException || e is UnauthorizedAccessException || e is NotSupportedException || e is ArgumentException || e is System.Security.SecurityException;
     }
