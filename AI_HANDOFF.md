@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | Author response to review U3.2.8.b, B1 to B10 ([row 4](docs/plans/PROGRESS.md#next-queue)); no app code | `docs/reviews/2026-12-26-codex-u3-2-8-b.md` (author response only), `docs/reviews/README.md`, `docs/OPEN_ISSUES.md`, this file |
+| Claude Code (Unity) | 2026-12-27 | Author response to review U3.2.8.b, B1 to B10 ([row 4](docs/plans/PROGRESS.md#next-queue)); no app code | `docs/reviews/2026-12-26-codex-u3-2-8-b.md` (author response only), `docs/reviews/README.md`, `docs/OPEN_ISSUES.md`, `docs/plans/pending/unity-u3-evidence.md` (correction of one U3.2.7 figure), this file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
