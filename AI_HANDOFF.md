@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | Author response to review U3.2.8.b, B1 to B10 ([row 4](docs/plans/PROGRESS.md#next-queue)); no app code | `docs/reviews/2026-12-26-codex-u3-2-8-b.md` (author response only), `docs/reviews/README.md`, `docs/OPEN_ISSUES.md`, `docs/plans/pending/unity-u3-evidence.md` (correction of one U3.2.7 figure), this file |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (Unity) — Answers to review U3.2.8.b, ready for the PM
+
+- **Commits.** Claims `6b02f0f3` on `51143ca3` and `4353ba82`; [answers](docs/reviews/2026-12-26-codex-u3-2-8-b.md#response-by-the-author) `43debc9c`; then this release. Documents only, all `[skip ci]`, no deployment.
+- **Result.** B1 to B9 accepted, B10 in part. No P0. Each answer has cause, correction, files, role and acceptance; the [task table](docs/reviews/2026-12-26-codex-u3-2-8-b.md#proposed-tasks-for-the-pm) has the order. Nothing is fixed yet.
+- **Further than the review.** B7: the pad "tap when ready" leaves the safe area too. B4: some text work of the race display runs on Unity's worker threads and was filed under "Editor", so **"0 bytes" is not proven**; the [evidence](docs/plans/pending/unity-u3-evidence.md#u327-solo-race-connected) is corrected.
+  New **C1** (P2): if the last rival finishes within 0.7 s after the player, the next race begins with the camera zoomed in. The existing camera test can fail by chance until this is fixed.
+- **Disagreement.** B10 needs no owner decision to be built: PAR-038 already asks for "Try again". Only postponing it does.
+- **For the owner, through the PM.** B7 moves the pads 8 points further in than in the approved picture, on notched iPhones held sideways. A question about VoiceOver notices follows only if B3 cannot reach 0 bytes.
+- **Not explained.** The stalls of 190 to 311 ms, now OI-25. They did not come back.
+- **Checks run,** in a separate copy with Unity 6000.3.30f1 on Windows: probes for nine findings and C1 (B8 confirmed from the reviewer's run), and PlayMode with the corrections for B1, B2, B5, B7 and C1: 65 of 67 first, which led to the ready pad and C1, then 67 of 67. Links and `git diff --check`.
+- **Not run.** `pnpm`, .NET, EditMode, browser, duel, legacy (documents only); iOS export, iPhone, VoiceOver. No correction tried for B3, B4, B8 and B9.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-25. The five NET-03.1.6 findings. Row 4 still reads "Next" (PM).
+- **Next action.** PM turn: give the accepted findings and C1 their IDs and order under Q218 A, UX/UI first, then Unity, before U3.2.9: `claude --agent pm`.
 
 ### 2026-12-26 — Codex (Reviewer) — U3.2.8.b · Hold IPA B for answers
 
