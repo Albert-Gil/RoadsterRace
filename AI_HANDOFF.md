@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | U3.2.9: switch for Medium with and without 4× MSAA, full gates, hosted IPA B, owner steps for session B | `unity/Assets/RoadsterRace/Runtime/App/TestScene.cs`, `Runtime/BootstrapInfo.cs`, `Runtime/Newport/Controls.cs`, `Runtime/Newport/ReplayHud.cs`, `Tests/**`, `unity/README.md`, `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (Unity) — Build B not built: the memory test is fixed first, session B on the 28th
+
+- **Commits.** Claim `27cdb2cb` on `5817f193`; `00d25319` (test scene), `f2f8ad6e` (MSAA switch), `0f0d53f5` records; then this release (all `[skip ci]`).
+- **Not finished: row 1, U3.2.9.** No IPA B and no hosted run. The export stopped because `ARaceFrameAllocatesNothing(False)` failed in its full PlayMode run (455 bytes, the source Q270 A allows, 0 bytes alone). `export_ios.py` accepts no failed test at all.
+- **Owner decision, for the PM to record (next free number: Q273).** Asked how to continue, the owner chose "Fix the test first, session B on the 28th": U3.2.8.b.15 comes before build B. Declined: an exception for this test in the script; more tries unchanged.
+- **Done.** The switch: Settings › Test scene › Stats › **MSAA**, Medium only, also in real races, named in the export. [Evidence](docs/plans/pending/unity-u3-evidence.md#u329-preparation-of-iphone-build-b-not-built). The [steps for session B](unity/README.md#owner-iphone-session-b-u3210) are written; the build turn adds download and hash.
+- **Defect found and fixed.** The test scene showed only its buttons since U3.2.5, because the last menu's ground covered the circuit. For UX/UI: the origin is `UiHost.Lay` (background not cleared without a page).
+- **Checks on `f2f8ad6e`.** Both allocation cases alone: **0 bytes**. 80 of 80 races, 0 divergences. .NET 359 passed, 1 skipped. Hybrid tools 49 of 49. Bake check passed on the second try (page-load timeout first). `git diff --check` clean.
+- **Failed.** EditMode 210 of 211 (OI-24, passed alone), then 211 of 211 on the owner's clean import. PlayMode 93 of 94 twice (OI-27: 935 and 455 bytes).
+- **Not run.** Hosted build, iPhone, VoiceOver, iOS link of the Reduce Motion call, browser, duel, legacy; `pnpm` (Q200 A).
+- **For the PM.** (1) Move .15 out of row 3 to the front; U3.2.9 follows, then session B. (2) U3.3.1 to .3 stay blocked: Q265 A needs IPA B. (3) **OI-24 can stop the next export in the same way** (1 of 2 full EditMode runs here), and its fix .14 is planned only after session B.
+- **For the next build.** Claude Code stopped its own export for lack of memory; plan it in the owner's window. New Unity commits need all gates and both cases alone again.
+- **Skills used.** `unity:using-unity` (index), `unity-cli`, `unity-pipeline` (live Editor and pictures).
+- **Deployment.** None: `[skip ci]`, no web or server file.
+- **Unresolved.** OI-24 to OI-28 (OI-26 waits for session B); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at.
+- **Next action.** PM records the decision and puts U3.2.8.b.15 first: `claude --agent pm`. Then Unity: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-27 — Claude Code (PM) — iPhone session B moves to today, Codex recheck queued
 
