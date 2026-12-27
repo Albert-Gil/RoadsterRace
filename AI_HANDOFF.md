@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (UX/UI) | 2026-12-27 | [Row 1](docs/plans/PROGRESS.md#next-queue): fixes U3.2.8.b.1 to .5 of the screens | `unity/Assets/RoadsterRace/Runtime/UI/` (`RacePage.cs`, `Look.cs`, `ScreenReader.cs`, `DrawingPage.cs`, `UiHost.cs`, `ErrorPage.cs`), `Tests/PlayMode/` (`RacePlayTests.cs`, `UiPlay.cs`, `SoloRacePlayTests.cs`, `MenuPlayTests.cs`), `docs/plans/pending/unity-u3-evidence.md`, response section of `docs/reviews/2026-12-26-codex-u3-2-8-b.md`, this file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
