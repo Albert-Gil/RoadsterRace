@@ -4,6 +4,10 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.2.8.b.6 to .12 closed 2026-12-27 (former row 2; Claude Code, Unity; `934f0e12`, `7e6908d5`, `8a97dd16`, `14514ca6`, `3b850b98`, `247a7531`, `6975e726`; [evidence](pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)): 0 bytes while racing on all threads in ten cold runs, test scene, replay check, camera zoom, limit for race setup and the way out of the error screen. Editor on Windows only; PlayMode 80 of 81. .11 closed as its gate allows: OI-25 was caught once, its cause is not proven, and the issue stays open. Found on the way: OI-26. The recheck is U3.4.5.a.
+
+U3.2.8.b.1 to .5 closed 2026-12-27 (former row 1; Claude Code, UX/UI; `a18b52a3`, `b4904c9e`, `800e76b9`, `f6e1078e`, `af8e9087`; [evidence](pending/unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens)): countdown, screen reader, pads inside the safe area, release of the last drawing and "Try again". Editor on Windows only. Its two failing PlayMode tests were taken by .6 and .9. The recheck is U3.4.5.a.
+
 U3.2.8.b closed 2026-12-27 (former row 4; Codex review `c6a55bfe`, answers `43debc9c`; [report](../reviews/2026-12-26-codex-u3-2-8-b.md)): review of graphics, screens and Solo Race integration, no P0, seven P1 and three P2. B1 to B9 accepted, B10 in part, C1 added by the author. The four findings of U3.2.8.a are confirmed fixed. The fixes are U3.2.8.b.1 to .12, all before U3.2.9. The 0-byte result of U3.2.7 below is not proven until .2 and .6 pass.
 
 NET-03.1.6 closed 2026-12-25, recorded 2026-12-27 (former row 5; Codex, `8c1f3a65`; [report](../reviews/2026-12-25-codex-net-03-1-6.md)): review of the prototype race server, one P1 and four P2. Answers and fixes are NET-03.1.6.1 to .5; F1 before NET-03.2.

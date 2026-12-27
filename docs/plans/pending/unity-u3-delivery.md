@@ -77,6 +77,7 @@ Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
 **Named exceptions for UX/UI, in the U3.2.5 + U3.2.6 turn only (Q239 A), only to remove the framework test, attach the new screens to the phases and record session A:** `Runtime/BootstrapInfo.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/Controls.cs`, `Runtime/Newport/ReplayHud.cs`, `Runtime/RoadsterRace.Runtime.asmdef`, the PlayMode tests' `.asmdef`, matching tests in `Tests/**`, `unity/README.md`, `docs/adr/0013-*` and `unity-u3-evidence.md`. The full path, camera, sound and saves are connected in U3.2.7. U3.2.4 may change some of these files, so check the list again before starting.
 **Named exceptions for the Unity role, in the U3.2.7 turn only (Q262 A), only to connect camera, saves, sound, graphics step, warm-up, standings and paint, without a change of layout or look:** `Runtime/UI/` `UiHost.cs`, `Page.cs`, `RaceCircuit.cs` and `RacePage.cs`, and `Runtime/Newport/VehicleView.cs`.
 **Named exceptions for the fixes of U3.2.8.b only (Q264 A, 2026-12-27):** UX/UI in its turn .1 to .5: `Tests/PlayMode/` `RacePlayTests.cs`, `UiPlay.cs`, `SoloRacePlayTests.cs` and `MenuPlayTests.cs`. Unity in its turn .6 to .12: `Rehearse` in `Runtime/UI/UiHost.cs`, only to remove the text allocations of B4, without a change of layout or look.
+**Named exceptions for the follow-ups only (Q269 A, 2026-12-27):** UX/UI for U3.2.8.b.13: `Tests/PlayMode/SoloRacePlayTests.cs` and `UiPlay.cs`. Graphics for U3.2.8.b.14: `Tests/EditMode/CarLookTests.cs`.
 **Named exceptions for Graphics, in the U3.2.4 turn only (Q236 A), only to connect the new visuals:** `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/CourseView.cs` (sky), `Runtime/RoadsterRace.Runtime.asmdef` if post effects need it, and matching tests in `Tests/**`.
 The rest of `Core/**` is closed in U3. A fault found there returns to Netcode with its fixture ID.
 
@@ -117,12 +118,14 @@ not yet built are not shown.
 | U3.2.4 | P1 · L | Graphics · Astra-M | **Implemented and verified 2026-12-24 with GFX-01.1 ([evidence and commits](unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); automated only. The owner accepts the look for now (Q260).** Car and look, in three commits (**.1** car and route lines, **.2** effects, **.3** light, shadows and tiers), then the sea (**GFX-01.1**). Newport sets the look for all circuits (Q242 A). [Scope, files and full gate](#u324-in-detail) (Q236 A). `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Runtime/Venues/**`, `Runtime/Newport/**` except the Unity files, `Art/Venues/**`, `Settings/**`, the baker and the capture tool. | Pictures beside the web per [visual acceptance](#visual-acceptance); car and barriers match collision footprints; effects are pooled with no allocation per frame; the rest of the [full gate](#u324-in-detail) | 090, 091, 094, 120 | U3.1.4 |
 | U3.2.5 | P0 · M | UX/UI · Astra-M | **Implemented 2026-12-26 (`ab553728`; [evidence](unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race)); automated only.** Shared UI kit (fonts, colours, buttons, panels, 44 px targets, 16 px form text) and menu screens: Home with rotating art, Solo setup, Settings, Touch test, error. `Runtime/UI/**`, `Art/UI/**`. | Home and Solo setup follow the layouts the owner approved ([UX-14.1 and 14.2](game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12), Q245 to Q247, Q251), including the garage (first version) and typing a name, with the new logo, app icon and font named there and their entries in `ASSET_RIGHTS.md`; the other screens keep the web's steps, copy and control positions in the new style; both orientations; every control has a spoken label; no control outside the safe area | 021, 036, 037, 038, 068 | U3.1.6, U3.2.3, UX-14.1, UX-14.2 |
 | U3.2.6 | P0 · L | UX/UI · Astra-M | **Implemented 2026-12-26 (`3286b263`; [evidence](unity-u3-evidence.md#u325-and-u326-the-screens-of-solo-race)); automated only. PAR-053 and PAR-065 have their settings, but the camera follows in U3.2.7.** Race screens: planning rail, preview with hazard and ramp notes, ready, countdown, HUD, per-corner pads, pause and results. `Runtime/UI/**`. | As U3.2.5, with results after the approved UX-14.3 layout and the stage screen of [UX-14.8](game-mode-consolidation.md#ux-148-the-stages-of-a-race) (approved, Q253); pads are 73.6 and 66 px with one owner per touch; two pads and a cancelled touch behave as in the input tests; no coaching text, except the stage screen (Q252) | 025, 027, 028, 029, 030, 053, 062, 065, 100 | U3.2.1, U3.2.2, U3.2.5, UX-14.3 |
-| U3.2.7 | P0 · M | Unity · Opus-H | **Implemented 2026-12-26 (`d442840f`, `53cd7bc0`; [evidence](unity-u3-evidence.md#u327-solo-race-connected)); automated only. The 0-byte gate is reopened by review findings B3 and B4: [.2 and .6](#review-fixes-u328b1-to-12).** Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. [Findings to settle here](#carried-into-u327). | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
+| U3.2.7 | P0 · M | Unity · Opus-H | **Implemented 2026-12-26 (`d442840f`, `53cd7bc0`; [evidence](unity-u3-evidence.md#u327-solo-race-connected)); automated only. The 0-byte gate, reopened by review findings B3 and B4, is met again in the Editor since 2026-12-27: [.2 and .6](#review-fixes-u328b1-to-12).** Integration: full path, automatic pause on interruption and rotation, warm-up before the first race for the known launch stall of about 0.3 s, scene and memory release. `Runtime/App/**`. [Findings to settle here](#carried-into-u327). | One PlayMode test completes the full path in each difficulty and all three result actions; race hash equals a headless run of the same lines and presses; **0 bytes of managed allocation per racing frame after warm-up** ([rule](#memory-allocation-while-racing-f3-q216-a)), measured with the Unity Profiler, with diagnostics identified | 001, 032 | U3.2.3, U3.2.4, U3.2.6 |
 | U3.2.8 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.1 and U3.2, split by scope (Q241 A), because Claude Code wrote all of it so far (Q233). **.a, early: rules, game logic and app core. Done 2026-12-24 ([report](../../reviews/2026-12-24-codex-u3-2-8-a.md)): changes requested, [fixes](#review-fixes-u328a1-to-4).** The [Core turn](#core-turn-aud-0116-and-aud-0112) (`6419e0d`, `3c93bb8`, `aef37e7`), U3.1.1 (`af5e17c`), U3.1.2 and .3 (`a26cbf1`, `b5ac6b2`, `a34a1e4`, `5384b86`) and U3.2.1 to .3 (`1a92f9b`, `a23da98`, `59c9840`, `4f00454`). **.b: graphics, screens and integration. Done 2026-12-26 ([report](../../reviews/2026-12-26-codex-u3-2-8-b.md)): hold U3.2.9; [fixes](#review-fixes-u328b1-to-12).** U3.1.4, U3.1.5 and U3.2.4 to U3.2.7, and a recheck of the fixes U3.2.8.a.1 to .4. Codex reviews both through 4 January; commits written by Codex are reviewed by Claude Code. | Reports in `docs/reviews/`; P0 and P1 findings answered before U3.2.9 | – | .a: – · .b: U3.2.7 |
 | U3.2.8.a.1 to .4 | P0 · M | Unity · Opus-H | **Done 2026-12-25 (`5b513df0`, `588aa410`, `9029e17d`, `9c1e159c`; [evidence](unity-u3-evidence.md#u328a1-to-4-fixes-from-the-early-review)).** [Answer and fix the four findings](#review-fixes-u328a1-to-4) of the early review, before the screens (Q254 A). `Game/Camera/**`, `Game/Saves/**`, `Tests/**`, `dotnet/RoadsterRace.Game.Tests/**`. | [Exit gate](#review-fixes-u328a1-to-4) | – | – |
-| U3.2.8.b.1 to .5 | P0 · M | UX/UI · Opus-H | [Fix](#review-fixes-u328b1-to-12) B2, B3 + B9, B7, B5 and the page of B10. | [Exit gates](#review-fixes-u328b1-to-12) | 038 (page) | – |
-| U3.2.8.b.6 to .12 | P0 · M | Unity · Opus-XH | [Fix](#review-fixes-u328b1-to-12) B4, B1, B6, C1, B8 and the way out of B10; investigate OI-25. | [Exit gates](#review-fixes-u328b1-to-12) | 038 | U3.2.8.b.1 to .5 |
-| U3.2.9 | P0 · S | Unity · Opus-H | After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12): integrate, re-verify the fixes together, build a switch in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus; IPA evidence `result: PASS` | – | U3.2.8.b.1 to .12 |
+| U3.2.8.b.1 to .5 | P0 · M | UX/UI · Opus-H | **Done 2026-12-27 (`a18b52a3` to `af8e9087`; [evidence](unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens)); Editor only.** [Fix](#review-fixes-u328b1-to-12) B2, B3 + B9, B7, B5 and the page of B10. | [Exit gates](#review-fixes-u328b1-to-12) | 038 (page) | – |
+| U3.2.8.b.6 to .12 | P0 · M | Unity · Opus-XH | **Done 2026-12-27 (`934f0e12` to `247a7531`; [evidence](unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)); Editor only. OI-25 was investigated and stays open.** [Fix](#review-fixes-u328b1-to-12) B4, B1, B6, C1, B8 and the way out of B10; investigate OI-25. | [Exit gates](#review-fixes-u328b1-to-12) | 038 | U3.2.8.b.1 to .5 |
+| U3.2.8.b.13 | P1 · S | UX/UI · Opus-H | [Results ignore touches for the first 0.5 s](#follow-ups-u328b13-and-14) (OI-26, Q267 A), before IPA B. | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
+| U3.2.8.b.14 | P2 · S | Graphics · Opus-XH | [Explain the unreliable memory test of the car effects](#follow-ups-u328b13-and-14) (OI-24). First commit of the U3.4.1 turn, no turn of its own. | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
+| U3.2.9 | P0 · S | Unity · Opus-H | After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13](#follow-ups-u328b13-and-14): integrate, re-verify the fixes together, build a switch in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus, and the [rule for two known unreliable tests](#known-unreliable-tests-build-b-only-q268-a); IPA evidence `result: PASS` | – | U3.2.8.b.1 to .13 |
 | U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
 #### Carried into U3.2.7
@@ -171,6 +174,8 @@ One Unity turn (Q254 A, 2026-12-24), from the [early review](../../reviews/2026-
 
 #### Review fixes U3.2.8.b.1 to .12
 
+**Done 2026-12-27, checked in the Editor on Windows only** (evidence: [.1 to .5](unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens), [.6 to .12](unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)). .11 ended as its gate allows: caught once, cause not proven, back to the PM ([OI-25](../../OPEN_ISSUES.md)). Two follow-ups are [.13 and .14](#follow-ups-u328b13-and-14).
+
 **Allocated 2026-12-27** (Q218 A, Q263 A, Q264 A) from the [review of graphics, screens and integration](../../reviews/2026-12-26-codex-u3-2-8-b.md) and its [answers](../../reviews/2026-12-26-codex-u3-2-8-b.md#response-by-the-author), which hold cause, proposed correction and measurements for each finding. **All twelve come before U3.2.9.**
 Two turns: **UX/UI .1 to .5, then Unity .6 to .12**, top to bottom, one commit per ID, one push per turn. Paths are under `unity/Assets/RoadsterRace/`. "Tests" = `Tests/PlayMode/`.
 
@@ -191,10 +196,24 @@ Two turns: **UX/UI .1 to .5, then Unity .6 to .12**, top to bottom, one commit p
 
 - **Checks at the end of each turn:** full EditMode and PlayMode, `git diff --check`; `dotnet test` too in the Unity turn (`Game/` changes). Each new test is shown to fail on the old code or with its planted fault. Until .9 is in, `TheCameraFollowsThePlayerAndTwoFingersZoom` can fail by chance: name it, do not hide it.
 - **Stop rules.** If .2 or .6 cannot reach 0 B, because of the spoken notices (B3) or Unity's text jobs (B4), record the source and size and return to the PM. The owner decides under Q216 A, not the test. **The VoiceOver trade-off has not been put to the owner,** because it is not needed yet.
-- **Reopened gates.** The 0-byte gate of U3.2.7, the safe-area gate of U3.2.5 and U3.2.6, and PAR-038 count as met only when .2 and .6, .3, and .5 and .12 have passed.
+- **Reopened gates.** The 0-byte gate of U3.2.7, the safe-area gate of U3.2.5 and U3.2.6, and PAR-038 counted as met only when .2 and .6, .3, and .5 and .12 had passed. **All have, on 2026-12-27, in the Editor only.**
 - **Recheck:** the independent review U3.4.5.a rechecks these fixes, as U3.2.8.b did for those of .a. No finding is closed by its own author alone: the planted faults above are the interim proof before session B.
 - **Unchanged:** `Core/**`, tracks, fixtures, rules and tuning. Files: those above, `unity-u3-evidence.md` and the response section of the review.
 - **Skills:** `unity:using-unity`, `unity-cli`, `unity-pipeline`; UX/UI also `create-ui`.
+
+#### Follow-ups U3.2.8.b.13 and .14
+
+**Allocated 2026-12-27** (Q267 A, Q269 A) from the [Unity turn of that day](unity-u3-evidence.md#found-on-the-way-a-pad-tap-at-the-finish-restarts-the-race). Paths are under `unity/Assets/RoadsterRace/`.
+
+| ID | Finding · Pri | Role | Files | When | Exit gate |
+| --- | --- | --- | --- | --- | --- |
+| U3.2.8.b.13 | [OI-26](../../OPEN_ISSUES.md) · P1. A tap on a pad just after the finish hits "Restart", and the results are gone | UX/UI | `Runtime/UI/**`; Tests/PlayMode `SoloRacePlayTests.cs`, `UiPlay.cs` (Q269 A) | **Before U3.2.9** | A touch that begins in the first **0.5 s** after the results open does nothing on any button of the page, also when it is released later. Shown for taps at the centre of the Thrust and Hop pads, upright and sideways; the test fails on the old code. A touch that begins later works at once, for Restart, Draw new lines and Home. The approved layout is unchanged. Full EditMode and PlayMode |
+| U3.2.8.b.14 | [OI-24](../../OPEN_ISSUES.md) · P2. `CarLookTests.ABusyRaceAllocatesNothingPerFrame` fails by chance | Graphics | `Runtime/Effects/**`, `Runtime/Vehicles/**`; Tests/EditMode `CarLookTests.cs` (Q269 A) | First commit of the U3.4.1 turn | The source of the counted allocation is named with evidence, then corrected in the effects or left out of the test **by name**. The limit stays 0 bytes and a planted allocation still fails the test. Ten runs alone and one full EditMode run pass. Not found: back to the PM |
+
+- **.13:** the 0.5 s is the PM's estimate, one named constant; the owner judges the feel in session B. The fault was reproduced up to 20 frames after the results open. The web has no such waiting time, so this is an intended difference: write it in the evidence. Also record there what a VoiceOver activation does in that half second.
+- **.14:** the whole-race measurement of .6 found 0 bytes on all threads, so a fault in the race is unlikely but not excluded.
+- **OI-25, decided by the PM:** no Windows system trace now. The pause appeared once in the latest runs and never on an iPhone. The Unity turn that records session B searches its export for frames over 100 ms; if there is one, a trace becomes an item.
+- **Skills:** `unity:using-unity`, `unity-cli`, `unity-pipeline`; .13 also `create-ui`. The recheck is U3.4.5.a.
 
 #### Porting notes for U3.2.1 and U3.2.2
 
@@ -275,7 +294,7 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | U3.4.2 | P1 · L | Graphics · Astra-M | **Snowy Tahoe, Grand Canyon, Capitan Yosemite:** height terrain, packed dirt and snow, weather, water. Replaces the U1 Tahoe bake. | As U3.4.1; tires rest on the simulation's ground heights | 124, 126, 127 | U3.4.1 |
 | U3.4.3 | P1 · L | Graphics · Astra-M | **Launchsite, Golden Gate, Santa Monica, LA nights:** shared city and coast code, moving attractions, rocket vapour. | As U3.4.1; Reduce Motion freezes moving scenery | 093, 095, 096, 097, 121, 122, 123, 125 | U3.4.2 |
 | U3.4.4 | P1 · M | Unity · Son-H | Circuit registry, cards, Random, circuit change that discards plans and frees memory, per-circuit ambience. `Runtime/App/**`, `Runtime/Audio/**`, `Runtime/UI/Setup/**`. | Every `solo-u2` race runs in its own scene with the recorded hash; two passes through all ten circuits differ by at most 10 MiB in footprint | 023, 051, 082, 098 | U3.3.6, U3.4.3 |
-| U3.4.5 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.3 and U3.4, split as in U3.2.8. **.a** also rechecks the fixes [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12). | As U3.2.8 | – | U3.4.4 |
+| U3.4.5 | P0 · M | Reviewer · **.a** Astra-H · **.b** Opus-H | Review U3.3 and U3.4, split as in U3.2.8. **.a** also rechecks the fixes [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13 and .14](#follow-ups-u328b13-and-14). | As U3.2.8 | – | U3.4.4 |
 | U3.4.6 | P1 · S | Unity · Opus-H | As U3.2.9, with hosted IPA D. | As U3.2.9 | – | U3.4.5 and its fix turns |
 | U3.4.7 | P1 | **Owner** | [Session D](#iphone-sessions). | Owner accepts each circuit or lists defects | – | U3.4.6 |
 
@@ -311,6 +330,15 @@ The simulation already supports all ten. This milestone adds their look, sound a
 Browser, duel and `test:legacy` suites are not needed, because U3 does not change `src/` or `server/`. Q200 A: U3 turns that touch only `unity/Assets/**` or `dotnet/**`
 (and documentation) skip the `pnpm` checks and say so in the handoff.
 
+#### Known unreliable tests, build B only (Q268 A)
+
+IPA B may be built although one of these two tests failed, if **it is the only failure** of the full automated gates, it **passes when repeated alone**, and the failure is recorded in the evidence and the handoff:
+
+- `CarLookTests.ABusyRaceAllocatesNothingPerFrame` (OI-24).
+- `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` (OI-25), only if its report shows the [known pattern](unity-u3-evidence.md#the-pause-of-oi-25-caught-once): the main thread did not run, no collection in that frame and no wait marked by Unity.
+
+Any other failure, or both together, stops the build and returns to the owner. The rule ends with IPA B.
+
 ### Visual acceptance
 
 **Q242 A (2026-12-23) replaces the copying part of Q202 A.** Unity should look polished and professional. The web picture is a reference and the minimum, not the target.
@@ -334,7 +362,7 @@ One hosted build per session. Install promptly: GitHub keeps the file for one da
 | Session | Checks | Measured |
 | --- | --- | --- |
 | A · U3.1.6 | Both UI variants with VoiceOver on and off; two pads at once; one real race. The hosted build starts on the day the owner names (Q232 A) | Frame times, touch-to-ink proxy |
-| B · U3.2.10 | Full Newport path in both orientations; call or app switch during a race; sound; feel compared with the web game; **is this the look for all circuits (Q242 A), and are the new screens right (Q243)?** Medium with and without 4× MSAA: which one ships? | 3 minutes of racing at Medium and one race at High; three cold launches |
+| B · U3.2.10 | Full Newport path in both orientations; call or app switch during a race; sound; feel compared with the web game; **is this the look for all circuits (Q242 A), and are the new screens right (Q243)?** Medium with and without 4× MSAA: which one ships? Tap a pad as the race ends: do the results stay, and does the half second feel right (Q267 A)? Note any short freeze (OI-25) | 3 minutes of racing at Medium and one race at High; three cold launches |
 | C · U3.3.6 | Each mode once; three or four people on one phone; close and resume a tournament; one race on Fleet and on LAX | 3 minutes each on Fleet and LAX |
 | D · U3.4.7 | One race on each of the ten circuits, with its shortcut or jump | Frame times per circuit; footprint over the tour |
 | E · U3.6.4 | Parity checklist, VoiceOver, Collection and Challenges | 12-minute run on the slowest circuit of session D; three cold launches; Corpus, 80 of 80 |
@@ -382,10 +410,10 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | 25–26 Dec | U3.2.1 + U3.2.2 drawings and cameras; U3.2.3 audio/preferences — **completed 23 Dec, in one turn** | Actual: Claude Code Unity, Opus 5.6 |
 | 24–27 Dec | U3.2.4 vehicle, effects, light and GFX-01.1 sea (**done 24 Dec**); UX-14.1 to 14.3 layouts and owner approvals (**done 24 Dec**); U3.2.8.a early review (**done 24 Dec**) and its fixes U3.2.8.a.1 to .4 (**done 25 Dec**) | Claude Opus 5.6 XHigh; Codex Astra 6.3 High for the review |
 | 26 Dec | U3.2.5 + U3.2.6 screens, U3.2.7 integration, U3.2.8.b review — **completed 26 Dec**; answers and allocation 27 Dec | Actual: Claude Code UX/UI, Unity and PM, Opus 5.6; Codex review |
-| 27 Dec | U3.2.8.b.1 to .5 UX/UI fixes; start of U3.2.8.b.6 to .12 | Claude Opus 5.6 High (UX/UI), XHigh (Unity) |
-| 28 Dec | Rest of the Unity fixes, U3.2.9 IPA B, **owner session B in the evening (Q266)** | Claude Opus 5.6 XHigh, then High for the build; owner |
+| 27 Dec | U3.2.8.b.1 to .5 UX/UI fixes and U3.2.8.b.6 to .12 Unity fixes — **completed 27 Dec**; U3.2.8.b.13 | Actual: Claude Code UX/UI and Unity, Opus 5.6; .13 Claude Opus 5.6 High |
+| 28 Dec | U3.2.9 IPA B, **owner session B in the evening (Q266)** | Claude Opus 5.6 High; owner |
 | 28–29 Dec | U3.3.1 + .2 + .3 logic (Q265 A); defects of session B first | Claude Opus 5.6 XHigh |
-| 29–30 Dec | U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Claude Opus 5.6 XHigh |
+| 29–30 Dec | U3.2.8.b.14, then U3.4.1 Fleet and LAX, then U3.3.4 modes UI (separate role turns) | Claude Opus 5.6 XHigh |
 | 31 Dec | U3.3.5 integration and IPA C, owner session C | Claude Opus 5.6 High; owner |
 | 1–2 Jan | U3.4.2 + U3.4.3 remaining seven venues | Claude Opus 5.6 XHigh |
 | 2–3 Jan | U3.4.4 circuit registry and sound; U3.4.5.a/.b reviews | Claude Opus 5.6 High; Codex Astra 6.3 High |
@@ -486,6 +514,8 @@ Q253 to Q256 (2026-12-24, all as recommended): the stage screen, the fixes of th
 Q261 (2026-12-25): UI Toolkit accepted (ADR-0013) and session A closed with its limits. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
 
 Q263 A to Q266 (2026-12-27): the pads move to the safe edge, files for the fixes of U3.2.8.b, U3.3.1 to U3.3.3 may start once IPA B is built, and session B on 28 December. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
+
+Q267 A, Q268 A and Q269 A (2026-12-27): the results ignore touches for half a second, a rule for two unreliable tests at IPA B, and test files for the follow-ups. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
 
 Q258 A and Q260 (2026-12-25): U3.3.1 to U3.3.3 may start early if session A is late, and Newport's look is accepted for now. [Decisions](../DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)
 
