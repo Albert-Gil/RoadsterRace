@@ -10,6 +10,7 @@ using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime;
+using RoadsterRace.Runtime.UI;
 using Unity.Collections;
 using Unity.Jobs;
 using UnityEditor.Profiling;
@@ -17,6 +18,7 @@ using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Tests.PlayMode
@@ -30,7 +32,8 @@ namespace RoadsterRace.Tests.PlayMode
     public sealed class RaceFrameAllocationPlayTests : UiPlay
     {
         private const int Batch = 100, Tag = 1;
-        private bool _firstApp;
+        // What the apps of the tests before still have in memory. Empty in a run of its own.
+        private static readonly List<WeakReference> s_before = new List<WeakReference>();
         private const string Main = "Main Thread";
         private static readonly Guid Id = new Guid("5d0f3c1e-6c0b-4b51-9f3e-0b328b600001");
 
@@ -147,6 +150,8 @@ namespace RoadsterRace.Tests.PlayMode
             yield return OpenRace();
             yield return Drive();
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            int apart = s_before.Count;
+            yield return LetGoOfTheAppsBefore();
 
             Heartbeat(false);
             _found.Clear();
@@ -173,10 +178,10 @@ namespace RoadsterRace.Tests.PlayMode
                 ProfilerDriver.ClearAllFrames();
             }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
-            Judge(reader);
+            Judge(reader,apart);
         }
 
-        private void Judge(bool reader)
+        private void Judge(bool reader, int apart)
         {
             var frames = _plant.Frames;
             bool Racing(int i) => frames[i].Before == GamePhase.Racing && frames[i].After == GamePhase.Racing;
@@ -214,7 +219,7 @@ namespace RoadsterRace.Tests.PlayMode
             var guilty = race.Where(f => Source(f) == null).ToArray();
             var countdown = _found.Where(f => f.Frame > first && f.Frame < start && Source(f) == null).ToArray();
             Debug.Log($"[U3.2.8.b.6] reader {reader}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
-                + $"First app of the process: {_firstApp}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
+                + $"Elements of apps before that had to go first: {apart}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
                 + string.Join(", ",Named.Select(n => $"{n.Name} {race.Where(f => Source(f) == n.Name).Sum(f => f.Bytes)}"))
                 + $". Countdown after its first frame, not part of the gate: {countdown.Sum(f => f.Bytes)} bytes in {countdown.Length} pieces\n{List(countdown)}\nRACING\n{List(guilty)}\nLEFT OUT\n{List(race.Where(f => Source(f) != null && !f.At.Contains("Plant")))}");
             Assert.IsEmpty(guilty,$"{guilty.Sum(f => f.Bytes)} bytes while racing\n" + List(guilty));
@@ -242,9 +247,6 @@ namespace RoadsterRace.Tests.PlayMode
                 if (beat == 230) { Touch(3,Phase.Ended,middle); Touch(4,Phase.Ended,middle); }
                 // What the Editor or iOS can do at any moment: whatever is left of closed pages is found now.
                 if (_plant && i == 900) GC.Collect();
-                // After other tests, once in the countdown too: UI Toolkit lets go of the last page of their app only now, and this app
-                // cannot know of it. A phone has one app. The full proof is a run of its own, which does not do this.
-                if (_plant && i == 60 && !_firstApp) GC.Collect();
                 yield return null;
                 if (_plant && i%Batch == Batch-1) yield return Collect();
             }
@@ -322,14 +324,56 @@ namespace RoadsterRace.Tests.PlayMode
             return _names[at] = name != null && name.Contains("::") ? name.Replace("(wrapper","[wrapper").Split('(')[0] : null;
         }
 
+        /// <summary>
+        /// After other tests, pages of their apps are still in memory, and UI Toolkit allocates when a collection takes them back. This
+        /// app cannot know of them, and a phone has one app. One collection does not always find them (OI-27), so this waits until they
+        /// are gone, before the measured race and never in it. Nothing is excused: what this app leaves for a race still counts.
+        /// </summary>
+        private static IEnumerator LetGoOfTheAppsBefore()
+        {
+            if (s_before.Count == 0) yield break;
+            int rounds = 0;
+            for (; s_before.Any(e => e.IsAlive) && rounds < 100; rounds++)
+            {
+                GC.Collect();
+                yield return Frames(3);
+            }
+            Assert.AreEqual(0,s_before.Count(e => e.IsAlive),$"of {s_before.Count} elements of the apps before are still in memory");
+            Debug.Log($"[U3.2.8.b.15] {s_before.Count} elements of apps before were gone after {rounds} collections");
+            s_before.Clear();
+            // UI Toolkit tidies up on the finalizer thread, and in the next layout.
+            GC.WaitForPendingFinalizers();
+            yield return Frames(10);
+        }
+
         /// <summary>The app of the test before stays until the next one opens its own.</summary>
         [OneTimeSetUp]
-        public void FindOutWhetherThisIsTheFirstApp() => _firstApp = !UnityEngine.Object.FindAnyObjectByType<BootstrapInfo>();
+        public void RememberTheAppBefore()
+        {
+            s_before.Clear();
+            Remember();
+        }
+
+        // Not inlined, so that no reference stays behind on the stack.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Remember()
+        {
+            var app = UnityEngine.Object.FindAnyObjectByType<BootstrapInfo>();
+            if (!app || app.Ui == null) return;
+            var closed = typeof(UiHost).GetField("_closed",BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(closed,"the closed pages of UiHost");
+            var pages = ((List<WeakReference>)closed.GetValue(app.Ui)).Select(page => page.Target as VisualElement)
+                .Concat(UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None).Select(document => document.rootVisualElement));
+            foreach (var page in pages)
+                if (page != null) s_before.AddRange(page.Query().ToList().Select(element => new WeakReference(element)));
+        }
 
         [TearDown]
         public void Restore()
         {
-            _firstApp = false;
+            Remember();
+            // It knows the app of this case, and with it every page. The next case has to be able to let go of them.
+            _plant = null;
             Time.timeScale = 1;
             Heartbeat(true);
         }
