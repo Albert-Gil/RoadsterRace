@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (Unity) | 2026-12-27 | U3.2.8.b.15, U3.2.8.b.14, then U3.2.9: both memory tests, full gates, export tonight, hosted IPA B on 28 December (the turn stays held overnight) | `unity/Assets/RoadsterRace/Tests/PlayMode/RaceFrameAllocationPlayTests.cs`, `Tests/EditMode/CarLookTests.cs`, `unity/README.md`, `docs/plans/pending/unity-u3-evidence.md`, `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
