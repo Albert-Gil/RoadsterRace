@@ -451,7 +451,7 @@ countdown, pads and pause, results with lap times, and from there Restart, Draw 
 | Asked for | Evidence |
 | --- | --- |
 | Approved layouts, both orientations | Pictures beside the mockups, compared by eye, on this PC only: `artifacts/ui-u32/*-pair.png` (18 pairs, iPhone 16 Pro Max). The smallest iPhone (SE) at largest text was looked at too |
-| Safe area, 44 points, nothing cut off or overlapping | `EveryMenuFitsOnEveryIPhone`, `EveryRaceScreenFitsOnEveryIPhone`: six iPhone sizes, both ways up, text 1 and 1.35 |
+| Safe area, 44 points, nothing cut off or overlapping | `EveryMenuFitsOnEveryIPhone`, `EveryRaceScreenFitsOnEveryIPhone`: six iPhone sizes, both ways up, text 1 and 1.35. **Corrected 2026-12-27:** the pads were allowed 9 points outside and used 8 in landscape; fixed in [U3.2.8.b.3](#u328b1-to-5-fixes-of-the-screens) |
 | Every control has a spoken label | The same items make the picture and the accessibility hierarchy. `AScreenReaderFindsAndUses…` compares names, places and states, and uses controls without a touch |
 | Pads 73.6 and 66 px, one owner per touch | `ASoloRaceFromHomeToTheResultsAndAgain`: sizes, two thumbs, a cancelled touch, a thumb kept on a pad while the other hand uses the menu |
 | Race results unchanged | The same test repeats the played race without screens, with the same lines and presses: same number of ticks and same final hash. `Core/` and `Game/` are untouched |
@@ -480,7 +480,7 @@ documents changed, `Core/` and `Game/` not at all). **Not run:** iOS export, cle
 
 - The race shows the whole course. **Settings › Race camera** and **Reset race zoom** are there but change nothing yet; follow camera and pinch are connected in U3.2.7 (PAR-053, PAR-065).
 - No car is shown while drawing, as in the mockup; the web shows one. A shared victory shows one car, not two; two cars follow with U3.3.
-- The error screen has no button, because the Error phase is never left; the web offers a reload. The touch test has no "Copy log". Neither screen has a mockup.
+- The error screen had no button, because the Error phase is never left; the web offers a reload. **Changed 2026-12-27:** it has "Try again" ([U3.2.8.b.5](#u328b1-to-5-fixes-of-the-screens)), which works once U3.2.8.b.12 is in. The touch test has no "Copy log". Neither screen has a mockup.
 - Text follows the iOS size only from 100% to 135%, so that every screen still fits the smallest iPhone.
 - In landscape, a message about the start stands at the top, because the start box is at the bottom left.
 - The web's "Shortcut cleared" message is left out: Newport has no shortcut.
@@ -543,3 +543,35 @@ Implemented 2026-12-26 by Claude Code (Unity), `d442840f`, `53cd7bc0`. **Automat
 
 - A Restart now waits for new standings: 52 ms on Newport, 297 to 376 ms on Yosemite, on the worker thread. Restart uses the same lines, so they could be kept; that needs a change in `Core/Rules`, which is closed in U3.
 - The recorder's sample lists still grow during a race (16 KB at a time). They are part of the diagnostics of a test build.
+
+## U3.2.8.b.1 to .5 Fixes of the screens
+
+Implemented 2026-12-27 by Claude Code (UX/UI), for findings B2, B3, B5, B7, B9 and B10 of the [review](../../reviews/2026-12-26-codex-u3-2-8-b.md). **Automated evidence from the Editor on Windows only: no iPhone, no VoiceOver, no iOS build.** The independent recheck is U3.4.5.a.
+
+| ID | Now | Proof | Shown to fail |
+| --- | --- | --- | --- |
+| .1 (B2) `a18b52a3` | A page that is built again shows where the race is | `ARebuiltRacePageShowsWhereTheRaceIs`: count, line below, lights and spoken value, after a text change and a safe-area change, in seconds 3, 2, 1 and while racing | Without the fix six of the eight cases are wrong; second 3 is right by chance |
+| .2 (B3) `b4904c9e` | With the screen reader on, the race page allocates nothing. The clock is spoken in whole seconds ("1 minute 5 seconds") | `TheScreenReaderCreatesNoGarbageWhileRacing`: 0 allocations in the page update and in reading all values, in every measured frame of a two-lap race, across seconds, both laps, all four places, the player's finish and 159 measured frames after it | Old code: 8 per reading. One text put together again: 3 |
+| .2 (B9) | One time for eye and ear after the finish; both pads disabled in the next frame, no press accepted | `AnEarlyFinishStopsTheClockAndThePadsForEveryone` | Three separate faults: running clock, enabled pads, late message |
+| .3 (B7) `800e76b9` | One rule for Thrust, Hop and "tap when ready": 8 points nearer to the side than other controls, never past the safe edge (Q263 A) | The two layout tests, pads with the tolerance of 1 pixel of all controls; new: unequal insets both ways round, sizes, gap, and touch area equal to the picture | Old code: 60 problems. Touch area by the old rule: 48 |
+| .4 (B5) `f6e1078e` | The drawing is let go at the countdown and on every page without the circuit | `ARaceKeepsNoDrawing` (countdown, race, turning the phone, pause, results, three restarts with interruptions, Home) and `HomeLetsGoOfTheRaceAndTheCircuit`, which now allows no survivor: after four rounds every race and circuit is gone, the last one too | Old code: drawing kept everywhere; the last circuit still held |
+| .5 (B10, page) `af8e9087` | "Try again" asks for Home with a clean session and does not repeat what failed | `TheErrorScreenOffersOneWayOut`: the only control, labelled, by touch and by screen reader; inside the safe area in the layout test | Old code: no control |
+
+- **"Try again" does nothing yet.** The phases still refuse to leave an error; U3.2.8.b.12 changes that. In a separate copy with that one transition, a broken race led to Error, "Try again" to Home without circuit, drawing or race, and a whole race followed. The test above expects Home as soon as the transition exists. PAR-038 stays open until then.
+- **Spoken notices, corrected.** The answer to B3 says that every notice makes one allocation inside Unity's `SendAnnouncement`. Measured now: **only the first call does, all later ones 0**, also during a race. That is the Editor; iOS is not measured. So the VoiceOver question for the owner is still not needed. For U3.2.8.b.6: the first notice of a cold run with the reader on can show this one allocation.
+- **What .2 does not prove:** whole racing frames with the reader on, and Unity's worker threads. That is U3.2.8.b.6.
+- **Pictures** before and after, compared by eye, on this PC only: `artifacts/ui-u328b/` (iPhone 16 Pro Max; ready, countdown, race and error; the purple lines are the safe area). Upright nothing moved.
+
+**Checks on `af8e9087`.** **PlayMode is not fully green:** 71 of 73 in both full runs, the same two failures each time (below); all new and changed tests passed. EditMode 210 of 211 (OI-24), then 211 of 211. `git diff --check` clean. **Skipped:** `pnpm` and `dotnet test` (Q200 A: only `unity/Assets/**` and documents; `Core/` and `Game/` untouched). **Not run:** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks.
+
+**The tests that failed.** "Before" is the claim commit `bb373908`, whose app code is that of the review.
+
+| Test | These commits | Before | Verdict |
+| --- | --- | --- | --- |
+| `TheCameraFollowsThePlayerAndTwoFingersZoom` | Failed in both full runs and in 3 of 8 runs alone | Failed in the full run and in 2 of 8 alone | Known fault C1, by chance; U3.2.8.b.9 |
+| `ARaceFrameAllocatesNothing` | Failed in both full runs (4,800 and 4,752 bytes in 200 and 198 pieces). Alone: 2 of 3 passed, once 120 bytes from a debug menu of Unity and the test's own event helper | Passed in the full run and 4 of 4 alone | **Mechanism proven, trigger open;** for U3.2.8.b.6 |
+| `CarLookTests.ABusyRaceAllocatesNothingPerFrame` (EditMode) | Failed in 1 of 2 full runs and in 1 of 2 alone | Failed in 3 of 6 alone | Not from these commits. **OI-24 has happened again,** so its condition is met |
+
+- **The mechanism of the 4,800 bytes.** When the garbage collector runs during a race, it removes the elements of pages closed earlier, and UI Toolkit then allocates 24 bytes for each one it takes back (`LayoutManager.FreeNode`). A collection forced in the middle of the race gives the same 4,728 bytes in 197 pieces before and after these commits. So the app has always had this gap.
+- **Open:** why the collection now falls into the measured race in a full run. It can be the changed app or only the six added tests, which use memory before it. The run to tell them apart (new app, old tests) was stopped by the PC for lack of memory.
+- **For U3.2.8.b.6:** its gate needs an answer to this, for example a collection behind the menu before the race. Tried by nobody yet.
