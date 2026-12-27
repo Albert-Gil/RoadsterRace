@@ -117,6 +117,7 @@ namespace RoadsterRace.Tests.PlayMode
 
         protected IEnumerator Tap(string label)
         {
+            if (Ui.Page is ResultsPage results) yield return Until(() => !results.Deaf,"the results accept touches",5);
             var item = Item(label);
             if (item.List != null) item.List.ScrollTo(item.Element);
             yield return null;

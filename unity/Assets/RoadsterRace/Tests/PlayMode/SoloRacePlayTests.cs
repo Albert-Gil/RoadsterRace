@@ -281,6 +281,121 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(whole,Height,.01f,"the next race begins with the whole course");
         }
 
+        // ---- The first half second of the results (U3.2.8.b.13, OI-26)
+
+        private float _opened;
+        private Vector2[] _pads;
+        private RaceSession _raced;
+
+        /// <summary>An iPhone 16 Pro with its layout in points, small enough for the test's screen: UI Toolkit takes no touch outside it.</summary>
+        private static UiFrame Phone(bool side)
+        {
+            var phone = Screens().First(s => s.Name == (side ? "16 Pro on its side, text 1" : "16 Pro, text 1")).Frame;
+            float by = Mathf.Min(1,Screen.width/phone.Screen.x,Screen.height/phone.Screen.y);
+            return new UiFrame(phone.Screen*by,new Rect(phone.Safe.position*by,phone.Safe.size*by),phone.Scale*by,1);
+        }
+
+        /// <summary>A place on the simulated phone as a touch: the page begins at the top left of the test's screen.</summary>
+        private Vector2 Real(Vector2 at) => at+new Vector2(0,Screen.height-Ui.Frame().Screen.y);
+
+        /// <summary>A race on this phone, up to the frame in which the results open.</summary>
+        private IEnumerator OpenResults(bool side)
+        {
+            var frame = Phone(side);
+            Ui.Frame = () => frame;
+            yield return OpenRace();
+            _raced = App.Race.Session;
+            _pads = new[] { App.Race.Pads[Ability.Thrust].center,App.Race.Pads[Ability.Hop].center };
+            for (int i = 0; i < 100000 && App.Flow.Current == GamePhase.Racing; i++) App.Race.Update(.05);
+            yield return Until(() => Ui.Page is ResultsPage,"the results open");
+            _opened = Time.unscaledTime;
+        }
+
+        private float Since => Time.unscaledTime-_opened;
+
+        private void NothingHappened(string what)
+        {
+            Assert.AreEqual((GamePhase.Results,"results",false),(App.Flow.Current,Ui.Page.Name,App.Race.Preparing),$"{what}, {Since:0.000} s after the results opened");
+            Assert.AreSame(_raced,App.Race.Session,what);
+            Assert.IsTrue(Item("Result").IsSelected,what);
+        }
+
+        private void NothingIsLit(string what)
+        {
+            foreach (var item in Ui.Page.Items.Where(i => i.IsControl))
+                Assert.IsFalse((bool)item.Element.GetType().GetProperty("Held").GetValue(item.Element),what + " lights up " + item.Label);
+        }
+
+        /// <summary>A thumb that is late for a pad lands where Restart now is. The results stay, also when it is lifted after the half second.</summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator AThumbThatIsLateForAPadLeavesTheResults([Values(Ability.Thrust,Ability.Hop)] Ability pad, [Values(false,true)] bool side)
+        {
+            yield return OpenResults(side);
+            int taps = 0;
+            for (; Since < .4f; taps++)
+            {
+                yield return Tap(Real(_pads[taps%2]));
+                NothingHappened("tap " + taps);
+            }
+            Assert.GreaterOrEqual(taps,4,"both pads, more than once");
+            Assert.IsTrue(Item("Restart with the same lines").Frame.Contains(_pads[0]),"Restart lies under Thrust, or this proves nothing");
+            Assert.AreEqual(!side,Item("Restart with the same lines").Frame.Contains(_pads[1]),"and under Hop on an upright phone");
+            var held = Real(_pads[pad == Ability.Thrust ? 0 : 1]);
+            Touch(1,Phase.Began,held);
+            yield return null;
+            Assert.Less(Since,.5f,"it began in time");
+            NothingIsLit("a thumb");
+            yield return Until(() => Since > .7f,"longer than the page waits");
+            NothingIsLit("a thumb that stays");
+            Touch(1,Phase.Ended,held);
+            yield return Frames(3);
+            NothingHappened("a thumb that stayed");
+            // The control: the same tap, later, does restart the race.
+            yield return Tap(Real(_pads[0]));
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the same tap restarts the race now",10);
+            Debug.Log($"[U3.2.8.b.13] {pad}, side {side}: {taps} early taps, frame step {Time.unscaledDeltaTime:0.0000} s");
+        }
+
+        /// <summary>No button of the page takes an early touch, and each action works with the first later one.</summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator TheResultsTakeTouchesAfterHalfASecond([Values("Restart with the same lines","Draw new lines","Home")] string action, [Values(false,true)] bool side)
+        {
+            yield return OpenResults(side);
+            // The page has its layout only after its first frame.
+            yield return null;
+            var controls = Ui.Page.Items.Where(i => i.IsControl).ToArray();
+            CollectionAssert.AreEquivalent(new[] { "Home","Result","Lap times","Draw new lines","Restart with the same lines" },controls.Select(i => i.Label));
+            foreach (var control in controls)
+            {
+                Assert.Less(Since,.45f,"still early");
+                yield return Tap(Real(control.Frame.center));
+                NothingHappened("early on " + control.Label);
+            }
+            // One frame for the moment the page was built and one for this test's own clock.
+            yield return Until(() => Since >= .5f+2/60f,"half a second");
+            yield return Tap(Real(Item(action).Frame.center));
+            yield return Until(() => App.Flow.Current == (action == "Home" ? GamePhase.Welcome : action == "Draw new lines" ? GamePhase.Drawing : GamePhase.Countdown),action,10);
+        }
+
+        /// <summary>Turning the phone builds the page again. That neither ends the half second nor begins another one.</summary>
+        [UnityTest, Timeout(400000)]
+        public IEnumerator TurningThePhoneKeepsTheHalfSecond()
+        {
+            yield return OpenResults(false);
+            var side = Phone(true);
+            var upright = Phone(false);
+            Ui.Frame = () => side;
+            yield return Frames(3);
+            yield return Tap(Real(Item("Restart with the same lines").Frame.center));
+            Assert.Less(Since,.5f);
+            NothingHappened("after a turn");
+            yield return Until(() => Since >= .5f+2/60f,"half a second");
+            Ui.Frame = () => upright;
+            yield return Frames(3);
+            yield return Tap(Real(Item("Restart with the same lines").Frame.center));
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"no second wait",10);
+        }
+
         /// <summary>PAR-032: turning the phone pauses the countdown and the race, and the player goes on when he wants to.</summary>
         [UnityTest, Timeout(400000)]
         public IEnumerator TurningThePhonePausesTheRace()
