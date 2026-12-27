@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Closed-items log (since 2026-12-10)
 
+U3.2.8.b.13 closed 2026-12-27 (former row 1; Claude Code, UX/UI; `f8e1cd8a`; [evidence](pending/unity-u3-evidence.md#u328b13-the-results-ignore-early-touches)): the results ignore touches that begin in their first 0.5 s. Editor on Windows only; EditMode 211 of 211, PlayMode 91 of 92. The one failure is OI-27, now U3.2.8.b.15. OI-26 stays open until session B confirms the fix on the iPhone. The recheck is U3.4.5.a.
+
 U3.2.8.b.6 to .12 closed 2026-12-27 (former row 2; Claude Code, Unity; `934f0e12`, `7e6908d5`, `8a97dd16`, `14514ca6`, `3b850b98`, `247a7531`, `6975e726`; [evidence](pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)): 0 bytes while racing on all threads in ten cold runs, test scene, replay check, camera zoom, limit for race setup and the way out of the error screen. Editor on Windows only; PlayMode 80 of 81. .11 closed as its gate allows: OI-25 was caught once, its cause is not proven, and the issue stays open. Found on the way: OI-26. The recheck is U3.4.5.a.
 
 U3.2.8.b.1 to .5 closed 2026-12-27 (former row 1; Claude Code, UX/UI; `a18b52a3`, `b4904c9e`, `800e76b9`, `f6e1078e`, `af8e9087`; [evidence](pending/unity-u3-evidence.md#u328b1-to-5-fixes-of-the-screens)): countdown, screen reader, pads inside the safe area, release of the last drawing and "Try again". Editor on Windows only. Its two failing PlayMode tests were taken by .6 and .9. The recheck is U3.4.5.a.
