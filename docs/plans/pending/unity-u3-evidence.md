@@ -616,3 +616,39 @@ Implemented 2026-12-27 by Claude Code (Unity), for findings B1, B4, B6, B8, B10 
 New [OI-26](../../OPEN_ISSUES.md), not fixed: the results page belongs to UX/UI. In a separate copy, 12 simulated iPhone screens, normal text: "Restart" covers the centre of the Thrust pad on all 12 and that of the Hop pad on all 6 upright ones. A tap on Thrust that begins 0, 1, 2, 3, 4, 8 or 20 frames after the results open starts the race again; one that begins 1 to 8 frames before does not.
 
 **Checks.** EditMode 211 of 211 and .NET 341 passed, 1 skipped (Core 95, Game 68, Room 178), on `6975e726`; after it only a Unity test changed. **PlayMode is not fully green:** 80 of 81 on `6975e726` (the allocation test after other tests, corrected in `247a7531`) and **80 of 81 on `247a7531`** (OI-25). `git diff --check` clean. **Skipped:** `pnpm` (Q200 A). **Not run:** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks.
+
+## U3.2.8.b.13 The results ignore early touches
+
+Implemented 2026-12-27 by Claude Code (UX/UI) in `f8e1cd8a`, for [OI-26](../../OPEN_ISSUES.md) (Q267 A). **Automated evidence from the Editor on Windows only: no iPhone, no VoiceOver.** The independent recheck is U3.4.5.a; the owner judges the feel in session B.
+
+- **Now:** a touch that begins in the first 0.5 s of the results page does nothing, also when it is lifted later. No button lights up, and a drag does not scroll the table. One constant, `DeafSeconds` in `ResultsPage.cs`. The time counts from the first frame after the page was built, so a slow frame takes nothing from it. Turning the phone neither ends the half second nor begins another one.
+- **Intended difference from the web,** which has no such wait.
+- **VoiceOver:** an activation works at once, also in the half second. It goes to the item that VoiceOver has selected, not to the place under the thumb. `AScreenReaderFindsAndUsesTheRaceScreens` uses "Lap times" three frames after the results open. Not tried on an iPhone.
+- **Pictures** before and after, compared by eye, on this PC only: `artifacts/ui-u328b13/` (iPhone 16 Pro, upright and sideways). The layout is the same.
+
+| Test in `SoloRacePlayTests` (simulated iPhone 16 Pro) | Shows | Shown to fail |
+| --- | --- | --- |
+| `AThumbThatIsLateForAPadLeavesTheResults`, 4 cases | Eight or nine taps on the centres of Thrust and Hop, then one thumb held past the half second: the results stay. The same tap later restarts the race | Old page. Wait judged at the lift: 3 of 4; in the fourth, Hop sideways, the thumb lies on the table |
+| `TheResultsTakeTouchesAfterHalfASecond`, 6 cases | An early tap on each of the five controls does nothing; then Restart, Draw new lines and Home each work with the first tap | Old page |
+| `TurningThePhoneKeepsTheHalfSecond` | The page that is built again keeps the time | Old page; a wait that begins again |
+
+The old page failed all 9 cases that existed then; after that the first test was made stricter (one thumb at a time, per pad). The shared `Tap` of the tests waits until the results accept touches, also in `RacePlayTests` and `RaceFrameAllocationPlayTests`.
+
+**Checks on `f8e1cd8a`.** EditMode 211 of 211. **PlayMode is not fully green: 91 of 92** (below), run by the owner in his own window after Claude Code had stopped its first full run for lack of memory. `git diff --check` clean. **Skipped:** `pnpm` and .NET (Q200 A). **Not run:** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks.
+
+### The allocation test failed after other tests
+
+New [OI-27](../../OPEN_ISSUES.md). `ARaceFrameAllocatesNothing(False)` counted 959 bytes in the full run. In a run of its own right after it, both cases counted **0 bytes** while racing.
+
+| Run | 7 text labels of a closed page (455 bytes) are cleared |
+| --- | --- |
+| Full run on `247a7531`, before this fix | In the countdown, which does not count: passed |
+| Full run on `f8e1cd8a` | At tick 634, and 21 layout nodes (504 bytes) at tick 635: failed |
+
+- All 959 bytes come from UI Toolkit taking back elements (`TextHandle.Finalize`, `LayoutManager.Collect`), none from the race or the results page. This is the known weakness of the test [after other tests](#u328b6-to-12-fixes-by-unity). The new tests run after it.
+- **Not proven:** that this fix has no part in it. The test now waits half a second before it taps Restart, which could move the moment of a collection. One full run of each version cannot show it.
+- The owner approved the push with this failure recorded.
+
+### Found on the way: two fingers on a menu
+
+With two fingers on a page, the first one's press of a button is lost if the second lands elsewhere: UI Toolkit then gives both fingers the place of the second. If the next tap lands on exactly the same pixel as the first finger, it goes to the wrong place too; one pixel beside it, it works. The same with and without this fix, in the Editor with simulated touches. Not fixed, not tried on an iPhone.
