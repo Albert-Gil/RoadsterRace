@@ -652,3 +652,32 @@ New [OI-27](../../OPEN_ISSUES.md). `ARaceFrameAllocatesNothing(False)` counted 9
 ### Found on the way: two fingers on a menu
 
 With two fingers on a page, the first one's press of a button is lost if the second lands elsewhere: UI Toolkit then gives both fingers the place of the second. If the next tap lands on exactly the same pixel as the first finger, it goes to the wrong place too; one pixel beside it, it works. The same with and without this fix, in the Editor with simulated touches. Not fixed, not tried on an iPhone.
+
+## U3.2.9 Preparation of iPhone build B, not built
+
+2026-12-27, Claude Code (Unity). Code: `00d25319` and `f2f8ad6e`. **There is no IPA B and no iPhone evidence.** The export refused a run with one failed test. The failure is one that
+[Q270 A](unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a) allows, but `export_ios.py` accepts only runs without any. The owner chose to have the test made reliable first (U3.2.8.b.15); session B moves to 28 December. The script and the tests are unchanged.
+
+**Switch for Medium with 4× MSAA** (`f2f8ad6e`). Settings › Test scene › Stats › **MSAA**. It changes the samples of Medium only, also counts for real races, and is off again when the app starts. The export calls these runs `Medium 4x MSAA`.
+`TheMsaaSwitchChangesOnlyMedium` and `TheMsaaSwitchCountsInTheRace` both fail when the switch reaches other tiers. One still picture of Newport in the Editor (1170 x 2532): 5.2% of the pixels change, seen on kerbs, lines and the edges of the car. No cost was measured.
+
+**Defect found and fixed: the test scene was covered** (`00d25319`). Since `ab553728` (U3.2.5) it showed only its buttons: the dark ground of the last menu stayed in front of the circuit. The test looked only at the camera. `BootstrapInfo` now switches the screens off while the test scene is open;
+`TheTestSceneIsBehindSettingsAndItsStatsLeadBack` fails on the old code. **For UX/UI:** the origin is `UiHost.Lay`, which does not clear the root's `backgroundColor` when there is no page.
+
+| Check on `f2f8ad6e`, Editor on Windows | Result |
+| --- | --- |
+| `ARaceFrameAllocatesNothing`, each case in a run of its own | `False` **0 bytes**, `True` **0 bytes**; 3,461 ticks each, first app of the process |
+| EditMode, working project | **210 of 211.** Failed: `ABusyRaceAllocatesNothingPerFrame` (OI-24). It passed when repeated alone |
+| PlayMode, working project | **93 of 94.** Failed: `ARaceFrameAllocatesNothing(False)`, 935 bytes at tick 720 |
+| Clean import by the owner (`hybrid-a8o4gajr`) | EditMode **211 of 211**; PlayMode **93 of 94**, the same test, 455 bytes at tick 720. Stopped there: no export |
+| 80 recorded races | 80 of 80, 194,615 tick hashes, `0 DIVERGENCES` |
+| .NET | 359 passed, 1 skipped (Core 95, Game 68, Room 196) |
+| `venue-bake.mjs coastal-launch --check` | Passed on the second try. The first ended with a page-load `TimeoutError`, without a comparison |
+| `test_hybrid.py`, `git diff --check` | 49 of 49; clean |
+
+- **Every byte of both failures has a known source:** `TextHandle.Finalize` (455 bytes) and, in the first run, `LayoutManager.Collect` (480 bytes). The stall test of OI-25 passed in both full runs.
+- **For U3.2.8.b.15.** The test failed in 3 of the last 4 full runs (`247a7531` passed). Each time it was the first case, `False`; `True`, which runs after it, counted 0 bytes.
+- **For the next export.** OI-24 can stop it in the same way: it failed in 1 of 2 full EditMode runs here.
+- **Memory.** Claude Code stopped its own export after about a minute. The owner's window ran it with other programs closed.
+
+**Re-verified together:** the tests of U3.2.8.b.1 to .13 are in the full runs above and passed, except the one case named. **Not run:** hosted build, iPhone, VoiceOver, iOS link of the Reduce Motion call, browser, duel and legacy checks; `pnpm` (Q200 A).

@@ -883,6 +883,59 @@ GitHub connector reads for handoff, jobs, logs and artifacts, and local image in
 No separate Unity MCP tool was advertised. The primary Editor path worked. No installs, delegation,
 deploy plugins or runtime server required.
 
+### Owner iPhone session B (U3.2.10)
+
+**Wait for the build.** IPA B does not exist yet; the turn that builds it adds the download and hash check here. Then about 45 minutes on the iPhone 16 Pro Max.
+**Before:** at least 60% battery, unplugged, Low Power Mode off, VoiceOver off, sound on. Set the Accessibility Shortcut to VoiceOver (three clicks of the side button).
+
+**Part 1 · Three cold starts.** Three times: force-quit the app, wait ten seconds, open it, **do not touch it for 20 seconds**. Then **Settings › Test scene › Stats › Export JSON › Save to Files › iCloud Drive › Downloads**.
+Stay in the app after the third one: the file of part 3 then holds everything that follows.
+
+**Part 2 · A complete Solo Race, once upright and once sideways**
+
+1. Home › Solo Race. Tap the driver, choose another paint and type a name with an accent, such as *José*.
+2. Start, draw your line, race it. Is the car in your paint? Does the camera follow it, and does a pinch beside the pads zoom?
+3. Press Thrust and Hop, also both at once. Listen: motor, both abilities, contact, menu music.
+4. In one race go to the Home Screen and come back, in another turn the phone. The race must be paused; **Resume** starts a new countdown.
+5. **As the race ends, keep tapping Thrust and Hop** (once each). The results must stay. Then try **Restart**, **Draw new lines** and **Home**: does the half second before they react feel right?
+6. Force-quit and reopen. Are name, paint, laps and camera choice still there? (Difficulty and the sound switch start new each time, as on the web.)
+
+**Part 3 · Graphics and speed.** In **Settings › Graphics** choose **Medium**. Do not restart the app between these races:
+
+| Race | Before it | Laps, phone |
+| --- | --- | --- |
+| 1 | – | 6, upright |
+| 2 | – | 6, sideways |
+| 3 | Settings › Test scene › Stats › **MSAA · 4x**, then **Home** in the same list | 6, upright |
+| 4 | Settings › Graphics › **High** | 3, upright |
+
+For a direct comparison, tap **MSAA** in the test scene, close Stats and look at the kerbs, white lines and car edges. Note every short freeze and where it was.
+At the end: **Settings › Test scene › Stats › Export JSON**, same folder.
+
+**Part 4 · Accessibility.** Turn VoiceOver on in Home and swipe through setup, drawing, race and results. Is everything read? Press both pads directly, also together. Turn it off.
+Then try the largest text size, and **Reduce Motion** with one short race. Set both back.
+
+**Tell the agent:** is this the look for all ten circuits? Are the new screens right? Medium with or without MSAA? Did the results stay after late taps, and is the half second right? Does it feel as good as the
+[web game](https://albert-gil.github.io/RoadsterRace/)? Any freeze, wrong sound, cut text or lost choice. Then check the files on the PC and send the output. Do not commit them:
+
+```powershell
+Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
+$places = "$env:USERPROFILE\Downloads", "$env:USERPROFILE\iCloudDrive\Downloads"
+$files = @(Get-ChildItem $places -Filter "roadster-u13-*.json" -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt (Get-Date).AddHours(-12) } | Sort-Object LastWriteTime)
+foreach ($f in $files) {
+  $j = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+  "$($f.Name)  $($j.buildId)  iOS $($j.device.systemVersion)  SHA-256 $((Get-FileHash -LiteralPath $f.FullName).Hash.ToLower())"
+  $j.races | Where-Object { $_.mode -eq 'race' -and $_.frames.racingMs -gt 0 } | Format-Table @{n='graphics';e={$_.choice}}, laps, orientation, @{n='seconds';e={[math]::Round($_.frames.racingMs/1000)}}, effectiveFps, @{n='p95';e={$_.frames.frameP95Ms}}, @{n='p99';e={$_.frames.frameP99Ms}}, @{n='longest';e={$_.frames.frameMaxMs}}, @{n='peak MiB';e={[math]::Round($_.memory.peakBytes/1MB,1)}} -AutoSize | Out-String -Width 200
+  $long = foreach ($r in $j.races) { foreach ($s in $r.frames.stalls) { "  over 100 ms: $($s.ms) ms on '$($r.mode)' ($($r.choice)), $([math]::Round($s.runMs/1000,1)) s in" } }
+  if ($long) { $long } else { "  no frame over 100 ms" }
+  "  heat: $(($j.thermalChanges | ForEach-Object { $_.state }) -join ', ')  memory warnings: $(@($j.memoryWarnings | Where-Object { $_ }).Count)"
+}
+"files found: $($files.Count)"
+if ($files.Count -ge 3) { node unity\Tools\first-stable-frame.mjs $files[0].FullName $files[1].FullName $files[2].FullName }
+```
+
+It must find four files: three cold starts and the last one with the races. [Limits](../docs/plans/pending/unity-u3-delivery.md#performance-budgets) at Medium: at least 59 fps, p95 at most 18 ms, p99 at most 20 ms.
+
 ## Commands
 
 Run from the repository root. `UNITY` is the Editor executable, for example
