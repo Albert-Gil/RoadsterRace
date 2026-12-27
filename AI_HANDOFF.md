@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-27 | Close U3.2.8.b.1 to .12, allocate OI-26 and OI-24, rule for build B (Q267 to Q269) | `AI_HANDOFF.md`, `docs/plans/`, `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md`, `docs/handoff-archive/` |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (PM) — Twelve fixes closed, one more before iPhone build B
+
+- **Commits.** Claim `25e100b0` on `b2c71a0d`; `12161cf6` records; then this release (all `[skip ci]`).
+- **Owner answers** ([decisions](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)), all as recommended. **Q267 A** the results ignore touches for their first 0.5 s (OI-26). **Q268 A** build B may go ahead with one of the two known unreliable tests failed, [under conditions](docs/plans/pending/unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a). **Q269 A** three named test files for the two follow-ups. Next free number: Q270.
+- **Closed.** Queue rows 1 and 2, U3.2.8.b.1 to .12, on the evidence of their authors in the Editor on Windows. "0 bytes while racing", the safe area and PAR-038 count as met again. U3.4.5.a rechecks them independently.
+- **New.** [U3.2.8.b.13](docs/plans/pending/unity-u3-delivery.md#follow-ups-u328b13-and-14) (OI-26, UX/UI, before build B) and [U3.2.8.b.14](docs/plans/pending/unity-u3-delivery.md#follow-ups-u328b13-and-14) (OI-24, Graphics, first commit of the U3.4.1 turn).
+- **OI-25.** PM decision: no Windows system trace now. Session B's export is searched for frames over 100 ms; if there is one, a trace becomes an item.
+- **Finding.** The web has no waiting time against a late tap on the results either; its press guard refuses only presses that began on a pad or on an earlier screen (read in the code). Whether its Restart button lies under the pads was not checked.
+- **Queue.** [Five rows](docs/plans/PROGRESS.md#next-queue). The forecast is unchanged: session B on 28 December, all of U3 on 6 to 7 January.
+- **Corrected.** The parity matrix said that the owner had not judged Newport's look (Q260).
+- **Proposed, not done.** `docs/reviews/README.md` still says that U3.2.9 waits for the PM to assign the fixes (Reviewer's file). The December archive has one older broken link, `unity/README.md#session-a-build`.
+- **Housekeeping.** Seven entries older than the previous planning entry moved to the [December archive](docs/handoff-archive/2026-12.md).
+- **Checks run.** Links and anchors in the changed files (one bad, the older one above), `git diff --check`. **Not run:** `pnpm`, Unity, .NET, browser, duel, legacy and device checks (documents only). OI-8, OI-13, OI-15, OI-16, OI-19 and OI-20 were not looked at again.
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the Unity rows).
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-26. NET-03.1.6 F1 to F5.
+- **Next action.** UX/UI takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.2.8.b.13: `claude --agent ux-ui --model opus --effort high`.
 
 ### 2026-12-27 — Claude Code (Unity) — Fixes U3.2.8.b.6 to .12: six done, OI-25 back to the PM, PlayMode 80 of 81
 
