@@ -334,6 +334,60 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         /// <summary>
+        /// U3.2.8.b.1: a new text size or safe area builds the page again in the middle of a race. It then shows where the race is, and
+        /// not the beginning of the countdown.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator ARebuiltRacePageShowsWhereTheRaceIs()
+        {
+            yield return OpenPreview();
+            yield return ReaderOn();
+            Ui.RaceThisLine();
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            // The race almost stands still while the page is checked.
+            Time.captureDeltaTime = .0001f;
+            yield return Frames(3);
+            var session = App.Race.Session;
+            var measured = Ui.Frame;
+            var normal = measured();
+            var narrow = new Rect(normal.Safe.x,normal.Safe.y,normal.Safe.width-30*normal.Scale,normal.Safe.height);
+            var changes = new[]
+            {
+                ("larger text",new UiFrame(normal.Screen,normal.Safe,normal.Scale,1.35f)), ("another safe area",new UiFrame(normal.Screen,narrow,normal.Scale,normal.Text)),
+            };
+            var lights = typeof(RacePage).GetField("_lit",System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            var problems = new List<string>();
+            IEnumerator Check(string when, string count, string under, int lit, string spoken)
+            {
+                foreach (var (change,frame) in changes)
+                {
+                    var before = Item("Race").Element;
+                    Ui.Frame = () => frame;
+                    yield return Frames(3);
+                    Assert.AreEqual("race",Ui.Page.Name);
+                    Assert.AreNotSame(before,Item("Race").Element,"the page was built again");
+                    var labels = Item("Race").Element.Query<Label>().ToList();
+                    var shown = (labels[0].text,labels[1].text,(int)lights.GetValue(Ui.Page),Node("Race").value);
+                    if (shown != (count,under,lit,spoken)) problems.Add($"{when}, {change}: {shown}");
+                }
+                Ui.Frame = measured;
+                yield return Frames(3);
+            }
+            foreach (int second in new[] { 3,2,1 })
+            {
+                for (int i = 0; i < 100 && session.CountdownSeconds > second; i++) App.Race.Update(.05);
+                Assert.AreEqual((GamePhase.Countdown,second),(App.Flow.Current,session.CountdownSeconds));
+                // The page has shown this second before it is built again.
+                yield return Frames(2);
+                yield return Check("second " + second,second.ToString(),"YOUR LINE. YOUR MOMENT.",4-second,"Starts in " + second);
+            }
+            for (int i = 0; i < 100 && App.Flow.Current != GamePhase.Racing; i++) App.Race.Update(.05);
+            yield return Frames(3);
+            yield return Check("racing","","",0,"Running");
+            Report(problems);
+        }
+
+        /// <summary>
         /// Q216 A: racing frames create no garbage. The race moves on before each measured call, so that the clock really changes.
         /// Whole frames were compared with Unity's profiler; see ADR-0013.
         /// </summary>

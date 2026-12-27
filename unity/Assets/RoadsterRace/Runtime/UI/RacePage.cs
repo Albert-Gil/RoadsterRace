@@ -153,6 +153,7 @@ namespace RoadsterRace.Runtime.UI
         private Shape _noteBox, _lights, _plate;
         // The corners of a slanted plate, made once: these are drawn again during a race.
         private readonly Vector2[] _corners = new Vector2[4];
+        // How many starting lights the labels were last set for; -1 for new labels, which show nothing true yet.
         private int _lit;
         private Standing[] _order;
         private string _noted;
@@ -175,6 +176,7 @@ namespace RoadsterRace.Runtime.UI
             bool land = F.Landscape;
             _order = new Standing[cars];
             _noted = null;
+            _lit = -1;
             _resumed = Session.Tick > 0;
             Inside();
             var timing = Box(Safe,!land,land ? 3 : -6);
@@ -206,7 +208,7 @@ namespace RoadsterRace.Runtime.UI
             // The web's starting lights: one more every second.
             _countBox.Add(_lights = new Shape((pen,r) =>
             {
-                if (_lit == 0) return;
+                if (_lit <= 0) return;
                 Plate(pen,r,.88f);
                 for (int i = 0; i < 3; i++) Draw.Circle(pen,r.center+new Vector2((i-1)*36,0),12,i < _lit ? Look.Red : Look.SteelHigh);
             }));
