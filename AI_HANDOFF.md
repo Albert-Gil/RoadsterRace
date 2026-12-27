@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (PM) | 2026-12-27 | Close U3.2.8.b.1 to .12, allocate OI-26 and OI-24, rule for build B (Q267 to Q269) | `AI_HANDOFF.md`, `docs/plans/`, `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md`, `docs/handoff-archive/` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
