@@ -4,6 +4,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
@@ -11,9 +12,12 @@ using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.State;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime;
+using Unity.Profiling;
+using Unity.Profiling.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace RoadsterRace.Tests.PlayMode
 {
@@ -152,25 +156,15 @@ namespace RoadsterRace.Tests.PlayMode
         /// stops the main thread anywhere. The first collection of a new worker thread is the longest (over 20 ms while the worker
         /// had an 8 MB stack); the last stage only makes sure that at least two happen while it is measured. It runs in the app
         /// itself: Unity spreads a collection over real frames, which an EditMode test does not have.
+        /// Loading and warm-up before it are behind a menu, where nobody draws or drives, and have a limit of their own (U3.2.8.b.10).
         /// </summary>
         [UnityTest, Timeout(1800000)]
         public IEnumerator StartAndRestartNeverHoldTheMainThreadOnAnyCircuit()
         {
-            // As for a player: the stage screen does not let him draw before the circuit is loaded and the warm-up has run. What that
-            // costs is reported, not limited: a menu shows and nobody drives.
-            Assert.IsTrue(_app.Flow.Go(GamePhase.Welcome));
-            yield return null;
-            Assert.IsTrue(_app.Flow.Go(GamePhase.Setup));
-            double from = Time.realtimeSinceStartupAsDouble, before = from, loading = 0;
-            while (_app.Ui.Circuit == null && before-from < 60)
-            {
-                yield return null;
-                double now = Time.realtimeSinceStartupAsDouble;
-                loading = System.Math.Max(loading,now-before);
-                before = now;
-            }
-            Assert.IsNotNull(_app.Ui.Circuit);
-            Debug.Log($"[U3.2.7] loading and warm-up in race setup {(before-from)*1000:0} ms, longest frame {loading*1000:0.0}");
+            // As for a player: the stage screen does not let him draw before the circuit is loaded and the warm-up has run.
+            using var watch = new Watch(_app);
+            yield return OpenSetup(watch,0);
+            Assert.IsEmpty(watch.Over(SetupLimit),"race setup");
             _app.Ui.Settings.Race.DrawingMode = RoadsterRace.Game.Drawings.DrawingMode.Whole;
             Assert.IsTrue(_app.Flow.Go(GamePhase.Drawing));
             // No waiting for the next 60 Hz frame, so that a frame takes only as long as its work.
@@ -183,20 +177,20 @@ namespace RoadsterRace.Tests.PlayMode
             IEnumerator Stage(string name,System.Action call,System.Func<bool> done)
             {
                 int collections = System.GC.CollectionCount(0);
-                double longest = 0, start = Time.realtimeSinceStartupAsDouble, last = start, worked = Worked(), busy = 0;
+                double longest = 0, start = Time.realtimeSinceStartupAsDouble, last = start;
+                watch.Begin(circuit + " " + name);
                 call();
                 do
                 {
                     yield return null;
                     double now = Time.realtimeSinceStartupAsDouble;
-                    // How much of the longest frame this thread worked: a stall without work comes from outside the app.
-                    double work = Worked();
-                    if (now-last > longest) (longest,busy) = (now-last,work-worked);
-                    (last,worked) = (now,work);
+                    longest = System.Math.Max(longest,now-last);
+                    last = now;
+                    watch.Frame();
                     Assert.Less(now-start,120,circuit + " " + name);
                 } while (!done());
                 report.Add($"{name} {(last-start)*1000:0} ms, longest frame {longest*1000:0.0}, {System.GC.CollectionCount(0)-collections} GC, heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()>>20} MB");
-                if (longest > 1/60.0) slow.Add($"{circuit} {name} {longest*1000:0.0} ms (this thread worked {busy*1000:0} ms, {System.GC.CollectionCount(0)-collections} GC in the stage)");
+                if (longest > 1/60.0) slow.Add($"{circuit} {name} {longest*1000:0.0} ms");
             }
             IEnumerator Race()
             {
@@ -241,9 +235,159 @@ namespace RoadsterRace.Tests.PlayMode
                 }
                 lines.Add(name + ": " + string.Join("; ",report));
             }
-            Debug.Log("[U3.1.3] incremental GC " + UnityEngine.Scripting.GarbageCollector.isIncremental + "\n" + string.Join("\n",lines) + "\nslow frames: " + slow.Count + " " + string.Join("; ",slow));
+            Debug.Log("[U3.1.3] incremental GC " + UnityEngine.Scripting.GarbageCollector.isIncremental + "\n" + string.Join("\n",lines) + "\nslow frames: " + slow.Count + " " + string.Join("; ",slow)
+                + "\nframes over 100 ms, anywhere: " + watch.Over(100).Count + "\nreports:\n" + string.Join("\n",watch.Over(2000/60.0)));
             Assert.AreEqual(10,lines.Count);
-            Assert.IsEmpty(slow,string.Join("; ",slow));
+            Assert.IsEmpty(slow,string.Join("; ",slow) + "\n" + string.Join("\n",watch.Over(1000/60.0)));
+        }
+
+        /// <summary>In milliseconds. A limit of the test and not of the product: 1.75 times the longest frame seen in setup so far.</summary>
+        private const double SetupLimit = 100;
+
+        /// <summary>From Home to race setup, until the circuit is loaded and the warm-up has run; with a delay of the test's own if wanted.</summary>
+        private IEnumerator OpenSetup(Watch watch, int delayMs)
+        {
+            Assert.IsTrue(_app.Flow.Go(GamePhase.Welcome));
+            yield return null;
+            watch.Begin("race setup");
+            double from = Time.realtimeSinceStartupAsDouble;
+            Assert.IsTrue(_app.Flow.Go(GamePhase.Setup));
+            while (_app.Ui.Circuit == null && Time.realtimeSinceStartupAsDouble-from < 60)
+            {
+                if (delayMs > 0 && _app.Ui.Rehearsing != null) { Thread.Sleep(delayMs); delayMs = 0; }
+                yield return null;
+                watch.Frame();
+            }
+            // The markers of a frame are known one frame later.
+            yield return null;
+            watch.Frame();
+            Assert.IsNotNull(_app.Ui.Circuit);
+            Debug.Log($"[U3.2.7] loading and warm-up in race setup {(Time.realtimeSinceStartupAsDouble-from)*1000:0} ms, longest frame {watch.Longest:0.0}\n" + string.Join("\n",watch.Over(2000/60.0)));
+        }
+
+        /// <summary>U3.2.8.b.10: a delay in the warm-up is not only logged, and the report says where it was and that nothing worked.</summary>
+        [UnityTest]
+        public IEnumerator ADelayInRaceSetupIsFoundAndExplained()
+        {
+            using var watch = new Watch(_app);
+            yield return OpenSetup(watch,250);
+            string report = watch.Over(SetupLimit).Single();
+            StringAssert.Contains("race setup, phase Setup, warm-up: rehearsed race",report);
+            StringAssert.Contains(" collections",report);
+#if UNITY_EDITOR_WIN
+            var waited = Regex.Match(report,@"did not run for (\d+)");
+            Assert.IsTrue(waited.Success && int.Parse(waited.Groups[1].Value) >= 200,report);
+#endif
+        }
+
+        /// <summary>
+        /// The time from one frame to the next, and for a long one what is known about it: the phase, the step of the warm-up, garbage
+        /// collections, how much of it this thread ran, and what Unity says it waited for.
+        /// </summary>
+        private sealed class Watch : System.IDisposable
+        {
+            // Shorter ones are never reported.
+            private const double Interesting = 1000/60.0;
+            private readonly BootstrapInfo _app;
+            private readonly List<(double Ms, string Text)> _reports = new List<(double, string)>();
+            private readonly List<(string Name, ProfilerRecorder Recorder)> _waits = new List<(string, ProfilerRecorder)>();
+            private readonly double _cyclesPerMs, _started = Time.realtimeSinceStartupAsDouble;
+            private string _where = "", _step = "", _open;
+            private double _at, _ms;
+            private ulong _cycles;
+            private int _collections;
+
+            public double Longest { get; private set; }
+
+            public Watch(BootstrapInfo app)
+            {
+                _app = app;
+                var all = new List<ProfilerRecorderHandle>();
+                ProfilerRecorderHandle.GetAvailable(all);
+                foreach (var handle in all)
+                {
+                    var about = ProfilerRecorderHandle.GetDescription(handle);
+                    if (about.UnitType != ProfilerMarkerDataUnit.TimeNanoseconds || !Regex.IsMatch(about.Name,@"Wait|^GC\.Collect|^Semaphore\.")) continue;
+                    _waits.Add((about.Name,ProfilerRecorder.StartNew(about.Category,about.Name,4,ProfilerRecorderOptions.Default | ProfilerRecorderOptions.CollectOnlyOnCurrentThread)));
+                }
+                // How fast this thread's counter runs: the best of a few short stretches of pure work.
+                for (int i = 0; i < 5; i++)
+                {
+                    double from = Time.realtimeSinceStartupAsDouble;
+                    ulong before = Cycles();
+                    while (Time.realtimeSinceStartupAsDouble-from < .004) { }
+                    _cyclesPerMs = System.Math.Max(_cyclesPerMs,(Cycles()-before)/((Time.realtimeSinceStartupAsDouble-from)*1000));
+                }
+            }
+
+            public void Dispose()
+            {
+                foreach (var (_,recorder) in _waits) recorder.Dispose();
+            }
+
+            /// <summary>The next frames belong to this part of the test.</summary>
+            public void Begin(string where)
+            {
+                Close();
+                _where = where;
+                _step = Step();
+                (_at,_cycles,_collections) = (Time.realtimeSinceStartupAsDouble,Cycles(),System.GC.CollectionCount(0));
+            }
+
+            /// <summary>Call after every yield.</summary>
+            public void Frame()
+            {
+                double now = Time.realtimeSinceStartupAsDouble, ms = (now-_at)*1000;
+                ulong cycles = Cycles();
+                int collections = System.GC.CollectionCount(0);
+                Close();
+                Longest = System.Math.Max(Longest,ms);
+                if (ms > Interesting)
+                {
+                    double ran = _cyclesPerMs > 0 ? (cycles-_cycles)/_cyclesPerMs : 0;
+                    _ms = ms;
+                    _open = $"{ms:0.0} ms in {_where}, phase {_app.Flow.Current}, warm-up: {_step} to {Step()}, {collections-_collections} collections, "
+                        + (_cyclesPerMs > 0 ? $"this thread ran {ran:0.0} ms ({cycles-_cycles} cycles) and did not run for {System.Math.Max(0,ms-ran):0} ms" : "thread cycles unknown");
+                }
+                _step = Step();
+                (_at,_cycles,_collections) = (Time.realtimeSinceStartupAsDouble,Cycles(),collections);
+            }
+
+            /// <summary>The reports of the frames over this many milliseconds.</summary>
+            public List<string> Over(double ms)
+            {
+                Close();
+                return _reports.Where(r => r.Ms > ms).Select(r => r.Text).ToList();
+            }
+
+            // Unity's markers of the long frame are complete now.
+            private void Close()
+            {
+                if (_open == null) return;
+                var named = new List<(double Ms, string Name)>();
+                double possible = (Time.realtimeSinceStartupAsDouble-_started)*1000;
+                foreach (var (name,recorder) in _waits)
+                {
+                    double most = 0;
+                    for (int i = 0; recorder.Valid && i < recorder.Count; i++) most = System.Math.Max(most,recorder.GetSample(i).Value/1e6);
+                    // One of Unity's markers (WaitForCompleted) says that it is a time, but counts something else in huge steps.
+                    if (most > 1 && most <= possible) named.Add((most,name));
+                }
+                _reports.Add((_ms,_open + "; waits in it or a neighbour: " + (named.Count == 0 ? "none over 1 ms" : string.Join(", ",named.OrderByDescending(n => n.Ms).Take(5).Select(n => $"{n.Name} {n.Ms:0.0} ms")))));
+                _open = null;
+            }
+
+            // What the rehearsal behind the menu shows. It is not part of the app's interface, so it is read from the screen.
+            private string Step()
+            {
+                var ui = _app.Ui;
+                if (ui.Circuit != null) return "over";
+                if (ui.Rehearsing != null) return "rehearsed race";
+                var document = _app.GetComponentInChildren<UIDocument>();
+                var panel = document && document.rootVisualElement != null ? document.rootVisualElement.panel : null;
+                var behind = panel?.visualTree.childCount > 1 ? panel.visualTree[0].Q<Label>() : null;
+                return behind != null ? $"text \"{behind.text}\"" : "circuit, line or race on the worker";
+            }
         }
 
         // A finger along the example line; the lift is returned, because the check of the line begins with it.
@@ -262,12 +406,12 @@ namespace RoadsterRace.Tests.PlayMode
             return () => Send(line.Count-1,UnityEngine.InputSystem.TouchPhase.Ended);
         }
 
-        /// <summary>Seconds of processor time of this thread, in steps of 16 ms; 0 where the test cannot know.</summary>
-        private static double Worked()
+        /// <summary>What this thread has run so far, in cycles of the processor; 0 where the test cannot know.</summary>
+        private static ulong Cycles()
         {
 #if UNITY_EDITOR_WIN
-            GetThreadTimes(GetCurrentThread(),out _,out _,out long kernel,out long user);
-            return (kernel+user)*1e-7;
+            QueryThreadCycleTime(GetCurrentThread(),out ulong cycles);
+            return cycles;
 #else
             return 0;
 #endif
@@ -275,7 +419,7 @@ namespace RoadsterRace.Tests.PlayMode
 
 #if UNITY_EDITOR_WIN
         [System.Runtime.InteropServices.DllImport("kernel32")] private static extern System.IntPtr GetCurrentThread();
-        [System.Runtime.InteropServices.DllImport("kernel32")] private static extern bool GetThreadTimes(System.IntPtr thread, out long created, out long ended, out long kernel, out long user);
+        [System.Runtime.InteropServices.DllImport("kernel32")] private static extern bool QueryThreadCycleTime(System.IntPtr thread, out ulong cycles);
 #endif
     }
 }
