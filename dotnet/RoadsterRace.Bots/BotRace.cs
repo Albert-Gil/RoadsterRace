@@ -68,6 +68,8 @@ namespace RoadsterRace.Bots
         /// <summary>States given to a returning bot that another bot, the recording or a replay of the whole race reached too, with the same hash.</summary>
         public int BootstrapsConfirmed { get; set; }
         public int BootstrapsUnconfirmed { get; set; }
+        /// <summary>The same states one by one, for a check against the presses the room accepted, which bots cannot see.</summary>
+        public List<ResumedState> Resumed { get; set; } = new List<ResumedState>();
         /// <summary>"equal", "different", or why it cannot be compared.</summary>
         public string Recording { get; set; }
         public List<string> Problems { get; set; } = new List<string>();
@@ -223,18 +225,10 @@ namespace RoadsterRace.Bots
                 if (!known.TryAdd(tick, hash) && known[tick] != hash) { report.Problems.Add($"bots computed different states at tick {tick}"); break; }
             report.Recording = CompareWithRecording(known);
             // A returning bot is given a state it cannot check by itself. One that got there from an earlier tick can, and so can the recording.
-            var segments = clients.SelectMany((c, bot) => c.Segments.Select((s, i) => (Segment: s, Hashes: hashes[bot][i]))).ToArray();
-            // When all return together nobody has, but nobody could press meanwhile either: then the race from its start, with the
-            // presses the bots know, leads to the same state. Unless one was accepted just before and its relay lost with everybody.
-            Dictionary<long, string> whole = null;
-            foreach (var (segment, _) in segments.Where(s => s.Segment.Bootstrap != null))
-            {
-                long tick = segment.Bootstrap.Tick;
-                bool reached = report.Recording == "equal" || segments.Any(s => (s.Segment.Bootstrap?.Tick ?? 0) < tick && s.Hashes.ContainsKey(tick));
-                if (!reached) whole ??= Replay.Whole(segments.Select(s => s.Segment).ToArray(), track, report.Ticks);
-                if (reached || whole.TryGetValue(tick, out string hash) && hash == segment.Bootstrap.Hash) report.BootstrapsConfirmed++;
-                else report.BootstrapsUnconfirmed++;
-            }
+            var segments = clients.SelectMany((c, bot) => c.Segments.Select((s, i) => (Bot: bot, Segment: s, Hashes: hashes[bot][i]))).ToArray();
+            report.Resumed = Replay.Resumed(segments, track, report.Ticks, report.Recording == "equal");
+            report.BootstrapsConfirmed = report.Resumed.Count(r => r.Confirmed);
+            report.BootstrapsUnconfirmed = report.Resumed.Count(r => !r.Confirmed);
             return report;
         }
 

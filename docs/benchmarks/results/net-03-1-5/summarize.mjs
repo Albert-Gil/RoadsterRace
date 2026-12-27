@@ -47,6 +47,13 @@ for (const { report } of races) { const key = `${report.kind}: ${report.recordin
 const sum = f => races.reduce((a, r) => a + f(r.report), 0);
 console.log(`\n${all.length} scenarios, ${races.length} races, finished ${races.filter(r => r.report.finished).length}, problems ${sum(r => r.problems.length)}, rooms failed ${all.reduce((a, s) => a + s.server.rooms.failed, 0)}`);
 console.log(by, { checksums: sum(r => r.checksums), checkpoints: sum(r => r.checkpoints), outcomes: sum(r => r.outcomes), planned: sum(r => r.planned), onTime: sum(r => r.onTime), retimed: sum(r => r.retimed), missed: sum(r => r.missed) });
+// States given to returning players. Since NET-03.1.6.3 the test also replays the presses the room accepted, which no bot can see.
+console.log('states after a reconnect', { confirmedByBots: sum(r => r.bootstrapsConfirmed), unconfirmedByBots: sum(r => r.bootstrapsUnconfirmed) });
+for (const s of all) {
+  const resumed = f => s.bots.races.reduce((a, r) => a + f(r.report), 0), check = s.summary.resumedStates;
+  if (resumed(r => r.bootstrapsConfirmed + r.bootstrapsUnconfirmed)) console.log('  ', s.name, `confirmed ${resumed(r => r.bootstrapsConfirmed)}, unconfirmed ${resumed(r => r.bootstrapsUnconfirmed)}, unanswered presses ${resumed(r => r.unanswered)};`,
+    check ? `replay of accepted presses: equal ${check.equalToAcceptedPresses}, different ${check.differentFromAcceptedPresses}` : 'not checked against accepted presses');
+}
 for (const s of all) {
   const steadyOff = s.bots.races.filter(r => r.report.kind === 'steady' && r.report.recording !== 'equal').map(r => [r.report.recording, r.report.retimed, r.report.refused, r.report.missed]);
   if (steadyOff.length) console.log('NOT EQUAL', s.name, JSON.stringify(steadyOff));

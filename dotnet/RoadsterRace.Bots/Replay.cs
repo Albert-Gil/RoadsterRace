@@ -27,6 +27,16 @@ namespace RoadsterRace.Bots
         public int Checksums, Checkpoints, Outcomes, Finishes;
     }
 
+    /// <summary>A state the server gave to a returning bot. It holds nothing that names a room or a player.</summary>
+    internal sealed class ResumedState
+    {
+        public int Bot { get; set; }
+        public long Tick { get; set; }
+        public string Hash { get; set; }
+        /// <summary>Whether the bots could establish it themselves (<see cref="Replay.Resumed"/>).</summary>
+        public bool Confirmed { get; set; }
+    }
+
     /// <summary>The race as a client computes it: the lines of `start`, compiled here, and the presses the server relayed.</summary>
     internal static class Replay
     {
@@ -84,6 +94,27 @@ namespace RoadsterRace.Bots
             var hashes = new Dictionary<long, string> { [0] = race.Hash() };
             while (race.Tick < ticks && !race.Finished) { Step(race, waiting); hashes[(long)race.Tick] = race.Hash(); }
             return hashes;
+        }
+
+        /// <summary>
+        /// The state of every return, and whether another bot, the recording or the whole race reached it too, with the same hash.
+        /// When all return together nobody has, but nobody could press meanwhile either: then the race from its start, with the
+        /// presses the bots know, leads to the same state. Unless one was accepted just before and its relay lost with everybody.
+        /// </summary>
+        public static List<ResumedState> Resumed(IReadOnlyCollection<(int Bot, Segment Segment, Dictionary<long, string> Hashes)> segments, TrackDefinition track, long ticks, bool likeTheRecording)
+        {
+            Dictionary<long, string> whole = null;
+            return segments.Where(s => s.Segment.Bootstrap != null).Select(returned =>
+            {
+                var state = returned.Segment.Bootstrap;
+                bool reached = likeTheRecording || segments.Any(s => (s.Segment.Bootstrap?.Tick ?? 0) < state.Tick && s.Hashes.ContainsKey(state.Tick));
+                if (!reached) whole ??= Whole(segments.Select(s => s.Segment).ToArray(), track, ticks);
+                return new ResumedState
+                {
+                    Bot = returned.Bot, Tick = state.Tick, Hash = state.Hash,
+                    Confirmed = reached || whole.TryGetValue(state.Tick, out string hash) && hash == state.Hash,
+                };
+            }).ToList();
         }
 
         /// <summary>

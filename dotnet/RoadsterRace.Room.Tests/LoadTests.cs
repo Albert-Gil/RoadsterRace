@@ -42,6 +42,7 @@ namespace RoadsterRace.Room.Tests
             var output = await scenario.Play(Recordings.Load(Repository));
             Assert.All(scenario.Result.Races, r => { Assert.Empty(r.Report.Problems); Assert.True(r.Report.Finished); });
             Assert.Equal(new[] { 0, 1 }, scenario.Result.Races.Select(r => r.Report.Reconnects));
+            Assert.Equal("{\"confirmedByBots\":1,\"unconfirmedByBots\":0,\"equalToAcceptedPresses\":1,\"differentFromAcceptedPresses\":0}", output["summary"]["resumedStates"].ToJsonString());
             var connections = scenario.Result.Races.SelectMany(r => r.Players).SelectMany(p => p).ToArray();
             Assert.Equal(6, connections.Length);
             foreach (var traffic in connections)

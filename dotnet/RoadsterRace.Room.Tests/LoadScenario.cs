@@ -39,6 +39,7 @@ namespace RoadsterRace.Room.Tests
             var options = new ServerOptions { Port = 0 };
             Options(options);
             var races = Rooms.Select(recordings.Race).ToArray();
+            var accepted = races.Select(_ => new AcceptedPresses()).ToArray();
             using var self = Process.GetCurrentProcess();
             Collect();
             long heapBefore = GC.GetTotalMemory(false), workingSetBefore = Environment.WorkingSet;
@@ -57,7 +58,7 @@ namespace RoadsterRace.Room.Tests
                     hosts = races.Select((race, i) =>
                     {
                         var setup = new RoomSetup("LOAD" + i, Fixtures.Tracks[race.Circuit], race.Lines.Length, race.Laps, race.GridRotation);
-                        return server.Open(setup, new RaceRoom(setup), now);
+                        return server.Open(setup, new AcceptedPresses.Room(setup, accepted[i]), now);
                     }).ToArray();
                     foreach (var host in hosts) host.RunOwnThread();
                     File.WriteAllText(plan, JsonSerializer.Serialize(new LoadPlan
@@ -100,11 +101,10 @@ namespace RoadsterRace.Room.Tests
                 long ticks = last.Ticks - first.Ticks;
                 hosts = null;
                 Collect();
-                return Output = new JsonObject
+                Output = new JsonObject
                 {
                     ["name"] = Name, ["rooms"] = Rooms.Length, ["seats"] = new JsonArray(races.Select(r => (JsonNode)r.Lines.Length).ToArray()),
                     ["races"] = new JsonArray(races.Select(r => (JsonNode)r.Id).ToArray()), ["lineWorkers"] = options.LineWorkers, ["sendBufferBytes"] = options.SendBufferBytes,
-                    ["summary"] = Summary(),
                     ["whileAllRace"] = seconds <= 0 ? null : new JsonObject
                     {
                         ["seconds"] = Math.Round(seconds, 1), ["ticks"] = ticks, ["cpuMsPerSecond"] = Math.Round((last.CpuMs - first.CpuMs) / seconds, 2),
@@ -120,8 +120,24 @@ namespace RoadsterRace.Room.Tests
                         ["workingSetKb"] = new JsonArray(samples.Where((_, i) => i % 10 == 0).Select(s => (JsonNode)(s.WorkingSet / 1024)).ToArray()),
                     },
                     ["server"] = statistics,
-                    ["bots"] = JsonSerializer.SerializeToNode(Result, Load.Json),
                 };
+                // Only now, so that the replay is in none of the figures above.
+                int different = 0;
+                for (int i = 0; i < races.Length; i++)
+                {
+                    var report = Result.Races[i].Report;
+                    var wrong = accepted[i].Differences(report.Resumed, races[i].Circuit, races[i].Lines, races[i].Laps, races[i].GridRotation);
+                    report.Problems.AddRange(wrong);
+                    different += wrong.Count;
+                }
+                Output["summary"] = Summary();
+                Output["summary"]["resumedStates"] = new JsonObject
+                {
+                    ["confirmedByBots"] = Result.Races.Sum(r => r.Report.BootstrapsConfirmed), ["unconfirmedByBots"] = Result.Races.Sum(r => r.Report.BootstrapsUnconfirmed),
+                    ["equalToAcceptedPresses"] = Result.Races.Sum(r => r.Report.Resumed.Count) - different, ["differentFromAcceptedPresses"] = different,
+                };
+                Output["bots"] = JsonSerializer.SerializeToNode(Result, Load.Json);
+                return Output;
             }
             finally { File.Delete(plan); File.Delete(answer); }
         }

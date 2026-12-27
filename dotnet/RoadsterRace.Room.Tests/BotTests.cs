@@ -297,6 +297,46 @@ namespace RoadsterRace.Room.Tests
             }
         }
 
+        /// <summary>
+        /// Review finding F3: everybody loses the connection with the relay of an accepted press still on its way. No bot can
+        /// confirm the state it returns to; the presses the room accepted can, and they show a wrong state or a missing press.
+        /// </summary>
+        [Fact]
+        public void AcceptedPressesConfirmAReturnThatNoBotCan()
+        {
+            var accepted = new AcceptedPresses();
+            var race = new VirtualRace(Two, create: setup => new AcceptedPresses.Room(setup, accepted));
+            race.Run(320);
+            JsonObject lost = null;
+            race.Tamper = (_, m) =>
+            {
+                if ((string)m["t"] == "relay") lost ??= m;
+                return lost == null ? m : null;
+            };
+            while (lost == null) race.Step();
+            race.Drop(0);
+            race.Drop(1);
+            for (int i = 0; i < 20; i++) race.Step();
+            race.Tamper = null;
+            race.Return(0);
+            race.Return(1);
+            race.Run();
+            Assert.Empty(race.Verify(out _, out var hashes));
+            var segments = race.Bots.SelectMany((b, bot) => b.Segments.Select(s => (bot, s))).Zip(hashes, (s, h) => (s.bot, s.s, h)).ToArray();
+            var resumed = Replay.Resumed(segments, Fixtures.Newport, race.Tick, likeTheRecording: false);
+            Assert.Equal(new[] { (0, false), (1, false) }, resumed.Select(r => (r.Bot, r.Confirmed)));
+
+            List<string> Differences() => accepted.Differences(resumed, Two.Circuit, Two.Lines, Two.Laps, Two.GridRotation);
+            Assert.Equal(1 + race.Bots.Sum(b => b.OnTime + b.Retimed), accepted.All.Count);
+            Assert.Empty(Differences());
+            string right = resumed[1].Hash;
+            resumed[1].Hash = "0123456789abcdef";
+            Assert.StartsWith($"bot 1: resumed at tick {resumed[1].Tick}", Assert.Single(Differences()), StringComparison.Ordinal);
+            resumed[1].Hash = right;
+            accepted.Forget((int)lost["seat"], (long)lost["sequence"]);
+            Assert.Equal(2, Differences().Count);
+        }
+
         [Fact]
         public void ABadBootstrapIsNeverPlayedAndItsReplacementIs()
         {
