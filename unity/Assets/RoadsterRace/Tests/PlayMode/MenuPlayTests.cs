@@ -192,6 +192,35 @@ namespace RoadsterRace.Tests.PlayMode
             Report(problems);
         }
 
+        /// <summary>
+        /// U3.2.8.b.5: one way out of the error screen, by touch and by screen reader, to Home. Whether the app lets go of an error is
+        /// decided by the phases (U3.2.8.b.12); the button asks for it either way.
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TheErrorScreenOffersOneWayOut()
+        {
+            yield return OpenDrawing();
+            yield return Go(GamePhase.Error);
+            Assert.AreEqual("error",Ui.Page.Name);
+            Assert.IsNull(Ui.Drawing,"nothing of the failed race is kept");
+            yield return ReaderOn();
+            CheckReader();
+            var controls = Ui.Page.Items.Where(i => i.IsControl).ToArray();
+            Assert.AreEqual("Try again",controls.Single().Label);
+            Assert.IsTrue(controls[0].IsEnabled);
+            Assert.AreEqual(AccessibilityRole.Button,Node("Try again").role);
+            var expected = App.Flow.CanGo(GamePhase.Welcome) ? (GamePhase.Welcome,"home") : (GamePhase.Error,"error");
+            yield return Tap("Try again");
+            Assert.AreEqual(expected,(App.Flow.Current,Ui.Page.Name));
+            if (expected.Item1 != GamePhase.Welcome) yield break;
+            Assert.IsNull(Ui.Circuit,"a clean start");
+            Assert.IsNull(App.Race.Session);
+            yield return Go(GamePhase.Setup,GamePhase.Error);
+            Assert.IsTrue(ScreenReader.Invoke(Item("Try again")));
+            yield return Frames(3);
+            Assert.AreEqual("home",Ui.Page.Name);
+        }
+
         [UnityTest]
         public IEnumerator AScreenReaderFindsAndUsesTheMenus()
         {
