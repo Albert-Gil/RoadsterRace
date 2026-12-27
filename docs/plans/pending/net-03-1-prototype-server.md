@@ -1,6 +1,6 @@
 # NET-03.1 · Prototype race server (candidate A)
 
-Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)), NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)), NET-03.1.3 and NET-03.1.4 ([evidence](#net-0313-and-net-0314-evidence-2026-12-23)) and NET-03.1.5 ([evidence](#net-0315-evidence-2026-12-25)) are done, and the review NET-03.1.6 is filed. Next: its five findings, [NET-03.1.6.1 to .5](#review-fixes-net-03161-to-5).**
+Status: **approved by the owner 2026-12-22 ([Q208–Q211](#owner-decisions), all A).** Written in NET-03.0 (Q198 A, Q205 A). The Q209 A condition was met on 2026-12-23. **NET-03.1.1 ([evidence](#net-0311-evidence-2026-12-23)), NET-03.1.2 ([evidence](#net-0312-evidence-2026-12-23)), NET-03.1.3 and NET-03.1.4 ([evidence](#net-0313-and-net-0314-evidence-2026-12-23)) and NET-03.1.5 ([evidence](#net-0315-evidence-2026-12-25)) are done, the review NET-03.1.6 is filed, and its five findings are fixed in [NET-03.1.6.1 to .5](#review-fixes-net-03161-to-5) ([evidence](#net-0316-fixes-evidence-2026-12-27)).**
 **Amended 2026-12-23 after the audit (Q219 A, Q220 A):** see the [amendment](#amendment-from-the-audit-aud-0114); the text below includes it.
 Parent: [NET-03](native-unity-migration.md#net-03--prototypes-and-bake-off). Decision: [ADR-0011](../../adr/0011-unity-netcode-inputs-plus-checkpoints-bake-off-net-vs-photon.md).
 Contract: [NET_PROTOCOL_V1](../../NET_PROTOCOL_V1.md).
@@ -98,7 +98,7 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 | NET-03.1.3 | **Server host:** WebSocket, JSON, room codes, limits, line worker, `/health` and `/stats` on this PC. **Bounded work:** one waiting compile job per seat, where a newer line replaces the older one and a change of seat or round cancels it; a byte limit on unsent data per seat, where a seat over the limit is disconnected and may rejoin. Sending never delays the tick. Seat keys, raw lines and identifying data stay out of logs, `/stats` and benchmark files. | M | Every valid and invalid **client** message example behaves as listed, and every server message it writes has the contract's fields. Oversized, malformed and wrong-seat messages never stop a room. Two rooms at once give the same hashes as alone. A blocked receiver does not change the ticks or hashes of its own room or another; stale compile jobs never reach a race; only joined racers receive lines | .2 |
 | NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. Bots can also read slowly and reconnect together. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected. Slow reading and a joint reconnect are each used in at least one automated race | .3 |
 | NET-03.1.5 | **Done 2026-12-25 ([evidence](#net-0315-evidence-2026-12-25)).** **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. **Traffic in three separate windows, each in both directions:** steady racing, start or rejoin (size and time), whole session; bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and bytes on the socket. Include a six-car, six-lap race, judged by the 2,000 B/s racing limit and not by checkpoint size (Q231 A). **Load:** one to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | S | Benchmark record with raw results and commands, including the largest queue, late ticks, compile backlog, reconnect time and disconnects. Unaffected rooms keep equal hashes. Says plainly that Render is not measured | .4 |
-| NET-03.1.6 | **Filed 2026-12-25 ([report](../../reviews/2026-12-25-codex-net-03-1-6.md)): one P1, four P2; [answers and fixes](#review-fixes-net-03161-to-5) pending.** **Independent review** of .1 to .5, [scope](#scope-of-the-review-net-0316) (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
+| NET-03.1.6 | **Filed 2026-12-25 ([report](../../reviews/2026-12-25-codex-net-03-1-6.md)): one P1, four P2; [answered and fixed](#net-0316-fixes-evidence-2026-12-27) 2026-12-27.** **Independent review** of .1 to .5, [scope](#scope-of-the-review-net-0316) (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
 
 ### How messages are compared
 
@@ -227,7 +227,7 @@ Accepted fixes are Netcode turns, NET-03.1.6.1 onward. The first of them also me
 
 ### Review fixes NET-03.1.6.1 to .5
 
-**Allocated 2026-12-27** from the [review](../../reviews/2026-12-25-codex-net-03-1-6.md#findings). No finding is answered yet: the first step of the turn is to reproduce each one and to accept, adapt or decline it with evidence in the review's response section. A declined finding closes its ID with that answer.
+**Allocated 2026-12-27** from the [review](../../reviews/2026-12-25-codex-net-03-1-6.md#findings). **Done 2026-12-27, all five accepted ([evidence](#net-0316-fixes-evidence-2026-12-27)).** The first step of the turn was to reproduce each one and to accept, adapt or decline it with evidence in the review's response section. A declined finding closes its ID with that answer.
 Role: Netcode, one turn (may be split after .1), one commit per ID, whenever no U3 row can start (Q209 A). **F1 must be fixed before NET-03.2 starts; .2 to .5 before NET-03.4 relies on the bots and load figures.**
 
 | ID | Finding · Pri | Files | Exit gate |
@@ -239,6 +239,22 @@ Role: Netcode, one turn (may be split after .1), one commit per ID, whenever no 
 | NET-03.1.6.5 | F5 · P2. Resuming a measurement can turn a failed run green | `dotnet/RoadsterRace.Room.Tests/**` | Resuming a folder that holds a finished row with one bot problem fails, and so does a missing selected case |
 
 **Checks:** Release build with warnings as errors, `dotnet test`, all 26 traces and 46 races unchanged, `git diff --check`; no `pnpm` checks (Q208 A). `Core/**` stays closed. The review's advice on slow readers, press timing and standings belongs to NET-03.2 and NET-03.4.
+
+### NET-03.1.6 fixes: evidence (2026-12-27)
+
+Answers to the reviewer are in the [review](../../reviews/2026-12-25-codex-net-03-1-6.md#response-by-the-author). `Core/**`, `Room/**`, fixtures, tracks, messages and every version did not change. The server changed in one place, `RoomHost.RunBoundary`.
+
+| ID | Commit | Before | After |
+| --- | --- | --- | --- |
+| .1 (F1) | `52997dc3` | Socket test: the superseded return waits 20 s without a word, while drawing and while racing | Both closes, one winner, one bootstrap; the race then matches its recording. A refused return retries on the same connection and gets in |
+| .2 (F2) | `36e49f51` | All of the review's four controls pass | They fail, and so do six more. A normal race and races with a reconnect pass, in virtual and real time |
+| .3 (F3) | `99c82f91` | 18 unconfirmed states not mentioned | Both counts printed, report corrected. In a [repeat on the PC](../../benchmarks/2026-12-25-net-03-1-5-load.md#states-after-a-reconnect) 12 of 18 states were unconfirmed again, and all 18 equal the replay of the accepted presses |
+| .4 (F4) | `375d7bc5` | A legal end at the limit is called a problem | It passes at the limit and fails one tick earlier |
+| .5 (F5) | `0ef400a6` | A resumed folder hides a stored failure | A stored failure, a missing case and an empty selection fail |
+
+- **Checks:** Release build with warnings as errors; `dotnet test` 95 Core, 68 Game and 196 Room tests, with the 26 traces and 46 races unchanged; only the measurement is skipped there, and it ran by itself (6 load scenarios, 24 races, 0 problems).
+
+- **Not shown:** Render, a real network, an iPhone, and Linux for the repeated joint returns. A slow reader still gets old states (NET-03.2).
 
 ## Sequence and economy
 
