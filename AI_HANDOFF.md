@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-27 | – | – |
+| Claude Code (Unity) | 2026-12-27 | U3.3.1, U3.3.2, U3.3.3: logic of Time Trial, tournaments with saves and medals, multiplayer and tutorial; no screens. Session B may go on beside it (Q265 A) | `unity/Assets/RoadsterRace/Game/TimeTrial/**`, `Game/Tournament/**`, `Game/Progression/**`, `Game/Saves/**`, `Game/Session/**`, `Game/Tutorial/**`, `Core/Host/RaceSession.cs`, `dotnet/RoadsterRace.Game.Tests/**`, `docs/plans/pending/unity-u3-evidence.md`, `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
