@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Codex (Reviewer) | 2026-12-28 | NET-03.1.7 · independent recheck of F1–F5 | `docs/reviews/2026-12-28-codex-net-03-1-6-round-2.md`, `docs/reviews/README.md`, `AI_HANDOFF.md` |
+| none | 2026-12-28 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,15 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-28 — Codex (Reviewer) — NET-03.1.7 · Server review, round 2
+
+- **Commits.** Claim `a2a5f04a` on `5656e455`, report `cf1d1477`, then this release. Documentation only, `[skip ci]`. No Pages, Render or prototype deployment.
+- **[Round 2](docs/reviews/2026-12-28-codex-net-03-1-6-round-2.md).** F1, F3 and F4 closed. Two and three simultaneous returns passed over sockets while drawing and racing. No P0/P1 remains for NET-03.2. **F2 and F5 reopened at P2** before NET-03.4 relies on the measurements. A later relay can prove a checksum was missed before disconnect. A change of slowest circuit can exclude a stored failure on resume. Author response pending, owner decides after round 2. PM records the outcome in the queue.
+- **Checks.** Release build with warnings as errors, .NET 95 Core / 90 Game / 196 Room (26 traces, 46 races), x64 80/80 and all four negative controls, [Linux CI](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52129948089) at `39be3541`, F# Interactive probes, Node recount of the three runs, pnpm 11.25.0 typecheck / test (1,950 passed, 19 skipped) / build on host after sandbox type resolution failed, links and `git diff --check`. Skipped opt-in load repeat, Unity, devices, browser, web duels and legacy. The original 18 PC states remain unverified.
+- **Routing.** Read and applied `plugin-management` for discovery, `unity:using-unity` for routing, `build-multiplayer-game` for authority and rejoin checks, and `unity-workbench:unity-bug-investigation` for controlled reproductions. Work advertised GitHub, CLI listed no marketplace plugins or MCP servers. No advertised `code-review` or `security-review` skill and no `csharp-ls` on PATH. Used the Reviewer procedure, scoped Git diff, `gh` (Q71) and .NET diagnostics for this custom server. The first interactive probe needed the installed ASP.NET runtime added to assembly resolution. No delegates.
+- **Open.** Q280 and OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-30 unchanged. U3 priority and Q233 remain.
+- **Next action.** Owner completes [U3.2.10, iPhone session B](unity/README.md#owner-iphone-session-b-u3210). The [row 2](docs/plans/PROGRESS.md#next-queue) Unity handoff uses Claude Code, Opus 5.6 XHigh, subject to session B or Q280.
 
 ### 2026-12-28 — Claude Code (PM) — Two Unity turns closed, the work before iPhone build C is allocated
 
