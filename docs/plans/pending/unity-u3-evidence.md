@@ -731,7 +731,7 @@ With two fingers on a page, the first one's press of a button is lost if the sec
 | `test_hybrid.py` | 49 of 49 |
 | `venue-bake.mjs coastal-launch --check` | **Failed in 7 of 7 tries** |
 
-**The 48 bytes.** One piece on the finalizer thread at tick 720, in the frame of the forced collection, for which the profiler had recorded no callers. The array pools of .NET (`Gen2GcCallback`, left out by name) tidy up there in pieces of exactly 48 bytes, so it is probably one of them. Not proven. The .NET tests ran on the PC at the same time.
+**The 48 bytes** ([later finding](#the-48-bytes-again-oi-27): it is not one of the usual pieces of the pools). One piece on the finalizer thread at tick 720, in the frame of the forced collection, for which the profiler had recorded no callers. The array pools of .NET (`Gen2GcCallback`, left out by name) tidy up there in pieces of exactly 48 bytes, so it is probably one of them. Not proven. The .NET tests ran on the PC at the same time.
 **Owner, 2026-12-27:** the three quiet runs count for build B, and the test stays strict. The same thing can still stop the export.
 
 **The third full run (OI-25).** The one failure was the stall test, with the [known pattern](#the-pause-of-oi-25-caught-once): 205.4 ms in the same last stage, no collection in that frame, this thread ran 0.9 ms and did not run for 205 ms, no wait of Unity over 1 ms. Windows logged nothing in those 24 seconds but six starts of PowerShell, as in the earlier case; which program started them was not checked. It was the only failure and passed alone, so the [rule for the turn's own full runs](unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a) (Q268 A) allows it. Read literally, the gate of .15 asks for three full runs that pass; the test of .15 passed in all three.
@@ -765,3 +765,66 @@ Nothing that feeds the check changed since it passed on `f2f8ad6e` the same day,
 - **How the build ran:** the unchanged `probe_transfer.py`, started by a local helper that is not in the repository. It leaves out this one certificate and prints GitHub's answers. All certificate checks and the required 404 stayed on; both anonymous requests got 404 for the text file and for the archive. New [OI-30](../../OPEN_ISSUES.md) for a lasting fix.
 
 **Not run:** iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A).
+
+## U3.3.1 to U3.3.3 Time Trial, tournaments, multiplayer and tutorial, without screens
+
+2026-12-27, Claude Code (Unity). Commits `b400800d` (U3.3.1), `86e88b15` (U3.3.2), `fccbe97d` (U3.3.3). Windows PC only: **no iPhone evidence. The app does not use this logic yet**; that needs its own item (below).
+
+| Item | Compared with the web | Result |
+| --- | --- | --- |
+| U3.3.1 | 41 recorder cases | All match |
+| | 10 stored one-car races, three times each: ghost off, on, and on with storage that fails | 68,409 tick hashes, the same with and without the ghost |
+| | Recording and ghost in a warmed race | 0 bytes |
+| U3.3.2 | 179 cases: tournaments 54, medals 59 and 13, challenges 46 and 7 | All match |
+| | 12 championship cases; the online one with six seats only through the points table of `Core` | All match. Where the web refuses, C# refuses too, in its own words |
+| | The stored tour of four rounds, raced through the tournament | 7,662 tick hashes, same standings |
+| | The app stops at each of the 31 places in a save | Every round counts exactly once |
+| | Saves of other versions, or altered ones | Rejected; names, paints and laps stay |
+| U3.3.3 | 35 tutorial cases; the four whole laps at one and at six ticks per frame | All match; both prompts on the same tick as on the web |
+| | Stored races of 2 (11), 3 (2) and 4 people (11), from the drawing turns to the results, with 892 presses | 63,785 tick hashes and all finish times |
+| | All 117 ways in which two to four people can vote | As the web's rule |
+| | Files after three tutorial races | Unchanged; 0 bytes while racing |
+
+**Planted faults:** 19 (4, 8 and 7), each caught by the tests of its item.
+
+**The change in `Core/Host/RaceSession.cs`** (approved by the owner): `Hold` freezes the race right after a tick, also between two ticks of one frame. `Release` goes on with the press that was asked for, without a countdown. `Held` tells whether it is frozen; the phase stays Racing. A pause may come on top, and the same prompt is still there after its countdown. No race hash changed.
+
+**The shared camera** needed no change: `CourseView.Share` and its tests already frame all cars, the seats draw in turn, and P3 and P4 sit opposite. That it reads well with several people around one phone is not shown by these tests.
+
+### Different from the web, approved with the plan
+
+- **A new best lap is stored when the race ends, pauses or goes to the background,** not in the middle of it: writing a file would allocate memory while racing. Only a crash during the race can lose it. The ghost uses the new lap at once.
+- **A cup badge is not lost** when the app closes between storing the last round and awarding it. Loading the tournament awards it again, and a second time changes nothing.
+
+### Checks on `fccbe97d`
+
+| Check | Result |
+| --- | --- |
+| .NET | 381 passed, 1 skipped as before (Core 95, Game 90, Room 196) |
+| EditMode | **212 of 212**, none skipped |
+| 80 recorded races | 80 of 80, 194,615 tick hashes, no divergence |
+| PlayMode, one full run by the owner | **Failed: 93 of 94**, none skipped. `ARaceFrameAllocatesNothing(False)` counted 48 bytes |
+| That test alone afterwards, both cases in one run | Passed, 0 bytes in both. It does not cancel the failure |
+| `git diff --check` | Clean, except for the spaces that Unity itself writes in the `.meta` files of folders |
+
+**Not run:** iPhone, VoiceOver, browser, duel and legacy checks; `pnpm` (Q200 A).
+
+### The 48 bytes again (OI-27)
+
+**Owner, 2026-12-28: this one failure is accepted for this turn only.** The test stays strict, and the source is still unknown.
+
+| | Before build B, `74d0629f` | This turn, `fccbe97d` |
+| --- | --- | --- |
+| Run | Case `False` alone | Case `False` in the full run |
+| Counted | One piece of 48 bytes, finalizer thread, tick 720, no callers recorded | The same |
+| Named pieces of the array pools | 3, all at tick 721; other runs alone also have 3 | 4, all at tick 721; other full runs also have 4 |
+
+- **Correction:** this was thought to be probably one of the array pools of .NET. It is an **extra** piece: in both failures every usual piece of the pools was there by name. It came one tick before them, in the frame of the forced collection.
+- **Probably not from this turn:** the same failure is older than these commits. During a race the app runs none of the new code but the small change in `RaceSession.cs`, on the main thread, and no type of `Core`, `Game` or `Runtime` has a finalizer. Not proven.
+- **To find it:** the test keeps no address when the profiler records no callers. It could note which objects the finalizer thread takes in that frame.
+
+### For the PM
+
+1. **No row connects this logic to the running app** (`Runtime/App/RaceRunner.cs`): pads for several players (only the first one works now), the tutorial's freeze, storing a round at the finish, and running and storing Time Trial. Suggested: a small Unity item before U3.3.4.
+2. **No row draws the ghost car.** Its pose for each frame is ready. Probably Graphics.
+3. **For U3.5.1:** the web stores the medal for a clean lap during the race. In Unity that would allocate memory, so collect it and store it when the race ends, pauses or goes to the background, like the best lap.
