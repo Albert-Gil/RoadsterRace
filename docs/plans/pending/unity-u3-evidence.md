@@ -575,3 +575,44 @@ Implemented 2026-12-27 by Claude Code (UX/UI), for findings B2, B3, B5, B7, B9 a
 - **The mechanism of the 4,800 bytes.** When the garbage collector runs during a race, it removes the elements of pages closed earlier, and UI Toolkit then allocates 24 bytes for each one it takes back (`LayoutManager.FreeNode`). A collection forced in the middle of the race gives the same 4,728 bytes in 197 pieces before and after these commits. So the app has always had this gap.
 - **Open:** why the collection now falls into the measured race in a full run. It can be the changed app or only the six added tests, which use memory before it. The run to tell them apart (new app, old tests) was stopped by the PC for lack of memory.
 - **For U3.2.8.b.6:** its gate needs an answer to this, for example a collection behind the menu before the race. Tried by nobody yet.
+
+## U3.2.8.b.6 to .12 Fixes by Unity
+
+Implemented 2026-12-27 by Claude Code (Unity), for findings B1, B4, B6, B8, B10 and C1 of the [review](../../reviews/2026-12-26-codex-u3-2-8-b.md) and for OI-25. **Automated evidence from the Editor on Windows only: no iPhone, no VoiceOver, no iOS build.** The independent recheck is U3.4.5.a.
+
+| ID | Now | Proof | Shown to fail |
+| --- | --- | --- | --- |
+| .6 (B4) `3b850b98`, `247a7531` | Nothing is allocated while racing, on any thread. `UiHost` keeps closed pages in memory until the race is over, and the warm-up gives the text buffers of all worker threads their size | `ARaceFrameAllocatesNothing` reads every tick of countdown and race, finds its own allocation in every frame and on a worker in every batch, and forces a collection in mid-race. **Ten cold runs, five with the screen reader off and five with it on: 0 bytes** | Old app in a run of its own: 26,723 and 25,171 bytes |
+| .7 (B1) `6975e726` | Leaving the test scene shows Home on Newport Island, also when it was opened from setup. The recorder begins one run instead of two | `LeavingTheTestSceneLeavesNothingBehind`, from Home and from setup | Old code: wrong circuit, no page. Without the recorder change: one empty run |
+| .8 (B6) `934f0e12` | Each landed press is noted by its tick, independently of the car | The replay check in all three difficulties, with Thrust and Hop | Dropped, late and extra Hop each fail; so do two faults planted in the app |
+| .9 (C1) `7e6908d5` | An end without motion also stops a glide under way | .NET `AnImmediateEndAlsoStopsAGlideUnderWay`; PlayMode `AFinishRightBeforeTheResultsLeavesNoGlide` | Both fail on the old camera |
+| .10 (B8) `8a97dd16` | Setup fails above 100 ms. A long frame reports phase, warm-up step, collections, thread cycles and waits | `ADelayInRaceSetupIsFoundAndExplained` with a planted delay of 250 ms. Longest setup frame in ten cold runs: 52.9 to 54.8 ms | The planted delay |
+| .11 (OI-25) | **Not solved, back to the PM.** Not reproduced in ten cold runs; caught once in a full run | [Below](#the-pause-of-oi-25-caught-once) | – |
+| .12 (B10) `14514ca6` | "Try again" leads from Error to Home; every other way out stays refused | `AfterAnErrorTheNextRaceWorks`: broken race, circuit that does not load, failing compiler, each followed by a full race | All three fail on the old phases |
+
+**Owner decisions 2026-12-27.** `UiHost.cs` outside `Rehearse` (.6) and `DiagnosticsRecorder.cs` (.7) were not in the row's file list and were approved during the turn. `RaceRunner.cs` was approved for .6 under a condition and stays **unchanged**: collecting in the countdown freed the pages, but 2 of 5 runs went over 16.7 ms (longest 60.5 ms).
+
+**Limits of the .6 proof**
+
+- **Left out by name:** the test's own allocations and helpers, the test runner, the diagnostics recorder (about 202 KB in a race, Q216 A), Unity's debug menu (`DebugUpdater`, Editor and development builds only), the Editor package for the command line, and `Gen2GcCallback` of .NET after a collection (144 bytes on the finalizer thread).
+- **Only a run of its own is the full proof.** After another test in the same process, the last page of that test's app is still in memory. UI Toolkit lets go of it only when the next app shows its results; every one of the 608 elements of the measured app survived both races. The test therefore collects once in the countdown then, and in that position it **passes on the old app too**. Command: one PlayMode run with `-testFilter "RaceFrameAllocationPlayTests.ARaceFrameAllocatesNothing\(False\)"`, and one with `True`.
+- The ten cold runs came before `247a7531`, which changes only the test: no new touches in the last seconds, and the collection above. With it, one cold run gave 0 bytes and both cases of the full run did too.
+- The countdown itself is not part of the gate: 2,672 bytes, 2,696 with the reader on.
+
+### The pause of OI-25, caught once
+
+| Run | Frames over 100 ms |
+| --- | --- |
+| Ten cold runs of `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit` | None; longest frame 54.8 ms, in race setup |
+| First full PlayMode run | None |
+| Second full PlayMode run, 12:57:32 to 12:57:53 | **266.7 ms**, last stage (lines on a worker until two collections), phase Drawing. No collection in that frame, this thread ran 0.8 ms and **did not run for 266 ms**, no wait of Unity over 1 ms in it or a neighbour |
+
+- **Proven:** the main thread was not working in that frame, so it was no long calculation on it. **Not proven:** why it stood still. A planted sleep of 250 ms gives the same report. The report knows only the waits that Unity marks.
+- Windows logged nothing else in those 21 seconds than `ControlCenter.exe`, a program of this PC, starting PowerShell every 4.3 seconds. It does so all day, so it is a candidate and not a cause.
+- An earlier lab run with the rejected countdown collection had a frame of 60.5 ms with the same pattern (61 ms not running).
+
+### Found on the way: a pad tap at the finish restarts the race
+
+New [OI-26](../../OPEN_ISSUES.md), not fixed: the results page belongs to UX/UI. In a separate copy, 12 simulated iPhone screens, normal text: "Restart" covers the centre of the Thrust pad on all 12 and that of the Hop pad on all 6 upright ones. A tap on Thrust that begins 0, 1, 2, 3, 4, 8 or 20 frames after the results open starts the race again; one that begins 1 to 8 frames before does not.
+
+**Checks.** EditMode 211 of 211 and .NET 341 passed, 1 skipped (Core 95, Game 68, Room 178), on `6975e726`; after it only a Unity test changed. **PlayMode is not fully green:** 80 of 81 on `6975e726` (the allocation test after other tests, corrected in `247a7531`) and **80 of 81 on `247a7531`** (OI-25). `git diff --check` clean. **Skipped:** `pnpm` (Q200 A). **Not run:** iPhone, VoiceOver, iOS export, clean import, browser, duel and legacy checks.
