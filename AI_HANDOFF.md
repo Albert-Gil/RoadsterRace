@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-28 | Reconcile two Unity turns, owner approvals from Q275, queue to IPA C | `AI_HANDOFF.md`, `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-28 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-28 — Claude Code (PM) — Two Unity turns closed, the work before iPhone build C is allocated
+
+- **Commits.** Claim `87c7c0a2` on `8e300869`; `07e8d7fd` records; then this release (all `[skip ci]`).
+- **Closed** ([log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10)). U3.2.8.b.15, .14 and U3.2.9: implemented; iPhone acceptance (session B) and the independent recheck (U3.4.5.a) are pending. U3.3.1 to U3.3.3: at logic level only, on their documented evidence.
+- **Owner decisions recorded** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q275 to Q279. The exceptions are used up; **none covers IPA C.**
+- **Session B.** No result in the records and no export found in iCloud Drive or Downloads on this PC. Nothing assumed; its defects go first.
+- **New items** ([gates](docs/plans/pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348)). U3.3.7 connects the modes to the app; U3.3.8 draws the ghost car; U3.3.9 finds the 48 bytes (OI-27); U3.3.10 (OI-24); U3.3.11 (OI-30); U3.4.8 repairs the bake check (OI-29) before U3.4.1.
+- **Found.** OI-24 concerns three test files, not one. PAR-084 and PAR-092 would have closed without a ghost or a shared race in the app; they move to U3.3.7. U3.5.1 had no app file either: it now connects to the app and stores no medal during a race.
+- **Unchanged.** `UiHost` background (U3.3.4) and removal of its workaround (U3.3.5); `export_ios.py`; NET-03.1.7; Q233 until 4 January.
+- **Forecast.** All of U3 still 6 to 7 January, the 7th more likely, without reserve ([basis](docs/plans/pending/unity-u3-delivery.md#target-dates-and-temporary-routing)).
+- **Owner question Q280** ([text](docs/plans/PROGRESS.md#next-queue)). May U3.3.9 to U3.3.11 start before session B is closed? Recommended: yes. Until answered: no.
+- **Housekeeping.** Two older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
+- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only).
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the rows).
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-24 to OI-30; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210). Then Unity takes [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`. Meanwhile Codex can take row 7: `.\tools\launch-codex.ps1 -Agent reviewer -Task NET-03.1.7 -Model gpt-6.3-astra -Effort high`.
 
 ### 2026-12-28 — Claude Code (Unity) — Time Trial, tournaments, multiplayer and tutorial: the logic is done
 
@@ -72,32 +90,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: documents only, `[skip ci]`.
 - **Unresolved.** OI-24 to OI-28; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
 - **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`.
-
-### 2026-12-27 — Claude Code (Unity) — Build B not built: the memory test is fixed first, session B on the 28th
-
-- **Commits.** Claim `27cdb2cb` on `5817f193`; `00d25319` (test scene), `f2f8ad6e` (MSAA switch), `0f0d53f5` records; then this release (all `[skip ci]`).
-- **Not finished: row 1, U3.2.9.** No IPA B and no hosted run. The export stopped because `ARaceFrameAllocatesNothing(False)` failed in its full PlayMode run (455 bytes, the source Q270 A allows, 0 bytes alone). `export_ios.py` accepts no failed test at all.
-- **Owner decision, for the PM to record (next free number: Q273).** Asked how to continue, the owner chose "Fix the test first, session B on the 28th": U3.2.8.b.15 comes before build B. Declined: an exception for this test in the script; more tries unchanged.
-- **Done.** The switch: Settings › Test scene › Stats › **MSAA**, Medium only, also in real races, named in the export. [Evidence](docs/plans/pending/unity-u3-evidence.md#u329-preparation-of-iphone-build-b-not-built). The [steps for session B](unity/README.md#owner-iphone-session-b-u3210) are written; the build turn adds download and hash.
-- **Defect found and fixed.** The test scene showed only its buttons since U3.2.5, because the last menu's ground covered the circuit. For UX/UI: the origin is `UiHost.Lay` (background not cleared without a page).
-- **Checks on `f2f8ad6e`.** Both allocation cases alone: **0 bytes**. 80 of 80 races, 0 divergences. .NET 359 passed, 1 skipped. Hybrid tools 49 of 49. Bake check passed on the second try (page-load timeout first). `git diff --check` clean.
-- **Failed.** EditMode 210 of 211 (OI-24, passed alone), then 211 of 211 on the owner's clean import. PlayMode 93 of 94 twice (OI-27: 935 and 455 bytes).
-- **Not run.** Hosted build, iPhone, VoiceOver, iOS link of the Reduce Motion call, browser, duel, legacy; `pnpm` (Q200 A).
-- **For the PM.** (1) Move .15 out of row 3 to the front; U3.2.9 follows, then session B. (2) U3.3.1 to .3 stay blocked: Q265 A needs IPA B. (3) **OI-24 can stop the next export in the same way** (1 of 2 full EditMode runs here), and its fix .14 is planned only after session B.
-- **For the next build.** Claude Code stopped its own export for lack of memory; plan it in the owner's window. New Unity commits need all gates and both cases alone again.
-- **Skills used.** `unity:using-unity` (index), `unity-cli`, `unity-pipeline` (live Editor and pictures).
-- **Deployment.** None: `[skip ci]`, no web or server file.
-- **Unresolved.** OI-24 to OI-28 (OI-26 waits for session B); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at.
-- **Next action.** PM records the decision and puts U3.2.8.b.15 first: `claude --agent pm`. Then Unity: `claude --agent unity --model opus --effort xhigh`.
-
-### 2026-12-27 — Claude Code (PM) — iPhone session B moves to today, Codex recheck queued
-
-- **Commits.** Claim `a56847d3` on `e5f4abf6`; `39616ae5` records; then this release (all `[skip ci]`).
-- **Owner decision.** [Q272](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14): session B today, 27 December, instead of the 28th. Next free number: Q273.
-- **For U3.2.9, now.** Gates unchanged; no check is dropped to make today. Close other programs before the full test runs, run both cases of `ARaceFrameAllocatesNothing` alone on the build commit (0 bytes), then build IPA B and give the owner the steps for session B. If a gate is not met tonight, say so early: the session then moves to the 28th.
-- **New.** Row 5, [NET-03.1.7](docs/plans/pending/net-03-1-prototype-server.md#recheck-net-0317): Codex rechecks the five server fixes, F1 first, before NET-03.2 starts. Never ahead of a U3 row that can start.
-- **Forecast.** All of U3 on 6 to 7 January, unchanged: one day gained is not proven until session B is accepted.
-- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only).
-- **Deployment.** None: documents only, `[skip ci]`.
-- **Unresolved.** OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 to OI-28 (not looked at again).
-- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.2.9, today: `claude --agent unity --model opus --effort high`.
