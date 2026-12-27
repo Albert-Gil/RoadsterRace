@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-27 | U3.2.8.b.15, U3.2.8.b.14, then U3.2.9: both memory tests, full gates, export tonight, hosted IPA B on 28 December (the turn stays held overnight) | `unity/Assets/RoadsterRace/Tests/PlayMode/RaceFrameAllocationPlayTests.cs`, `Tests/EditMode/CarLookTests.cs`, `unity/README.md`, `docs/plans/pending/unity-u3-evidence.md`, `docs/plans/pending/unity-u3-delivery.md`, `docs/plans/PROGRESS.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-27 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-27 — Claude Code (Unity) — iPhone build B is built; both memory tests are corrected
+
+- **Commits.** Claim `f5febe57` on `74320b49`; `a0cf9cc1` (U3.2.8.b.15), `74d0629f` (U3.2.8.b.14), `4d1a7eb2` records and **build commit**, `d146c3e8` records of the build; then this release (all `[skip ci]`).
+- **IPA B (U3.2.9).** [Run 52176695006](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52176695006), `result: PASS`, build ID `unity-0.1.0-92951216`, SHA-256 `3dd6ce63…9af0b`, on the owner's PC ([evidence](docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). **No iPhone evidence yet.**
+- **.15 (OI-27).** The test counted pages of earlier apps, and held one itself. 0 bytes in both cases in three full runs and in the export. **.14 (OI-24).** Unity's own check counts wrongly now and then; no allocation found in the car effects. The test now reads the profiler ([evidence](docs/plans/pending/unity-u3-evidence.md#u328b15-and-14-both-memory-tests)).
+- **Owner, for build B only; the PM enters it in the decision log (next free number Q275).** Accepted: the failed bake `--check` of Newport, and three quiet runs with 0 bytes in place of one with 48 bytes. He also approved repeating the upload after two failures.
+- **Checks run.** EditMode 212 of 212; PlayMode 94, 94 and 93 of 94 (OI-25, known pattern, passed alone), then 94 of 94 in the export; .NET 359 passed, 1 skipped; 80 of 80 recorded races; `test_hybrid.py` 49 of 49; `git diff --check`; links. **Failed:** bake `--check`, 7 of 7 tries (OI-29). **Not run:** iPhone, VoiceOver, browser, duel, legacy; `pnpm` (Q200 A).
+- **For the PM.** OI-24: `RaceAllocationTests` uses the same unreliable counter. OI-29: Graphics, before the next bake. **OI-30: before IPA C,** an expired certificate on the owner's PC stops the hosted build; build B needed a local helper that is not in the repository.
+- **Not in the file list.** `UiHost.cs` was changed for one fault run with the owner's approval, then restored; never committed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Deployment.** None: tests and documents only, `[skip ci]`.
+- **Unresolved.** OI-24 to OI-30; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210). Meanwhile Unity can take [row 3](docs/plans/PROGRESS.md#next-queue).
 
 ### 2026-12-27 — Claude Code (PM) — Both unreliable memory tests come before iPhone build B
 
