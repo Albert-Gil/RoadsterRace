@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-29 | – | – |
+| Claude Code (Unity) | 2026-12-29 | Record the session B measurements, then U3.3.11, U3.3.10, U3.3.9 (Q280 A, owner 2026-12-29). Session B itself stays open | `unity/Assets/RoadsterRace/Tests/PlayMode/` `RaceFrameAllocationPlayTests.cs`, `RacePlayTests.cs`, `RaceScreenPlayTests.cs`, `SoundPlayTests.cs`; `Tests/EditMode/` `RaceAllocationTests.cs`, `CourseCameraTests.cs`, `RaceSessionTests.cs`, `CarLookTests.cs`; one new shared test helper; `unity/Tools/probe_transfer.py`, `unity/Tools/test_hybrid.py`; `unity/README.md`, `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
