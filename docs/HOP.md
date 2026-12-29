@@ -55,3 +55,5 @@ Moved word for word from `AGENTS.md` on 2026-12-21 (DOC-04.4, owner Q168 A) to k
 - Live thrust pads are 73.6 CSS px on phones; on large touch screens all race and planning controls scale with the short side of the screen (src/app/ui-scale.ts, up to 1.6×; mouse layouts stay at 1×). Hide floating car/player tags during racing; retain player numbers and paints in controls, setup and results. Pause must offer an explicit Home action, preserving tournament exit/save safeguards.
 
 - The larger-ability pass uses 73.6 px Thrust (+15%) and 66 px Hop (+50%), before existing large-touch-screen scaling. Preserve separate pointer ownership and keep both controls, HUD and Pause outside the fixed course rectangle, including 667×320 and 320×568 four-player layouts. Short landscapes use a compact top HUD; small portraits separate the HUD/Pause from the corner pairs.
+
+- Unity exception (owner Q283 A, Q295 A, U3.3.12): Thrust is 80 points in the Unity app; Hop stays 66. The web keeps 73.6 px.

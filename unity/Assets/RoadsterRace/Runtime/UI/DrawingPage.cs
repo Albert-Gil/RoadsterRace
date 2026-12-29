@@ -103,7 +103,7 @@ namespace RoadsterRace.Runtime.UI
             tool.style.flexShrink = 0;
             tool.Centred();
             var mark = Icon(tool,icon,22);
-            var label = Display(tool,text,14);
+            var label = Display(tool,text,Look.Caption);
             label.style.marginTop = 4;
             tool.Changed = () => label.style.color = mark.style.unityBackgroundImageTintColor = tool.enabledSelf ? Look.Text : Look.OffText;
         }

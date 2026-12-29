@@ -15,7 +15,8 @@ namespace RoadsterRace.Runtime.UI
     /// </summary>
     internal sealed class PadView : Shape
     {
-        public const float ThrustSize = 73.6f, HopSize = 66;
+        /// <summary>Points across. Thrust is larger than on the web, where it has 73.6 (U3.3.12, Q283 A).</summary>
+        public const float ThrustSize = 80, HopSize = 66;
         /// <summary>
         /// Points from the right edge of the screen to every pad, for its picture and its touches: 8 nearer to the side than the other
         /// controls, but never outside the safe area (Q263 A).
@@ -122,7 +123,7 @@ namespace RoadsterRace.Runtime.UI
                 Add(_icon = new Icon(Resources.Load<Texture2D>("UI/icon-up")));
                 _icon.style.width = _icon.style.height = 18;
             }
-            Add(_name = new TwoTone(thrust ? "THRUST" : "HOP",19,Look.Display,paint.On));
+            Add(_name = new TwoTone(thrust ? "THRUST" : "HOP",17,Look.Display,paint.On));
             Add(_state = new TwoTone("",13,Look.Semi,paint.On));
             _on = paint.On;
         }
@@ -197,7 +198,9 @@ namespace RoadsterRace.Runtime.UI
             _place = Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
 
             var pause = Round(Safe,"pause","Pause race",() => App.Race.Pause());
-            if (land) { pause.Place(null,(F.Height-F.Top-F.Bottom)/2-22,0,null); } else pause.Place(0,null,null,0);
+            // In the middle, or as high as the pads need it: a phone on its side can be 375 points high.
+            float high = F.Height-F.Top-F.Bottom, above = high-(PadView.ThrustSize+5+PadView.HopSize)-Look.Gap-Look.Target;
+            if (land) pause.Place(null,Mathf.Min((high-Look.Target)/2,above),0,null); else pause.Place(0,null,null,0);
 
             _noteBox = new Shape((pen,r) => { if (_noted != null) Plate(pen,r,.88f); });
             _noteBox.style.height = 38;

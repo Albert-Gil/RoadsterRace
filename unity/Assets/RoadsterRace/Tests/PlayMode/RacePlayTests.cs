@@ -68,7 +68,7 @@ namespace RoadsterRace.Tests.PlayMode
             // Two thumbs own their pads apart from each other.
             float scale = Ui.Frame().Scale;
             Rect thrust = Item("Thrust").Frame, hop = Item("Hop").Frame;
-            Assert.AreEqual(73.6f*scale,thrust.width,.6f);
+            Assert.AreEqual(80*scale,thrust.width,.6f);
             Assert.AreEqual(66*scale,hop.width,.6f);
             Assert.Less((thrust.center-App.Race.Pads[Ability.Thrust].center).magnitude,1,"touched where it is drawn");
             Assert.Less((hop.center-App.Race.Pads[Ability.Hop].center).magnitude,1,"touched where it is drawn");

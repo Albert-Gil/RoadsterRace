@@ -299,7 +299,7 @@ namespace RoadsterRace.Tests.PlayMode
         private void Pad(string name, UiItem item, float scale, List<string> problems)
         {
             var r = item.Frame;
-            float size = item.Label == "Hop" ? 66 : 73.6f;
+            float size = item.Label == "Hop" ? 66 : 80;
             if (Mathf.Abs(r.width-size*scale) > 1 || Mathf.Abs(r.height-size*scale) > 1) problems.Add(name + item.Label + " has another size " + r.size/scale);
             if (!(Ui.Page is RacePage)) return;
             var touched = App.Race.Pads[item.Label == "Hop" ? RoadsterRace.Core.Host.Ability.Hop : RoadsterRace.Core.Host.Ability.Thrust];
