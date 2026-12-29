@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-29 | Owner decisions Q280 to Q286, closures, new items and queue to IPA C | `AI_HANDOFF.md`, `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,24 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (PM) — The failing stall test and the iPhone memory come before build C
+
+- **Commits.** Claim `d2fc80db` on `550cab45`; `3e2871e6` records; then this release (all `[skip ci]`).
+- **Owner decisions** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q280 A and Q283 to Q286, all A. **Q282, the verdict of session B, is still open** ([question](docs/plans/PROGRESS.md#next-queue)); row 3 waits for it. Next free number: Q287.
+- **Closed** ([log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10)). U3.3.9, U3.3.10, U3.3.11 and NET-03.1.7. The stall test failed in two of the three full runs of .9; accepted for .9 only.
+- **OI-30 closed.** The owner's second text-file probe passed without the helper: [run 52486561360](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52486561360), three green jobs, no exchange artifact left. Read on GitHub; the printed exit code was not handed over. The first run started 22 minutes late and failed because its draft was gone.
+- **New items.** [U3.3.16 and U3.3.17](docs/plans/pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348): the stall test (OI-25), and the iPhone's memory (OI-33) and long frames. [NET-03.1.8 to .10](docs/plans/pending/net-03-1-prototype-server.md#fixes-after-round-2-net-0318-to-10): F2 and F5 of Codex's round 2, before NET-03.4.
+- **Feedback allocated** ([gates](docs/plans/pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315)). U3.3.14 and .15 go with U3.3.7, U3.3.12 and .13 with U3.3.4; the owner approves pictures of the last two before code.
+- **Read in the code, for planning only.** A phone without a saved choice starts at Medium, so a saved High probably explains why session B opened at High. The scene never hides a finished car. Drawing and preview show the raw line, not the closed one.
+- **Settled without a question.** Q157 limits "scene ready" to 3 s, which was met, and sets no limit for the first stable frame.
+- **Forecast.** All of U3 on 7 to 8 January, the 8th more likely ([basis](docs/plans/pending/unity-u3-delivery.md#target-dates-and-temporary-routing)).
+- **Housekeeping.** Three older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
+- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only; nothing the web checks read changed).
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the rows).
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-25, OI-26, OI-28, OI-29, OI-31 to OI-33; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Unity takes U3.3.16 in [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`. The owner can answer Q282 at any time.
 
 ### 2026-12-29 — Claude Code (Unity) — Session B measured; the memory tests are reliable; the upload check is open on one step
 
@@ -79,45 +97,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: documents only, `[skip ci]`.
 - **Unresolved.** OI-24 to OI-30; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
 - **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210). Then Unity takes [row 2](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`. Meanwhile Codex can take row 7: `.\tools\launch-codex.ps1 -Agent reviewer -Task NET-03.1.7 -Model gpt-6.3-astra -Effort high`.
-
-### 2026-12-28 — Claude Code (Unity) — Time Trial, tournaments, multiplayer and tutorial: the logic is done
-
-- **Commits.** Claim `bc98248f` on `7844c8f3`; `b400800d` (U3.3.1), `86e88b15` (U3.3.2), `fccbe97d` (U3.3.3), `994379e2` records; then this release (all `[skip ci]`).
-- **Completed.** All web cases, championship cases and stored races of the three rows match ([evidence](docs/plans/pending/unity-u3-evidence.md#u331-to-u333-time-trial-tournaments-multiplayer-and-tutorial-without-screens)). 19 planted faults, all caught. Logic without screens: **the app does not use it yet, and there is no iPhone evidence.**
-- **Approved with the plan.** `Core/Host/RaceSession.cs` can freeze a race after a tick. Two differences from the web: a best lap is stored when the race ends or pauses, and loading a tournament awards a missed cup badge.
-- **Checks run.** .NET 381 passed, 1 skipped; EditMode 212 of 212; 80 of 80 recorded races; `git diff --check` (only Unity's own spaces in folder `.meta` files). **Failed:** PlayMode 93 of 94, the owner's full run: `ARaceFrameAllocatesNothing(False)` counted 48 bytes, then 0 alone. **Not run:** iPhone, VoiceOver, browser, duel, legacy; `pnpm` (Q200 A).
-- **Owner, 2026-12-28, for this turn only; the PM enters it in the decision log (next free number Q275, with those of build B):** that one failure is accepted.
-- **For the PM.** (1) **Before IPA C:** a Unity item that finds the source of the 48 bytes ([OI-27](docs/plans/pending/unity-u3-evidence.md#the-48-bytes-again-oi-27)); it can stop the export. (2) **Before U3.3.4:** no row connects this logic to the running app. (3) No row draws the ghost car. (4) U3.5.1: medals must not be stored during a race ([details](docs/plans/pending/unity-u3-evidence.md#for-the-pm)). Still open: OI-24, OI-29, and OI-30 before IPA C.
-- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
-- **Deployment.** None: `[skip ci]`, nothing under `src/`, `assets/` or `server/`.
-- **Unresolved.** OI-24 to OI-30.
-- **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210), planned for today; its defects go first. Then the PM.
-
-### 2026-12-27 — Claude Code (Unity) — iPhone build B is built; both memory tests are corrected
-
-- **Commits.** Claim `f5febe57` on `74320b49`; `a0cf9cc1` (U3.2.8.b.15), `74d0629f` (U3.2.8.b.14), `4d1a7eb2` records and **build commit**, `d146c3e8` records of the build; then this release (all `[skip ci]`).
-- **IPA B (U3.2.9).** [Run 52176695006](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52176695006), `result: PASS`, build ID `unity-0.1.0-92951216`, SHA-256 `3dd6ce63…9af0b`, on the owner's PC ([evidence](docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). **No iPhone evidence yet.**
-- **.15 (OI-27).** The test counted pages of earlier apps, and held one itself. 0 bytes in both cases in three full runs and in the export. **.14 (OI-24).** Unity's own check counts wrongly now and then; no allocation found in the car effects. The test now reads the profiler ([evidence](docs/plans/pending/unity-u3-evidence.md#u328b15-and-14-both-memory-tests)).
-- **Owner, for build B only; the PM enters it in the decision log (next free number Q275).** Accepted: the failed bake `--check` of Newport, and three quiet runs with 0 bytes in place of one with 48 bytes. He also approved repeating the upload after two failures.
-- **Checks run.** EditMode 212 of 212; PlayMode 94, 94 and 93 of 94 (OI-25, known pattern, passed alone), then 94 of 94 in the export; .NET 359 passed, 1 skipped; 80 of 80 recorded races; `test_hybrid.py` 49 of 49; `git diff --check`; links. **Failed:** bake `--check`, 7 of 7 tries (OI-29). **Not run:** iPhone, VoiceOver, browser, duel, legacy; `pnpm` (Q200 A).
-- **For the PM.** OI-24: `RaceAllocationTests` uses the same unreliable counter. OI-29: Graphics, before the next bake. **OI-30: before IPA C,** an expired certificate on the owner's PC stops the hosted build; build B needed a local helper that is not in the repository.
-- **Not in the file list.** `UiHost.cs` was changed for one fault run with the owner's approval, then restored; never committed.
-- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
-- **Deployment.** None: tests and documents only, `[skip ci]`.
-- **Unresolved.** OI-24 to OI-30; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
-- **Next action.** Owner: [iPhone session B](unity/README.md#owner-iphone-session-b-u3210). Meanwhile Unity can take [row 3](docs/plans/PROGRESS.md#next-queue).
-
-### 2026-12-27 — Claude Code (PM) — Both unreliable memory tests come before iPhone build B
-
-- **Commits.** Claim `442e7020` on `d8956633`; `2c92f111` records; then this release (all `[skip ci]`).
-- **Owner decisions** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). **Q273** the race allocation test first, session B on 28 December. **Q274 A** Unity also does U3.2.8.b.14 (OI-24) before the build and may edit `CarLookTests.cs`. Next free number: Q275.
-- **PM error, corrected.** The rule for build B (Q268 A, Q270 A) allowed failures that `export_ios.py` never accepts; the PM had not checked the script. [Corrected rule](docs/plans/pending/unity-u3-delivery.md#known-unreliable-tests-build-b-only-q268-a): the script stays unchanged; one repeat of the export if only OI-24 or OI-25 fails and passes alone.
-- **For Unity, row 1.** Order .15, .14, U3.2.9. Taking .15 out of the full run must not leave a skipped test, because the export refuses that too. .14: a cause in the effects or the car stops the build and goes to Graphics; no cause found is recorded, and the build goes on.
-- **New.** `UiHost.Lay` leaves the last menu's background: UX/UI corrects it in U3.3.4, and Unity removes its workaround in U3.3.5.
-- **Queue.** [Five rows](docs/plans/PROGRESS.md#next-queue). Nothing closed: U3.2.9 stays open until IPA B exists. Forecast unchanged: all of U3 on 6 to 7 January.
-- **Housekeeping.** Three older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
-- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only).
-- **Skills used.** `unity:using-unity` (index only, to name the skills in the Unity rows).
-- **Deployment.** None: documents only, `[skip ci]`.
-- **Unresolved.** OI-24 to OI-28; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
-- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue): `claude --agent unity --model opus --effort xhigh`.
