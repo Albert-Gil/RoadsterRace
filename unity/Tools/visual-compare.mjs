@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { chromium } from '@playwright/test';
 import { browserOptions } from '../../tools/browser-options.mjs';
-import { exclusions } from './venue-bake.mjs';
+import { exclusions, gameServer } from './venue-bake.mjs';
 import { checkPair, checkPicture, readViews } from './visual-compare/checks.mjs';
 import { flat, stage } from './visual-compare/stage.mjs';
 
@@ -50,10 +50,8 @@ function save(view, source, picture, seen) {
 }
 
 async function captureWeb() {
-  const { createServer } = await import('vite');
   const browser = await chromium.launch(browserOptions());
-  // No file watching: OI-12 (the development server is slow while it watches unity/ and artifacts/).
-  const server = await createServer({ root, logLevel: 'warn', server: { host: '127.0.0.1', port: 5194, strictPort: true, watch: null } });
+  const server = await gameServer(5194);
   try {
     await server.listen();
     for (const view of views) {

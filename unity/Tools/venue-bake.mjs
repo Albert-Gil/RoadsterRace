@@ -16,8 +16,9 @@
 //   shared/Grain.bytes  one square of surface grain for each kind, for all circuits
 //
 // Anything it does not know stops the bake: a warning, a failed download, a hidden mesh, a new material feature, or a
-// part that moves and is not listed in `motions`. Signs are drawn with this computer's fonts, so --check of the
-// textures is only expected to pass on the computer that baked them.
+// part that moves and is not listed in `motions`. Signs are drawn with this computer's fonts and graphics card, so
+// --check of the textures is only expected to pass on the computer that baked them. That computer has two cards, which
+// draw some pictures a step or two apart, so the bake names its card and refuses any other (OI-29).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -413,15 +414,36 @@ function pack(circuit, scene) {
 
 // ---------------------------------------------------------------- the browser
 
-export async function withGame(port, use) {
+/** The card that drew the committed pictures. Without the flag, Windows chooses one of the two, and not always the same. */
+const card = { args: ['--use-angle=d3d11', '--ignore-gpu-blocklist', '--force-low-power-gpu'], name: /^ANGLE \(Intel, Intel\(R\) UHD Graphics .*Direct3D11/ };
+export const refuseCard = renderer => card.name.test(renderer) ? undefined
+  : `Chrome draws with "${renderer}", but the committed pictures were drawn with Intel UHD Graphics. Another card gives other pixels (OI-29).`;
+
+/** The web game without file watching. It must be switched off after vite.config.ts is merged in: a plain `watch: null`
+ *  is dropped there, and thousands of watchers then hold up the first page for some 15 seconds (OI-29). */
+export async function gameServer(port) {
   const { createServer } = await import('vite');
+  return createServer({ root, logLevel: 'warn', server: { host: '127.0.0.1', port, strictPort: true },
+    plugins: [{ name: 'no-file-watching', config(settings) { settings.server.watch = null; } }] });
+}
+
+export async function withGame(port, use) {
   const { chromium } = await import('@playwright/test');
   const { browserOptions } = await import('../../tools/browser-options.mjs');
-  const server = await createServer({ root, logLevel: 'warn', server: { host: '127.0.0.1', port, strictPort: true, watch: null } });
-  const browser = await chromium.launch(browserOptions());
+  const server = await gameServer(port), browser = await chromium.launch({ ...browserOptions(), args: card.args });
   try { await server.listen(); return await use(browser, `http://127.0.0.1:${port}/`); }
   finally { await browser.close(); await server.close(); }
 }
+
+const renderer = async browser => {
+  const page = await browser.newPage();
+  try {
+    return await page.evaluate(() => {
+      const gl = document.createElement('canvas').getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info');
+      return info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '';
+    });
+  } finally { await page.close(); }
+};
 
 async function read(browser, address, circuit) {
   const page = await browser.newPage({ viewport: { width: 428, height: 926 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3, reducedMotion: 'reduce' });
@@ -479,6 +501,17 @@ async function grain(browser, address) {
 /** The same place and the same pixels: how a PNG is packed may differ between computers. */
 const pictured = /^(Skyline|Shore)\.bytes$/, samePlaced = (a, b) => a.subarray(0, 24).equals(b.subarray(0, 24)) && hash(decodePng(a.subarray(24)).pixels) === hash(decodePng(b.subarray(24)).pixels);
 
+/** The names of the files in `folder` that are missing or not the same as the ones just baked. */
+export function different(files, header, folder) {
+  return [...files].filter(([name, data]) => {
+    const path = resolve(folder, name);
+    if (!existsSync(path)) return true;
+    const kept = readFileSync(path);
+    if (name.endsWith('.png')) return hash(decodePng(kept).pixels) !== header.textures.find(t => `${t.name}.png` === name).pixels;
+    return !(pictured.test(name) ? samePlaced(kept, data) : kept.equals(data));
+  }).map(([name]) => name);
+}
+
 async function main(args) {
   const mode = args.find(a => a.startsWith('--')), wanted = args.filter(a => !a.startsWith('--'));
   const list = wanted[0] === 'all' ? circuits : wanted;
@@ -487,6 +520,7 @@ async function main(args) {
   let failed = false;
   await withGame(5195, async (browser, address) => {
     if (mode !== '--report') {
+      const wrong = refuseCard(await renderer(browser)); if (wrong) throw Error(wrong);
       const path = resolve(output(shared), 'Grain.bytes'), data = await grain(browser, address);
       if (mode === '--bake') { mkdirSync(output(shared), { recursive: true }); writeFileSync(path, data); }
       else if (!existsSync(path) || hash(decodePng(readFileSync(path)).pixels) !== hash(decodePng(data).pixels)) { failed = true; console.log('  DIFFERENT shared/Grain.bytes'); }
@@ -507,13 +541,7 @@ async function main(args) {
         for (const old of readdirSync(folder)) if (!files.has(old.replace(/\.meta$/, ''))) rmSync(resolve(folder, old));
         for (const [name, data] of files) writeFileSync(resolve(folder, name), data);
       }
-      if (mode === '--check') for (const [name, data] of files) {
-        const path = resolve(folder, name), same = existsSync(path) && (name.endsWith('.png')
-          ? hash(decodePng(readFileSync(path)).pixels) === header.textures.find(t => `${t.name}.png` === name).pixels
-          : pictured.test(name) ? samePlaced(readFileSync(path), data)
-          : readFileSync(path).equals(data));
-        if (!same) { failed = true; console.log(`  DIFFERENT ${name}`); }
-      }
+      if (mode === '--check') for (const name of different(files, header, folder)) { failed = true; console.log(`  DIFFERENT ${name}`); }
     }
   });
   if (failed) process.exitCode = 1;

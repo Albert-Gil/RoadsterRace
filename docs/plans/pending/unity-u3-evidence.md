@@ -1026,3 +1026,30 @@ All in the Editor on the owner's PC (Unity 6000.3.30f1, iOS as the active target
 - **Fixed in `b2c38f7b`.** The list ends at 256, the figure of Core's stalls. The two tests about the export begin with an empty record, and a new test checks that a frame without room is counted. With 300 planted frames the repaired test passes.
 
 **Not run:** iPhone, iOS export and .NET tests (no `Core` or `Game` file changed); `test_hybrid.py` (no Python tool changed); `pnpm` typecheck, test and build, browser, duel and legacy suites (nothing they read changed); the runs without `ControlCenter.exe`.
+
+## U3.4.8 The bake check is repeatable (OI-29)
+
+2026-12-29, Claude Code (Graphics), on the owner's PC. **Two causes, both measured. Newport was not baked again and no tolerance was added.**
+
+**1. Which graphics card draws.** The PC has an Intel and an NVIDIA card, and the bake let Windows choose. The unchanged tool, with only the card forced from outside:
+
+| Card | Against the committed Newport files |
+| --- | --- |
+| Intel UHD Graphics | Every file the same |
+| NVIDIA RTX 3060 | 8 of 11 pictures and `Venue.bytes` differ, the same names in both runs. Shapes and counts match |
+
+The [failure of 27 December](#u328b15-and-14-both-memory-tests) also had 8 of 11 pictures. So Chrome most likely used the NVIDIA card that day. That is concluded, not recorded: nobody noted the card then, why Windows chose it is not known, and the driver warning of that day did not come back in any run.
+
+**2. File watching.** The tool asks Vite for `watch: null`. Since `vite.config.ts` has its own `watch` setting (`fe5fa6b3`, 25 December, OI-12.1), Vite drops that `null` when it merges the two. A run then set up 12,575 to 24,379 watchers, file reads waited up to 13 s, and Chrome's first tab took 14.8 s instead of 0.1. That leaves half of the 30 s limit for the first page, and explains the page-load timeouts (27 December, and once today).
+One more run today gave no result in 200 s and was stopped. It did not happen again, so its cause is not proven.
+
+**Now** the bake asks for the Intel card and stops with a message on any other, and switches watching off after the settings are merged. `visual-compare.mjs` had the same fault and uses the same server. `WEBGL_BACKEND` is no longer needed for the bake.
+
+| Check | Result |
+| --- | --- |
+| `venue-bake.mjs coastal-launch --check`, one after another | **6 of 6 passed,** 18 to 20 s each (35 to 36 s before) |
+| Planted in the running game: one corner moved 1 cm, one colour by 0.01, one pixel of a sign | Each refused, with the file named |
+| Planted: page error, console warning, NVIDIA card | Each refused, with the reason |
+| Tool tests (`node --test`) | 75 of 75, three of them new: no watching, only this card, one changed bit in a mesh, colour or picture |
+
+**For Unity:** `unity/Tools/capture-u15.mjs` has the same `watch: null` line. It is not a Graphics file and was not changed.

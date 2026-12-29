@@ -3,8 +3,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
-import { cruise, decodePng, distances, encodePng, exclusion, kinds, placed, waveFronts } from './venue-bake.mjs';
+import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { cruise, decodePng, different, distances, encodePng, exclusion, gameServer, kinds, placed, refuseCard, waveFronts } from './venue-bake.mjs';
 
 const venues = new URL('../Assets/RoadsterRace/Art/Venues/Resources/Venues/', import.meta.url);
 const circuits = readdirSync(venues, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'shared').map(e => e.name);
@@ -87,4 +90,47 @@ test('a placed picture keeps its place in front of the PNG', () => {
   const file = placed([-115, -87, 238, 183, -12, 23], { width: 2, height: 1, pixels: Buffer.from([1, 2, 3, 255, 4, 5, 6, 255]), alpha: false });
   assert.deepEqual([0, 4, 8, 12, 16, 20].map(at => file.readFloatLE(at)), [-115, -87, 238, 183, -12, 23]);
   assert.deepEqual([...decodePng(file.subarray(24)).pixels], [1, 2, 3, 4, 5, 6]);
+});
+
+test('the game is served without watching a single file', async () => {
+  // Vite drops a plain `watch: null` when vite.config.ts has its own watch setting. Thousands of watchers then hold up the browser (OI-29).
+  const server = await gameServer(5198);
+  try { assert.equal(server.config.server.watch, null); }
+  finally { await server.close(); }
+});
+
+test('only the card that drew the committed pictures may bake or check', () => {
+  assert.equal(refuseCard('ANGLE (Intel, Intel(R) UHD Graphics (0x00009A60) Direct3D11 vs_5_0 ps_5_0, D3D11)'), undefined);
+  for (const other of ['ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Laptop GPU (0x00002520) Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)', ''])
+    assert.match(refuseCard(other), /OI-29/);
+});
+
+test('one changed corner, colour or pixel is found, and nothing else', () => {
+  const from = fileURLToPath(new URL('coastal-launch/', venues)), folder = mkdtempSync(join(tmpdir(), 'venue-'));
+  const fresh = () => {
+    const files = new Map(readdirSync(from).filter(n => !n.endsWith('.meta')).map(n => [n, readFileSync(join(from, n))]));
+    const venue = files.get('Venue.bytes'), length = venue.readInt32LE(0);
+    return { files, venue, length, header: JSON.parse(venue.subarray(4, 4 + length).toString()) };
+  };
+  try {
+    for (const name of readdirSync(from)) copyFileSync(join(from, name), join(folder, name));
+    const same = fresh();
+    assert.deepEqual(different(same.files, same.header, folder), []);
+
+    const mesh = fresh(); mesh.venue[4 + mesh.length] ^= 1; // the lowest bit of the first corner
+    assert.deepEqual(different(mesh.files, mesh.header, folder), ['Venue.bytes']);
+
+    const colour = fresh(), at = colour.venue.indexOf('"color":[') + 9, digit = colour.venue.indexOf('.', at) + 1;
+    colour.venue[digit] = colour.venue[digit] === 0x39 ? 0x38 : colour.venue[digit] + 1;
+    assert.deepEqual(different(colour.files, colour.header, folder), ['Venue.bytes']);
+
+    const picture = fresh(), name = 'newport-island.png', drawn = decodePng(picture.files.get(name)); drawn.pixels[1000] ^= 1;
+    picture.header.textures.find(t => `${t.name}.png` === name).pixels = createHash('sha256').update(drawn.pixels).digest('hex').slice(0, 16);
+    assert.deepEqual(different(picture.files, picture.header, folder), [name]);
+
+    rmSync(join(folder, 'Finish.json'));
+    writeFileSync(join(folder, 'unrelated.txt'), 'x');
+    assert.deepEqual(different(same.files, same.header, folder), ['Finish.json']);
+  } finally { rmSync(folder, { recursive: true, force: true }); }
 });

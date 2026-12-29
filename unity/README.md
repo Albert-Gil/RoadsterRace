@@ -125,7 +125,6 @@ materials, light and pictures, and writes files that Unity loads as they are. Ne
 
 ```powershell
 Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
-$env:WEBGL_BACKEND = 'd3d11'
 node unity\Tools\venue-bake.mjs coastal-launch --bake     # writes Art/Venues/Resources/Venues/coastal-launch/
 node unity\Tools\venue-bake.mjs coastal-launch --check    # bakes again and compares; ends with an error if anything differs
 node unity\Tools\venue-bake.mjs all --report              # what each circuit would give, and what is still in the way
@@ -133,7 +132,8 @@ node --test unity\Tools\venue-bake.test.mjs
 ```
 
 Run `--bake` again after any web change to that circuit's scenery and commit the files with their `.meta` files. `--check` needs the computer
-that baked the files, because signs are drawn with its fonts.
+that baked the files, because signs are drawn with its fonts and its graphics card. The owner's PC has two cards that draw some pictures a step or two
+apart. The bake always asks for the Intel one, needs no `WEBGL_BACKEND`, and stops with a message on any other card (OI-29).
 
 **To add a circuit:** run `--report`. The bake stops at anything it does not know: a part that moves, a hidden part, a new material feature or a
 browser warning. Describe each moving part in `motions` (scroll, pulse, wave or cruise; a new kind also needs `VenueMotion.cs`) and give each part that
