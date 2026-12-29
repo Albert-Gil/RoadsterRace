@@ -4,6 +4,12 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-29 (Q288 to Q291, ninth PM turn; the owner answered "recommended" to the proposal, recorded as the recommended option for each, together with its closures, new items and queue order). **Q287 is still open:** does he accept the look of San Diego Fleet and LAX in the pictures? It had no recommended option, so the answer does not cover it.
+- **Q288 A** the uncompressed Newport textures and menu pictures are compressed before iPhone build C ([U3.3.19 and U3.3.20](pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348)). The limit stays 400 MiB at Medium, and he decides after session C has measured it (OI-33). Declined (B): leave the textures and raise the limit now.
+- **Q289 A** a turn's own PlayMode run counts although Unity crashes while closing, if every test passed, the results are complete and the dump shows this same crash ([rule](pending/unity-u3-delivery.md#automated-gates), OI-34). Never for the export. Declined (B): find the cause first.
+- **Q290 A** U3.4.2 (Tahoe, Grand Canyon, Yosemite) may start while session C is pending. Declined (B): wait for session C.
+- **Q291 A** the GitHub plugin stays off in `.claude/settings.json`; `gh` does that work (Q71 A). This changes Q69 A for this one plugin. Declined (B): switch it back on.
+
 Owner decision 2026-12-29 (**Q282**, the verdict of iPhone session B, given after the eighth PM turn; [answers](pending/unity-u3-evidence.md#verdict-of-the-owner-q282)): session B is accepted. Newport's current look is the look for all ten circuits; other colour directions were shown as recoloured pictures and declined. The new screens are right, with the changes of U3.3.12 and U3.3.13. **Medium ships without 4× MSAA.** The results stay after late taps, and the half second is right. Sound, VoiceOver and the feel are acceptable. The memory budget (OI-33) and the long frames (OI-25) stay open.
 
 Owner decisions 2026-12-29 (Q280 and Q283 to Q286; Q280 was given in the Unity turn of that day, the others in the eighth PM turn, where the owner answered "approved, recommended for Q283 to Q286" to the proposal, together with its closures, new items and queue order). Q282 followed the same day, above.
