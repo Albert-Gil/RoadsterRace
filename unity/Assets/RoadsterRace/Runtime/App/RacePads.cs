@@ -23,6 +23,8 @@ namespace RoadsterRace.Runtime.App
         public event Action<Ability> Pressed;
 
         public bool Held(Ability ability) => _owners[(int)ability] != Free;
+        /// <summary>This contact holds one of the two pads.</summary>
+        public bool Owns(int id) => _owners[0] == id || _owners[1] == id;
 
         /// <summary>Call it as often as the layout may have changed. A pad that moved lets go of its contact.</summary>
         public void Place(Ability ability, Rect square)

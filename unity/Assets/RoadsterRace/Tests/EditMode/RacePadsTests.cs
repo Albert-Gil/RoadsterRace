@@ -67,6 +67,17 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
+        public void AFingerIsKnownWhileItHoldsAPad()
+        {
+            Send(1,Phase.Began,Thrust);
+            Send(2,Phase.Began,Away);
+            Assert.IsTrue(_pads.Owns(1));
+            Assert.IsFalse(_pads.Owns(2),"beside the pads");
+            Send(1,Phase.Ended,Away);
+            Assert.IsFalse(_pads.Owns(1));
+        }
+
+        [Test]
         public void OnlyTheCircleCountsAndAnUnplacedPadHasNone()
         {
             Assert.IsNull(Send(1,Phase.Began,new Vector2(462,22)));

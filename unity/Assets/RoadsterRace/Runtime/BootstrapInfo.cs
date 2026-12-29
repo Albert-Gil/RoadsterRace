@@ -4,7 +4,10 @@ using System.Diagnostics;
 using System.IO;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Progression;
 using RoadsterRace.Game.Saves;
+using RoadsterRace.Game.TimeTrial;
+using RoadsterRace.Game.Tournaments;
 using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
@@ -61,10 +64,12 @@ namespace RoadsterRace.Runtime
             _gui.Draw = _test.Draw;
             _gui.enabled = false;
             _input = new TouchInput(Receive);
-            Race = new RaceRunner(Flow);
-            _test.Leave();
             var saves = Saves ?? new SaveFolder(Path.Combine(Application.persistentDataPath,"saves"));
-            Ui = new UiHost(Flow,Race,_test,_sound,new GameSettings(saves),Camera.main,transform);
+            var settings = new GameSettings(saves);
+            var tour = new TournamentDesk(saves,CircuitVersions.Of,new MedalStore(saves),new ChallengeStore(saves));
+            Race = new RaceRunner(Flow,new LapStore(saves),tour,() => settings.Race.Ghost);
+            _test.Leave();
+            Ui = new UiHost(Flow,Race,_test,_sound,settings,Camera.main,transform);
             _sound.Enter(Flow.Current);
             _test.Closing += () =>
             {
@@ -179,7 +184,8 @@ namespace RoadsterRace.Runtime
             // A race that is ready during an interruption waits for the player.
             if (!_paused && !_unfocused) Race.Update(Time.deltaTime);
             if (Testing) _test.Update();
-            else _test.PresentRace(Race.Session ?? Ui.Rehearsing);
+            else if (Race.Session != null) _test.PresentRace(Race.Session,Race.Trial);
+            else _test.PresentRace(Ui.Rehearsing,rehearsal: true);
             _raceSound.Present(Race.Session);
             Ui.Update();
             _sound.Update(Time.unscaledDeltaTime);

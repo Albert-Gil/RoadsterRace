@@ -53,6 +53,7 @@ namespace RoadsterRace.Runtime.UI
         private int _seed, _drawn = -1;
         private Task<RaceCircuit> _loading;
         private RaceSession _session;
+        private readonly Vector3[] _cars = new Vector3[LocalRace.MaxSeats];
         private IEnumerator _rehearsal;
         private VisualElement _unseen;
         private RacePage _rehearsedPage;
@@ -89,10 +90,14 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The race that is being rehearsed behind a menu, or null.</summary>
         public RaceSession Rehearsing { get; private set; }
         /// <summary>The circuit is on the screen, fitted between the controls.</summary>
-        private bool OnCourse => _phase is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Paused;
-        /// <summary>The camera follows the player's car: only while it races, and only if the player wants it to.</summary>
+        private bool OnCourse => _phase is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused;
+        /// <summary>Several people share this phone: the camera shows all their cars, and nobody zooms.</summary>
+        private bool Sharing => Race.Session.Plan.Humans > 1;
+        /// <summary>
+        /// The camera follows the player's car, or the cars of several people: only while they race, and only if the player wants it to.
+        /// </summary>
         private bool Following => _phase == GamePhase.Racing && _flow.Current == GamePhase.Racing && Settings.FollowCamera && Circuit?.Camera.View != null
-            && !Race.Session.Race.Cars[0].State.Finished;
+            && (Sharing ? !Race.Session.Race.Finished : !Race.Session.Race.Cars[0].State.Finished);
 
         public UiHost(PhaseMachine flow, RaceRunner race, TestScene scene, GameSound sound, GameSettings settings, Camera camera, Transform parent)
         {
@@ -193,13 +198,13 @@ namespace RoadsterRace.Runtime.UI
         {
             Page?.Receive(id,phase,time,position);
             // Two fingers on the course zoom; a thumb on a pad or on the pause button never does.
-            if (Following && (phase != UnityEngine.InputSystem.TouchPhase.Began || !Page.Covered(position))) Circuit.Camera.Pinch(id,phase,position);
+            if (Following && !Sharing && (phase != UnityEngine.InputSystem.TouchPhase.Began || !Page.Covered(position))) Circuit.Camera.Pinch(id,phase,position);
         }
 
         /// <summary>The app was left or paused. It may not come back, so the zoom is stored now.</summary>
         public void Interrupt()
         {
-            if (_phase == GamePhase.Racing) KeepZoom();
+            if (_phase is GamePhase.Racing or GamePhase.Coaching) KeepZoom();
             Page?.Release();
         }
 
@@ -213,7 +218,8 @@ namespace RoadsterRace.Runtime.UI
             if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) _scene.DrawLine(null,null);
             // The test scene has a graphics button of its own.
             if (from == GamePhase.Diagnostics) _scene.Render(_graphics.Level);
-            if (from == GamePhase.Racing) KeepZoom();
+            // The tutorial's freeze is a moment of the race: nothing is stored for it.
+            if (from is GamePhase.Racing or GamePhase.Coaching && !(_phase is GamePhase.Racing or GamePhase.Coaching)) KeepZoom();
             // Settings can reset the zoom between two races.
             if (_phase == GamePhase.Countdown) Circuit?.Camera.Zoom.Restore(Settings.ZoomFactor);
             // The next race begins with the whole course again, also when this one ended with the camera on the car.
@@ -244,7 +250,7 @@ namespace RoadsterRace.Runtime.UI
                 GamePhase.Setup => new SetupPage(),
                 GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
                 GamePhase.Ready => new ReadyPage(),
-                GamePhase.Countdown or GamePhase.Racing => new RacePage(),
+                GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching => new RacePage(),
                 GamePhase.Paused => new PausedPage(),
                 GamePhase.Results => new ResultsPage(),
                 GamePhase.Error => new ErrorPage(),
@@ -254,8 +260,8 @@ namespace RoadsterRace.Runtime.UI
 
         private void Show(bool animate)
         {
-            // The countdown becomes the race on the same page, and a thumb may already rest on a pad.
-            if (_phase == GamePhase.Racing && Page is RacePage)
+            // The countdown becomes the race on the same page, and a thumb may already rest on a pad. The tutorial's freeze keeps it too.
+            if (_phase is GamePhase.Racing or GamePhase.Coaching && Page is RacePage)
             {
                 if (ScreenReader.On) Reader.Refresh();
                 return;
@@ -392,7 +398,7 @@ namespace RoadsterRace.Runtime.UI
         {
             if (_phase == GamePhase.Diagnostics) return;
             _graphics.Sample(Time.unscaledDeltaTime*1000.0);
-            if (!_graphics.StepDownPending || _phase is GamePhase.Drawing or GamePhase.Countdown or GamePhase.Racing or GamePhase.Paused || !_graphics.StepDown()) return;
+            if (!_graphics.StepDownPending || _phase is GamePhase.Drawing or GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused || !_graphics.StepDown()) return;
             _scene.Render(_graphics.Level);
             _graphics.Restart();
             Refresh();
@@ -510,12 +516,14 @@ namespace RoadsterRace.Runtime.UI
             if (!OnCourse || Circuit == null) return;
             if (Fit(Circuit,Frame())) Drawing?.Reframed();
             var camera = Circuit.Camera;
-            if (Following)
+            if (Following && Sharing) camera.Share(_cars,_scene.Racing(Race.Session,_cars),Time.deltaTime);
+            else if (Following)
             {
                 Keys(camera);
                 camera.Follow(0,_scene.CarAt(0),Time.deltaTime);
             }
-            else
+            // The tutorial has frozen the race: the picture stands still with it.
+            else if (_phase != GamePhase.Coaching)
             {
                 if (camera.View.Racing) camera.EndRace(Calm);
                 camera.Tick(Time.unscaledDeltaTime);

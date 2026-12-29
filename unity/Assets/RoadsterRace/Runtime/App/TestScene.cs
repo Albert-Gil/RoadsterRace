@@ -10,6 +10,7 @@ using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Saves;
+using RoadsterRace.Game.TimeTrial;
 using RoadsterRace.Runtime.Determinism;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Effects;
@@ -85,7 +86,7 @@ namespace RoadsterRace.Runtime.App
             for (int i = 0; i < _views.Length; i++) _views[i] = new VehicleView(_root,Course,i,_assets,car,whole,_effects);
             _route = new RouteLine(_root,_assets);
             _audio = new ReplayAudio(root,sound);
-            _race = new RaceView(_views,_route,_effects);
+            _race = new RaceView(_views,_route,_effects,new GhostCar(_root,Course,_assets,car,whole));
             _hud = new ReplayHud(_assets);
             _stats = DiagnosticsRecorder.Instance?.GetComponent<DiagnosticsOverlay>();
             Reframe();
@@ -207,8 +208,17 @@ namespace RoadsterRace.Runtime.App
             Reframe();
         }
 
-        /// <summary>Call once per frame outside the Diagnostics phase: draws the race that is being played, if any.</summary>
-        public void PresentRace(RaceSession session) => _race.Present(session,Course);
+        /// <summary>Call once per frame outside the Diagnostics phase: draws the race that is being played, if any, and the ghost of a Time Trial.</summary>
+        /// <param name="rehearsal">Nobody sees this race: it also shows the ghost, so that its shader is ready.</param>
+        public void PresentRace(RaceSession session, TimeTrialRun trial = null, bool rehearsal = false) => _race.Present(session,Course,trial,rehearsal);
+
+        /// <summary>Where the cars that still race are drawn, for the camera of several people. Returns how many there are.</summary>
+        public int Racing(RaceSession session, Vector3[] positions)
+        {
+            int count = 0;
+            for (int i = 0; i < session.Race.Cars.Count; i++) if (!session.Race.Cars[i].State.Finished) positions[count++] = _views[i].Position;
+            return count;
+        }
 
         /// <summary>The app was paused or left (only a pause stops the replay and Live), or came back.</summary>
         public void Interrupt(bool paused, bool unfocused)

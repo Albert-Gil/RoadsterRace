@@ -9,6 +9,9 @@ using System.Runtime.InteropServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Session;
+using RoadsterRace.Game.Tournaments;
+using RoadsterRace.Game.Tutorial;
 using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.UI;
 using Unity.Collections;
@@ -26,7 +29,7 @@ namespace RoadsterRace.Tests.PlayMode
     /// <summary>
     /// The gate of U3.2.7 (Q216 A) in the form of review finding B4: after one race no frame of a race allocates managed memory, on any
     /// thread. Whole frames of the app with four cars, the race page, the follow camera, sound, effects, fingers on both pads and on the
-    /// course, and a garbage collection in the middle. Every tick has to be found in the Unity Profiler, and every frame carries an
+    /// course, and a garbage collection in the middle; also in the other modes (U3.3.7). Every tick has to be found in the Unity Profiler, and every frame carries an
     /// allocation of the test, so that a frame that was not read cannot pass. Editor evidence: an iPhone runs the same C# through IL2CPP.
     /// </summary>
     public sealed class RaceFrameAllocationPlayTests : UiPlay
@@ -106,6 +109,12 @@ namespace RoadsterRace.Tests.PlayMode
             private int Tick => App.Race.Session?.Tick ?? -1;
             private void Awake() => _mark = new NativeArray<int>(1,Allocator.Persistent);
 
+            private void Start()
+            {
+                _now.Before = App.Flow.Current;
+                _now.TickBefore = Tick;
+            }
+
             private void OnDestroy()
             {
                 _job.Complete();
@@ -114,8 +123,6 @@ namespace RoadsterRace.Tests.PlayMode
 
             private void Update()
             {
-                _now.Before = App.Flow.Current;
-                _now.TickBefore = Tick;
                 Kept = new byte[8];
                 _job.Complete();
                 if (!Elsewhere) return;
@@ -133,6 +140,9 @@ namespace RoadsterRace.Tests.PlayMode
                 _mark[0] = Frames.Count;
                 Frames.Add(_now);
                 Profiler.EmitFrameMetaData(Id,Tag,_mark);
+                // The next frame begins here: a touch can already move the race before any Update (the tutorial).
+                _now.Before = _now.After;
+                _now.TickBefore = _now.Tick;
             }
         }
 
@@ -192,7 +202,58 @@ namespace RoadsterRace.Tests.PlayMode
             }
             finally { End(); }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
-            Judge(reader,apart);
+            Judge("SoloRace, reader " + reader,apart);
+        }
+
+        /// <summary>
+        /// The same in the modes of U3.3.7: a Time Trial with its ghost that sets a new best lap, four people whose race is the round of a
+        /// tournament and whose fingers are on all eight pads, and the tutorial, which freezes and goes on.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ARaceFrameOfTheOtherModesAllocatesNothing([Values(GameMode.TimeTrial,GameMode.Multiplayer,GameMode.Tutorial)] GameMode mode)
+        {
+            Ui.Settings.FollowCamera = true;
+            yield return OpenPreview();
+            var turns = new DrawingTurns(mode,4);
+            while (!turns.Complete) turns.Accept(Ui.Drawing.Route);
+            var track = Ui.Circuit.Track;
+            var setup = mode == GameMode.Tutorial ? TutorialRun.Race(track,turns.Lines[0]) : turns.Race(track,1,mode,Core.Computer.Difficulty.Normal,1);
+            if (mode == GameMode.Multiplayer)
+                App.Race.Tour.Start(Tournament.Start(mode,Core.Computer.Difficulty.Normal,1,4,1,new[] { track.Id,track.Id,track.Id },CircuitVersions.Of,Ui.Settings.Race));
+            Assert.IsTrue(App.Race.Start(setup,mode));
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the first race");
+            yield return Frames(3);
+            PlacePads();
+            yield return DriveAll();
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            int apart = s_before.Count;
+            yield return LetGoOfTheAppsBefore();
+
+            Begin();
+            try
+            {
+                yield return Frames(3);
+                if (mode == GameMode.Multiplayer)
+                {
+                    // The next round, with the lines of the first.
+                    App.Race.Tour.BeginRound();
+                    setup = App.Race.Tour.Active.NextRace(track,turns.Lines.ToArray());
+                    Assert.IsTrue(App.Flow.Go(GamePhase.Ready));
+                    Assert.IsTrue(App.Race.Start(setup,mode));
+                }
+                // One lap from a standing start before, two now: the second one is the new best lap, in the middle of what is measured.
+                else if (mode == GameMode.TimeTrial) Assert.IsTrue(App.Race.Start(turns.Race(track,2,mode,Core.Computer.Difficulty.Normal,1),mode));
+                else Assert.IsTrue(App.Race.Restart());
+                yield return Until(() => App.Flow.Current is GamePhase.Countdown or GamePhase.Racing,"the measured race");
+                yield return DriveAll();
+                yield return Collect();
+            }
+            finally { End(); }
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            if (mode == GameMode.TimeTrial) Assert.IsTrue(App.Race.Trial.NewBest && _ghosts > 1000,$"laps of {string.Join(" and ",App.Race.Session.Race.Cars[0].State.LapTimes)} s with a new best one, and {_ghosts} frames with the ghost");
+            if (mode == GameMode.Multiplayer) Assert.AreEqual((2,8),(App.Race.Tour.Active.Round,_held),"rounds, and pads held at once");
+            if (mode == GameMode.Tutorial) Assert.AreEqual(2,_freezes);
+            Judge(mode.ToString(),apart);
         }
 
         private void Begin()
@@ -252,11 +313,12 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.GreaterOrEqual(_cut,5,"allocations cut by a frame change");
         }
 
-        private void Judge(bool reader, int apart)
+        private void Judge(string what, int apart)
         {
             var frames = _plant.Frames;
             bool Racing(int i) => frames[i].Before == GamePhase.Racing && frames[i].After == GamePhase.Racing;
             bool Counting(int i) => frames[i].Before == GamePhase.Countdown && frames[i].After == GamePhase.Countdown;
+            bool Frozen(int i) => frames[i].Before == GamePhase.Coaching && frames[i].After == GamePhase.Coaching;
             // The race begins in one frame and ends in another. The last one also closes the page and opens the results: only its tick counts.
             int start = frames.FindIndex(f => f.Before == GamePhase.Countdown && f.After == GamePhase.Racing);
             int end = frames.FindIndex(f => f.Before == GamePhase.Racing && f.After == GamePhase.Results);
@@ -270,7 +332,7 @@ namespace RoadsterRace.Tests.PlayMode
             {
                 if (_read.Contains(i)) { if (frames[i].Ran && i > first) { Assert.AreEqual(tick,frames[i].TickBefore); tick = frames[i].Tick; } continue; }
                 // While the test reads, the race stands still.
-                if (frames[i].Ran || !(Racing(i) || Counting(i))) missed.Add($"frame {i}, tick {frames[i].Tick}");
+                if (frames[i].Ran || !(Racing(i) || Counting(i) || Frozen(i))) missed.Add($"frame {i}, tick {frames[i].Tick}");
             }
             Assert.IsEmpty(missed,missed.Count + " frames were not read");
             Assert.AreEqual(App.Race.Session.Tick,tick,"every tick was read");
@@ -293,7 +355,7 @@ namespace RoadsterRace.Tests.PlayMode
                 .Select(g => $"  {g.Sum(f => f.Bytes)} bytes, {g.Count()} times, ticks {string.Join(" ",g.Select(f => frames[f.Frame].Tick).Distinct().Take(6))}: {g.Key}"));
             var guilty = race.Where(f => Source(f) == null).ToArray();
             var countdown = _found.Where(f => f.Frame > first && f.Frame < start && Source(f) == null).ToArray();
-            Debug.Log($"[U3.2.8.b.6] reader {reader}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
+            Debug.Log($"[U3.2.8.b.6] {what}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
                 + $"Elements of apps before that had to go first: {apart}. Cut by a frame change: {_cut}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
                 + string.Join(", ",Named.Select(n => $"{n.Name} {race.Where(f => Source(f) == n.Name).Sum(f => f.Bytes)}"))
                 + $". Countdown after its first frame, not part of the gate: {countdown.Sum(f => f.Bytes)} bytes in {countdown.Length} pieces\n{List(countdown)}\nRACING\n{List(guilty)}\nLEFT OUT\n{List(race.Where(f => Source(f) != null && !f.At.Contains("Plant")))}");
@@ -327,6 +389,52 @@ namespace RoadsterRace.Tests.PlayMode
                     GC.Collect();
                 }
                 yield return null;
+                if (_plant && i%Batch == Batch-1) yield return Collect();
+            }
+        }
+
+        private int _ghosts, _held, _freezes;
+
+        /// <summary>One race of the people of any mode to its end: all their fingers at once, and what the tutorial asks for.</summary>
+        private IEnumerator DriveAll()
+        {
+            var session = App.Race.Session;
+            var ghost = App.transform.Find("Ghost").gameObject;
+            int people = session.Plan.Humans;
+            bool lesson = App.Race.Lesson != null;
+            double most = session.Plan.Laps*session.Plan.Routes.Max(r => r.Length);
+            _ghosts = _held = _freezes = 0;
+            void All(Phase phase)
+            {
+                for (int seat = 0; seat < people; seat++)
+                    for (int a = 0; a < 2; a++) Touch(1+seat*2+a,phase,App.Race.PadsOf(seat)[(Ability)a].center);
+            }
+            Time.captureDeltaTime = 1/60f;
+            for (int i = 0; App.Flow.Current is GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching && i < 20000; i++)
+            {
+                // No finger near the end, as in Drive.
+                bool late = session.Race.Cars.Any(c => c.State.Distance > most*.85);
+                int beat = late ? 299 : i%300;
+                if (!lesson && beat == 240) All(Phase.Began);
+                if (!lesson && i%300 == 260) All(Phase.Ended);
+                if (lesson && App.Flow.Current == GamePhase.Coaching)
+                {
+                    _freezes++;
+                    var at = App.Race.Pads[App.Race.Lesson.Awaiting.Value].center;
+                    yield return Frames(10);
+                    Touch(1,Phase.Began,at);
+                    yield return null;
+                    Assert.AreEqual(GamePhase.Racing,App.Flow.Current);
+                    Touch(1,Phase.Ended,at);
+                }
+                if (_plant && i == 900)
+                {
+                    Plant.Leave(10);
+                    GC.Collect();
+                }
+                yield return null;
+                if (ghost.activeSelf) _ghosts++;
+                if (beat == 250) _held = Mathf.Max(_held,Enumerable.Range(0,people).Sum(s => (App.Race.PadsOf(s).Held(Ability.Thrust) ? 1 : 0)+(App.Race.PadsOf(s).Held(Ability.Hop) ? 1 : 0)));
                 if (_plant && i%Batch == Batch-1) yield return Collect();
             }
         }

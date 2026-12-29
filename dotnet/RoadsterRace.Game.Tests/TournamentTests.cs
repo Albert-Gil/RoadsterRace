@@ -36,6 +36,20 @@ namespace RoadsterRace.Game.Tests
 
         private static int? Version(string circuit) => NativeVectors.Circuits.FirstOrDefault(c => c.Definition.Id == circuit)?.Definition.Version;
 
+        /// <summary>The list that the app asks before any circuit is read: the contracts, and the circuits that the app carries.</summary>
+        [Fact]
+        public void TheAppKnowsTheVersionOfEveryCircuit()
+        {
+            Assert.Equal(RacePreferences.Circuits.OrderBy(id => id, StringComparer.Ordinal), NativeVectors.Circuits.Select(c => c.Definition.Id).OrderBy(id => id, StringComparer.Ordinal));
+            foreach (string id in RacePreferences.Circuits) Assert.Equal((id, Version(id)), (id, CircuitVersions.Of(id)));
+            foreach (string pack in RaceSessionTests.Packs())
+            {
+                var track = RaceSessionTests.Pack(pack).Track;
+                Assert.Equal((track.Id, track.Version), (track.Id, CircuitVersions.Of(track.Id)));
+            }
+            Assert.Null(CircuitVersions.Of("newport"));
+        }
+
         private void Put(string name, string text)
         {
             Directory.CreateDirectory(_path);

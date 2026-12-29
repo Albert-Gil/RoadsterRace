@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime;
@@ -161,14 +162,14 @@ namespace RoadsterRace.Tests.PlayMode
             return new Vector2((float)x,(float)y)*Ui.Frame().Scale;
         }
 
-        /// <summary>One finger along the example line, up to this share of the lap.</summary>
-        protected IEnumerator Draw(int id, float share, bool lift = true)
+        /// <summary>One finger along the example line, up to this share of the lap; also from the end of the stroke before.</summary>
+        protected IEnumerator Draw(int id, float share, bool lift = true, float from = 0)
         {
             var line = Ui.Circuit.Drawing.ExampleLine();
-            int last = Mathf.RoundToInt((line.Length-1)*share), step = Mathf.Max(1,line.Length/90);
-            Touch(id,Phase.Began,On(line[0]));
+            int first = Mathf.RoundToInt((line.Length-1)*from), last = Mathf.RoundToInt((line.Length-1)*share), step = Mathf.Max(1,line.Length/90);
+            Touch(id,Phase.Began,On(line[first]));
             yield return null;
-            for (int i = step; i < last; i += step)
+            for (int i = first+step; i < last; i += step)
             {
                 Touch(id,Phase.Moved,On(line[i]));
                 yield return null;
@@ -200,6 +201,22 @@ namespace RoadsterRace.Tests.PlayMode
             Time.captureDeltaTime = 1/60f;
             yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
             yield return Frames(3);
+        }
+
+        /// <summary>
+        /// The pads of the other people, until their screens place them (U3.3.4): two columns on the left, where the race page has no control.
+        /// Its own pads are at the right.
+        /// </summary>
+        protected void PlacePads()
+        {
+            var screen = Ui.Frame().Screen;
+            float size = Mathf.Min(screen.y*.2f,screen.x*.15f);
+            for (int seat = 1; seat < App.Race.Session.Plan.Humans; seat++)
+                foreach (Ability ability in Enum.GetValues(typeof(Ability)))
+                    App.Race.PadsOf(seat).Place(ability,new Rect(screen.x*.25f+(int)ability*size*1.2f,screen.y*.1f+(seat-1)*size*1.2f,size,size));
+            var pads = Enumerable.Range(0,App.Race.Session.Plan.Humans).SelectMany(s => new[] { App.Race.PadsOf(s)[Ability.Thrust],App.Race.PadsOf(s)[Ability.Hop] }).ToArray();
+            for (int a = 0; a < pads.Length; a++)
+                for (int b = a+1; b < pads.Length; b++) Assert.IsFalse(pads[a].Overlaps(pads[b]),$"pads {pads[a]} and {pads[b]}");
         }
 
         // ---- Layout
