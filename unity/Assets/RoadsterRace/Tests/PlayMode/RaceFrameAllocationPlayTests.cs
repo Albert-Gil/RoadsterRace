@@ -214,10 +214,16 @@ namespace RoadsterRace.Tests.PlayMode
         {
             Ui.Settings.FollowCamera = true;
             yield return OpenPreview();
-            var turns = new DrawingTurns(mode,4);
-            while (!turns.Complete) turns.Accept(Ui.Drawing.Route);
             var track = Ui.Circuit.Track;
-            var setup = mode == GameMode.Tutorial ? TutorialRun.Race(track,turns.Lines[0]) : turns.Race(track,1,mode,Core.Computer.Difficulty.Normal,1);
+            // A recorded lap takes half as long as the one drawn here, and reading what the profiler has is slow.
+            var quick = App.Race.Compile(track,ModePlayTests.Newport.Races.First(r => r.Id == "coastal-launch-1p-1l").Lines[0]);
+            yield return Until(() => quick.IsCompleted,"the recorded line");
+            var turns = new DrawingTurns(mode,4);
+            while (!turns.Complete) turns.Accept(quick.Result.Route);
+            // The race before the measured one has the same laps: what Unity's UI creates once, at the first change of lap, is there then.
+            // In a Time Trial it has the slow line drawn here, so that the measured race sets a new best lap, in the middle of it.
+            var setup = mode == GameMode.Tutorial ? TutorialRun.Race(track,turns.Lines[0])
+                : mode == GameMode.TimeTrial ? new RaceSetup(track,Ui.Drawing.Route) { Laps = 2 } : turns.Race(track,1,mode,Core.Computer.Difficulty.Normal,1);
             if (mode == GameMode.Multiplayer)
                 App.Race.Tour.Start(Tournament.Start(mode,Core.Computer.Difficulty.Normal,1,4,1,new[] { track.Id,track.Id,track.Id },CircuitVersions.Of,Ui.Settings.Race));
             Assert.IsTrue(App.Race.Start(setup,mode));
@@ -241,7 +247,6 @@ namespace RoadsterRace.Tests.PlayMode
                     Assert.IsTrue(App.Flow.Go(GamePhase.Ready));
                     Assert.IsTrue(App.Race.Start(setup,mode));
                 }
-                // One lap from a standing start before, two now: the second one is the new best lap, in the middle of what is measured.
                 else if (mode == GameMode.TimeTrial) Assert.IsTrue(App.Race.Start(turns.Race(track,2,mode,Core.Computer.Difficulty.Normal,1),mode));
                 else Assert.IsTrue(App.Race.Restart());
                 yield return Until(() => App.Flow.Current is GamePhase.Countdown or GamePhase.Racing,"the measured race");
