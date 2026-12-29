@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-29 | Record the owner's verdict on iPhone session B (Q282) | `AI_HANDOFF.md`, `docs/plans/**`, `docs/OPEN_ISSUES.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (PM) — iPhone session B is closed; Graphics may start
+
+- **Commits.** Claim `bc981a6b` on `93a331f9`; `da708ab5` records; then this release (all `[skip ci]`).
+- **Owner decision Q282** ([answers](docs/plans/pending/unity-u3-evidence.md#verdict-of-the-owner-q282)). Session B is accepted: Newport's current look is the look for all ten circuits, the new screens are right, the results stay after late taps, and sound, VoiceOver and feel are acceptable. **Medium ships without 4× MSAA,** as it already does. Short answers to grouped questions, without notes for each step. Next free number: Q287.
+- **Closed** ([log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10)). U3.2.10 and OI-26. **Not waived:** the memory budget (OI-33) and the long frames (OI-25), both in U3.3.17.
+- **Queue.** [Six rows](docs/plans/PROGRESS.md#next-queue), renumbered: the Unity turn is row 1, Graphics row 2. No owner question is open. The entry below still uses the old row numbers. Forecast unchanged: 7 to 8 January.
+- **For Unity, next turn.** The session B section of `unity/README.md` still says that the owner's answers are open; the PM does not own that file. `docs/unity/PARITY_MATRIX.md` line 16 also still points to session B.
+- **Outside the repository.** A private comparison page with three recoloured Newport pictures; the owner declined all three.
+- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only; nothing the web checks read changed).
+- **Skills used.** None new; `unity:using-unity` is still loaded from the planning turn.
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-25, OI-28, OI-29, OI-31 to OI-33; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.16 then U3.3.17: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-29 — Claude Code (PM) — The failing stall test and the iPhone memory come before build C
 
