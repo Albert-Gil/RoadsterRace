@@ -7,6 +7,7 @@ using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.State;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
+using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Drawings;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime.Diagnostics;
@@ -218,6 +219,53 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(5);
             yield return Draw(1,1);
             yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
+        }
+
+        /// <summary>Where the line in the scene ends.</summary>
+        private Vector2 EndOfTheLine()
+        {
+            var points = App.GetComponentsInChildren<MeshFilter>(true).Single(f => f.sharedMesh && f.sharedMesh.name == "Route line").sharedMesh.vertices;
+            return new Vector2(points[points.Length-1].x,points[points.Length-1].z);
+        }
+
+        private static float Metres(Vector2 at, TrackPoint point) => (at-new Vector2((float)point.X,(float)point.Z)).magnitude;
+
+        /// <summary>U3.3.14 (OI-32): the finger lifts short of the line. The player sees the closed lap at once, and undo takes it back.</summary>
+        [UnityTest]
+        public IEnumerator TheClosedLapIsShownWhenTheFingerLifts([Values(DrawingMode.Whole,DrawingMode.Sectors)] DrawingMode mode)
+        {
+            const float half = .45f, early = .95f;
+            Ui.Settings.Race.DrawingMode = mode;
+            yield return OpenDrawing();
+            var session = Ui.Drawing.Session;
+            int kept = 0;
+            if (mode == DrawingMode.Sectors)
+            {
+                yield return Tap("Start sector 1");
+                yield return Frames(5);
+                yield return Draw(1,half);
+                yield return Frames(5);
+                kept = session.Samples.Count;
+                Assert.Less(Metres(EndOfTheLine(),session.Samples[kept-1].Point),.1f,"half a lap stays open");
+            }
+            for (int round = 0; round < (kept > 0 ? 2 : 1); round++)
+            {
+                yield return Draw(1,early,false,kept > 0 ? half : 0);
+                float left = Metres(EndOfTheLine(),session.Samples[session.Samples.Count-1].Point);
+                Assert.Less(left,.1f,"the line ends under the finger");
+                Touch(1,Phase.Ended,On(session.Samples[session.Samples.Count-1]));
+                yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
+                yield return Frames(2);
+                var lead = session.Preview.Trim.LeadIn;
+                Assert.IsEmpty(session.Preview.Trim.Tail,"the finger did not reach the line");
+                Assert.Greater(Metres(EndOfTheLine(),session.Samples[session.Samples.Count-1].Point),3);
+                Assert.Less(Metres(EndOfTheLine(),lead[lead.Count-1].Point),.1f,"the line ends where it began");
+                if (kept == 0) continue;
+                yield return Tap("Undo the last stroke");
+                Assert.AreEqual((GamePhase.Drawing,kept),(App.Flow.Current,session.Samples.Count));
+                Assert.Less(Metres(EndOfTheLine(),session.Samples[kept-1].Point),.1f,"the line before");
+                yield return Frames(5);
+            }
         }
 
         [UnityTest]

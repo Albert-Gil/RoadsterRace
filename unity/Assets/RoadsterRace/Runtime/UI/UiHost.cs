@@ -531,11 +531,12 @@ namespace RoadsterRace.Runtime.UI
             _scene.Zoom((float)(camera.View.Pose.Distance/camera.View.Frame.Course.Distance));
             if (Drawing == null || !(_phase is GamePhase.Drawing or GamePhase.Preview)) return;
             Drawing.Update();
-            int revision = Drawing.Session.Turn*100003+Drawing.Session.Revision;
+            // An accepted lap shows the step that closes it (OI-32), and an undo takes it away again.
+            int revision = (Drawing.Session.Turn*100003+Drawing.Session.Revision)*2+(Drawing.Session.Closing.HasValue ? 1 : 0);
             if (revision == _drawn) return;
             _drawn = revision;
             Drawing.Session.Dirty = false;
-            if (_scene.DrawLine(Drawing.Session.Samples,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
+            if (_scene.DrawLine(Drawing.Session.Shown,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
                 DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
         }
 

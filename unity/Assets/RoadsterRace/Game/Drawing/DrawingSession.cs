@@ -106,6 +106,7 @@ namespace RoadsterRace.Game.Drawings
         private bool _restoredWhole;
         private int _preserved;
         private (int First, DrawSample[] Tail, int[] Starts)? _beforeTouch;
+        private DrawSample[] _shown;
 
         public DrawingSession(DrawingQueries course, int sectorCount, int turn)
         {
@@ -134,6 +135,10 @@ namespace RoadsterRace.Game.Drawings
         public int Revision { get; private set; }
         /// <summary>The accepted line, or null.</summary>
         public CompileOutcome Preview { get; private set; }
+        /// <summary>The last step of an accepted lap that ended short of the line, which the app adds; null while there is none.</summary>
+        public DrawSample? Closing { get; private set; }
+        /// <summary>The line to draw: every sample, and the closing step.</summary>
+        public IReadOnlyList<DrawSample> Shown => _shown ?? (IReadOnlyList<DrawSample>)_samples;
 
         public bool SectorMode => _sectors.Length > 1;
         public double Zoom => DrawingSettings.Zoom(_sectors.Length);
@@ -143,6 +148,8 @@ namespace RoadsterRace.Game.Drawings
         {
             Revision++;
             Dirty = true;
+            Closing = null;
+            _shown = null;
         }
 
         private void Truncate(int count)
@@ -299,6 +306,7 @@ namespace RoadsterRace.Game.Drawings
             if (result.Ok)
             {
                 if (SectorMode) SectorIndex = _sectorStarts.Count - 1;
+                Close(result.Drawing);
                 return Preview = new CompileOutcome { Kind = CompileOutcomeKind.Preview, Route = result.Route, Trim = result.Drawing };
             }
             bool backwards = Backwards(SectorMode ? progress : DrawingSectors.Progress(request.Samples, _course));
@@ -310,6 +318,25 @@ namespace RoadsterRace.Game.Drawings
                 Kind = CompileOutcomeKind.Error, Message = backwards ? BackwardMessage : result.Message, Point = result.Point,
                 Progress = progress, KeepsLine = SectorMode && _samples.Count > 0,
             };
+        }
+
+        /// <summary>
+        /// The player sees the lap that will be raced and not first in the race (OI-32): from the last sample to where the line crossed
+        /// the gate at the start, at the pace of the last 10 m. Only a picture: the compiler closes the lap itself.
+        /// </summary>
+        private void Close(DrawingTrim trim)
+        {
+            if (trim.Tail.Count > 0) return;
+            var last = _samples[_samples.Count - 1];
+            var gate = trim.LeadIn[trim.LeadIn.Count - 1].Point;
+            int from = _samples.Count - 1;
+            while (from > 0 && DrawingSectors.Distance(_samples[from].Point, last.Point) < 10) from--;
+            double pace = DrawingSectors.Distance(_samples[from].Point, last.Point) / Math.Max(1, last.Time - _samples[from].Time);
+            Closing = new DrawSample(gate, last.Time + DrawingSectors.Distance(last.Point, gate) / Math.Max(.004, pace));
+            _shown = new DrawSample[_samples.Count + 1];
+            _samples.CopyTo(_shown);
+            _shown[_samples.Count] = Closing.Value;
+            Dirty = true;
         }
 
         private bool Backwards(double progress) => progress <= -BackwardShare * _course.Track.Length;

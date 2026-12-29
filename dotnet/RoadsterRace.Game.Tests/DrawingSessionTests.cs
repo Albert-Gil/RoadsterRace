@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
+using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Drawings;
@@ -286,6 +287,113 @@ namespace RoadsterRace.Game.Tests
                     if (!told) Assert.Equal(result.Message, message);
                 }
                 Assert.Equal(told, message == DrawingSession.BackwardMessage);
+            }
+        }
+
+        // ---- U3.3.14 (OI-32): the closed lap
+
+        /// <summary>The example line up to so many metres of road before the finish.</summary>
+        private static DrawSample[] LineUpTo(DrawingQueries course, double metresLeft)
+        {
+            var line = course.ExampleLine();
+            int count = line.Length;
+            DrawingSectors.Progress(line, course, (index, progress) => { if (progress >= course.Track.Length - metresLeft) count = Math.Min(count, index); });
+            return line.Take(count).ToArray();
+        }
+
+        private static void Stroke(DrawingSession session, DrawSample[] line, int from, int to)
+        {
+            if (from == 0) Assert.True(session.Begin(1, line[0].Point, line[0].Time));
+            else session.ContinueFrom(session.Samples.Count - 1, 1, line[from].Time, line[from].Point);
+            for (int i = from + 1; i < to; i++) session.Add(line[i].Point, line[i].Time);
+        }
+
+        private static CompileOutcome Lift(DrawingSession session, DrawSample last)
+        {
+            var end = session.End(1, null, last.Time);
+            // Nothing is closed before the line is accepted.
+            Assert.Null(session.Closing);
+            Assert.Equal(session.Samples, session.Shown);
+            return end.Request == null ? null : session.Accept(end.Request, Compiler("coastal-launch").Compile(end.Request.Samples), end.Progress);
+        }
+
+        /// <summary>The finger lifts short of the line and the app closes the lap: the player sees it then, not first in the race.</summary>
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public void AnEarlyLiftShowsTheClosedLap(int sectors)
+        {
+            var course = Course("coastal-launch");
+            var line = LineUpTo(course, 25);
+            var session = new DrawingSession(course, sectors, 0);
+            session.RestartSector(0);
+            Stroke(session, line, 0, line.Length);
+            int revision = session.Revision;
+            Assert.Equal(CompileOutcomeKind.Preview, Lift(session, line[line.Length - 1]).Kind);
+            var closing = session.Closing.Value;
+            var last = session.Samples[session.Samples.Count - 1];
+            Assert.Equal(session.Samples.Append(closing), session.Shown);
+            // Where the line crossed the gate at the start.
+            var gate = session.Preview.Trim.LeadIn[session.Preview.Trim.LeadIn.Count - 1].Point;
+            Assert.Equal((gate.X, gate.Z), (closing.Point.X, closing.Point.Z));
+            double metres = Math.Sqrt(Math.Pow(last.Point.X - closing.Point.X, 2) + Math.Pow(last.Point.Z - closing.Point.Z, 2));
+            Assert.InRange(metres, 10, 40);
+            // At the pace of the last metres.
+            Assert.InRange((closing.Time - last.Time) / metres, .5 * 7000 / course.Track.Length, 2 * 7000 / course.Track.Length);
+            // Only what is shown changes.
+            Assert.Equal(line.Length, session.Samples.Count);
+            Assert.Equal(revision, session.Revision);
+        }
+
+        [Fact]
+        public void UndoTakesTheClosedLapBackToTheLineBefore()
+        {
+            var course = Course("coastal-launch");
+            var line = LineUpTo(course, 25);
+            int half = line.Length * 6 / 10;
+            var session = new DrawingSession(course, 2, 0);
+            session.RestartSector(0);
+            Stroke(session, line, 0, half);
+            Assert.Null(Lift(session, line[half - 1]));
+            var before = session.Samples.ToArray();
+            for (int round = 0; round < 2; round++)
+            {
+                Stroke(session, line, half, line.Length);
+                Assert.Equal(CompileOutcomeKind.Preview, Lift(session, line[line.Length - 1]).Kind);
+                Assert.NotNull(session.Closing);
+                Assert.Equal(UndoResult.Continue, session.Undo());
+                Assert.Null(session.Closing);
+                Assert.Equal(before, session.Shown);
+            }
+            Stroke(session, line, half, line.Length);
+            Assert.NotNull(Lift(session, line[line.Length - 1]).Route);
+            Assert.True(session.RestartSector(0));
+            Assert.Empty(session.Shown);
+        }
+
+        /// <summary>A lap that is not accepted is never closed, and one that crossed the line is shown as it was drawn.</summary>
+        [Fact]
+        public void OnlyAnAcceptedEarlyLiftIsClosed()
+        {
+            var course = Course("coastal-launch");
+            var whole = course.ExampleLine();
+            foreach (int sectors in new[] { 1, 2 })
+            {
+                foreach (var (line, kind) in new[]
+                {
+                    (LineUpTo(course, 60), CompileOutcomeKind.Error), (whole.Reverse().ToArray(), CompileOutcomeKind.Error), (whole, CompileOutcomeKind.Preview),
+                })
+                {
+                    var session = new DrawingSession(course, sectors, 0);
+                    session.RestartSector(0);
+                    var timed = line.Select((s, i) => new DrawSample(s.Point, i * 16)).ToArray();
+                    Stroke(session, timed, 0, timed.Length);
+                    var outcome = Lift(session, timed[timed.Length - 1]);
+                    if (outcome != null) Assert.True(outcome.Kind == kind || sectors > 1 && kind == CompileOutcomeKind.Error && outcome.Kind == CompileOutcomeKind.Sector, $"{sectors} {kind} {outcome.Kind}");
+                    else Assert.Equal((2, CompileOutcomeKind.Error), (sectors, kind));
+                    Assert.Null(session.Closing);
+                    Assert.Equal(session.Samples, session.Shown);
+                }
             }
         }
     }
