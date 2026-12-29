@@ -831,7 +831,7 @@ Nothing that feeds the check changed since it passed on `f2f8ad6e` the same day,
 
 ## U3.2.10 iPhone session B, measurements
 
-Recorded 2026-12-29 by Claude Code (Unity). **Session B is not closed:** the owner has not yet given his verdict on the look, the screens, sound, VoiceOver, late taps and the MSAA choice. His five observations are [U3.3.12 to U3.3.15](unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315).
+Recorded 2026-12-29 by Claude Code (Unity). **Closed the same day by the [owner's verdict](#verdict-of-the-owner-q282).** His five observations are [U3.3.12 to U3.3.15](unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315).
 
 iPhone 16 Pro Max, iOS 27.2.1, all four files from IPA B (build ID `unity-0.1.0-92951216`, [record](#u329-iphone-build-b)). They were in the owner's folder `Desktop\RoadsterRace Benchmarks`, not in iCloud Drive or Downloads, so earlier entries say that there was no result.
 
@@ -873,6 +873,20 @@ SHA-256 (the files stay with the owner):
 - `…T01-24-59-922Z.json` `e171da7df88f72bff168154d539b083205b28ba774f420020f22cdd5b3e0aa6a`
 - `…T01-26-15-806Z.json` `aff2c813ba94e626243fbc55f399b440378d0c635a447249fb9905c2b0ce9b93`
 - `…T01-49-58-271Z.json` `850e662317c7d8b88332a4bbedb998e270dbd5c84a4658834da05e0b5ccb1987`
+
+### Verdict of the owner (Q282)
+
+Recorded 2026-12-29 by the PM, from the owner's answers in that session.
+
+| Question | Answer |
+| --- | --- |
+| Is this the look for all ten circuits (Q242 A)? | **Yes.** He was shown three recoloured versions of two Newport pictures and rejected them: "they just feel like a filter and i prefer the actual look" |
+| Are the new screens right (Q243)? | **Yes,** with the changes already in U3.3.12 and U3.3.13 |
+| Medium with or without 4× MSAA? | **Without.** Medium already ships so (`MobileRendering.cs`); no code change. This departs from the [recommendation of U3.2.4](#where-unity-still-looks-worse-than-the-web), made before the memory was measured: it costs 17 to 21 MiB and Medium is over its budget (OI-33) |
+| Do the results stay after late taps, and is the half second right (OI-26, Q267 A)? | **Yes** |
+| Are sound, VoiceOver and the feel compared with the web game acceptable? | **Yes** |
+
+**Limits.** These are short answers to grouped questions, without notes for each step, screen or VoiceOver page. They do not waive the memory budget (OI-33) or the long frames (OI-25). VoiceOver is checked again in session E.
 
 ## U3.3.9 to U3.3.11 Before iPhone build C
 

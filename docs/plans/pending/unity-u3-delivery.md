@@ -128,7 +128,7 @@ not yet built are not shown.
 | U3.2.8.b.14 | P2 · S | Unity · Opus-XH | [Explain the unreliable memory test of the car effects](#follow-ups-u328b13-and-14) (OI-24). **Done 2026-12-27 (`74d0629f`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
 | U3.2.8.b.15 | P2 · S | Unity · Opus-XH | [Make the race allocation test reliable](#follow-ups-u328b13-and-14) (OI-27). **Done 2026-12-27 (`a0cf9cc1`; [evidence](unity-u3-evidence.md#u328b15-and-14-both-memory-tests)); Editor only.** | [Exit gate](#follow-ups-u328b13-and-14) | – | – |
 | U3.2.9 | P0 · S | Unity · Opus-H | **Done 2026-12-27: IPA B is built from `4d1a7eb2`, `result: PASS` ([evidence](unity-u3-evidence.md#u329-iphone-build-b)).** After [U3.2.8.b.1 to .12](#review-fixes-u328b1-to-12) and [.13, .15 and .14](#follow-ups-u328b13-and-14): integrate, re-verify the fixes together, build a switch (**done** in `f2f8ad6e`) in the test app that compares Medium with and without 4× MSAA ([notes](unity-u3-evidence.md#for-the-tasks-that-build-on-the-new-look)), hosted IPA B, owner steps. | All twelve exit gates met or returned to the owner; full [automated gates](#automated-gates) with the 80-race corpus, the race allocation test also alone, both cases, 0 bytes (Q270 A), and the [rule for the known unreliable tests](#known-unreliable-tests-build-b-only-q268-a); IPA evidence `result: PASS` | – | U3.2.8.b.1 to .13, .15; .14 done or recorded as not found |
-| U3.2.10 | P0 | **Owner** | [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
+| U3.2.10 | P0 | **Owner** | **Done 2026-12-29: accepted (Q282; [record](unity-u3-evidence.md#verdict-of-the-owner-q282)).** [Session B](#iphone-sessions). | Owner accepts the slice or lists defects | – | U3.2.9 |
 
 #### Carried into U3.2.7
 
@@ -279,7 +279,7 @@ This may take a second Graphics turn. The Q236 file exception covers one turn, s
 
 ### U3.3 · Other modes on Newport Island
 
-**Exception (Q265 A, 2026-12-27; used):** U3.3.1 to U3.3.3 were done while session B is pending, as logic without screens. Findings of session B may still require rework and go first. **No other row of U3.3 or U3.4 starts before session B is closed.** **Exceptions:** U3.3.9 to U3.3.11 (Q280 A, done 2026-12-29) and U3.3.16 (Q286 A), because they change no app file.
+**Exception (Q265 A, 2026-12-27; used):** U3.3.1 to U3.3.3 were done while session B is pending, as logic without screens. Findings of session B may still require rework and go first. **No other row of U3.3 or U3.4 was to start before session B was closed; it is closed since 2026-12-29 (Q282).** **Exceptions:** U3.3.9 to U3.3.11 (Q280 A, done 2026-12-29) and U3.3.16 (Q286 A), because they change no app file.
 
 | ID | Pri · size | Role · baseline agent (Q233 overrides through 4 Jan) | Work and files | Acceptance | Closes PAR | Blocked by |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -296,7 +296,7 @@ This may take a second Graphics turn. The Q236 file exception covers one turn, s
 | U3.3.11 | P1 · S | Unity · Opus-H | **Done 2026-12-29 (`c156bf17`; [evidence](unity-u3-evidence.md#u339-to-u3311-before-iphone-build-c)).** [Hosted build without a local helper](#before-iphone-build-c-u337-to-u3311-and-u348) (OI-30). `unity/Tools/probe_transfer.py`, `test_hybrid.py`. | [Exit gate](#before-iphone-build-c-u337-to-u3311-and-u348) | – | U3.2.10 |
 | U3.3.12, U3.3.13 | P3 and P2 · S | UX/UI · Astra-M | Button sizes, and the first Sectors control, in the turn of U3.3.4. `Runtime/UI/**`, `Art/UI/**`. | [Feedback table](#owner-playtest-feedback-2026-12-29-u3312-to-u3315) | – | U3.3.7 |
 | U3.3.14, U3.3.15 | P2 · S | Unity · Opus-H | The closed lap shown when the finger lifts (OI-32), and finished cars that disappear (OI-31), in the turn of U3.3.7. | [Feedback table](#owner-playtest-feedback-2026-12-29-u3312-to-u3315) | – | U3.2.10 |
-| U3.3.16 | P0 · M | Unity · Opus-H | [The stall test](#before-iphone-build-c-u337-to-u3311-and-u348) (OI-25). Tests and diagnosis; an app file only after session B. | [Exit gate](#before-iphone-build-c-u337-to-u3311-and-u348) | – | – (Q286 A) |
+| U3.3.16 | P0 · M | Unity · Opus-H | [The stall test](#before-iphone-build-c-u337-to-u3311-and-u348) (OI-25). Tests and diagnosis; an app file only if it is the cause and belongs to Unity. | [Exit gate](#before-iphone-build-c-u337-to-u3311-and-u348) | – | – (Q286 A) |
 | U3.3.17 | P0 · M | Unity · Opus-H | [Memory and long frames on the iPhone](#before-iphone-build-c-u337-to-u3311-and-u348) (OI-33, OI-25). `Runtime/App/**`, `Runtime/Diagnostics/**`, `Runtime/BootstrapInfo.cs`. | [Exit gate](#before-iphone-build-c-u337-to-u3311-and-u348) | – | U3.2.10 |
 
 #### Before iPhone build C (U3.3.7 to U3.3.11 and U3.4.8)
@@ -434,7 +434,7 @@ Touch latency has no numeric limit. The owner compares the feel with the web gam
 
 1. U3.1.1 → AUD-01.1.6 + AUD-01.1.2 (Netcode; these first two may swap, Q229 A) → U3.1.2 + .3 → U3.1.4 + U3.1.4.1 → U3.1.5 → **session A**
 2. U3.2.1 + .2 → U3.2.3 → U3.2.4 with GFX-01.1 → layouts UX-14.1 to .3 → early review U3.2.8.a → its fixes U3.2.8.a.1 to .4 → U3.2.5 + .6 → U3.2.7 → review U3.2.8.b → its fixes .1 to .5 (UX/UI), then .6 to .12 (Unity) → .13 (UX/UI) → .15 and .14 with U3.2.9 (Unity) → **session B** (the layouts and the early review may swap places with U3.2.4)
-3. U3.3.1 + .2 + .3 (done before session B, Q265 A) → after session B: U3.3.9 + .10 + .11 (Unity) → U3.4.8 + U3.3.8 + U3.4.1 (Graphics) → U3.3.7 (Unity) → U3.3.4 (UX/UI) → U3.3.5 (Unity) → **session C**
+3. U3.3.1 + .2 + .3 (done before session B, Q265 A) → U3.3.9 + .10 + .11 (Unity, done) → session B closed → U3.3.16 + .17 (Unity) → U3.4.8 + U3.3.8 + U3.4.1 (Graphics) → U3.3.7 with .14 + .15 (Unity) → U3.3.4 with .12 + .13 (UX/UI) → U3.3.5 (Unity) → **session C**
 4. U3.4.2 + .3 → U3.4.4 → review → U3.4.6 → **session D**
 5. U3.5.1 → U3.5.2 → U3.6.1 → review → U3.6.3 → **session E** → U3.6.5
 
@@ -457,7 +457,7 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 
 **New forecast, PM 2026-12-27: all of U3 on 6 to 7 January; session D (all ten circuits) by 4 January.** 4 January for everything is now only the best case. Basis: about 27 agent turns and four owner sessions remain (three turns before session B, about 24 after it, with three PM allocations and the fix turns that both earlier reviews needed). From 24 to 26 December the project closed three to six turns a day. At 4.5 a day that is six days without any waiting, and each of the four sessions, a stopped build (OI-15, OI-16) or an open 0-byte question can cost half a day to a day. No gate, review or session is dropped to win time. **What helps most:** session B on the day of its build (28 December, Q273), sessions C and D on the day of their build, and U3.3.1 to .3 while session B is pending (Q265 A). The rows from 27 December on are this forecast; they replace the targets of 23 December.
 **Checked 2026-12-28: 6 to 7 January stays, the 7th is now more likely, and there is no reserve left.** U3.3.1 to .3 were done a day early, but the missing work found then adds two Unity turns and makes one Graphics turn larger. About 28 agent turns remain: 5 to session C, 8 to session D, 9 to the end, and an estimated 6 for session defects and PM allocations. At 4.5 a day that is a little over six days from 29 December without waiting, plus half a day to a day for each of sessions C, D and E. Session D by 4 January is still possible, also without reserve. **It assumes** session B today without a blocking defect, a source for the 48 bytes (U3.3.9) and a repeatable bake check (U3.4.8). Each day that one of them takes longer moves the end by a day, to 8 January or later. The estimate rests on turn counts, not on measured task lengths.
-**New forecast, PM 2026-12-29: all of U3 on 7 to 8 January, the 8th more likely; session D by 5 January.** Session B is a day late, U3.3.16 and U3.3.17 add a Unity turn, and the feedback makes two turns larger. About 29 agent turns remain; at 4.5 a day that is a little over six days from 29 December, plus half a day to a day for each of sessions C, D and E. **It assumes** the owner's verdict on session B on 29 December without a blocking defect, a cause for the stall (U3.3.16) and a repeatable bake check (U3.4.8). Each day that one of them takes longer moves the end by a day. It rests on turn counts, not on measured task lengths. The rows from 28–29 December on are this forecast.
+**New forecast, PM 2026-12-29: all of U3 on 7 to 8 January, the 8th more likely; session D by 5 January.** Session B is a day late, U3.3.16 and U3.3.17 add a Unity turn, and the feedback makes two turns larger. About 29 agent turns remain; at 4.5 a day that is a little over six days from 29 December, plus half a day to a day for each of sessions C, D and E. Session B was accepted on 29 December without a blocking defect, as assumed. **It still assumes** a cause for the stall (U3.3.16) and a repeatable bake check (U3.4.8). Each day that one of them takes longer moves the end by a day. It rests on turn counts, not on measured task lengths. The rows from 28–29 December on are this forecast.
 **From 5 January** the baseline routing returns (Q20: UX/UI and Graphics to Codex, Claude Code reviews Codex work), unless the owner extends Q233. The PM asks him on 3 January.
 
 | Target (CET) | Task(s) / work | Temporary preferred agent / effort |
@@ -474,7 +474,7 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | 27 Dec | U3.2.8.b.1 to .5 UX/UI fixes and U3.2.8.b.6 to .12 Unity fixes, U3.2.8.b.13 — **completed 27 Dec** | Actual: Claude Code UX/UI and Unity, Opus 5.6 |
 | 27 Dec | U3.2.8.b.15 and .14, U3.2.9 IPA B — **completed 27 Dec** | Actual: Claude Code Unity, Opus 5.6 |
 | 28 Dec | U3.3.1 + .2 + .3 logic — **completed 28 Dec**; **owner session B (Q273)** | Actual: Claude Code Unity, Opus 5.6; owner |
-| 29 Dec | Session B recorded, U3.3.9 + .10 + .11 — **completed 29 Dec**; the owner's verdict (Q282) | Actual: Claude Code Unity, Opus 5.6; owner |
+| 29 Dec | Session B recorded, U3.3.9 + .10 + .11 — **completed 29 Dec**; the owner's verdict on session B (Q282) — **given 29 Dec** | Actual: Claude Code Unity, Opus 5.6; owner |
 | 29–30 Dec | U3.3.16 stall test, U3.3.17 iPhone memory and long frames | Claude Opus 5.6 XHigh |
 | 30–31 Dec | U3.4.8 bake check, U3.3.8 ghost car, U3.4.1 Fleet and LAX; then U3.3.7 modes connected, with U3.3.14 + .15 | Claude Opus 5.6 XHigh |
 | 31 Dec – 1 Jan | U3.3.4 modes UI with U3.3.12 + .13, then U3.3.5 integration and IPA C | Claude Opus 5.6 XHigh; U3.3.5 High |

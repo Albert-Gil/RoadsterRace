@@ -4,7 +4,9 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
-Owner decisions 2026-12-29 (Q280 and Q283 to Q286; Q280 was given in the Unity turn of that day, the others in the eighth PM turn, where the owner answered "approved, recommended for Q283 to Q286" to the proposal, together with its closures, new items and queue order). **Q282, the verdict of session B, is still open** ([question](PROGRESS.md#next-queue)).
+Owner decision 2026-12-29 (**Q282**, the verdict of iPhone session B, given after the eighth PM turn; [answers](pending/unity-u3-evidence.md#verdict-of-the-owner-q282)): session B is accepted. Newport's current look is the look for all ten circuits; other colour directions were shown as recoloured pictures and declined. The new screens are right, with the changes of U3.3.12 and U3.3.13. **Medium ships without 4× MSAA.** The results stay after late taps, and the half second is right. Sound, VoiceOver and the feel are acceptable. The memory budget (OI-33) and the long frames (OI-25) stay open.
+
+Owner decisions 2026-12-29 (Q280 and Q283 to Q286; Q280 was given in the Unity turn of that day, the others in the eighth PM turn, where the owner answered "approved, recommended for Q283 to Q286" to the proposal, together with its closures, new items and queue order). Q282 followed the same day, above.
 - **Q280 A** U3.3.9 to U3.3.11 may start before session B is closed. Used.
 - **Q283 A** all four feedback items ([U3.3.12 to U3.3.15](pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315)) go in before iPhone build C. Declined (B): only lap closing and finished cars.
 - **Q284 A** for U3.3.14 only, Unity may edit the call in `Runtime/UI/UiHost.cs` that hands the drawn line to the scene. Declined (B): a separate UX/UI turn.
