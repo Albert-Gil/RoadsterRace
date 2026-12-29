@@ -4,6 +4,15 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-29 (Q280 and Q283 to Q286; Q280 was given in the Unity turn of that day, the others in the eighth PM turn, where the owner answered "approved, recommended for Q283 to Q286" to the proposal, together with its closures, new items and queue order). **Q282, the verdict of session B, is still open** ([question](PROGRESS.md#next-queue)).
+- **Q280 A** U3.3.9 to U3.3.11 may start before session B is closed. Used.
+- **Q283 A** all four feedback items ([U3.3.12 to U3.3.15](pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315)) go in before iPhone build C. Declined (B): only lap closing and finished cars.
+- **Q284 A** for U3.3.14 only, Unity may edit the call in `Runtime/UI/UiHost.cs` that hands the drawn line to the scene. Declined (B): a separate UX/UI turn.
+- **Q285 A** every finished car disappears once it has crossed the line, the player's own too. Declined (B): only rivals.
+- **Q286 A** U3.3.16 may start before session B is closed, for tests and diagnosis only. Declined (B): wait.
+
+Further owner decisions of 2026-12-29 in the Unity turn, without a number: three PlayMode test files were added to U3.3.10. **U3.3.9 is accepted although its gate asks for three clean full runs and the stall test (OI-25) failed in two; this does not apply to IPA C.** The web checks run only when something they read changed ([rule](../../AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor)).
+
 Owner instruction 2026-12-29 (**Q281**, direct feedback; after being told Q233 prevents PM publication, the owner replied “push everything”): one-off permission for ChatGPT/Codex to register and publish the five [playtest observations](pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315) on main. This authorizes documentation only; no implementation, queue reordering, acceptance of session B or continuing exception to Q233. Proposed priorities and timing remain recommendations.
 
 Owner decisions 2026-12-28 and 2026-12-27 (Q275 to Q279; given in the two Unity turns of those days, recorded by the seventh PM turn from their handoff entries and [evidence](pending/unity-u3-evidence.md#u328b15-and-14-both-memory-tests)). **Each exception held once and is used up. None applies to iPhone build C or to any later build.**

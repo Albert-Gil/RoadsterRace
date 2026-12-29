@@ -99,7 +99,8 @@ Role: **Netcode** (Claude Code, Opus High), as Q20 prefers. Q208 A grants these 
 | NET-03.1.4 | **Headless bots:** join, upload a recorded line, press on schedule, optionally drop and return, with optional added delay. After the race each bot replays the relayed presses and checks every checksum and checkpoint. The bot rejects bad `start` and `checkpoint` messages. Bots can also read slowly and reconnect together. | S | **100 Newport races in real time, 2 to 6 seats, at least 20 with a reconnect: all finish, 0 mismatches.** Unrotated races whose presses all landed on time also equal the recording. The invalid `start` and `checkpoint` examples are rejected. Slow reading and a joint reconnect are each used in at least one automated race | .3 |
 | NET-03.1.5 | **Done 2026-12-25 ([evidence](#net-0315-evidence-2026-12-25)).** **Measurements:** server time per tick (step, hash, checkpoint, JSON, send), memory growth and pauses; one to four rooms; four and six seats; Newport and the heaviest circuit; PC and GitHub's Linux x64. **Traffic in three separate windows, each in both directions:** steady racing, start or rejoin (size and time), whole session; bytes per second with 1 KB = 1,000 B, mean and worst seat, message bytes and bytes on the socket. Include a six-car, six-lap race, judged by the 2,000 B/s racing limit and not by checkpoint size (Q231 A). **Load:** one to four rooms with one slow reader and simultaneous reconnects, with synchronized and staggered starts. Heavy circuits run through a test setup inside the process, which no network message or server option can select. | S | Benchmark record with raw results and commands, including the largest queue, late ticks, compile backlog, reconnect time and disconnects. Unaffected rooms keep equal hashes. Says plainly that Render is not measured | .4 |
 | NET-03.1.6 | **Filed 2026-12-25 ([report](../../reviews/2026-12-25-codex-net-03-1-6.md)): one P1, four P2; [answered and fixed](#net-0316-fixes-evidence-2026-12-27) 2026-12-27.** **Independent review** of .1 to .5, [scope](#scope-of-the-review-net-0316) (Reviewer: Codex, GPT-6.3 Astra High). | S | Review filed; every P0 and P1 answered before NET-03.2 relies on the server | .5 |
-| NET-03.1.7 | **[Independent recheck](#recheck-net-0317)** of the fixes NET-03.1.6.1 to .5 (Reviewer: Codex, GPT-6.3 Astra High). Approved by the owner 2026-12-27. | S | Round 2 filed; each finding closed or reopened with evidence, before NET-03.2 starts | .6 and its fixes |
+| NET-03.1.7 | **Done 2026-12-28 ([round 2](../../reviews/2026-12-28-codex-net-03-1-6-round-2.md)): F1, F3 and F4 closed, F2 and F5 reopened at P2.** **[Independent recheck](#recheck-net-0317)** of the fixes NET-03.1.6.1 to .5 (Reviewer: Codex, GPT-6.3 Astra High). | S | Round 2 filed; each finding closed or reopened with evidence, before NET-03.2 starts | .6 and its fixes |
+| NET-03.1.8 to .10 | **[Fixes after round 2](#fixes-after-round-2-net-0318-to-10)** and their recheck. Approved by the owner 2026-12-29. | S | As in their table, before NET-03.4 | .7 |
 
 ### How messages are compared
 
@@ -268,6 +269,18 @@ Queued 2026-12-27. Reviewer turn, no code. Commits `52997dc3` (F1), `36e49f51` (
 
 An open P0 or P1 stops NET-03.2 and becomes a Netcode item. The 12-minute load repeat is optional.
 
+### Fixes after round 2 (NET-03.1.8 to .10)
+
+Approved 2026-12-29 from [round 2](../../reviews/2026-12-28-codex-net-03-1-6-round-2.md#findings), whenever no U3 row can start (Q209 A). They do not block NET-03.2; **all three close before NET-03.4 relies on the bots and load figures.** The first step is to reproduce each finding and to answer it in the response section of round 2.
+
+| ID | Role | Work and files | Exit gate |
+| --- | --- | --- | --- |
+| NET-03.1.8 | Netcode | F2 · P2. A checksum missed before a disconnect goes unnoticed, although a later relay proves that it was due. `dotnet/RoadsterRace.Bots/**`, `Room.Tests/**` | The review's case (break after 142 and 144, checksum 120 removed) is reported. The same race intact, an early relay across a due tick and the unknowable end of a broken connection still pass |
+| NET-03.1.9 | Netcode | F5 · P2. Resuming a load run measures the slowest circuit again, which can change the rows that count. `dotnet/RoadsterRace.Room.Tests/**` | The first choice is kept on resume, or a change is refused with a reason. Both choices are tested on one folder with a stored failure, and `NET_LOAD_ONLY` still filters |
+| NET-03.1.10 | Reviewer (Codex) | Short recheck of .8 and .9 only. Report, no code | Both closed, or the owner decides |
+
+**Checks:** as for [NET-03.1.6.1 to .5](#review-fixes-net-03161-to-5).
+
 ## Sequence and economy
 
 1. NET-03.1.1, one turn.
@@ -276,7 +289,8 @@ An open P0 or P1 stops NET-03.2 and becomes a Netcode item. The 12-minute load r
 4. NET-03.1.5, one turn.
 5. NET-03.1.6, one review turn (done).
 6. NET-03.1.6.1 to .5, one Netcode turn (done).
-7. NET-03.1.7, one review turn, before NET-03.2.
+7. NET-03.1.7, one review turn, before NET-03.2 (done).
+8. NET-03.1.8 with .9, one Netcode turn, then NET-03.1.10, one short review turn, before NET-03.4.
 
 Four work turns, one review and one fix turn. No owner session, no iPhone, no hosted Unity build.
 

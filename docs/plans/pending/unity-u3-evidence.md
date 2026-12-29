@@ -916,7 +916,8 @@ A temporary probe asked Mono itself how much the clean-up thread allocates, and 
 - With the real Windows store, 94 of 112 authorities remain. Two anonymous reads from Claude Code's shell got 404 from both hosts.
 - **The owner's text-file probe, 2026-12-29 on `df9a4f47`, from his own window and without the local helper: the certificate part passed, the probe did not.** Both hosts answered 404. Then GitHub accepted [run 52481815658](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52481815658) (08:28 UTC) but created no job in ten minutes, and the probe ended with `FAIL stage=exchange-cleanup exit=1`, because the run did not end. The draft was deleted and there are no exchange artifacts.
 - **Probably a fault at GitHub, not proven.** With the owner's approval a cancel and a force-cancel were sent. GitHub refused both (HTTP 409, "has not been queued yet"), although it lists the run as queued. No other run was active, the workflow file is unchanged since the runs that passed, and GitHub reported no outage.
-- **Still open: one complete pass of this probe.** OI-30 stays until then.
+- **The late run, seen by the PM the same day:** it started at 08:50 UTC, 22 minutes after the dispatch, and failed because its draft was already deleted. So GitHub was slow to start it.
+- **Second probe, 2026-12-29 on `550cab45`, from the owner's window and without the helper: passed.** [Run 52486561360](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52486561360), all three jobs green, and no exchange artifact is left; the script removes those only after GitHub has confirmed that the draft is gone. The PM read this on GitHub; the printed exit code was not handed over. OI-30 closed.
 
 ### Checks on `307e7f7f`
 
