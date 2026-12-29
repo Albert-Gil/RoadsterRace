@@ -96,14 +96,16 @@ namespace RoadsterRace.Tests.EditMode
         }
 
         [Test]
-        public void PicturesKeepTheirDisplayValuesAndSize()
+        public void PicturesKeepTheirDisplayValuesAndAreCompressed()
         {
             foreach (var picture in _venue.Data.textures)
             {
                 var texture = Resources.Load<Texture2D>("Venues/coastal-launch/" + picture.name);
                 Assert.IsFalse(texture.isDataSRGB,picture.name);
-                Assert.AreEqual(picture.width,texture.width,picture.name);
-                Assert.AreEqual(picture.height,texture.height,picture.name);
+                // iOS compresses only powers of two (OI-33), so the import enlarges the others; the baked file keeps its size.
+                Assert.AreEqual(Mathf.NextPowerOfTwo(picture.width),texture.width,picture.name);
+                Assert.AreEqual(Mathf.NextPowerOfTwo(picture.height),texture.height,picture.name);
+                Assert.IsTrue(UnityEngine.Experimental.Rendering.GraphicsFormatUtility.IsCompressedFormat(texture.graphicsFormat),picture.name + " is " + texture.format);
                 Assert.Greater(texture.mipmapCount,1,picture.name);
             }
         }
