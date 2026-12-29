@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-29 | Record the session B measurements, then U3.3.11, U3.3.10, U3.3.9 (Q280 A, owner 2026-12-29). Session B itself stays open | `unity/Assets/RoadsterRace/Tests/PlayMode/` `RaceFrameAllocationPlayTests.cs`, `RacePlayTests.cs`, `RaceScreenPlayTests.cs`, `SoundPlayTests.cs`; `Tests/EditMode/` `RaceAllocationTests.cs`, `CourseCameraTests.cs`, `RaceSessionTests.cs`, `CarLookTests.cs`; new shared helper `Tests/PlayMode/AllocationMeter.cs` and one reference to it in `Tests/EditMode/RoadsterRace.Tests.EditMode.asmdef`; `unity/Tools/probe_transfer.py`, `unity/Tools/test_hybrid.py`; `unity/README.md`, `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md`. Added on the owner's request of 2026-12-29 (when the web checks run): `AGENTS.md`, `docs/roles/unity.md`, `docs/plans/pending/unity-u3-delivery.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (Unity) — Session B measured; the memory tests are reliable; the upload check is open on one step
+
+- **Commits.** Claim `87679860` on `8a4fc7a8`, extended in `2b66d7fa` and `3de22e49`; `d9ec2427` (session B), `c156bf17` (U3.3.11), `2b66d7fa` (U3.3.10), `307e7f7f` (U3.3.9), `0add12ac` records, `df9a4f47` rule for the web checks, `c15ef9c4` the owner's probe; then this release (all `[skip ci]`). **No app file changed.**
+- **iPhone evidence (session B, IPA B).** Measurements only ([record](docs/plans/pending/unity-u3-evidence.md#u3210-iphone-session-b-measurements)): frame limits met in all four races; memory at Medium 410 to 419 MiB against 400 (OI-33); ten frames over 100 ms, none in a race. **The owner's verdict is open, so session B is too.**
+- **Automated evidence, Editor and Python on Windows** ([record](docs/plans/pending/unity-u3-evidence.md#u339-to-u3311-before-iphone-build-c)). **U3.3.9:** the 48 bytes were one allocation that Unity's profiler split in two at a frame change; the test now joins them. **U3.3.10:** seven tests read the profiler in place of the unreliable counter. OI-24 and OI-27 closed.
+- **U3.3.11 is not closed (OI-30).** The certificate part passed in the owner's window without the helper. The probe as a whole failed: GitHub never started [run 52481815658](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52481815658) and refused to cancel it.
+- **Checks run.** Race test alone 20 of 20, 0 bytes; memory tests 80 of 80; EditMode 212 of 212; PlayMode 95, **94 and 94** of 95; `test_hybrid.py` 54 of 54; `pnpm` typecheck, test (1,950 passed, 19 skipped) and build on `c156bf17`, nothing they read changed since; links; `git diff --check`. **Failed:** the stall test in two full runs (OI-25, known pattern). **Not run:** iOS export, .NET, 80-race corpus, browser, duel, legacy.
+- **Owner decisions 2026-12-29, for the PM's log.** Q280 A. Three PlayMode files added to U3.3.10. **U3.3.9 accepted although its gate asks for three clean full runs; not valid for IPA C.** Web checks only when something they read changed ([rule](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor)).
+- **For the PM.** (1) **OI-25 needs a Unity item before IPA C:** the export stops on any failed test. (2) OI-33 needs an item, and the owner's word on which launch figure the 3 s limit means. (3) Session B: High has no GPU reserve, and touch to ink recorded no stroke. (4) U3.3.12 to U3.3.15 were not part of this turn.
+- **Not in the approved file list.** One reference in `RoadsterRace.Tests.EditMode.asmdef`, needed for the shared helper; claimed in `2b66d7fa`.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Deployment.** None: tests, tools and documents only, `[skip ci]`.
+- **Unresolved.** OI-25, OI-26, OI-28 to OI-33; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Owner: give the verdict on [iPhone session B](unity/README.md#owner-iphone-session-b-u3210). A PM turn then records it and the points above: `claude --agent pm`.
 
 ### 2026-12-29 — ChatGPT (PM) — Owner playtest feedback registration
 
