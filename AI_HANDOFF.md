@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-29 | – | – |
+| Claude Code (Unity) | 2026-12-29 | U3.3.16 (stall test, OI-25), then U3.3.17 (iPhone memory OI-33, long frames, touch to ink); session B references. Approved by the owner 2026-12-29 | `unity/Assets/RoadsterRace/`: `Tests/PlayMode/` `RaceFlowPlayTests.cs`, `DiagnosticsRecorderTests.cs`, `SoloRacePlayTests.cs`, one new test file; `Tests/EditMode/DiagnosticsExportTests.cs`; `Runtime/Diagnostics/**`, `Runtime/App/**`, `Runtime/BootstrapInfo.cs`. `unity/Tools/`: one new probe. `unity/README.md`, `docs/unity/PARITY_MATRIX.md` (session B line only), `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
