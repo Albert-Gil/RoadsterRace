@@ -13,7 +13,8 @@ does not restate them.
 **Native progress at Newport (U3.2.4, 2026-12-24).** PAR-090, 091, 094 and 095 and the look of PAR-120 are done there;
 PAR-093 too, except the boil-off of Launchsite's rockets. Automated evidence on the owner's PC only
 ([evidence](../plans/pending/unity-u3-evidence.md#u324-and-gfx-011-newports-look-and-the-sea)); no iPhone check yet.
-The owner accepted the look for now on 2026-12-25 (Q260) and judges it again in iPhone session B.
+The owner accepted the look for now on 2026-12-25 (Q260) and, after iPhone session B, as the look for all ten circuits (2026-12-29,
+[Q282](../plans/pending/unity-u3-evidence.md#verdict-of-the-owner-q282)).
 
 **Native progress in Solo Race (U3.2.7, 2026-12-26).** PAR-001, 032, 053 and 065 (pinch and +/-) work on Newport, checked in the
 Editor only ([evidence](../plans/pending/unity-u3-evidence.md#u327-solo-race-connected)). One part of PAR-032 is not ported: the web's

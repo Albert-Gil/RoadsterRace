@@ -958,3 +958,71 @@ A temporary probe asked Mono itself how much the clean-up thread allocates, and 
 **Runs:** one Editor at a time, 2026-12-29 from 04:14. Claude Code's own memory guard stopped the script twice because the PC was short of memory (about 05:00 and 08:34). Both times Unity went on and finished its run; no run was repeated or left out.
 
 **Not run:** iPhone and iOS export. Also not .NET, the 80-race corpus, browser, duel and legacy checks: no file they cover changed.
+
+## U3.3.16 and U3.3.17 The stall test, iPhone memory and long frames
+
+2026-12-29, Claude Code (Unity): `d3a035f3` (U3.3.16) and `df26bc0c` (U3.3.17). **Everything measured in this turn ran in the Editor on the owner's PC. iPhone figures below come from the files of [session B](#u3210-iphone-session-b-measurements); nothing new ran on an iPhone.**
+
+### .16 The pause of the stall test (OI-25)
+
+**The cause: a lock inside the Windows graphics kernel, taken about every ten seconds for the PC's NVIDIA card (RTX 3060 Laptop, driver 32.0.16.1088), usually for 70 to 350 ms.** Unity's main thread waits for it when it hands work to the card. It is not the app and not the test. The wait and the call are measured. That the card's driver does the work meanwhile is concluded: only this card is affected, and a kernel thread is busy at that time.
+
+| Observation | Result |
+| --- | --- |
+| Unchanged code, the 50 PlayMode tests up to this one, four runs | 50 of 50 each, no pause |
+| The same with the last stage 20 times instead of once | Failed. Clean until the 12th time, then a pause every 10.3 to 10.6 s, whatever the test was doing |
+| The stall test alone with that stage 6 times, four runs in a row | A pause in every one of the 24 stages, 137 to 353 ms |
+| What the main thread was in, 14 pauses of one run | All 14: `NtGdiDdDDISubmitSignalSyncObjectsToHwQueue`, waiting for a kernel resource from beginning to end. The same thread of the `System` process was running in 21 of 29 looks at the first pause and in all or all but one at the others |
+| **A small Direct3D program without Unity,** a tiny job every 4 ms | **NVIDIA card: 67, 98, 79 and 80 ms, 10.2 to 10.4 s apart. Intel graphics of the same PC: at most 0.4 ms.** A second run on the NVIDIA card had 13 pauses: ten in that rhythm (68 to 113 ms) and three between them (88, 339 and 587 ms) |
+
+- **Why it came and went.** All five stored runs with a pause had "session unlocked" as the last session event of Windows before the stage. None of about 45 stored runs without one had. This is a pattern in the log, not a controlled test.
+- **Not known: which program or timer makes the driver do this.** No process stood out just before 13 pauses. The runs without `ControlCenter.exe` were not made: the comparison without Unity had already named the lock. Whether that program triggers it is open.
+- **Ruled out for the pauses that were caught:** garbage collection, memory read back from disk, waiting for a processor (Windows gives each of them another reason), and a shortage of memory (3.6 to 4.3 GB free).
+
+**The test now** has a second thread ask Windows, about every millisecond, what the main thread waits for (`Tests/PlayMode/GraphicsLock.cs`). It leaves out only the time in a wait for a **kernel resource** in a call named **`NtGdiDdDDI…`**, and lists each one in its report. The limit is still 16.7 ms, and no pause is recognised by its length. When Windows gives no answer, nothing is left out.
+
+- **Planted stops of 150 ms still count in full:** sleep 151.1, busy loop 151.3, a lock of the app 173.4, garbage collection 169.7, the app's own heavy graphics work 153.5 ms. The older planted 250 ms are still found and explained.
+- **Three runs of the test with the pause present: passed.** Kept apart: 257.3, 311.0 and 242.8 ms; longest other frame of that stage 8.1, 9.9 and 10.6 ms.
+- **Limit of the method:** if the app itself once made the driver hold this lock, the test would leave that out as well. It would be in the report's list. The planted graphics work did not cause it.
+
+### .17 Memory at Medium (OI-33)
+
+**A change from High leaves nothing behind.** In a race at Medium, the Editor holds the same textures (85.9 MiB in Editor sizes), meshes (11.9) and sounds (2.3) after a start at Medium and after a change from High. On the iPhone, session B shows the same in the test scene: 415.7 at Medium, 499.9 at High, 417.8 back at Medium.
+
+**One waste is named: 14 MiB.** Unity cannot compress a texture for iOS that has smaller copies (mipmaps) and a side that is not a power of two. It then stores 4 bytes per pixel, although the settings ask for compression. Of our textures, 10 are like that, and no texture with both properties is compressed. A format set by hand for iOS does not help (tested on copies); a size that is a power of two does:
+
+| Texture | Now, MiB | As a power of two, ASTC 4×4 |
+| --- | --- | --- |
+| `newport-island.png`, 2048×1536 | 16.0 | 5.33 (2048×2048) |
+| `asphalt-v1.png`, 768×768 | 3.0 | 1.33 (1024×1024) |
+| `coastal-embankment-v1.png`, 768×768 | 3.0 | 1.33, same format and size as the one above |
+| **Together, always loaded** | **22.0** | **8.0** |
+
+- **That is not enough for certain.** Session B's 410 to 419 MiB would become 396 to 405: calculated, not measured. Session A's app (384.5 MiB) had the same three textures, so they do not explain the growth since then.
+- **Seven pictures of the menus** have the same fault: `circuit-coastal-launch.jpg` 5.9 MiB and six `car-*.png` with 5.3 MiB each. None is loaded in a race. Nine more circuit pictures would each cost the same.
+- **Not changed here.** The textures belong to Graphics and the pictures to UX/UI, so they go back to the PM. It should be settled before the other nine circuits are baked.
+- **Where the rest is, is not known yet.** Named for a race: textures from files 23 MiB, C# memory 25 to 36, meshes up to 12, sounds 2. The iPhone already uses 320 MiB at its first frame, and the Editor cannot show what Unity, Metal and the program itself take there. The next export says it for every run (`memoryParts`), as far as that kind of build has the counters.
+
+### .17 Long frames and strokes
+
+- **The ten frames of session B, by their place:** four are the first full frame after the launch; four are the frame that opens the test scene, which only test builds have; two are on Home while the phone was being turned. What took the time in them is not in those files.
+- **The next export names it.** Every frame over 100 ms is listed with what the app did in it, measured where that matters, and with Unity's own report ([fields](../../../unity/README.md#long-frames-memory-parts-and-strokes-in-the-export-u3317)). Frames between two runs are included. The list holds 256 for each launch and counts any after that; session B had ten. Shown by a planted stop in the app and by five cases on a planted clock. A frame that is not long allocates nothing (600 frames).
+- **Touch to ink:** the drawing screen told the probe when the line had its first point, but not when the touch began. Now it does, in `BootstrapInfo`. The new test draws through the real screen and finds one sample per stroke in the export; without the change it finds none.
+
+### Checks on `b2c38f7b`
+
+All in the Editor on the owner's PC (Unity 6000.3.30f1, iOS as the active target). Nothing here ran on an iPhone.
+
+| Check | Result |
+| --- | --- |
+| Full EditMode | 212 of 212 |
+| **Three full PlayMode runs, one after another** | **105 of 105 in each.** The driver's pause came in two of them, and the stall test kept it apart by name: 269.5 ms in the first; 216.6 and 130.8 ms in the third. All but 2 to 3 ms of each was the named wait. None in the second. Planted stops of 150 ms: 150.5 to 173.1 ms counted |
+| `DiagnosticsRecorderTests` and `SoloRacePlayTests` | 43 of 43 |
+| `git diff --check` | Clean |
+
+**The first round, on `df26bc0c`, failed:** EditMode 212 of 212, but 103 of 104 in all three PlayMode runs, each time in the new test `TheExportNamesWhatTheAppDidInALongFrame`. The stall test and its five planted stops passed in all three.
+
+- **Cause, in my own change.** The list of long frames ended at 64, and one recorder serves the whole test process. The tests before had filled the list, so the test's own frame was dropped and it read one that was 14 to 15 minutes older. A list filled on purpose gives the same failure in the test alone.
+- **Fixed in `b2c38f7b`.** The list ends at 256, the figure of Core's stalls. The two tests about the export begin with an empty record, and a new test checks that a frame without room is counted. With 300 planted frames the repaired test passes.
+
+**Not run:** iPhone, iOS export and .NET tests (no `Core` or `Game` file changed); `test_hybrid.py` (no Python tool changed); `pnpm` typecheck, test and build, browser, duel and legacy suites (nothing they read changed); the runs without `ControlCenter.exe`.

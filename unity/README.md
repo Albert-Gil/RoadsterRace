@@ -883,11 +883,23 @@ GitHub connector reads for handoff, jobs, logs and artifacts, and local image in
 No separate Unity MCP tool was advertised. The primary Editor path worked. No installs, delegation,
 deploy plugins or runtime server required.
 
+### Long frames, memory parts and strokes in the export (U3.3.17)
+
+`Runtime/Diagnostics/RecordDetails.cs` adds two lists at the end of the JSON. IPA B does not have them; IPA C will.
+
+| Field | Meaning |
+| --- | --- |
+| `longFrames.frames[]` | Every frame over 100 ms while the app was in front, up to 256 for each launch (`longFrames.dropped` counts any after that), also one between two runs, which `races[].frames.stalls` cannot hold. `did[]`: what the app noted from the start of that frame to the start of the next, with `ms` where it was measured; a part can be inside another. `engine`: Unity's own report, the one with the longest frame time among the next few frames |
+| `memoryParts.runs[]` | Unity's memory counters at the end of every run, beside the footprint. `null`: this kind of build does not have the counter. The parts overlap and do not add up |
+| `inkLatencyProxy.samples[]` | Now also the strokes of the drawing screen. Before, only the test scene reported them |
+
+A new part of the app says what it does with `DiagnosticsRecorder.Note("…")`, or with `Took("…", start)` when its time matters. Use a fixed text: notes are also made in races, where nothing may be allocated.
+
 ### Owner iPhone session B (U3.2.10)
 
-**The four files of 2026-12-29 are [recorded](../docs/plans/pending/unity-u3-evidence.md#u3210-iphone-session-b-measurements); no new run is needed for them.** Still open: the owner's answers under "Tell the agent" below.
+**Closed 2026-12-29; nothing here is left to do.** The owner accepted the session ([Q282](../docs/plans/pending/unity-u3-evidence.md#verdict-of-the-owner-q282)): Newport's look is the look for all ten circuits, and Medium stays without 4x MSAA. The [measurements](../docs/plans/pending/unity-u3-evidence.md#u3210-iphone-session-b-measurements) are recorded. The steps stay as the pattern for session C, which gets its own with IPA C (U3.3.5).
 
-**The build is ready:** IPA B of `4d1a7eb2`, build ID `unity-0.1.0-92951216` ([record](../docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). It is on the owner's PC; the GitHub copy (run 52176695006) expires 2026-12-28 22:01 UTC. Check it:
+The build was IPA B of `4d1a7eb2`, build ID `unity-0.1.0-92951216` ([record](../docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). It is on the owner's PC; the GitHub copy (run 52176695006) has expired. Its check:
 
 ```powershell
 Set-Location "$env:USERPROFILE\Documents\ChatGPT\RoadsterRace"
@@ -927,7 +939,7 @@ At the end: **Settings › Test scene › Stats › Export JSON**, same folder.
 **Part 4 · Accessibility.** Turn VoiceOver on in Home and swipe through setup, drawing, race and results. Is everything read? Press both pads directly, also together. Turn it off.
 Then try the largest text size, and **Reduce Motion** with one short race. Set both back.
 
-**Tell the agent:** is this the look for all ten circuits? Are the new screens right? Medium with or without MSAA? Did the results stay after late taps, and is the half second right? Does it feel as good as the
+**The questions of the session** (answered in Q282): is this the look for all ten circuits? Are the new screens right? Medium with or without MSAA? Did the results stay after late taps, and is the half second right? Does it feel as good as the
 [web game](https://albert-gil.github.io/RoadsterRace/)? Any freeze, wrong sound, cut text or lost choice. Then check the files on the PC and send the output. Do not commit them:
 
 ```powershell
