@@ -481,6 +481,7 @@ namespace RoadsterRace.Tests.PlayMode
         [UnityTest]
         public IEnumerator EveryStrokeOfTheDrawingScreenIsInTheExport()
         {
+            yield return NewRecord();
             var probe = DiagnosticsRecorder.Instance.InkLatency;
             yield return OpenDrawing();
             int before = probe.Samples.Count;
@@ -517,6 +518,7 @@ namespace RoadsterRace.Tests.PlayMode
         [UnityTest]
         public IEnumerator TheExportNamesWhatTheAppDidInALongFrame()
         {
+            yield return NewRecord();
             yield return Go(GamePhase.Setup);
             void Stop(GamePhase from, GamePhase to) => System.Threading.Thread.Sleep(150);
             App.Flow.Changed += Stop;
@@ -525,13 +527,29 @@ namespace RoadsterRace.Tests.PlayMode
             // A test process draws no picture of its own accord.
             Camera.main.Render();
             yield return Frames(12);
-            var frame = Export().Element("longFrames").Element("frames").Elements().Last(f => f.ToString().Contains("goes to Diagnostics"));
+            var frames = Export().Element("longFrames");
+            Assert.AreEqual("0",frames.Element("dropped").Value);
+            var frame = frames.Element("frames").Elements().Single(f => f.ToString().Contains("goes to Diagnostics"));
             Debug.Log("[U3.3.17] " + frame);
             Assert.GreaterOrEqual((double)frame.Element("ms"),150);
             var did = frame.Element("did").Elements().ToDictionary(d => d.Element("what").Value,d => d.Element("ms").Value);
             foreach (string part in new[] { "opens the test scene","updates the app","prepares the picture","sounds of the phase" })
                 Assert.IsTrue(did.TryGetValue(part,out string ms) && ms.Length > 0,part + " is measured: " + frame);
             CollectionAssert.Contains(did.Keys,"fits the circuit to the screen");
+        }
+
+        /// <summary>
+        /// One recorder lives as long as the process, and its lists end at a fixed length: in a full run the tests before had filled
+        /// the one of the long frames. A test about what is recorded begins with an empty record.
+        /// </summary>
+        private static IEnumerator NewRecord()
+        {
+            UnityEngine.Object.DestroyImmediate(DiagnosticsRecorder.Instance.gameObject);
+            var host = new GameObject("Diagnostics");
+            UnityEngine.Object.DontDestroyOnLoad(host);
+            host.AddComponent<DiagnosticsRecorder>();
+            host.AddComponent<DiagnosticsOverlay>();
+            yield return Frames(2);
         }
 
         private static System.Xml.Linq.XElement Export()

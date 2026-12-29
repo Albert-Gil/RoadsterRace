@@ -473,6 +473,17 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.Greater(long.Parse(runs.Last().Element("managedUsedBytes").Value), 0);
         }
 
+        /// <summary>The list ends where the stalls of the record end, and the export says how many frames came after.</summary>
+        [Test]
+        public void ALongFrameThatFindsNoRoomIsCounted()
+        {
+            using var details = new RecordDetails();
+            for (int i = 1; i <= FrameSampler.MaxStalls + 3; i++) details.Frame(100 + i, true, i);
+            XElement list = Read(details.AddTo("{\n  \"schema\": 1\n}\n")).Element("longFrames");
+            Assert.AreEqual("3", list.Element("dropped").Value);
+            CollectionAssert.AreEqual(Enumerable.Range(1, FrameSampler.MaxStalls).Select(i => i.ToString()), list.Element("frames").Elements().Select(f => f.Element("epochMs").Value));
+        }
+
         [UnityTest]
         public IEnumerator AnOrdinaryFrameWithNotesAllocatesNothing()
         {

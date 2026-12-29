@@ -16,7 +16,9 @@ namespace RoadsterRace.Runtime.Diagnostics
     /// </summary>
     public sealed class RecordDetails : IDisposable
     {
-        public const int MostFrames = 64, MostRuns = 256;
+        /// <summary>As many as the record of Core keeps for one run. Later ones are only counted.</summary>
+        public const int MostFrames = FrameSampler.MaxStalls;
+        public const int MostRuns = 256;
         // The engine reports the work of a frame a few frames later.
         private const int WorkFrames = 8;
 
