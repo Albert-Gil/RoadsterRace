@@ -11,9 +11,11 @@ namespace RoadsterRace.Tests.PlayMode
     /// U3.3.16 (OI-25): how long the main thread was held by a lock inside the Windows graphics kernel. On the owner's PC, while its
     /// session is unlocked, the driver of the NVIDIA card holds that lock for 70 to 270 ms about every ten seconds, and every program
     /// that hands work to the card waits, also one without Unity. Such a wait says nothing about the app, so a test may keep it apart.
+    /// Without a graphics card (-nographics, as the export runs the tests) Unity hands over nothing, but its main thread can wait the same
+    /// way while it asks Windows for messages: 549 ms in NtUserPeekMessage, once in nine minutes (U3.3.18).
     /// It is recognised by name and never by its length: a second thread asks Windows what the main thread waits for (a kernel resource)
-    /// and in which system call (one of NtGdiDdDDI…). Time counts only between two looks at one and the same wait. A stop for any other
-    /// reason, a collection too, is not counted, and nothing is when Windows does not answer.
+    /// and in which system call (one of NtGdiDdDDI…, or NtUserPeekMessage). Time counts only between two looks at one and the same wait. A
+    /// stop for any other reason, a collection too, is not counted, and nothing is when Windows does not answer.
     /// </summary>
     internal sealed class GraphicsLock : IDisposable
     {
@@ -102,7 +104,7 @@ namespace RoadsterRace.Tests.PlayMode
             }
         }
 
-        // The numbers of the graphics calls differ between versions of Windows, so they are read from the calls themselves.
+        // The numbers of these calls differ between versions of Windows, so they are read from the calls themselves.
         private static Dictionary<int,string> Calls()
         {
             var calls = new Dictionary<int,string>();
@@ -113,7 +115,7 @@ namespace RoadsterRace.Tests.PlayMode
             for (int i = 0; i < count; i++)
             {
                 string name = Marshal.PtrToStringAnsi(library+Marshal.ReadInt32(library,names+4*i));
-                if (!name.StartsWith("NtGdiDdDDI",StringComparison.Ordinal)) continue;
+                if (!name.StartsWith("NtGdiDdDDI",StringComparison.Ordinal) && name != "NtUserPeekMessage") continue;
                 int code = Marshal.ReadInt32(library,functions+4*(ushort)Marshal.ReadInt16(library,order+2*i));
                 // mov r10,rcx; mov eax,number
                 if (Marshal.ReadInt32(library,code) == unchecked((int)0xB8D18B4C)) calls[Marshal.ReadInt32(library,code+4)] = name;

@@ -316,14 +316,14 @@ namespace RoadsterRace.Tests.PlayMode
                     while (clock.ElapsedMilliseconds < 150) System.GC.Collect();
                     break;
                 case Stop.Graphics:
-                    // The app's own heavy graphics work: new pictures, drawn into and read back.
+                    // The app's own heavy graphics work: new pictures, drawn into and read back. Without a graphics card, as in the
+                    // export's own test run, nothing can be read back, and this stop is work of the main thread only.
                     while (clock.ElapsedMilliseconds < 150)
                     {
                         var picture = new RenderTexture(2048,2048,24);
                         picture.Create();
                         Graphics.Blit(Texture2D.whiteTexture,picture);
-                        var read = UnityEngine.Rendering.AsyncGPUReadback.Request(picture);
-                        read.WaitForCompletion();
+                        if (SystemInfo.supportsAsyncGPUReadback) UnityEngine.Rendering.AsyncGPUReadback.Request(picture).WaitForCompletion();
                         picture.Release();
                         Object.Destroy(picture);
                     }

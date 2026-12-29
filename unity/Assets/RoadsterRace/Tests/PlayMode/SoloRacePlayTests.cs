@@ -495,8 +495,7 @@ namespace RoadsterRace.Tests.PlayMode
             Touch(1,Phase.Began,On(line[0]));
             yield return Frames(2);
             Assert.AreEqual(before+1,probe.Samples.Count);
-            // A test process draws no picture of its own accord.
-            Camera.main.Render();
+            Picture();
             for (int i = 1; i < 20; i++)
             {
                 Touch(1,Phase.Moved,On(line[i]));
@@ -524,8 +523,7 @@ namespace RoadsterRace.Tests.PlayMode
             App.Flow.Changed += Stop;
             Assert.IsTrue(App.Flow.Go(GamePhase.Diagnostics));
             App.Flow.Changed -= Stop;
-            // A test process draws no picture of its own accord.
-            Camera.main.Render();
+            Picture();
             yield return Frames(12);
             var frames = Export().Element("longFrames");
             Assert.AreEqual("0",frames.Element("dropped").Value);
@@ -536,6 +534,18 @@ namespace RoadsterRace.Tests.PlayMode
             foreach (string part in new[] { "opens the test scene","updates the app","prepares the picture","sounds of the phase" })
                 Assert.IsTrue(did.TryGetValue(part,out string ms) && ms.Length > 0,part + " is measured: " + frame);
             CollectionAssert.Contains(did.Keys,"fits the circuit to the screen");
+        }
+
+        /// <summary>
+        /// A test process draws no picture of its own accord. Without a graphics card, as in the export's own test run, Unity says that it
+        /// cannot create its textures, and still goes through the steps of the picture, which is what these tests look at.
+        /// </summary>
+        private static void Picture()
+        {
+            bool card = SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null;
+            LogAssert.ignoreFailingMessages = !card;
+            Camera.main.Render();
+            LogAssert.ignoreFailingMessages = false;
         }
 
         /// <summary>
