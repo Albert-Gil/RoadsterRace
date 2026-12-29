@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Graphics) | 2026-12-29 | U3.4.8 (repeatable bake check, OI-29), then U3.3.8 (ghost car), then U3.4.1 (San Diego Fleet, LAX). Approved by the owner 2026-12-29, with the exceptions named here for this turn only | Graphics files: `unity/Tools/venue-bake*.mjs`, `unity/Tools/visual-compare*`; under `unity/Assets/RoadsterRace/`: `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, Graphics part of `Runtime/Newport/**` and `Art/Resources/Newport/**`. **Exceptions:** `Runtime/App/TestScene.cs`, `Runtime/App/RaceView.cs`, `Runtime/Newport/CourseView.cs`, `unity/Tools/newport.mjs` with its course data for Fleet and LAX, matching tests in `Tests/**`, bake section of `unity/README.md`. Records: `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `docs/ART_DIRECTION.md`, `AI_HANDOFF.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (Graphics) — The bake check repeats, the ghost car is ready, San Diego Fleet and LAX are in Unity
+
+- **Commits.** Claim `456ec580` on `0afbc2dc`; `29323cc6` (U3.4.8); `5169aa9c` (U3.3.8); `9250aac9` (Fleet) and `84012669` (LAX, U3.4.1); `9c4654cd` records; then this release (all `[skip ci]`).
+- **U3.4.8, OI-29** ([record](docs/plans/pending/unity-u3-evidence.md#u348-the-bake-check-is-repeatable-oi-29)). The bake left the choice between two graphics cards to Windows. It now names the Intel card. The check passed 6 of 6 times; Newport was not baked again.
+- **U3.3.8** ([record](docs/plans/pending/unity-u3-evidence.md#u338-time-trial-ghost-car)). The see-through best-lap car is ready but not connected. U3.3.7 does that with `ghost.Present(run.Ghost(out var pose), pose, terrain)`.
+- **U3.4.1** ([gates, cost, score](docs/plans/pending/unity-u3-evidence.md#u341-san-diego-fleet-and-lax)). Both circuits are baked and in Newport's look. Whole course with four cars at Medium: 39 and 41 draw calls (Newport 84). Only the test scene opens them until U3.4.4. **The owner has not judged the pictures yet:** `artifacts/visual-compare/u341-fleet` and `u341-lax`, `*-pair.png`, on his PC only.
+- **New, not solved: OI-34** ([record](docs/plans/pending/unity-u3-evidence.md#checks-and-unitys-crash-on-closing-oi-34)). Unity crashed while closing after both full PlayMode runs of this turn, after the results were written; 0 of 4 before it. The crash is in Unity's save of its Direct3D pipeline cache. This turn's changes probably set it off; not proven. It can stop `export_ios.py`, so solve it before iPhone build C. The owner decided to push with it open.
+- **Checks run.** EditMode 229 of 229. PlayMode 105 of 105, twice, with the crash above; 99 of 105 in the open Editor, where the window and status questions most likely disturb it: use `unity test` with the Editor closed. Tool tests 79 of 79; bake `--check` for the three circuits; `newport.mjs --check`; `git diff --check` (without Unity's `.meta` files). **Not finished:** a run with a new pipeline cache; the system stopped it for low memory. **Not run:** iPhone, iOS export, .NET, `test_hybrid.py`, `pnpm`, browser, duel, legacy (nothing the web checks read changed).
+- **For the PM.** (1) Close U3.4.8 with OI-29, and U3.3.8; close U3.4.1 after the owner's verdict on the pictures. (2) Give OI-34 to a turn before U3.3.5. (3) `unity/Tools/capture-u15.mjs` line 12 has the same file-watching fault as the bake had; not a Graphics file. (4) The three uncompressed Newport textures (OI-33) are untouched.
+- **Outside the repository.** At the owner's request, a small `python3` starter in `C:\Users\alber\.local\bin`, which the hookify plugin needs. `.claude/settings.json` has a local change (`github@synced`) that is not from this turn; left uncommitted.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `light-scene`, `craft-game-floors`, `superpowers:systematic-debugging`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-25 (iPhone part, until session C), OI-28, OI-31 to OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Unity takes [row 3](docs/plans/PROGRESS.md#next-queue), U3.3.7 with U3.3.14 and U3.3.15, and looks at OI-34 first: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-29 — Claude Code (Unity) — The stall test's pause is named; the next export names long frames; the iPhone memory goes back
 
