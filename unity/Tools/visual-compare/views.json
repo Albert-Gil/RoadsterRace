@@ -111,6 +111,42 @@
       "eye": [102.48, 179.62, 16.51], "target": [86, 22, -45]
     },
     {
+      "circuit": "lax", "name": "lax-course", "phase": "scenery",
+      "about": "Whole course in portrait: the web game's own fixed camera",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [-1, 870.09, -280.69], "target": [-1, 35.628, 56.459]
+    },
+    {
+      "circuit": "lax", "name": "lax-start", "phase": "scenery",
+      "about": "Start line on the runway, apron, terminals and parked airliners",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [-132, 44, -22], "target": [-70, 0, 62]
+    },
+    {
+      "circuit": "lax", "name": "lax-departures", "phase": "racing", "tick": 1590,
+      "about": "The raised departures road: four cars on the ramp, on the road and in the air",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [116, 42, -138], "target": [50, 3, -64]
+    },
+    {
+      "circuit": "lax", "name": "lax-apron", "phase": "scenery",
+      "about": "Barriers of the apron route where it leaves the runway",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [-132, 48, 148], "target": [-62, 0, 210]
+    },
+    {
+      "circuit": "lax", "name": "lax-racing", "phase": "racing", "tick": 590,
+      "about": "The game's race camera over the apron route",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [-56, 157.62, 142.32], "target": [-56, 0, 206]
+    },
+    {
+      "circuit": "lax", "name": "lax-racing-high", "phase": "racing", "tick": 590, "tier": "High",
+      "about": "The same moment with bloom and ambient occlusion",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [-56, 157.62, 142.32], "target": [-56, 0, 206]
+    },
+    {
       "circuit": "snowy-tahoe", "name": "tahoe-course", "phase": "scenery",
       "about": "Whole course in portrait: the U1.5 camera. Shows that Tahoe does not change",
       "width": 1284, "height": 2778, "fov": 0.3,

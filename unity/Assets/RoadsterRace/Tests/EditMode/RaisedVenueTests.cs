@@ -17,6 +17,7 @@ namespace RoadsterRace.Tests.EditMode
 {
     /// <summary>U3.4.1: circuits with roads above each other. What is drawn must be where the race says it is.</summary>
     [TestFixture("san-diego-fleet")]
+    [TestFixture("lax")]
     public sealed class RaisedVenueTests
     {
         private readonly string _id;

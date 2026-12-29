@@ -1,0 +1,44 @@
+{
+ "finishes": [
+  {
+   "name": "terrain",
+   "kind": 1,
+   "scale": 90,
+   "normal": 0.05,
+   "variation": 0.025,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "asphalt",
+   "kind": 0,
+   "scale": 10,
+   "normal": 0.27,
+   "variation": 0.13,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "airport-concrete",
+   "kind": 3,
+   "scale": 10,
+   "normal": 0.08,
+   "variation": 0.035,
+   "walls": false,
+   "mirror": 0,
+   "rough": 0.2
+  },
+  {
+   "name": "airport-structure",
+   "kind": 3,
+   "scale": 9,
+   "normal": 0.04,
+   "variation": 0.02,
+   "walls": true,
+   "mirror": 0,
+   "rough": 0.2
+  }
+ ]
+}
