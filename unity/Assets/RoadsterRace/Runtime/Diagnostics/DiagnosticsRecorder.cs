@@ -68,6 +68,8 @@ namespace RoadsterRace.Runtime.Diagnostics
         private long? _peakDrawCalls;
         private int _firstSample;
         private bool _launchReady, _held;
+        private RecordDetails _details;
+        private double? _lastUpdateMs;
         private double? _touchedMs, _interruptedMs;
 
         /// <summary>The U1.7.3 mode of the open run (capped-60 until a diagnostic run selects native-max).</summary>
@@ -75,6 +77,18 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         /// <summary>The input-to-ink submission proxy (U1.7.3); exported with the record. Not display latency.</summary>
         public InkLatencyProbe InkLatency { get; } = new InkLatencyProbe();
+
+        /// <summary>U3.3.17: the app does this in the current frame, for the list of long frames. A fixed text: also for races.</summary>
+        public static void Note(string what, double? ms = null)
+        {
+            if (Instance) Instance._details?.Note(what, ms);
+        }
+
+        /// <summary>The same for a part that has just ended. <paramref name="start"/> is <c>Stopwatch.GetTimestamp()</c> at its start.</summary>
+        public static void Took(string what, long start)
+        {
+            if (Instance) Instance._details?.Note(what, (Stopwatch.GetTimestamp() - start) * 1000.0 / Stopwatch.Frequency);
+        }
 
         /// <summary>
         /// Diagnostic refresh switch. The open run ends with the old target, then the target is applied and a new run begins,
@@ -161,6 +175,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         public void SetScreen(string mode, int? cars = null, int? laps = null)
         {
             if (mode == _screen && cars == _screenCars && laps == _screenLaps) return;
+            Note(mode == null ? "leaves the screens" : "shows " + mode);
             bool running = _firstFrameSeen && _session.Running;
             if (running) EndRun(_epochMs());
             _screen = mode;
@@ -223,6 +238,7 @@ namespace RoadsterRace.Runtime.Diagnostics
         private void OnEnable()
         {
             _drawCalls = ProfilerRecorder.StartNew(ProfilerCategory.Render,"Draw Calls Count");
+            _details ??= new RecordDetails();
             Application.lowMemory += OnLowMemory;
         }
 
@@ -234,6 +250,7 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         private void OnDestroy()
         {
+            _details?.Dispose();
             if (Instance == this)
             {
                 Instance = null;
@@ -242,6 +259,7 @@ namespace RoadsterRace.Runtime.Diagnostics
 
         private void OnLowMemory()
         {
+            Note("iOS warns about memory");
             _memoryWarnings++;
             _session?.NoteMemoryWarning(_platform.Read().PhysFootprintBytes, _epochMs());
         }
@@ -317,10 +335,14 @@ namespace RoadsterRace.Runtime.Diagnostics
                 _lastWidth = Screen.width;
                 _lastHeight = Screen.height;
                 _session.MarkResized();
+                Note("the screen has another size");
             }
             if (hidden) _session.Resume(PresentNow());
             DrainFrameSources();
             _session.Frame(now, hidden);
+            RecordDetails.LongFrame entry = _details.Frame(now - _lastUpdateMs ?? 0, _lastUpdateMs.HasValue && !hidden, _epochMs());
+            if (entry != null) entry.Screen = Mode();
+            _lastUpdateMs = now;
             // The counter describes the previous frame. Skip the transition
             // and first complete frame to avoid charging the previous tier.
             if (!hidden && Time.frameCount >= _firstSample && _drawCalls.Valid && _drawCalls.LastValue > 0)
@@ -391,7 +413,11 @@ namespace RoadsterRace.Runtime.Diagnostics
             if (_workSource != null)
             {
                 int count = _workSource.Drain(_workBuffer);
-                for (int i = 0; i < count; i++) _session.Work(_workBuffer[i]);
+                for (int i = 0; i < count; i++)
+                {
+                    _session.Work(_workBuffer[i]);
+                    _details.Work(_workBuffer[i]);
+                }
             }
         }
 
@@ -405,7 +431,14 @@ namespace RoadsterRace.Runtime.Diagnostics
         private void EndRun(long epochMs)
         {
             DrainFrameSources();
-            _session.EndRun(ReadNow(), MakeEnvironment(), epochMs);
+            PlatformReading reading = ReadNow();
+            _details.Memory(Mode(), QualityName(), reading.PhysFootprintBytes);
+            _session.EndRun(reading, MakeEnvironment(), epochMs);
+        }
+
+        private string Mode()
+        {
+            return _screen ?? (_cars == 0 ? "bootstrap-diagnostics" : _live ? $"live-simulation-{_cars}" : $"rendering-only-replay-{_cars}");
         }
 
         private void BeginRun()
@@ -472,7 +505,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             {
                 CircuitId = _circuitId,
                 CircuitName = _circuitName,
-                Mode = _screen ?? (_cars == 0 ? "bootstrap-diagnostics" : _live ? $"live-simulation-{_cars}" : $"rendering-only-replay-{_cars}"),
+                Mode = Mode(),
                 Laps = _screen != null ? _screenLaps : _live ? 1 : (int?)null,
                 Cars = _screen != null ? _screenCars : _live ? _cars : (int?)null,
                 Camera = "fixed",
@@ -554,12 +587,13 @@ namespace RoadsterRace.Runtime.Diagnostics
                 EndRun(epoch);
             }
             ReadLaunch();
-            string json = DiagnosticsExport.ToJson(_session.Record);
+            string json = _details.AddTo(DiagnosticsExport.ToJson(_session.Record));
             string path = Path.Combine(Application.persistentDataPath, DiagnosticsExport.FileName(_session.Record, epoch));
             File.WriteAllText(path, json, new UTF8Encoding(false));
             bool shared = share && _platform.Share(path);
             _lastExport = "Saved " + Path.GetFileName(path) + (shared ? " (share sheet open)" : string.Empty);
             BeginRun();
+            Note("writes the export");
             _newStatus = true;
             return new ExportResult(path, json, shared);
         }
@@ -575,7 +609,7 @@ namespace RoadsterRace.Runtime.Diagnostics
             {
                 ReadLaunch();
                 DiagnosticsRecord snapshot = _session.Snapshot(ReadNow(), MakeEnvironment(), _epochMs());
-                File.WriteAllText(Path.Combine(Application.persistentDataPath, AutosaveFileName), DiagnosticsExport.ToJson(snapshot), new UTF8Encoding(false));
+                File.WriteAllText(Path.Combine(Application.persistentDataPath, AutosaveFileName), _details.AddTo(DiagnosticsExport.ToJson(snapshot)), new UTF8Encoding(false));
             }
             catch (Exception exception)
             {

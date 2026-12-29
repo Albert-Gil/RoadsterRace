@@ -1,4 +1,6 @@
+using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Flow;
@@ -28,6 +30,9 @@ namespace RoadsterRace.Runtime
         private GameSound _sound;
         private RaceSound _raceSound;
         private bool _paused, _unfocused;
+        private long _rendering;
+        // Fixed texts: the phases also change in races.
+        private static readonly string[] PhaseNotes = Array.ConvertAll((GamePhase[])Enum.GetValues(typeof(GamePhase)),p => "goes to " + p);
 
         /// <summary>Where the player's choices are stored: null for the app's own folder. Tests name another before the scene opens.</summary>
         public static SaveFolder Saves { get; set; }
@@ -70,23 +75,32 @@ namespace RoadsterRace.Runtime
             };
             Flow.Changed += (from,to) =>
             {
+                DiagnosticsRecorder.Note(PhaseNotes[(int)to]);
                 if (from == GamePhase.Diagnostics)
                 {
                     // The circuit and the screen change in one frame: one run of the recorder, not two.
                     if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.Hold();
                     _test.Leave();
                 }
-                if (to == GamePhase.Diagnostics) _test.Return();
+                if (to == GamePhase.Diagnostics)
+                {
+                    long opening = Stopwatch.GetTimestamp();
+                    _test.Return();
+                    DiagnosticsRecorder.Took("opens the test scene",opening);
+                }
                 _gui.enabled = to == GamePhase.Diagnostics;
                 // The test scene has no page, but the last menu's dark ground would stay in front of it (U3.2.9).
                 Ui.Visible(to != GamePhase.Diagnostics);
+                long sound = Stopwatch.GetTimestamp();
                 _sound.Enter(to);
+                DiagnosticsRecorder.Took("sounds of the phase",sound);
             };
         }
 
         private void OnEnable()
         {
             _input.Enable();
+            RenderPipelineManager.beginContextRendering += RenderStarts;
             RenderPipelineManager.endContextRendering += RenderSubmitted;
             Ui.Visible(!Testing);
             _gui.enabled = Testing;
@@ -94,6 +108,7 @@ namespace RoadsterRace.Runtime
 
         private void OnDisable()
         {
+            RenderPipelineManager.beginContextRendering -= RenderStarts;
             RenderPipelineManager.endContextRendering -= RenderSubmitted;
             _input.Disable();
             _test.Hide();
@@ -140,7 +155,11 @@ namespace RoadsterRace.Runtime
             if (_paused || _unfocused) return;
             Race.Receive(id,phase,position);
             Ui.Receive(id,phase,time,position);
+            // The first ink point of a stroke, stamped with the touch event's own time. UiHost says when the line has it (U3.3.17).
+            if (phase == Phase.Began && Ui.Drawing?.Session.Pointer == id) DiagnosticsRecorder.Instance?.InkLatency.Begin(time);
         }
+
+        private void RenderStarts(ScriptableRenderContext context, List<Camera> cameras) => _rendering = Stopwatch.GetTimestamp();
 
         // U1.7.3: the render pipeline has submitted this frame's commands (CPU side, not display).
         private void RenderSubmitted(ScriptableRenderContext context, List<Camera> cameras)
@@ -149,10 +168,12 @@ namespace RoadsterRace.Runtime
             if (!recorder) return;
             recorder.InkLatency.Submitted(Time.realtimeSinceStartupAsDouble);
             recorder.SceneRendered(SplashScreen.isFinished);
+            DiagnosticsRecorder.Took("prepares the picture",_rendering);
         }
 
         private void Update()
         {
+            long start = Stopwatch.GetTimestamp();
             _test.Reframe();
             _input.ReadMouse();
             // A race that is ready during an interruption waits for the player.
@@ -162,6 +183,7 @@ namespace RoadsterRace.Runtime
             _raceSound.Present(Race.Session);
             Ui.Update();
             _sound.Update(Time.unscaledDeltaTime);
+            DiagnosticsRecorder.Took("updates the app",start);
         }
     }
 }

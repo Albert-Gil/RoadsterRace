@@ -12,6 +12,7 @@ using RoadsterRace.Core.State;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
 using RoadsterRace.Runtime;
+using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.Sounds;
 using RoadsterRace.Runtime.UI;
 using UnityEngine;
@@ -474,6 +475,70 @@ namespace RoadsterRace.Tests.PlayMode
         {
             base.Close();
             yield return null;
+        }
+
+        /// <summary>U3.3.17: iPhone session B exported no stroke, although four laps were drawn on this screen.</summary>
+        [UnityTest]
+        public IEnumerator EveryStrokeOfTheDrawingScreenIsInTheExport()
+        {
+            var probe = DiagnosticsRecorder.Instance.InkLatency;
+            yield return OpenDrawing();
+            int before = probe.Samples.Count;
+            // Far from the gate no stroke begins, so there is nothing to time.
+            Touch(4,Phase.Began,On(Ui.Circuit.Drawing.ExampleLine()[200]));
+            yield return Frames(2);
+            Touch(4,Phase.Ended,On(Ui.Circuit.Drawing.ExampleLine()[200]));
+            yield return Frames(2);
+            Assert.AreEqual(before,probe.Samples.Count,"a touch that draws nothing");
+            var line = Ui.Circuit.Drawing.ExampleLine();
+            Touch(1,Phase.Began,On(line[0]));
+            yield return Frames(2);
+            Assert.AreEqual(before+1,probe.Samples.Count);
+            // A test process draws no picture of its own accord.
+            Camera.main.Render();
+            for (int i = 1; i < 20; i++)
+            {
+                Touch(1,Phase.Moved,On(line[i]));
+                yield return null;
+            }
+            Touch(1,Phase.Ended,On(line[20]));
+            yield return Frames(2);
+            Assert.AreEqual(before+1,probe.Samples.Count,"one for the stroke, however many points it has");
+            yield return Draw(2,1);
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
+            Assert.AreEqual(before+2,probe.Samples.Count);
+            foreach (var sample in probe.Samples.Skip(before)) Assert.That(sample.UpdateMs,Is.InRange(0,1000));
+            Assert.GreaterOrEqual(probe.Samples[before].SubmitMs ?? -1,probe.Samples[before].UpdateMs,"the picture with it was submitted afterwards");
+            var ink = Export().Element("inkLatencyProxy");
+            Assert.AreEqual(before+2,ink.Element("samples").Elements().Count(),ink.ToString());
+        }
+
+        /// <summary>U3.3.17: a stop of 150 ms planted where the test scene opens is named in the export, with the parts that were measured.</summary>
+        [UnityTest]
+        public IEnumerator TheExportNamesWhatTheAppDidInALongFrame()
+        {
+            yield return Go(GamePhase.Setup);
+            void Stop(GamePhase from, GamePhase to) => System.Threading.Thread.Sleep(150);
+            App.Flow.Changed += Stop;
+            Assert.IsTrue(App.Flow.Go(GamePhase.Diagnostics));
+            App.Flow.Changed -= Stop;
+            // A test process draws no picture of its own accord.
+            Camera.main.Render();
+            yield return Frames(12);
+            var frame = Export().Element("longFrames").Element("frames").Elements().Last(f => f.ToString().Contains("goes to Diagnostics"));
+            Debug.Log("[U3.3.17] " + frame);
+            Assert.GreaterOrEqual((double)frame.Element("ms"),150);
+            var did = frame.Element("did").Elements().ToDictionary(d => d.Element("what").Value,d => d.Element("ms").Value);
+            foreach (string part in new[] { "opens the test scene","updates the app","prepares the picture","sounds of the phase" })
+                Assert.IsTrue(did.TryGetValue(part,out string ms) && ms.Length > 0,part + " is measured: " + frame);
+            CollectionAssert.Contains(did.Keys,"fits the circuit to the screen");
+        }
+
+        private static System.Xml.Linq.XElement Export()
+        {
+            var result = DiagnosticsRecorder.Instance.Export(false);
+            File.Delete(result.Path);
+            return DiagnosticsRecorderTests.Read(result.Json);
         }
 
         /// <summary>The warm-up is a race that nobody sees, hears or can touch, and it runs once.</summary>

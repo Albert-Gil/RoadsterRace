@@ -142,6 +142,7 @@ namespace RoadsterRace.Runtime.App
 
         private void Apply(RenderTier tier)
         {
+            DiagnosticsRecorder.Note("changes the graphics level");
             _rendering.Apply(tier);
             // The copy that MobileRendering works on, never the project's asset.
             if (SmoothMedium) UniversalRenderPipeline.asset.msaaSampleCount = 4;
@@ -255,7 +256,9 @@ namespace RoadsterRace.Runtime.App
             }
             _elapsed = 0;
             StopLive();
-            RecordSetup((long)Math.Round((Time.realtimeSinceStartupAsDouble-start)*1000));
+            double ms = (Time.realtimeSinceStartupAsDouble-start)*1000;
+            DiagnosticsRecorder.Note("loads the circuit",ms);
+            RecordSetup((long)Math.Round(ms));
         }
 
         private void RecordSetup(long loadMs = 0)
@@ -341,6 +344,7 @@ namespace RoadsterRace.Runtime.App
             var safe = Screen.safeArea;
             if (Layout != null && size == _screen && Layout.Safe == safe && _orientation == Screen.orientation) return;
             Touches.CancelAll();
+            DiagnosticsRecorder.Note("fits the circuit to the screen");
             _screen = size;
             _orientation = Screen.orientation;
             var metrics = _platform.ReadDisplay();

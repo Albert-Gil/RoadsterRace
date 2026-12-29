@@ -6,6 +6,7 @@ using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Runtime.Diagnostics;
 using UnityEngine;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
@@ -112,6 +113,7 @@ namespace RoadsterRace.Runtime.App
                 _flow.Go(GamePhase.Error);
                 return;
             }
+            DiagnosticsRecorder.Note("takes over the built race");
             Session = next.Result;
             _flow.Go(GamePhase.Countdown);
         }

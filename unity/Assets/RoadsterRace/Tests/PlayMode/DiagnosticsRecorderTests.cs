@@ -1,6 +1,9 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
+using System.Runtime.Serialization.Json;
+using System.Xml.Linq;
 using NUnit.Framework;
 using RoadsterRace.Core.Diagnostics;
 using RoadsterRace.Runtime;
@@ -418,6 +421,80 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsNull(run.Presentation);
             _recorder.SceneRendered(true);
             Assert.IsNull(_recorder.Session.Record.LaunchTrace);
+        }
+
+        internal static XElement Read(string json)
+        {
+            // A strict reader: a comma or bracket too many fails here.
+            using (var reader = JsonReaderWriterFactory.CreateJsonReader(System.Text.Encoding.UTF8.GetBytes(json), System.Xml.XmlDictionaryReaderQuotas.Max))
+                return XElement.Load(reader);
+        }
+
+        /// <summary>U3.3.17: a long frame is named with what was noted since the frame before it, and with nothing of its neighbours.</summary>
+        [UnityTest]
+        public IEnumerator ALongFrameIsExportedWithWhatTheAppDid()
+        {
+            WithDisplay();
+            _recorder.SetReplay("coastal-launch", "Newport Island", 4, "Medium", .5f);
+            yield return Frames(3, 16);
+            DiagnosticsRecorder.Note("an ordinary frame");
+            yield return Frames(1, 16);
+            DiagnosticsRecorder.Note("loads a \"thing\"", 90);
+            DiagnosticsRecorder.Note("loads a \"thing\"", 30.5);
+            DiagnosticsRecorder.Note("goes on");
+            yield return Frames(1, 150);
+            DiagnosticsRecorder.Note("the frame after it");
+            yield return Frames(2, 100);
+            // Nobody noted anything, and the screen changes in it: the runs of the record do not hold such a frame.
+            _recorder.SetScreen("home");
+            yield return Frames(1, 120);
+            _recorder.SendMessage("OnApplicationPause", true);
+            _recorder.SendMessage("OnApplicationPause", false);
+            yield return Frames(1, 60_000);
+            yield return Frames(3, 16);
+            ExportResult result = _recorder.Export(false);
+            _files.Add(result.Path);
+
+            XElement root = Read(result.Json);
+            Assert.AreEqual("1", root.Element("schema").Value, "the record itself is as before");
+            XElement[] frames = root.Element("longFrames").Element("frames").Elements().ToArray();
+            Assert.AreEqual(2, frames.Length, "100 ms is not over 100, and the background does not count");
+            Assert.AreEqual("150", frames[0].Element("ms").Value);
+            Assert.AreEqual("rendering-only-replay-4", frames[0].Element("screen").Value);
+            CollectionAssert.AreEqual(new[] { "loads a \"thing\" 120.5", "goes on " }, frames[0].Element("did").Elements().Select(d => d.Element("what").Value + " " + d.Element("ms").Value));
+            Assert.AreEqual("16", frames[0].Element("engine").Element("frameMs").Value);
+            Assert.AreEqual("home", frames[1].Element("screen").Value);
+            CollectionAssert.AreEqual(new[] { "shows home" }, frames[1].Element("did").Elements().Select(d => d.Element("what").Value));
+
+            XElement[] runs = root.Element("memoryParts").Element("runs").Elements().ToArray();
+            Assert.AreEqual(root.Element("races").Elements().Count(), runs.Length, "one for every run");
+            Assert.AreEqual("home Medium 250000000", string.Join(" ", new[] { "screen", "tier", "physFootprintBytes" }.Select(name => runs.Last().Element(name).Value)));
+            Assert.Greater(long.Parse(runs.Last().Element("unityUsedBytes").Value), 0);
+            Assert.Greater(long.Parse(runs.Last().Element("managedUsedBytes").Value), 0);
+        }
+
+        [UnityTest]
+        public IEnumerator AnOrdinaryFrameWithNotesAllocatesNothing()
+        {
+            using var details = new RecordDetails();
+            string[] notes = { "updates the app", "prepares the picture", "goes to Racing" };
+            void Frame(double ms)
+            {
+                foreach (string note in notes) details.Note(note, 1);
+                details.Note(notes[0], .5);
+                details.Work(new FrameWork { CpuFrameMs = ms });
+                details.Frame(ms, true, 1);
+            }
+            Frame(16);
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            meter.Run(() => { for (int i = 0; i < 600; i++) Frame(16.7); });
+            int planted = meter.Run(() => Frame(101));
+            yield return meter.Read();
+            meter.Close();
+            Assert.AreEqual(0, meter.Count(0), string.Join("\n", meter.All));
+            Assert.Greater(meter.Count(planted), 0, "a long frame is kept, and the meter sees it");
+            Assert.AreEqual(1, details.Frames.Count);
         }
 
         [UnityTest]
