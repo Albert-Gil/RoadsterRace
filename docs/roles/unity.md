@@ -37,8 +37,9 @@ Defined under Q33 A. Owner approved U1.1 on 2026-12-12. Claude Code is preferred
 - U1.3–U1.4 verify diagnostics export, both orientations, safe framing, simultaneous touches, cancellation,
   timestamp round-trip and one/four-car replay on the reference pair per row. Emulator results are supplemental.
   U1.7 compare only like-for-like U0.10 device runs. Avoid performance claims without measurements.
-- Run pnpm typecheck, pnpm test and pnpm build plus applicable legacy, browser or duel gates.
-  U3 turns that touch only `unity/Assets/**` or `dotnet/**` skip the pnpm checks and say so (Q200 A).
+- Run the pnpm checks and the applicable legacy, browser or duel gates only if the turn changed something they read
+  (**Web checks** in [AGENTS.md](../../AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor),
+  owner 2026-12-29). Python tools in `unity/Tools/` have their own tests: run `test_hybrid.py`.
   Record passed, failed, blocked and omitted checks explicitly. Never expose credentials or licences.
 - End with commit IDs, evidence, open issues and one next action in the handoff. Release to none on GitHub.
   Claude Code may publish its own commits with `git push origin main` (TOOL-02). When using bundles, provide claim

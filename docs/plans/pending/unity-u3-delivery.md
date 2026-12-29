@@ -309,7 +309,7 @@ This may take a second Graphics turn. The Q236 file exception covers one turn, s
 | U3.3.11 · Unity | `probe_transfer.py` stops because Windows still offers Python an expired certificate ([record](unity-u3-evidence.md#two-failed-uploads-before-it-an-expired-certificate-on-the-pc)). Leave out expired certificates of the Windows store, for this connection only, and print the reason of a failure without any secret | A test with a chain of the same shape passes; an expired, a self-signed and a wrong-name server certificate are still refused; the anonymous request must still get 404. `test_hybrid.py` passes. The harmless text-file probe passes from the owner's own window **without the local helper**. No change to Windows is needed |
 | U3.4.8 · Graphics | `venue-bake.mjs coastal-launch --check` fails although nothing that feeds it changed ([record](unity-u3-evidence.md#u328b15-and-14-both-memory-tests), OI-29): a driver warning stops it, and 8 of 11 pictures differ. Find out why the browser draws differently, and make the check repeatable on this PC. `unity/Tools/venue-bake.mjs`, `venue-bake.test.mjs` | The cause is named. `--check` passes three times in a row against the committed Newport files, which are not baked again. A planted change of one mesh, one colour and one picture still fails. A real page error still stops it. **A tolerance instead of equal files, or a new bake of Newport, needs the owner's yes first.** Not solved: U3.4.1 does not start, back to the PM |
 
-- **Checks:** the [automated gates](#automated-gates). U3.3.11 and U3.4.8 touch `unity/Tools/`, so `pnpm typecheck`, `pnpm test` and `pnpm build` too.
+- **Checks:** the [automated gates](#automated-gates). U3.3.11 also runs `test_hybrid.py`. U3.4.8 runs the `pnpm` checks if it changes something they read.
 - **OI-28 and the background of `UiHost.Lay`** stay with UX/UI in U3.3.4; the workaround of `00d25319` stays until Unity removes it in U3.3.5.
 - **Skills:** `unity:using-unity`, `unity-cli`, `unity-pipeline`; Graphics also `craft-game-floors`.
 - **Independent review:** U3.4.5 covers all six, with U3.3.1 to U3.3.3.
@@ -367,7 +367,8 @@ The simulation already supports all ten. This milestone adds their look, sound a
 | --- | --- |
 | While working | The smallest test that covers the change |
 | End of each code turn, once | EditMode and PlayMode, `dotnet test` when `Core`, `Game` or vectors changed, bake `--check` when venues changed, `git diff --check` |
-| Turn that changes `tools/`, `tests/`, `fixtures/` or `unity/Tools/` | Also `pnpm typecheck`, `pnpm test`, `pnpm build` |
+| Turn that changes something the web checks read ([list](../../../AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor), owner 2026-12-29) | Also `pnpm typecheck`, `pnpm test`, `pnpm build` |
+| Turn that changes Python tools in `unity/Tools/` | Also `python -B unity/Tools/test_hybrid.py` |
 | Before each hosted IPA | All of the above, plus the 80-race corpus in the Editor |
 | Unity or Xcode version change | Avoid during U3. If forced, the [F10 rule](unity-u2-delivery.md#f10-determinism-rule-u18-accepted-by-the-pm-2026-12-16): all 80 races on the iPhone |
 

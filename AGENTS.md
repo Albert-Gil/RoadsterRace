@@ -53,8 +53,14 @@ These rules apply to every agent; the product rules below them still apply in fu
   Refactors that must not change race results pass `pnpm test:legacy`. State what was verified and what was assumed.
 - **Commits:** small, one purpose each, message explains why; record the commit hash in the handoff entry. Never commit
   credentials, API keys, tokens, database URLs or deploy hooks (they live in Render and GitHub secrets only).
-- **Checks before handing over:** `pnpm typecheck`, `pnpm test`, `pnpm build`, plus the browser or duel suites for the
-  areas touched (see the product rules below and `docs/PRIVATE_DUELS.md`). Report anything not run.
+- **Checks before handing over:** the checks of the area touched. Report anything not run.
+  - **Web checks (owner 2026-12-29):** `pnpm typecheck`, `pnpm test`, `pnpm build`, plus the browser or duel suites for the
+    areas touched (see the product rules below and `docs/PRIVATE_DUELS.md`). Required only if the turn changed something
+    they read: `src/`, `server/`, `tests/`, `fixtures/`, `tools/`, `assets/`, `public/`, a web page, package, lock or
+    configuration file in the root, `docs/CURRENT_RULES.md`, `unity/Tools/build-ios-mac.sh`, `unity/.gitignore` or
+    `unity/ProjectSettings/ProjectVersion.txt`. If unsure, run them. Otherwise skip them and say so in the handoff.
+  - **No repeats:** a pass stays valid until something the check reads changes. Name the commit it passed on.
+    Repeated runs that an item's gate asks for still apply.
 
 ### Roles and turns (Claude Code, Codex, Cursor)
 
@@ -89,7 +95,7 @@ Build on the approved browser prototype and local multiplayer: two to four seque
 - Preserve timing through route compilation. All players/strokes use the same pace mapping.
 - Simulation uses a 60 Hz fixed step. Visual quality and theme must not change results.
 - Touch ownership lasts until release/cancel; never route solely through the primary pointer.
-- Use the pinned pnpm toolchain and lockfile. Run `pnpm typecheck`, `pnpm test`, and `pnpm build` after meaningful changes. Run relevant browser tests for input/session/presentation changes.
+- Use the pinned pnpm toolchain and lockfile. Run `pnpm typecheck`, `pnpm test`, and `pnpm build` after meaningful changes to the web game, its server or their tools (see **Web checks** above). Run relevant browser tests for input/session/presentation changes.
 - After changing tuning constants or versions, run `pnpm docs:rules` (docs/CURRENT_RULES.md is generated and test-checked). Changes that must not alter race results (refactors, presentation) must pass `pnpm test:legacy` against HEAD.
 - Document physical Safari verification as pending until a real device has been tested. Automated mobile emulation is supplemental evidence.
 - Preserve planning decisions and evidence. Owner-authorized cleanup may remove superseded or duplicate planning files after transferring remaining work to the canonical roadmap, fixing references and linking immutable history. Never put secrets or generated dependencies in version control.
