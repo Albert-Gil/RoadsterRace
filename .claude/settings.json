@@ -40,7 +40,7 @@
   "enabledPlugins": {
     "codex@openai-codex": true,
     "unity@synced": true,
-    "github@synced": true,
+    "github@synced": false,
     "code-review@synced": true,
     "canva@synced": false,
     "supaflow@synced": false,
