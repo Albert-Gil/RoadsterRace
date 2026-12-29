@@ -314,6 +314,19 @@ This may take a second Graphics turn. The Q236 file exception covers one turn, s
 - **Skills:** `unity:using-unity`, `unity-cli`, `unity-pipeline`; Graphics also `craft-game-floors`.
 - **Independent review:** U3.4.5 covers all six, with U3.3.1 to U3.3.3.
 
+#### Owner playtest feedback, 2026-12-29 (U3.3.12 to U3.3.15)
+
+**Proposed, not approved for implementation or queue reordering.** Owner reports collected on 28–29 December and explicitly authorized for publication (Q281). Native U3 is the assumed target; exact build, device, modes and reproduction conditions are not independently confirmed. Reconcile with the session B (U3.2.10) record and any existing fix before allocating; this does not accept session B. Recommended before IPA C, subject to owner approval and existing gates. Existing Q233 routing applies to implementation (Claude Code).
+
+| ID | Priority (proposed) | Role / model recommendation | Scope and owned files | Exit gate |
+| --- | --- | --- | --- | --- |
+| U3.3.12 | P3 | UX/UI · Claude Code Sonnet High | Slightly reduce button-label font size and slightly enlarge the Thrust button; no broad layout redesign. `Runtime/UI/**`, `Art/UI/**`. Keep Q263 safe-edge placement and 44+ px targets. | Before/after screenshots in both orientations; owner confirms subtle sizing changes, labels remain legible and fit, and Thrust remains easy to press with no overlap, clipping or change to ability behavior. |
+| U3.3.13 | P2 | UX/UI · Claude Code Opus 5.6 High | Make the first, small top-of-screen Sectors control easy to find and intuitive to start with; consider grouping it with the lower drawing controls (Back, Undo, Start over, Exit), without changing the later sector-drawing workflow, which the owner finds fine. `Runtime/UI/**`. | New player can discover and start sector drawing from the initial screen in either orientation; after the first click the existing sector flow, undo, start-over, exit and safe drawing area still work. Owner checks on device. |
+| U3.3.14 | P2 | Unity · Claude Code Opus 5.6 High | [OI-32](../../OPEN_ISSUES.md): on release of the final valid drawing stroke, close and show the lap immediately in the drawing/preview flow, not only upon starting the race; permit inspection and undo of the final stroke. `Game/Drawing/**`, `Runtime/App/**`; if UI changes are needed return to PM for a scoped UX/UI item. | Show the closed lap immediately on release, before race start, in sector mode (also verify whole-circuit behavior). Undo restores the previous partial line and permits redrawing; invalid/incomplete or wrong-way laps are not silently accepted. Preserve existing closure tolerances, pace, validation and parity vectors; record any deliberate difference for owner approval. |
+| U3.3.15 | P2 | Unity · Claude Code Opus 5.6 High | [OI-31](../../OPEN_ISSUES.md): finished physical cars disappear when they cross the final finish line; remaining racers continue unaffected. `Runtime/App/**` (race presentation); Graphics or UX/UI file changes, if needed, return to PM. | In a multi-car race, an early finisher disappears after its confirmed final finish, not after earlier laps; remaining cars stay visible and race normally, results/finishing order remain accurate and finished cars stay out of active contact. Restart restores all cars. Preserve race hashes and 0-byte racing-frame gate. |
+
+Skills for implementation: `unity:using-unity`, `unity-cli`, `unity-pipeline`; UX/UI additionally `create-ui` and `craft-game-floors`. Follow existing role file ownership and test ownership; the PM must explicitly allocate any cross-role tests. The full U3 checks and physical acceptance remain required.
+
 ### U3.4 · The other nine circuits
 
 The simulation already supports all ten. This milestone adds their look, sound and selection. Batches follow how the web builds them.

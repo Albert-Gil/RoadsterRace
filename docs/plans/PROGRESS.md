@@ -59,6 +59,8 @@ GAME-06.5.3 (F4 of the GAME-06.5 review, sustained checkpoint traffic measuremen
 
 ## Playtest backlog status
 
+**Owner feedback, 28–29 December:** [U3.3.12 to U3.3.15](pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315) capture five observations: slightly smaller button text, slightly larger Thrust, discoverable first Sectors control, final-stroke lap closure before racing (OI-32), and disappearance of finishers (OI-31). Proposed before IPA C; allocation/ordering waits for the PM's session B triage and owner approval. No current row or acceptance gate is changed.
+
 The 2026-12-03 playtest notes map to the tasks above. The first lobby changes are implemented in `dffd1e9` (UX-03.1, UX-04.1, B32.4). B32.3 was accepted by the owner on 2026-12-15, without item-level device evidence. B34–B36 cover remaining private-room UX, and VEH-01–VEH-06 cover very long-term vehicles and cosmetics. Track new work in the linked plans. Use this queue and the plans for tracking instead of GitHub Issues.
 
 **Released — [CUP-05–CUP-07 · Speed Cup mobile usability](pending/paddock-circuits-cup.md#speed-cup-mobile-usability-follow-up-owner-feedback-2026-12-03) and [UX-13 · Consistent Home navigation](pending/game-mode-consolidation.md#ux-13--consistent-home-navigation-across-menus):** Speed Cup has first-screen code entry, a responsive lobby and the same Home icon and position as Private Race. CUP-07 covers Speed Cup in browser CI. UX-13 adds the shared Home control across local menus while preserving exit safeguards. [Portrait and landscape browser checks](https://github.com/Albert-Gil/RoadsterRace/actions/runs/47225568080) passed on `1cc3a98`. Physical iPhone verification is pending.

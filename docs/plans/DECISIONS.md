@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner instruction 2026-12-29 (**Q281**, direct feedback; after being told Q233 prevents PM publication, the owner replied “push everything”): one-off permission for ChatGPT/Codex to register and publish the five [playtest observations](pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315) on main. This authorizes documentation only; no implementation, queue reordering, acceptance of session B or continuing exception to Q233. Proposed priorities and timing remain recommendations.
+
 Owner decisions 2026-12-28 and 2026-12-27 (Q275 to Q279; given in the two Unity turns of those days, recorded by the seventh PM turn from their handoff entries and [evidence](pending/unity-u3-evidence.md#u328b15-and-14-both-memory-tests)). **Each exception held once and is used up. None applies to iPhone build C or to any later build.**
 - **Q275** (27 December, build B only): the failed bake `--check` of Newport (OI-29) is accepted.
 - **Q276** (27 December, build B only): three quiet runs of `ARaceFrameAllocatesNothing(False)` with 0 bytes stand in for the one with 48 bytes (OI-27). The test stays strict.
