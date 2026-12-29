@@ -4,6 +4,7 @@ import http.client
 import json
 from pathlib import Path
 import re
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -31,15 +32,49 @@ def post(path, **values):
     return json.loads(api(path, json.dumps(values).encode(), "--input", "-"))
 
 
+def reason(error):
+    # Never the text of an error: it can hold an address or an answer. A refused certificate is named by OpenSSL's own words.
+    if isinstance(error, ssl.SSLCertVerificationError):
+        return "certificate refused, code %d: %s" % (error.verify_code, error.verify_message)
+    return type(error).__name__
+
+
+def unexpired(der):
+    look = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    try:
+        look.load_verify_locations(cadata=der)
+    except ssl.SSLError:
+        return False
+    found = look.get_ca_certs()
+    return len(found) == 1 and ssl.cert_time_to_seconds(found[0]["notAfter"]) > time.time()
+
+
+def trust():
+    # Every check of the connection stays on. Windows also hands Python expired authorities, and Python prefers one of them to the
+    # valid certificate of the same name that GitHub sends, so it refuses GitHub (OI-30). They are left out here and nowhere else.
+    if not hasattr(ssl, "enum_certificates"):
+        return ssl.create_default_context()
+    server = ssl.Purpose.SERVER_AUTH.oid
+    kept = [der for store in ("CA", "ROOT") for der, encoding, use in ssl.enum_certificates(store)
+            if encoding == "x509_asn" and (use is True or server in use) and unexpired(der)]
+    require(kept)  # With nothing to trust, Python would fall back to the whole store.
+    return ssl.create_default_context(cadata=b"".join(kept))
+
+
 def anonymous_denied(host, path):
     # No cookies or authentication. A redirect could itself grant access.
-    conn = http.client.HTTPSConnection(host, timeout=15)
+    conn = http.client.HTTPSConnection(host, timeout=15, context=trust())
     try:
         conn.request("GET", path, headers={"User-Agent": "roadster-transfer-probe",
                                           "Accept": "application/octet-stream"})
-        require(conn.getresponse().status == 404)
+        status = conn.getresponse().status
+    except Exception as error:
+        print("anonymous %s: no answer (%s)" % (host, reason(error)), flush=True)
+        raise
     finally:
         conn.close()
+    print("anonymous %s: %d" % (host, status), flush=True)
+    require(status == 404)
 
 
 def confirm_deleted(path):
@@ -202,7 +237,8 @@ def probe():
             stage = previous
         print("stage=private-download exit=0" if source else "stage=transfer-probe exit=0")
         return 0
-    except Exception:
+    except Exception as error:
+        print("reason: " + reason(error), file=sys.stderr)
         print(f"FAIL stage={stage} exit=1", file=sys.stderr)
         return 1
 

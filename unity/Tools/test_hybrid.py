@@ -7,6 +7,7 @@ import os
 import plistlib
 from pathlib import Path
 import shutil
+import ssl
 import stat
 import subprocess
 import tempfile
@@ -326,6 +327,7 @@ class TransferTests(unittest.TestCase):
         self.assertEqual(api.call_count, 8)
         self.assertEqual(api.call_args_list[5].args, (probe.BASE + "/releases/42", None, "-X", "DELETE"))
         self.assertIn("stage=draft-cleanup exit=0", out.getvalue())
+        self.assertTrue(out.getvalue().endswith("reason: ValueError\nFAIL stage=anonymous-denial exit=1\n"))
         self.assertNotIn(MARKER, out.getvalue())
 
     def test_refuse_without_quota(self):
@@ -541,6 +543,170 @@ globalThis.fetch = async input => {
   return new Response(body, {headers: {'content-length': String(body.length)}});
 };
 """
+
+
+class TrustTests(unittest.TestCase):
+    """
+    The anonymous request against a server in memory, with throwaway certificates in the shape found on the owner's PC (OI-30). Not over
+    the network, not even this PC's own: Avast answers there with a certificate of its own.
+    """
+    CONFIG = """
+[ca]
+default_ca = test
+[test]
+dir = .
+database = index.txt
+new_certs_dir = .
+rand_serial = yes
+unique_subject = no
+default_md = sha256
+policy = any
+[any]
+commonName = supplied
+[req]
+distinguished_name = name
+[name]
+[authority]
+basicConstraints = critical,CA:TRUE
+keyUsage = critical,keyCertSign
+[server]
+subjectAltName = DNS:api.github.com
+extendedKeyUsage = serverAuth
+[elsewhere]
+subjectAltName = DNS:github.example.com
+extendedKeyUsage = serverAuth
+"""
+
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.root = Path(temp.name)
+        (cls.root / "test.cnf").write_text(cls.CONFIG)
+        (cls.root / "index.txt").write_text("")
+        for key in ("old", "new", "middle", "leaf", "other"):
+            cls.openssl("ecparam", "-name", "prime256v1", "-genkey", "-noout", "-out", key + ".key")
+        # GitHub's chain: an old authority, a new one that the old one signed, one in between, and the server.
+        cls.issue("old", "old", "old", "authority")
+        cls.issue("new", "new", "old", "authority")
+        cls.issue("new-expired", "new", "old", "authority", end="20250915000000Z")
+        cls.issue("middle", "middle", "new", "authority")
+        cls.issue("server", "leaf", "middle", "server")
+        cls.issue("server-expired", "leaf", "middle", "server", end="20250915000000Z")
+        cls.issue("server-elsewhere", "leaf", "middle", "elsewhere")
+        cls.issue("server-alone", "leaf", "leaf", "server")
+        cls.issue("other", "other", "other", "authority")
+
+    @classmethod
+    def openssl(cls, *args):
+        # Git for Windows and macOS bring it. Without it these checks fail; they are never skipped.
+        subprocess.run([shutil.which("openssl") or "openssl", *args], cwd=cls.root, check=True, capture_output=True, timeout=30)
+
+    @classmethod
+    def issue(cls, name, key, by, extensions, end="20450101000000Z"):
+        cls.openssl("req", "-new", "-config", "test.cnf", "-key", key + ".key", "-subj", "/CN=Test " + key, "-out", name + ".csr")
+        signer = ["-selfsign"] if key == by else ["-cert", by + ".pem"]
+        cls.openssl("ca", "-batch", "-notext", "-config", "test.cnf", "-in", name + ".csr", "-out", name + ".pem", *signer,
+                    "-keyfile", by + ".key", "-extensions", extensions, "-startdate", "20200101000000Z", "-enddate", end)
+
+    def der(self, name):
+        return ssl.PEM_cert_to_DER_cert((self.root / (name + ".pem")).read_text())
+
+    def ask(self, *chain, status=404, store=("old", "new-expired")):
+        """One anonymous request; the server sends this chain, and Windows trusts this store. Returns the error, the print and the requests."""
+        (self.root / "sent.pem").write_text("".join((self.root / (name + ".pem")).read_text() for name in chain))
+        ours = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        ours.load_cert_chain(self.root / "sent.pem", self.root / "leaf.key")
+        requests = []
+
+        class Wire:
+            """What http.client needs of a socket, with the server at the other end."""
+            def __init__(self, context, host):
+                there, back = ssl.MemoryBIO(), ssl.MemoryBIO()
+                self.client = context.wrap_bio(back, there, server_hostname=host)
+                self.server = ours.wrap_bio(there, back, server_side=True)
+                for side in (self.client, self.server) * 3:
+                    with contextlib.suppress(ssl.SSLWantReadError):
+                        side.do_handshake()
+
+            def sendall(self, data):
+                self.client.write(data)
+                requests.append(self.server.read(65536).decode())
+
+            def makefile(self, *_):
+                self.server.write(b"HTTP/1.1 %d Any\r\nLocation: https://example.com/%s\r\nContent-Length: 0\r\n\r\n"
+                                  % (status, MARKER.encode()))
+                return io.BytesIO(self.client.read(65536))
+
+            def close(self):
+                pass
+
+        def connect(connection):
+            connection.sock = Wire(connection._context, connection.host)
+
+        stores = {"ROOT": [(self.der(store[0]), "x509_asn", True)],
+                  "CA": [(self.der(name), "x509_asn", True) for name in store[1:]]}
+        error = None
+        with patch.object(ssl, "enum_certificates", side_effect=stores.get, create=True), \
+                patch.object(probe.http.client.HTTPSConnection, "connect", connect), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
+            try:
+                probe.anonymous_denied("api.github.com", "/asset")
+            except (ssl.SSLError, ValueError) as caught:
+                error = caught
+        self.assertNotIn(MARKER, out.getvalue())
+        return error, out.getvalue(), requests
+
+    GITHUB = ("server", "middle", "new")
+
+    def test_expired_authority_of_windows_is_left_out(self):
+        # The control: with the expired one Python refuses this chain, as it refused GitHub.
+        everything = ssl.create_default_context(cadata=self.der("old") + self.der("new-expired"))
+        with patch.object(probe, "trust", return_value=everything):
+            error, said, requests = self.ask(*self.GITHUB)
+        self.assertIsInstance(error, ssl.SSLCertVerificationError)
+        self.assertEqual(said, "anonymous api.github.com: no answer (certificate refused, code 10: certificate has expired)\n")
+        self.assertEqual(requests, [])
+
+        error, said, requests = self.ask(*self.GITHUB)
+        self.assertIsNone(error)
+        self.assertEqual(said, "anonymous api.github.com: 404\n")
+        self.assertEqual(len(requests), 1)
+        self.assertTrue(requests[0].startswith("GET /asset HTTP/1.1\r\n"))
+        self.assertNotRegex(requests[0], r"(?i)authorization|cookie")
+
+    def test_every_other_check_stays_on(self):
+        for name, chain, code in (("expired server", ("server-expired", "middle", "new"), 10),
+                                  ("self-signed server", ("server-alone",), 18),
+                                  ("another name", ("server-elsewhere", "middle", "new"), 62),
+                                  ("incomplete chain", ("server",), 20)):
+            with self.subTest(name):
+                error, said, requests = self.ask(*chain)
+                self.assertIsInstance(error, ssl.SSLCertVerificationError)
+                self.assertEqual(error.verify_code, code)
+                self.assertIn("code %d: " % code, said)
+                self.assertEqual(requests, [])
+        with self.subTest("unknown authority"):
+            error, _, requests = self.ask(*self.GITHUB, store=("other",))
+            self.assertIsInstance(error, ssl.SSLCertVerificationError)
+            self.assertEqual(requests, [])
+
+    def test_only_404_is_a_denial(self):
+        for status in (200, 302, 401, 403, 500):
+            with self.subTest(status=status):
+                error, said, requests = self.ask(*self.GITHUB, status=status)
+                self.assertIsInstance(error, ValueError)
+                self.assertEqual(said, "anonymous api.github.com: %d\n" % status)
+                self.assertEqual(len(requests), 1)
+
+    def test_no_trusted_authority_is_refused(self):
+        with patch.object(ssl, "enum_certificates", return_value=[(self.der("new-expired"), "x509_asn", True), (b"x", "x509_asn", True)],
+                          create=True), self.assertRaises(ValueError):
+            probe.trust()
+
+    def test_reason_never_quotes_an_error(self):
+        for error in (ValueError(MARKER), OSError(MARKER), subprocess.CalledProcessError(1, MARKER, output=MARKER.encode())):
+            self.assertEqual(probe.reason(error), type(error).__name__)
 
 
 class RelayTests(unittest.TestCase):
