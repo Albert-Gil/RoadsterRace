@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Graphics) | 2026-12-29 | U3.3.19, compress three Newport textures (row 2) | `unity/Assets/RoadsterRace/Art/Venues/**`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (Graphics) — Three Newport textures are compressed: 8 MiB instead of 22
+
+- **Commits.** Claim `04fff2db` on `e3d21a05`; `ea3547da` (U3.3.19); `69742436` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3319-three-newport-textures-compressed-oi-33)** with sizes, pictures and checks.
+- **Done.** All three import as ASTC 4×4 for iOS: 8.00 MiB, read from the import in the Editor. No baked file changed; no change is visible at Medium or High; San Diego Fleet and LAX look as accepted.
+- **Found.** The import setting alone blurs the asphalt, because Unity enlarges a picture softly. `VenuePictures.cs` now enlarges it itself. **UX/UI will meet the same in U3.3.20:** compare close up, and reuse that method.
+- **Not shown.** Memory on the iPhone. 396 to 405 MiB at Medium is calculated; OI-33 stays open until session C.
+- **Owner decision Q293** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): one test of the Unity role, `Tests/EditMode/VenueTests.cs`, follows the new sizes. Next free number: Q294.
+- **Checks run on `ea3547da`.** `venue-bake.mjs --check` for three circuits; EditMode 230 of 230 and the PlayMode class `NewportPlayTests` 8 of 8, both without a graphics card; `git diff --check`. **Not run:** iPhone, iOS export, the full PlayMode run (last on `726aab07`; build C repeats it), stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy (nothing they read changed).
+- **For the PM.** Close U3.3.19. The points of the entry below are still open, with the 1,800 s limit of `export_ios.py` before U3.3.5.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`; `light-scene` was loaded but not needed.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-33 (iPhone), OI-25, OI-28, OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** UX/UI takes [row 3](docs/plans/PROGRESS.md#next-queue), U3.3.4 with U3.3.12, U3.3.13 and U3.3.20; the owner approves pictures of U3.3.12 and U3.3.13 before code: `claude --agent ux-ui --model opus --effort xhigh`.
 
 ### 2026-12-29 — Claude Code (Unity) — The modes run in the app, the closed lap shows, finished cars disappear; the export is free of the closing crash
 
