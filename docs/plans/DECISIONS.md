@@ -4,7 +4,9 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
-Owner decisions 2026-12-29 (Q288 to Q291, ninth PM turn; the owner answered "recommended" to the proposal, recorded as the recommended option for each, together with its closures, new items and queue order). **Q287 is still open:** does he accept the look of San Diego Fleet and LAX in the pictures? It had no recommended option, so the answer does not cover it.
+Owner decision 2026-12-29 (**Q287**, after the ninth PM turn; "Q287 yes"): the owner accepts the look of San Diego Fleet and LAX from the twelve pictures, web beside Unity ([what was checked](pending/unity-u3-evidence.md#u341-san-diego-fleet-and-lax)). Both circuits on the phone follow in session C.
+
+Owner decisions 2026-12-29 (Q288 to Q291, ninth PM turn; the owner answered "recommended" to the proposal, recorded as the recommended option for each, together with its closures, new items and queue order). Q287 had no recommended option, so this answer did not cover it; it followed the same day, above.
 - **Q288 A** the uncompressed Newport textures and menu pictures are compressed before iPhone build C ([U3.3.19 and U3.3.20](pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348)). The limit stays 400 MiB at Medium, and he decides after session C has measured it (OI-33). Declined (B): leave the textures and raise the limit now.
 - **Q289 A** a turn's own PlayMode run counts although Unity crashes while closing, if every test passed, the results are complete and the dump shows this same crash ([rule](pending/unity-u3-delivery.md#automated-gates), OI-34). Never for the export. Declined (B): find the cause first.
 - **Q290 A** U3.4.2 (Tahoe, Grand Canyon, Yosemite) may start while session C is pending. Declined (B): wait for session C.

@@ -1084,7 +1084,7 @@ Pictures, local only: `artifacts/visual-compare/u338`, `u338-before` and `u338-a
 
 ## U3.4.1 San Diego Fleet and LAX
 
-2026-12-29, Claude Code (Graphics), on the owner's PC, Unity Editor. **Both circuits are baked and in Newport's look. The owner has not judged the pictures yet, and nothing was measured on an iPhone (session C).** No button leads to them before U3.4.4: the test scene opens them by ID (`TestScene.LoadCircuit`), which the picture tool uses.
+2026-12-29, Claude Code (Graphics), on the owner's PC, Unity Editor. **Both circuits are baked and in Newport's look. The owner accepted the pictures the same day (Q287). Nothing was measured on an iPhone (session C).** No button leads to them before U3.4.4: the test scene opens them by ID (`TestScene.LoadCircuit`), which the picture tool uses.
 
 | Gate | Fleet | LAX |
 | --- | --- | --- |
