@@ -157,6 +157,7 @@ namespace RoadsterRace.Tests.PlayMode
         /// had an 8 MB stack); the last stage only makes sure that at least two happen while it is measured. It runs in the app
         /// itself: Unity spreads a collection over real frames, which an EditMode test does not have.
         /// Loading and warm-up before it are behind a menu, where nobody draws or drives, and have a limit of their own (U3.2.8.b.10).
+        /// Time in which the graphics driver of the PC held the main thread is kept apart, by name (<c>GraphicsLock</c>, U3.3.16).
         /// </summary>
         [UnityTest, Timeout(1800000)]
         public IEnumerator StartAndRestartNeverHoldTheMainThreadOnAnyCircuit()
@@ -184,9 +185,8 @@ namespace RoadsterRace.Tests.PlayMode
                 {
                     yield return null;
                     double now = Time.realtimeSinceStartupAsDouble;
-                    longest = System.Math.Max(longest,now-last);
+                    longest = System.Math.Max(longest,now-last-watch.Frame()/1000);
                     last = now;
-                    watch.Frame();
                     Assert.Less(now-start,120,circuit + " " + name);
                 } while (!done());
                 report.Add($"{name} {(last-start)*1000:0} ms, longest frame {longest*1000:0.0}, {System.GC.CollectionCount(0)-collections} GC, heap {UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()>>20} MB");
@@ -236,7 +236,8 @@ namespace RoadsterRace.Tests.PlayMode
                 lines.Add(name + ": " + string.Join("; ",report));
             }
             Debug.Log("[U3.1.3] incremental GC " + UnityEngine.Scripting.GarbageCollector.isIncremental + "\n" + string.Join("\n",lines) + "\nslow frames: " + slow.Count + " " + string.Join("; ",slow)
-                + "\nframes over 100 ms, anywhere: " + watch.Over(100).Count + "\nreports:\n" + string.Join("\n",watch.Over(2000/60.0)));
+                + "\nframes over 100 ms, anywhere: " + watch.Over(100).Count + "\nheld by the Windows graphics kernel, kept apart: " + watch.Held.Count + "\n" + string.Join("\n",watch.Held)
+                + "\nreports:\n" + string.Join("\n",watch.Over(2000/60.0)));
             Assert.AreEqual(10,lines.Count);
             Assert.IsEmpty(slow,string.Join("; ",slow) + "\n" + string.Join("\n",watch.Over(1000/60.0)));
         }
@@ -280,9 +281,65 @@ namespace RoadsterRace.Tests.PlayMode
 #endif
         }
 
+        public enum Stop { Sleep, Work, Lock, Collection, Graphics }
+
+        /// <summary>U3.3.16: a stop of 150 ms counts in full, whatever the main thread does or waits for in it. Only the driver's lock is kept apart.</summary>
+        [UnityTest]
+        public IEnumerator AStopOfTheAppIsNeverKeptApart([Values] Stop stop)
+        {
+            using var watch = new Watch(_app);
+#if UNITY_EDITOR_WIN
+            Assert.IsTrue(watch.SeesTheLock,"Windows says what the main thread waits for");
+#endif
+            Application.targetFrameRate = -1;
+            for (int i = 0; i < 5; i++) yield return null;
+            watch.Begin("planted stop");
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            switch (stop)
+            {
+                case Stop.Sleep:
+                    Thread.Sleep(150);
+                    break;
+                case Stop.Work:
+                    while (clock.ElapsedMilliseconds < 150) { }
+                    break;
+                case Stop.Lock:
+                    var gate = new object();
+                    using (var taken = new ManualResetEventSlim())
+                    {
+                        new Thread(() => { lock (gate) { taken.Set(); Thread.Sleep(170); } }).Start();
+                        taken.Wait();
+                        lock (gate) { }
+                    }
+                    break;
+                case Stop.Collection:
+                    while (clock.ElapsedMilliseconds < 150) System.GC.Collect();
+                    break;
+                case Stop.Graphics:
+                    // The app's own heavy graphics work: new pictures, drawn into and read back.
+                    while (clock.ElapsedMilliseconds < 150)
+                    {
+                        var picture = new RenderTexture(2048,2048,24);
+                        picture.Create();
+                        Graphics.Blit(Texture2D.whiteTexture,picture);
+                        var read = UnityEngine.Rendering.AsyncGPUReadback.Request(picture);
+                        read.WaitForCompletion();
+                        picture.Release();
+                        Object.Destroy(picture);
+                    }
+                    break;
+            }
+            yield return null;
+            watch.Frame();
+            Debug.Log($"[U3.3.16] {stop}: longest {watch.Longest:0.0} ms after what is kept apart\n" + string.Join("\n",watch.Over(100).Concat(watch.Held)));
+            Assert.GreaterOrEqual(watch.Longest,145,stop.ToString());
+            StringAssert.Contains("planted stop",watch.Over(100).Single());
+        }
+
         /// <summary>
         /// The time from one frame to the next, and for a long one what is known about it: the phase, the step of the warm-up, garbage
-        /// collections, how much of it this thread ran, and what Unity says it waited for.
+        /// collections, how much of it this thread ran, and what Unity says it waited for. Without the time that the graphics driver of
+        /// the PC held this thread, which is listed on its own.
         /// </summary>
         private sealed class Watch : System.IDisposable
         {
@@ -296,8 +353,15 @@ namespace RoadsterRace.Tests.PlayMode
             private double _at, _ms;
             private ulong _cycles;
             private int _collections;
+#if UNITY_EDITOR_WIN
+            private readonly GraphicsLock _lock = new GraphicsLock();
+            private double _heldBefore;
+            public bool SeesTheLock => _lock.Works;
+#endif
 
             public double Longest { get; private set; }
+            /// <summary>The frames in which the graphics driver held this thread, with the whole length of each.</summary>
+            public List<string> Held { get; } = new List<string>();
 
             public Watch(BootstrapInfo app)
             {
@@ -323,6 +387,21 @@ namespace RoadsterRace.Tests.PlayMode
             public void Dispose()
             {
                 foreach (var (_,recorder) in _waits) recorder.Dispose();
+#if UNITY_EDITOR_WIN
+                _lock.Dispose();
+#endif
+            }
+
+            // In milliseconds, since the last call.
+            private double HeldNow()
+            {
+#if UNITY_EDITOR_WIN
+                double all = _lock.Milliseconds, now = all-_heldBefore;
+                _heldBefore = all;
+                return now;
+#else
+                return 0;
+#endif
             }
 
             /// <summary>The next frames belong to this part of the test.</summary>
@@ -331,13 +410,17 @@ namespace RoadsterRace.Tests.PlayMode
                 Close();
                 _where = where;
                 _step = Step();
+                HeldNow();
                 (_at,_cycles,_collections) = (Time.realtimeSinceStartupAsDouble,Cycles(),System.GC.CollectionCount(0));
             }
 
-            /// <summary>Call after every yield.</summary>
-            public void Frame()
+            /// <summary>Call after every yield. Returns how many milliseconds of the frame the graphics driver held this thread.</summary>
+            public double Frame()
             {
-                double now = Time.realtimeSinceStartupAsDouble, ms = (now-_at)*1000;
+                double now = Time.realtimeSinceStartupAsDouble, held = HeldNow(), ms = (now-_at)*1000-held;
+#if UNITY_EDITOR_WIN
+                if (held > 0) Held.Add($"{ms+held:0.0} ms in {_where}, of them {held:0.0} ms in {_lock.Call}, waiting for a kernel resource");
+#endif
                 ulong cycles = Cycles();
                 int collections = System.GC.CollectionCount(0);
                 Close();
@@ -351,6 +434,7 @@ namespace RoadsterRace.Tests.PlayMode
                 }
                 _step = Step();
                 (_at,_cycles,_collections) = (Time.realtimeSinceStartupAsDouble,Cycles(),collections);
+                return held;
             }
 
             /// <summary>The reports of the frames over this many milliseconds.</summary>
