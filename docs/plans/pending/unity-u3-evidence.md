@@ -1053,3 +1053,31 @@ One more run today gave no result in 200 s and was stopped. It did not happen ag
 | Tool tests (`node --test`) | 75 of 75, three of them new: no watching, only this card, one changed bit in a mesh, colour or picture |
 
 **For Unity:** `unity/Tools/capture-u15.mjs` has the same `watch: null` line. It is not a Graphics file and was not changed.
+
+## U3.3.8 Time Trial ghost car
+
+2026-12-29, Claude Code (Graphics), on the owner's PC, Unity Editor. **The gate is met. No screen shows the ghost yet: U3.3.7 connects it.**
+
+`GhostCar` (`Runtime/Vehicles/GhostCar.cs`) shows the best lap as a see-through car in the web's pale cyan, with a brighter edge. It reuses the joined car mesh. It has no contact, sound, smoke, shadow or place in the race.
+
+**For U3.3.7:** make one `GhostCar` beside the cars, then once per frame `ghost.Present(run.Ghost(out var pose), pose, terrain)`. `terrain` is the circuit's `TrackQueries` on Tahoe and is left out on flat circuits.
+
+| Gate | Result |
+| --- | --- |
+| Easy to tell from the player's car, Medium and Low, beside the web | Yes, in Claude Code's judgement: `newport-ghost`, `newport-ghost-low`. Also with the silver car and its thrust vapour: `newport-ghost-vapour` |
+| Follows a recorded lap, and is gone without one | `GhostCarTests`: every frame of a Newport lap within 1 mm |
+| On the ground | Same place and tilt as a real car, on flat road at 0, 3 and 24 m and over a Tahoe lap |
+| Memory | 0 bytes in 600 frames |
+| Draw calls, one car | 64 → 66, at Medium and at Low |
+| Time per frame on this PC | No measurable difference: GPU 0.38 ms at Medium and 0.22 ms at Low, with and without |
+
+**The real car always wins.** At the start of a lap the ghost stands inside the player's car. `Car.shader` marks the car's pixels in the stencil buffer and the ghost leaves them out. A first try that lowered the ghost's depth made it patchy.
+
+**Existing pictures:** 9 of 10 are the same to the pixel before and after. `newport-harbour-high`, which has no car in it, differs by at most 2 of 255. Its cause was not looked for.
+
+**Two faults in the picture tool, both fixed:**
+
+- With the Editor already open, it did not load files changed on disk, and took pictures of the old ones without a word. Now it loads them first and stops if the code does not compile. Checked with a ghost turned magenta on disk.
+- `UnityCapture.Cost` measured the app's Home screen (1 draw call) since the app opens there. It now opens the test scene and stops if the circuit is not drawn. The 64 draw calls are the figure of 23 December for this view.
+
+Pictures, local only: `artifacts/visual-compare/u338`, `u338-before` and `u338-after`. **Not checked:** an iPhone, and the ghost on Tahoe in a picture.

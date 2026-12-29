@@ -25,6 +25,8 @@ public static class UnityCapture
         public int width, height, tick;
         public float fov, start;
         public float[] eye, target;
+        // x, y, z and heading of the ghost, or nothing.
+        public float[] ghost;
         // The recorded moment (visual-compare/stage.mjs): every tick of car 1, then car 2, ... Plain arrays, because
         // JsonUtility does not see nested classes of a script that is compiled on the fly.
         public int cars, ticks;
@@ -38,7 +40,7 @@ public static class UnityCapture
         public float[] eye, forward;
         public float fov, aspect, renderScale, shadowDistance, timeScale;
         public int msaa, shadowMap, frame, meshes, triangles, cars;
-        public bool line, still;
+        public bool line, still, ghost;
         public string[] scenery;
     }
 
@@ -115,6 +117,7 @@ public static class UnityCapture
             }
         }
         effects.Flush();
+        Haunt(view);
         var route = Field<RouteLine>("_route");
         Scene.Touches.Discard();
         for (int i = 0; view.stroke_x != null && i < view.stroke_x.Length; i++)
@@ -130,6 +133,18 @@ public static class UnityCapture
         typeof(CompiledRoute).GetProperty("Points").SetValue(path,Enumerable.Range(0,view.route_x.Length)
             .Select(i => new RoutePoint(new TrackPoint(view.route_x[i],view.route_z[i]),0,view.route_speed[i],0)).ToArray());
         route.Show(path);
+    }
+
+    // No screen of the app shows the ghost yet (U3.3.7), so the tool makes its own.
+    // Each call of this script is a new program, so the ghost of the last view is found by its name.
+    private static void Haunt(View view)
+    {
+        var old = Scene.transform.Find("Ghost");
+        if (old) UnityEngine.Object.DestroyImmediate(old.gameObject);
+        if (view.ghost == null || view.ghost.Length != 4) return;
+        var meshes = Field<SceneMeshes>("_assets");
+        var parts = meshes.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
+        new GhostCar(Scene.transform,Scene.Course,meshes,parts,CarMesh.Join(meshes,parts)).Present(true,new RoadsterRace.Game.TimeTrial.ReplayFrame { X = view.ghost[0], Y = view.ghost[1], Z = view.ghost[2], Heading = view.ghost[3] });
     }
 
     /// <summary>
@@ -185,6 +200,9 @@ public static class UnityCapture
     /// </summary>
     public static async Task<string> Cost(string file, int cars, bool whole)
     {
+        // The app opens on Home, where the camera draws no circuit.
+        if (Scene.Flow.Current != RoadsterRace.Game.Flow.GamePhase.Diagnostics && !Scene.Flow.Go(RoadsterRace.Game.Flow.GamePhase.Diagnostics))
+            throw new InvalidOperationException("The test scene cannot be opened from " + Scene.Flow.Current);
         Pose(file);
         var view = JsonUtility.FromJson<View>(File.ReadAllText(file));
         var camera = Camera.main;
@@ -203,6 +221,7 @@ public static class UnityCapture
             Scene.enabled = true;
             Test.GetType().GetMethod("SetCars",Hidden).Invoke(Test,new object[] { cars });
             const int warm = 60, count = 300;
+            int triangles = int.MaxValue;
             var draws = new double[count]; var cpu = new double[count]; var gpu = new double[count];
             var timing = new FrameTiming[1];
             for (int i = -warm; i < count; i++)
@@ -211,9 +230,11 @@ public static class UnityCapture
                 FrameTimingManager.CaptureFrameTimings();
                 if (i < 0 || FrameTimingManager.GetLatestTimings(1,timing) == 0) continue;
                 draws[i] = UnityEditor.UnityStats.drawCalls;
+                triangles = Math.Min(triangles,UnityEditor.UnityStats.triangles);
                 cpu[i] = timing[0].cpuMainThreadFrameTime + timing[0].cpuRenderThreadFrameTime;
                 gpu[i] = timing[0].gpuFrameTime;
             }
+            if (triangles < 10000) throw new InvalidOperationException($"Only {triangles} triangles: the circuit was not drawn");
             string At(double[] all, double share) => all.OrderBy(v => v).ElementAt((int)(share*(count-1))).ToString("0.00",System.Globalization.CultureInfo.InvariantCulture);
             return $"{{\"cars\":{cars},\"draws\":{At(draws,.5)},\"drawsMax\":{At(draws,1)},\"cpuMs\":{At(cpu,.5)},\"cpuP95\":{At(cpu,.95)},\"gpuMs\":{At(gpu,.5)},\"gpuP95\":{At(gpu,.95)}}}";
         }
@@ -250,6 +271,7 @@ public static class UnityCapture
                 .Select(r => r.name + " / " + r.sharedMaterial.name + ": " + r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0) / 3).ToArray(),
             cars = Enumerable.Range(1,4).Count(i => Scene.transform.Find("Roadster " + i).gameObject.activeSelf),
             line = Field<RouteLine>("_route").Points > 1,
+            ghost = Scene.transform.Find("Ghost") is { } ghost && ghost.gameObject.activeSelf,
         });
     }
 }

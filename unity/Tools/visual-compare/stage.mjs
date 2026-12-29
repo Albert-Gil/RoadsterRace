@@ -31,7 +31,7 @@ export function moments(race, tick, staged = [], thrustSeconds = .7) {
       out.steering.push(turn(at('yaw', a, 1000), at('yaw', b, 1000)) * 60 / (b - a));
       out.acceleration.push((speed(b) - speed(a)) * 60 / (b - a));
       out.hopAge.push(hop && y > .01 ? Math.max(.001, (t - hop.tick) / 60) : 0);
-      out.thrust.push(presses.some(p => p.ability === 'thrust' && p.tick <= t && t < p.tick + thrustSeconds * 60) ? 1 : 0);
+      out.thrust.push(extra.thrust || presses.some(p => p.ability === 'thrust' && p.tick <= t && t < p.tick + thrustSeconds * 60) ? 1 : 0);
       out.sand.push(extra.sand ?? 0); out.drift.push(extra.drift ? 1 : 0);
     }
     return out;
@@ -66,14 +66,18 @@ export async function stage(view) {
   if (view.phase === 'scenery') return null;
   const { race, strokes, route } = await recorded();
   if (view.phase === 'drawing') return { cars: [], stroke: strokes.slice(0, Math.round(strokes.length * (view.drawn ?? 1))), route: [], start: 0 };
-  const cars = moments(race, view.tick, view.staged);
-  return { cars, stroke: [], route, start: Math.max(0, view.tick / 60 - leadIn) };
+  const cars = moments(race, view.tick, view.staged).slice(0, view.cars ?? 4);
+  // The ghost stands where a recorded car was `ticks` later or earlier.
+  const last = key => moments(race, view.tick + view.ghost.ticks)[view.ghost.car][key].at(-1);
+  const ghost = view.ghost ? { x: last('x'), y: last('y'), z: last('z'), heading: last('heading') } : null;
+  return { cars, ghost, stroke: [], route, start: Math.max(0, view.tick / 60 - leadIn) };
 }
 
 /** The same moment for Unity's JsonUtility, which reads plain arrays only: `car_x` holds every tick of car 1, then car 2, … */
 export function flat(moment) {
   if (!moment) return { cars: 0, ticks: 0 };
   const out = { cars: moment.cars.length, ticks: moment.cars[0]?.x.length ?? 0, start: moment.start };
+  if (moment.ghost) out.ghost = ['x', 'y', 'z', 'heading'].map(key => moment.ghost[key]);
   for (const key of Object.keys(moment.cars[0] ?? {})) out['car_' + key] = moment.cars.flatMap(c => c[key]);
   for (const [name, keys] of [['stroke', ['x', 'z', 'time']], ['route', ['x', 'z', 'speed']]]) for (const key of keys) out[`${name}_${key}`] = moment[name].map(p => p[key]);
   return out;

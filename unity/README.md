@@ -163,7 +163,7 @@ Get-ChildItem artifacts\visual-compare\after\*-pair.png                         
 ```
 
 It opens the Unity Editor and closes it again. If the project is already open it uses that Editor and leaves it open, but refuses when Play Mode is running
-or the scene has unsaved changes. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
+or the scene has unsaved changes. It first loads files that changed on disk. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
 
 - **Phases.** `scenery` shows the empty circuit. `drawing` and `racing` add the cars, route lines and effects of one moment (`tick`) of the recorded
   race, the same in both games. [`stage.mjs`](Tools/visual-compare/stage.mjs) prepares it. Unity shows it in the test scene, without buttons and panels.
@@ -172,6 +172,7 @@ or the scene has unsaved changes. `VenueScene` circuits other than Newport need 
 - **Time.** Everything stands still at second 0, so that both games match. `--moments` adds Unity pictures of later seconds.
 - **Cost.** `UnityCapture.Cost(request, cars, whole)` runs in Play Mode and gives draw calls and CPU and GPU milliseconds of a view: median and 95th percentile.
   `whole` draws every pixel, as the measurements before `08b457a` did.
+- **Ghost.** `"cars": 1, "ghost": { "car": 0, "ticks": -34 }` in a `racing` view adds the Time Trial ghost where that recorded car was 34 ticks earlier.
 
 ## NET-02.3.2 full-corpus run
 

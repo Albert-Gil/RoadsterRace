@@ -18,6 +18,7 @@ export function readViews(text) {
     if (v.width % 6 || v.height % 6) throw Error(`${v.name}: the size must divide by 6, so that both renderers use whole pixels`);
     if (!phases.includes(v.phase)) throw Error(`${v.name}: unknown phase ${v.phase}`);
     if (v.phase === 'racing' && !(Number.isInteger(v.tick) && v.tick >= 0)) throw Error(`${v.name}: a racing view needs a tick of the recorded race`);
+    if (v.ghost && v.phase !== 'racing') throw Error(`${v.name}: a ghost needs a racing view`);
     // The recorded race and line (stage.mjs) are Newport's.
     if (v.phase !== 'scenery' && v.circuit !== 'coastal-launch') throw Error(`${v.name}: only Newport has a recorded ${v.phase} moment`);
   }
@@ -26,8 +27,8 @@ export function readViews(text) {
 
 const far = (a, b, limit) => !Array.isArray(a) || a.length !== b.length || a.some((v, i) => !(Math.abs(v - b[i]) <= limit));
 
-/** Cars in the picture: the recorded race has four. */
-export const carsIn = view => view.phase === 'racing' ? 4 : 0;
+/** Cars in the picture: the recorded race has four, a Time Trial one. */
+export const carsIn = view => view.phase === 'racing' ? view.cars ?? 4 : 0;
 
 /** What is wrong with one picture, compared with the view that was asked for. */
 export function checkPicture(view, seen) {
@@ -35,6 +36,7 @@ export function checkPicture(view, seen) {
   if (seen.circuit !== view.circuit) problems.push(`circuit is ${seen.circuit}, not ${view.circuit}`);
   if (seen.tier !== view.tier) problems.push(`tier is ${seen.tier}, not ${view.tier}`);
   if (seen.width !== view.width || seen.height !== view.height) problems.push(`size is ${seen.width}x${seen.height}, not ${view.width}x${view.height}`);
+  if (!!seen.ghost !== !!view.ghost) problems.push(`the ghost is ${seen.ghost ? '' : 'not '}in the picture`);
   if (far(seen.eye, view.eye, .01)) problems.push(`camera is at ${seen.eye}, not ${view.eye}`);
   if (far(seen.forward, direction(view), .0005)) problems.push(`camera looks along ${seen.forward}, not ${direction(view)}`);
   if (!(Math.abs(seen.fov - view.fov) <= .0005)) problems.push(`field of view is ${seen.fov}, not ${view.fov}`);

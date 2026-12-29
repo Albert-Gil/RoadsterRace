@@ -57,6 +57,24 @@
       "eye": [-13.5, 5.5, -21.5], "target": [-24.5, 0.5, -35.8]
     },
     {
+      "circuit": "coastal-launch", "name": "newport-ghost", "phase": "racing", "tick": 102, "cars": 1, "ghost": { "car": 3, "ticks": 0 },
+      "about": "Time Trial from the race camera: the silver car with the ghost beside it",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [57.17, 152.62, -35], "target": [-14, 0, -35]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-ghost-low", "phase": "racing", "tick": 102, "tier": "Low", "cars": 1, "ghost": { "car": 3, "ticks": 0 },
+      "about": "The same moment at Low",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [57.17, 152.62, -35], "target": [-14, 0, -35]
+    },
+    {
+      "circuit": "coastal-launch", "name": "newport-ghost-vapour", "phase": "racing", "tick": 102, "cars": 1, "ghost": { "car": 0, "ticks": -34 }, "staged": [{ "car": 0, "thrust": true }],
+      "about": "The ghost close behind the silver car, in its thrust vapour: the hardest case",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [10, 15, -54], "target": [-15, 0, -36]
+    },
+    {
       "circuit": "snowy-tahoe", "name": "tahoe-course", "phase": "scenery",
       "about": "Whole course in portrait: the U1.5 camera. Shows that Tahoe does not change",
       "width": 1284, "height": 2778, "fov": 0.3,

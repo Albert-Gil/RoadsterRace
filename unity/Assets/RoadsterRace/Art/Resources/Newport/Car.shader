@@ -48,6 +48,8 @@ Shader "RoadsterRace/Car"
         Pass
         {
             Tags { "LightMode"="UniversalForward" }
+            // The ghost car (Ghost.shader) is never drawn over a real car.
+            Stencil { Ref 8 WriteMask 8 Comp Always Pass Replace }
             Cull Off
             HLSLPROGRAM
             #pragma target 3.5

@@ -81,11 +81,12 @@ async function captureWeb() {
         camera.computeWorldMatrix(true);
       }, view);
       const moment = await stage(view);
-      if (moment) await page.evaluate(({ cars, stroke, route, start, paints }) => {
+      if (moment) await page.evaluate(({ cars, ghost, stroke, route, start, paints }) => {
         const world = window.__roadster.getWorld();
         world.setPlayers(Math.max(1, cars.length));
         world.setDriverPaints(paints);
         world.showVehicles(null, cars.length);
+        if (ghost) world.setGhost({ t: 0, thrust: false, ...ghost });
         if (stroke.length) world.drawLine(stroke);
         if (route.length) world.drawRaceLines([{ points: route.map(p => ({ x: p.x, z: p.z, desiredSpeed: p.speed })) }]);
         cars.forEach((car, i) => {
@@ -104,7 +105,7 @@ async function captureWeb() {
         const world = window.__roadster.getWorld(), { camera, scene } = world, canvas = world.canvas;
         return { circuit: world.track.id, tier: world.graphicsLevel, eye: camera.position.asArray(), forward: camera.getForwardRay().direction.asArray(),
           fov: camera.fov, renderWidth: canvas.width, renderHeight: canvas.height, frame: scene.getFrameId(),
-          cars: world.vehicles.filter(v => v.root.isEnabled()).length, line: world.visibleRouteCount > 0,
+          cars: world.vehicles.filter(v => v.root.isEnabled()).length, line: world.visibleRouteCount > 0, ghost: !!scene.getMeshByName('best-lap-body')?.isEnabled(),
           still: matchMedia('(prefers-reduced-motion: reduce)').matches,
           scenery: scene.meshes.filter(m => m.isEnabled() && m.isVisible && m.getTotalVertices() && !outside.some(p => p.test(m.name))).map(m => `${m.name} / ${m.material.name}: ${m.getTotalIndices() / 3}`),
           meshes: scene.meshes.filter(m => m.isEnabled() && m.isVisible && m.getTotalVertices()).length };
@@ -155,6 +156,15 @@ async function captureUnity() {
   try {
     const mode = find(unity(['command', 'editor', 'status']), 'playMode');
     if (mode !== 'stopped') throw Error(`The Editor is ${mode}. Leave Play Mode first: that session is not this tool's`);
+    // An Editor that was open already does not load files changed on disk by itself: the pictures would show the old ones.
+    unity(['command', 'asset', 'refresh']);
+    for (const end = Date.now() + 300000; ;) {
+      const code = unity(['command', 'script', 'recompile_status'], { allow: true });   // no answer while the code reloads
+      if (find(code, 'compilationFailed') === true || find(code, 'failed') === true) throw Error('The Unity code does not compile: ' + JSON.stringify(find(code, 'errors')));
+      if (['idle', 'completed', 'up_to_date'].includes(find(code, 'status'))) break;
+      if (Date.now() > end) throw Error('Unity did not finish loading the changed files');
+      await new Promise(done => setTimeout(done, 1000));
+    }
     script('Open');
     playing = true;
     unity(['command', 'editor.playmode', 'start']);
