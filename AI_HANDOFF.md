@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| ChatGPT (PM) | 2026-12-29 | Owner playtest feedback registration (one-off Q233 exception) | docs/plans/pending/unity-u3-delivery.md, docs/plans/PROGRESS.md, docs/plans/DECISIONS.md, docs/OPEN_ISSUES.md, AI_HANDOFF.md |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,13 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — ChatGPT (PM) — Owner playtest feedback registration
+
+- **Commits.** Claim `b29a432f` on `99aa1917`, registration `bedf09f9`, then this release. Documentation only, `[skip ci]`; no game, Pages, Render or iPhone build changes. CLI git/gh unavailable for remote writes (TLS error and no gh login); published each commit via GitHub Git data API with expected-head, non-force fast-forward updates.
+- **Completed.** Five owner observations registered as [U3.3.12 to U3.3.15](docs/plans/pending/unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315) (suggested priorities and exit gates), [OI-31 and OI-32](docs/OPEN_ISSUES.md), linked from the [playtest backlog](docs/plans/PROGRESS.md#playtest-backlog-status). Q281 records the owner's one-off authorization to publish despite Q233; no continuing exception. No queue or approved code changes; exact build/device evidence still pending.
+- **Checks.** Read current working agreement, PM role, U3 plan, issues and routing; loaded `unity:using-unity` for task skill routing; checked free IDs, new links and exact contents of all four records against published main. No code/build/device test run (documentation registration only).
+- **Next action.** Owner completes [U3.2.10, session B](unity/README.md#owner-iphone-session-b-u3210); Claude Code records evidence and PM allocates feedback corrections before C if approved. Q280 and existing quality gates remain unchanged.
 
 ### 2026-12-28 — Codex (Reviewer) — NET-03.1.7 · Server review, round 2
 
