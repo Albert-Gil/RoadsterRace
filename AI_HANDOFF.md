@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-29 | U3.3.16 (stall test, OI-25), then U3.3.17 (iPhone memory OI-33, long frames, touch to ink); session B references. Approved by the owner 2026-12-29 | `unity/Assets/RoadsterRace/`: `Tests/PlayMode/` `RaceFlowPlayTests.cs`, `DiagnosticsRecorderTests.cs`, `SoloRacePlayTests.cs`, one new test file; `Tests/EditMode/DiagnosticsExportTests.cs`; `Runtime/Diagnostics/**`, `Runtime/App/**`, `Runtime/BootstrapInfo.cs`. `unity/Tools/`: one new probe. `unity/README.md`, `docs/unity/PARITY_MATRIX.md` (session B line only), `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `AI_HANDOFF.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,21 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (Unity) — The stall test's pause is named; the next export names long frames; the iPhone memory goes back
+
+- **Commits.** Claim `ded6d372` on `fc3d4bf0`; `d3a035f3` (U3.3.16); `df26bc0c` and `b2c38f7b` (U3.3.17); `07e19131` records; then this release (all `[skip ci]`).
+- **U3.3.16, Editor on the owner's PC** ([record](docs/plans/pending/unity-u3-evidence.md#16-the-pause-of-the-stall-test-oi-25)). About every ten seconds, a lock in the Windows graphics kernel holds everything that hands work to the NVIDIA card. A small program without Unity gets the same pauses; the Intel graphics do not. The test leaves out this wait by its Windows name and lists it. Limit still 16.7 ms; five planted stops of 150 ms still count in full.
+- **Not known.** Which program or timer sets the lock off. The runs without `ControlCenter.exe` were not made. If the app itself caused this lock, the test would leave that out too, but list it.
+- **U3.3.17, memory (OI-33): not solved, back to the PM and the owner** ([figures](docs/plans/pending/unity-u3-evidence.md#17-memory-at-medium-oi-33)). A change from High leaves nothing behind. Three Newport textures are stored uncompressed, 22 MiB instead of 8. Calculated Medium after a fix: 396 to 405 MiB against 400.
+- **U3.3.17, long frames and strokes** ([record](docs/plans/pending/unity-u3-evidence.md#17-long-frames-and-strokes)). The next export names what the app did in every frame over 100 ms, adds Unity's memory counters for each run, and holds the strokes of the drawing screen, which never reached it before. What took the time in session B's ten frames is still unknown.
+- **iPhone evidence.** None new. The iPhone figures come from session B; the new export has only run in the Editor.
+- **Checks run on `b2c38f7b`, Editor.** EditMode 212 of 212; three full PlayMode runs in a row, 105 of 105 each. The driver's pause came in two of them and was kept apart by name. Links and anchors, `git diff --check`. **Failed before that:** all three full PlayMode runs on `df26bc0c`, 103 of 104, in one new test of this turn; [cause and fix](docs/plans/pending/unity-u3-evidence.md#checks-on-b2c38f7b). **Not run:** iPhone, iOS export, .NET, `test_hybrid.py`, `pnpm`, browser, duel, legacy (nothing they read changed).
+- **For the PM.** (1) Close U3.3.16; decide on U3.3.17, whose 400 MiB is not shown. (2) Give Graphics the three textures (`newport-island.png`, `asphalt-v1.png`, `coastal-embankment-v1.png`), best before U3.4.1 bakes more circuits. (3) Give UX/UI seven menu pictures with the same fault; none is loaded in a race. (4) `unity/README.md` and the parity matrix now say that session B is closed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-25 (iPhone part, until session C), OI-28, OI-29, OI-31 to OI-33; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.4.8 and U3.3.8, then U3.4.1: `claude --agent graphics --model opus --effort xhigh`.
 
 ### 2026-12-29 — Claude Code (PM) — iPhone session B is closed; Graphics may start
 
