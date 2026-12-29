@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-29 | – | – |
+| Claude Code (Unity) | 2026-12-29 | Row 1: U3.3.18 (crash on closing, OI-34), then U3.3.7 (connect the modes), U3.3.14 (closed lap, OI-32) and U3.3.15 (finished cars, OI-31). Approved by the owner 2026-12-29, with connection-only edits in `UiHost.cs` (Q292) | `unity/Assets/RoadsterRace/`: `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Runtime/Camera/CourseCamera.cs`, `Runtime/UI/UiHost.cs` (connections only), `Game/Drawing/**`, `Game/Tournament/**`, `Tests/PlayMode/**`, `Tests/EditMode/**`. `dotnet/RoadsterRace.Game.Tests/**`. `docs/plans/pending/` `unity-u3-evidence.md` and `unity-u3-delivery.md` (exception line only), `docs/plans/DECISIONS.md` (Q292), `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md` (084, 092), `unity/README.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
