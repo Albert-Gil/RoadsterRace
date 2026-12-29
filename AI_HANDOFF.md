@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-29 | Record the owner's verdict on Fleet and LAX (Q287) | `AI_HANDOFF.md`, `docs/plans/**` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,16 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (PM) — The owner accepts the look of San Diego Fleet and LAX
+
+- **Commits.** Claim `aad34764` on `6eaa8546`; `66dd3c29` records; then this release (all `[skip ci]`).
+- **Owner decision Q287** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): yes. U3.4.1 is [closed](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10). **Not shown yet:** both circuits on an iPhone (session C) and a race started from the app's own screens (U3.4.4). No owner question is open; next free number: Q292.
+- **Queue.** Same six rows and order. Build C (row 4) and U3.4.2 (row 5) no longer wait for the owner's verdict. The entry below was written before it.
+- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only; nothing the web checks read changed).
+- **Skills used.** None new. **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** As in the entry below.
+- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.18, then U3.3.7 with U3.3.14 and U3.3.15: `claude --agent unity --model opus --effort xhigh`.
 
 ### 2026-12-29 — Claude Code (PM) — Finished U3 items closed; the closing crash and the uncompressed pictures are queued
 
