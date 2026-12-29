@@ -914,7 +914,9 @@ A temporary probe asked Mono itself how much the clean-up thread allocates, and 
 - `test_hybrid.py`: 54 of 54, 49 before. The new tests build throwaway certificates and connect in memory, because the antivirus program on this PC signs even local connections again.
 - **Six planted faults, all caught:** expired authorities kept, name check off, no certificate check, any answer accepted, empty list falls back, answer text printed.
 - With the real Windows store, 94 of 112 authorities remain. Two anonymous reads from Claude Code's shell got 404 from both hosts.
-- **Still open: the owner's text-file probe from his own window, without the local helper.** OI-30 stays until it passes.
+- **The owner's text-file probe, 2026-12-29 on `df9a4f47`, from his own window and without the local helper: the certificate part passed, the probe did not.** Both hosts answered 404. Then GitHub accepted [run 52481815658](https://github.com/Albert-Gil/RoadsterRace/actions/runs/52481815658) (08:28 UTC) but created no job in ten minutes, and the probe ended with `FAIL stage=exchange-cleanup exit=1`, because the run did not end. The draft was deleted and there are no exchange artifacts.
+- **Probably a fault at GitHub, not proven.** With the owner's approval a cancel and a force-cancel were sent. GitHub refused both (HTTP 409, "has not been queued yet"), although it lists the run as queued. No other run was active, the workflow file is unchanged since the runs that passed, and GitHub reported no outage.
+- **Still open: one complete pass of this probe.** OI-30 stays until then.
 
 ### Checks on `307e7f7f`
 
