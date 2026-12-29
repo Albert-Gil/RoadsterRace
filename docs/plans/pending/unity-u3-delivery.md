@@ -79,6 +79,7 @@ Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
 **Named exceptions for the fixes of U3.2.8.b only (Q264 A, 2026-12-27):** UX/UI in its turn .1 to .5: `Tests/PlayMode/` `RacePlayTests.cs`, `UiPlay.cs`, `SoloRacePlayTests.cs` and `MenuPlayTests.cs`. Unity in its turn .6 to .12: `Rehearse` in `Runtime/UI/UiHost.cs`, only to remove the text allocations of B4, without a change of layout or look.
 **Named exceptions for the follow-ups only (Q269 A, 2026-12-27):** UX/UI for U3.2.8.b.13: `Tests/PlayMode/SoloRacePlayTests.cs` and `UiPlay.cs`. For U3.2.8.b.14: `Tests/EditMode/CarLookTests.cs`, by Unity since Q274 A (Graphics before).
 **Named exception for the Unity role, in U3.3.14 only (Q284 A, 2026-12-29):** the call in `Runtime/UI/UiHost.cs` that hands the drawn line to the scene. No change of layout or look.
+**Named exception for the Unity role, in the turn of U3.3.7 only (Q292, 2026-12-29):** connections in `Runtime/UI/UiHost.cs` for the shared camera, the tutorial's freeze and the closed lap. No change of layout or look.
 **Named exceptions for Graphics, in the U3.2.4 turn only (Q236 A), only to connect the new visuals:** `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/CourseView.cs` (sky), `Runtime/RoadsterRace.Runtime.asmdef` if post effects need it, and matching tests in `Tests/**`.
 The rest of `Core/**` is closed in U3. A fault found there returns to Netcode with its fixture ID.
 

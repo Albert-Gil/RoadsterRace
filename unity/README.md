@@ -61,9 +61,9 @@ A race with presses from people. The [app's screens](#app-screens-u325-u326) sta
 | `Core/Host/RaceSession.cs` | Countdown, race, pause and results on the 60 Hz clock, with the live places (`Standings`), which are made with the race on the worker. `Press(seat, ability)` is for a pad and counts for the next tick; `Press(tick, seat, ability)` is for a recording. A pause drops a pad press that has not reached a tick, as on the web; Resume starts a full new countdown |
 | `Core/Host/RaceWorker.cs` | One background thread that compiles a line, plans the CPU drivers and builds the race, also for Restart. A `RouteCompiler` must stay on this thread; `TrackQueries` can be shared because it never changes |
 | `Core/Host/RacePlan.cs` | `RaceSetup` is what the players chose and drew; `RacePlan` has every route compiled, and Restart uses it again |
-| `Runtime/App/RaceRunner.cs` | Connects the session to the phase machine. The screen that asked for a race stays until it is ready; leaving that screen cancels it. An interruption of the app pauses the race |
-| `Runtime/App/RacePads.cs` | Thrust and Hop. Each finger keeps its own pad until it lifts; every touch counts once. `Place` says where a pad is, `Held` whether a finger is on it. The UI framework never sees these touches |
-| `Runtime/App/RaceView.cs` | Moves the cars and their effects with the race, between two ticks |
+| `Runtime/App/RaceRunner.cs` | Connects the session to the phase machine. The screen that asked for a race stays until it is ready; leaving that screen cancels it. An interruption of the app pauses the race. It also does what belongs to the mode (U3.3.7): `Trial` with the ghost and the best lap, `Lesson` with the tutorial's freeze (phase Coaching), and `Tour`, whose round it stores in the frame of the finish. [What a screen calls](../docs/plans/pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars) |
+| `Runtime/App/RacePads.cs` | Thrust and Hop of one seat; `RaceRunner.PadsOf(seat)` has them for each person. Each finger keeps its own pad until it lifts; every touch counts once. `Place` says where a pad is, `Held` whether a finger is on it. The UI framework never sees these touches |
+| `Runtime/App/RaceView.cs` | Moves the cars, the ghost and the effects with the race, between two ticks. A car is hidden while it waits to be put back and once it has finished |
 
 **For code that uses it:**
 

@@ -23,6 +23,10 @@ pause after a frame of more than 0.5 s, because iOS reports interruptions itself
 **Native progress on the error screen (U3.2.8.b.5 and .12, 2026-12-27).** PAR-038 is done: "Try again" leads to Home, and a full race follows.
 Checked in the Editor only ([evidence](../plans/pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)).
 
+**Native progress on ghosts and the camera (U3.3.7, 2026-12-29).** PAR-084 and PAR-092 work in the app on Newport: the ghost of the best lap,
+and the camera for one player and for several on one device. Checked in the Editor only; no screen starts these modes before U3.3.4
+([evidence](../plans/pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)).
+
 ## How to read this
 
 Target values:

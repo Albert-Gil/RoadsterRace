@@ -1150,3 +1150,84 @@ All on the code of `84012669`, this PC. The bake checks, tool tests and EditMode
 So this turn's changes probably set it off, perhaps through the changed shaders. **Not proven.** The cache is `%LOCALAPPDATA%\Temp\Albert Gil\Roadster Race U1\dx12_editor_pso_cache_lib.bin`; all copies of the project share it. A full run with a new cache was started to see whether an outdated file is the cause, but the system stopped it when the PC ran out of memory. **Why it matters:** `export_ios.py` stops when `unity test` ends with an error, so the crash can stop the export of iPhone build C. The iPhone does not use Direct3D.
 
 **Added by the PM, 2026-12-29.** Read in the two crash dumps (16:41 and 17:07) and the script; no new run. Both crashed runs were started without `-nographics`, so they used Direct3D. `export_ios.py` starts both test runs and the export with `-nographics`, and the logs of earlier exports show Unity's empty graphics device ("Forcing GfxDevice: Null"). **So the crash probably cannot stop the export; not proven.** U3.3.18 shows it with one full run. The Editor's cache file is no longer in its folder, so the next normal run starts with a new one. The dumps hold a Unity access token: do not share them.
+
+## U3.3.18, U3.3.7, U3.3.14 and U3.3.15 The closing crash, the modes in the app, the closed lap and finished cars
+
+2026-12-29, Claude Code (Unity): `6ab9c609` (.18); `3d46ac19`, `25744c4b` and `726aab07` (.7); `45b4d5cd` (.14); `0319f3be` (.15). **Everything ran in the Editor on the owner's PC; nothing here ran on an iPhone.**
+
+### .18 Unity's crash on closing (OI-34)
+
+The test steps of the export, on a clean copy of `13f1cc4d`, the version before this turn. There was no pipeline cache file at the start.
+
+| Run | Tests | Unity closed |
+| --- | --- | --- |
+| EditMode, `-nographics` | 229 of 229 | Without a crash |
+| Full PlayMode, `-nographics`, as the export starts it | **101 of 105** | Without a crash, but `unity test` ends with an error because tests failed |
+| Full PlayMode with the graphics card, new cache | 105 of 105 | Without a crash, exit code 0; the new cache was saved |
+| **After the fixes, final code: full PlayMode, `-nographics`** | **119 of 119** | Without a crash, exit code 0 |
+| Final code: full PlayMode with the graphics card, the cache already there | 119 of 119 | Without a crash, exit code 0 |
+
+- **The crash does not reach the export:** no crash in two full runs without a graphics card, and that code path has no Direct3D.
+- **An outdated cache file was probably the cause of the crash.** With a new one it did not come back in two full runs. Not proven: the old file is gone.
+- **Found on the way: the export of build C would have stopped anyway.** Its last run was before the tests of 29 December. Three of them need a graphics card, which `-nographics` takes away (`AStopOfTheAppIsNeverKeptApart(Graphics)`, `EveryStrokeOfTheDrawingScreenIsInTheExport`, `TheExportNamesWhatTheAppDidInALongFrame`). They now work without one. Nothing is skipped.
+- **The fourth is the stall test of OI-25.** In the full run 20.7 and 23.8 ms, while Claude Code was compiling on the same PC. Alone on a quiet PC it failed again, once with 207.5 ms, in which the main thread did not run for 207 ms. A temporary test then recorded what the main thread waits for: in about nine minutes one stop, 549 ms, **waiting for a kernel resource in Windows' `NtUserPeekMessage`**. No collection and no code of the app was involved. That is the kind of wait of [U3.3.16](#16-the-pause-of-the-stall-test-oi-25), in another call, because Unity hands nothing to the card here. `GraphicsLock` now also knows this one call by name. The limit is still 16.7 ms, and all planted stops still count in full. **Open:** which program holds the lock, and that the 207.5 ms were the same wait (its call was not recorded).
+- **The approved plan said "no code" for .18.** Three test files changed all the same; the owner approved that afterwards, on the same day (Q292): `GraphicsLock.cs`, `RaceFlowPlayTests.cs` and `SoloRacePlayTests.cs`. No app file, and `export_ios.py` is unchanged.
+- **Time limit of the export:** it stops PlayMode after 1,800 s. The full run without a graphics card took 1,327 s before this turn and 1,630 s now. **The tests of U3.3.4 will need more; the limit in `export_ios.py` has to rise before build C.**
+- The memory guard of Claude Code stopped the script around the normal run at 18:57. Unity itself went on; its result file and exit code were read. None of the first three runs was repeated or left out.
+
+### .7 The modes in the running app
+
+| Gate | Result |
+| --- | --- |
+| One PlayMode test per mode, through the phases of the running app | `ModePlayTests`: Time Trial, multiplayer, tournament, tutorial. The laps are drawn with a finger and the presses are touches on the pads |
+| Stored races of 2, 3 and 4 people through the pads of all seats | `2p-1l`, `2p-1l-hazard`, `3p-1l`, `4p-1l` and `4p-2l` of Newport: every tick hash and finish time. Up to **eight fingers** at once |
+| A round counts exactly once | It is stored in the frame of the finish. The app is sent to the background in that same frame, and a second count is refused. An unfinished round is not stored. A counted round cannot be restarted |
+| The tutorial | Freezes at both prompts at the same tick as without an app; page and camera stand still; the other ability does nothing; a pause in the freeze comes back to the same question; no lap, tour, medal or challenge file |
+| The ghost on, off, and without storage | The same hashes in all three |
+| Nothing is written while racing | The lap file appears only at the pause or the finish, and the tour file does not change during a race |
+| **0 bytes per racing frame** | Time Trial with ghost and a new best lap (2,567 frames), four people in a tour round with all pads held (1,061), tutorial (1,196), Solo Race with and without the screen reader (3,707 each): 0 bytes |
+| Several people, one camera | From the first second on, every car that still races is in the picture in every frame, also for 177 frames after player 1 is home |
+| Solo Race unchanged | Full EditMode and PlayMode, 80 of 80 races ([below](#checks-on-726aab07)) |
+
+- **Planted faults:** a wrong seat, any ability accepted by the tutorial, the ghost setting ignored, and the lap stored while racing. All four were caught.
+- **Once per start of the app,** Unity's UI creates a list at the first change of lap: 462 bytes in the Editor, more than half of it a check that exists only there. As in the test of Solo Race, the measured race follows one that has already been through this.
+- **One test of Solo Race changed.** `AFinishRightBeforeTheResultsLeavesNoGlide` used the lines of two people. There the camera now stays until the last one is home, as on the web, so the test runs a recorded race of one person with CPU drivers.
+- **`UiHost.cs` has connections only (Q292):** the shared camera, the tutorial's freeze and no change of the graphics step during it. No layout or look.
+
+**What U3.3.4 calls.** Nothing on screen starts these modes yet.
+
+| For | Call |
+| --- | --- |
+| Drawing in turn and the ready vote | `DrawingTurns`: `Accept(line)` gives the next phase, `Ready(seat)`, `Race(track, laps, mode, difficulty, seed, tour)` builds the race |
+| Start and restart | `Race.Start(setup, mode)`. `Race.Restart()` is false for a counted round |
+| Pads | `Race.PadsOf(seat).Place(ability, square)` for every person. `RacePage` places only seat 0 |
+| Time Trial | `Race.Trial`: `Best`, `NewBest`, `ShowGhost`; `Race.Laps` for the best lap in setup |
+| Tournament | `Race.Tour`: `Saved`, `WouldReplace`, `Start`, `Resume`, `BeginRound`, `Replay`, `AsksBeforeLeaving`, `Leave`, `Discard`, `Incompatible`, `SaveFailed`. **The round is stored by the app; a screen never calls `Commit`** |
+| Tutorial | `TutorialRun.Race(track, line)` with `GameMode.Tutorial`; `Race.Lesson.Awaiting` and `.Progress` in phase Coaching. The race page stays |
+
+Still missing, and part of U3.3.4: pages for Handoff, TourIntro and TutorialIntro (empty now); names and paints of several people (`UiHost.Racers` is player 1 with CPU drivers); a start other than Solo Race on the ready page; loading the circuit when the tutorial is opened from Home (it is loaded at Setup only); the pads for VoiceOver during the freeze; `Tour.Leave()` before any other race. When the results open, the camera goes to the whole course at once, as it did before.
+
+### .14 The closed lap (OI-32)
+
+As soon as a lap is accepted, the drawing and the preview show the step that closes it, in the whole-lap and in the sector drawing. Undo takes it away and gives back the line before. A lap that is not accepted shows nothing of it. A lap that crossed the line itself keeps the drawn line, with its overshoot, and gets no step.
+
+Only what is shown changed: `DrawingSession.Shown` is the drawn line plus that step. The raw line, the tolerances, the pace, the validation and `Core/**` are the same. Four new .NET cases and two PlayMode cases; three of the four and both of the two failed before the change.
+
+### .15 Finished cars (OI-31)
+
+A car disappears in the frame of its last finish, not at the end of an earlier lap; the player's own too, also when it is the only one. In the stored race `4p-2l`, run twice with a restart between: every frame checked, 335 frames with a car at home and others racing, all hashes and finish times as recorded, and all four cars back at the start. The test failed before the change.
+
+**The camera does not jump:** it eases over to the cars that are left with the web's own formula. In the frame of a finish it moves 2.7% of its height at most; at once it would be 17%.
+
+### Checks on `726aab07`
+
+| Check | Result |
+| --- | --- |
+| EditMode, `-nographics` | 230 of 230, none skipped |
+| Full PlayMode, `-nographics` | **119 of 119** |
+| Full PlayMode with the graphics card | 119 of 119 |
+| 80 recorded races | 80 of 80, no divergence |
+| .NET, all projects | 386 passed, 1 skipped as before (Core 95, Game 95, Room 196) |
+| `git diff --check` | Clean |
+
+**Not run:** iPhone (session C), VoiceOver, iOS export; `pnpm`, browser, duel and legacy checks, because nothing they read changed.
