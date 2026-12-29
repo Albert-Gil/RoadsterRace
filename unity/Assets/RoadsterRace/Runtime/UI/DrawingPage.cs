@@ -13,11 +13,11 @@ namespace RoadsterRace.Runtime.UI
 {
     /// <summary>
     /// UX-14.1: drawing the line, and its preview. The circuit fills the screen; the rail holds the driver's number and the tools. The
-    /// tools for drawing by sector stand on the opposite side, where the race has its times.
+    /// tools for drawing by sector stand on the opposite side, where the race has its times; the choice before the first line is in the rail.
     /// </summary>
     public sealed class DrawingPage : Page
     {
-        private VisualElement _marks, _notice, _tools;
+        private VisualElement _marks, _notice;
         private string _shown;
         private bool Preview => App.Phase == GamePhase.Preview;
         private DrawingTurn Turn => App.Drawing;
@@ -42,7 +42,7 @@ namespace RoadsterRace.Runtime.UI
             if (!land) _notice.Place(0,null,0,76);
             else
             {
-                if (Preview) _notice.Place(0,null,null,0); else _notice.Place(Turn?.Sectors != null ? 90 : 0,0,null,null);
+                if (Preview) _notice.Place(0,null,null,0); else _notice.Place(Turn?.Sectors is { Overview: false } ? 90 : 0,0,null,null);
                 _notice.style.width = 330;
             }
             Tell();
@@ -53,23 +53,25 @@ namespace RoadsterRace.Runtime.UI
             var paint = App.Racers[0].Paint;
             Chip(rail,1,paint,42,36,24);
             var tools = Tools(rail,!land);
-            if (Preview) Tool(tools,"flag","Race","Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
-            Tool(tools,"restart","Redraw",Preview ? "Redraw" : "Start again",App.BeginDrawing);
+            var view = Turn?.Sectors;
+            if (view is { Overview: true })
+            {
+                Tool(tools,"draw","Sectors","Start sector 1",Turn.StartSectors,true,null,land ? 78 : 92,16);
+                Tool(tools,"lap","Whole lap","Draw whole circuit",Turn.ChooseWhole,false,null,land ? 78 : 70);
+            }
+            else
+            {
+                if (Preview) Tool(tools,"flag","Race","Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
+                Tool(tools,"restart","Redraw",Preview ? "Redraw" : "Start again",App.BeginDrawing);
+            }
             Tool(tools,"setup","Setup","Race setup",App.GoSetup);
             Tool(tools,"home","Home","Home",App.GoHome);
 
-            _tools = Box(Safe);
-            if (land) _tools.Place(0,0,null,0); else _tools.Place(0,0,0,null);
-            _tools.Centred();
-            var view = Turn?.Sectors;
-            if (!view.HasValue) return;
-            var sectors = Tools(_tools,!land);
-            if (view.Value.Overview)
-            {
-                Tool(sectors,"draw","Sectors","Start sector 1",Turn.StartSectors,true,null,70);
-                Tool(sectors,"lap","Whole lap","Draw whole circuit",Turn.ChooseWhole,false,null,70);
-                return;
-            }
+            if (!view.HasValue || view.Value.Overview) return;
+            var place = Box(Safe);
+            if (land) place.Place(0,0,null,0); else place.Place(0,0,0,null);
+            place.Centred();
+            var sectors = Tools(place,!land);
             var count = Box(sectors);
             count.style.width = 62;
             count.Centred();
@@ -89,10 +91,11 @@ namespace RoadsterRace.Runtime.UI
             tools.style.backgroundColor = Look.Dark(.88f);
             tools.Border(0,Color.clear,6);
             tools.Padded(4,4);
+            tools.style.alignItems = Align.Center;
             return tools;
         }
 
-        private void Tool(VisualElement parent, string icon, string text, string spoken, Action press, bool go = false, Func<bool> enabled = null, float width = 56)
+        private void Tool(VisualElement parent, string icon, string text, string spoken, Action press, bool go = false, Func<bool> enabled = null, float width = 56, float size = Look.Caption)
         {
             var tool = Pressable(parent,spoken,press,(p,pen,r) =>
             {
@@ -103,7 +106,7 @@ namespace RoadsterRace.Runtime.UI
             tool.style.flexShrink = 0;
             tool.Centred();
             var mark = Icon(tool,icon,22);
-            var label = Display(tool,text,Look.Caption);
+            var label = Display(tool,text,size);
             label.style.marginTop = 4;
             tool.Changed = () => label.style.color = mark.style.unityBackgroundImageTintColor = tool.enabledSelf ? Look.Text : Look.OffText;
         }

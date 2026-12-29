@@ -17,7 +17,7 @@ namespace RoadsterRace.Runtime.UI
     /// </summary>
     public sealed class DrawingTurn
     {
-        public const string MissedBox = "Start inside the outlined box by the finish line.", MissedEnd = "Touch the glowing end of your line to continue.",
+        public const string ChooseFirst = "Choose Sectors or Whole lap first.", MissedBox = "Start inside the outlined box by the finish line.", MissedEnd = "Touch the glowing end of your line to continue.",
             Restored = "Your saved drawing is back. Touch the glowing end to continue.", Interrupted = "That drawing was interrupted. Start a fresh lap at the start line.";
 
         private readonly RaceCircuit _circuit;
@@ -87,7 +87,8 @@ namespace RoadsterRace.Runtime.UI
             var samples = Session.Samples;
             if (phase == Phase.Began)
             {
-                if (Session.Pointer.HasValue || Session.Overview || Route != null) return;
+                if (Session.Pointer.HasValue || Route != null) return;
+                if (Session.Overview) { Tell(ChooseFirst); return; }
                 var point = _circuit.Camera.Ground(position);
                 bool begun;
                 if (Session.CanContinue)

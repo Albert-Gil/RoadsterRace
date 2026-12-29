@@ -200,8 +200,31 @@ namespace RoadsterRace.Tests.PlayMode
             yield return OpenDrawing();
             var turn = Ui.Drawing;
             Assert.IsTrue(turn.Sectors.Value.Overview);
+
+            // The choice comes first in the rail, both ways round, and there is nothing to draw again yet (U3.3.13).
+            var measured = Ui.Frame;
+            foreach (var (screen,frame) in Screens())
+            {
+                Ui.Frame = () => frame;
+                yield return Frames(3);
+                var rail = Ui.Page.Items.Where(i => i.IsControl).ToArray();
+                CollectionAssert.AreEqual(new[] { "Start sector 1","Draw whole circuit","Race setup","Home" },rail.Select(i => i.Label).ToArray(),screen);
+                foreach (var item in rail)
+                    Assert.AreEqual(0,frame.Landscape ? item.Frame.center.x-rail[3].Frame.center.x : item.Frame.center.y-rail[3].Frame.center.y,1,screen + ": " + item.Label);
+            }
+            Ui.Frame = measured;
+            yield return Frames(3);
+            // A finger on the course before the choice draws nothing, but it is answered.
+            Touch(1,Phase.Began,On(Ui.Circuit.Drawing.ExampleLine()[0]));
+            yield return null;
+            Touch(1,Phase.Ended,On(Ui.Circuit.Drawing.ExampleLine()[0]));
+            yield return Frames(3);
+            Assert.AreEqual(DrawingTurn.ChooseFirst,turn.Message);
+            Assert.IsEmpty(turn.Session.Samples);
+
             yield return Tap("Start sector 1");
             Assert.IsFalse(turn.Sectors.Value.Overview);
+            Assert.IsNull(turn.Message);
             yield return Until(() => Item("Sector 1 of 2") != null,"the first sector");
             yield return Frames(5);
             yield return Draw(1,.45f);
