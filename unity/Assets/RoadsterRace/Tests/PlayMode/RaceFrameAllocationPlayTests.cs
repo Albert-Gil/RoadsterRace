@@ -78,6 +78,31 @@ namespace RoadsterRace.Tests.PlayMode
             [MethodImpl(MethodImplOptions.NoInlining)]
             private static void OnAWorker() => Kept = new byte[3000];
 
+            /// <summary>Allocates 48 bytes when a collection takes it, on the thread and of the size of the pools' own.</summary>
+            private sealed class PlantLeft
+            {
+                private sealed class Small { public long A, B, C, D; }
+                private static Small s_kept;
+                ~PlantLeft() => OnTheFinalizer();
+
+                [MethodImpl(MethodImplOptions.NoInlining)]
+                private static void OnTheFinalizer()
+                {
+                    s_kept = new Small();
+                    System.Threading.Interlocked.Increment(ref Died);
+                }
+            }
+
+            /// <summary>How many of <see cref="Leave"/> a collection has taken so far.</summary>
+            public static int Died;
+
+            // Not inlined, so that no reference stays behind on the stack.
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            public static void Leave(int count)
+            {
+                for (int i = 0; i < count; i++) new PlantLeft();
+            }
+
             private int Tick => App.Race.Session?.Tick ?? -1;
             private void Awake() => _mark = new NativeArray<int>(1,Allocator.Persistent);
 
@@ -124,7 +149,9 @@ namespace RoadsterRace.Tests.PlayMode
         private readonly Dictionary<ulong, string> _names = new Dictionary<ulong, string>();
         private readonly List<ulong> _stack = new List<ulong>();
         private Plant _plant;
-        private int _next, _batches;
+        // The last allocation of every thread: the frame it was in, its place in _found and when its sample ended.
+        private readonly Dictionary<ulong, (int View, int Found, ulong End)> _last = new Dictionary<ulong, (int View, int Found, ulong End)>();
+        private int _next, _batches, _cut, _died;
 
         /// <summary>
         /// The Editor's command line server writes a file every 15 s. The profiler cannot name all of what the timer behind it allocates, so
@@ -153,16 +180,7 @@ namespace RoadsterRace.Tests.PlayMode
             int apart = s_before.Count;
             yield return LetGoOfTheAppsBefore();
 
-            Heartbeat(false);
-            _found.Clear();
-            _read.Clear();
-            _next = _batches = 0;
-            _plant = App.gameObject.AddComponent<Plant>();
-            _plant.App = App;
-            ProfilerDriver.profileEditor = false;
-            ProfilerDriver.ClearAllFrames();
-            Profiler.enableAllocationCallstacks = true;
-            ProfilerDriver.enabled = Profiler.enabled = true;
+            Begin();
             try
             {
                 yield return Frames(3);
@@ -172,13 +190,66 @@ namespace RoadsterRace.Tests.PlayMode
                 yield return Drive();
                 yield return Collect();
             }
-            finally
-            {
-                Profiler.enabled = ProfilerDriver.enabled = Profiler.enableAllocationCallstacks = false;
-                ProfilerDriver.ClearAllFrames();
-            }
+            finally { End(); }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
             Judge(reader,apart);
+        }
+
+        private void Begin()
+        {
+            Heartbeat(false);
+            _found.Clear();
+            _read.Clear();
+            _last.Clear();
+            _next = _batches = _cut = 0;
+            _died = Plant.Died;
+            _plant = App.gameObject.AddComponent<Plant>();
+            _plant.App = App;
+            ProfilerDriver.profileEditor = false;
+            ProfilerDriver.ClearAllFrames();
+            Profiler.enableAllocationCallstacks = true;
+            ProfilerDriver.enabled = Profiler.enabled = true;
+        }
+
+        private static void End()
+        {
+            Profiler.enabled = ProfilerDriver.enabled = Profiler.enableAllocationCallstacks = false;
+            ProfilerDriver.ClearAllFrames();
+        }
+
+        /// <summary>
+        /// The control of how <see cref="Read"/> counts at a frame change, on the thread where it was seen: every allocation there is found
+        /// once and by its name, also one that the profiler hands over in two pieces.
+        /// </summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator AnAllocationAcrossAFrameChangeCountsOnce()
+        {
+            Begin();
+            try
+            {
+                yield return Frames(3);
+                for (int round = 0; round < 40 && _cut < 20; round++)
+                {
+                    int before = Plant.Died;
+                    Plant.Leave(3000);
+                    GC.Collect();
+                    // All of them while the profiler is on.
+                    for (int still = 0, last = before; still < 5; last = Plant.Died)
+                    {
+                        yield return null;
+                        still = Plant.Died == last && last > before ? still+1 : 0;
+                    }
+                    yield return Collect();
+                }
+            }
+            finally { End(); }
+            var there = _found.Where(f => f.At.StartsWith("Finalizer: ")).ToArray();
+            int planted = there.Count(f => f.At.Contains("PlantLeft.OnTheFinalizer")), nameless = there.Count(f => f.At.Contains("no name"));
+            Debug.Log($"[U3.3.9] {Plant.Died-_died} planted on the finalizer thread, {planted} found, {nameless} of {there.Length} without a name, {_cut} cut by a frame change");
+            Assert.AreEqual(Plant.Died-_died,planted,"planted allocations");
+            Assert.AreEqual(0,nameless,"allocations without a name");
+            // Usually 20 after about 25 rounds. How many there are is chance, that there are some is not.
+            Assert.GreaterOrEqual(_cut,5,"allocations cut by a frame change");
         }
 
         private void Judge(bool reader, int apart)
@@ -210,6 +281,10 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsEmpty(Enumerable.Range(first,end-first+1).Where(i => frames[i].Ran && !plants.Contains(i)),"frames whose own allocation was not found");
             int elsewhere = _found.Count(f => !f.At.StartsWith(Main) && f.Bytes > 3000 && f.At.Contains("Plant.OnAWorker"));
             Assert.AreEqual(_batches,elsewhere,"allocations on a worker thread");
+            // And on the finalizer thread, when the collection in the middle of the race takes what the test left for it.
+            int died = _found.Count(f => f.At.StartsWith("Finalizer: ") && f.Bytes == 48 && f.At.Contains("PlantLeft.OnTheFinalizer"));
+            Assert.Greater(died,0,"allocations on the finalizer thread");
+            Assert.AreEqual(Plant.Died-_died,died,"allocations on the finalizer thread");
 
             string Source(Found f) => Named.Select(n => n.Name).FirstOrDefault(n => f.At.Contains(n) && (n != Pools || f.At.StartsWith("Finalizer: ")));
             bool InRace(Found f) => f.Frame >= start && f.Frame < end || f.Frame == end && f.At.Contains("RaceSession.Advance");
@@ -219,7 +294,7 @@ namespace RoadsterRace.Tests.PlayMode
             var guilty = race.Where(f => Source(f) == null).ToArray();
             var countdown = _found.Where(f => f.Frame > first && f.Frame < start && Source(f) == null).ToArray();
             Debug.Log($"[U3.2.8.b.6] reader {reader}: {tick} ticks in {_read.Count(i => i >= start && i <= end)} racing frames and {_read.Count(i => i >= first && i < start)} of the countdown, {_batches} batches. "
-                + $"Elements of apps before that had to go first: {apart}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
+                + $"Elements of apps before that had to go first: {apart}. Cut by a frame change: {_cut}. Racing: {guilty.Sum(f => f.Bytes)} bytes in {guilty.Length} pieces. Left out while racing: "
                 + string.Join(", ",Named.Select(n => $"{n.Name} {race.Where(f => Source(f) == n.Name).Sum(f => f.Bytes)}"))
                 + $". Countdown after its first frame, not part of the gate: {countdown.Sum(f => f.Bytes)} bytes in {countdown.Length} pieces\n{List(countdown)}\nRACING\n{List(guilty)}\nLEFT OUT\n{List(race.Where(f => Source(f) != null && !f.At.Contains("Plant")))}");
             Assert.IsEmpty(guilty,$"{guilty.Sum(f => f.Bytes)} bytes while racing\n" + List(guilty));
@@ -246,7 +321,11 @@ namespace RoadsterRace.Tests.PlayMode
                 if (beat > 201 && beat < 230) Touch(4,Phase.Moved,middle+apart*(1+(beat-201)*(i%600 < 300 ? .02f : -.02f)));
                 if (beat == 230) { Touch(3,Phase.Ended,middle); Touch(4,Phase.Ended,middle); }
                 // What the Editor or iOS can do at any moment: whatever is left of closed pages is found now.
-                if (_plant && i == 900) GC.Collect();
+                if (_plant && i == 900)
+                {
+                    Plant.Leave(10);
+                    GC.Collect();
+                }
                 yield return null;
                 if (_plant && i%Batch == Batch-1) yield return Collect();
             }
@@ -286,13 +365,29 @@ namespace RoadsterRace.Tests.PlayMode
                     Assert.IsTrue(_read.Add(frame),"frame " + frame + " was read twice");
                 }
                 int marker = view.GetMarkerId("GC.Alloc");
+                ulong start = view.frameStartTimeNs;
+                // A frame can end in the middle of an allocation of another thread. The profiler then ends the sample too and opens it again
+                // in the next frame, and only one of the two gets the call stack. That is one allocation: it counts once, where it began, by
+                // the name that either piece has. Without a name in both it still counts.
+                bool goesOn = _last.Remove(view.threadId,out var last) && last.View == index-1 && Math.Abs((double)last.End-start) < 100;
                 for (int i = 0; i < view.sampleCount; i++)
                 {
                     if (view.GetSampleMarkerId(i) != marker) continue;
                     view.GetSampleCallstack(i,_stack);
                     string at = string.Join(" < ",_stack.Select(a => Name(view,a)).Where(n => n != null));
                     if (at.Length == 0) at = "no name " + string.Join(" < ",_stack.Take(16).Select(a => { var m = view.ResolveMethodInfo(a); return a.ToString("x") + " " + m.methodName; }));
-                    _found.Add(new Found(frame,view.GetSampleMetadataAsLong(i,0),view.threadName + ": " + at));
+                    var found = new Found(frame,view.GetSampleMetadataAsLong(i,0),view.threadName + ": " + at);
+                    int place = _found.Count;
+                    if (goesOn && view.GetSampleStartTimeNs(i) == start && _found[last.Found].Bytes == found.Bytes)
+                    {
+                        _cut++;
+                        place = last.Found;
+                        if (_found[place].At.Contains(": no name")) _found[place] = new Found(_found[place].Frame,found.Bytes,found.At);
+                    }
+                    else _found.Add(found);
+                    // Only the first one of a frame can be the rest of one before.
+                    goesOn = false;
+                    _last[view.threadId] = (index,place,view.GetSampleStartTimeNs(i)+view.GetSampleTimeNs(i));
                 }
             }
         }
