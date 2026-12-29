@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-29 | Row 1: U3.3.18 (crash on closing, OI-34), then U3.3.7 (connect the modes), U3.3.14 (closed lap, OI-32) and U3.3.15 (finished cars, OI-31). Approved by the owner 2026-12-29, with connection-only edits in `UiHost.cs` (Q292) | `unity/Assets/RoadsterRace/`: `Runtime/App/**`, `Runtime/BootstrapInfo.cs`, `Runtime/Camera/CourseCamera.cs`, `Runtime/UI/UiHost.cs` (connections only), `Game/Drawing/**`, `Game/Tournament/**`, `Tests/PlayMode/**`, `Tests/EditMode/**`. `dotnet/RoadsterRace.Game.Tests/**`. `docs/plans/pending/` `unity-u3-evidence.md` and `unity-u3-delivery.md` (exception line only), `docs/plans/DECISIONS.md` (Q292), `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md` (084, 092), `unity/README.md`, `AI_HANDOFF.md` |
+| none | 2026-12-29 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-29 — Claude Code (Unity) — The modes run in the app, the closed lap shows, finished cars disappear; the export is free of the closing crash
+
+- **Commits.** Claim `13f1cc4d` on `0077e9a4`; `6ab9c609` (U3.3.18); `3d46ac19`, `25744c4b`, `726aab07` (U3.3.7); `45b4d5cd` (U3.3.14); `0319f3be` (U3.3.15); `3944b174` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)** of all four; everything in the Editor on the owner's PC, no iPhone.
+- **U3.3.18, OI-34.** No crash on closing in two full PlayMode runs without a graphics card, as the export makes them, nor in two with it and a new cache file. An outdated cache was probably the cause; not proven. **Found:** the export of build C would have stopped anyway, because four tests failed without a graphics card. Fixed in three test files, with unchanged limits.
+- **U3.3.7.** Time Trial with its ghost, tournaments, multiplayer and the tutorial run in the app, with pads for four people. Stored races of 2 to 4 people give their hashes with up to eight fingers; 0 bytes per racing frame in every mode; nothing is written while racing. **No screen starts these modes before U3.3.4**; the record lists what it calls and what is missing.
+- **U3.3.14, OI-32,** and **U3.3.15, OI-31.** Gates met; both rows are removed from the issue list. The owner sees both on the iPhone in session C.
+- **Owner decision Q292** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): connections in `Runtime/UI/UiHost.cs`, and afterwards the test file changes of U3.3.18. Next free number: Q293.
+- **Checks run on `726aab07`.** EditMode 230 of 230 and PlayMode 119 of 119 without a graphics card; PlayMode 119 of 119 with it; 80 of 80 recorded races; .NET 386 passed, 1 skipped as before; `git diff --check`. **Not run:** iPhone, VoiceOver, iOS export; `pnpm`, browser, duel and legacy (nothing they read changed).
+- **For the PM.** (1) Close U3.3.18, U3.3.7, U3.3.14 and U3.3.15. (2) **`export_ios.py` stops PlayMode after 1,800 s; it needs 1,630 s now, and U3.3.4 adds tests.** Give a Unity item the higher limit before U3.3.5. (3) Delete OI-34 when that export has passed.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `superpowers:systematic-debugging`, `superpowers:test-driven-development`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-25 (which program holds the Windows lock; the iPhone part until session C), OI-28, OI-33, OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.3.19: `claude --agent graphics --model opus --effort high`.
 
 ### 2026-12-29 — Claude Code (PM) — The owner accepts the look of San Diego Fleet and LAX
 
