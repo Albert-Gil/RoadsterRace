@@ -9,6 +9,9 @@ Shader "RoadsterRace/Sea"
         _Shelf ("Shelf", Vector) = (.014,.285,.40,0)
         _Deep ("Deep", Vector) = (.005,.130,.262,0)
         _Ocean ("Ocean", Vector) = (.004,.078,.180,0)
+        _Open ("No shore: metres of deep water everywhere", Float) = 0
+        // Metres of clear air, glitter, soft veins, and the light left in a shadow.
+        _Air ("Haze from, glitter, veins, shade", Vector) = (240,1,.30,.62)
     }
     SubShader
     {
@@ -28,6 +31,8 @@ Shader "RoadsterRace/Sea"
             #include "Assets/RoadsterRace/Art/Venues/VenueShore.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Lagoon, _Shelf, _Deep, _Ocean;
+                float4 _Air;
+                float _Open;
             CBUFFER_END
             half4 _VenueHaze;                           // linear: the colour of the horizon
             struct Varyings { float4 position : SV_POSITION; float3 world : TEXCOORD0; };
@@ -43,7 +48,7 @@ Shader "RoadsterRace/Sea"
             half4 Frag(Varyings i) : SV_Target
             {
                 float2 p = i.world.xz;
-                float t = _VenueTime, d = ShoreDistance(p), away = distance(_WorldSpaceCameraPos, i.world);
+                float t = _VenueTime, d = _Open > 0 ? _Open : ShoreDistance(p), away = distance(_WorldSpaceCameraPos, i.world);
                 float3 eye = (_WorldSpaceCameraPos - i.world) / away, sun = GetMainLight().direction;
                 bool rich = _VenueTier.x > .5;
 
@@ -65,14 +70,14 @@ Shader "RoadsterRace/Sea"
 
                 half seen = SunSeen(i.world);
                 half facing = dot(slope, -sun.xz);
-                c *= lerp(.62, 1, seen) * (1 + facing * 2.6);
+                c *= lerp(_Air.w, 1, seen) * (1 + facing * 2.6);
                 if (rich)
                 {
                     // Light gathered by the waves: a bright net on the bottom, and wide soft veins farther out.
                     float2 bend = slope * 3;
                     half net = Net(p + bend);
                     half vein = Noise((p + bend * 4) / 58 + t * float2(.004,-.003)).g;
-                    c += c * seen * (net * 1.45 * (1 - smoothstep(1.5, 15, depth)) + vein * .30 * smoothstep(5, 20, d));
+                    c += c * seen * (net * 1.45 * (1 - smoothstep(1.5, 15, depth)) + vein * _Air.z * smoothstep(5, 20, d));
                 }
 
                 // The mirror of the sky grows toward the horizon.
@@ -80,7 +85,7 @@ Shader "RoadsterRace/Sea"
                 c = lerp(c, SkyIn(reflect(-eye, n), i.world, .3) * half3(.55,.84,1.02), saturate(.045 + .75 * open));
                 float3 h = normalize(eye + sun);
                 float3 glint = normalize(float3(-(swell.x + chop.x + small.x * 1.6) * .16, 1, -(swell.y + chop.y + small.y * 1.6) * .16));
-                c += _VenueSun.rgb * seen * (pow(saturate(dot(glint, h)), 420) * 1.1 + pow(saturate(dot(n, h)), 60) * .05);
+                c += _VenueSun.rgb * seen * (pow(saturate(dot(glint, h)), 420) * 1.1 + pow(saturate(dot(n, h)), 60) * .05) * _Air.y;
 
                 // Surf: lines that travel to the beach, rise where it gets shallow, break into lace and die out.
                 float line_ = d + (bank - .5) * 11 + (patchy - .5) * 5, phase = line_ / 8.5 + t * .13;
@@ -100,7 +105,7 @@ Shader "RoadsterRace/Sea"
                 c = lerp(c, half3(.86,.93,.92) * lerp(.55, 1, seen), foam);
 
                 // Across the water, not from the camera: seen from high above there is no horizon.
-                half haze = 1 - exp(-max(0, distance(_WorldSpaceCameraPos.xz, p) - 240) / 700);
+                half haze = 1 - exp(-max(0, distance(_WorldSpaceCameraPos.xz, p) - _Air.x) / 700);
                 half3 over = lerp(SRGBToLinear(Grade(c)) * Air(i.world, i.position.xy), _VenueHaze.rgb, haze);
                 return half4(over, 1);
             }

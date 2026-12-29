@@ -48,7 +48,7 @@ test('bad views are refused', () => {
   assert.throws(change(m => { m.views[0].width = 1285; }), /divide by 6/);
   assert.throws(change(m => { m.views[0].phase = 'racing'; }), /tick/);
   assert.throws(change(m => { m.views[0].tier = 'Ultra'; }), /tier/);
-  assert.throws(change(m => { m.views.at(-1).phase = 'drawing'; }), /only Newport/);
+  assert.throws(change(m => { m.views.at(-1).phase = 'drawing'; }), /no recorded drawing/);
 });
 
 test('a racing view needs its four cars and its line', () => {
@@ -60,11 +60,18 @@ test('a racing view needs its four cars and its line', () => {
 
 test('a staged moment has every car at every tick, and the recorded presses', async () => {
   const { stage } = await import('./stage.mjs');
-  const { cars, route } = await stage({ phase: 'racing', tick: 102, staged: [{ car: 0, drift: true }] });
+  const { cars, route } = await stage({ circuit: 'coastal-launch', phase: 'racing', tick: 102, staged: [{ car: 0, drift: true }] });
   assert.equal(cars.length, 4);
   for (const car of cars) for (const [key, values] of Object.entries(car)) assert(values.length === 97 && values.every(Number.isFinite), key);
   assert.deepEqual(cars.map(c => c.thrust.at(-1)), [0, 1, 1, 1]);
   assert.deepEqual(cars.map(c => c.drift.at(-1)), [1, 0, 0, 0]);
   assert(route.length > 100);
   assert.equal(await stage({ phase: 'scenery' }), null);
+});
+
+test('on stacked decks every car knows the road below it, and only a jump is in the air', async () => {
+  const { stage } = await import('./stage.mjs');
+  const { cars, route } = await stage({ circuit: 'san-diego-fleet', phase: 'racing', tick: 60 });
+  for (const car of cars) assert(car.ground.at(-1) === 24 && Math.abs(car.y.at(-1) - 24) < .02 && !car.airborne.at(-1));
+  assert(Math.max(...route.map(p => p.y)) > 24 && Math.min(...route.map(p => p.y)) >= 0);
 });

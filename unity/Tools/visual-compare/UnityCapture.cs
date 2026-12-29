@@ -30,8 +30,8 @@ public static class UnityCapture
         // The recorded moment (visual-compare/stage.mjs): every tick of car 1, then car 2, ... Plain arrays, because
         // JsonUtility does not see nested classes of a script that is compiled on the fly.
         public int cars, ticks;
-        public float[] car_x, car_y, car_z, car_heading, car_speed, car_distance, car_steering, car_acceleration, car_hopAge, car_sand, car_thrust, car_drift;
-        public double[] stroke_x, stroke_z, stroke_time, route_x, route_z, route_speed;
+        public float[] car_x, car_y, car_z, car_heading, car_speed, car_distance, car_steering, car_acceleration, car_hopAge, car_sand, car_thrust, car_drift, car_ground, car_airborne, car_pitch;
+        public double[] stroke_x, stroke_z, stroke_time, route_x, route_y, route_z, route_speed;
     }
 
     [Serializable] public sealed class Report
@@ -67,9 +67,7 @@ public static class UnityCapture
         var view = JsonUtility.FromJson<View>(File.ReadAllText(file));
         if (Scene.Course.id != view.circuit)
         {
-            if (view.circuit != "coastal-launch" && view.circuit != "snowy-tahoe")
-                throw new InvalidOperationException(view.circuit + " cannot be opened in the app yet");
-            Test.GetType().GetMethod("LoadCircuit",Hidden).Invoke(Test,new object[] { view.circuit == "snowy-tahoe" });
+            Test.GetType().GetMethod("LoadCircuit",Hidden).Invoke(Test,new object[] { view.circuit });
             // The app fits its own camera once after a change of circuit. Let it do so before this one is placed.
             Test.GetType().GetMethod("Reframe",Hidden).Invoke(Test,null);
         }
@@ -112,7 +110,8 @@ public static class UnityCapture
                 cars[i].Present(new CarPose(view.car_x[k],view.car_y[k],view.car_z[k],view.car_heading[k],view.car_speed[k],view.car_distance[k]),Scene.Course,i,0,new CarMotion
                 {
                     Time = view.start+t/60f, Steering = view.car_steering[k], Acceleration = view.car_acceleration[k], Sand = view.car_sand[k], HopAge = view.car_hopAge[k],
-                    Thrust = view.car_thrust[k] > 0, Drifting = view.car_drift[k] > 0, Airborne = view.car_y[k] > .01f,
+                    Thrust = view.car_thrust[k] > 0, Drifting = view.car_drift[k] > 0, Airborne = view.car_airborne[k] > 0,
+                    Ground = view.car_ground[k], Pitch = view.car_pitch[k],
                 });
             }
         }
@@ -131,7 +130,7 @@ public static class UnityCapture
         // The route is the web compiler's own. The game's constructor for one is internal to Core.
         var path = new CompiledRoute();
         typeof(CompiledRoute).GetProperty("Points").SetValue(path,Enumerable.Range(0,view.route_x.Length)
-            .Select(i => new RoutePoint(new TrackPoint(view.route_x[i],view.route_z[i]),0,view.route_speed[i],0)).ToArray());
+            .Select(i => new RoutePoint(new TrackPoint(view.route_x[i],view.route_z[i],view.route_y != null && view.route_y.Length > 0 ? view.route_y[i] : (double?)null),0,view.route_speed[i],0)).ToArray());
         route.Show(path);
     }
 

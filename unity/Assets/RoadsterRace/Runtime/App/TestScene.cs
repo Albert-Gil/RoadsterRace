@@ -78,7 +78,7 @@ namespace RoadsterRace.Runtime.App
             var ground = GameObject.Find("Ground");
             if (ground) ground.SetActive(false);
             _assets = new SceneMeshes();
-            LoadCircuit(false);
+            LoadCircuit("coastal-launch");
             var car = _assets.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
             var whole = CarMesh.Join(_assets,car);
             _effects = new RaceEffects(_root,_assets,_views.Length,Course.scale) { Water = _water };
@@ -190,8 +190,8 @@ namespace RoadsterRace.Runtime.App
         /// <summary>A played race needs Newport.</summary>
         public void OpenNewport()
         {
-            if (!Course.Tahoe) return;
-            LoadCircuit(false);
+            if (Course.id == "coastal-launch") return;
+            LoadCircuit("coastal-launch");
             Reframe();
         }
 
@@ -219,7 +219,8 @@ namespace RoadsterRace.Runtime.App
             _audio.SetInterrupted(_interrupted);
         }
 
-        private void LoadCircuit(bool tahoe)
+        /// <summary>Opens a circuit by its ID. Until U3.4.4 no button leads to the ones after Newport and Tahoe.</summary>
+        private void LoadCircuit(string circuit)
         {
             double start = Time.realtimeSinceStartupAsDouble;
             if (_venue)
@@ -231,16 +232,17 @@ namespace RoadsterRace.Runtime.App
                 _scenery.Dispose();
                 Layout = null;
             }
-            Course = Course.Load(tahoe);
+            Course = Course.Load(circuit);
             _length = Course.Length();
             _replay = new Replay(Course.ticks,Course.every,Course.cars);
             _venue = new GameObject(Course.Name).transform;
             _venue.SetParent(_root,false);
             _scenery = new SceneMeshes(scenery: true);
             Transform Add(Mesh mesh, Material material = null) => _scenery.Attach(_venue,_scenery.Own(mesh),material);
-            if (tahoe)
+            if (Course.Tahoe)
             {
                 _gate = null;
+                _rendering.Sun(MobileRendering.Coast);
                 VenueSky.Snow();
                 Add(IslandGeometry.SnowGate(Course));
                 var parts = _scenery.Read("Alpine","Snow road","Hills and forest","Resort");
@@ -250,7 +252,9 @@ namespace RoadsterRace.Runtime.App
             }
             else
             {
-                _water = VenueScene.Load(Course.id,_venue).Water ?? 0;
+                var scenery = VenueScene.Load(Course.id,_venue);
+                _water = scenery.Water ?? 0;
+                _rendering.Sun(scenery.Sun);
                 if (_effects != null) _effects.Water = _water;
                 _gate = Add(IslandGeometry.TouchGate(Course));
             }
@@ -354,7 +358,7 @@ namespace RoadsterRace.Runtime.App
             // iOS Game View presets report device pixels without UIKit point metrics.
             if (Mathf.Min(size.x,size.y) >= 1000 && Mathf.Max(size.x,size.y) > 2 * Mathf.Min(size.x,size.y)) scale = 3;
 #endif
-            Layout = new Controls(safe,size,scale,Course.camera,Course.Tahoe);
+            Layout = new Controls(safe,size,scale,Course.camera,Course.Tahoe || Course.Raised);
             CourseView.Fit(_camera,Course,Layout.Area,size,Layout.Phone);
             _rendering.Fit(_camera,Course);
             _route.Fit(_camera,scale);
@@ -383,7 +387,7 @@ namespace RoadsterRace.Runtime.App
             if (_interrupted) return;
             Reframe();
             var hit = Layout.Hit(position,_stats && _stats.Visible);
-            if (Course.Tahoe && (hit == Control.Drawing || hit == Control.Trace)) hit = Control.None;
+            if ((Course.Tahoe || Course.Raised) && (hit == Control.Drawing || hit == Control.Trace)) hit = Control.None;
             int revision = Touches.Revision;
             var command = Touches.Receive(id,phase,time,hit,CourseView.Ground(_camera,position),Course);
             _route.Stamp(Touches,time);
@@ -414,7 +418,7 @@ namespace RoadsterRace.Runtime.App
                     Apply(RenderTier.Medium);
                     break;
                 case Control.Circuit:
-                    LoadCircuit(!Course.Tahoe);
+                    LoadCircuit(Course.Tahoe ? "coastal-launch" : "snowy-tahoe");
                     Reframe();
                     Notice(Course.Name);
                     break;
@@ -472,7 +476,7 @@ namespace RoadsterRace.Runtime.App
             for (int i = 0; i < CarCount; i++)
             {
                 var pose = _replay.Sample(i,_elapsed);
-                _views[i].Present(pose,Course,i,_elapsed,CarMotion.Of(_replay,i,_elapsed));
+                _views[i].Present(pose,Course,i,_elapsed,CarMotion.Of(Course,_replay,i,_elapsed));
                 if (i == 0) _audio.Motor(pose.Speed);
             }
         }

@@ -86,7 +86,7 @@ namespace RoadsterRace.Runtime.Newport
         {
             if (!course.Tahoe)
             {
-                Place(pose,motion,Quaternion.Euler(0, pose.Heading * Mathf.Rad2Deg, 0),_lift,Vector4.zero,.117f);
+                Place(pose,motion,Quaternion.Euler(0, pose.Heading * Mathf.Rad2Deg, 0),_lift,Vector4.zero,motion.Ground+.117f);
                 return;
             }
             // The four tyre contacts were fitted to the snow triangles at each trace sample.

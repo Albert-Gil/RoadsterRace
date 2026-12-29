@@ -28,10 +28,34 @@ namespace RoadsterRace.Runtime.Venues
             Show(new Color(.16f,.32f,.60f),new Color(.72f,.82f,.92f),new Color(.55f,.60f,.66f),Vector4.zero);
         }
 
-        /// <summary>A clear day by the sea.</summary>
-        public static void Coast()
+        /// <summary>The empty background of a circuit, so that the edge of its ground or water does not show.</summary>
+        public static Color32 Haze(string circuit) => circuit switch
         {
-            Shader.SetGlobalVector("_VenueHaze",((Color)SeaHaze).linear);
+            "san-diego-fleet" => new Color32(146,180,196,255),
+            "lax" => new Color32(178,196,196,255),
+            _ => SeaHaze,
+        };
+
+        /// <summary>The sky over a circuit with baked scenery. The sun and the light from the sky come with the bake.</summary>
+        public static void Of(string circuit)
+        {
+            Shader.SetGlobalVector("_VenueHaze",((Color)Haze(circuit)).linear);
+            if (circuit == "san-diego-fleet") Harbour();
+            else if (circuit == "lax") Airport();
+            else Coast();
+        }
+
+        /// <summary>A late, clear morning over a naval base: steel mirrors a paler sky than Newport's sand.</summary>
+        private static void Harbour() =>
+            Show(new Color(.13f,.29f,.54f),new Color(.58f,.69f,.78f),new Color(.10f,.17f,.22f),new Vector4(.24f,.6f));
+
+        /// <summary>A bright, dry day over wide paving.</summary>
+        private static void Airport() =>
+            Show(new Color(.15f,.30f,.55f),new Color(.62f,.70f,.76f),new Color(.24f,.25f,.22f),new Vector4(.28f,.6f));
+
+        /// <summary>A clear day by the sea.</summary>
+        private static void Coast()
+        {
             Show(new Color(.12f,.28f,.56f),new Color(.50f,.64f,.76f),new Color(.27f,.25f,.21f),new Vector4(.34f,.6f));
         }
 

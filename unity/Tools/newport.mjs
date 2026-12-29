@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { registerHooks, stripTypeScriptTypes } from 'node:module';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import assert from 'node:assert/strict';
+import { groundBelow, tracedRace } from './visual-compare/races.mjs';
 import { buildRoadsterGeometry } from '../../src/presentation/roadster-geometry.js';
 
 // Same in-process TS loader as tools/record-drawing-traces.mjs, plus Babylon's extensionless imports.
@@ -80,7 +81,7 @@ function course(file, { id, version, roadWidth, startFinish, barriers }, [left,r
   assert.deepEqual(race.versions.track, { id, version });
   assert.equal(race.positions.cars.length, 4);
   emit(file, JSON.stringify({
-    id, version, roadWidth, startFinish, barriers, gateRules, left, right, ...scenery, camera: sceneTuning.camera,
+    id, version, roadWidth, startFinish, barriers, gateRules, left, right, ...scenery, camera: scenery.camera ?? sceneTuning.camera,
     envelope: RULES.hopLaunchSpeed**2/(2*FLIGHT_RULES.hopGravity) + FLIGHT_RULES.carHeight + .3,
     paints: paintFinishes.slice(0,4).map(p=>p.color), scale: sceneTuning.vehicle.racingScale, lift: sceneTuning.vehicle.groundLift,
     ticks: race.ticks, ...race.positions,
@@ -138,8 +139,32 @@ car.mounts.forEach((m,i)=>{
 });
 emit('Roadster.bytes',gzipSync(Buffer.concat([pack(body,undefined,body.mask),pack(brakes),...wheels])));
 await bakeTahoe();
+await raised('Fleet.bytes', 'san-diego-fleet');
 emit('Barlow-SemiBold.ttf',readFileSync('public/assets/fonts/Barlow-SemiBold.ttf'));
 for (const license of ['RoadsterLAB','Barlow']) emit(license+'.bytes',readFileSync('public/licenses/'+license+'.txt','utf8').replaceAll('\r\n','\n'));
+
+/** A circuit with roads above each other: the heights of its road edges, and of the road below every car of the replay. */
+async function raised(file, circuit) {
+  const { circuits } = await import('../../src/content/circuits.ts');
+  const { fleetCamera, laxAppearance, laxFramingAppearance } = await import('../../src/presentation/themes.ts');
+  const { deckPlanningHeight } = await import('../../src/core/decks.ts');
+  const { roadHeight, supportBelow } = await import('../../src/core/elevation.ts');
+  const { roadEdges } = await import('../../src/core/road-geometry.ts');
+  const { decodePositions } = await import('../../tools/reference-races.ts');
+  const { track } = circuits.find(c => c.id === circuit) ?? assert.fail(circuit), race = await tracedRace(circuit), below = await groundBelow(circuit);
+  const mm = n => Math.round(n * 1000) / 1000;
+  const edges = (path, closed) => roadEdges(path, track.roadWidth, closed).map(side => side.map((p, i) =>
+    ({ x: p.x, y: mm(track.decks ? deckPlanningHeight(p, track) ?? 0 : roadHeight(track, path[i].courseProgress ?? 0)), z: p.z })));
+  const { center } = track.startFinish, gate = { ...track.startFinish, center: { ...center, y: track.decks ? deckPlanningHeight(center, track) : supportBelow(center, 100, track) } };
+  // The web's fixed view of each circuit (resize in scene.ts), for the test scene's upright phone. The app's own screens use CourseFit.
+  const view = circuit === 'lax' ? { elevationDegrees: laxAppearance.cameraElevation, compactElevationDegrees: laxFramingAppearance.portraitElevation }
+    : { elevationDegrees: fleetCamera.desktopElevation, compactElevationDegrees: fleetCamera.portraitElevation, azimuthDegrees: fleetCamera.portraitAzimuth, azimuthStep: 0 };
+  course(file, { ...track, startFinish: gate }, edges(track.centerline, true), race, {
+    name: track.name, water: track.decks ? -1.6 : 0, camera: { ...sceneTuning.camera, ...view },
+    branch: [...track.jumps ?? [], ...track.hopShortcuts ?? []].flatMap(j => edges(j.branch, false).flat()),
+    floor: decodePositions(race.positions).flatMap(c => c.x.map((x, i) => mm(below(x / 100, c.z[i] / 100, c.y[i] / 100)))),
+  });
+}
 
 async function bakeTahoe() {
   const contract = fixture('tracks/snowy-tahoe.json','45cd7994947d9efe2b307e8db3c7cb512ec757d878a808968fc067990acaa3ad');

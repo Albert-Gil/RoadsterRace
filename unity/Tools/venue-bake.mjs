@@ -58,6 +58,14 @@ const motions = {
         rate: boat.speed / Math.sqrt((x * x + z * z) / 2), bob: .05, bobRate: 1.3, roll: .03, rollRate: .9 };
     }),
   ],
+  // Search radars turn slowly over each command tower, and the rescue helicopters' rotors fast (buildFleet in fleet.ts).
+  'san-diego-fleet': ({ barriers }) => [
+    { kind: 'scroll', mesh: 'fleet-harbor-water' },
+    { kind: 'turn', mesh: 'fleet-radars', centers: barriers
+      .filter(b => !b.deckSurfaceId && !b.equipmentKind && (b.id.includes('island') || b.id.includes('bridge') || b.id.includes('aircraft') && b.id.endsWith('-92')))
+      .map(b => ({ x: b.footprint.reduce((sum, p) => sum + p.x, 0) / b.footprint.length, z: b.footprint.reduce((sum, p) => sum + p.z, 0) / b.footprint.length,
+        speed: b.id.includes('aircraft') ? 8 : .45 })) },
+  ],
 };
 
 // ---------------------------------------------------------------- in the page
@@ -169,7 +177,8 @@ async function readScene({ patterns, times }) {
   runtime.update(0, true);
   return { problems, meshes, materials, textures, moving, still,
     excluded: scene.meshes.filter(m => m.getTotalVertices() && excluded.some(p => p.test(m.name))).map(m => m.name),
-    version: world.track.version, settings: { newportHarbour: { ...themes.newportHarbour, shoreScale: core.NEWPORT_WORLD_SCALE }, shoreComposition: themes.shoreComposition, waterY: null },
+    version: world.track.version, settings: { newportHarbour: { ...themes.newportHarbour, shoreScale: core.NEWPORT_WORLD_SCALE }, shoreComposition: themes.shoreComposition, waterY: null,
+      barriers: world.track.barriers.map(({ id, deckSurfaceId, equipmentKind, footprint }) => ({ id, deckSurfaceId, equipmentKind, footprint })) },
     light: { sun: sun?.direction.asArray(), sunColor: sun && rgb(sun.diffuse).map(v => v * sun.intensity), sky: sky && rgb(sky.diffuse).map(v => v * sky.intensity),
       ground: sky && rgb(sky.groundColor).map(v => v * sky.intensity), sunShine: sun && rgb(sun.specular).map(v => v * sun.intensity), skyShine: sky && rgb(sky.specular).map(v => v * sky.intensity),
       shade: world.shadows.getDarkness(), exposure: grade.exposure, contrast: grade.contrast, ...curve } };
@@ -212,6 +221,25 @@ export function waveFronts(samples, { speed, fronts }) {
   return { start, travel, timing, worst };
 }
 
+/** Parts that turn about upright axes: each corner belongs to the nearest one. Three numbers a corner: x and z of its axis, radians per second. */
+export function owners(position, centers) {
+  const axes = new Float32Array(position.length);
+  for (let i = 0; i < position.length; i += 3) {
+    const away = c => Math.hypot(position[i] - c.x, position[i + 2] - c.z), own = centers.reduce((best, c) => away(c) < away(best) ? c : best);
+    axes.set([own.x, own.z, own.speed], i);
+  }
+  return axes;
+}
+/** The largest distance in metres between where the axes put the corners and where they are. */
+export function turnError(start, axes, time, seen) {
+  let worst = 0;
+  for (let i = 0; i < start.length; i += 3) {
+    const [cx, cz, speed] = axes.subarray(i, i + 3), c = Math.cos(time * speed), s = Math.sin(time * speed), x = start[i] - cx, z = start[i + 2] - cz;
+    worst = Math.max(worst, Math.hypot(cx + x * c + z * s - seen[i], start[i + 1] - seen[i + 1], cz - x * s + z * c - seen[i + 2]));
+  }
+  return worst;
+}
+
 function readMotion(scene, circuit) {
   const problems = [], declared = motions[circuit]?.({ ...scene.settings, waterY: scene.waterY }) ?? [];
   const samples = scene.moving, first = samples[0];
@@ -221,7 +249,7 @@ function readMotion(scene, circuit) {
     if (differs('world') !== !!has('cruise')) problems.push(`${mesh.name}: ${has('cruise') ? 'is listed as moving but stands still' : 'moves and is not listed'}`);
     if (differs('uv') !== !!has('scroll')) problems.push(`${mesh.name}: texture movement and the list disagree`);
     if (differs('alpha') !== !!has('pulse')) problems.push(`${mesh.name}: opacity changes and the list disagree`);
-    if ((differs('position') || differs('color')) !== !!has('wave')) problems.push(`${mesh.name}: changes shape and the list disagrees`);
+    if ((differs('position') || differs('color')) !== !!(has('wave') || has('turn'))) problems.push(`${mesh.name}: changes shape and the list disagrees`);
     if (differs('look')) problems.push(`${mesh.name}: colour or visibility changes`);
   });
   for (const motion of declared) {
@@ -237,6 +265,11 @@ function readMotion(scene, circuit) {
       const p = cruise(motion, s.time), cy = Math.cos(p.yaw), sy = Math.sin(p.yaw), cr = Math.cos(p.roll), sr = Math.sin(p.roll);
       const expected = [cy * cr, sr, -sy * cr, p.x, p.y, p.z], m = s.world;
       if (!near(expected, [m[0], m[1], m[2], m[12], m[13], m[14]], 1e-3)) problems.push(`${motion.mesh}: at ${s.time} s it is at ${m.slice(12, 15)}, not ${[p.x, p.y, p.z]}`);
+    }
+    if (motion.kind === 'turn') {
+      const start = floats(first[i].position); motion.axes = owners(start, motion.centers);
+      if (!near(scene.meshes[i].world, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 1e-9)) problems.push(`${motion.mesh}: turns, but is not at the origin`);
+      for (const s of at.slice(1)) { const off = turnError(start, motion.axes, s.time, floats(s.position)); if (off > .002) problems.push(`${motion.mesh}: at ${s.time} s a corner is ${off.toFixed(3)} m from its circle`); }
     }
     if (motion.kind === 'wave') {
       const front = waveFronts([1, 2, 3].map(k => ({ time: at[k].time, position: floats(at[k].position), color: floats(at[k].color) })), motion);
@@ -355,16 +388,19 @@ function pack(circuit, scene) {
   const users = scene.materials.map(() => []);
   for (const mesh of scene.meshes) {
     const material = scene.materials[mesh.material], find = kind => declared.find(d => d.kind === kind && d.mesh === mesh.name);
-    const moves = find('cruise'), wave = find('wave'), position = floats(mesh.position), normal = floats(mesh.normal), color = mesh.color && floats(mesh.color);
+    const moves = find('cruise'), wave = find('wave'), turn = find('turn'), position = floats(mesh.position), normal = floats(mesh.normal), color = mesh.color && floats(mesh.color);
     const uv = material.texture >= 0 ? mesh.uv && floats(mesh.uv) : null, index = new Uint32Array(floats(mesh.index).buffer);
     if (material.texture >= 0 && !uv) problems.push(`${mesh.name}: a texture without coordinates`);
-    const count = position.length / 3, stride = wave ? 36 : uv ? 28 : 20, vertices = Buffer.alloc(count * stride);
+    if (turn && uv) problems.push(`${mesh.name}: turns and has a texture, which Unity cannot show together`);
+    const count = position.length / 3, stride = wave ? 36 : turn ? 32 : uv ? 28 : 20, vertices = Buffer.alloc(count * stride);
     let range = 1; if (color) for (let i = 0; i < color.length; i++) if (i % 4 !== 3) range = Math.max(range, color[i]);
     const place = moves ? [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1] : mesh.world, low = [Infinity, Infinity, Infinity], high = [-Infinity, -Infinity, -Infinity];
     let facing = 0;
     for (let v = 0; v < count; v++) {
       const at = v * stride, p = wave ? [...wave.start.subarray(v * 3, v * 3 + 3)] : point(place, position[v * 3], position[v * 3 + 1], position[v * 3 + 2], 1);
       const ends = wave ? [p, p.map((c, k) => c + wave.travel[v * 3 + k])] : [p];
+      // Room for the whole circle.
+      if (turn) { const [x, z] = turn.axes.subarray(v * 3), reach = Math.hypot(p[0] - x, p[2] - z); ends.push([x - reach, p[1], z - reach], [x + reach, p[1], z + reach]); }
       for (const e of ends) for (let k = 0; k < 3; k++) { low[k] = Math.min(low[k], e[k]); high[k] = Math.max(high[k], e[k]); }
       p.forEach((c, k) => vertices.writeFloatLE(c, at + k * 4));
       let next = at + 12;
@@ -378,6 +414,7 @@ function pack(circuit, scene) {
         vertices.writeFloatLE(wave.timing[v * 2], next); vertices.writeFloatLE(wave.timing[v * 2 + 1], next + 4);
         for (let k = 0; k < 3; k++) vertices.writeFloatLE(wave.travel[v * 3 + k], next + 8 + k * 4);
       }
+      else if (turn) for (let k = 0; k < 3; k++) vertices.writeFloatLE(turn.axes[v * 3 + k], next + k * 4);
       else if (uv) { const m = mesh.uvMatrix, a = uv[v * 2], b = uv[v * 2 + 1]; vertices.writeFloatLE(m[0] * a + m[4] * b + m[8], next); vertices.writeFloatLE(m[1] * a + m[5] * b + m[9], next + 4); }
     }
     const wide = count > 65535, indices = Buffer.alloc(Math.ceil(index.length * (wide ? 4 : 2) / 4) * 4);
@@ -390,15 +427,15 @@ function pack(circuit, scene) {
       facing += Math.sign(cross[0] * n[0] + cross[1] * n[1] + cross[2] * n[2]);
     }
     // One Unity material per web material, unless meshes that share it need a different order, range or movement.
-    const scroll = find('scroll'), pulse = find('pulse'), key = JSON.stringify([mesh.order, range, !!wave]);
+    const scroll = find('scroll'), pulse = find('pulse'), key = JSON.stringify([mesh.order, range, !!wave, !!turn]);
     let user = users[mesh.material].find(u => u.key === key);
     if (!user) {
       user = { key, index: header.materials.length }; users[mesh.material].push(user);
       header.materials.push({ name: material.name, color: material.color.map(round), glow: material.glow.map(round), shine: material.shine.map(round), gloss: round(material.gloss), alpha: round(material.alpha), lit: material.lit, twoSided: material.twoSided, cull: material.cull,
-        order: mesh.order, behind: mesh.behind.map(v => Math.round(v * 20) / 20), texture: material.texture, range: round(range), wave: wave ? wave.speed : 0, scroll: (scroll?.perSecond ?? [0, 0]).map(round), pulse: pulse ? [pulse.middle, pulse.swing, pulse.rate] : [0, 0, 0] });
+        order: mesh.order, behind: mesh.behind.map(v => Math.round(v * 20) / 20), texture: material.texture, range: round(range), wave: wave ? wave.speed : 0, scroll: (scroll?.perSecond ?? [0, 0]).map(round), pulse: pulse ? [pulse.middle, pulse.swing, pulse.rate] : [0, 0, 0], ...(turn ? { turn: true } : {}) });
     }
     const cruiseIndex = moves ? header.cruises.push(Object.fromEntries(['x', 'y', 'z', 'phase', 'rate', 'bob', 'bobRate', 'roll', 'rollRate'].map(k => [k, round(moves[k])]))) - 1 : -1;
-    header.meshes.push({ name: mesh.name, material: user.index, vertices: count, indices: index.length, uv: !!uv && !wave, wave: !!wave, cast: mesh.cast, cruise: cruiseIndex, low: low.map(round), high: high.map(round) });
+    header.meshes.push({ name: mesh.name, material: user.index, vertices: count, indices: index.length, uv: !!uv && !wave, wave: !!wave, cast: mesh.cast, cruise: cruiseIndex, low: low.map(round), high: high.map(round), ...(turn ? { turn: true } : {}) });
     mesh.facing = facing / (index.length / 3);
     blob.push(vertices, indices);
   }

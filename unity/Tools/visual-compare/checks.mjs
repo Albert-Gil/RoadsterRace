@@ -19,8 +19,9 @@ export function readViews(text) {
     if (!phases.includes(v.phase)) throw Error(`${v.name}: unknown phase ${v.phase}`);
     if (v.phase === 'racing' && !(Number.isInteger(v.tick) && v.tick >= 0)) throw Error(`${v.name}: a racing view needs a tick of the recorded race`);
     if (v.ghost && v.phase !== 'racing') throw Error(`${v.name}: a ghost needs a racing view`);
-    // The recorded race and line (stage.mjs) are Newport's.
-    if (v.phase !== 'scenery' && v.circuit !== 'coastal-launch') throw Error(`${v.name}: only Newport has a recorded ${v.phase} moment`);
+    // The circuits whose race Unity can show (Course.Load). A line that is still being drawn needs flat ground.
+    const shown = v.phase === 'drawing' ? ['coastal-launch'] : ['coastal-launch', 'san-diego-fleet', 'lax'];
+    if (v.phase !== 'scenery' && !shown.includes(v.circuit)) throw Error(`${v.name}: no recorded ${v.phase} moment for ${v.circuit}`);
   }
   return manifest;
 }

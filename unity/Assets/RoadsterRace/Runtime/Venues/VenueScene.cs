@@ -26,7 +26,7 @@ namespace RoadsterRace.Runtime.Venues
             public string name;
             public float[] color, glow, shine, behind, scroll, pulse;
             public float alpha, gloss, range, wave;
-            public bool lit, twoSided, cull;
+            public bool lit, twoSided, cull, turn;
             /// <summary>0 is solid. Blended surfaces draw from 1 up.</summary>
             public int order;
             public int texture;
@@ -35,7 +35,7 @@ namespace RoadsterRace.Runtime.Venues
         {
             public string name;
             public int material, vertices, indices, cruise;
-            public bool uv, wave, cast;
+            public bool uv, wave, cast, turn;
             public float[] low, high;
         }
         /// <summary>Fine relief and tone that the game adds to a surface, and how much it mirrors the sky (Finish.json).</summary>
@@ -61,12 +61,14 @@ namespace RoadsterRace.Runtime.Venues
         private static readonly VertexAttributeDescriptor Uv = new VertexAttributeDescriptor(VertexAttribute.TexCoord0,VertexAttributeFormat.Float32,2);
         private static readonly VertexAttributeDescriptor Travel = new VertexAttributeDescriptor(VertexAttribute.TexCoord1,VertexAttributeFormat.Float32,3);
         private static readonly VertexAttributeDescriptor[] Plain = { Position,Normal,Tint }, Pictured = { Position,Normal,Tint,Uv };
-        private static readonly VertexAttributeDescriptor[] Surf = { Position,Tint,Uv,Travel };
+        private static readonly VertexAttributeDescriptor[] Surf = { Position,Tint,Uv,Travel }, Turning = { Position,Normal,Tint,Travel };
 
         private readonly List<Object> _owned = new List<Object>();
         public Header Data { get; private set; }
         /// <summary>The height of the sea or lake, where the circuit has one.</summary>
         public float? Water { get; private set; }
+        /// <summary>Where the sunlight goes: each circuit has its own time of day.</summary>
+        public Vector3 Sun => Point(Data.light.sun);
 
         public static VenueScene Load(string circuit, Transform parent)
         {
@@ -86,17 +88,18 @@ namespace RoadsterRace.Runtime.Venues
             int length = bytes.Slice(0,4).SliceConvert<int>()[0], at = 4 + length;
             Data = JsonUtility.FromJson<Header>(Encoding.UTF8.GetString(bytes.GetSubArray(4,length).ToArray()));
             Shine(Data.light);
+            VenueSky.Of(Data.circuit);
             bool sheltered = Place(folder+"Skyline","_VenueSkyline","_VenueSkylineAt","_VenueSkylineTall");
             var materials = Materials(folder,sheltered);
             var movers = new Transform[Data.cruises.Length];
             foreach (var part in Data.meshes)
             {
-                if (part.name == "open-water") Water = part.high[1];
-                int stride = part.wave ? 36 : part.uv ? 28 : 20;
+                if (part.name == "open-water" || part.name == Harbour) Water = part.high[1];
+                int stride = part.wave ? 36 : part.turn ? 32 : part.uv ? 28 : 20;
                 bool wide = part.vertices > 65535;
                 var mesh = new Mesh { name = part.name };
                 _owned.Add(mesh);
-                mesh.SetVertexBufferParams(part.vertices,part.wave ? Surf : part.uv ? Pictured : Plain);
+                mesh.SetVertexBufferParams(part.vertices,part.wave ? Surf : part.turn ? Turning : part.uv ? Pictured : Plain);
                 mesh.SetVertexBufferData(bytes,at,0,part.vertices*stride,0,Quiet);
                 at += part.vertices*stride;
                 mesh.SetIndexBufferParams(part.indices,wide ? IndexFormat.UInt32 : IndexFormat.UInt16);
@@ -122,18 +125,33 @@ namespace RoadsterRace.Runtime.Venues
                 if (part.cruise >= 0) movers[part.cruise] = node.transform;
             }
             gameObject.AddComponent<VenueMotion>().Begin(Data,movers,materials);
-            if (Water.HasValue && Place(folder+"Shore","_VenueShore","_VenueShoreAt","_VenueShoreTall")) Flood(Water.Value,materials);
+            if (!Water.HasValue) return;
+            if (Array.Exists(Data.meshes,m => m.name == Harbour))
+            {
+                // Green-blue and calm: grey ships and dark decks stand out, and their shade shows how high they are.
+                var sea = Flood(Water.Value);
+                sea.SetFloat("_Open",70);
+                sea.SetVector("_Deep",new Vector4(.009f,.150f,.200f));
+                sea.SetVector("_Ocean",new Vector4(.006f,.098f,.145f));
+                sea.SetVector("_Air",new Vector4(900,.06f,.08f,.42f));
+            }
+            else if (Place(folder+"Shore","_VenueShore","_VenueShoreAt","_VenueShoreTall"))
+            {
+                // Only here is the shore map of this circuit loaded.
+                foreach (var m in materials) if (m.name == "terrain" || m.name == "wet-sand") m.SetFloat("_Beach",1);
+                Flood(Water.Value);
+            }
         }
 
         // The baked layers that the sea takes over. They stay in the scene, switched off, so that the scenery can still be
         // compared with the web game part by part.
-        private static readonly string[] Layers = { "open-water","water-depth-coastal","sea-glint_merged","lagoon-shelf_merged","coherent-shore-surf" };
+        private static readonly string[] Layers = { "open-water","water-depth-coastal","sea-glint_merged","lagoon-shelf_merged","coherent-shore-surf",Harbour };
+        // Deep water on every side: no beach, no surf.
+        private const string Harbour = "fleet-harbor-water";
 
         /// <summary>The sea stands beside the baked scenery, not in it.</summary>
-        private void Flood(float level, Material[] materials)
+        private Material Flood(float level)
         {
-            // Only here is the shore map of this circuit loaded.
-            foreach (var m in materials) if (m.name == "terrain" || m.name == "wet-sand") m.SetFloat("_Beach",1);
             foreach (var layer in GetComponentsInChildren<MeshRenderer>()) if (Array.IndexOf(Layers,layer.name) >= 0) layer.enabled = false;
             const float Far = 2600;
             var mesh = new Mesh { name = "Sea", vertices = new[] { new Vector3(-Far,level,-Far),new Vector3(-Far,level,Far),new Vector3(Far,level,-Far),new Vector3(Far,level,Far) },
@@ -150,6 +168,7 @@ namespace RoadsterRace.Runtime.Venues
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.lightProbeUsage = LightProbeUsage.Off;
             renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            return material;
         }
 
         // A picture with its place on the ground (`placed` in venue-bake.mjs): six numbers and a PNG.
@@ -231,6 +250,7 @@ namespace RoadsterRace.Runtime.Venues
                 m.SetFloat("_Range",from.range);
                 m.SetFloat("_TwoSided",from.twoSided ? 1 : 0);
                 m.SetFloat("_Wave",from.wave);
+                m.SetFloat("_Turn",from.turn ? 1 : 0);
                 m.SetFloat("_Shelter",sheltered && Sheltered(from) ? .57f : 0);
                 var finish = Array.Find(finishes,f => f.name == from.name);
                 if (finish != null && from.lit && from.name != "water")
@@ -258,7 +278,6 @@ namespace RoadsterRace.Runtime.Venues
             Shader.SetGlobalVector("_VenueBright",Four(light.positive,light.positive[3]));
             Shader.SetGlobalVector("_VenueMiddle",Four(light.neutral,light.neutral[3]));
             Shader.SetGlobalVector("_VenueDark",Four(light.negative,light.negative[3]));
-            VenueSky.Coast();
         }
 
         private static Vector3 Point(float[] v) => new Vector3(v[0],v[1],v[2]);

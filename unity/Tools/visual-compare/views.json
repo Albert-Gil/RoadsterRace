@@ -75,6 +75,42 @@
       "eye": [10, 15, -54], "target": [-15, 0, -36]
     },
     {
+      "circuit": "san-diego-fleet", "name": "fleet-course", "phase": "scenery",
+      "about": "Whole course in portrait: the web game's own fixed camera",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [122.1, 1167.66, 455.69], "target": [5.748, 55.044, 21.482]
+    },
+    {
+      "circuit": "san-diego-fleet", "name": "fleet-start", "phase": "scenery",
+      "about": "Start line, carrier deck, island and parked aircraft",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [-118, 66, -150], "target": [-44, 22, -98]
+    },
+    {
+      "circuit": "san-diego-fleet", "name": "fleet-ramp", "phase": "scenery",
+      "about": "Ramp off the carrier, the water gap and the lower deck",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [150, 58, -78], "target": [90, 18, -12]
+    },
+    {
+      "circuit": "san-diego-fleet", "name": "fleet-decks", "phase": "scenery",
+      "about": "Low view along the lower decks under the carrier's: which one is higher must be plain",
+      "width": 2778, "height": 1284, "fov": 0.5,
+      "eye": [24, 42, -8], "target": [92, 17, 46]
+    },
+    {
+      "circuit": "san-diego-fleet", "name": "fleet-racing", "phase": "racing", "tick": 516,
+      "about": "The game's race camera over the ramp: cars on the deck, on the ramp and in the air",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [102.48, 179.62, 16.51], "target": [86, 22, -45]
+    },
+    {
+      "circuit": "san-diego-fleet", "name": "fleet-racing-high", "phase": "racing", "tick": 516, "tier": "High",
+      "about": "The same moment with bloom and ambient occlusion",
+      "width": 1284, "height": 2778, "fov": 0.5,
+      "eye": [102.48, 179.62, 16.51], "target": [86, 22, -45]
+    },
+    {
       "circuit": "snowy-tahoe", "name": "tahoe-course", "phase": "scenery",
       "about": "Whole course in portrait: the U1.5 camera. Shows that Tahoe does not change",
       "width": 1284, "height": 2778, "fov": 0.3,

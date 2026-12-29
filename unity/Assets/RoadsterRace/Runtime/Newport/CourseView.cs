@@ -15,7 +15,7 @@ namespace RoadsterRace.Runtime.Newport
             camera.nearClipPlane = 1;
             camera.farClipPlane = 3000;
             camera.clearFlags = CameraClearFlags.SolidColor;
-            camera.backgroundColor = course.Tahoe ? new Color32(177,211,227,255) : Venues.VenueSky.SeaHaze;
+            camera.backgroundColor = course.Tahoe ? new Color32(177,211,227,255) : Venues.VenueSky.Haze(course.id);
             // Keep the near hillside below the sightline to the valley on larger screens too.
             float pitch = phone || course.Tahoe ? lens.compactElevationDegrees : lens.elevationDegrees;
             float ty = Mathf.Tan(fov / 2), tx = ty * camera.aspect;
@@ -43,7 +43,8 @@ namespace RoadsterRace.Runtime.Newport
                 camera.transform.SetPositionAndRotation(center - rotation * new Vector3(dx,dy,1) * distance, rotation);
             }
             TryAngle(lens.azimuthDegrees);
-            for (float yaw = 0; yaw < (course.Tahoe ? 360 : 180); yaw += lens.azimuthStep) TryAngle(yaw);
+            // Some circuits have one authored direction.
+            for (float yaw = lens.azimuthStep > 0 ? 0 : 360; yaw < (course.Tahoe ? 360 : 180); yaw += lens.azimuthStep) TryAngle(yaw);
         }
 
         public static Vector3 Ground(Camera camera, Vector2 screenPoint)

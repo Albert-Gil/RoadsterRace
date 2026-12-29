@@ -88,13 +88,13 @@ async function captureWeb() {
         world.showVehicles(null, cars.length);
         if (ghost) world.setGhost({ t: 0, thrust: false, ...ghost });
         if (stroke.length) world.drawLine(stroke);
-        if (route.length) world.drawRaceLines([{ points: route.map(p => ({ x: p.x, z: p.z, desiredSpeed: p.speed })) }]);
+        if (route.length) world.drawRaceLines([{ points: route.map(p => ({ x: p.x, z: p.z, desiredSpeed: p.speed, ...(p.y === undefined ? {} : { y: p.y }) })) }]);
         cars.forEach((car, i) => {
           const vehicle = world.vehicles[i];
           // The page asks for less motion so that the scenery holds still. The cars' effects are what these views show.
           vehicle.reducedMotion = { matches: false };
           vehicle.clearEffects();
-          car.x.forEach((x, k) => vehicle.update({ x, y: car.y[k], z: car.z[k], heading: car.heading[k], airborne: car.y[k] > .01, shadowY: 0, supportY: 0,
+          car.x.forEach((x, k) => vehicle.update({ x, y: car.y[k], z: car.z[k], heading: car.heading[k], airborne: !!car.airborne[k], shadowY: car.ground[k], supportY: car.ground[k], pitch: car.pitch[k],
             hopAge: car.hopAge[k] === 0 ? undefined : car.hopAge[k] }, car.speed[k], !!car.thrust[k], start + k / 60, car.sand[k], !!car.drift[k], car.steering[k], car.acceleration[k]));
         });
       }, { ...moment, paints });

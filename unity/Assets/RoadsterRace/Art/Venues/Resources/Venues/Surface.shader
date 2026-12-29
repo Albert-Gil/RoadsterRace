@@ -16,6 +16,7 @@ Shader "RoadsterRace/Venue"
         _Range ("Brightest vertex colour", Float) = 1
         _TwoSided ("Lit from both sides", Float) = 0
         _Wave ("Wave fronts per second", Float) = 0
+        _Turn ("Turns about upright axes", Float) = 0
         _Shelter ("Darker beside tall things", Float) = 0
         _Beach ("Wet where the sea reaches it", Float) = 0
         _Mirror ("Mirrors the sky: how much, how rough; grain on walls", Vector) = (0,0,0,0)
@@ -34,7 +35,7 @@ Shader "RoadsterRace/Venue"
             half4 _Paint, _Glow, _Behind;
             float4 _Shine;
             float4 _Scroll, _Mirror, _Grain;
-            float _Wave;
+            float _Wave, _Turn;
             half _Lit, _Range, _TwoSided, _Shelter, _Beach;
         CBUFFER_END
         ENDHLSL
@@ -105,6 +106,14 @@ Shader "RoadsterRace/Venue"
                     float phase = frac(_VenueTime * _Wave + uv.x);
                     position += travel * phase;
                     o.color.a = sin(phase * PI) * uv.y;
+                }
+                if (_Turn > 0)
+                {
+                    // Radars and rotors: each corner knows its axis (x, z) and speed, which stand in the surf's place.
+                    float s, c;
+                    sincos(_VenueTime * travel.z, s, c);
+                    position.xz = travel.xy + mul(float2x2(c, s, -s, c), position.xz - travel.xy);
+                    normal.xz = mul(float2x2(c, s, -s, c), normal.xz);
                 }
                 o.world = TransformObjectToWorld(position);
                 o.position = TransformWorldToHClip(o.world);

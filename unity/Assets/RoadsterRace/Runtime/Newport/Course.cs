@@ -17,7 +17,7 @@ namespace RoadsterRace.Runtime.Newport
             public float phoneRunoffClearancePixels, clearancePixels;
         }
 
-        public string id;
+        public string id, name;
         public int version, ticks, every;
         public float roadWidth, water, scale, lift, envelope;
         public Vector3[] left, right, branch;
@@ -30,12 +30,35 @@ namespace RoadsterRace.Runtime.Newport
         public Lens camera;
         public string[] paints;
         public PositionColumns[] cars;
+        /// <summary>Height of the road below each car of the replay, car after car. Only on circuits with roads above each other.</summary>
+        public float[] floor;
 
         public bool Tahoe => id == "snowy-tahoe";
-        public string Name => Tahoe ? "Snowy Tahoe" : "Newport Island";
+        /// <summary>Decks, ramps or bridges: the road is not at one height.</summary>
+        public bool Raised => floor != null && floor.Length > 0;
+        public string Name => Tahoe ? "Snowy Tahoe" : Raised ? name : "Newport Island";
 
-        public static Course Load(bool tahoe = false) => JsonUtility.FromJson<Course>(
-            Resources.Load<TextAsset>(tahoe ? "Newport/Tahoe" : "Newport/Course").text);
+        public static Course Load(bool tahoe = false) => Load(tahoe ? "snowy-tahoe" : "coastal-launch");
+
+        public static Course Load(string circuit) => JsonUtility.FromJson<Course>(Resources.Load<TextAsset>("Newport/" + circuit switch
+        {
+            "coastal-launch" => "Course",
+            "snowy-tahoe" => "Tahoe",
+            "san-diego-fleet" => "Fleet",
+            "lax" => "Lax",
+            _ => throw new ArgumentException("No course data for " + circuit + " (unity/Tools/newport.mjs)"),
+        }).text);
+
+        /// <summary>Height of the road below a car of the replay.</summary>
+        public float Floor(int car, double seconds)
+        {
+            if (!Raised) return 0;
+            int count = cars[car].x.Length;
+            float frame = Mathf.Clamp((float)(seconds*60/every),0,count-1);
+            int index = Mathf.Min((int)frame,count-2), a = car*count+index;
+            // Over the edge of a deck the road ends at once: no slope between the deck and the water.
+            return Mathf.Abs(floor[a+1]-floor[a]) > 1 ? floor[frame-index < .5f ? a : a+1] : Mathf.Lerp(floor[a],floor[a+1],frame-index);
+        }
 
         public Vector3 AtGate(float along, float across)
         {

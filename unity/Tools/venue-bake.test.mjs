@@ -7,7 +7,7 @@ import { copyFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFile
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cruise, decodePng, different, distances, encodePng, exclusion, gameServer, kinds, placed, refuseCard, waveFronts } from './venue-bake.mjs';
+import { cruise, decodePng, different, distances, encodePng, exclusion, gameServer, kinds, owners, placed, refuseCard, turnError, waveFronts } from './venue-bake.mjs';
 
 const venues = new URL('../Assets/RoadsterRace/Art/Venues/Resources/Venues/', import.meta.url);
 const circuits = readdirSync(venues, { withFileTypes: true }).filter(e => e.isDirectory() && e.name !== 'shared').map(e => e.name);
@@ -43,6 +43,16 @@ test('wave fronts are recovered from three moments and disagreement is measured'
   assert.ok(waveFronts(samples, motion).worst > .4);
 });
 
+test('radars turn about the nearest axis, and a corner off its circle is measured', () => {
+  const start = Float32Array.from([1, 5, 0, 10, 7, 12]), axes = owners(start, [{ x: 0, z: 0, speed: .45 }, { x: 10, z: 10, speed: 8 }]);
+  assert.deepEqual([...axes].map(v => Math.round(v * 100) / 100), [0, 0, .45, 10, 10, 8]);
+  // A quarter of a turn, seen from above: forward goes to the right, as for a car's heading.
+  const quarter = Math.PI / 2 / 8, seen = Float32Array.from([Math.cos(.45 * quarter), 5, -Math.sin(.45 * quarter), 12, 7, 10]);
+  assert.ok(turnError(start, axes, quarter, seen) < 1e-5);
+  seen[3] += .05;
+  assert.ok(Math.abs(turnError(start, axes, quarter, seen) - .05) < 1e-4);
+});
+
 test('a boat starts still and sails along its own heading', () => {
   const boat = { x: 130, y: -1.1, z: 95, phase: .4, rate: .02, bob: .05, bobRate: 1.3, roll: .03, rollRate: .9 };
   const still = cruise(boat, 0), a = cruise(boat, 20), b = cruise(boat, 20.01);
@@ -64,7 +74,7 @@ for (const circuit of circuits) test(`${circuit}: the committed files agree with
   const track = JSON.parse(readFileSync(new URL(`../../fixtures/reference/tracks/${circuit}.json`, import.meta.url))).track;
   assert.equal(header.version, track.version, 'the circuit has a newer version: bake again');
   let size = 4 + length;
-  for (const m of header.meshes) size += m.vertices * (m.wave ? 36 : m.uv ? 28 : 20) + Math.ceil(m.indices * (m.vertices > 65535 ? 4 : 2) / 4) * 4;
+  for (const m of header.meshes) size += m.vertices * (m.wave ? 36 : m.turn ? 32 : m.uv ? 28 : 20) + Math.ceil(m.indices * (m.vertices > 65535 ? 4 : 2) / 4) * 4;
   assert.equal(size, file.length);
   assert.deepEqual(readdirSync(folder).filter(n => n.endsWith('.png')).sort(), header.textures.map(t => `${t.name}.png`).sort());
   for (const t of header.textures) {
@@ -75,7 +85,7 @@ for (const circuit of circuits) test(`${circuit}: the committed files agree with
   const grain = decodePng(readFileSync(new URL('shared/Grain.bytes', venues)));
   assert.equal(grain.height, grain.width * kinds.length);
   const { finishes } = JSON.parse(readFileSync(new URL('Finish.json', folder)));
-  assert.ok(finishes.length > 5);
+  assert.ok(finishes.length >= 4);
   for (const f of finishes) assert.ok(kinds[f.kind] && f.scale > 0 && header.materials.some(m => m.name === f.name), f.name);
 });
 

@@ -54,7 +54,8 @@ namespace RoadsterRace.Runtime.App
                 // A car that waits to be put back on the road is not there, for the other cars and for the eye.
                 bool there = !state.RecoveryWaiting && state.Time >= state.RecoveringUntil;
                 if (there != _cars[i].Shown) _cars[i].Show(there);
-                // Newport is flat: its cars are placed as in the replay. Only terrain needs the tyre fit.
+                if (course.Raised) motion = motion.On(session.Plan.Queries,session.Plan.Track,state,course.water);
+                // A flat, ramped or stacked road gives the car its height. Only terrain needs the tyre fit.
                 if (course.Tahoe) _cars[i].Present(pose,course,session.Plan.Queries,motion);
                 else _cars[i].Present(pose,course,i,0,motion);
             }

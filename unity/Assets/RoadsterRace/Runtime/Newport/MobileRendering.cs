@@ -26,12 +26,17 @@ namespace RoadsterRace.Runtime.Newport
             // Auto doubles every pixel at half size, which makes steps of all edges. Smooth enlargement costs the same.
             _pipeline.upscalingFilter = UpscalingFilterSelection.Linear;
             QualitySettings.renderPipeline = _pipeline;
-            // Match the direction used by the baked parcel shades and car contacts.
-            _sun.transform.rotation = Quaternion.LookRotation(new Vector3(.5f,-1,.6f));
+            Sun(Coast);
             _sun.shadows = LightShadows.Hard;
             _sun.shadowStrength = .55f;
             Apply(RenderTier.Medium);
         }
+
+        /// <summary>The direction used by Newport's baked parcel shades and by the car contacts.</summary>
+        public static readonly Vector3 Coast = new Vector3(.5f,-1,.6f);
+
+        /// <summary>Each circuit has its own time of day.</summary>
+        public void Sun(Vector3 direction) => _sun.transform.rotation = Quaternion.LookRotation(direction);
 
         public void Apply(RenderTier tier)
         {

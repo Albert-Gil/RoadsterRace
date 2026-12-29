@@ -1,0 +1,44 @@
+{
+ "finishes": [
+  {
+   "name": "fleet-hull",
+   "kind": 3,
+   "scale": 14,
+   "normal": 0.045,
+   "variation": 0.035,
+   "walls": true,
+   "mirror": 0.18,
+   "rough": 0.56
+  },
+  {
+   "name": "fleet-deck",
+   "kind": 0,
+   "scale": 9,
+   "normal": 0.1,
+   "variation": 0.055,
+   "walls": false,
+   "mirror": 0.08,
+   "rough": 0.8
+  },
+  {
+   "name": "terrain",
+   "kind": 6,
+   "scale": 90,
+   "normal": 0.1,
+   "variation": 0.035,
+   "walls": false,
+   "mirror": 0.35,
+   "rough": 0.32
+  },
+  {
+   "name": "fleet-equipment",
+   "kind": 3,
+   "scale": 6,
+   "normal": 0.05,
+   "variation": 0.025,
+   "walls": true,
+   "mirror": 0.12,
+   "rough": 0.48
+  }
+ ]
+}
