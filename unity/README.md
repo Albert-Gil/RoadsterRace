@@ -885,6 +885,8 @@ deploy plugins or runtime server required.
 
 ### Owner iPhone session B (U3.2.10)
 
+**The four files of 2026-12-29 are [recorded](../docs/plans/pending/unity-u3-evidence.md#u3210-iphone-session-b-measurements); no new run is needed for them.** Still open: the owner's answers under "Tell the agent" below.
+
 **The build is ready:** IPA B of `4d1a7eb2`, build ID `unity-0.1.0-92951216` ([record](../docs/plans/pending/unity-u3-evidence.md#u329-iphone-build-b)). It is on the owner's PC; the GitHub copy (run 52176695006) expires 2026-12-28 22:01 UTC. Check it:
 
 ```powershell

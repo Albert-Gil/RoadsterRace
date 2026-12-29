@@ -828,3 +828,48 @@ Nothing that feeds the check changed since it passed on `f2f8ad6e` the same day,
 1. **No row connects this logic to the running app** (`Runtime/App/RaceRunner.cs`): pads for several players (only the first one works now), the tutorial's freeze, storing a round at the finish, and running and storing Time Trial. Suggested: a small Unity item before U3.3.4.
 2. **No row draws the ghost car.** Its pose for each frame is ready. Probably Graphics.
 3. **For U3.5.1:** the web stores the medal for a clean lap during the race. In Unity that would allocate memory, so collect it and store it when the race ends, pauses or goes to the background, like the best lap.
+
+## U3.2.10 iPhone session B, measurements
+
+Recorded 2026-12-29 by Claude Code (Unity). **Session B is not closed:** the owner has not yet given his verdict on the look, the screens, sound, VoiceOver, late taps and the MSAA choice. His five observations are [U3.3.12 to U3.3.15](unity-u3-delivery.md#owner-playtest-feedback-2026-12-29-u3312-to-u3315).
+
+iPhone 16 Pro Max, iOS 27.2.1, all four files from IPA B (build ID `unity-0.1.0-92951216`, [record](#u329-iphone-build-b)). They were in the owner's folder `Desktop\RoadsterRace Benchmarks`, not in iCloud Drive or Downloads, so earlier entries say that there was no result.
+
+| Race on Newport | Laps, phone | Seconds | fps | p95 | p99 | Longest frame | GPU p95 | Memory while racing, MiB |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Medium | 6, upright | 102 | 60 | 17.366 | 18.017 | 19.848 | 7.9 | 410.3 to 417.3, mean 411.7 |
+| Medium | 6, sideways | 102 | 60 | 17.153 | 17.519 | 18.676 | 7.9 | 415.3 to 419.4, mean 416.0 |
+| Medium with 4× MSAA | 6, upright | 101 | 60 | 17.312 | 17.684 | 18.725 | 8.3 | 431.5 to 435.9, mean 432.5 |
+| High | 3, upright | 55 | 60 | 16.898 | 17.021 | 17.319 | **16.5** | 504.3 to 508.0, mean 505.2 |
+
+Times in milliseconds. Memory is the footprint in the readings taken during the race, 7 per race (4 at High); the peak that the app itself notes per race is 434.4, 440.0, 455.9 and 527.9 MiB.
+
+| [Budget at Medium](unity-u3-delivery.md#performance-budgets) | Result |
+| --- | --- |
+| At least 59 fps, p95 at most 18 ms, p99 at most 20 ms | Met, with and without 4× MSAA. No frame over 20 ms, 84 to 85 draw calls |
+| **Footprint at most 400 MiB** | **Not met in any race.** New [OI-33](../../OPEN_ISSUES.md). Level during each race, so no growth is visible. The gate of U2.1-G uses a 60 s mean after the first minute; these races are too short for that figure |
+| Cold launch at most 3 s | Scene ready after 2,493, 2,550 and 2,519 ms, and 2,570 ms in the fourth start: met, as the gate of U2.1-G reads it. **First stable frame** 3,008.2, 3,066.3 and 3,018.8 ms: over 3 s in all three, as [session A](#u316-iphone-session-a) read it (OI-33) |
+| Thermal state nominal, no memory warning | Met. Low Power Mode off |
+
+- **Not known:** why memory is above session A (384.5 MiB at most in a UI Toolkit race; another app and another scene). The app opened at High each time, so Medium may still hold memory of High. Not tested.
+- **High has no reserve:** its GPU p95 of 16.5 ms is almost a whole frame of 16.7 ms.
+- **4× MSAA at Medium** costs about 17 to 21 MiB and 0.4 ms of GPU time. Both variants stay inside the frame limits; the choice is the owner's.
+
+**Frames over 100 ms (OI-25): none in a race, ten elsewhere.**
+
+| Where | Milliseconds |
+| --- | --- |
+| Test scene, 0.1 to 0.2 s after it opened at launch | 165.5, 165.9, 132.5, 248.9 |
+| Settings, 1.5 to 12 s in | 116.4, 114.2, 113.8, 138.0 |
+| Home, 2.6 s and 1.0 s in | 184.0, 182.4 |
+
+By the rule of OI-25, one such frame on the iPhone makes a system trace an item: for the PM. These four files do not say what the app did in those frames, and nothing links them to the pauses of the Editor test.
+
+**Not in the files:** touch to ink (0 strokes noted, although four laps were drawn), late taps (OI-26), sound, look, VoiceOver.
+
+SHA-256 (the files stay with the owner):
+
+- `…T01-23-48-207Z.json` `b62c7013d9cb3c18f2ad7b983e7f072f18ef9353b3e34cb47bf2ba56d2c9da14`
+- `…T01-24-59-922Z.json` `e171da7df88f72bff168154d539b083205b28ba774f420020f22cdd5b3e0aa6a`
+- `…T01-26-15-806Z.json` `aff2c813ba94e626243fbc55f399b440378d0c635a447249fb9905c2b0ce9b93`
+- `…T01-49-58-271Z.json` `850e662317c7d8b88332a4bbedb998e270dbd5c84a4658834da05e0b5ccb1987`
