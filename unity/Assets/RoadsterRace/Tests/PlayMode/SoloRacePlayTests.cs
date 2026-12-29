@@ -288,7 +288,7 @@ namespace RoadsterRace.Tests.PlayMode
         private Vector2[] _pads;
         private RaceSession _raced;
 
-        /// <summary>An iPhone 16 Pro with its layout in points, small enough for the test's screen: UI Toolkit takes no touch outside it.</summary>
+        /// <summary>An iPhone 16 Pro with its layout in points, small enough for the test's screen: UI Toolkit finds no control outside it.</summary>
         private static UiFrame Phone(bool side)
         {
             var phone = Screens().First(s => s.Name == (side ? "16 Pro on its side, text 1" : "16 Pro, text 1")).Frame;
@@ -296,8 +296,6 @@ namespace RoadsterRace.Tests.PlayMode
             return new UiFrame(phone.Screen*by,new Rect(phone.Safe.position*by,phone.Safe.size*by),phone.Scale*by,1);
         }
 
-        /// <summary>A place on the simulated phone as a touch: the page begins at the top left of the test's screen.</summary>
-        private Vector2 Real(Vector2 at) => at+new Vector2(0,Screen.height-Ui.Frame().Screen.y);
 
         /// <summary>A race on this phone, up to the frame in which the results open.</summary>
         private IEnumerator OpenResults(bool side)
@@ -335,13 +333,13 @@ namespace RoadsterRace.Tests.PlayMode
             int taps = 0;
             for (; Since < .4f; taps++)
             {
-                yield return Tap(Real(_pads[taps%2]));
+                yield return Tap(_pads[taps%2]);
                 NothingHappened("tap " + taps);
             }
             Assert.GreaterOrEqual(taps,4,"both pads, more than once");
             Assert.IsTrue(Item("Restart with the same lines").Frame.Contains(_pads[0]),"Restart lies under Thrust, or this proves nothing");
             Assert.AreEqual(!side,Item("Restart with the same lines").Frame.Contains(_pads[1]),"and under Hop on an upright phone");
-            var held = Real(_pads[pad == Ability.Thrust ? 0 : 1]);
+            var held = _pads[pad == Ability.Thrust ? 0 : 1];
             Touch(1,Phase.Began,held);
             yield return null;
             Assert.Less(Since,.5f,"it began in time");
@@ -352,7 +350,7 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(3);
             NothingHappened("a thumb that stayed");
             // The control: the same tap, later, does restart the race.
-            yield return Tap(Real(_pads[0]));
+            yield return Tap(_pads[0]);
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the same tap restarts the race now",10);
             Debug.Log($"[U3.2.8.b.13] {pad}, side {side}: {taps} early taps, frame step {Time.unscaledDeltaTime:0.0000} s");
         }
@@ -369,12 +367,12 @@ namespace RoadsterRace.Tests.PlayMode
             foreach (var control in controls)
             {
                 Assert.Less(Since,.45f,"still early");
-                yield return Tap(Real(control.Frame.center));
+                yield return Tap(control.Frame.center);
                 NothingHappened("early on " + control.Label);
             }
             // One frame for the moment the page was built and one for this test's own clock.
             yield return Until(() => Since >= .5f+2/60f,"half a second");
-            yield return Tap(Real(Item(action).Frame.center));
+            yield return Tap(Item(action).Frame.center);
             yield return Until(() => App.Flow.Current == (action == "Home" ? GamePhase.Welcome : action == "Draw new lines" ? GamePhase.Drawing : GamePhase.Countdown),action,10);
         }
 
@@ -387,13 +385,13 @@ namespace RoadsterRace.Tests.PlayMode
             var upright = Phone(false);
             Ui.Frame = () => side;
             yield return Frames(3);
-            yield return Tap(Real(Item("Restart with the same lines").Frame.center));
+            yield return Tap(Item("Restart with the same lines").Frame.center);
             Assert.Less(Since,.5f);
             NothingHappened("after a turn");
             yield return Until(() => Since >= .5f+2/60f,"half a second");
             Ui.Frame = () => upright;
             yield return Frames(3);
-            yield return Tap(Real(Item("Restart with the same lines").Frame.center));
+            yield return Tap(Item("Restart with the same lines").Frame.center);
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"no second wait",10);
         }
 

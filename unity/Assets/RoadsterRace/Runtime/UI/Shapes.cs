@@ -177,7 +177,7 @@ namespace RoadsterRace.Runtime.UI
 
     /// <summary>
     /// A control: a button without Unity's looks that draws its own shape. The keyboard's focus ring shows only while keys are used,
-    /// so that a touch never leaves one behind.
+    /// so that a touch never leaves one behind. The page hands it its touches, see <see cref="Page.Touch"/>.
     /// </summary>
     internal sealed class Press : Button
     {
@@ -185,6 +185,7 @@ namespace RoadsterRace.Runtime.UI
         private readonly Action<Press,Painter2D,Rect> _draw;
         private bool _on;
 
+        public readonly Action Pressed;
         /// <summary>A finger is on it.</summary>
         public bool Held { get; private set; }
         /// <summary>Chosen.</summary>
@@ -196,16 +197,16 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The choice, the availability or the finger changed: recolour the content.</summary>
         public Action Changed;
 
-        public Press(Action press, Action<Press,Painter2D,Rect> draw) : base(press)
+        public Press(Action press, Action<Press,Painter2D,Rect> draw)
         {
+            Pressed = press;
             _draw = draw;
+            // Unity's own would press it a second time.
+            clickable = null;
             ClearClassList();
             AddToClassList("press");
-            RegisterCallback<PointerDownEvent>(_ => { _keys = false; Hold(true); },TrickleDown.TrickleDown);
-            RegisterCallback<PointerUpEvent>(_ => Hold(false),TrickleDown.TrickleDown);
-            RegisterCallback<PointerCancelEvent>(_ => Hold(false),TrickleDown.TrickleDown);
-            RegisterCallback<PointerCaptureOutEvent>(_ => Hold(false));
-            RegisterCallback<PointerLeaveEvent>(_ => Hold(false));
+            RegisterCallback<PointerDownEvent>(_ => _keys = false,TrickleDown.TrickleDown);
+            RegisterCallback<NavigationSubmitEvent>(_ => press());
             RegisterCallback<NavigationMoveEvent>(_ => _keys = true,TrickleDown.TrickleDown);
             RegisterCallback<FocusEvent>(_ => MarkDirtyRepaint());
             RegisterCallback<BlurEvent>(_ => MarkDirtyRepaint());
@@ -223,7 +224,7 @@ namespace RoadsterRace.Runtime.UI
             };
         }
 
-        private void Hold(bool held)
+        public void Hold(bool held)
         {
             if (Held == held) return;
             Held = held;

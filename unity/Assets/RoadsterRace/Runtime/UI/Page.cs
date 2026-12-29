@@ -16,7 +16,14 @@ namespace RoadsterRace.Runtime.UI
         private readonly List<Action> _refresh = new List<Action>();
         private readonly List<Texture2D> _pictures = new List<Texture2D>();
         private readonly List<(VisualElement Box, float Gap)> _gaps = new List<(VisualElement, float)>();
+        private readonly List<Finger> _fingers = new List<Finger>(10);
         private ScrollView _scroll, _list;
+
+        /// <summary>A touch that began on a control. It keeps the control's name and not the element: a page can be built again under it.</summary>
+        private struct Finger { public int Id; public string Label; public Vector2 Start; }
+
+        // Points a finger may wander on a button in a list before it moves the list.
+        private const float Still = 10;
 
         protected UiHost App { get; private set; }
         protected UiFrame F { get; private set; }
@@ -38,10 +45,12 @@ namespace RoadsterRace.Runtime.UI
         protected abstract void Build();
         /// <summary>Once per frame while the page shows.</summary>
         public virtual void Update() { }
-        /// <summary>Every touch while the page shows, in pixels from the bottom left. Menus use UI Toolkit's own events instead.</summary>
+        /// <summary>Every touch while the page shows, in pixels from the bottom left. The controls get theirs in <see cref="Touch"/>.</summary>
         public virtual void Receive(int id, Phase phase, double time, Vector2 position) { }
         /// <summary>Another page follows, or the app was interrupted: let go of every touch.</summary>
         public virtual void Release() { }
+        /// <summary>Touches that begin now do not count.</summary>
+        public virtual bool Deaf => false;
         /// <summary>The page is gone for good.</summary>
         protected virtual void Closed() { }
 
@@ -71,11 +80,18 @@ namespace RoadsterRace.Runtime.UI
             Build();
             foreach (var old in held) if (!_pictures.Contains(old)) Resources.UnloadAsset(old);
             Refresh();
+            foreach (var finger in _fingers) Control(finger.Label)?.Hold(true);
+        }
+
+        internal void LetGo()
+        {
+            for (int i = _fingers.Count-1; i >= 0; i--) Drop(i);
+            Release();
         }
 
         internal void Close()
         {
-            Release();
+            LetGo();
             Closed();
             foreach (var picture in _pictures) Resources.UnloadAsset(picture);
             _pictures.Clear();
@@ -89,6 +105,59 @@ namespace RoadsterRace.Runtime.UI
         }
 
         protected void OnRefresh(Action refresh) => _refresh.Add(refresh);
+
+        // ---- Fingers on the controls
+
+        private Press Control(string label)
+        {
+            foreach (var item in _items) if (item.Element is Press press && item.Label == label) return press;
+            return null;
+        }
+
+        private void Drop(int index)
+        {
+            string label = _fingers[index].Label;
+            _fingers.RemoveAt(index);
+            Control(label)?.Hold(false);
+        }
+
+        /// <summary>
+        /// A control is pressed by the finger that begins and ends on it, whatever other fingers do. UI Toolkit cannot tell: with several
+        /// fingers on the screen it gives each the place of the last (OI-28). Several people share one phone, so it matters.
+        /// </summary>
+        internal void Touch(int id, Phase phase, Vector2 pixels)
+        {
+            var point = new Vector2(pixels.x/F.Scale,F.Height-pixels.y/F.Scale);
+            int index = _fingers.Count-1;
+            while (index >= 0 && _fingers[index].Id != id) index--;
+            if (phase == Phase.Began)
+            {
+                if (index >= 0) Drop(index);
+                if (Deaf) return;
+                // The topmost one: slanted neighbours share the width of their slant, and a list ends at its edge.
+                var under = View.panel?.Pick(point) as Press;
+                if (under == null || !under.enabledInHierarchy || under.Held) return;
+                foreach (var item in _items)
+                {
+                    if (item.Element != under) continue;
+                    _fingers.Add(new Finger { Id = id,Label = item.Label,Start = point });
+                    under.Hold(true);
+                    return;
+                }
+                return;
+            }
+            if (index < 0) return;
+            var press = Control(_fingers[index].Label);
+            bool inside = press != null && press.worldBound.Contains(point);
+            if (phase == Phase.Moved || phase == Phase.Stationary)
+            {
+                if (press?.GetFirstAncestorOfType<ScrollView>() != null && (point-_fingers[index].Start).magnitude > Still) Drop(index);
+                else press?.Hold(inside);
+                return;
+            }
+            Drop(index);
+            if (phase == Phase.Ended && inside && press.enabledInHierarchy) press.Pressed();
+        }
 
         /// <summary>A control of this page is under this touch. It allocates nothing.</summary>
         internal bool Covered(Vector2 pixels)

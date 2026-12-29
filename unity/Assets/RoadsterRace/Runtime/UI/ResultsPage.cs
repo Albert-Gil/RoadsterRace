@@ -29,7 +29,7 @@ namespace RoadsterRace.Runtime.UI
         private Row[] _rows;
 
         public override string Name => "results";
-        public bool Deaf => _shown < 0 || Time.unscaledTime-_shown < DeafSeconds;
+        public override bool Deaf => _shown < 0 || Time.unscaledTime-_shown < DeafSeconds;
 
         /// <summary>The time counts from the first frame after the page was built, so a slow one takes nothing from it.</summary>
         public override void Update()
@@ -39,8 +39,6 @@ namespace RoadsterRace.Runtime.UI
 
         protected override void Build()
         {
-            // Before any button hears of it. What counts is when the touch begins, not when it is lifted.
-            View.RegisterCallback<PointerDownEvent>(down => { if (Deaf) down.StopImmediatePropagation(); },TrickleDown.TrickleDown);
             var session = App.Race.Session;
             var cars = session.Race.Cars;
             var times = cars.Select(car => (int)RaceStandings.Hundredths(car.State.FinishTime ?? car.State.Time)).ToArray();

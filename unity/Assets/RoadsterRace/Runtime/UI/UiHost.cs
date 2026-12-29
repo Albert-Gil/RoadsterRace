@@ -28,7 +28,7 @@ namespace RoadsterRace.Runtime.UI
 {
     /// <summary>
     /// The app's screens (U3.2.5, ADR-0013): shows the page of the current phase, and the pages that belong to a phase but are none
-    /// of their own. One page exists at a time. Touches for menus come from UI Toolkit, all others from <see cref="TouchInput"/>.
+    /// of their own. One page exists at a time. Touches come from <see cref="TouchInput"/>; only lists and text fields take UI Toolkit's own.
     /// </summary>
     public sealed class UiHost : IDisposable
     {
@@ -148,7 +148,7 @@ namespace RoadsterRace.Runtime.UI
         public void Visible(bool visible)
         {
             if (!_host || !_camera) return;
-            if (!visible) Page?.Release();
+            if (!visible) Page?.LetGo();
             _root.style.display = visible ? DisplayStyle.Flex : DisplayStyle.None;
             _camera.cullingMask = visible && Page != null && Page.Covers ? 0 : _everything;
         }
@@ -175,7 +175,7 @@ namespace RoadsterRace.Runtime.UI
             }
             else if (Page != null && !Frame().Equals(_frame))
             {
-                Page.Release();
+                Page.LetGo();
                 Lay();
             }
             Course();
@@ -196,7 +196,11 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>Every touch outside the test scene.</summary>
         public void Receive(int id, Phase phase, double time, Vector2 position)
         {
-            Page?.Receive(id,phase,time,position);
+            var page = Page;
+            page?.Touch(id,phase,position);
+            // The control led to another page: the touch ends there.
+            if (Page != page) return;
+            page?.Receive(id,phase,time,position);
             // Two fingers on the course zoom; a thumb on a pad or on the pause button never does.
             if (Following && !Sharing && (phase != UnityEngine.InputSystem.TouchPhase.Began || !Page.Covered(position))) Circuit.Camera.Pinch(id,phase,position);
         }
@@ -205,7 +209,7 @@ namespace RoadsterRace.Runtime.UI
         public void Interrupt()
         {
             if (_phase is GamePhase.Racing or GamePhase.Coaching) KeepZoom();
-            Page?.Release();
+            Page?.LetGo();
         }
 
         // ---- Pages
@@ -308,6 +312,7 @@ namespace RoadsterRace.Runtime.UI
             if (Page == null)
             {
                 _root.Clear();
+                _root.style.backgroundColor = Color.clear;
                 Reader.Clear();
                 return;
             }
