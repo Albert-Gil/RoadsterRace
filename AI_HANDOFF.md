@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-29 | – | – |
+| Claude Code (Graphics) | 2026-12-29 | U3.4.8 (repeatable bake check, OI-29), then U3.3.8 (ghost car), then U3.4.1 (San Diego Fleet, LAX). Approved by the owner 2026-12-29, with the exceptions named here for this turn only | Graphics files: `unity/Tools/venue-bake*.mjs`, `unity/Tools/visual-compare*`; under `unity/Assets/RoadsterRace/`: `Runtime/Venues/**`, `Runtime/Vehicles/**`, `Runtime/Effects/**`, `Art/Venues/**`, Graphics part of `Runtime/Newport/**` and `Art/Resources/Newport/**`. **Exceptions:** `Runtime/App/TestScene.cs`, `Runtime/App/RaceView.cs`, `Runtime/Newport/CourseView.cs`, `unity/Tools/newport.mjs` with its course data for Fleet and LAX, matching tests in `Tests/**`, bake section of `unity/README.md`. Records: `docs/plans/pending/unity-u3-evidence.md`, `docs/OPEN_ISSUES.md`, `docs/ART_DIRECTION.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
