@@ -39,7 +39,7 @@ namespace RoadsterRace.Tests.PlayMode
         private string _folder;
         private int _finger, _most;
 
-        private static RaceScript Newport
+        internal static RaceScript Newport
         {
             get
             {

@@ -256,19 +256,19 @@ namespace RoadsterRace.Tests.PlayMode
             Ui.Calm = false;
             yield return OpenPreview();
             float whole = Height;
-            // The second car has the same line, drawn four times as slowly.
-            var slow = App.Race.Compile(Ui.Circuit.Track,Ui.Circuit.Example.Select(s => new DrawSample(s.Point,s.Time*4)).ToList());
-            yield return Until(() => slow.IsCompleted,"the second line");
-            Assert.IsTrue(slow.Result.Ok);
-            Assert.IsTrue(App.Race.Start(new RaceSetup(Ui.Circuit.Track,Ui.Drawing.Route,slow.Result.Route)));
+            // One person: with several the camera stays on their cars until the last one is home. A recorded race with rivals who are slower.
+            var race = ModePlayTests.Newport.Races.First(r => r.Set == "solo-u2" && r.Difficulty == Difficulty.Easy);
+            var line = App.Race.Compile(Ui.Circuit.Track,race.Lines[0]);
+            yield return Until(() => line.IsCompleted,"the recorded line");
+            Assert.IsTrue(line.Result.Ok);
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Ui.Circuit.Track,line.Result.Route) { Rivals = race.Cars-1, Difficulty = Difficulty.Easy, Seed = race.Seed }));
             yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
             Time.captureDeltaTime = 1/60f;
             yield return Frames(90);
             Assert.Less(Height,whole*.9f,"the camera follows the player");
             var cars = App.Race.Session.Race.Cars;
-            Assert.AreEqual(2,cars.Count);
             for (int i = 0; i < 100000 && !cars[0].State.Finished; i++) App.Race.Update(1/60.0);
-            Assert.AreEqual((true,false,GamePhase.Racing),(cars[0].State.Finished,cars[1].State.Finished,App.Flow.Current),"the player is first, tick " + App.Race.Session.Tick);
+            Assert.AreEqual((true,true,GamePhase.Racing),(cars[0].State.Finished,cars.Any(c => !c.State.Finished),App.Flow.Current),"the player is not the last, tick " + App.Race.Session.Tick);
             yield return null;
             Assert.IsTrue(Ui.Circuit.Camera.View.Gliding,"on the way back");
             Assert.Less(Height,whole*.95f);
