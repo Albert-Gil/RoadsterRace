@@ -4,6 +4,8 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decision 2026-12-29 (**Q293**, in the Graphics turn of U3.3.19): Graphics may change one test of the Unity role, `PicturesKeepTheirDisplayValuesAndSize` in `Tests/EditMode/VenueTests.cs`. It demanded the baked size, but iOS compresses only powers of two. It now expects the next power of two and a compressed format ([record](pending/unity-u3-evidence.md#u3319-three-newport-textures-compressed-oi-33)).
+
 Owner decision 2026-12-29 (**Q292**, in the Unity turn of U3.3.18 and U3.3.7; "approved, including the UiHost.cs edits"): for this turn only, Unity may edit `Runtime/UI/UiHost.cs` to connect the shared camera, the tutorial's freeze and the closed lap, without a change of layout or look ([exception](pending/unity-u3-delivery.md#file-ownership-q200-a), [what was done](pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)). The gate of U3.3.7 had said to return to the PM for that file. Later in the turn he also approved the changes of three PlayMode test files in U3.3.18, which had been planned without code ("approved, including the test file changes").
 
 Owner decision 2026-12-29 (**Q287**, after the ninth PM turn; "Q287 yes"): the owner accepts the look of San Diego Fleet and LAX from the twelve pictures, web beside Unity ([what was checked](pending/unity-u3-evidence.md#u341-san-diego-fleet-and-lax)). Both circuits on the phone follow in session C.

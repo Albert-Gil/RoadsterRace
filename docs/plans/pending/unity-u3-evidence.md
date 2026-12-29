@@ -1231,3 +1231,32 @@ A car disappears in the frame of its last finish, not at the end of an earlier l
 | `git diff --check` | Clean |
 
 **Not run:** iPhone (session C), VoiceOver, iOS export; `pnpm`, browser, duel and legacy checks, because nothing they read changed.
+
+## U3.3.19 Three Newport textures compressed (OI-33)
+
+2026-12-29, `ea3547da`, Claude Code (Graphics), Editor on the owner's PC with the iOS build target. **No iPhone was measured, so OI-33 stays open.**
+
+| Texture | Baked file | Before: size, format, MiB | After: size, format, MiB |
+| --- | --- | --- | --- |
+| `newport-island.png` | 2048×1536 | 2048×1536, RGBA32, 16.00 | 2048×2048, ASTC 4×4, 5.33 |
+| `asphalt-v1.png` | 768×768 | 768×768, RGBA32, 3.00 | 1024×1024, ASTC 4×4, 1.33 |
+| `coastal-embankment-v1.png` | 768×768 | 768×768, RGBA32, 3.00 | 1024×1024, ASTC 4×4, 1.33 |
+| **Together** | | **22.00** | **8.00** |
+
+- **Where the figures come from.** Formats and sizes are read from the imported textures; the MiB are Unity's own storage size of each for iOS. All 14 circuit pictures together: 23.09 before, 9.09 after; the other 11 were compressed already and keep their size and format.
+- **What changed.** Only `VenuePictures.cs`: a side that is not a power of two is enlarged to the next one while importing (`npotScale` ToLarger). The 14 `.meta` files record that setting. No baked file changed.
+- **The setting alone was not enough.** Unity's own enlargement made the asphalt visibly softer in the close view `newport-car`. On copies: fine detail 18.95 in the file, 13.38 after Unity's enlargement, 13.42 with compression as well. So the enlargement blurs, not the compression. The importer now enlarges such pictures itself (bicubic) and makes the smaller copies with correct rounding, because Unity's `Apply(true)` made distant views about 0.5 of 255 darker. **U3.3.20 will meet the same blur.**
+- **Pictures.** Nine Newport views before and after, seven at Medium and two at High, in `artifacts/visual-compare/` `u3319-before`, `u3319-after`; the most changed parts at full size in `u3319-after/crops-final.png`. No change is visible there. Mean difference 0.2 to 1.3 of 255, all in the fine grain; brightness moves by less than 0.1. Two sets without a change are equal, apart from at most 4 of 255 in one view.
+- **San Diego Fleet and LAX** equal the pictures the owner accepted (Q287) in all 12 views, apart from at most 0.001 % of the pixels in LAX. All 12 were taken with the new setting, five of them again with the final importer, which skips pictures that are already a power of two.
+- **Owner decision Q293:** the test `PicturesKeepTheirDisplayValuesAndSize` demanded the baked size, so it had to change. It is now `PicturesKeepTheirDisplayValuesAndAreCompressed`: next power of two, and compressed. With the old setting planted, it fails.
+
+**What this means for the iPhone: calculated, not measured.** 14 MiB less in every Newport race would turn session B's 410 to 419 MiB into 396 to 405, so the limit of 400 is still not certain. Session C measures it.
+
+| Check | Result |
+| --- | --- |
+| `venue-bake.mjs --check`, three circuits | Passed, baked files unchanged |
+| Fresh import without a graphics card, as the export runs | Same content as with it, all three (hash) |
+| EditMode, without a graphics card | 230 of 230 |
+| PlayMode, class `NewportPlayTests` only, without a graphics card | 8 of 8 |
+
+**Not run:** iPhone, iOS export, the full PlayMode run (last passed on `726aab07`; build C repeats it), stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks, because nothing they read changed.
