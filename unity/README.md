@@ -121,7 +121,7 @@ file check are in [this file's history](https://github.com/Albert-Gil/RoadsterRa
 
 [Evidence, differences and the ten-circuit report](../docs/plans/pending/unity-u3-evidence.md#u314-general-venue-baker). A circuit's scenery is
 designed in the web game only. [`venue-bake.mjs`](Tools/venue-bake.mjs) opens the running game at Medium, reads the finished meshes,
-materials, light and pictures, and writes files that Unity loads as they are. Newport is the first; Tahoe still uses the older bake.
+materials, light and pictures, and writes files that Unity loads as they are. Newport, San Diego Fleet and LAX use it; Tahoe still uses the older bake.
 
 ```powershell
 Set-Location C:\Users\alber\Documents\ChatGPT\RoadsterRace
@@ -136,9 +136,10 @@ that baked the files, because signs are drawn with its fonts and its graphics ca
 apart. The bake always asks for the Intel one, needs no `WEBGL_BACKEND`, and stops with a message on any other card (OI-29).
 
 **To add a circuit:** run `--report`. The bake stops at anything it does not know: a part that moves, a hidden part, a new material feature or a
-browser warning. Describe each moving part in `motions` (scroll, pulse, wave or cruise; a new kind also needs `VenueMotion.cs`) and give each part that
+browser warning. Describe each moving part in `motions` (scroll, pulse, wave, cruise or turn; a new kind also needs `VenueMotion.cs` or `Surface.shader`) and give each part that
 must stay out a reason in `exclusions`. The bake checks every motion against the running game at five moments. Then load it with
-`VenueScene.Load(id, parent)`.
+`VenueScene.Load(id, parent)`. For cars in the test scene it also needs course data: `Course.Load` and
+[`newport.mjs`](Tools/newport.mjs), where `raised` writes circuits with decks, ramps or bridges. Add it to `RaisedVenueTests` then.
 
 - `VenueScene` owns its meshes and materials and destroys them with its object. It has no colliders and the race never reads it.
 - `Venues/Surface.shader` repeats the web game's light and colour arithmetic on the web's own numbers. Pictures are therefore imported without sRGB.
@@ -163,7 +164,7 @@ Get-ChildItem artifacts\visual-compare\after\*-pair.png                         
 ```
 
 It opens the Unity Editor and closes it again. If the project is already open it uses that Editor and leaves it open, but refuses when Play Mode is running
-or the scene has unsaved changes. It first loads files that changed on disk. `VenueScene` circuits other than Newport need one line in `UnityCapture.Pose` until the app can open them.
+or the scene has unsaved changes. It first loads files that changed on disk. A new circuit first needs its course data (above).
 
 - **Phases.** `scenery` shows the empty circuit. `drawing` and `racing` add the cars, route lines and effects of one moment (`tick`) of the recorded
   race, the same in both games. [`stage.mjs`](Tools/visual-compare/stage.mjs) prepares it. Unity shows it in the test scene, without buttons and panels.

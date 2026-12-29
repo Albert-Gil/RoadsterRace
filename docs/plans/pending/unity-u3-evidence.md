@@ -130,22 +130,22 @@ The frame figures only show that 60 Hz is held on this PC. The load figures are 
 
 ### What the other circuits need
 
-`venue-bake.mjs all --report` reads all ten. Only Newport's files are committed.
+`venue-bake.mjs all --report` reads all ten. Newport, San Diego Fleet and LAX are committed.
 
 | Circuit | Meshes | Triangles | MB | Before it can be baked |
 | --- | --- | --- | --- | --- |
 | Newport Island | 40 | 171,921 | 12.4 | Done |
 | Golden Gate | 30 | 301,722 | 10.8 | Nothing |
 | Grand Canyon | 11 | 500,406 | 20.2 | Nothing |
-| LAX | 10 | 77,732 | 2.8 | Nothing |
-| San Diego Fleet | 9 | 88,692 | 3.0 | Describe the water and the radars |
+| LAX | 10 | 77,732 | 2.8 | Done (U3.4.1) |
+| San Diego Fleet | 9 | 88,692 | 3.1 | Done (U3.4.1) |
 | Launchsite | 26 | 336,130 | 13.5 | Describe the rocket vapour |
 | Santa Monica | 32 | 214,133 | 13.2 | Describe the ocean, surf, wheel and coaster |
 | LA nights | 29 | 153,024 | 10.5 | Carry a third light (`night-car-fill`) |
 | Snowy Tahoe | 24 | 239,387 | 7.8 | Describe the lake, chairs and snowfall; exclude the loading ground |
 | Capitan Yosemite | 18 | 670,673 | 17.2 | Describe the canoes, creek, falls, basin, ripples and mist; exclude the loading ground |
 
-- **Size:** all ten come to about 111 MB in the repository. Each circuit has its own copy of the pictures it shares with others, such as the asphalt. Decide in U3.4.1 whether to share them.
+- **Size:** all ten come to about 111 MB in the repository. Each circuit has its own copy of the pictures it shares with others, such as the asphalt. [U3.4.1](#u341-san-diego-fleet-and-lax) decided not to share them.
 - **Memory (U3.4.4):** `VenueScene` destroys its meshes and materials with the circuit. Its pictures stay loaded until Unity's `Resources.UnloadUnusedAssets` is called.
 - **Draw calls (U3.2.7):** 110 is within the web's target of 150 for four cars. The iPhone has not been measured with it.
 - **Reduce Motion:** `VenueMotion.ReducedMotion` holds all scenery still. No screen sets it yet.
@@ -1081,3 +1081,70 @@ One more run today gave no result in 200 s and was stopped. It did not happen ag
 - `UnityCapture.Cost` measured the app's Home screen (1 draw call) since the app opens there. It now opens the test scene and stops if the circuit is not drawn. The 64 draw calls are the figure of 23 December for this view.
 
 Pictures, local only: `artifacts/visual-compare/u338`, `u338-before` and `u338-after`. **Not checked:** an iPhone, and the ghost on Tahoe in a picture.
+
+## U3.4.1 San Diego Fleet and LAX
+
+2026-12-29, Claude Code (Graphics), on the owner's PC, Unity Editor. **Both circuits are baked and in Newport's look. The owner has not judged the pictures yet, and nothing was measured on an iPhone (session C).** No button leads to them before U3.4.4: the test scene opens them by ID (`TestScene.LoadCircuit`), which the picture tool uses.
+
+| Gate | Fleet | LAX |
+| --- | --- | --- |
+| Bake check | Passes | Passes |
+| Parts and triangles as in the running web game | 9 meshes, 88,692 triangles | 10 meshes, 77,732 triangles |
+| The drawn road is within 8 cm of the height the race uses, and nothing solid stands on it | Every point of the centre line, except the jumps across the water | Every point of the centre line |
+| Every collision footprint has a visible object | 114 of 114 | 344 of 344 |
+| Cars of the recorded race stand on their road, and the shade lies below them | Four cars, whole race | Four cars, whole race |
+| Size in the repository | 3.1 MB | 2.8 MB |
+
+[`RaisedVenueTests`](../../../unity/Assets/RoadsterRace/Tests/EditMode/RaisedVenueTests.cs) holds these gates for both. "Visible" means at least 60 % of the box's height and length: aircraft and towers do not fill their boxes, and the lowest measured is 62 % on Fleet and 96 % at LAX. Painted lines lie up to 18 cm above the road, as on the web.
+
+**Cost on this PC,** at the size of an upright phone, 300 frames of the running replay. Times are the median in milliseconds with four cars. Budget at Medium: 90 draw calls with one car, 150 with four.
+
+| Whole course | Draw calls, 1 car / 4 cars, Medium | Medium, CPU / GPU | High: draw calls, CPU / GPU |
+| --- | --- | --- | --- |
+| Newport, same run | 78 / 84 | 1.5 / 0.43 | 98, 1.9 / 1.27 |
+| San Diego Fleet | 33 / 39 | 1.6 / 0.43 | 53, 2.3 / 1.06 |
+| LAX | 35 / 41 | 1.5 / 0.38 | 55, 2.3 / 1.20 |
+
+In the race camera both need 28 draw calls at Medium and 42 at High. These figures cannot be converted to an iPhone. They only say that neither circuit is heavier than Newport for the graphics card here. Newport's graphics time at High on the iPhone was close to its limit in session B.
+
+**What each circuit needed**
+
+- **Data.** The recorded races of both circuits hold no positions. `newport.mjs` runs them again from their own inputs and stops unless every tick has the recorded fingerprint. It adds the height of the road below each car.
+- **Fleet, moving parts.** Radars and helicopter rotors are a new kind of motion, `turn`: every corner carries its own axis and speed. The bake checks it against the web game at five moments, to 2 mm.
+- **Fleet, water.** `Sea.shader` can now be deep water without a beach. Ships cast a strong shade on it, which shows how high the decks are. Newport's values are the shader's defaults.
+- **Cars.** The shade, dust, tire marks and nose angle of a car follow the deck, ramp or bridge below it. Before, they were always at ground height zero. In a played race that part (`CarMotion.On`) is only covered by its unit test until U3.4.4.
+- **Light.** The sun's direction now comes from each bake, and each circuit has its own sky.
+
+**Existing pictures.** Tahoe is the same to the pixel. Newport's nine differ by at most 2 of 255, in up to 1.4 % of the pixels, and 99 % of those are water: settings in place of fixed numbers round differently. One picture at High also has a few pixels that differ by up to 14, from the sun's direction rounded to six digits. Newport's baked files did not change.
+
+**Score** (Claude Code's own judgement, 1 to 5, three is the floor): Newport 4 throughout. Fleet: colour 4, style 4, light 3, silhouette 4, feedback 4. LAX: 4 throughout. Fleet's light gets 3 because road and deck are almost equally dark, as on the web, so the white edge line does most of the work. At Low both stay readable.
+
+**Pictures are not shared between circuits.** Fleet and LAX have three pictures of together 0.2 MB; two of them are copies. The size is in the shapes. Sharing would save almost nothing and tie the bakes together. Worth another look only if a later circuit brings large copies.
+
+Pictures, local only: `artifacts/visual-compare/u341-fleet`, `u341-lax` (`*-pair.png` shows web beside Unity), `u341-motion`, `u341-old`. **Not checked:** an iPhone, memory, a race started from the app's own screens.
+
+### Checks, and Unity's crash on closing (OI-34)
+
+All on the code of `84012669`, this PC. The bake checks, tool tests and EditMode ran in the working copy before the commits.
+
+| Check | Result |
+| --- | --- |
+| `venue-bake.mjs coastal-launch san-diego-fleet lax --check` | Passed |
+| `newport.mjs --check` | Passed |
+| Tool tests (`node --test`) | 79 of 79 |
+| EditMode, open Editor | 229 of 229 |
+| PlayMode, open Editor | **99 of 105** |
+| PlayMode, separate Unity process, twice | 105 of 105 each; **Unity crashed on closing both times,** after the results were written |
+
+**The six failures in the open Editor** did not come back in the separate process: the stall test, both memory tests, the camera test and two export tests. Two of them name the size of the docked game window. The memory tests counted network code, most likely the Editor answering the status questions of the command line. PlayMode is best run with `unity test`, with the Editor closed.
+
+**The crash.** Both dumps show the same place: Unity saves its cache of graphics pipelines while it closes (`D3D12PipelineCacheLibrary::SaveCache`), and Windows' `D3D12Core.dll` reads memory that is not there. No code of the project is involved at that moment.
+
+| Version, each with `unity test` | Full PlayMode runs | Crashed on closing |
+| --- | --- | --- |
+| `b2c38f7b`, 29 December, morning | 3 | 0 |
+| `456ec580`, before this turn | 1 | 0, and it saved the cache |
+| This turn | 2 | 2 |
+| This turn, five short runs (1 or 12 tests) | – | 0 |
+
+So this turn's changes probably set it off, perhaps through the changed shaders. **Not proven.** The cache is `%LOCALAPPDATA%\Temp\Albert Gil\Roadster Race U1\dx12_editor_pso_cache_lib.bin`; all copies of the project share it. A full run with a new cache was started to see whether an outdated file is the cause, but the system stopped it when the PC ran out of memory. **Why it matters:** `export_ios.py` stops when `unity test` ends with an error, so the crash can stop the export of iPhone build C. The iPhone does not use Direct3D.
