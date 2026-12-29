@@ -12,11 +12,11 @@ using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.State;
+using RoadsterRace.Tests.PlayMode;
 using Unity.Profiling;
 using UnityEditor.Profiling;
 using UnityEditorInternal;
 using UnityEngine;
-using UnityEngine.Profiling;
 using UnityEngine.TestTools;
 
 namespace RoadsterRace.Tests.EditMode
@@ -37,46 +37,37 @@ namespace RoadsterRace.Tests.EditMode
             (host.Tick+1)%RaceHostTests.Script.HashEvery == 0 || host.Tick+1 == host.Script.Ticks;
 
         [MethodImpl(MethodImplOptions.NoInlining)]
-        internal static void Allocate() => GC.KeepAlive(new byte[64]);
+        private static void Allocate() => GC.KeepAlive(new byte[64]);
 
-        /// <summary>Unity's own count of managed allocations on this thread, as in Is.AllocatingGCMemory.</summary>
-        internal static int Allocations(Recorder recorder,Action action)
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WarmedTicksOfFourCarRacesAllocateNothing()
         {
-            recorder.enabled = false;
-            recorder.FilterToCurrentThread();
-            recorder.enabled = true;
-            action();
-            recorder.enabled = false;
-            int count = recorder.sampleBlockCount;
-            recorder.CollectFromAllThreads();
-            return count;
-        }
-
-        [Test]
-        public void WarmedTicksOfFourCarRacesAllocateNothing()
-        {
-            var recorder = Recorder.Get("GC.Alloc");
-            Assert.IsTrue(recorder.isValid);
-            Assert.AreEqual(1,Allocations(recorder,Allocate),"a deliberate allocation is counted");
             foreach (var race in FourCarRaces)
             {
                 var routes = RaceHost.Plan(RaceHostTests.Script,race);
                 for (var warm = Build(race,routes); !warm.Finished;) warm.Step();
                 var host = Build(race,routes);
                 Action step = host.Step;
-                int ticks = 0, checkTicks = 0, checkAllocations = 0;
+                var meter = new AllocationMeter();
+                yield return meter.Open();
+                var checks = new List<int>();
+                int ticks = 0;
                 while (!host.Finished)
                 {
-                    bool checks = Checks(host);
-                    int count = Allocations(recorder,step);
+                    bool check = Checks(host);
+                    int block = meter.Run(step);
                     ticks++;
-                    Assert.AreEqual(checks,host.HashMicroseconds.HasValue);
-                    if (checks) { checkTicks++; checkAllocations += count; }
-                    else Assert.AreEqual(0,count,race.Id + ": allocations in the step to tick " + host.Tick);
+                    Assert.AreEqual(check,host.HashMicroseconds.HasValue);
+                    if (check) checks.Add(block);
                 }
+                int planted = meter.Run(Allocate);
+                yield return meter.Read();
+                meter.Close();
                 Assert.IsTrue(host.Check.Matches,race.Id);
-                Assert.Greater(checkAllocations,checkTicks,"the recording check allocates, so the count is live during the race");
-                Debug.Log($"[AUD-01.1.6] {race.Id}: 0 allocations in {ticks-checkTicks} ticks; {checkAllocations} in the {checkTicks} ticks that check the recording");
+                int inChecks = checks.Sum(meter.Count);
+                meter.AssertNothingBut(planted,"RaceAllocationTests.Allocate",race.Id + ": allocations in a step",checks);
+                Assert.Greater(inChecks,checks.Count,"the recording check allocates, so the count is live during the race");
+                Debug.Log($"[AUD-01.1.6] {race.Id}: 0 allocations in {ticks-checks.Count} ticks; {inChecks} in the {checks.Count} ticks that check the recording");
             }
         }
 
@@ -84,11 +75,13 @@ namespace RoadsterRace.Tests.EditMode
         /// The other circuits run code that Tahoe does not (decks, road sections, ramps, Hop lanes). One Solo race of each
         /// circuit, or all 80 races (about ten minutes) when ROADSTER_PROFILE_OUT is set.
         /// </summary>
-        [Test, Timeout(1800000)]
-        public void WarmedRacesOfEveryCircuitAllocateNothing()
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WarmedRacesOfEveryCircuitAllocateNothing()
         {
             bool every = !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ROADSTER_PROFILE_OUT"));
-            var recorder = Recorder.Get("GC.Alloc");
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            var measured = new List<string>();
             var circuits = new HashSet<string>();
             int races = 0, ticks = 0;
             foreach (var pack in Resources.LoadAll<TextAsset>("Corpus").Where(a=>a.name != "Q146"))
@@ -110,7 +103,7 @@ namespace RoadsterRace.Tests.EditMode
                         var rules = new RaceStandings(run);
                         var places = new Standing[race.Cars];
                         int press = 0;
-                        int count = Allocations(recorder,()=>
+                        Action whole = ()=>
                         {
                             while (!run.Finished && run.Tick < race.Ticks)
                             {
@@ -122,15 +115,24 @@ namespace RoadsterRace.Tests.EditMode
                                 run.DrainEvents();
                                 rules.Fill(places); // as a race screen does (AUD-01.1.6.1)
                             }
-                            Allocate();
-                        });
-                        if (pass == 1) Assert.AreEqual(1,count,race.Id + ": the whole race, then one deliberate allocation");
+                        };
+                        if (pass == 0) whole();
+                        else
+                        {
+                            Assert.AreEqual(measured.Count,meter.Run(whole));
+                            measured.Add(race.Id);
+                        }
                     }
                     Assert.AreEqual(race.Hashes[race.Hashes.Count-1],StateHash.Compute(run.Snapshot()),race.Id);
                     races++;
                     ticks += race.Ticks;
                 }
+                yield return meter.Read();
             }
+            int planted = meter.Run(Allocate);
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted,"RaceAllocationTests.Allocate","whole races; block n is race n of " + string.Join(" ",measured));
             Assert.AreEqual(10,circuits.Count);
             Debug.Log($"[AUD-01.1.6] {races} races on {circuits.Count} circuits: 0 allocations in {ticks} ticks");
         }

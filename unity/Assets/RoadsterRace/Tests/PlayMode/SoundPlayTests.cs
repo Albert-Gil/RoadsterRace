@@ -4,13 +4,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Runtime.Sounds;
 using UnityEngine;
-using UnityEngine.Profiling;
 using UnityEngine.TestTools;
 
 namespace RoadsterRace.Tests.PlayMode
@@ -247,24 +247,15 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsFalse(Heard());
         }
 
-        [Test]
-        public void ARacingFrameAllocatesNothing()
+#if UNITY_EDITOR
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Planted() => GC.KeepAlive(new byte[64]);
+
+        [UnityTest]
+        public IEnumerator ARacingFrameAllocatesNothing()
         {
             var script = Read("coastal-launch");
             var race = script.Races.First(r => r.Set == "solo-u2");
-            var recorder = Recorder.Get("GC.Alloc");
-            int Allocations(Action action)
-            {
-                recorder.enabled = false;
-                recorder.FilterToCurrentThread();
-                recorder.enabled = true;
-                action();
-                recorder.enabled = false;
-                int count = recorder.sampleBlockCount;
-                recorder.CollectFromAllThreads();
-                return count;
-            }
-
             _sound.SetVenue("coastal-launch");
             _sound.Enter(GamePhase.Racing);
             var sound = new RaceSound(_sound);
@@ -275,19 +266,23 @@ namespace RoadsterRace.Tests.PlayMode
                 sound.Present(session);
                 _sound.Update(1 / 60f);
             };
-            Assert.Greater(Allocations(() => GC.KeepAlive(new byte[64])), 0, "a deliberate allocation is counted");
+            var meter = new AllocationMeter();
+            yield return meter.Open();
             for (int run = 0; run < 2; run++)
             {
                 session = Session(script, race);
                 sound.Present(session);
                 int frames = 0;
+                // The first race only warms up.
                 for (; session.Phase != RacePhase.Results; frames++)
-                {
-                    int count = Allocations(frame);
-                    if (run > 0) Assert.AreEqual(0, count, "frame " + frames);
-                }
+                    if (run == 0) frame(); else Assert.AreEqual(frames, meter.Run(frame));
                 Assert.Greater(frames, 600);
             }
+            int planted = meter.Run(Planted);
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted, "SoundPlayTests.Planted", "the sound of a race; block n is frame n");
         }
+#endif
     }
 }

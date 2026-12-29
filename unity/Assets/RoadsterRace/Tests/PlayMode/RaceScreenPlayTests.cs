@@ -3,6 +3,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
@@ -62,20 +63,6 @@ namespace RoadsterRace.Tests.PlayMode
             _app.Race.Pads.Place(Ability.Hop,_app.Layout[Control.Hop]);
         }
 
-        // Unity's own count of managed allocations on this thread, as in RaceAllocationTests.
-        private static int Allocations(System.Action action)
-        {
-            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
-            recorder.enabled = false;
-            recorder.FilterToCurrentThread();
-            recorder.enabled = true;
-            action();
-            recorder.enabled = false;
-            int count = recorder.sampleBlockCount;
-            recorder.CollectFromAllThreads();
-            return count;
-        }
-
         private GameObject Car(int seat) => _app.transform.Find("Roadster " + (seat+1)).gameObject;
 
         [UnityTest]
@@ -131,6 +118,10 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsTrue(Car(0).activeSelf && Car(3).activeSelf,"the test scene has its four cars again");
         }
 
+#if UNITY_EDITOR
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Planted() => System.GC.KeepAlive(new byte[64]);
+
         [UnityTest]
         public IEnumerator DrawingARaceAllocatesNothing()
         {
@@ -151,14 +142,20 @@ namespace RoadsterRace.Tests.PlayMode
                 pads.Receive(1,Phase.Ended,thrust,out _);
                 pads.Receive(2,Phase.Canceled,hop,out _);
             };
-            Assert.AreEqual(1,Allocations(() => System.GC.KeepAlive(new byte[64])),"a deliberate allocation is counted");
+            var meter = new AllocationMeter();
+            yield return meter.Open();
             int from = session.Tick;
             for (int i = 0; i < 60; i++)
             {
                 yield return null;
-                Assert.AreEqual(0,Allocations(frame),"tick " + session.Tick);
+                meter.Run(frame);
             }
             Assert.AreEqual(from+60,session.Tick,"the measured frames ran the race");
+            int planted = meter.Run(Planted);
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted,"RaceScreenPlayTests.Planted","drawing a race; block n is n ticks after tick " + from);
         }
+#endif
     }
 }

@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Geometry;
 using RoadsterRace.Core.Host;
@@ -10,8 +12,9 @@ using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Cameras;
 using RoadsterRace.Game.Drawings;
 using RoadsterRace.Runtime.Cameras;
+using RoadsterRace.Tests.PlayMode;
 using UnityEngine;
-using UnityEngine.Profiling;
+using UnityEngine.TestTools;
 using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Tests.EditMode
@@ -337,8 +340,12 @@ namespace RoadsterRace.Tests.EditMode
             Assert.Greater(checkedCars, race.Ticks);
         }
 
-        [Test]
-        public void MovingTheCameraAllocatesNothing()
+        // In this class, so that its first call does not also set up another one.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Planted() => GC.KeepAlive(new byte[64]);
+
+        [UnityTest]
+        public IEnumerator MovingTheCameraAllocatesNothing()
         {
             var script = Load("coastal-launch");
             var course = new CourseCamera(_camera, script.Track, script.Queries);
@@ -359,10 +366,14 @@ namespace RoadsterRace.Tests.EditMode
                 course.EndRace(false);
                 course.Tick(1 / 60f);
             };
-            var recorder = Recorder.Get("GC.Alloc");
             for (int i = 0; i < 10; i++) race();
-            Assert.AreEqual(1, RaceAllocationTests.Allocations(recorder, RaceAllocationTests.Allocate), "a deliberate allocation is counted");
-            for (int i = 0; i < 100; i++) Assert.AreEqual(0, RaceAllocationTests.Allocations(recorder, race), "frame " + i);
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            for (int i = 0; i < 100; i++) meter.Run(race);
+            int planted = meter.Run(Planted);
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted, "CourseCameraTests.Planted", "moving the camera; block n is frame n");
         }
     }
 }

@@ -1,13 +1,16 @@
 using System;
+using System.Collections;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Core.State;
+using RoadsterRace.Tests.PlayMode;
 using UnityEngine;
-using UnityEngine.Profiling;
+using UnityEngine.TestTools;
 
 namespace RoadsterRace.Tests.EditMode
 {
@@ -69,14 +72,18 @@ namespace RoadsterRace.Tests.EditMode
             if (race.Hashes[session.Tick] != StateHash.Compute(session.Race.Snapshot())) Assert.Fail(race.Id + " differs at tick " + session.Tick);
         }
 
-        [Test]
-        public void AWarmedTickOfASessionAllocatesNothing()
+        // In this class, so that its first call does not also set up another one.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Planted() => GC.KeepAlive(new byte[64]);
+
+        [UnityTest]
+        public IEnumerator AWarmedTickOfASessionAllocatesNothing()
         {
             var race = RaceHostTests.Script.Races.First(r => r.Id == "solo-normal-snowy-tahoe-1l");
             var plan = Plan(RaceHostTests.Script,race);
-            var recorder = Recorder.Get("GC.Alloc");
-            Assert.IsTrue(recorder.isValid);
-            int ticks = 0, events = 0, allocations = 0, deliberate = 0;
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            int ticks = 0, events = 0;
             for (int pass = 0; pass < 2; pass++)
             {
                 var session = new RaceSession(plan);
@@ -89,22 +96,18 @@ namespace RoadsterRace.Tests.EditMode
                     session.Advance(Frame);
                     session.Pose(0);
                 };
-                Action spoiled = () =>
-                {
-                    tick();
-                    RaceAllocationTests.Allocate();
-                };
                 while (session.Phase == RacePhase.Countdown) session.Advance(Frame);
-                ticks = events = allocations = deliberate = 0;
-                while (session.Phase == RacePhase.Racing)
-                    // Every 100th tick allocates once on purpose, so a count of zero elsewhere means something.
-                    if (session.Tick%100 == 99) deliberate += RaceAllocationTests.Allocations(recorder,spoiled);
-                    else allocations += RaceAllocationTests.Allocations(recorder,tick);
+                ticks = events = 0;
+                // The first race only warms up.
+                while (session.Phase == RacePhase.Racing) if (pass == 0) tick(); else meter.Run(tick);
             }
+            int planted = meter.Run(Planted);
+            Assert.AreEqual(ticks,planted,"one block for every tick");
+            yield return meter.Read();
+            meter.Close();
             Assert.Greater(events,0);
-            Assert.AreEqual(ticks/100,deliberate,"the deliberate allocations are counted");
-            Assert.AreEqual(0,allocations,"allocations in " + ticks + " ticks");
-            Debug.Log($"[U3.1.3] 0 allocations in {ticks} session ticks with {events} events; {deliberate} deliberate ones counted");
+            meter.AssertNothingBut(planted,"RaceSessionTests.Planted","session ticks; block n is tick n");
+            Debug.Log($"[U3.1.3] 0 allocations in {ticks} session ticks with {events} events");
         }
     }
 }

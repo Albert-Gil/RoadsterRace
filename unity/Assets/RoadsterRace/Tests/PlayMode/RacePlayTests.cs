@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.State;
@@ -403,14 +404,10 @@ namespace RoadsterRace.Tests.PlayMode
             };
         }
 
-        // Counted on this thread, for one call.
-        private static int Allocations(UnityEngine.Profiling.Recorder recorder, System.Action action)
-        {
-            recorder.enabled = false; recorder.enabled = true;
-            action();
-            recorder.enabled = false;
-            return recorder.sampleBlockCount;
-        }
+#if UNITY_EDITOR
+        private static object s_kept;
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Planted() => s_kept = new byte[100];
 
         /// <summary>
         /// U3.2.8.b.2 (B3): with the screen reader on, the page and its spoken values create no garbage either, from the start to the last
@@ -425,11 +422,10 @@ namespace RoadsterRace.Tests.PlayMode
             yield return ReaderOn();
             yield return Frames(60);
             var state = App.Race.Session.Race.Cars[0].State;
-            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
-            recorder.FilterToCurrentThread();
-            object kept = null;
-            int first = Allocations(recorder,() => ScreenReader.Say("Recovering"));
-            var found = new List<string>();
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            int first = meter.Run(() => ScreenReader.Say("Recovering"));
+            var at = new Dictionary<int,string>();
             var said = new Dictionary<string,HashSet<string>> { ["Time"] = new HashSet<string>(), ["Lap"] = new HashSet<string>(), ["Position"] = new HashSet<string>(), ["Thrust"] = new HashSet<string>() };
             System.Action update = Ui.Update, refresh = Ui.Reader.Refresh;
             int frames = 0, after = 0;
@@ -438,26 +434,29 @@ namespace RoadsterRace.Tests.PlayMode
                 yield return null;
                 App.Race.Update(1/60f);
                 if (App.Flow.Current != GamePhase.Racing) break;
-                int page = Allocations(recorder,update), values = Allocations(recorder,refresh);
-                if (page+values > 0) found.Add($"tick {App.Race.Session.Tick}: page {page}, values {values}");
+                at[meter.Run(update)] = "page, tick " + App.Race.Session.Tick;
+                at[meter.Run(refresh)] = "values, tick " + App.Race.Session.Tick;
                 foreach (var pair in said) pair.Value.Add(Node(pair.Key).value);
                 if (state.Finished) after++;
+                if (frames%100 == 99) yield return meter.Read();
             }
-            int control = Allocations(recorder,() => { for (int i = 0; i < 5; i++) kept = new byte[100]; });
-            var notices = new[] { "Lap 1 / 2","Final lap","Barrier contact","Recovering",Words.Crashed(1.5) }.Select(text => (text,Count: Allocations(recorder,() => ScreenReader.Say(text)))).ToArray();
-            recorder.CollectFromAllThreads();
+            var notices = new[] { "Lap 1 / 2","Final lap","Barrier contact","Recovering",Words.Crashed(1.5) }.Select(text => (text,Block: meter.Run(() => ScreenReader.Say(text)))).ToArray();
+            int planted = meter.Run(Planted);
+            yield return meter.Read();
+            meter.Close();
             Debug.Log($"[U3.2.8.b.2] {frames} frames, {after} after the player's finish. Said: {string.Join("; ",said.Select(s => s.Key + " " + s.Value.Count))}. "
-                + $"Allocations of SendAnnouncement: the first {first}, then " + string.Join(", ",notices.Select(n => n.text + " " + n.Count)));
-            Assert.AreEqual(5,control,"the measurement sees deliberate garbage " + kept);
-            Assert.IsEmpty(found);
+                + $"Allocations of SendAnnouncement: the first {meter.Count(first)}, then " + string.Join(", ",notices.Select(n => n.text + " " + meter.Count(n.Block))));
+            // Only the first announcement may allocate, and only once. Every later one counts.
+            Assert.LessOrEqual(meter.Count(first),1);
+            meter.AssertNothingBut(planted,"RacePlayTests.Planted","the page and its spoken values; first at "
+                + string.Join(", ",meter.All.Where(f => at.ContainsKey(f.Block)).Take(5).Select(f => at[f.Block])),new[] { first });
             Assert.Greater(after,10,"another car still races after the player's finish");
             Assert.Greater(said["Time"].Count,10);
             CollectionAssert.AreEquivalent(new[] { "1 of 2","2 of 2" },said["Lap"]);
             CollectionAssert.AreEquivalent(new[] { "1 of 4","2 of 4","3 of 4","4 of 4" },said["Position"]);
             CollectionAssert.IsSubsetOf(new[] { "Ready","Done" },said["Thrust"]);
-            Assert.LessOrEqual(first,1);
-            Assert.AreEqual(0,notices.Max(n => n.Count),"every later notice");
         }
+#endif
 
         /// <summary>U3.2.8.b.2 (B9): after an early finish the eye and the ear get the same time, and the pads are off for both.</summary>
         [UnityTest, Timeout(400000)]
@@ -509,6 +508,7 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(("3 of 4","Starts in 2"),(Words.Part(3,4),Words.StartsIn(2)));
         }
 
+#if UNITY_EDITOR
         /// <summary>
         /// Q216 A: racing frames create no garbage. The race moves on before each measured call, so that the clock really changes.
         /// Whole frames were compared with Unity's profiler; see ADR-0013.
@@ -524,29 +524,22 @@ namespace RoadsterRace.Tests.PlayMode
             Touch(1,Phase.Ended,Item("Thrust").Frame.center);
             Touch(2,Phase.Ended,Item("Hop").Frame.center);
             yield return Frames(20);
-            var recorder = UnityEngine.Profiling.Recorder.Get("GC.Alloc");
-            recorder.FilterToCurrentThread();
-            object kept = null;
-            int Allocations(System.Action action)
-            {
-                recorder.enabled = false; recorder.enabled = true;
-                action();
-                recorder.enabled = false;
-                return recorder.sampleBlockCount;
-            }
-            var counts = new List<int>();
+            var meter = new AllocationMeter();
+            yield return meter.Open();
             System.Action update = Ui.Update;
             // Three seconds, so that the ghost start ends and its message goes.
             for (int i = 0; i < 180; i++)
             {
                 yield return null;
                 App.Race.Update(1/60f);
-                counts.Add(Allocations(update));
+                meter.Run(update);
+                if (i == 89) yield return meter.Read();
             }
-            int control = Allocations(() => { for (int i = 0; i < 5; i++) kept = new byte[100]; });
-            recorder.CollectFromAllThreads();
-            Assert.AreEqual(5,control,"the measurement sees deliberate garbage " + kept);
-            Assert.AreEqual(0,counts.Max(),string.Join(" ",counts));
+            int planted = meter.Run(Planted);
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted,"RacePlayTests.Planted","the race page; block n is frame n");
         }
+#endif
     }
 }

@@ -2,18 +2,15 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using RoadsterRace.Core;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Runtime.Effects;
 using RoadsterRace.Runtime.Newport;
 using RoadsterRace.Runtime.Vehicles;
-using Unity.Profiling;
+using RoadsterRace.Tests.PlayMode;
 using UnityEditor;
-using UnityEditorInternal;
 using UnityEngine;
-using UnityEngine.Profiling;
 using UnityEngine.TestTools;
 using Object = UnityEngine.Object;
 
@@ -240,83 +237,28 @@ namespace RoadsterRace.Tests.EditMode
                 _effects.Flush();
             }
             for (int i = 0; i < 300; i++) Frame();
-            var found = new List<string>();
-            yield return Allocations(() => { for (int i = 0; i < 600; i++) Frame(); },found);
-            Assert.IsEmpty(found,"allocated in 600 frames");
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            meter.Run(() => { for (int i = 0; i < 600; i++) Frame(); });
+            yield return meter.Read();
+            meter.Close();
+            Assert.IsEmpty(meter.All,"allocated in 600 frames");
         }
 
-        private static readonly ProfilerMarker Block = new ProfilerMarker("CarLookTests.Block");
         private static byte[] s_control;
-
-        [MethodImpl(MethodImplOptions.NoInlining)]
-        private static void Control() => s_control = new byte[77];
-
-        /// <summary>
-        /// Every managed allocation of the block on this thread, with its callers, as the Unity Profiler recorded it. Unity's own
-        /// Is.Not.AllocatingGCMemory() is not used: now and then it counts one that the block did not make, even for an empty block and more
-        /// so while other threads allocate, and it does not say what it counted (OI-24). The control at the end has to be found, so a block that was
-        /// not read cannot pass.
-        /// </summary>
-        private static IEnumerator Allocations(Action block, List<string> found)
-        {
-            bool editor = ProfilerDriver.profileEditor, driver = ProfilerDriver.enabled, on = Profiler.enabled, stacks = Profiler.enableAllocationCallstacks;
-            int controls = 0;
-            try
-            {
-                ProfilerDriver.ClearAllFrames();
-                ProfilerDriver.profileEditor = Profiler.enableAllocationCallstacks = ProfilerDriver.enabled = Profiler.enabled = true;
-                yield return null;
-                yield return null;
-                Block.Begin();
-                block();
-                Control();
-                Block.End();
-                for (int i = 0; i < 6; i++) yield return null;
-                Profiler.enabled = false;
-                // The profiler hands its frames over later, after it has stopped.
-                for (double end = EditorApplication.timeSinceStartup+20; !Read(found,ref controls) && EditorApplication.timeSinceStartup < end;) yield return null;
-            }
-            finally
-            {
-                ProfilerDriver.ClearAllFrames();
-                Profiler.enabled = on;
-                ProfilerDriver.enabled = driver;
-                ProfilerDriver.profileEditor = editor;
-                Profiler.enableAllocationCallstacks = stacks;
-            }
-            Assert.AreEqual(1,controls,"the control of the measurement was found once");
-        }
-
-        private static bool Read(List<string> found, ref int controls)
-        {
-            var stack = new List<ulong>();
-            for (int f = Mathf.Max(0,ProfilerDriver.firstFrameIndex); f <= ProfilerDriver.lastFrameIndex; f++)
-            {
-                using var view = ProfilerDriver.GetRawFrameDataView(f,0);
-                if (!view.valid) continue;
-                int marker = view.GetMarkerId("CarLookTests.Block"), alloc = view.GetMarkerId("GC.Alloc"), first = 0;
-                while (first < view.sampleCount && view.GetSampleMarkerId(first) != marker) first++;
-                if (first == view.sampleCount) continue;
-                for (int i = first+1, last = first+view.GetSampleChildrenCountRecursive(first); i <= last; i++)
-                {
-                    if (view.GetSampleMarkerId(i) != alloc) continue;
-                    view.GetSampleCallstack(i,stack);
-                    string at = string.Join(" < ",stack.Select(a => view.ResolveMethodInfo(a).methodName).Where(name => !string.IsNullOrEmpty(name) && name.Contains("::")).Take(8));
-                    if (at.Contains("CarLookTests.Control")) controls++;
-                    else found.Add($"{view.GetSampleMetadataAsLong(i,0)} bytes: {at}");
-                }
-                return true;
-            }
-            return false;
-        }
 
         [UnityTest]
         public IEnumerator AnAllocationInTheBlockIsFoundAndNamed()
         {
-            var found = new List<string>();
-            yield return Allocations(() => s_control = new byte[1000],found);
-            Assert.AreEqual(1,found.Count,string.Join("\n",found));
-            StringAssert.Contains(nameof(AnAllocationInTheBlockIsFoundAndNamed),found[0]);
+            var meter = new AllocationMeter();
+            yield return meter.Open();
+            meter.Run(() => { });
+            int planted = meter.Run(() => s_control = new byte[1000]);
+            meter.Run(() => { });
+            yield return meter.Read();
+            meter.Close();
+            meter.AssertNothingBut(planted,nameof(AnAllocationInTheBlockIsFoundAndNamed),"empty blocks");
+            Assert.GreaterOrEqual(meter.All[0].Bytes,1000);
         }
 
         [Test]
