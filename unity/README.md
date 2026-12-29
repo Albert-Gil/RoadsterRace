@@ -1069,7 +1069,9 @@ unconfirmed ends with `FAIL stage=exchange-cleanup`. After interruption or clean
 only that unpublished draft and its run's `receiver.pub` and `delivery.sealed` artifacts. Drafts have no
 automatic cleanup here. The exchange artifacts have a one-day retention limit.
 
-`FAIL stage=anonymous-denial` before any workflow run can come from an expired certificate in Windows ([OI-30](../docs/OPEN_ISSUES.md)).
+Before the upload the command prints `anonymous api.github.com: 404` and `anonymous github.com: 404`. Without an answer it prints the
+reason instead, for example `no answer (certificate refused, code 10: …)`, and ends with `FAIL stage=anonymous-denial exit=1`. It ignores
+expired certificates that Windows still holds, so it needs no helper outside the repository ([OI-30](../docs/OPEN_ISSUES.md)).
 
 A successful download only confirms transfer. Check the printed run ID for the build result. Xcode runs
 Release for an unsigned iPhoneOS device with a restricted environment. The build verifies the bundle ID,

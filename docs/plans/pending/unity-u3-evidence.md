@@ -873,3 +873,71 @@ SHA-256 (the files stay with the owner):
 - `…T01-24-59-922Z.json` `e171da7df88f72bff168154d539b083205b28ba774f420020f22cdd5b3e0aa6a`
 - `…T01-26-15-806Z.json` `aff2c813ba94e626243fbc55f399b440378d0c635a447249fb9905c2b0ce9b93`
 - `…T01-49-58-271Z.json` `850e662317c7d8b88332a4bbedb998e270dbd5c84a4658834da05e0b5ccb1987`
+
+## U3.3.9 to U3.3.11 Before iPhone build C
+
+Implemented 2026-12-29 by Claude Code (Unity) in tests and one tool; **no app file changed**. The owner approved the plan, Q280 A and the three PlayMode files of .10 the same day. **Automated evidence from the Editor and Python on Windows only: no iPhone, no iOS build.** The independent check is U3.4.5.a.
+
+### .9 The 48 bytes of the race test (OI-27)
+
+**The source is the measurement: Unity's profiler records one allocation in two pieces when the frame changes in the middle of it.** Only one of the two gets the call stack, so the test counted the other one as an allocation without a source. Neither the app nor .NET allocates anything extra.
+
+A temporary probe asked Mono itself how much the clean-up thread allocates, and compared that with the profiler:
+
+| Probe | Allocations by Mono | In the profiler |
+| --- | --- | --- |
+| Three rounds of 4,000 planted allocations of 48 bytes | 4,004 each | 4,004 with a name, **plus** 23, 34 and 32 without one |
+| Only the real `Gen2GcCallback` objects of .NET, 600 forced collections, moved onto the frame change by a wait | 3 or 4 each | In 174 collections **exactly one piece more**, 48 bytes, without a call stack, always next to the frame change. In all others the same number |
+
+- **It fits both recorded failures:** all usual pieces of the array pools at tick 721, one nameless piece of the same size at tick 720. Those two runs cannot be examined again; that they were the same thing follows from the pattern, which the probe repeats.
+- **Ruled out:** a second collection right after the first. In 600 tries no object was taken twice and no nameless piece appeared.
+- **The test now** joins two pieces if the first ends with its frame, the second is the first of the same thread in the next frame, begins exactly at its start and has the same size. They count once, by the name that either has. Without a name in both they still count. **Nothing new is left out, and the limit stays 0 bytes.**
+- **New control** `AnAllocationAcrossAFrameChangeCountsOnce`: 63,000 to 75,000 planted allocations on that thread in each full run, all found once and by name, across 20 frame changes. Every race test also plants ten and must find each that was collected.
+
+| Planted fault | Result |
+| --- | --- |
+| Joining switched off | The control fails: 32 pieces without a name |
+| One foreign allocation of 48 bytes on the clean-up thread during the race | The race test fails: 48 bytes, with the method's name |
+
+### .10 Seven memory tests without Unity's counter (OI-24)
+
+`AllocationMeter` holds the measurement of `CarLookTests`: what the profiler recorded for exactly this block on this thread. Every measured block ends with a control that must be found once. `RaceAllocationTests`, `CourseCameraTests`, `RaceSessionTests` and `CarLookTests` use it, and with the owner's approval `RacePlayTests`, `RaceScreenPlayTests` and `SoundPlayTests`. No test uses `Recorder.Get("GC.Alloc")` or `AllocatingGCMemory` any more.
+
+- **Counted:** 0 allocations in 22,469 ticks on all ten circuits. The screen reader allocates once for its first announcement, as the test allowed before, and then nothing in 1,127 frames.
+- **Shown to fail:** one planted allocation in each of the nine measured loops. Each test failed and named the block and the method.
+- **Shown not to fail by chance:** 3,000 empty blocks counted 0 while two other threads made 694,242 allocations.
+
+### .11 The certificate check of the hosted build (OI-30)
+
+`probe_transfer.py` gives Python only those authorities from Windows that are still valid. Certificate and name checks stay on, and an empty list is refused. A failure names its reason without quoting an answer.
+
+- `test_hybrid.py`: 54 of 54, 49 before. The new tests build throwaway certificates and connect in memory, because the antivirus program on this PC signs even local connections again.
+- **Six planted faults, all caught:** expired authorities kept, name check off, no certificate check, any answer accepted, empty list falls back, answer text printed.
+- With the real Windows store, 94 of 112 authorities remain. Two anonymous reads from Claude Code's shell got 404 from both hosts.
+- **Still open: the owner's text-file probe from his own window, without the local helper.** OI-30 stays until it passes.
+
+### Checks on `307e7f7f`
+
+| Check | Result |
+| --- | --- |
+| `ARaceFrameAllocatesNothing(False)` alone, 20 runs | 20 of 20, 0 bytes each. **In run 20 a frame change cut one allocation, and the test joined it**; in the other 19 none was cut |
+| Each of the eight converted memory checks alone, ten runs | 80 of 80 |
+| Full EditMode | 212 of 212 |
+| Full PlayMode, three runs | 95 of 95, **94 of 95, 94 of 95**. All memory tests passed in all three, 0 bytes while racing. The failure is the stall test, below |
+| `pnpm typecheck`, `pnpm test`, `pnpm build` | Pass; 1,950 passed, 19 skipped (`c156bf17`) |
+
+**The stall test failed in two of the three full runs (OI-25).** `StartAndRestartNeverHoldTheMainThreadOnAnyCircuit`, last stage (lines until two collections) on Snowy Tahoe:
+
+| Full run | Frames over 100 ms |
+| --- | --- |
+| 1 | None |
+| 2 | 206.3 ms (this thread did not run for 205 ms) and 138.5 ms (138 ms) |
+| 3 | 272.0 ms (271 ms) |
+
+- **The [known pattern](#the-pause-of-oi-25-caught-once):** no collection in those frames, no wait of Unity over 1 ms. In the result files still on this PC it is in 4 of 13 full runs, always at this stage of this circuit. The cause is still unknown. Windows logged nothing new; `ControlCenter.exe` started PowerShell every 4.3 seconds in all three runs, also in the one that passed.
+- **Not from this turn, as far as can be seen:** in all three runs the test ran before every PlayMode test changed here, and no app file changed. Whether the shortage of memory on the PC played a part is not known.
+- **The gate of .9 asks for three full runs that pass, so it was not met to the letter. The owner accepted .9 with this failure on record (2026-12-29).** That covers only .9, not IPA C. The failed test was not repeated to get a pass.
+
+**Runs:** one Editor at a time, 2026-12-29 from 04:14. Claude Code's own memory guard stopped the script twice because the PC was short of memory (about 05:00 and 08:34). Both times Unity went on and finished its run; no run was repeated or left out.
+
+**Not run:** iPhone and iOS export. Also not .NET, the 80-race corpus, browser, duel and legacy checks: no file they cover changed.
