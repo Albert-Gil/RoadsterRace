@@ -69,8 +69,9 @@ namespace RoadsterRace.Runtime.App
                 var pose = session.Pose(i);
                 var state = session.Race.Cars[i].State;
                 var motion = CarMotion.Of(state,_seconds);
-                // A car that waits to be put back on the road is not there, for the other cars and for the eye.
-                bool there = !state.RecoveryWaiting && state.Time >= state.RecoveringUntil;
+                // A car that waits to be put back on the road is not there, for the other cars and for the eye. Nor is one that has crossed
+                // the line for the last time, the player's own too (OI-31, Q285).
+                bool there = !state.Finished && !state.RecoveryWaiting && state.Time >= state.RecoveringUntil;
                 if (there != _cars[i].Shown) _cars[i].Show(there);
                 if (course.Raised) motion = motion.On(session.Plan.Queries,session.Plan.Track,state,course.water);
                 // A flat, ramped or stacked road gives the car its height. Only terrain needs the tyre fit.

@@ -285,6 +285,59 @@ namespace RoadsterRace.Tests.PlayMode
             if (id == "2p-1l-hazard") Assert.Greater(alone,150);
         }
 
+        /// <summary>
+        /// U3.3.15 (OI-31, Q285 A): a car is gone after its last finish, not at the end of an earlier lap, and the others race on as if
+        /// nothing had happened. The race again brings every car back.
+        /// </summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AFinishedCarIsGoneAndTheOthersRaceOn()
+        {
+            yield return OpenSetup();
+            var race = Stored("4p-2l");
+            yield return DrawLine();
+            var lines = new CompiledRoute[race.Lines.Count];
+            for (int seat = 0; seat < lines.Length; seat++)
+            {
+                var line = App.Race.Compile(Newport.Track,race.Lines[seat]);
+                yield return Until(() => line.IsCompleted,"the recorded line is checked");
+                lines[seat] = line.Result.Route;
+            }
+            yield return Go(GamePhase.Ready);
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Newport.Track,lines) { Laps = race.Laps, GridRotation = race.GridRotation },GameMode.Multiplayer));
+            yield return Started();
+            for (int round = 0; round < 2; round++)
+            {
+                if (round > 0) yield return Again();
+                var cars = App.Race.Session.Race.Cars;
+                int laps = 0, alone = 0, home = 0;
+                float finish = 0;
+                var eye = Camera.main.transform.position;
+                for (int i = 0; i < 4; i++) Assert.IsTrue(Car(i).gameObject.activeSelf,"every car is at the start");
+                yield return Play(race,() =>
+                {
+                    int done = 0;
+                    for (int i = 0; i < cars.Count; i++)
+                    {
+                        var s = cars[i].State;
+                        if (s.Finished) done++;
+                        else if (s.Lap > 1) laps++;
+                        Assert.AreEqual(!s.Finished && !s.RecoveryWaiting && s.Time >= s.RecoveringUntil,Car(i).gameObject.activeSelf,$"car {i+1} in tick {App.Race.Session.Tick}");
+                    }
+                    float moved = (Camera.main.transform.position-eye).magnitude;
+                    eye = Camera.main.transform.position;
+                    if (App.Flow.Current != GamePhase.Racing || App.Race.Session.Tick < 60) return;
+                    if (done > home) finish = Mathf.Max(finish,moved/eye.y);
+                    if (done > 0) alone++;
+                    home = done;
+                });
+                Debug.Log($"[U3.3.15] race {round+1}: {alone} frames with a car at home and others racing; in the frame of a finish the camera moves {finish:P1} of its height at most");
+                Assert.Greater(laps,0,"cars in their second lap");
+                Assert.Greater(alone,60);
+                // It eases over to the cars that are left, as on the web. At once it would be 17% for the first of them.
+                Assert.That(finish,Is.InRange(.001f,.04f),"the camera does not jump");
+            }
+        }
+
         // ---- Tournaments
 
         [UnityTest, Timeout(600000)]
