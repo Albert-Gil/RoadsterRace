@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-29 | – | – |
+| Claude Code (PM) | 2026-12-29 | Close the finished U3 items, queue OI-34 and the uncompressed pictures, record Q288 to Q291 | `AI_HANDOFF.md`, `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/**`, `docs/ai/tool-routing.md`, `.claude/settings.json` (`github@synced` only) |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
