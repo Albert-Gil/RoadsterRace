@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-30 | – | – |
+| Claude Code (PM) | 2026-12-30 | Close rows 1 to 3, record Q299 to Q302, queue the work before iPhone build C | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
