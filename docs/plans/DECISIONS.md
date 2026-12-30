@@ -4,6 +4,10 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-30 (Q303 and Q304, in the UX/UI turn of U3.3.23; "yes" to the plan of the turn with A for both; [what was done](pending/unity-u3-evidence.md#u3323-player-numbers-over-the-cars)). After seeing the pictures he approved the look the same day, with number 4 touching the edge of the "Leader lap" plate on the iPhone SE on its side at the largest text.
+- **Q303 A** a thin line leads from each number to its car. The web has no such line.
+- **Q304 A** the "Take your corner" card stays as approved; the cars and their numbers appear from the countdown on. The part of U3.3.22 that puts the cars on the grid while people take their corners is dropped; its other part, no line of player 1 with several people, stays.
+
 Owner decisions 2026-12-30 (Q299 to Q302, PM queue proposal; "approved, recommended for Q299 to Q302"). The queue changes of that proposal were approved with them.
 - **Q299 A** U3.3.21 may change `export_ios.py`, but only the time limits of the PlayMode run: 3,600 s for Unity instead of 1,800, and 4,200 s around it instead of 2,400. Everything else in the export stays, also that a failed test stops it.
 - **Q300 A** the player numbers over the cars (U3.3.23) come before iPhone build C.

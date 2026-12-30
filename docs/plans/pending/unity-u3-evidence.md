@@ -1356,3 +1356,52 @@ The tools of the experiment are in git-ignored `artifacts/ui-u334/memory-hunt/`.
 **Before U3.3.5:** `export_ios.py` stops PlayMode after 1,800 s. The full run takes longer now.
 
 **Not run:** iPhone, VoiceOver and iOS export (build C and session C); stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks (nothing they read changed).
+
+## U3.3.23 Player numbers over the cars
+
+2026-12-30, Claude Code (UX/UI), Editor on the owner's PC with the iOS build target, simulated touches. **No iPhone, no VoiceOver:** both in session C. `44e19e25`, and `8521f04f` for one test. Pictures: git-ignored `artifacts/ui-u3323/` on the owner's PC.
+
+| When | Which cars have a number |
+| --- | --- |
+| Every countdown with more than one car, also after a pause | All |
+| First 2 s of the race, several people | All; the numbers go with the cars |
+| Race with one person | None |
+| A car that waits to be put back or has finished | None, at once |
+| "Take your corner", pause, Time Trial, tutorial | None |
+
+- **Look:** a disc in the driver's paint with a white ring, 28 points across, up to 34 with large text, just behind the car. A thin line leads to the car (Q303 A; the web has none). Cars side by side are closer together than readable numbers can be, so the numbers move apart in the order of the cars.
+- **The countdown steps aside** by as little as possible where cars or numbers would lie behind it. If there is no free place, it stays and the numbers are drawn over it.
+- **"Take your corner" shows no cars (Q304 A).** Its card covers Newport's start line both ways up. That part of U3.3.22 is dropped.
+- **The owner approved the look** from pictures beside the web, also with four equal paints, `compare-upright.png`, `compare-side.png` and `largest-text.png`: number 4 touches the lower edge of the "Leader lap" plate on the iPhone SE on its side at the largest text, in the countdown.
+- **0 bytes per racing frame:** the numbers are one layer that is drawn again, `NumberLayer` in `Runtime/UI/CarNumbers.cs`. No style changes in a race.
+
+### Three faults that the item's own tests had missed
+
+| Fault | Found by | Now |
+| --- | --- | --- |
+| The hidden warm-up race has four cars, but took its paints from the next race. With fewer than four drivers it logged errors behind the menu; seven tests of `ModeScreenPlayTests` failed | Full PlayMode run, 143 of 151 | Always four paints; a new test failed before the change |
+| When the countdown stepped aside, the frame that VoiceOver reads left the safe area; `EveryRaceScreenFitsOnEveryIPhone` failed | The same run | Only the visible parts move |
+| The test of the painted digits skipped itself without a graphics card. `export_ios.py` tests without one and stops for a skipped test, so **build C would have stopped** | Reading the export's check before the push | Without a card the test checks that the numbers are there and says in the log that nobody looked at the digits |
+
+### Found for others, not changed
+
+1. **San Diego Fleet, four people, iPhone SE upright:** the starting grid lies under the time plates. `UiHost.Fit` calls `SetScreen` without the number of players, although `ScreenArea.WithRails` can keep a band free for them. For U3.3.5 and session C.
+2. **LAX, the same phone:** calculated, not seen in the app: there is no free place for the countdown, so the numbers are drawn over it.
+3. **Memory of a full PlayMode run.** One run in a single process, with the graphics card, was stopped by the system for low memory; the process had grown to 4 to 5 GB on this PC with 16 GB. The export also runs all tests in one process. Before build C: close other programs.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `CarNumbersTests`, EditMode | 22 of 27 failed as intended before the code; 27 of 27 pass. The recorded race of four people on Newport, Fleet and LAX, on six iPhones, both ways up, normal and largest text, through the countdown and 2 s: no number touches another, a pad or the edge |
+| `CarNumbersPlayTests`, PlayMode | 12 of 12. Newport in the app on the same phones: the numbers are also clear of the countdown |
+| EditMode on `44e19e25`, without a graphics card | 259 of 259 |
+| PlayMode on `44e19e25`, with the graphics card, in five parts | 153 of 153; every measured race 0 bytes |
+| PlayMode on `44e19e25`, without it, in five parts | 151 passed, 2 skipped (the third fault above); every measured race 0 bytes |
+| Part 1 again on `8521f04f`, which changes only that test: without the card, then with it | 46 of 46, none skipped; 46 of 46 |
+| The export's own check of a result file, on the five parts without the card | Refuses part 1 of `44e19e25`, accepts it on `8521f04f`; accepts the four others |
+| `git diff --check`, links in the changed records | Passed |
+
+All 153 tests take about 1,950 s, against 1,840 to 1,870 s for 141 before.
+
+**Not run:** all PlayMode tests in one process on this code, as the export runs them (build C); iPhone, VoiceOver and iOS export; stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks (nothing they read changed).
