@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RoadsterRace.Game.Session;
+using RoadsterRace.Game.Tournaments;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -23,7 +24,10 @@ namespace RoadsterRace.Runtime.UI
         public override string Name => "stages";
         private float Since => Time.unscaledTime-_opened;
         private bool Friends => App.Humans > 1;
-        private bool Waits => ScreenReader.On || Friends;
+        /// <summary>The tournament whose next race this is, or null.</summary>
+        private Tournament Tour => App.Race.Tour.Active;
+        private bool Clock => App.Mode == GameMode.TimeTrial;
+        private bool Waits => ScreenReader.On || Friends || Tour != null;
 
         private readonly struct Stage
         {
@@ -38,7 +42,7 @@ namespace RoadsterRace.Runtime.UI
             string laps = Words.Laps(App.Settings.Race.Laps);
             var stages = Friends
                 ? new[] { new Stage("Draw your lines","One at a time, " + App.Racers[0].Name + " first."), new Stage("Take your corner","One corner for each driver."), new Stage("Race",laps + ", all together.") }
-                : new[] { new Stage("Draw your line","One lap. Your finger sets the pace."), new Stage("Race",laps + " against three CPU drivers.") };
+                : new[] { new Stage("Draw your line","One lap. Your finger sets the pace."), Clock ? new Stage("Race the clock",laps + ". The fastest one counts.") : new Stage("Race",laps + " against three CPU drivers.") };
             int count = stages.Length;
             float foot = F.Short ? F.Landscape ? 64 : 70 : F.Landscape ? 72 : 80;
             float wide = F.Width, high = F.Height-F.Bottom-foot, cut = F.Landscape ? 60 : 34;
@@ -47,7 +51,7 @@ namespace RoadsterRace.Runtime.UI
             steps.style.height = high;
             steps.style.overflow = Overflow.Hidden;
             // Slanted fields that overlap by their slant, less the white slash between them. The first one also holds the header.
-            float extra = F.Landscape ? F.Left-12 : F.Top+56, share = ((F.Landscape ? wide : high)+(count-1)*(cut-6)-extra)/count, from = 0;
+            float extra = F.Landscape ? F.Left-12 : F.Top+(Tour != null ? 96 : 56), share = ((F.Landscape ? wide : high)+(count-1)*(cut-6)-extra)/count, from = 0;
             var fields = new VisualElement[count];
             for (int i = 0; i < count; i++)
             {
@@ -69,8 +73,25 @@ namespace RoadsterRace.Runtime.UI
             if (F.Landscape) for (int i = count-2; i >= 0; i--) fields[i].BringToFront();
             Inside();
             var head = Head(Safe);
-            RaceBand(head,App.Back);
+            if (Tour == null) RaceBand(head,App.Back); else Band(head,App.Venue.Name,"Custom Tour · race " + (Tour.Round+1) + " of " + Tour.Series.Rounds.Count);
             HomeButton(head);
+            if (Tour != null)
+            {
+                var strip = Rounds(Safe,Tour,Tour.Round,"now");
+                if (!F.Landscape) strip.style.marginTop = 12;
+                else
+                {
+                    strip.Place(null,8,54,null);
+                    strip.style.width = Length.Percent(42);
+                }
+                // It may cover the drawn lap: this is rare, and it matters more.
+                if (App.Race.Tour.SaveFailed)
+                {
+                    var notice = Notice(Safe,"Progress could not be saved. Keep the app open.");
+                    notice.style.marginTop = 12;
+                    if (F.Landscape) notice.style.width = Length.Percent(46);
+                }
+            }
             for (int i = 0; i < count; i++)
             {
                 bool end = i == count-1;
@@ -144,10 +165,11 @@ namespace RoadsterRace.Runtime.UI
             var phone = Box(step);
             if (F.Landscape)
             {
-                wide = Mathf.Min(w-116,(h-text-34)*1.7f);
+                float top = Tour != null ? 64 : 24;
+                wide = Mathf.Min(w-116,(h-text-top-10)*1.7f);
                 high = wide/1.7f;
                 // Clear of the header, which is widest with large text on a small phone.
-                phone.Place(w/2+(F.Short ? 22 : 12)-wide/2,24,null,null);
+                phone.Place(w/2+(F.Short ? 22 : 12)-wide/2,top,null,null);
             }
             else
             {
@@ -207,15 +229,20 @@ namespace RoadsterRace.Runtime.UI
             var places = F.Landscape
                 ? new[] { (.66f,.78f,.05f,.30f), (.48f,.56f,.44f,.46f), (.42f,.48f,.06f,.57f), (.36f,.42f,.38f,.63f) }
                 : new[] { (.66f,1.18f,.02f,.07f), (.48f,.84f,.40f,.33f), (.42f,.74f,.04f,.45f), (.36f,.64f,.34f,.55f) };
-            for (int i = Math.Min(places.Length,App.Racers.Length)-1; i >= 0; i--)
+            // Under the numbers of the races there is room for two. In a Time Trial the other car is the ghost.
+            int cars = Clock ? 2 : Math.Min(F.Landscape && Tour != null ? 2 : places.Length,App.Racers.Length);
+            if (Clock) places = F.Landscape ? new[] { places[0],(.60f,1.08f,.22f,.44f) } : new[] { (.66f,1.18f,.02f,.24f),(.60f,1.08f,.22f,.44f) };
+            for (int i = cars-1; i >= 0; i--)
             {
                 var (share,most,right,bottom) = places[i];
+                bool ghost = Clock && i > 0;
                 var car = Box(step);
+                if (ghost) car.style.opacity = .5f;
                 car.Place(null,null,right*w,bottom*h);
                 float wide = Mathf.Min(share*w,most*h);
                 car.style.width = wide;
                 car.style.height = wide/2;
-                car.style.backgroundImage = new StyleBackground(Load("car-" + App.Racers[i].Paint.Picture));
+                car.style.backgroundImage = new StyleBackground(Load("car-" + (ghost ? Paint.Of("steel") : App.Racers[i].Paint).Picture));
             }
             var shade = Put(step,new Shape((pen,r) =>
             {

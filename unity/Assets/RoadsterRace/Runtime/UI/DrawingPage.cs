@@ -19,7 +19,7 @@ namespace RoadsterRace.Runtime.UI
     {
         private VisualElement _marks, _notice;
         private string _shown;
-        private bool Preview => App.Phase == GamePhase.Preview;
+        private bool Preview => App.Shown == GamePhase.Preview;
         private DrawingTurn Turn => App.Drawing;
 
         public override string Name => Preview ? "preview" : "drawing";
@@ -67,8 +67,12 @@ namespace RoadsterRace.Runtime.UI
                 if (Preview) Tool(tools,"flag",several ? "Lock in" : "Race",several ? "Lock in my line" : "Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
                 Tool(tools,"restart","Redraw",Preview ? "Redraw" : "Start again",App.BeginDrawing);
             }
-            Tool(tools,"setup","Setup","Race setup",App.GoSetup);
-            Tool(tools,"home","Home","Home",App.GoHome);
+            if (App.AsksBeforeLeaving) Tool(tools,"home","Exit","Leave tournament",App.GoHome);
+            else
+            {
+                Tool(tools,"setup","Setup","Race setup",App.GoSetup);
+                Tool(tools,"home","Home","Home",App.GoHome);
+            }
 
             if (!view.HasValue || view.Value.Overview) return;
             var place = Box(Safe);

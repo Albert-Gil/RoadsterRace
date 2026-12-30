@@ -5,6 +5,7 @@ using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Session;
+using RoadsterRace.Game.TimeTrial;
 using RoadsterRace.Runtime.App;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -186,7 +187,7 @@ namespace RoadsterRace.Runtime.UI
         // When a finger last landed on a pad of a seat, and who listens for it.
         private readonly float[] _touched = Enumerable.Repeat(-9f,Seats.Most*2).ToArray();
         private readonly Action<Ability>[] _heard;
-        private Digits _time, _noteTime;
+        private Digits _time, _noteTime, _best;
         private Label _lap, _third, _noteName, _note, _count, _under;
         private (PadView Thrust, PadView Hop)[] _pads = Array.Empty<(PadView, PadView)>();
         private int[] _ranks;
@@ -208,8 +209,19 @@ namespace RoadsterRace.Runtime.UI
         private readonly RaceSession _rehearsed;
         private RaceSession Session => _rehearsed ?? App.Race.Session;
         private int People => Session.Plan.Humans;
-        /// <summary>The time for eye and ear: it stops when a single player finishes, although others still race.</summary>
-        private double Clock => (People == 1 ? Session.Race.Cars[0].State.FinishTime : null) ?? Session.Race.Time;
+        private TimeTrialRun Trial => _rehearsed == null ? App.Race.Trial : null;
+        /// <summary>
+        /// The time for eye and ear: it stops when a single player finishes, although others still race. In a Time Trial it is the time of
+        /// this lap.
+        /// </summary>
+        private double Clock
+        {
+            get
+            {
+                var car = Session.Race.Cars[0].State;
+                return Trial != null ? Math.Max(0,car.Time-car.LapStartedAt) : (People == 1 ? car.FinishTime : null) ?? Session.Race.Time;
+            }
+        }
         private bool Counting => _rehearsed != null ? _rehearsed.Phase == RacePhase.Countdown : App.Phase == GamePhase.Countdown;
 
         public RacePage(RaceSession rehearsed = null)
@@ -251,7 +263,9 @@ namespace RoadsterRace.Runtime.UI
             time.Add(_time = new Digits(low ? 18 : 22));
             Item(UiKind.Text,time.parent,"Time",null,() => Words.Spoken(Clock));
             _lap = Counted(timing,several ? "Leader lap" : "Lap",Words.Of(laps),() => Words.Part(Lap(Session),laps));
-            _third = !third ? null : several ? Counted(timing,"Finished",Words.Of(cars),() => Words.Part(Finished(),cars)) : Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
+            _best = null;
+            if (Trial != null) _third = Best(timing);
+            else _third = !third || cars == 1 ? null : several ? Counted(timing,"Finished",Words.Of(cars),() => Words.Part(Finished(),cars)) : Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
 
             var pause = Round(Safe,"pause","Pause race",() => App.Race.Pause());
             // In the middle, or as high as the pads need it: a phone on its side can be 375 points high.
@@ -365,6 +379,16 @@ namespace RoadsterRace.Runtime.UI
             return label;
         }
 
+        /// <summary>The time to beat, also from earlier races. It changes in a racing frame, so it is not one text but its digits.</summary>
+        private Label Best(VisualElement parent)
+        {
+            var value = Value(parent,"Best lap",false);
+            var none = Display(value,"–",22);
+            value.Add(_best = new Digits(22));
+            Item(UiKind.Text,value.parent,"Best lap",null,() => Trial.Best == null ? "none yet" : Words.Spoken(Trial.Best.Duration));
+            return none;
+        }
+
         /// <summary>The player's lap, or of several people the leader's; after the finish the last one.</summary>
         internal static int Lap(RaceSession session)
         {
@@ -414,11 +438,17 @@ namespace RoadsterRace.Runtime.UI
             _time.Set(Clock);
             Set(_lap,Words.Number(Lap(session)));
             int place = Place(), home = Finished();
-            if (_third != null) Set(_third,_pads.Length > 1 ? Words.Number(home) : place > 0 ? Words.Number(place) : "–");
+            if (_best != null)
+            {
+                var best = Trial.Best;
+                Set(_third,best == null ? "–" : "");
+                if (best != null) _best.Set(best.Duration);
+            }
+            else if (_third != null) Set(_third,_pads.Length > 1 ? Words.Number(home) : place > 0 ? Words.Number(place) : "–");
             for (int seat = 0; seat < _pads.Length; seat++)
             {
                 var (thrust,hop) = _pads[seat];
-                thrust.Seat(Places[seat][_ranks[seat]]);
+                thrust.Seat(Places[seat][_ranks.Length > 1 ? _ranks[seat] : 0]);
                 // Dark until the start: a press in the countdown does not count.
                 thrust.Show(State(seat,Ability.Thrust,out bool ready),ready && !counting);
                 hop.Show(State(seat,Ability.Hop,out ready),ready && !counting);

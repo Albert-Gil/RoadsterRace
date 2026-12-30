@@ -53,6 +53,7 @@ namespace RoadsterRace.Runtime.UI
         private GamePhase _phase;
         private float _textScale = 1, _scrolled, _shownAt;
         private bool _moving, _slides, _keepsLine;
+        private GamePhase _asked;
         private int _seed, _drawn = -1;
         private Task<RaceCircuit> _loading;
         private string _fetched;
@@ -69,6 +70,8 @@ namespace RoadsterRace.Runtime.UI
         public RaceRunner Race { get; }
         public GameSettings Settings { get; }
         public GamePhase Phase => _flow.Current;
+        /// <summary>The phase whose page is open. The question whether to leave a tournament stands over that page.</summary>
+        public GamePhase Shown => _phase == GamePhase.TourExit ? _asked : _phase;
         public Extra Open => _extra;
         /// <summary>What to lay out for. Tests replace it to check other phones.</summary>
         public Func<UiFrame> Frame { get; set; }
@@ -88,6 +91,8 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>Whose line it is, and who is ready; null before the first drawing.</summary>
         public DrawingTurns Turns { get; private set; }
         public RaceNotices Notices { get; } = new RaceNotices();
+        /// <summary>On the results of several people, what each of them wants next; otherwise null.</summary>
+        public RematchVote Vote { get; private set; }
 
         // What race setup offers beside the stored preferences. It lasts until the app closes.
         /// <summary>What the player chose on Home, or the mode of the tournament that goes on.</summary>
@@ -107,15 +112,17 @@ namespace RoadsterRace.Runtime.UI
         public Racer[] Racers => Race.Tour.Active != null
             ? Race.Tour.Active.Drivers.Select(d => new Racer(d.Name,d.Paint,d.Computer)).ToArray()
             : Settings.Race.Drivers.Take(Humans).Select(d => new Racer(d.Name,d.Paint,false))
-                .Concat((Race.Session != null ? Race.Mode : Mode) == GameMode.SoloRace ? Rivals : Enumerable.Empty<Racer>()).ToArray();
+                .Concat(Raced == GameMode.SoloRace ? Rivals : Enumerable.Empty<Racer>()).ToArray();
         private static readonly Racer[] Rivals = { new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true) };
+        // The mode of the race on the screen, or of the next one.
+        private GameMode Raced => Race.Session != null ? Race.Mode : Mode;
         /// <summary>The circuit that is raced next, or now.</summary>
         public Venue Venue => Venue.Of(Race.Tour.Active?.Series.Rounds[Race.Tour.Round].CircuitId);
 
         /// <summary>The race that is being rehearsed behind a menu, or null.</summary>
         public RaceSession Rehearsing { get; private set; }
         /// <summary>The circuit is on the screen, fitted between the controls.</summary>
-        private bool OnCourse => _phase is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused;
+        private bool OnCourse => Shown is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused;
         /// <summary>Several people share this phone: the camera shows all their cars, and nobody zooms.</summary>
         private bool Sharing => Race.Session.Plan.Humans > 1;
         /// <summary>
@@ -225,6 +232,7 @@ namespace RoadsterRace.Runtime.UI
             page?.Touch(id,phase,position);
             // The control led to another page: the touch ends there.
             if (Page != page) return;
+            if (_phase == GamePhase.TourExit) return;
             page?.Receive(id,phase,time,position);
             // Two fingers on the course zoom; a thumb on a pad or on the pause button never does.
             if (Following && !Sharing && (phase != UnityEngine.InputSystem.TouchPhase.Began || !Page.Covered(position))) Circuit.Camera.Pinch(id,phase,position);
@@ -241,6 +249,18 @@ namespace RoadsterRace.Runtime.UI
 
         private void Arrive(GamePhase from)
         {
+            // The question whether to leave stands over the page, and behind it nothing changes.
+            if (_phase == GamePhase.TourExit) { _asked = from; return; }
+            if (from == GamePhase.TourExit)
+            {
+                if (_phase == _asked)
+                {
+                    // The circuit may have been read in the meantime.
+                    if (_phase == GamePhase.Drawing && Drawing == null) NewLine();
+                    return;
+                }
+                from = _asked;
+            }
             Keep(_phase is GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused);
             // A race has its own copy of the line and draws it itself, so the turn, and with it the circuit, is let go when one begins.
             // Before that, while the others take their corners, nobody sees a line.
@@ -265,6 +285,7 @@ namespace RoadsterRace.Runtime.UI
                 if (!(from is GamePhase.Preview or GamePhase.Handoff) || Turns.Complete) Turns = new DrawingTurns(Mode,Players);
                 NewLine();
             }
+            Vote = _phase == GamePhase.Results ? RematchVote.For(Raced,Humans,Race.Tour.Active) : null;
             // The question on Home was answered: it is still the same visit.
             if (_phase != GamePhase.Welcome || from == GamePhase.TourResume) return;
             // Another painting on every visit.
@@ -279,17 +300,18 @@ namespace RoadsterRace.Runtime.UI
             Extra.Garage => new GaragePage(),
             Extra.Races => new RacesPage(),
             Extra.Stages => new StagesPage(),
-            _ => _phase switch
+            _ => Shown switch
             {
                 // Their questions stand on the page that asks them.
                 GamePhase.Welcome or GamePhase.TourResume => new HomePage(),
                 GamePhase.Setup or GamePhase.TourReplace => new SetupPage(),
+                GamePhase.TourIntro => new StagesPage(),
                 GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
                 GamePhase.Handoff => new PassPage(),
                 GamePhase.Ready => new ReadyPage(),
                 GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching => new RacePage(),
                 GamePhase.Paused => new PausedPage(),
-                GamePhase.Results => new ResultsPage(),
+                GamePhase.Results => Race.Tour.Active != null ? new TourResultsPage() : Race.Trial != null ? new TrialResultsPage() : new RaceResultsPage(),
                 GamePhase.Error => new ErrorPage(),
                 _ => null,
             },
@@ -577,7 +599,7 @@ namespace RoadsterRace.Runtime.UI
                 camera.Tick(Time.unscaledDeltaTime);
             }
             _scene.Zoom((float)(camera.View.Pose.Distance/camera.View.Frame.Course.Distance));
-            if (Drawing == null || !(_phase is GamePhase.Drawing or GamePhase.Preview)) return;
+            if (Drawing == null || !(Shown is GamePhase.Drawing or GamePhase.Preview)) return;
             Drawing.Update();
             // An accepted lap shows the step that closes it (OI-32), and an undo takes it away again.
             int revision = (Drawing.Session.Turn*100003+Drawing.Session.Revision)*2+(Drawing.Session.Closing.HasValue ? 1 : 0);
@@ -632,8 +654,13 @@ namespace RoadsterRace.Runtime.UI
         public void GoHome()
         {
             if (_flow.Current == GamePhase.Welcome) { if (_extra != Extra.None) Turn(Extra.None); }
-            else _flow.Go(GamePhase.Welcome);
+            else _flow.Go(AsksBeforeLeaving && _flow.CanGo(GamePhase.TourExit) ? GamePhase.TourExit : GamePhase.Welcome);
         }
+
+        /// <summary>A tournament with races left is being played: the way out saves it, and asks.</summary>
+        public bool AsksBeforeLeaving => Race.Tour.AsksBeforeLeaving;
+        /// <summary>Yes to that question. The tournament waits on Home.</summary>
+        public void SaveAndExit() => _flow.Go(GamePhase.Welcome);
 
         public void GoSetup() => _flow.Go(GamePhase.Setup);
 
@@ -676,6 +703,20 @@ namespace RoadsterRace.Runtime.UI
             tour.Restore(Settings.Race);
             Settings.SaveRace();
             _flow.Go(tour.Complete ? GamePhase.Results : GamePhase.TourIntro);
+        }
+
+        /// <summary>From the points to the stages of the next race.</summary>
+        public void NextRace()
+        {
+            Race.Tour.BeginRound();
+            _flow.Go(GamePhase.TourIntro);
+        }
+
+        /// <summary>The championship again: the same races and drivers, no points, new lines.</summary>
+        public void ReplayTour()
+        {
+            Race.Tour.Replay();
+            _flow.Go(GamePhase.TourIntro);
         }
 
         public void AskDiscard() => _flow.Go(GamePhase.TourResume);
@@ -741,9 +782,19 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The same lines again. Several people take their corners once more.</summary>
         public void RestartRace()
         {
-            if (Turns.Humans == 1) { Race.Restart(); Refresh(); return; }
+            if (Humans == 1) { Race.Restart(); Refresh(); return; }
             Turns.Again();
             _flow.Go(GamePhase.Ready);
+        }
+
+        /// <summary>One driver's wish after the race. The last one decides for all what happens.</summary>
+        public void Cast(int seat, RematchChoice choice)
+        {
+            if (_flow.Current != GamePhase.Results || !Vote.Cast(seat,choice) || !Vote.Outcome.HasValue) return;
+            if (Vote.Outcome == RematchChoice.Home) GoHome();
+            else if (Vote.Outcome == RematchChoice.NewLines) BeginDrawing();
+            else if (Race.Tour.Active != null) ReplayTour();
+            else RestartRace();
         }
 
         private void Begin()
@@ -761,8 +812,8 @@ namespace RoadsterRace.Runtime.UI
         {
             // The race's own sounds follow, or silence.
             "Pause race" or "Resume" or "Race this line" or "Sound" => SoundCue.None,
-            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" or "Back" or "Keep it" => SoundCue.UiBack,
-            "Start" or "Start tournament" or "Resume tournament" or "Draw now" or "Restart with the same lines" => SoundCue.UiConfirm,
+            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" or "Back" or "Keep it" or "Save and exit" or "Leave tournament" => SoundCue.UiBack,
+            "Start" or "Start tournament" or "Resume tournament" or "Draw now" or "Restart with the same lines" or "Keep playing" or "Race tournament again" => SoundCue.UiConfirm,
             _ => SoundCue.UiSelect,
         };
 

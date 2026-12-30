@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Tournaments;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -78,6 +81,7 @@ namespace RoadsterRace.Runtime.UI
             var held = _pictures.ToArray();
             _pictures.Clear();
             Build();
+            if (App.Phase == GamePhase.TourExit) AskLeaving();
             foreach (var old in held) if (!_pictures.Contains(old)) Resources.UnloadAsset(old);
             Refresh();
             foreach (var finger in _fingers) Control(finger.Label)?.Hold(true);
@@ -368,19 +372,54 @@ namespace RoadsterRace.Runtime.UI
             return thumb;
         }
 
-        internal Press HomeButton(VisualElement parent) => Round(parent,"home","Home",App.GoHome);
+        /// <summary>To Home. From a tournament with races left it asks first, and nothing that counts is lost.</summary>
+        internal Press HomeButton(VisualElement parent) => Round(parent,"home",App.AsksBeforeLeaving ? "Save and exit" : "Home",App.GoHome);
+
+        /// <summary>The races of a tournament as numbers: raced, the one that is now or next, still to come.</summary>
+        protected VisualElement Rounds(VisualElement parent, Tournament tour, int at, string word)
+        {
+            var races = tour.Series.Rounds;
+            var strip = Box(parent,true);
+            strip.style.flexShrink = 0;
+            for (int i = 0; i < races.Count; i++)
+            {
+                int race = i;
+                var cell = new Shape((pen,r) => Draw.Fill(pen,race == at ? Look.Red : race < at ? Look.SteelHigh : Look.Panel,Draw.Slanted(r,6)));
+                cell.Fill();
+                cell.style.height = 28;
+                cell.Centred();
+                if (i > 0) cell.style.marginLeft = -3;
+                strip.Add(cell);
+                Display(cell,(i+1).ToString(),F.Grown(17,1.1f),i <= at ? Look.Text : Look.Muted);
+            }
+            Item(UiKind.Text,strip,"Races",null,() => string.Join("; ",races.Select((race,i) => (i+1) + " " + Venue.Of(race.CircuitId).Name + (i < at ? ", complete" : i == at ? ", " + word : ""))));
+            return strip;
+        }
+
+        /// <summary>The question before a tournament is left. It stands over the page that the player leaves.</summary>
+        private void AskLeaving()
+        {
+            var ask = Ask("Take a pit stop?",App.Shown == GamePhase.Results ? "Your points are saved. The next race waits for you." : "Completed points are kept. This unfinished race will need fresh lines when you return.");
+            Main(ask,"Keep playing","Keep playing",App.Return);
+            Answer(ask,"Save and exit",App.SaveAndExit);
+        }
 
         /// <summary>Plates side by side, of which one is chosen. Neighbours overlap their slants, so the gap between them is even.</summary>
         internal VisualElement Choice(VisualElement parent, IReadOnlyList<string> texts, IReadOnlyList<string> spoken, Func<int> chosen, Action<int> choose,
-            float height, float size, bool display = false)
+            float height, float size, bool display = false, IReadOnlyList<string> icons = null)
         {
             var row = Box(parent,true);
             for (int i = 0; i < texts.Count; i++)
             {
                 int index = i;
-                var plate = Plate(row,texts[i],spoken[i],() => { choose(index); App.Refresh(); },height,size,display,null,() => chosen() == index);
+                var plate = Plate(row,texts[i],spoken[i],() => { choose(index); App.Refresh(); },height,size,display,icons?[i],() => chosen() == index);
                 plate.Fill();
                 plate.style.paddingLeft = plate.style.paddingRight = height*Look.Slant*.7f;
+                if (icons?[i] != null)
+                {
+                    plate[0].style.width = plate[0].style.height = 18;
+                    plate[0].style.marginRight = 5;
+                }
                 // A long choice takes two lines before it touches its neighbour.
                 var label = (Label)plate[plate.childCount-1];
                 label.style.whiteSpace = WhiteSpace.Normal;
@@ -580,14 +619,26 @@ namespace RoadsterRace.Runtime.UI
             return plate;
         }
 
-        /// <summary>The start line with a car on it, on the colour of its paint, and the driver's number behind it.</summary>
-        internal VisualElement Podium(VisualElement parent, Paint paint, string number, float floor, float carBottom, float carHeight, float carWidth, float carRight = 0, float numberRight = 0, bool fade = false)
+        /// <summary>
+        /// The start line with a car on it, on the colour of its paint, and the driver's number behind it. Two who share a place stand side by
+        /// side, each on his half.
+        /// </summary>
+        internal VisualElement Podium(VisualElement parent, Paint paint, string number, float floor, float carBottom, float carHeight, float carWidth, float carRight = 0, float numberRight = 0, bool fade = false, Paint second = null)
         {
             var podium = new Shape((pen,r) =>
             {
-                Draw.Studio(pen,r,Draw.Slanted(r,0),Look.Mix(Look.Night,paint.Color,.34f),Look.Mix(Look.Night,paint.Color,.62f),.07f);
-                Draw.Floor(pen,new Rect(r.xMin,r.yMax-floor,r.width,floor),16);
+                if (second == null) Draw.Studio(pen,r,Draw.Slanted(r,0),Look.Mix(Look.Night,paint.Color,.34f),Look.Mix(Look.Night,paint.Color,.62f),.07f);
+                else
+                {
+                    float middle = r.width/2, lean = r.height*Look.Slant/2;
+                    Draw.Fill(pen,Look.Mix(Look.Night,paint.Color,.55f),Draw.Slanted(r,0));
+                    Draw.Fill(pen,Look.Mix(Look.Night,second.Color,.55f),new Vector2(middle+lean,0),new Vector2(r.xMax,0),new Vector2(r.xMax,r.yMax),new Vector2(middle-lean,r.yMax));
+                }
+                float ground = Ground(r.height);
+                if (ground > 0) Draw.Floor(pen,new Rect(r.xMin,r.yMax-ground,r.width,ground),16*ground/floor);
             });
+            // On a low stage the floor is lower too, or no car would fit; the lowest one shows the paint only.
+            float Ground(float high) => high < 60 ? 0 : high < 150 ? Mathf.Min(floor,high*.36f) : floor;
             podium.style.overflow = Overflow.Hidden;
             podium.style.flexGrow = 1; podium.style.flexShrink = 1; podium.style.flexBasis = 0; podium.style.minHeight = 0;
             parent.Add(podium);
@@ -596,10 +647,16 @@ namespace RoadsterRace.Runtime.UI
             var shadow = new Shape((pen,r) => { for (int i = 0; i < 6; i++) Draw.Ellipse(pen,r.center,r.width/2*(1-i*.12f),r.height/2*(1-i*.12f),new Color(.016f,.027f,.04f,.32f)); });
             shadow.style.position = Position.Absolute; shadow.style.height = 40;
             podium.Add(shadow);
-            var car = new VisualElement { pickingMode = PickingMode.Ignore };
-            car.style.position = Position.Absolute;
-            car.style.backgroundImage = new StyleBackground(Load("car-" + paint.Picture));
-            podium.Add(car);
+            var car = Car(paint);
+            var other = second != null ? Car(second) : null;
+            VisualElement Car(Paint of)
+            {
+                var picture = new VisualElement { pickingMode = PickingMode.Ignore };
+                picture.style.position = Position.Absolute;
+                picture.style.backgroundImage = new StyleBackground(Load("car-" + of.Picture));
+                podium.Add(picture);
+                return picture;
+            }
             if (fade)
             {
                 var edge = new Shape((pen,r) => Draw.Shade(pen,r,true,(0,Look.Dark(0)),(1,Look.Night)));
@@ -610,14 +667,23 @@ namespace RoadsterRace.Runtime.UI
             podium.RegisterCallback<GeometryChangedEvent>(_ =>
             {
                 float w = podium.layout.width, h = podium.layout.height;
-                bool room = h >= 84;
+                bool room = Ground(h) > 0;
+                float up = carBottom*Ground(h)/floor, over = h < 150 ? 6 : 20;
                 car.style.display = shadow.style.display = room ? DisplayStyle.Flex : DisplayStyle.None;
                 big.style.display = h >= 150 ? DisplayStyle.Flex : DisplayStyle.None;
-                float high = Mathf.Min(carHeight,h-20-carBottom), wide = Mathf.Min(high*2,Mathf.Min(carWidth,w*.94f-carRight));
-                car.style.width = wide; car.style.height = wide/2; car.style.bottom = carBottom;
+                float high = Mathf.Min(carHeight,h-over-up), wide = Mathf.Min(high*2,Mathf.Min(carWidth,w*.94f-carRight));
+                car.style.width = wide; car.style.height = wide/2; car.style.bottom = up;
                 float x = (w-carRight-wide)/2;
+                if (other != null)
+                {
+                    wide = Mathf.Min(wide,(w-carRight)*.53f);
+                    x = (w-carRight-wide*1.78f)/2;
+                    car.style.width = other.style.width = wide; car.style.height = other.style.height = wide/2;
+                    other.style.bottom = up; other.style.left = x+wide*.78f;
+                    other.style.display = car.style.display;
+                }
                 car.style.left = x;
-                shadow.style.left = x+wide*.05f; shadow.style.width = wide*.9f; shadow.style.bottom = carBottom-9;
+                shadow.style.left = x+wide*.05f; shadow.style.width = wide*(other != null ? 1.68f : .9f); shadow.style.bottom = up-9;
                 float size = Mathf.Min((h-floor-24)/.7f,300);
                 big.style.fontSize = size; big.style.height = size; big.style.bottom = floor-2-size*.15f; big.style.right = numberRight+6+size*.1f;
             });

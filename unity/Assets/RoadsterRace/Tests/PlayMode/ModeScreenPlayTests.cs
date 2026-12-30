@@ -52,7 +52,7 @@ namespace RoadsterRace.Tests.PlayMode
         }
 
         /// <summary>A tournament of this many races, of which some are raced: player 1 wins the first, player 2 the second, and so on.</summary>
-        private void Save(GameMode mode, int people, int races, int raced)
+        private void Save(GameMode mode, int people, int races, int raced, bool leave = true)
         {
             var track = ModePlayTests.Newport.Track;
             Tour.Start(Tournament.Start(mode,Difficulty.Normal,1,people,2,Enumerable.Repeat(track.Id,races).ToArray(),CircuitVersions.Of,Ui.Settings.Race));
@@ -62,7 +62,7 @@ namespace RoadsterRace.Tests.PlayMode
                 Tour.BeginRound();
                 Tour.Commit(track,Enumerable.Range(0,cars).Select(place => new Standing((race+place)%cars,1,true,60+place,place+1)).ToArray());
             }
-            Tour.Leave();
+            if (leave) Tour.Leave();
         }
 
         // ---- Home, race setup, the garage
@@ -353,6 +353,238 @@ namespace RoadsterRace.Tests.PlayMode
                 Time.captureDeltaTime = 0;
                 yield return Go(GamePhase.Paused,GamePhase.Welcome,GamePhase.Setup);
                 yield return Until(() => Ui.Circuit != null,"the circuit is read again");
+            }
+            Report(problems);
+        }
+
+        // ---- What comes after the race
+
+        /// <summary>The race to its end in one frame: as the app would, but without showing it.</summary>
+        private IEnumerator RaceOn()
+        {
+            yield return Until(() => App.Flow.Current is GamePhase.Countdown or GamePhase.Racing,"the race is built");
+            for (int i = 0; i < 40000 && App.Flow.Current is GamePhase.Countdown or GamePhase.Racing; i++) App.Race.Update(1/60.0);
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            yield return Frames(3);
+            Assert.AreEqual("results",Ui.Page.Name);
+        }
+
+        /// <summary>From the stages or the line to the start, with the example line for everybody.</summary>
+        private IEnumerator Race()
+        {
+            yield return Until(() => Ui.Circuit != null,"the circuit is read");
+            do
+            {
+                if (App.Flow.Current != GamePhase.Drawing) Ui.BeginDrawing();
+                yield return Frames(3);
+                Ui.Drawing.Example();
+                yield return Until(() => App.Flow.Current == GamePhase.Preview,"the example line is checked");
+                yield return null;
+                Ui.RaceThisLine();
+                yield return null;
+            }
+            while (App.Flow.Current == GamePhase.Handoff);
+            if (App.Flow.Current == GamePhase.Ready) yield return GetReady();
+        }
+
+        private IEnumerator GetReady()
+        {
+            for (int seat = 0; seat < Ui.Turns.Humans; seat++) Ui.GetReady(seat);
+            yield return null;
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator FriendsVoteOnWhatComesNext()
+        {
+            Ui.Settings.Race.Laps = 1;
+            for (int i = 0; i < 2; i++) Ui.Settings.Race.Drivers[i].Name = Names[i];
+            yield return Tap(Friends);
+            yield return Race();
+            yield return RaceOn();
+            var lines = App.Race.Session.Plan.Routes;
+            Say("Next race?","Result","Lap times");
+            Assert.IsFalse(Has("Home") || Has("Restart with the same lines") || Has("Draw new lines"),"everybody decides, and Home is a choice");
+            Assert.AreEqual("Waiting for players 1, 2",Item("Votes").Value());
+            yield return Tap("Player 1: Home");
+            Assert.AreEqual((true,"Waiting for player 2"),(Item("Player 1: Home").Selected(),Item("Votes").Value()));
+            yield return Tap("Player 1: Race again");
+            Assert.AreEqual((false,true),(Item("Player 1: Home").Selected(),Item("Player 1: Race again").Selected()),"a choice can change until all have chosen");
+            yield return Tap("Player 2: Race again");
+            Assert.AreEqual(GamePhase.Ready,App.Flow.Current,"everybody takes his corner again");
+            yield return GetReady();
+            yield return RaceOn();
+            CollectionAssert.AreEqual(lines,App.Race.Session.Plan.Routes,"the same lines");
+
+            yield return Tap("Player 1: New lines");
+            yield return Tap("Player 2: Race again");
+            Assert.AreEqual(GamePhase.Drawing,App.Flow.Current,"one who wants new lines is enough");
+            Say("Alber, player 1 of 2");
+            yield return Race();
+            yield return RaceOn();
+            yield return Tap("Player 2: Home");
+            yield return Tap("Player 1: New lines");
+            Assert.AreEqual("home",Ui.Page.Name,"one who wants to go home is enough");
+        }
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ATimeTrialRacesTheClock()
+        {
+            Ui.Settings.Race.Drivers[0].Name = Names[0];
+            yield return Tap(Clock);
+            yield return Tap("Start");
+            Say("Stage 1 of 2: Draw your line. One lap. Your finger sets the pace.","Stage 2 of 2: Race the clock. 2 laps. The fastest one counts.");
+            yield return Tap("Draw now");
+            yield return Race();
+            yield return Racing();
+            Assert.IsFalse(Has("Position"),"there is nobody else");
+            Assert.AreEqual(("1 of 2","none yet"),(Item("Lap").Value(),Item("Best lap").Value()));
+            var car = App.Race.Session.Race.Cars[0].State;
+            for (int i = 0; i < 20000 && car.Lap < 2; i++) App.Race.Update(1/60.0);
+            yield return Frames(3);
+            Assert.AreEqual(("2 of 2",Words.Spoken(car.LapTimes[0])),(Item("Lap").Value(),Item("Best lap").Value()));
+            Assert.AreEqual(Words.Spoken(0),Item("Time").Value(),"the clock begins again with every lap");
+            yield return RaceOn();
+            string best = Words.Time(car.LapTimes.Min());
+            Say("Personal best lap.","Draw new lines","Home");
+            Assert.AreEqual(best,Item("Alber · fastest lap").Value());
+            Assert.AreEqual(Words.Time(car.LapTimes.Sum()),Item("Total").Value());
+            Assert.AreEqual(("0",best),(Item("Thrust bursts").Value(),Item("Best lap").Value()));
+            Assert.AreEqual(1,new[] { "Lap 1","Lap 2" }.Count(lap => Item(lap).Value().EndsWith(", fastest lap")));
+
+            yield return Tap("Restart with the same lines");
+            yield return Racing();
+            Assert.AreEqual(Words.Spoken(car.LapTimes.Min()),Item("Best lap").Value(),"from the race before");
+            yield return RaceOn();
+            Say("Time trial complete.");
+        }
+
+        /// <summary>Two races from race setup to the champion. Leaving in between asks, and "Keep playing" loses nothing.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ATournamentIsDrawnRacedAndWon()
+        {
+            Ui.Settings.Race.Laps = 1;
+            yield return Tap(Solo);
+            yield return Tap("Tournament");
+            Ui.Races = 2;
+            Ui.Repaint();
+            yield return Tap("Start tournament");
+            Assert.AreEqual((GamePhase.TourIntro,"stages"),(App.Flow.Current,Ui.Page.Name));
+            Say("Newport Island, Custom Tour · race 1 of 2","Stage 2 of 2: Race. 1 lap against three CPU drivers.");
+            Assert.AreEqual("1 Newport Island, now; 2 Newport Island",Item("Races").Value());
+            Assert.IsFalse(Has("Back to race setup") || Has("Home"));
+
+            IEnumerator Stay(GamePhase phase, string leave = "Save and exit")
+            {
+                yield return Tap(leave);
+                Assert.AreEqual(GamePhase.TourExit,App.Flow.Current);
+                Say("Take a pit stop?");
+                CollectionAssert.AreEquivalent(new[] { "Keep playing","Save and exit" },Ui.Page.Items.Where(i => i.IsControl).Select(i => i.Label),"nothing behind the question can be used");
+                yield return Tap("Keep playing");
+                Assert.AreEqual(phase,App.Flow.Current);
+            }
+            yield return Stay(GamePhase.TourIntro);
+            yield return Tap("Draw now");
+            yield return Until(() => Ui.Drawing != null,"the circuit is read");
+            Assert.IsFalse(Has("Home") || Has("Race setup"),"one way out");
+            yield return Draw(1,.5f);
+            var (drawing,points) = (Ui.Drawing,Ui.Drawing.Session.Samples.Count);
+            yield return Stay(GamePhase.Drawing,"Leave tournament");
+            Assert.AreEqual((drawing,points),(Ui.Drawing,Ui.Drawing.Session.Samples.Count),"the half line is still there");
+            yield return Tap("Start again");
+            yield return DrawLap();
+            var route = Ui.Drawing.Route;
+            yield return Stay(GamePhase.Preview,"Leave tournament");
+            Assert.AreSame(route,Ui.Drawing.Route);
+            yield return Tap("Race this line");
+            yield return Racing();
+            yield return Tap("Pause race");
+            yield return Stay(GamePhase.Paused);
+            yield return Tap("Resume");
+            yield return RaceOn();
+            Say("Championship, After race 1 of 2","The title race continues.","Standings","Race 1");
+            Assert.AreEqual("1 Newport Island, complete; 2 Newport Island, next",Item("Races").Value());
+            Assert.IsFalse(Has("Restart with the same lines") || Has("Draw new lines") || Has("All races"),"a counted race is not raced again");
+            yield return Stay(GamePhase.Results);
+            yield return Tap("Next race, Newport Island");
+            Say("Newport Island, Custom Tour · race 2 of 2");
+            yield return Race();
+            yield return RaceOn();
+            Say("Championship, Tournament complete · 2 races","Race 2","All races","Home");
+            yield return Tap("All races");
+            Assert.IsTrue(Labels.Any(label => label.StartsWith("Race 1, Newport Island: ")));
+            yield return Tap("Race tournament again");
+            Assert.AreEqual((GamePhase.TourIntro,0),(App.Flow.Current,Tour.Active.Round),"the championship again, without points");
+            yield return Tap("Save and exit");
+            yield return Tap("Save and exit");
+            Assert.AreEqual("home",Ui.Page.Name);
+            Say("Resume tournament");
+        }
+
+        /// <summary>Everything that follows a race, with the widest names: single race, Time Trial, tournament, alone and with friends.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EveryResultFitsOnEveryIPhone()
+        {
+            var problems = new List<string>();
+            foreach (var driver in Ui.Settings.Race.Drivers) driver.Name = LongName;
+            Ui.Settings.Race.Laps = 6;
+            Ui.Players = 4;
+            yield return Tap(Friends);
+            yield return Race();
+            yield return RaceOn();
+            yield return ReaderOn();
+            yield return CheckLayout(problems);
+            CheckReader();
+            yield return Tap("Lap times");
+            yield return CheckLayout(problems);
+            Ui.GoHome();
+            yield return Frames(3);
+
+            foreach (int laps in new[] { 6,2 })
+            {
+                Ui.Settings.Race.Laps = laps;
+                yield return Tap(Clock);
+                yield return Tap("Start");
+                if (laps == 2) yield return CheckLayout(problems);
+                yield return Race();
+                yield return Racing();
+                Time.captureDeltaTime = .001f;
+                if (laps == 6) yield return CheckLayout(problems);
+                Time.captureDeltaTime = 0;
+                if (App.Flow.Current == GamePhase.Paused) App.Race.Resume();
+                yield return RaceOn();
+                yield return CheckLayout(problems);
+                Ui.GoHome();
+                yield return Frames(3);
+            }
+
+            foreach (int people in new[] { 1,4 })
+            {
+                Ui.Players = people;
+                Ui.Races = 12;
+                Ui.GoSetup(people > 1 ? GameMode.Multiplayer : GameMode.SoloRace);
+                yield return Frames(3);
+                Ui.StartTour();
+                yield return Frames(3);
+                yield return CheckLayout(problems);
+                CheckReader();
+                yield return Tap("Save and exit");
+                yield return CheckLayout(problems);
+                CheckReader();
+                yield return Tap("Save and exit");
+                foreach (int raced in new[] { 1,12 })
+                {
+                    Save(people > 1 ? GameMode.Multiplayer : GameMode.SoloRace,people,12,raced,false);
+                    Tour.BeginRound();
+                    yield return Go(GamePhase.Results);
+                    yield return CheckLayout(problems);
+                    CheckReader();
+                    if (raced == 12)
+                    {
+                        yield return Tap("All races");
+                        yield return CheckLayout(problems);
+                    }
+                    yield return Go(GamePhase.Welcome);
+                }
             }
             Report(problems);
         }

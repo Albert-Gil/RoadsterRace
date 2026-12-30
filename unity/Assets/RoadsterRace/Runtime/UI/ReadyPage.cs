@@ -64,9 +64,10 @@ namespace RoadsterRace.Runtime.UI
                     OnRefresh(() => tick.style.visibility = App.Turns.IsReady(driver) ? Visibility.Visible : Visibility.Hidden);
                 }
             }
-            var row2 = Box(card,true,5-44*Look.Slant);
-            Plate(row2,"New lines","New lines",App.BeginDrawing,44,F.Grown(Look.Body,1.25f),false).Fill();
-            Plate(row2,"Setup","Race setup",App.GoSetup,44,F.Grown(Look.Body,1.25f),false).Fill();
+            var actions = Box(card,true,5-44*Look.Slant);
+            Plate(actions,"New lines","New lines",App.BeginDrawing,44,F.Grown(Look.Body,1.25f),false).Fill();
+            // The choices of race setup are made for the whole tournament.
+            if (!App.AsksBeforeLeaving) Plate(actions,"Setup","Race setup",App.GoSetup,44,F.Grown(Look.Body,1.25f),false).Fill();
             for (int seat = 0; seat < people; seat++) Pad(seat,people,racers[seat]);
         }
 

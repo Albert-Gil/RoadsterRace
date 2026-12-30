@@ -52,7 +52,8 @@ namespace RoadsterRace.Runtime.UI
                 : Podium(View,next.Paint,number,F.Short ? 72 : 96,F.Short ? 6 : 26,F.Height,420,0,F.Right);
             Inside();
             var head = Head(Safe);
-            RaceBand(head);
+            var tour = App.Race.Tour.Active;
+            if (tour == null) RaceBand(head); else Band(head,App.Venue.Name,"Custom Tour · race " + (tour.Round+1) + " of " + tour.Series.Rounds.Count);
             HomeButton(head);
             Box(Safe).Fill();
             var side = Box(Safe,false,gap);

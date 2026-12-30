@@ -87,7 +87,7 @@ namespace RoadsterRace.Runtime.UI
             var samples = Session.Samples;
             if (phase == Phase.Began)
             {
-                if (Session.Pointer.HasValue || Route != null) return;
+                if (Session.Pointer.HasValue || Route != null || Checking && _request == null) return;
                 if (Session.Overview) { Tell(ChooseFirst); return; }
                 var point = _circuit.Camera.Ground(position);
                 bool begun;
@@ -141,6 +141,25 @@ namespace RoadsterRace.Runtime.UI
             if (result != CancelResult.None) Tell(result == CancelResult.Restored ? Restored : Interrupted);
         }
 
+        /// <summary>The app draws the lap, as in the web's tutorial. The player races it like a line of his own.</summary>
+        public void Example()
+        {
+            if (Route != null || Checking) return;
+            Session.Cancel();
+            _request = null;
+            _reply = _race.Compile(_circuit.Track,_circuit.Example);
+            Tell(null);
+        }
+
+        private void Show(CompiledRoute route)
+        {
+            Route = route;
+            Ramps = RampWarnings.Find(Route,_circuit.Track);
+            Whole();
+            Tell(Notes(Route,Ramps));
+            Accepted?.Invoke();
+        }
+
         /// <summary>Call once per frame.</summary>
         public void Update()
         {
@@ -148,15 +167,12 @@ namespace RoadsterRace.Runtime.UI
             var reply = _reply;
             _reply = null;
             if (reply.IsFaulted) { Failed?.Invoke(reply.Exception.InnerException); return; }
+            if (_request == null) { Show(reply.Result.Route); return; }
             var outcome = Session.Accept(_request,reply.Result,_progress);
             switch (outcome.Kind)
             {
                 case CompileOutcomeKind.Preview:
-                    Route = outcome.Route;
-                    Ramps = RampWarnings.Find(Route,_circuit.Track);
-                    Whole();
-                    Tell(Notes(Route,Ramps));
-                    Accepted?.Invoke();
+                    Show(outcome.Route);
                     break;
                 case CompileOutcomeKind.Sector:
                     Next(outcome.Progress);
