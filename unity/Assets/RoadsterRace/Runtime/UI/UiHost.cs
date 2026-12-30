@@ -89,8 +89,8 @@ namespace RoadsterRace.Runtime.UI
         public RaceCircuit Circuit { get; private set; }
         /// <summary>The line that is being drawn or was just accepted; null from the countdown on and wherever there is no circuit.</summary>
         public DrawingTurn Drawing { get; private set; }
-        /// <summary>Whose line it is, and who is ready; null before the first drawing.</summary>
-        public DrawingTurns Turns { get; private set; }
+        /// <summary>Whose line it is, and who is ready.</summary>
+        public DrawingTurns Turns { get; private set; } = new DrawingTurns(GameMode.SoloRace,1);
         public RaceNotices Notices { get; } = new RaceNotices();
         /// <summary>On the results of several people, what each of them wants next; otherwise null.</summary>
         public RematchVote Vote { get; private set; }
@@ -279,7 +279,8 @@ namespace RoadsterRace.Runtime.UI
             if (_phase is GamePhase.Welcome or GamePhase.Setup) Race.Tour.Leave();
             // The CPU drivers' lines stay the same until the player opens a new Solo Race.
             if (_phase == GamePhase.Setup && from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
-            if (_phase is GamePhase.Setup or GamePhase.TourIntro or GamePhase.TutorialIntro or GamePhase.Drawing) Fetch(Venue);
+            // Every way to the drawing begins on one of these, and the circuit stays until Home.
+            if (_phase is GamePhase.Setup or GamePhase.TourIntro or GamePhase.TutorialIntro) Fetch(Venue);
             if (_phase == GamePhase.Drawing)
             {
                 // The lines of the others stay when one of them draws his again or takes the phone. From anywhere else all draw anew.
