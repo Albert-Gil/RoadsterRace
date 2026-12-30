@@ -230,6 +230,9 @@ namespace RoadsterRace.Runtime.UI
             return label;
         }
 
+        /// <summary>The size at which these capitals of <see cref="Display"/> surely stay within a width.</summary>
+        protected static float Fitted(string text, float size, float width) => Mathf.Min(size,width/(text.Length*.45f));
+
         protected Label Caption(VisualElement parent, string text, Color? color = null, float size = Look.Caption, float most = UiFrame.LargestText) =>
             Write(parent,text,F.Grown(size,most),color ?? Look.Muted);
 
@@ -342,9 +345,10 @@ namespace RoadsterRace.Runtime.UI
             return main;
         }
 
-        internal Press Round(VisualElement parent, string icon, string spoken, Action press)
+        internal Press Round(VisualElement parent, string icon, string spoken, Action press, Func<bool> enabled = null)
         {
-            var round = Pressable(parent,spoken,press,null);
+            var round = Pressable(parent,spoken,press,null,null,enabled);
+            round.Changed = () => round.style.opacity = round.enabledSelf ? 1 : .35f;
             round.style.width = round.style.height = Look.Target;
             round.style.flexShrink = 0;
             round.style.backgroundColor = Look.Dark(.72f);
@@ -352,6 +356,16 @@ namespace RoadsterRace.Runtime.UI
             round.Centred();
             Icon(round,icon,24);
             return round;
+        }
+
+        /// <summary>A circuit's picture as a small slanted plate.</summary>
+        internal VisualElement Thumb(VisualElement parent, Venue venue, float width, float height)
+        {
+            var thumb = Put(parent,new Picture(Load("thumb-" + venue.Id),.5f,.5f,height*Look.Slant));
+            thumb.style.width = width;
+            thumb.style.height = height;
+            thumb.style.flexShrink = 0;
+            return thumb;
         }
 
         internal Press HomeButton(VisualElement parent) => Round(parent,"home","Home",App.GoHome);
@@ -524,6 +538,43 @@ namespace RoadsterRace.Runtime.UI
             Item(UiKind.Text,notice,text);
             words.style.flexGrow = 1;
             return notice;
+        }
+
+        /// <summary>
+        /// A question over the page. What is behind it stays in sight, but neither a finger nor the screen reader reaches it. The red
+        /// button keeps things as they are; the others are <see cref="Answer"/>.
+        /// </summary>
+        protected VisualElement Ask(string title, string text)
+        {
+            _items.Clear();
+            EndList();
+            var dim = Box(View);
+            dim.name = "question";
+            dim.Place(0,0,0,0);
+            dim.pickingMode = PickingMode.Position;
+            dim.style.backgroundColor = Look.Dark(.78f);
+            dim.Centred();
+            var ask = Box(dim,false,12);
+            float wide = F.Landscape ? 440 : F.Width-F.Left-F.Right;
+            ask.style.width = wide;
+            ask.style.backgroundColor = Look.Panel;
+            ask.Border(0,Color.clear,6);
+            ask.Padded(20,20);
+            ask.style.paddingTop = 24;
+            var name = Display(ask,title,Fitted(title,F.Grown(Look.Title,F.Short ? 1.1f : UiFrame.LargestText),wide-40));
+            Item(UiKind.Header,name,title);
+            var words = Paragraph(ask,text,Look.Body,Look.Muted);
+            words.style.paddingBottom = 4;
+            Item(UiKind.Text,words,text);
+            return ask;
+        }
+
+        internal Press Answer(VisualElement ask, string text, Action press)
+        {
+            var plate = Plate(ask,text,text,press,Look.Plate,F.Grown(Look.PlateText));
+            plate.style.justifyContent = Justify.FlexStart;
+            plate.style.paddingLeft = 22;
+            return plate;
         }
 
         /// <summary>The start line with a car on it, on the colour of its paint, and the driver's number behind it.</summary>

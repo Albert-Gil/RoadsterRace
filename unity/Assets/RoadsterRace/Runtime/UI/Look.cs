@@ -75,6 +75,8 @@ namespace RoadsterRace.Runtime.UI
         public static readonly Venue Newport = new Venue("coastal-launch","Newport Island","CLUB / 2",351,1,
             "67.2 82 72.3 82 77.4 82 82.4 82 87.5 82 92.6 82 97.7 82 102.8 82 104.1 81.9 109.1 81.4 114.1 80.8 119.1 80.3 124.1 79.8 129 79.2 134 78.7 139 78.1 143.6 76.2 147.1 72.7 149.5 69 151.3 64.3 151 59.2 148.6 54.8 145 51.4 141.5 48.3 137.3 46.2 132.5 45.7 127.5 45.7 122.5 45.7 117.5 45.7 112.6 44.7 108.5 41.9 105.7 37.8 104.7 32.9 104.7 27.8 104.5 22.7 102.6 18.1 99.1 14.6 94.6 12.6 90.1 11.2 85.5 10 80.6 10.4 75.7 11.8 70.9 13.1 66 14.5 61.2 15.9 57.6 16.9 54.3 18.5 50 20.7 45.6 22.8 41.3 25 37.1 27.3 34 30.8 32.2 35.2 30.9 39.8 29.6 44.4 28.5 49.1 29 54 30.9 58.7 32.8 63.4 34.8 68.1 36.7 72.9 39.2 77.3 43 80.4 47.8 81.9 52.7 82 57.5 82 62.4 82 67.2 82");
 
+        private static readonly Venue[] All = { Newport };
+
         public readonly string Id, Name, Class;
         public readonly int Metres;
         /// <summary>phoneDrawingSectors on the web; 1 when the circuit has none.</summary>
@@ -91,6 +93,13 @@ namespace RoadsterRace.Runtime.UI
         }
 
         private static float Number(string text) => float.Parse(text,System.Globalization.CultureInfo.InvariantCulture);
+        /// <summary>Newport Island for a circuit that this version does not have.</summary>
+        public static Venue Of(string id)
+        {
+            foreach (var venue in All) if (venue.Id == id) return venue;
+            return Newport;
+        }
+
         public string Facts => Class + " · " + Metres + " m";
         public string Spoken => Name + ", " + Class.Replace(" /","") + ", " + Metres + " metres";
     }

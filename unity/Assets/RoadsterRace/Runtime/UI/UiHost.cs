@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
@@ -9,6 +10,8 @@ using RoadsterRace.Core.Rules;
 using RoadsterRace.Game.Drawings;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
+using RoadsterRace.Game.Session;
+using RoadsterRace.Game.Tournaments;
 using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Cameras;
 using RoadsterRace.Runtime.Diagnostics;
@@ -34,7 +37,7 @@ namespace RoadsterRace.Runtime.UI
     {
         private const float FadeSeconds = .3f, SlideSeconds = .25f, SlidePoints = 24;
         /// <summary>A page on top of the phase's own.</summary>
-        public enum Extra { None, Settings, TouchTest, Garage, Stages }
+        public enum Extra { None, Settings, TouchTest, Garage, Races, Stages }
 
         private readonly PhaseMachine _flow;
         private readonly TestScene _scene;
@@ -52,6 +55,7 @@ namespace RoadsterRace.Runtime.UI
         private bool _moving, _slides, _keepsLine;
         private int _seed, _drawn = -1;
         private Task<RaceCircuit> _loading;
+        private string _fetched;
         private RaceSession _session;
         private readonly Vector3[] _cars = new Vector3[LocalRace.MaxSeats];
         private IEnumerator _rehearsal;
@@ -82,11 +86,29 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The line that is being drawn or was just accepted; null from the countdown on and wherever there is no circuit.</summary>
         public DrawingTurn Drawing { get; private set; }
         public RaceNotices Notices { get; } = new RaceNotices();
-        /// <summary>The player, then the CPU drivers, in the order of the cars.</summary>
-        public Racer[] Racers => new[]
-        {
-            new Racer(Settings.Race.Drivers[0].Name,Settings.Race.Drivers[0].Paint,false), new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true),
-        };
+
+        // What race setup offers beside the stored preferences. It lasts until the app closes.
+        /// <summary>What the player chose on Home, or the mode of the tournament that goes on.</summary>
+        public GameMode Mode { get; private set; } = GameMode.SoloRace;
+        /// <summary>The people of a Multiplayer race.</summary>
+        public int Players { get; set; } = 2;
+        /// <summary>Race setup starts a tournament instead of a single race. Time Trial has none.</summary>
+        public bool Touring { get; set; }
+        /// <summary>The races of a Custom Tour.</summary>
+        public int Races { get; set; } = 3;
+        /// <summary>Whose name and paint the garage shows.</summary>
+        public int Seat { get; private set; }
+        /// <summary>The people who draw and race on this phone.</summary>
+        public int Humans => Race.Session?.Plan.Humans ?? Mode.Humans(Players);
+        /// <summary>The people, then the CPU drivers, in the order of the cars. A tournament keeps the drivers it began with.</summary>
+        public Racer[] Racers => Race.Tour.Active != null
+            ? Race.Tour.Active.Drivers.Select(d => new Racer(d.Name,d.Paint,d.Computer)).ToArray()
+            : Settings.Race.Drivers.Take(Humans).Select(d => new Racer(d.Name,d.Paint,false))
+                .Concat((Race.Session != null ? Race.Mode : Mode) == GameMode.SoloRace ? Rivals : Enumerable.Empty<Racer>()).ToArray();
+        private static readonly Racer[] Rivals = { new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true) };
+        /// <summary>The circuit that is raced next, or now.</summary>
+        public Venue Venue => Venue.Of(Race.Tour.Active?.Series.Rounds[Race.Tour.Round].CircuitId);
+
         /// <summary>The race that is being rehearsed behind a menu, or null.</summary>
         public RaceSession Rehearsing { get; private set; }
         /// <summary>The circuit is on the screen, fitted between the controls.</summary>
@@ -228,15 +250,14 @@ namespace RoadsterRace.Runtime.UI
             if (_phase == GamePhase.Countdown) Circuit?.Camera.Zoom.Restore(Settings.ZoomFactor);
             // The next race begins with the whole course again, also when this one ended with the camera on the car.
             if (!OnCourse && Circuit?.Camera.View != null) Circuit.Camera.EndRace(true);
-            if (_phase == GamePhase.Setup)
-            {
-                // The CPU drivers' lines stay the same until the player opens a new Solo Race.
-                if (from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
-                if (Circuit == null) _loading ??= RaceCircuit.Load(Venue.Newport.Id,_camera,Frame(),Settings.ZoomFactor);
-                _sound.SetVenue(Venue.Newport.Id);
-            }
+            // A tournament that is left stays saved, unless it is complete.
+            if (_phase is GamePhase.Welcome or GamePhase.Setup) Race.Tour.Leave();
+            // The CPU drivers' lines stay the same until the player opens a new Solo Race.
+            if (_phase == GamePhase.Setup && from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
+            if (_phase is GamePhase.Setup or GamePhase.TourIntro or GamePhase.TutorialIntro or GamePhase.Drawing) Fetch(Venue);
             if (_phase == GamePhase.Drawing) NewLine();
-            if (_phase != GamePhase.Welcome) return;
+            // The question on Home was answered: it is still the same visit.
+            if (_phase != GamePhase.Welcome || from == GamePhase.TourResume) return;
             // Another painting on every visit.
             int next = UnityEngine.Random.Range(0,HomePage.Paintings.Count-(Painting < 0 ? 0 : 1));
             Painting = Painting >= 0 && next >= Painting ? next+1 : next;
@@ -247,11 +268,13 @@ namespace RoadsterRace.Runtime.UI
             Extra.Settings => new SettingsPage(),
             Extra.TouchTest => new TouchTestPage(),
             Extra.Garage => new GaragePage(),
+            Extra.Races => new RacesPage(),
             Extra.Stages => new StagesPage(),
             _ => _phase switch
             {
-                GamePhase.Welcome => new HomePage(),
-                GamePhase.Setup => new SetupPage(),
+                // Their questions stand on the page that asks them.
+                GamePhase.Welcome or GamePhase.TourResume => new HomePage(),
+                GamePhase.Setup or GamePhase.TourReplace => new SetupPage(),
                 GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
                 GamePhase.Ready => new ReadyPage(),
                 GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching => new RacePage(),
@@ -343,6 +366,16 @@ namespace RoadsterRace.Runtime.UI
         public void Repaint() => Lay();
 
         // ---- The circuit behind the race screens
+
+        // Reads a circuit unless it is there or on its way. The one before goes.
+        private void Fetch(Venue venue)
+        {
+            _sound.SetVenue(venue.Id);
+            if (_fetched == venue.Id && (Circuit != null || _loading != null)) return;
+            Circuit = null;
+            _fetched = venue.Id;
+            _loading = RaceCircuit.Load(venue.Id,_camera,Frame(),Settings.ZoomFactor);
+        }
 
         private void Prepare()
         {
@@ -577,7 +610,12 @@ namespace RoadsterRace.Runtime.UI
 
         public void OpenSettings() => Turn(Extra.Settings);
         public void OpenTouchTest() => Turn(Extra.TouchTest);
-        public void OpenGarage() => Turn(Extra.Garage);
+        public void OpenRaces() => Turn(Extra.Races);
+        public void OpenGarage(int seat = 0)
+        {
+            Seat = seat;
+            Turn(Extra.Garage);
+        }
         /// <summary>From the touch test back to the settings, from the others to the phase's own page.</summary>
         public void Back() => Turn(_extra == Extra.TouchTest ? Extra.Settings : Extra.None);
 
@@ -588,8 +626,58 @@ namespace RoadsterRace.Runtime.UI
         }
 
         public void GoSetup() => _flow.Go(GamePhase.Setup);
-        /// <summary>From race setup to the screen with the stages of the race.</summary>
-        public void StartRace() => Turn(Extra.Stages);
+
+        public void GoSetup(GameMode mode)
+        {
+            Mode = mode;
+            GoSetup();
+        }
+
+        public void OpenTutorial()
+        {
+            Mode = GameMode.Tutorial;
+            _flow.Go(GamePhase.TutorialIntro);
+        }
+
+        /// <summary>From race setup to the screen with the stages of the race. A tournament in place of a saved one asks first.</summary>
+        public void StartRace()
+        {
+            if (!Touring || Mode == GameMode.TimeTrial) Turn(Extra.Stages);
+            else if (Race.Tour.WouldReplace) _flow.Go(GamePhase.TourReplace);
+            else StartTour();
+        }
+
+        // ---- Tournaments
+
+        /// <summary>A Custom Tour with the choices of race setup. It takes the place of a saved one.</summary>
+        public void StartTour()
+        {
+            Race.Tour.Start(Tournament.Start(Mode,Settings.Difficulty,_seed,Players,Settings.Race.Laps,Enumerable.Repeat(Venue.Newport.Id,Races).ToArray(),CircuitVersions.Of,Settings.Race));
+            _flow.Go(GamePhase.TourIntro);
+        }
+
+        /// <summary>The saved tournament, with the drivers and laps it began with: to its next race, or to its result when all are raced.</summary>
+        public void ResumeTour()
+        {
+            if (!Race.Tour.Resume()) return;
+            var tour = Race.Tour.Active;
+            Mode = tour.Mode;
+            if (Mode == GameMode.Multiplayer) Players = tour.Drivers.Count;
+            tour.Restore(Settings.Race);
+            Settings.SaveRace();
+            _flow.Go(tour.Complete ? GamePhase.Results : GamePhase.TourIntro);
+        }
+
+        public void AskDiscard() => _flow.Go(GamePhase.TourResume);
+
+        public void DiscardTour()
+        {
+            Race.Tour.Discard();
+            GoHome();
+        }
+
+        /// <summary>No to a question: back to the page that asked it.</summary>
+        public void Return() => _flow.Back();
 
         /// <summary>A new line from the start box: from the stages, the rail, the pause or the results.</summary>
         public void BeginDrawing()
@@ -606,7 +694,7 @@ namespace RoadsterRace.Runtime.UI
             if (Circuit == null) return;
             var frame = Frame();
             if (Circuit.Camera.View == null) Fit(Circuit,frame);
-            int sectors = DrawingSectors.Count(Venue.Newport.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),false);
+            int sectors = DrawingSectors.Count(Venue.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),false);
             var turn = Drawing = new DrawingTurn(Circuit,Race,sectors,() => Calm);
             turn.Changed += () => { if (Drawing == turn && Page is DrawingPage) Lay(); };
             turn.Accepted += () => _flow.Go(GamePhase.Preview);
@@ -641,8 +729,8 @@ namespace RoadsterRace.Runtime.UI
         {
             // The race's own sounds follow, or silence.
             "Pause race" or "Resume" or "Race this line" or "Sound" => SoundCue.None,
-            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" => SoundCue.UiBack,
-            "Start" or "Draw now" or "Restart with the same lines" => SoundCue.UiConfirm,
+            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" or "Back" or "Keep it" => SoundCue.UiBack,
+            "Start" or "Start tournament" or "Resume tournament" or "Draw now" or "Restart with the same lines" => SoundCue.UiConfirm,
             _ => SoundCue.UiSelect,
         };
 

@@ -5,23 +5,28 @@ using UnityEngine.UIElements;
 namespace RoadsterRace.Runtime.UI
 {
     /// <summary>
-    /// UX-14.2 the garage: the car on its start line, the driver's name and the paint. While the name is typed, only it and the car
-    /// stay, above iOS's keyboard.
+    /// UX-14.2 the garage: the car on its start line, the driver's name and the paint, with a tab for each of several drivers. While the
+    /// name is typed, only it, the tabs and the car stay, above iOS's keyboard.
     /// </summary>
     public sealed class GaragePage : Page
     {
-        private VisualElement _bench, _colours, _foot, _entry;
+        private static readonly string[] Corners = { "bottom left", "bottom right", "top right", "top left" };
+        private VisualElement _bench, _colours, _foot, _entry, _tabs;
         private TextField _field;
         private Label _count;
         private bool _typing;
         private float _keys;
+        private int _seat;
 
         public override string Name => "garage";
         public bool Typing => _typing;
-        private DriverProfile Driver => App.Settings.Race.Drivers[0];
+        private DriverProfile Driver => App.Settings.Race.Drivers[_seat];
+        private bool Several => App.Humans > 1;
 
         protected override void Build()
         {
+            // Its own: a name may be typed while the tab of another driver is pressed.
+            _seat = App.Seat;
             _typing = false;
             _keys = 0;
             bool land = F.Landscape;
@@ -29,11 +34,12 @@ namespace RoadsterRace.Runtime.UI
             float gap = land ? 6 : 12, wide = (F.Width-F.Left-F.Right)*.56f;
             // The car stands behind the header, so it comes first.
             var podium = land
-                ? Podium(View,paint,"1",F.Short ? 72 : 112,F.Short ? 6 : 26,F.Height,420,wide*.08f,wide*.17f,true)
-                : Podium(View,paint,"1",F.Short ? 72 : 128,F.Short ? 6 : 26,F.Height,420,0,F.Right);
+                ? Podium(View,paint,(_seat+1).ToString(),F.Short ? 72 : 112,F.Short ? 6 : 26,F.Height,420,wide*.08f,wide*.17f,true)
+                : Podium(View,paint,(_seat+1).ToString(),F.Short ? 72 : 128,F.Short ? 6 : 26,F.Height,420,0,F.Right);
             Inside(false,gap);
             var head = Head(Safe);
-            Band(head,"Garage",null,App.Back);
+            // The corner of the phone where this player sits.
+            Band(head,"Garage",Several ? "Player " + (_seat+1) + " · " + Corners[_seat] : null,App.Back);
             HomeButton(head);
             var space = Box(Safe);
             space.Fill();
@@ -52,6 +58,8 @@ namespace RoadsterRace.Runtime.UI
                 // Its floor ends just above the name, whatever the text size or the keyboard leave.
                 _bench.RegisterCallback<GeometryChangedEvent>(_ => podium.style.height = F.Top+_bench.layout.y-12);
             }
+            _tabs = null;
+            if (Several) Tabs(_bench);
             Entry(_bench);
             _colours = Box(_bench,false,6);
             var row = Section(_colours,0,"Paint",paint.Name);
@@ -59,6 +67,30 @@ namespace RoadsterRace.Runtime.UI
             Swatches(_colours);
             _foot = Box(_bench);
             Main(_foot,"Done","Done",App.Back,F.Short ? land ? 52 : 58 : land ? 58 : 68);
+        }
+
+        private void Tabs(VisualElement parent)
+        {
+            _tabs = Box(parent,true);
+            float high = F.Landscape ? 44 : Look.Choice;
+            for (int i = 0; i < App.Humans; i++)
+            {
+                int seat = i;
+                var driver = App.Settings.Race.Drivers[seat];
+                var tab = Pressable(_tabs,"Player " + (seat+1) + ", " + driver.Name,() => App.OpenGarage(seat),(p,pen,r) => DrawPlate(p,pen,r),() => _seat == seat);
+                tab.Fill();
+                tab.style.height = high;
+                tab.style.flexDirection = FlexDirection.Row;
+                tab.Centred();
+                tab.style.paddingLeft = tab.style.paddingRight = F.Short ? 9 : 14;
+                if (seat > 0) tab.style.marginLeft = 5-high*Look.Slant;
+                Chip(tab,seat+1,Paint.Of(driver.Paint));
+                // Too narrow for names on the smallest phone on its side.
+                if (F.Landscape && F.Short) continue;
+                var name = Write(tab,driver.Name,F.Grown(15,1.2f)).Cut();
+                name.style.marginLeft = F.Short ? 5 : 7;
+                tab.Changed = () => name.style.color = tab.On ? Look.Ink : Look.Text;
+            }
         }
 
         private void Entry(VisualElement parent)
@@ -69,7 +101,7 @@ namespace RoadsterRace.Runtime.UI
             _entry.style.paddingLeft = _entry.style.paddingRight = 14;
             _entry.style.backgroundColor = Look.Steel;
             _field = new TextField { maxLength = DriverNames.Longest, autoCorrection = false, hideMobileInput = true, value = Driver.Name };
-            _field.textEdition.placeholder = DriverNames.Default(0);
+            _field.textEdition.placeholder = DriverNames.Default(_seat);
             _field.ClearClassList();
             _field.AddToClassList("unity-base-field");
             _field.AddToClassList("unity-text-field");
@@ -98,6 +130,7 @@ namespace RoadsterRace.Runtime.UI
                 pencil.style.display = _typing ? DisplayStyle.None : DisplayStyle.Flex;
                 _entry.Border(_typing ? 2 : 0,Look.White,6);
                 _colours.style.display = _foot.style.display = _typing && _keys > 0 ? DisplayStyle.None : DisplayStyle.Flex;
+                if (_tabs != null && F.Short && F.Landscape) _tabs.style.display = _colours.style.display;
                 _field.style.opacity = _typing ? 1 : 0;
                 shown.text = Driver.Name.ToUpperInvariant();
                 shown.style.display = _typing ? DisplayStyle.None : DisplayStyle.Flex;
@@ -113,9 +146,11 @@ namespace RoadsterRace.Runtime.UI
             _typing = typing;
             if (!typing)
             {
-                Driver.Name = DriverNames.Clean(_field.value,0);
+                Driver.Name = DriverNames.Clean(_field.value,_seat);
                 _field.SetValueWithoutNotify(Driver.Name);
                 App.Settings.SaveRace();
+                // The tab has the new name too.
+                if (Several) View.schedule.Execute(App.Repaint);
             }
             App.Refresh();
         }

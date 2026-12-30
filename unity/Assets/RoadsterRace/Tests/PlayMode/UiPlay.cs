@@ -322,7 +322,9 @@ namespace RoadsterRace.Tests.PlayMode
 
         private static void Texts(string name, UiFrame frame, List<string> problems)
         {
-            var labels = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Query<Label>().ToList()
+            // What is behind a question may be covered.
+            var root = Object.FindAnyObjectByType<UIDocument>().rootVisualElement;
+            var labels = (root.Q("question") ?? root).Query<Label>().ToList()
                 .Where(l => !string.IsNullOrEmpty(l.text) && l.worldBound.width > 0 && Shown(l) && l.resolvedStyle.color.a > .5f).ToArray();
             var spaces = new List<(Label Label, Rect Text)>();
             foreach (var label in labels)

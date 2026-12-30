@@ -1,6 +1,7 @@
 // Makes the pictures in ../Resources/UI from the approved UX-14 layouts and the web's own assets, in the Chrome of this machine:
-//   node build.mjs <folder with coastal-launch.png and car-<paint>.png>
-// That folder holds the two sets rendered larger than the mockup's: see README.md. Unity cannot read WebP, so the rest is only converted.
+//   node build.mjs [folder with coastal-launch.png and car-<paint>.png]
+// That folder holds the two sets rendered larger than the mockup's: see README.md. Without it the cars and the circuit stay as they are.
+// Unity cannot read WebP, so the rest is only converted.
 import { createRequire } from 'node:module';
 import { readFile, writeFile, copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,11 +9,11 @@ import { fileURLToPath } from 'node:url';
 const { chromium } = createRequire(import.meta.url)('@playwright/test');
 const repo = fileURLToPath(new URL('../../../../../../', import.meta.url)), out = fileURLToPath(new URL('../Resources/UI/', import.meta.url));
 const mock = join(repo, 'docs/plans/pending/ux-14-layouts'), large = process.argv[2];
-if (!large) throw Error('Name the folder with the large pictures');
-const ARTS = ['thruster-hop', 'drivers-grid', 'door-to-door', 'water-jump', 'canyon-jump'], PAINTS = ['steel', 'crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'];
-const ICONS = ['home', 'gear', 'go', 'back', 'close', 'restart', 'draw', 'undo', 'warn', 'sound', 'helmet', 'setup', 'up', 'pause', 'flag'];
+const ARTS = ['thruster-hop', 'drivers-grid', 'door-to-door', 'water-jump', 'canyon-jump'], TILES = ['solo', 'multi', 'trial', 'tutorial'], PAINTS = ['steel', 'crimson', 'cobalt', 'solar', 'verdant', 'ultraviolet'], CIRCUITS = ['coastal-launch'];
+const ICONS = ['home', 'gear', 'go', 'back', 'close', 'restart', 'draw', 'undo', 'warn', 'sound', 'helmet', 'people', 'watch', 'setup', 'up', 'pause', 'flag'];
 const stroke = { go: 2.5, up: 2.6, check: 3 };
-const extra = { check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', lap: '<ellipse cx="12" cy="12.5" rx="9" ry="6.5"/><path d="M12 3v6"/>' };
+const extra = { check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', lap: '<ellipse cx="12" cy="12.5" rx="9" ry="6.5"/><path d="M12 3v6"/>',
+  less: '<path d="M5 12h14"/>', more: '<path d="M5 12h14M12 5v14"/>', higher: '<path d="m6 14 6-6 6 6"/>', lower: '<path d="m6 10 6 6 6-6"/>' };
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {
@@ -37,10 +38,12 @@ try {
   await save('logo.png', await draw(svg(logo), 258, 216, 'image/png'));
   for (const art of ARTS) {
     await save(`home-${art}.jpg`, await draw(await data(join(repo, `public/assets/hero/${art}-tall.webp`), 'image/webp'), 0, 0, 'image/jpeg', .9));
-    await save(`solo-${art}.jpg`, await draw(await data(join(mock, `pictures/tile-solo-${art}.webp`), 'image/webp'), 0, 0, 'image/jpeg', .92));
+    for (const tile of TILES) await save(`${tile}-${art}.jpg`, await draw(await data(join(mock, `pictures/tile-${tile}-${art}.webp`), 'image/webp'), 0, 0, 'image/jpeg', .92));
   }
-  for (const paint of PAINTS) await save(`car-${paint}.png`, await draw(await data(join(large, `car-${paint}.png`), 'image/png'), 1440, 720, 'image/png'));
-  await save('circuit-coastal-launch.jpg', await draw(await data(join(large, 'coastal-launch.png'), 'image/png'), 1440, 810, 'image/jpeg', .9));
+  // The small ones in lists.
+  for (const id of CIRCUITS) await save(`thumb-${id}.jpg`, await draw(await data(join(repo, `public/assets/circuits/${id}.webp`), 'image/webp'), 288, 162, 'image/jpeg', .92));
+  if (large) for (const paint of PAINTS) await save(`car-${paint}.png`, await draw(await data(join(large, `car-${paint}.png`), 'image/png'), 1440, 720, 'image/png'));
+  if (large) for (const id of CIRCUITS) await save(`circuit-${id}.jpg`, await draw(await data(join(large, id + '.png'), 'image/png'), 1440, 810, 'image/jpeg', .9));
 } finally { await browser.close(); }
 for (const font of ['Barlow-Regular', 'BarlowCondensed-BoldItalic']) await copyFile(join(repo, `public/assets/fonts/${font}.ttf`), join(out, font + '.ttf'));
 await copyFile(join(repo, 'public/licenses/Barlow.txt'), join(out, 'Barlow-OFL.txt'));

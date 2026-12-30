@@ -148,10 +148,12 @@ namespace RoadsterRace.Runtime.UI
     {
         private readonly Texture2D _texture;
         private readonly Vector2 _focus;
+        private readonly float _slant;
 
-        public Picture(Texture2D texture, float x = .5f, float y = .5f)
+        public Picture(Texture2D texture, float x = .5f, float y = .5f, float slant = 0)
         {
             _texture = texture;
+            _slant = slant;
             _focus = new Vector2(x,y);
             pickingMode = PickingMode.Ignore;
             generateVisualContent += Fill;
@@ -170,7 +172,8 @@ namespace RoadsterRace.Runtime.UI
             {
                 position = new Vector3(x,y,Vertex.nearZ), tint = Color.white, uv = new Vector2(part.x+s*part.width,part.y+t*part.height),
             };
-            mesh.SetAllVertices(new[] { At(r.xMin,r.yMax,u,v), At(r.xMin,r.yMin,u,v+high), At(r.xMax,r.yMin,u+wide,v+high), At(r.xMax,r.yMax,u+wide,v) });
+            float lean = _slant/r.width*wide;
+            mesh.SetAllVertices(new[] { At(r.xMin,r.yMax,u,v), At(r.xMin+_slant,r.yMin,u+lean,v+high), At(r.xMax,r.yMin,u+wide,v+high), At(r.xMax-_slant,r.yMax,u+wide-lean,v) });
             mesh.SetAllIndices(new ushort[] { 0,1,2,2,3,0 });
         }
     }
