@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (UX/UI) | 2026-12-30 | U3.3.23, player numbers over the cars (row 1) | `unity/Assets/RoadsterRace/Runtime/UI/**`, new test files in `Tests/EditMode/` and `Tests/PlayMode/`; records in `docs/plans/**`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-30 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,20 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-30 — Claude Code (UX/UI) — Every car has its player number at the start; a skipped test would have stopped iPhone build C
+
+- **Commits.** Claim `945d2aa5` on `aefea925`; `44e19e25` (U3.3.23); `8521f04f` (one test); `8a9ed8c2` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3323-player-numbers-over-the-cars)**; everything in the Editor on the owner's PC, no iPhone.
+- **Done.** A number in the driver's paint behind every car, with a thin line to it: in every countdown with more than one car, and with several people also for the first 2 s of the race. The 3-2-1 steps aside where it would cover them.
+- **Owner decisions Q303 and Q304, both A** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): the thin line; no cars on the grid behind "Take your corner", so U3.3.22 loses that part. He approved the look from pictures, with number 4 touching the "Leader lap" plate on the iPhone SE on its side at the largest text. Next free number: Q305.
+- **Three faults found late and corrected** ([table](docs/plans/pending/unity-u3-evidence.md#three-faults-that-the-items-own-tests-had-missed)). The third matters to everyone who adds tests: **`export_ios.py` stops for a skipped test and runs without a graphics card, so no test may use `Assert.Ignore` there.**
+- **Checks run.** EditMode 259 of 259. PlayMode in five parts, 153 tests: all passed with the graphics card; without it 151 passed and 2 were skipped on `44e19e25`. `8521f04f` corrects that test; its part passes both ways, 46 of 46 with none skipped. Every measured race 0 bytes. `git diff --check`, links. **Not run:** all PlayMode tests in one process on this code, as the export runs them; iPhone, VoiceOver, iOS export; stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy (nothing they read changed).
+- **For the PM.** (1) Close U3.3.23. (2) `docs/unity/PARITY_MATRIX.md`, lines 32 and 33, still says that the numbers are missing.
+- **For Unity, in the turn of row 2.** (1) San Diego Fleet with four people on an iPhone SE upright: the starting grid lies under the time plates, because `UiHost.Fit` gives `SetScreen` no number of players. (2) One full PlayMode run in a single process was stopped for low memory; close other programs before the export. (3) `unity/README.md` needs a row for `CarNumbers.cs` in the table of `Runtime/UI`, and `CarNumbersPlayTests`.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `create-ui`, `craft-game-floors`, `superpowers:brainstorming`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-25 and OI-33 (iPhone, session C), OI-34 (export of build C); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Unity takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.3.21 and U3.3.22, then U3.3.5: `claude --agent unity --model opus --effort high`.
 
 ### 2026-12-30 — Claude Code (PM) — The modes are closed; three small items come before iPhone build C on 1 January
 
@@ -90,31 +104,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: `[skip ci]`; no web or server file changed.
 - **Unresolved.** OI-25 (which program holds the Windows lock; the iPhone part until session C), OI-28, OI-33, OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
 - **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.3.19: `claude --agent graphics --model opus --effort high`.
-
-### 2026-12-29 — Claude Code (PM) — The owner accepts the look of San Diego Fleet and LAX
-
-- **Commits.** Claim `aad34764` on `6eaa8546`; `66dd3c29` records; then this release (all `[skip ci]`).
-- **Owner decision Q287** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): yes. U3.4.1 is [closed](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10). **Not shown yet:** both circuits on an iPhone (session C) and a race started from the app's own screens (U3.4.4). No owner question is open; next free number: Q292.
-- **Queue.** Same six rows and order. Build C (row 4) and U3.4.2 (row 5) no longer wait for the owner's verdict. The entry below was written before it.
-- **Checks run.** Links and anchors in the changed files, `git diff --check`. **Not run:** everything else (documents only; nothing the web checks read changed).
-- **Skills used.** None new. **Deployment.** None: documents only, `[skip ci]`.
-- **Unresolved.** As in the entry below.
-- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.18, then U3.3.7 with U3.3.14 and U3.3.15: `claude --agent unity --model opus --effort xhigh`.
-
-### 2026-12-29 — Claude Code (PM) — Finished U3 items closed; the closing crash and the uncompressed pictures are queued
-
-- **Commits.** Claim `e6d5b9ae` on `db96dfb5`; `b1aba4d9` records; `ac58ecdb` GitHub plugin off; then this release (all `[skip ci]`).
-- **Owner decisions** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q288 to Q291, all A: memory limit stays 400 MiB and the pictures are compressed; a normal test run counts despite the known crash on closing, never the export; U3.4.2 may start while session C is pending; the GitHub plugin stays off. Next free number: Q292.
-- **Q287 is open:** does the owner accept the look of San Diego Fleet and LAX ([pictures](docs/plans/PROGRESS.md#next-queue))? His answer "recommended" does not cover it, because it had no recommended option. U3.4.1, build C and U3.4.2 wait for it; rows 1 to 3 do not.
-- **Closed** ([log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10)). U3.3.16, U3.3.8, U3.4.8 and OI-29. U3.3.17 on its return path: 400 MiB is **not** shown, and the cause of the iPhone's long frames is unknown.
-- **New items** ([gates](docs/plans/pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348)). U3.3.18 Unity (OI-34), U3.3.19 Graphics and U3.3.20 UX/UI (OI-33). The queue has six rows in a new order; older entries use the old row numbers.
-- **Found, for planning only.** Both crashed runs used the graphics card; the export tests with `-nographics`. So OI-34 probably cannot stop build C: not proven, U3.3.18 shows it. `VenuePictures.cs` keeps the textures' odd sizes, so U3.3.19 may need no new bake. **The crash dumps hold a Unity access token: do not share them.**
-- **Not queued.** The file-watching fault in `unity/Tools/capture-u15.mjs`: only the U1.5 record uses it.
-- **Reviews.** None new. AUD-01.2 is due on 6 January; the PM asks about Q233 on 3 January.
-- **Forecast.** Unchanged, 7 to 8 January.
-- **Housekeeping.** Five older entries moved to the [December archive](docs/handoff-archive/2026-12.md).
-- **Checks run.** Links and anchors in the changed files (one old broken anchor in the December archive, `#session-a-build`, left as it is), `git diff --check`, `.claude/settings.json` parses. **Not run:** everything else (documents and one plugin setting; nothing the web checks read changed).
-- **Skills used.** `unity:using-unity` (index only, to name the skills in the rows).
-- **Deployment.** None: `[skip ci]`; no web or server file changed.
-- **Unresolved.** OI-25 (iPhone part), OI-28, OI-31 to OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
-- **Next action.** Unity takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.18, then U3.3.7 with U3.3.14 and U3.3.15: `claude --agent unity --model opus --effort xhigh`. The owner can answer Q287 at any time.
