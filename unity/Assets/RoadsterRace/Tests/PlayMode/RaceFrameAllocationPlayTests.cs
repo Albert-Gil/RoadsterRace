@@ -37,6 +37,8 @@ namespace RoadsterRace.Tests.PlayMode
         private const int Batch = 100, Tag = 1;
         // What the apps of the tests before still have in memory. Empty in a run of its own.
         private static readonly List<WeakReference> s_before = new List<WeakReference>();
+        // What no collection has found of it, for as long as a race is measured.
+        private static readonly List<object> s_kept = new List<object>();
         private const string Main = "Main Thread";
         private static readonly Guid Id = new Guid("5d0f3c1e-6c0b-4b51-9f3e-0b328b600001");
 
@@ -161,7 +163,10 @@ namespace RoadsterRace.Tests.PlayMode
         private Plant _plant;
         // The last allocation of every thread: the frame it was in, its place in _found and when its sample ended.
         private readonly Dictionary<ulong, (int View, int Found, ulong End)> _last = new Dictionary<ulong, (int View, int Found, ulong End)>();
-        private int _next, _batches, _cut, _died;
+        // Of the planted objects: how many died while the profiler was on, and how many were dead when it went on.
+        private int _died, _dead;
+        private int _next, _batches, _cut;
+        private bool _alsoWhileOff;
 
         /// <summary>
         /// The Editor's command line server writes a file every 15 s. The profiler cannot name all of what the timer behind it allocates, so
@@ -267,8 +272,8 @@ namespace RoadsterRace.Tests.PlayMode
             _found.Clear();
             _read.Clear();
             _last.Clear();
-            _next = _batches = _cut = 0;
-            _died = Plant.Died;
+            _next = _batches = _cut = _died = 0;
+            _dead = Plant.Died;
             _plant = App.gameObject.AddComponent<Plant>();
             _plant.App = App;
             ProfilerDriver.profileEditor = false;
@@ -285,11 +290,12 @@ namespace RoadsterRace.Tests.PlayMode
 
         /// <summary>
         /// The control of how <see cref="Read"/> counts at a frame change, on the thread where it was seen: every allocation there is found
-        /// once and by its name, also one that the profiler hands over in two pieces.
+        /// once and by its name, also one that the profiler hands over in two pieces. What dies while the profiler is off is not expected.
         /// </summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator AnAllocationAcrossAFrameChangeCountsOnce()
         {
+            _alsoWhileOff = true;
             Begin();
             try
             {
@@ -311,8 +317,8 @@ namespace RoadsterRace.Tests.PlayMode
             finally { End(); }
             var there = _found.Where(f => f.At.StartsWith("Finalizer: ")).ToArray();
             int planted = there.Count(f => f.At.Contains("PlantLeft.OnTheFinalizer")), nameless = there.Count(f => f.At.Contains("no name"));
-            Debug.Log($"[U3.3.9] {Plant.Died-_died} planted on the finalizer thread, {planted} found, {nameless} of {there.Length} without a name, {_cut} cut by a frame change");
-            Assert.AreEqual(Plant.Died-_died,planted,"planted allocations");
+            Debug.Log($"[U3.3.9] {_died} planted on the finalizer thread, {planted} found, {nameless} of {there.Length} without a name, {_cut} cut by a frame change");
+            Assert.AreEqual(_died,planted,"planted allocations");
             Assert.AreEqual(0,nameless,"allocations without a name");
             // Usually 20 after about 25 rounds. How many there are is chance, that there are some is not.
             Assert.GreaterOrEqual(_cut,5,"allocations cut by a frame change");
@@ -351,7 +357,7 @@ namespace RoadsterRace.Tests.PlayMode
             // And on the finalizer thread, when the collection in the middle of the race takes what the test left for it.
             int died = _found.Count(f => f.At.StartsWith("Finalizer: ") && f.Bytes == 48 && f.At.Contains("PlantLeft.OnTheFinalizer"));
             Assert.Greater(died,0,"allocations on the finalizer thread");
-            Assert.AreEqual(Plant.Died-_died,died,"allocations on the finalizer thread");
+            Assert.AreEqual(_died,died,"allocations on the finalizer thread");
 
             string Source(Found f) => Named.Select(n => n.Name).FirstOrDefault(n => f.At.Contains(n) && (n != Pools || f.At.StartsWith("Finalizer: ")));
             bool InRace(Found f) => f.Frame >= start && f.Frame < end || f.Frame == end && f.At.Contains("RaceSession.Advance");
@@ -453,11 +459,20 @@ namespace RoadsterRace.Tests.PlayMode
             Time.timeScale = 0;
             // The profiler hands frames over a little later.
             yield return Frames(4);
+            // A collection does not always find all of what the test planted. The rest can die at any time, also while nobody looks.
+            _died += Plant.Died-_dead;
             Profiler.enabled = false;
             yield return Frames(2);
             int last = ProfilerDriver.lastFrameIndex;
             for (int f = Mathf.Max(_next,ProfilerDriver.firstFrameIndex); f <= last; f++) Read(f);
             _next = last+1;
+            if (_alsoWhileOff)
+            {
+                Plant.Leave(10);
+                GC.Collect();
+                GC.WaitForPendingFinalizers();
+            }
+            _dead = Plant.Died;
             Profiler.enabled = true;
             yield return Frames(3);
             Time.timeScale = 1;
@@ -534,31 +549,61 @@ namespace RoadsterRace.Tests.PlayMode
 
         /// <summary>
         /// After other tests, pages of their apps are still in memory, and UI Toolkit allocates when a collection takes them back. This
-        /// app cannot know of them, and a phone has one app. One collection does not always find them (OI-27), so this waits until they
-        /// are gone, before the measured race and never in it. Nothing is excused: what this app leaves for a race still counts.
+        /// app cannot know of them, and a phone has one app. One collection does not always find them (OI-27), and now and then a hundred do
+        /// not, whatever the app was (U3.3.4). So this waits for a while, before the measured race and never in it, and what is left then stays
+        /// until that race is over. Nothing is excused: what this app leaves for a race still counts.
         /// </summary>
         private static IEnumerator LetGoOfTheAppsBefore()
         {
-            if (s_before.Count == 0) yield break;
-            int rounds = 0;
-            for (; s_before.Any(e => e.IsAlive) && rounds < 100; rounds++)
+            int all = s_before.Count, rounds = 0;
+            if (all == 0) yield break;
+            for (; s_before.Any(e => e.IsAlive) && rounds < 20; rounds++)
             {
                 GC.Collect();
                 yield return Frames(3);
             }
-            Assert.AreEqual(0,s_before.Count(e => e.IsAlive),$"of {s_before.Count} elements of the apps before are still in memory");
-            Debug.Log($"[U3.2.8.b.15] {s_before.Count} elements of apps before were gone after {rounds} collections");
-            s_before.Clear();
+            KeepTheRest();
+            Debug.Log($"[U3.2.8.b.15] {all} elements of apps before: after {rounds} collections {s_before.Count} were left and stay until the race is over");
             // UI Toolkit tidies up on the finalizer thread, and in the next layout.
             GC.WaitForPendingFinalizers();
             yield return Frames(10);
         }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void KeepTheRest()
+        {
+            s_before.RemoveAll(e => !e.IsAlive);
+            s_kept.AddRange(s_before.Select(e => e.Target));
+        }
+
+        // Something that holds a page and lets go of it at any time.
+        private static VisualElement s_held;
+
+        /// <summary>A page of an app before that no collection finds does not stop the test, and it cannot go in the middle of the race.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator APageLeftOfAnAppBeforeStaysUntilTheRaceIsOver()
+        {
+            Hold();
+            var page = s_before.Last();
+            yield return LetGoOfTheAppsBefore();
+            s_held = null;
+            for (int i = 0; i < 5; i++)
+            {
+                GC.Collect();
+                yield return Frames(3);
+            }
+            Assert.IsTrue(page.IsAlive,"it stays, whoever held it");
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Hold() => s_before.Add(new WeakReference(s_held = new VisualElement()));
 
         /// <summary>The app of the test before stays until the next one opens its own.</summary>
         [OneTimeSetUp]
         public void RememberTheAppBefore()
         {
             s_before.Clear();
+            s_kept.Clear();
             Remember();
         }
 
@@ -579,6 +624,10 @@ namespace RoadsterRace.Tests.PlayMode
         [TearDown]
         public void Restore()
         {
+            // The next case tries again to have them collected.
+            s_kept.Clear();
+            // A collection in every pause of a race would find there what the app leaves for the race.
+            _alsoWhileOff = false;
             Remember();
             // It knows the app of this case, and with it every page. The next case has to be able to let go of them.
             _plant = null;
