@@ -24,8 +24,13 @@ pause after a frame of more than 0.5 s, because iOS reports interruptions itself
 Checked in the Editor only ([evidence](../plans/pending/unity-u3-evidence.md#u328b6-to-12-fixes-by-unity)).
 
 **Native progress on ghosts and the camera (U3.3.7, 2026-12-29).** PAR-084 and PAR-092 work in the app on Newport: the ghost of the best lap,
-and the camera for one player and for several on one device. Checked in the Editor only; no screen starts these modes before U3.3.4
+and the camera for one player and for several on one device. Checked in the Editor only
 ([evidence](../plans/pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)).
+
+**Native progress on the other modes (U3.3.4, 2026-12-30).** PAR-024, 026, 031, 033, 034 and 055: two to four people, Time Trial, a Custom
+Tour, a saved tournament and the tutorial start from Home and are played to their end on Newport. Checked in the Editor only
+([evidence](../plans/pending/unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)). Not yet as on the web: numbers over the
+cars (U3.3.23), cars on the grid while everyone takes a corner, and no line of player 1 with several people (both U3.3.22).
 
 ## How to read this
 

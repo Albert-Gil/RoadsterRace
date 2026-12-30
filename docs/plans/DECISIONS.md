@@ -4,6 +4,12 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-30 (Q299 to Q302, PM queue proposal; "approved, recommended for Q299 to Q302"). The queue changes of that proposal were approved with them.
+- **Q299 A** U3.3.21 may change `export_ios.py`, but only the time limits of the PlayMode run: 3,600 s for Unity instead of 1,800, and 4,200 s around it instead of 2,400. Everything else in the export stays, also that a failed test stops it.
+- **Q300 A** the player numbers over the cars (U3.3.23) come before iPhone build C.
+- **Q301 A** in the turn of U3.3.5 only, Unity may edit `Look.cs`, `SetupPage.cs`, `RacesPage.cs` and `UiHost.cs` in `Runtime/UI/` for a simple choice of Newport, San Diego Fleet and LAX ([exception](pending/unity-u3-delivery.md#file-ownership-q200-a)). Tournaments stay on Newport Island in build C.
+- **Q302 A** iPhone session C is on 1 January 2027; the hosted build is made that day.
+
 Owner decisions 2026-12-29 (Q294 to Q297, in the UX/UI turn of U3.3.4, U3.3.12, U3.3.13 and U3.3.20; "approved, recommended for Q294 to Q297", with the plan of the turn and the pictures of U3.3.12 and U3.3.13; [what was done](pending/unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)).
 - **Q294 A** the choice between Sectors and Whole lap stands in the lower rail, where Race comes later.
 - **Q295 A** Thrust is 80 points, Hop stays 66, their labels are 17 points and the words of the drawing rail 13. Menus are unchanged.
