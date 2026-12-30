@@ -7,6 +7,7 @@ using NUnit.Framework;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Session;
 using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.Diagnostics;
 using RoadsterRace.Runtime.UI;
@@ -203,20 +204,12 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Frames(3);
         }
 
-        /// <summary>
-        /// The pads of the other people, until their screens place them (U3.3.4): two columns on the left, where the race page has no control.
-        /// Its own pads are at the right.
-        /// </summary>
+        /// <summary>The race page has given every person two pads, and none lies on another.</summary>
         protected void PlacePads()
         {
-            var screen = Ui.Frame().Screen;
-            float size = Mathf.Min(screen.y*.2f,screen.x*.15f);
-            for (int seat = 1; seat < App.Race.Session.Plan.Humans; seat++)
-                foreach (Ability ability in Enum.GetValues(typeof(Ability)))
-                    App.Race.PadsOf(seat).Place(ability,new Rect(screen.x*.25f+(int)ability*size*1.2f,screen.y*.1f+(seat-1)*size*1.2f,size,size));
             var pads = Enumerable.Range(0,App.Race.Session.Plan.Humans).SelectMany(s => new[] { App.Race.PadsOf(s)[Ability.Thrust],App.Race.PadsOf(s)[Ability.Hop] }).ToArray();
             for (int a = 0; a < pads.Length; a++)
-                for (int b = a+1; b < pads.Length; b++) Assert.IsFalse(pads[a].Overlaps(pads[b]),$"pads {pads[a]} and {pads[b]}");
+                for (int b = a+1; b < pads.Length; b++) Assert.IsFalse(pads[a].width < 1 || pads[a].Overlaps(pads[b]),$"pads {pads[a]} and {pads[b]}");
         }
 
         // ---- Layout
@@ -295,20 +288,33 @@ namespace RoadsterRace.Tests.PlayMode
             yield return GoOnAfterATurn();
         }
 
-        /// <summary>A pad has its size and is touched where it is drawn.</summary>
+        /// <summary>A pad has its size, stands in the corner of its driver, is touched where it is drawn, and covers nothing else.</summary>
         private void Pad(string name, UiItem item, float scale, List<string> problems)
         {
             var r = item.Frame;
-            float size = item.Label == "Hop" ? 66 : 80;
+            bool hop = item.Label.EndsWith("Hop"), several = item.Label.StartsWith("Player ");
+            int seat = several ? item.Label[7]-'1' : 0;
+            float size = hop ? 66 : 80;
             if (Mathf.Abs(r.width-size*scale) > 1 || Mathf.Abs(r.height-size*scale) > 1) problems.Add(name + item.Label + " has another size " + r.size/scale);
+            var frame = Ui.Frame();
+            bool right = !several || Seats.IsRight(seat), top = several && Seats.IsOpposite(seat);
+            if (right != r.center.x > frame.Screen.x/2 || top != r.center.y > frame.Screen.y/2) problems.Add(name + item.Label + " is in another corner " + r);
+            foreach (var other in Ui.Page.Items)
+            {
+                if (other.Kind == UiKind.Pad || other.Kind == UiKind.Header && Ui.Page is RacePage) continue;
+                var q = other.Frame;
+                var near = new Vector2(Mathf.Clamp(r.center.x,q.xMin,q.xMax),Mathf.Clamp(r.center.y,q.yMin,q.yMax));
+                if (q.width > 0 && (near-r.center).magnitude < size/2*scale) problems.Add(name + item.Label + " covers " + other.Label);
+            }
             if (!(Ui.Page is RacePage)) return;
-            var touched = App.Race.Pads[item.Label == "Hop" ? RoadsterRace.Core.Host.Ability.Hop : RoadsterRace.Core.Host.Ability.Thrust];
+            var touched = App.Race.PadsOf(seat)[hop ? Ability.Hop : Ability.Thrust];
             if ((touched.min-r.min).magnitude > 1.5f || (touched.max-r.max).magnitude > 1.5f) problems.Add(name + item.Label + " is touched at " + touched + " and drawn at " + r);
-            if (item.Label != "Hop") return;
-            // The space between the two: 5 points above each other, 6 side by side.
-            var other = Item("Thrust").Frame;
-            float gap = Ui.Frame().Landscape ? r.yMin-other.yMax : other.xMin-r.xMax;
-            if (Mathf.Abs(gap/scale-(Ui.Frame().Landscape ? 5 : 6)) > 1) problems.Add(name + "the pads are " + gap/scale + " points apart");
+            if (!hop) return;
+            // The space between the two: 5 points above each other, 6 side by side. Thrust is in the corner.
+            var thrust = Item(item.Label.Replace("Hop","Thrust")).Frame.center;
+            var apart = (r.center-thrust)/scale;
+            var want = frame.Landscape ? new Vector2(0,(80+66)/2f+5)*(top ? -1 : 1) : new Vector2((80+66)/2f+6,0)*(right ? -1 : 1);
+            if ((apart-want).magnitude > 1) problems.Add(name + item.Label + " is " + apart + " from Thrust and not " + want);
         }
 
         /// <summary>Turning the phone pauses a race (PAR-032): go back to the page that was being checked.</summary>

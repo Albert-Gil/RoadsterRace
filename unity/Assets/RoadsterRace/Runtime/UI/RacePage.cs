@@ -1,8 +1,10 @@
 using System;
+using System.Linq;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Rules;
 using RoadsterRace.Core.Simulation;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Session;
 using RoadsterRace.Runtime.App;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -21,7 +23,35 @@ namespace RoadsterRace.Runtime.UI
         /// Points from the right edge of the screen to every pad, for its picture and its touches: 8 nearer to the side than the other
         /// controls, but never outside the safe area (Q263 A).
         /// </summary>
-        public static float Side(UiFrame frame) => Mathf.Max(frame.Right-8,(frame.Screen.x-frame.Safe.xMax)/frame.Scale);
+        private static float Side(UiFrame frame) => Mathf.Max(frame.Right-8,(frame.Screen.x-frame.Safe.xMax)/frame.Scale);
+        public static float LeftSide(UiFrame frame) => Mathf.Max(frame.Left-8,frame.Safe.xMin/frame.Scale);
+
+        /// <summary>Points between Thrust and Hop: above each other on a phone on its side, otherwise side by side.</summary>
+        public static float Between(UiFrame frame) => frame.Landscape ? 5 : 6;
+
+        /// <summary>
+        /// The middle of a pad in points from the bottom left. Thrust is in the corner, Hop next to it. A single driver has the corner at the
+        /// bottom right; several sit around the phone, counterclockwise from the bottom left.
+        /// </summary>
+        public static Vector2 Middle(UiFrame frame, int seat, int people, Ability ability)
+        {
+            bool land = frame.Landscape, right = people == 1 || Seats.IsRight(seat), top = people > 1 && Seats.IsOpposite(seat);
+            float corner = ThrustSize/2, inner = ability == Ability.Thrust ? corner : ThrustSize+Between(frame)+HopSize/2;
+            float x = (land ? corner : inner)+(right ? Side(frame) : LeftSide(frame));
+            float y = (land ? inner : corner)+(!top ? frame.Bottom : land ? frame.Top-8 : frame.Top);
+            return new Vector2(right ? frame.Width-x : x,top ? frame.Height-y : y);
+        }
+
+        /// <summary>Puts a pad in its place on the screen. At the far side it is turned, to be read from there.</summary>
+        public static void Stand(VisualElement pad, UiFrame frame, int seat, int people, Ability ability)
+        {
+            float size = ability == Ability.Thrust ? ThrustSize : HopSize;
+            var middle = Middle(frame,seat,people,ability);
+            pad.Place(middle.x-size/2,frame.Height-middle.y-size/2,null,null);
+            pad.style.width = pad.style.height = size;
+            if (people > 1 && Seats.IsOpposite(seat)) pad.style.rotate = new Rotate(180);
+        }
+
         private readonly TwoTone _name, _state, _seat;
         private readonly Icon _icon;
         private readonly Shades _look;
@@ -144,19 +174,27 @@ namespace RoadsterRace.Runtime.UI
     }
 
     /// <summary>
-    /// UX-14.1: countdown and race. Times, the pause button and the two pads; nothing explains anything here. A racing frame creates no
-    /// managed garbage (Q216 A), so every text is made before the race.
+    /// UX-14.1: countdown and race. Times, the pause button and two pads for every person; nothing explains anything here. A racing frame
+    /// creates no managed garbage (Q216 A), so every text is made before the race.
     /// </summary>
     public sealed class RacePage : Page
     {
         private const float Lately = .5f;
-        private static readonly string[] Counts = { "0","1","2","3" }, Seats = { "P1","P1 #1","P1 #2","P1 #3","P1 #4" };
-        private readonly float[] _touched = { -9,-9 };
-        private Digits _time;
-        private Label _lap, _place, _note, _count, _under;
-        private PadView _thrust, _hop;
+        private static readonly string[] Counts = { "0","1","2","3" };
+        // "P1", then "P1 #1" to "P1 #4", for every seat.
+        private static readonly string[][] Places = Enumerable.Range(1,Seats.Most).Select(seat => Enumerable.Range(0,Seats.Most+1).Select(place => "P" + seat + (place > 0 ? " #" + place : "")).ToArray()).ToArray();
+        // When a finger last landed on a pad of a seat, and who listens for it.
+        private readonly float[] _touched = Enumerable.Repeat(-9f,Seats.Most*2).ToArray();
+        private readonly Action<Ability>[] _heard;
+        private Digits _time, _noteTime;
+        private Label _lap, _third, _noteName, _note, _count, _under;
+        private (PadView Thrust, PadView Hop)[] _pads = Array.Empty<(PadView, PadView)>();
+        private int[] _ranks;
         private VisualElement _countBox;
         private Shape _noteBox, _lights, _plate;
+        // Points; the lower ones for several people on a phone on its side.
+        private const float Plate44 = 44, Plate34 = 34;
+        private float _plateHeight;
         // The corners of a slanted plate, made once: these are drawn again during a race.
         private readonly Vector2[] _corners = new Vector2[4];
         // How many starting lights the labels were last set for; -1 for new labels, which show nothing true yet.
@@ -164,15 +202,21 @@ namespace RoadsterRace.Runtime.UI
         private Standing[] _order;
         private string _noted;
         private float _spoken;
-        private bool _resumed, _toldFinish;
+        private bool _resumed;
+        private int _toldFinished;
         // The race of the warm-up, or null for the one that is played.
         private readonly RaceSession _rehearsed;
         private RaceSession Session => _rehearsed ?? App.Race.Session;
-        /// <summary>The time for eye and ear: it stops when the player finishes, although others still race.</summary>
-        private double Clock => Session.Race.Cars[0].State.FinishTime ?? Session.Race.Time;
+        private int People => Session.Plan.Humans;
+        /// <summary>The time for eye and ear: it stops when a single player finishes, although others still race.</summary>
+        private double Clock => (People == 1 ? Session.Race.Cars[0].State.FinishTime : null) ?? Session.Race.Time;
         private bool Counting => _rehearsed != null ? _rehearsed.Phase == RacePhase.Countdown : App.Phase == GamePhase.Countdown;
 
-        public RacePage(RaceSession rehearsed = null) => _rehearsed = rehearsed;
+        public RacePage(RaceSession rehearsed = null)
+        {
+            _rehearsed = rehearsed;
+            _heard = Enumerable.Range(0,Seats.Most).Select(seat => (Action<Ability>)(ability => _touched[seat*2+(int)ability] = Time.unscaledTime)).ToArray();
+        }
 
         public override string Name => "race";
         public override bool Covers => false;
@@ -180,37 +224,56 @@ namespace RoadsterRace.Runtime.UI
         protected override void Build()
         {
             var racers = App.Racers;
-            int cars = Session.Race.Cars.Count, laps = Session.Plan.Laps;
-            bool land = F.Landscape;
+            int cars = Session.Race.Cars.Count, laps = Session.Plan.Laps, people = People;
+            bool land = F.Landscape, several = people > 1;
             _order = new Standing[cars];
+            _ranks = new int[cars];
             _noted = null;
             _lit = -1;
             _resumed = Session.Tick > 0;
             Inside();
-            var timing = Box(Safe,!land,land ? 3 : -6);
-            if (land) timing.Place(0,0,null,0); else timing.Place(0,0,0,null);
+            // What the pads leave free at the sides of a phone on its side, from the safe area's top edge.
+            float high = F.Height-F.Top-F.Bottom, pads = PadView.ThrustSize+PadView.Between(F)+PadView.HopSize, end = high-pads;
+            float left = people > 3 ? pads-8 : 0, right = people > 2 ? pads-8 : 0, room = end-left;
+            // Of several, one sits below the times: as many plates above each other as fit, or two beside each other.
+            bool low = land && several && room < 3*Plate44+6, beside = land && several && room < 2*Plate34+2;
+            bool third = !land || !several || room >= 3*Plate34+4;
+            _plateHeight = low ? Plate34 : Plate44;
+            bool across = !land || beside;
+            var timing = Box(Safe,across,across ? -6 : low ? 2 : 3);
+            // With pads at the top of an upright phone the times stand below them.
+            if (!land) timing.Place(0,people > 2 ? PadView.ThrustSize+12 : 0,0,null);
+            else if (several) timing.Place(PadView.LeftSide(F)-F.Left,left,null,F.Height-F.Top-F.Bottom-end);
+            else timing.Place(0,0,null,0);
             timing.style.justifyContent = Justify.Center;
-            timing.style.alignItems = land ? Align.FlexStart : Align.Stretch;
+            timing.style.alignItems = beside ? Align.Center : land ? Align.FlexStart : Align.Stretch;
             var time = Value(timing,"Time",true);
-            time.Add(_time = new Digits(22));
+            time.Add(_time = new Digits(low ? 18 : 22));
             Item(UiKind.Text,time.parent,"Time",null,() => Words.Spoken(Clock));
-            _lap = Counted(timing,"Lap",Words.Of(laps),() => Words.Part(Lap(Session),laps));
-            _place = Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
+            _lap = Counted(timing,several ? "Leader lap" : "Lap",Words.Of(laps),() => Words.Part(Lap(Session),laps));
+            _third = !third ? null : several ? Counted(timing,"Finished",Words.Of(cars),() => Words.Part(Finished(),cars)) : Counted(timing,"Position",Words.Of(cars),() => Words.Part(Place(),cars));
 
             var pause = Round(Safe,"pause","Pause race",() => App.Race.Pause());
             // In the middle, or as high as the pads need it: a phone on its side can be 375 points high.
-            float high = F.Height-F.Top-F.Bottom, above = high-(PadView.ThrustSize+5+PadView.HopSize)-Look.Gap-Look.Target;
-            if (land) pause.Place(null,Mathf.Min((high-Look.Target)/2,above),0,null); else pause.Place(0,null,null,0);
+            if (land && people > 2) pause.Place(null,(right+end-Look.Target)/2,0,null);
+            else if (land) pause.Place(null,Mathf.Min((high-Look.Target)/2,end-Look.Gap-Look.Target),0,null);
+            else if (several) pause.Place((F.Width-Look.Target)/2-F.Left,null,null,PadView.ThrustSize+8);
+            else pause.Place(0,null,null,0);
 
             _noteBox = new Shape((pen,r) => { if (_noted != null) Plate(pen,r,.88f); });
             _noteBox.style.height = 38;
             _noteBox.style.paddingLeft = _noteBox.style.paddingRight = 20;
             _noteBox.Centred();
             var noteRow = Box(Safe,true);
-            noteRow.Place(0,land ? 0 : 56,0,null);
+            noteRow.Place(0,land ? 0 : people > 2 ? PadView.ThrustSize+68 : 56,0,null);
             noteRow.style.justifyContent = Justify.Center;
             noteRow.Add(_noteBox);
+            _noteBox.style.flexDirection = FlexDirection.Row;
+            _noteName = Write(_noteBox,"",Look.Body);
+            // The space between a name and what happened to him.
+            if (several) _noteName.style.marginRight = 5;
             _note = Write(_noteBox,"",Look.Body);
+            _noteBox.Add(_noteTime = new Digits(18,false));
 
             _countBox = Box(Safe);
             _countBox.Place(0,0,0,0);
@@ -228,36 +291,37 @@ namespace RoadsterRace.Runtime.UI
             _plate.Centred();
             _countBox.Add(_plate);
             _count = Display(_plate,"3",120);
-            _under = Display(_countBox,_resumed ? "Back to your line." : "Your line. Your moment.",22);
+            _under = Display(_countBox,_resumed ? "Back to your line." : several ? "Your lines. One moment." : "Your line. Your moment.",22);
             _under.style.marginTop = 10;
             // Readable over sand and road.
             _under.style.textShadow = new TextShadow { offset = new Vector2(0,1),blurRadius = 6,color = Look.Night };
             Item(UiKind.Header,_countBox,"Race",null,() => App.Phase == GamePhase.Countdown ? Words.StartsIn(Session.CountdownSeconds) : "Running");
 
-            _hop = new PadView(false,racers[0].Paint,"P1");
-            _thrust = new PadView(true,racers[0].Paint,Seats[0]);
-            var pads = Box(View,!land,land ? 5 : 6);
-            pads.Place(null,null,PadView.Side(F),F.Bottom);
-            pads.style.alignItems = Align.Center;
-            pads.Add(_hop);
-            pads.Add(_thrust);
-            Pad(_thrust,Ability.Thrust,"Thrust",land ? new Vector2(PadView.ThrustSize/2,PadView.ThrustSize/2) : new Vector2(PadView.ThrustSize/2,PadView.ThrustSize/2));
-            Pad(_hop,Ability.Hop,"Hop",land ? new Vector2(PadView.ThrustSize/2,PadView.ThrustSize+5+PadView.HopSize/2) : new Vector2(PadView.ThrustSize+6+PadView.HopSize/2,PadView.ThrustSize/2));
-            App.Race.Pads.Pressed -= Touched;
-            App.Race.Pads.Pressed += Touched;
+            _pads = new (PadView, PadView)[people];
+            for (int seat = 0; seat < people; seat++)
+            {
+                _pads[seat] = (new PadView(true,racers[seat].Paint,Places[seat][0]),new PadView(false,racers[seat].Paint,""));
+                Pad(_pads[seat].Thrust,seat,Ability.Thrust);
+                Pad(_pads[seat].Hop,seat,Ability.Hop);
+                App.Race.PadsOf(seat).Pressed -= _heard[seat];
+                App.Race.PadsOf(seat).Pressed += _heard[seat];
+            }
             Update();
         }
 
-        // Center: points from the bottom right corner of the pads.
-        private void Pad(PadView view, Ability ability, string name, Vector2 center)
+        private void Pad(PadView view, int seat, Ability ability)
         {
-            float size = ability == Ability.Thrust ? PadView.ThrustSize : PadView.HopSize, x = F.Width-PadView.Side(F)-center.x, y = F.Bottom+center.y;
-            App.Race.Pads.Place(ability,new Rect((x-size/2)*F.Scale,(y-size/2)*F.Scale,size*F.Scale,size*F.Scale));
-            Item(UiKind.Pad,view,name,() =>
+            View.Add(view);
+            PadView.Stand(view,F,seat,People,ability);
+            float size = ability == Ability.Thrust ? PadView.ThrustSize : PadView.HopSize;
+            var corner = PadView.Middle(F,seat,People,ability)-new Vector2(size,size)/2;
+            App.Race.PadsOf(seat).Place(ability,new Rect(corner*F.Scale,new Vector2(size,size)*F.Scale));
+            string name = ability == Ability.Thrust ? "Thrust" : "Hop";
+            Item(UiKind.Pad,view,People > 1 ? "Player " + (seat+1) + ", " + name : name,() =>
             {
                 // iOS may report a thumb on the pad as an activation too.
-                if (Time.unscaledTime-_touched[(int)ability] > Lately) App.Race.Press(0,ability);
-            },() => State(ability,out _),null,() => App.Phase == GamePhase.Racing && !Session.Race.Cars[0].State.Finished);
+                if (Time.unscaledTime-_touched[seat*2+(int)ability] > Lately) App.Race.Press(seat,ability);
+            },() => State(seat,ability,out _),null,() => App.Phase == GamePhase.Racing && !Session.Race.Cars[seat].State.Finished);
         }
 
         private void Plate(Painter2D pen, Rect r, float dark)
@@ -270,8 +334,6 @@ namespace RoadsterRace.Runtime.UI
             Draw.Fill(pen,Look.Dark(dark),_corners);
         }
 
-        private void Touched(Ability ability) => _touched[(int)ability] = Time.unscaledTime;
-
         private VisualElement Value(VisualElement parent, string caption, bool on)
         {
             var plate = new Shape((pen,r) =>
@@ -280,7 +342,7 @@ namespace RoadsterRace.Runtime.UI
                 Draw.Fill(pen,on ? Look.White : Look.Dark(.88f),Draw.Slanted(r,slant));
                 if (on) Draw.Fill(pen,Look.Red,new Vector2(slant,0),new Vector2(slant+8,0),new Vector2(8,r.yMax),new Vector2(0,r.yMax));
             });
-            plate.style.height = 44;
+            plate.style.height = _plateHeight;
             plate.style.minWidth = on ? 104 : 68;
             plate.style.paddingLeft = plate.style.paddingRight = 16;
             plate.style.justifyContent = Justify.Center;
@@ -296,25 +358,38 @@ namespace RoadsterRace.Runtime.UI
         private Label Counted(VisualElement parent, string caption, string of, Func<string> spoken)
         {
             var value = Value(parent,caption,false);
-            var label = Display(value,"–",22);
-            Display(value,of,15,Look.Soft).style.marginBottom = 1;
+            bool low = _plateHeight < Plate44;
+            var label = Display(value,"–",low ? 18 : 22);
+            Display(value,of,low ? 14 : 15,Look.Soft).style.marginBottom = 1;
             Item(UiKind.Text,value.parent,caption,null,spoken);
             return label;
         }
 
-        /// <summary>The player's lap; after the finish the last one.</summary>
-        internal static int Lap(RaceSession session) => Math.Min((int)session.Race.Cars[0].State.Lap,session.Plan.Laps);
+        /// <summary>The player's lap, or of several people the leader's; after the finish the last one.</summary>
+        internal static int Lap(RaceSession session)
+        {
+            int lap = 0;
+            for (int i = 0; i < session.Plan.Humans; i++) lap = Math.Max(lap,(int)session.Race.Cars[i].State.Lap);
+            return Math.Min(lap,session.Plan.Laps);
+        }
+
+        private int Finished()
+        {
+            int home = 0;
+            for (int i = 0; i < Session.Race.Cars.Count; i++) if (Session.Race.Cars[i].State.Finished) home++;
+            return home;
+        }
 
         private int Place()
         {
             Session.Standings.Fill(_order);
-            foreach (var car in _order) if (car.Player == 0) return car.Rank;
-            return 0;
+            foreach (var car in _order) _ranks[car.Player] = car.Rank;
+            return _ranks[0];
         }
 
-        private string State(Ability ability, out bool ready)
+        private string State(int seat, Ability ability, out bool ready)
         {
-            var state = Session.Race.Cars[0].State;
+            var state = Session.Race.Cars[seat].State;
             bool thrust = ability == Ability.Thrust;
             double left = (thrust ? state.ThrustReadyAt : state.HopReadyAt)-state.Time;
             ready = false;
@@ -336,15 +411,18 @@ namespace RoadsterRace.Runtime.UI
             var session = Session;
             if (session == null) return;
             bool counting = Counting;
-            var state = session.Race.Cars[0].State;
             _time.Set(Clock);
             Set(_lap,Words.Number(Lap(session)));
-            int place = Place();
-            Set(_place,place > 0 ? Words.Number(place) : "–");
-            _thrust.Seat(Seats[place]);
-            // Dark until the start: a press in the countdown does not count.
-            _thrust.Show(State(Ability.Thrust,out bool thrust),thrust && !counting);
-            _hop.Show(State(Ability.Hop,out bool hop),hop && !counting);
+            int place = Place(), home = Finished();
+            if (_third != null) Set(_third,_pads.Length > 1 ? Words.Number(home) : place > 0 ? Words.Number(place) : "–");
+            for (int seat = 0; seat < _pads.Length; seat++)
+            {
+                var (thrust,hop) = _pads[seat];
+                thrust.Seat(Places[seat][_ranks[seat]]);
+                // Dark until the start: a press in the countdown does not count.
+                thrust.Show(State(seat,Ability.Thrust,out bool ready),ready && !counting);
+                hop.Show(State(seat,Ability.Hop,out ready),ready && !counting);
+            }
             // Nothing here is shown or hidden by its style: see TwoTone.
             int lit = counting ? 4-Mathf.Clamp(session.CountdownSeconds,1,3) : 0;
             if (_lit != lit)
@@ -356,37 +434,53 @@ namespace RoadsterRace.Runtime.UI
                 _plate.MarkDirtyRepaint();
             }
             double ghost = counting ? 0 : session.Race.GhostStartRemaining;
-            string note = App.Notices.Text ?? (ghost > 0 ? Words.Ghost(ghost) : null);
-            if (!ReferenceEquals(note,_noted))
+            var notices = App.Notices;
+            string note = notices.Text ?? (ghost > 0 ? Words.Ghost(ghost) : null), name = notices.Name ?? "";
+            if (!ReferenceEquals(note,_noted) || !ReferenceEquals(name,_noteName.text))
             {
                 _note.text = note ?? "";
+                _noteName.text = name;
+                if (notices.Finish.HasValue) _noteTime.Set(notices.Finish.Value); else _noteTime.Clear();
                 _noted = note;
                 _noteBox.MarkDirtyRepaint();
             }
             // Values for the screen reader, once a second, and at once when the pads stop working.
-            if (!ScreenReader.On || state.Finished == _toldFinish && Time.unscaledTime-_spoken < 1) return;
-            _toldFinish = state.Finished;
+            if (!ScreenReader.On || home == _toldFinished && Time.unscaledTime-_spoken < 1) return;
+            _toldFinished = home;
             _spoken = Time.unscaledTime;
             App.Reader.Refresh();
         }
 
-        public override void Release() => App.Race.Pads.CancelAll();
-        protected override void Closed() => App.Race.Pads.Pressed -= Touched;
+        public override void Release()
+        {
+            for (int seat = 0; seat < _pads.Length; seat++) App.Race.PadsOf(seat).CancelAll();
+        }
+
+        protected override void Closed()
+        {
+            for (int seat = 0; seat < _pads.Length; seat++) App.Race.PadsOf(seat).Pressed -= _heard[seat];
+        }
     }
 
-    /// <summary>What just happened to the player's car, for a moment: the web's race notices.</summary>
+    /// <summary>What just happened to a person's car, for a moment: the web's race notices. Of several people it also says whose car.</summary>
     public sealed class RaceNotices
     {
         private const float Shown = 1.7f;
         private RaceSession _session;
-        private string[] _laps;
-        private string _text;
+        private string[] _laps, _names, _prefixes;
+        private string _text, _name;
+        private double? _finish;
         private float _until;
 
-        public string Text => Time.unscaledTime < _until ? _text : null;
+        private bool On => Time.unscaledTime < _until;
+        public string Text => On ? _text : null;
+        /// <summary>The driver, when there are several; otherwise null.</summary>
+        public string Name => On ? _name : null;
+        /// <summary>The time to show after the text.</summary>
+        public double? Finish => On ? _finish : null;
 
         /// <summary>The race on the screen, or null.</summary>
-        public void Follow(RaceSession session)
+        public void Follow(RaceSession session, Racer[] racers)
         {
             if (_session == session) return;
             if (_session != null) _session.Happened -= Happened;
@@ -397,23 +491,29 @@ namespace RoadsterRace.Runtime.UI
             int laps = session.Plan.Laps;
             _laps = new string[laps+1];
             for (int i = 0; i <= laps; i++) _laps[i] = i == laps ? "Final lap" : "Lap " + i + " / " + laps;
+            _names = racers.Take(session.Plan.Humans).Select(racer => racer.Name).ToArray();
+            _prefixes = _names.Select(name => name + " ·").ToArray();
         }
 
         private void Happened(PlayerEvent happened)
         {
-            if (happened.Player != 0) return;
+            if (happened.Player >= _names.Length) return;
+            bool several = _names.Length > 1;
             var e = happened.Event;
             string text = e.Type switch
             {
-                "lap" => _laps[RacePage.Lap(_session)],
+                "lap" => _laps[Math.Min((int)_session.Race.Cars[happened.Player].State.Lap,_laps.Length-1)],
                 "collision" => "Barrier contact",
                 "recovery" => e.Penalty > 0 ? Words.Crashed(e.Penalty.Value) : "Recovering",
+                "finish" => several ? "finished ·" : null,
                 _ => null,
             };
             if (text == null) return;
+            _finish = e.Type == "finish" ? _session.Race.Cars[happened.Player].State.FinishTime : null;
             _text = text;
+            _name = !several ? null : _finish.HasValue ? _names[happened.Player] : _prefixes[happened.Player];
             _until = Time.unscaledTime+Shown;
-            ScreenReader.Say(text);
+            if (ScreenReader.On) ScreenReader.Say(!several ? text : _names[happened.Player] + ", " + (_finish.HasValue ? "finished, " + Words.Spoken(_finish.Value) : text));
         }
     }
 
@@ -446,7 +546,7 @@ namespace RoadsterRace.Runtime.UI
             Main(ask,"Resume","Resume",() => App.Race.Resume(),null,null,free);
             var row = Box(ask,true,5-52*Look.Slant);
             float size = F.Grown(Look.PlateText,1.1f);
-            Plate(row,"Restart","Restart with the same lines",() => { App.Race.Restart(); App.Refresh(); },52,size,true,"restart",null,free).Fill();
+            Plate(row,"Restart","Restart with the same lines",App.RestartRace,52,size,true,"restart",null,free).Fill();
             Plate(row,"New lines","New lines",App.BeginDrawing,52,size,true,"draw",null,free).Fill();
             Switch(ask,"sound","Sound",() => App.Sound,App.SetSound);
         }

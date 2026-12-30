@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using RoadsterRace.Core.Computer;
+using RoadsterRace.Core.Host;
+using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Rules;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
@@ -14,6 +16,7 @@ using RoadsterRace.Runtime;
 using RoadsterRace.Runtime.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Phase = UnityEngine.InputSystem.TouchPhase;
 
 namespace RoadsterRace.Tests.PlayMode
 {
@@ -209,6 +212,148 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Tap("Home");
             yield return Tap(Clock);
             yield return CheckLayout(problems);
+            Report(problems);
+        }
+
+        // ---- Several people on one phone
+
+        private static readonly string[] Names = { "Alber","Maya","Leo","Nina" };
+
+        private void Say(params string[] labels)
+        {
+            foreach (string label in labels) Assert.IsTrue(Has(label),"no \"" + label + "\" on " + Ui.Page.Name + ": " + string.Join(" | ",Labels));
+        }
+
+        /// <summary>One lap with a finger, up to its preview.</summary>
+        private IEnumerator DrawLap()
+        {
+            yield return Until(() => Ui.Drawing != null,"the circuit is read");
+            yield return Frames(2);
+            yield return Draw(1,1);
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
+            yield return Frames(3);
+        }
+
+        /// <summary>From Home to the race and back to the first line: every screen says whose turn it is, and every corner belongs to one person.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator FriendsDrawInTurnTakeTheirCornersAndRace()
+        {
+            for (int i = 0; i < 4; i++) Ui.Settings.Race.Drivers[i].Name = Names[i];
+            yield return Tap(Friends);
+            yield return Tap("4 players");
+            yield return Tap("Start");
+            Say("Stage 1 of 3: Draw your lines. One at a time, Alber first.","Stage 2 of 3: Take your corner. One corner for each driver.","Stage 3 of 3: Race. 2 laps, all together.");
+            yield return new WaitForSecondsRealtime(StagesPage.Seconds+.3f);
+            Assert.AreEqual("stages",Ui.Page.Name,"the phone first has to reach the first driver");
+            yield return Tap("Draw now");
+
+            var lines = new List<CompiledRoute>();
+            for (int seat = 0; seat < 4; seat++)
+            {
+                Say(Names[seat] + ", player " + (seat+1) + " of 4");
+                yield return DrawLap();
+                Assert.IsFalse(Has("Race this line"),"the race waits for all");
+                lines.Add(Ui.Drawing.Route);
+                yield return Tap("Lock in my line");
+                if (seat == 3) break;
+                Assert.AreEqual((GamePhase.Handoff,"pass"),(App.Flow.Current,Ui.Page.Name));
+                Assert.IsTrue(Ui.Page.Covers && Ui.Drawing == null,"nobody sees the line of the driver before");
+                Say("Pass to " + Names[seat+1]);
+                for (int i = 0; i < 4; i++) Say("Player " + (i+1) + ", " + Names[i] + ": " + (i <= seat ? "line locked in" : i == seat+1 ? "draws now" : "waits"));
+                yield return Tap("Draw now");
+            }
+
+            Assert.AreEqual((GamePhase.Ready,"ready"),(App.Flow.Current,Ui.Page.Name));
+            UiItem Pad(int seat) => Item("Player " + (seat+1) + ", " + Names[seat]);
+            string Waiting() => string.Concat(Enumerable.Range(0,4).Select(seat => Pad(seat).Value() == "ready" ? "R" : "-"));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                var at = Pad(seat).Frame.center;
+                Assert.AreEqual((Seats.IsRight(seat),Seats.IsOpposite(seat)),(at.x > Screen.width/2f,at.y > Screen.height/2f),"the corner of player " + (seat+1));
+            }
+            Touch(11,Phase.Began,Pad(1).Frame.center);
+            Touch(12,Phase.Began,Pad(3).Frame.center);
+            yield return Frames(2);
+            Assert.AreEqual("-R-R",Waiting(),"two at the same time");
+            Touch(13,Phase.Began,Pad(0).Frame.center);
+            yield return Frames(3);
+            Assert.AreEqual((GamePhase.Ready,"RR-R",false),(App.Flow.Current,Waiting(),App.Race.Preparing),"the race waits for player 3");
+            Touch(14,Phase.Began,Pad(2).Frame.center);
+            yield return Racing();
+            for (int id = 11; id < 15; id++) Touch(id,Phase.Ended,Vector2.zero);
+            yield return null;
+
+            var session = App.Race.Session;
+            Assert.AreEqual((GameMode.Multiplayer,4,2),(App.Race.Mode,session.Plan.Humans,session.Plan.Laps));
+            CollectionAssert.AreEqual(lines,session.Plan.Routes);
+            Assert.AreEqual(("1 of 2","0 of 4"),(Item("Leader lap").Value(),Item("Finished").Value()));
+            // Eight thumbs land in the same frame.
+            for (int seat = 0; seat < 4; seat++)
+                foreach (Ability ability in Enum.GetValues(typeof(Ability)))
+                {
+                    var at = App.Race.PadsOf(seat)[ability].center;
+                    Assert.AreEqual((Seats.IsRight(seat),Seats.IsOpposite(seat)),(at.x > Screen.width/2f,at.y > Screen.height/2f),ability + " of player " + (seat+1));
+                    Assert.Less((at-Item("Player " + (seat+1) + ", " + ability).Frame.center).magnitude,1.5f,"touched where it is drawn");
+                    Touch(20+seat*2+(int)ability,Phase.Began,at);
+                }
+            yield return Frames(4);
+            foreach (var car in session.Race.Cars) Assert.IsTrue(car.State.ThrustReadyAt > car.State.Time && car.State.HopReadyAt > car.State.Time,"both abilities of every car");
+            for (int id = 20; id < 28; id++) Touch(id,Phase.Ended,Vector2.zero);
+
+            yield return Tap("Pause race");
+            yield return Tap("Restart with the same lines");
+            Assert.AreEqual((GamePhase.Ready,"----"),(App.Flow.Current,Waiting()),"everybody gets ready again");
+            yield return Tap("New lines");
+            Assert.AreEqual(GamePhase.Drawing,App.Flow.Current);
+            Say("Alber, player 1 of 4");
+        }
+
+        /// <summary>With two, three and four people, whose names are as wide as possible; a screen reader finds everything too.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator EveryScreenOfFriendsFitsOnEveryIPhone()
+        {
+            var problems = new List<string>();
+            foreach (var driver in Ui.Settings.Race.Drivers) driver.Name = LongName;
+            yield return Tap(Friends);
+            yield return Until(() => Ui.Circuit != null,"the circuit is read");
+            CompiledRoute line = null;
+            foreach (int people in new[] { 4,3,2 })
+            {
+                Ui.Players = people;
+                Ui.StartRace();
+                yield return Frames(3);
+                if (people != 3) yield return CheckLayout(problems);
+                Ui.BeginDrawing();
+                yield return Frames(3);
+                if (line == null)
+                {
+                    yield return DrawLap();
+                    yield return CheckLayout(problems);
+                    line = Ui.Drawing.Route;
+                    yield return Tap("Lock in my line");
+                    yield return CheckLayout(problems);
+                    yield return ReaderOn();
+                    CheckReader();
+                    yield return Tap("Draw now");
+                }
+                while (!Ui.Turns.Complete) Ui.Turns.Accept(line);
+                yield return Go(GamePhase.Preview,GamePhase.Ready);
+                yield return CheckLayout(problems);
+                if (people == 4) CheckReader();
+                for (int seat = 0; seat < people; seat++) Assert.IsTrue(ScreenReader.Invoke(Item("Player " + (seat+1) + ", " + LongName)));
+                yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+                Time.captureDeltaTime = .001f;
+                yield return Frames(3);
+                if (people == 4) yield return CheckLayout(problems);
+                Time.captureDeltaTime = 1/60f;
+                yield return Until(() => App.Flow.Current == GamePhase.Racing,"the race starts");
+                Time.captureDeltaTime = .001f;
+                yield return CheckLayout(problems);
+                if (people == 4) CheckReader();
+                Time.captureDeltaTime = 0;
+                yield return Go(GamePhase.Paused,GamePhase.Welcome,GamePhase.Setup);
+                yield return Until(() => Ui.Circuit != null,"the circuit is read again");
+            }
             Report(problems);
         }
     }

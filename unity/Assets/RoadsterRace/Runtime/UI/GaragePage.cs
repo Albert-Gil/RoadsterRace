@@ -10,7 +10,6 @@ namespace RoadsterRace.Runtime.UI
     /// </summary>
     public sealed class GaragePage : Page
     {
-        private static readonly string[] Corners = { "bottom left", "bottom right", "top right", "top left" };
         private VisualElement _bench, _colours, _foot, _entry, _tabs;
         private TextField _field;
         private Label _count;
@@ -39,7 +38,7 @@ namespace RoadsterRace.Runtime.UI
             Inside(false,gap);
             var head = Head(Safe);
             // The corner of the phone where this player sits.
-            Band(head,"Garage",Several ? "Player " + (_seat+1) + " · " + Corners[_seat] : null,App.Back);
+            Band(head,"Garage",Several ? "Player " + (_seat+1) + " · " + Words.Corner(_seat) : null,App.Back);
             HomeButton(head);
             var space = Box(Safe);
             space.Fill();

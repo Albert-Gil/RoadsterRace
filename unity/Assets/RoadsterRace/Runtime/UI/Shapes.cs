@@ -244,7 +244,10 @@ namespace RoadsterRace.Runtime.UI
         }
     }
 
-    /// <summary>One label per character. A label needs a string for its text, so a running clock in one label would create one per frame.</summary>
+    /// <summary>
+    /// One label per character. A label needs a string for its text, so a running clock in one label would create one per frame. In a
+    /// running clock every character keeps its place; a time that stands still, or is not there, takes the room of its characters.
+    /// </summary>
     internal sealed class Digits : VisualElement
     {
         private static readonly string[] Characters = Make();
@@ -258,7 +261,7 @@ namespace RoadsterRace.Runtime.UI
             return made;
         }
 
-        public Digits(float size)
+        public Digits(float size, bool running = true)
         {
             pickingMode = PickingMode.Ignore;
             style.flexDirection = FlexDirection.Row;
@@ -268,7 +271,7 @@ namespace RoadsterRace.Runtime.UI
                 Add(_cells[i] = new Label { pickingMode = PickingMode.Ignore, enableRichText = false });
                 _cells[i].style.unityFontDefinition = Look.Display;
                 _cells[i].style.fontSize = size;
-                _cells[i].style.width = size*(i == 2 || i == 5 ? .24f : .46f);
+                if (running) _cells[i].style.width = size*(i == 2 || i == 5 ? .24f : .46f);
                 _cells[i].style.unityTextAlign = TextAnchor.MiddleCenter;
             }
         }
@@ -278,6 +281,16 @@ namespace RoadsterRace.Runtime.UI
             Words.Time(seconds,_text);
             for (int i = 0; i < _cells.Length; i++)
                 if (_text[i] != _shown[i]) _cells[i].text = Characters[(_shown[i] = _text[i])-'.'];
+        }
+
+        public void Clear()
+        {
+            for (int i = 0; i < _cells.Length; i++)
+            {
+                if (_shown[i] == default) continue;
+                _shown[i] = default;
+                _cells[i].text = "";
+            }
         }
     }
 }

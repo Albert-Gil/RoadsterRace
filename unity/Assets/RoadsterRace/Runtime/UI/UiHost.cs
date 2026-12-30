@@ -85,11 +85,14 @@ namespace RoadsterRace.Runtime.UI
         public RaceCircuit Circuit { get; private set; }
         /// <summary>The line that is being drawn or was just accepted; null from the countdown on and wherever there is no circuit.</summary>
         public DrawingTurn Drawing { get; private set; }
+        /// <summary>Whose line it is, and who is ready; null before the first drawing.</summary>
+        public DrawingTurns Turns { get; private set; }
         public RaceNotices Notices { get; } = new RaceNotices();
 
         // What race setup offers beside the stored preferences. It lasts until the app closes.
         /// <summary>What the player chose on Home, or the mode of the tournament that goes on.</summary>
         public GameMode Mode { get; private set; } = GameMode.SoloRace;
+        public string ModeName => Mode switch { GameMode.Multiplayer => "Multiplayer", GameMode.TimeTrial => "Time trial", GameMode.Tutorial => "Tutorial", _ => "Solo race" };
         /// <summary>The people of a Multiplayer race.</summary>
         public int Players { get; set; } = 2;
         /// <summary>Race setup starts a tournament instead of a single race. Time Trial has none.</summary>
@@ -240,8 +243,9 @@ namespace RoadsterRace.Runtime.UI
         {
             Keep(_phase is GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused);
             // A race has its own copy of the line and draws it itself, so the turn, and with it the circuit, is let go when one begins.
-            if (_phase == GamePhase.Countdown || !OnCourse) Drawing = null;
-            if (from is GamePhase.Drawing or GamePhase.Preview && !OnCourse) _scene.DrawLine(null,null);
+            // Before that, while the others take their corners, nobody sees a line.
+            if (_phase is GamePhase.Countdown or GamePhase.Ready || !OnCourse) Drawing = null;
+            if (from is GamePhase.Drawing or GamePhase.Preview && (!OnCourse || _phase == GamePhase.Ready)) _scene.DrawLine(null,null);
             // The test scene has a graphics button of its own.
             if (from == GamePhase.Diagnostics) _scene.Render(_graphics.Level);
             // The tutorial's freeze is a moment of the race: nothing is stored for it.
@@ -255,7 +259,12 @@ namespace RoadsterRace.Runtime.UI
             // The CPU drivers' lines stay the same until the player opens a new Solo Race.
             if (_phase == GamePhase.Setup && from == GamePhase.Welcome) _seed = UnityEngine.Random.Range(1,int.MaxValue);
             if (_phase is GamePhase.Setup or GamePhase.TourIntro or GamePhase.TutorialIntro or GamePhase.Drawing) Fetch(Venue);
-            if (_phase == GamePhase.Drawing) NewLine();
+            if (_phase == GamePhase.Drawing)
+            {
+                // The lines of the others stay when one of them draws his again or takes the phone. From anywhere else all draw anew.
+                if (!(from is GamePhase.Preview or GamePhase.Handoff) || Turns.Complete) Turns = new DrawingTurns(Mode,Players);
+                NewLine();
+            }
             // The question on Home was answered: it is still the same visit.
             if (_phase != GamePhase.Welcome || from == GamePhase.TourResume) return;
             // Another painting on every visit.
@@ -276,6 +285,7 @@ namespace RoadsterRace.Runtime.UI
                 GamePhase.Welcome or GamePhase.TourResume => new HomePage(),
                 GamePhase.Setup or GamePhase.TourReplace => new SetupPage(),
                 GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
+                GamePhase.Handoff => new PassPage(),
                 GamePhase.Ready => new ReadyPage(),
                 GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching => new RacePage(),
                 GamePhase.Paused => new PausedPage(),
@@ -400,7 +410,7 @@ namespace RoadsterRace.Runtime.UI
             if (_session == Race.Session) return;
             _session = Race.Session;
             if (_session != null) Dress(_session);
-            Notices.Follow(_session);
+            Notices.Follow(_session,Racers);
         }
 
         // Home keeps no race and no circuit. One that is still being read is dropped when it arrives.
@@ -713,10 +723,32 @@ namespace RoadsterRace.Runtime.UI
             _flow.Go(GamePhase.Drawing);
         }
 
-        /// <summary>The accepted line against three CPU drivers.</summary>
+        /// <summary>The accepted line counts: the next driver gets the phone, all take their corners, or the race begins.</summary>
         public void RaceThisLine()
         {
-            Race.Start(new RaceSetup(Circuit.Track,Drawing.Route) { Rivals = 3, Difficulty = Settings.Difficulty, Seed = _seed, Laps = Settings.Race.Laps });
+            if (_flow.Current != GamePhase.Preview || Race.Preparing) return;
+            var next = Turns.Complete ? GamePhase.Countdown : Turns.Accept(Drawing.Route);
+            if (next == GamePhase.Countdown) Begin(); else _flow.Go(next);
+        }
+
+        /// <summary>A driver has taken his corner. The last one starts the race.</summary>
+        public void GetReady(int seat)
+        {
+            if (_flow.Current != GamePhase.Ready || Race.Preparing || Turns.IsReady(seat)) return;
+            if (Turns.Ready(seat)) Begin(); else Refresh();
+        }
+
+        /// <summary>The same lines again. Several people take their corners once more.</summary>
+        public void RestartRace()
+        {
+            if (Turns.Humans == 1) { Race.Restart(); Refresh(); return; }
+            Turns.Again();
+            _flow.Go(GamePhase.Ready);
+        }
+
+        private void Begin()
+        {
+            Race.Start(Turns.Race(Circuit.Track,Settings.Race.Laps,Mode,Settings.Difficulty,_seed,Race.Tour.Active),Mode);
             Refresh();
         }
 

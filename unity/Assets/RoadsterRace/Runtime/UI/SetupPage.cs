@@ -24,7 +24,6 @@ namespace RoadsterRace.Runtime.UI
         private bool Trial => App.Mode == GameMode.TimeTrial;
         private bool Friends => App.Mode == GameMode.Multiplayer;
         private bool Touring => App.Touring && !Trial;
-        private string Title => Trial ? "Time trial" : Friends ? "Multiplayer" : "Solo race";
 
         public override string Name => "setup";
 
@@ -48,7 +47,7 @@ namespace RoadsterRace.Runtime.UI
             var art = Art(hero);
             art.Place(-F.Left,60,-F.Right,0);
             var head = Head(hero);
-            Band(head,Title,"Race setup");
+            Band(head,App.ModeName,"Race setup");
             Tools(head);
             Format(hero);
             Course(hero);
@@ -67,7 +66,7 @@ namespace RoadsterRace.Runtime.UI
             var hero = Box(Safe,false,F.Large ? 16 : 12);
             hero.style.width = wide*share;
             hero.style.flexShrink = 0;
-            Band(hero,Title,"Race setup").style.marginRight = 22;
+            Band(hero,App.ModeName,"Race setup").style.marginRight = 22;
             Format(hero);
             Course(hero);
             var rows = Box(Safe,false,6);

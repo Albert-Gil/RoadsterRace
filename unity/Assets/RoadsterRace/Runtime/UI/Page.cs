@@ -468,6 +468,9 @@ namespace RoadsterRace.Runtime.UI
             return band;
         }
 
+        /// <summary>The band of the screens between race setup and the race.</summary>
+        internal VisualElement RaceBand(VisualElement head, Action back = null) => Band(head,App.ModeName,App.Venue.Name + " · " + Words.Laps(App.Settings.Race.Laps),back);
+
         /// <summary>A row of header buttons and a band.</summary>
         protected VisualElement Head(VisualElement parent)
         {

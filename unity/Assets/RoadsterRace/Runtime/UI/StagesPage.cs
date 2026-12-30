@@ -1,14 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using RoadsterRace.Game.Session;
 using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace RoadsterRace.Runtime.UI
 {
     /// <summary>
-    /// UX-14.8: what happens after Start, one line per stage. It goes on by itself after three seconds, but waits for a tap while a
-    /// screen reader is on.
+    /// UX-14.8: what happens after Start, one line per stage. For one player it goes on by itself after three seconds, unless a screen
+    /// reader is on. With several it waits for a tap, because the phone first has to reach the first driver.
     /// </summary>
     public sealed class StagesPage : Page
     {
@@ -21,45 +22,61 @@ namespace RoadsterRace.Runtime.UI
 
         public override string Name => "stages";
         private float Since => Time.unscaledTime-_opened;
-        private static bool Waits => ScreenReader.On;
+        private bool Friends => App.Humans > 1;
+        private bool Waits => ScreenReader.On || Friends;
+
+        private readonly struct Stage
+        {
+            public readonly string Name, Line;
+            public Stage(string name, string line) { Name = name; Line = line; }
+        }
 
         protected override void Build()
         {
             if (_opened < 0) _opened = Time.unscaledTime;
             _steps.Clear();
-            var laps = Words.Laps(App.Settings.Race.Laps);
+            string laps = Words.Laps(App.Settings.Race.Laps);
+            var stages = Friends
+                ? new[] { new Stage("Draw your lines","One at a time, " + App.Racers[0].Name + " first."), new Stage("Take your corner","One corner for each driver."), new Stage("Race",laps + ", all together.") }
+                : new[] { new Stage("Draw your line","One lap. Your finger sets the pace."), new Stage("Race",laps + " against three CPU drivers.") };
+            int count = stages.Length;
             float foot = F.Short ? F.Landscape ? 64 : 70 : F.Landscape ? 72 : 80;
             float wide = F.Width, high = F.Height-F.Bottom-foot, cut = F.Landscape ? 60 : 34;
             var steps = Box(View);
             steps.Place(0,0,0,null);
             steps.style.height = high;
             steps.style.overflow = Overflow.Hidden;
-            VisualElement first, last;
-            if (F.Landscape)
+            // Slanted fields that overlap by their slant, less the white slash between them. The first one also holds the header.
+            float extra = F.Landscape ? F.Left-12 : F.Top+56, share = ((F.Landscape ? wide : high)+(count-1)*(cut-6)-extra)/count, from = 0;
+            var fields = new VisualElement[count];
+            for (int i = 0; i < count; i++)
             {
-                float share = (wide+cut-6-(F.Left-12))/2, left = F.Left-12+share;
-                first = Step(steps,new Rect(0,0,left,high),r => new[] { r.min,new Vector2(r.xMax,0),new Vector2(r.xMax-cut,r.yMax),new Vector2(0,r.yMax) },Look.Hex(0x1d2935),Look.Hex(0x2f4152),.05f);
-                last = Step(steps,new Rect(left-cut+6,0,share,high),r => new[] { new Vector2(cut,0),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) },Own(.30f),Own(.62f),.07f);
+                float size = share+(i == 0 ? extra : 0), lead = i == 0 ? 0 : cut, trail = i == count-1 ? 0 : cut;
+                fields[i] = Step(steps,F.Landscape ? new Rect(from,0,size,high) : new Rect(0,from,wide,size),F.Landscape
+                    ? r => new[] { new Vector2(lead,0),new Vector2(r.xMax,0),new Vector2(r.xMax-trail,r.yMax),new Vector2(0,r.yMax) }
+                    : r => new[] { new Vector2(0,lead),new Vector2(r.xMax,0),new Vector2(r.xMax,r.yMax-trail),new Vector2(0,r.yMax) },i == count-1);
+                from += size-cut+6;
             }
-            else
-            {
-                float head = F.Top+56, share = (high+cut-6-head)/2, top = head+share;
-                first = Step(steps,new Rect(0,0,wide,top),r => new[] { r.min,new Vector2(r.xMax,0),new Vector2(r.xMax,r.yMax-cut),new Vector2(0,r.yMax) },Look.Hex(0x1d2935),Look.Hex(0x2f4152),.05f);
-                last = Step(steps,new Rect(0,top-cut+6,wide,share),r => new[] { new Vector2(0,cut),new Vector2(r.xMax,0),r.max,new Vector2(0,r.yMax) },Own(.30f),Own(.62f),.07f);
-            }
+            // Room for the words under the pictures of a phone on its side.
             float text = F.Large && F.Short ? 140 : 108;
-            _lap = Put(first,new Shape(Lap));
+            _lap = Put(fields[0],new Shape(Lap));
             if (F.Landscape) _lap.Place(F.Left,F.Top+60,60,text+4);
-            else { _lap.Place(null,F.Top+56+8,8,F.Short ? 132 : 126); _lap.style.width = wide*.88f; }
-            Grid(last,cut);
+            else if (count > 2) { _lap.Place(null,extra,8,44); _lap.style.width = wide*.38f; }
+            else { _lap.Place(null,extra+8,8,F.Short ? 132 : 126); _lap.style.width = wide*.88f; }
+            if (Friends) Corners(fields[1],text);
+            Grid(fields[count-1],cut);
             // The left end of the floor reaches past the slanted edge.
-            if (F.Landscape) first.BringToFront();
+            if (F.Landscape) for (int i = count-2; i >= 0; i--) fields[i].BringToFront();
             Inside();
-            var head2 = Head(Safe);
-            Band(head2,"Solo race",Venue.Newport.Name + " · " + laps,App.Back);
-            HomeButton(head2);
-            Say(first,1,"Draw your line","One lap. Your finger sets the pace.",F.Landscape ? F.Left+4 : F.Left+4,F.Landscape ? 66 : F.Right+4,F.Landscape ? 12 : cut+4);
-            Say(last,2,"Race",laps + " against three CPU drivers.",F.Landscape ? 24 : F.Left+4,F.Right+4,F.Landscape ? 12 : 16);
+            var head = Head(Safe);
+            RaceBand(head,App.Back);
+            HomeButton(head);
+            for (int i = 0; i < count; i++)
+            {
+                bool end = i == count-1;
+                if (F.Landscape) Say(fields[i],i+1,stages[i],count,i == 0 ? F.Left+4 : 24,end ? F.Right+4 : i == 0 ? 66 : 60,12);
+                else Say(fields[i],i+1,stages[i],count,F.Left+4,F.Right+4,end ? 16 : cut+4);
+            }
             var main = Main(Safe,"Draw now","Draw now",() => _gone = true,null,null,null,() => Waits ? 1 : Mathf.Clamp01(Since/Seconds));
             main.style.marginTop = StyleKeyword.Auto;
             _main = main;
@@ -68,13 +85,12 @@ namespace RoadsterRace.Runtime.UI
 
         private Color Own(float share) => Look.Mix(Look.Night,App.Racers[0].Paint.Color,share);
 
-        private VisualElement Step(VisualElement parent, Rect r, Func<Rect,Vector2[]> shape, Color top, Color low, float strength)
+        private VisualElement Step(VisualElement parent, Rect r, Func<Rect,Vector2[]> shape, bool last)
         {
             var step = new Shape((pen,area) =>
             {
-                bool first = _steps.Count > 0 && r.min == Vector2.zero;
-                Draw.Studio(pen,area,shape(area),top,low,strength);
-                if (!first) return;
+                Draw.Studio(pen,area,shape(area),last ? Own(.30f) : Look.Hex(0x1d2935),last ? Own(.62f) : Look.Hex(0x2f4152),last ? .07f : .05f);
+                if (last) return;
                 // The white slash of the logo along the edge to the next stage.
                 var p = shape(area);
                 if (F.Landscape) Draw.Fill(pen,Look.White,p[1],p[1]+new Vector2(7,0),p[2]+new Vector2(7,0),p[2]);
@@ -88,7 +104,7 @@ namespace RoadsterRace.Runtime.UI
             return step;
         }
 
-        private void Say(VisualElement step, int number, string name, string line, float left, float right, float bottom)
+        private void Say(VisualElement step, int number, Stage stage, int count, float left, float right, float bottom)
         {
             var say = Box(step,false,5);
             say.Place(left,null,right,bottom);
@@ -97,12 +113,88 @@ namespace RoadsterRace.Runtime.UI
             tag.style.paddingLeft = 12; tag.style.paddingRight = 14; tag.style.paddingTop = 4; tag.style.paddingBottom = 5;
             say.Add(tag);
             Display(tag,"Stage " + number,F.Grown(18,1.15f));
-            Display(say,name,F.Grown(F.Landscape ? 42 : 50,1.1f));
-            var words = Write(say,line,F.Grown(16,1.25f),null,1.2f);
+            // Of three all are as large as the longest name allows, upright beside the picture of the phone.
+            float wide = step.style.width.value.value;
+            Display(say,stage.Name,count == 2 ? F.Grown(F.Landscape ? 42 : 50,1.1f)
+                : F.Landscape ? Fitted(Longest,F.Grown(30,1.08f),wide-84)
+                : Fitted(Longest,F.Grown(F.Width*.081f,1.1f),wide-left-F.Right-20-PhoneWide(_steps[1].style.height.value.value)));
+            var words = Write(say,Broken(stage.Line),F.Grown(16,1.25f),null,1.2f);
             words.style.height = StyleKeyword.Auto;
             words.style.whiteSpace = WhiteSpace.Normal;
-            if (number == 2) words.style.maxWidth = F.Grown(16,1.25f)*12.5f;
-            Item(UiKind.Text,say,"Stage " + number + " of 2: " + name + ". " + line);
+            if (number > 1 || count > 2) words.style.maxWidth = F.Grown(16,1.25f)*12.5f;
+            Item(UiKind.Text,say,"Stage " + number + " of " + count + ": " + stage.Name + ". " + stage.Line);
+        }
+
+        /// <summary>A line wraps between its words; a name that is one very long word is shortened to fit.</summary>
+        private static string Broken(string line)
+        {
+            const int most = 12;
+            var words = line.Split(' ');
+            for (int i = 0; i < words.Length; i++) if (words[i].Length > most) words[i] = words[i].Substring(0,most-1) + "…";
+            return string.Join(" ",words);
+        }
+
+        private const string Longest = "Take your corner";
+        private static float PhoneWide(float step) => (step-60)*.62f;
+
+        /// <summary>The phone from above, with a pad for every driver.</summary>
+        private void Corners(VisualElement step, float text)
+        {
+            float w = step.style.width.value.value, h = step.style.height.value.value, high, wide;
+            var phone = Box(step);
+            if (F.Landscape)
+            {
+                wide = Mathf.Min(w-116,(h-text-34)*1.7f);
+                high = wide/1.7f;
+                // Clear of the header, which is widest with large text on a small phone.
+                phone.Place(w/2+(F.Short ? 22 : 12)-wide/2,24,null,null);
+            }
+            else
+            {
+                high = h-60;
+                wide = PhoneWide(h);
+                phone.Place(null,16,F.Right+14,null);
+            }
+            phone.style.width = wide;
+            phone.style.height = high;
+            phone.style.backgroundColor = Look.Night;
+            phone.Border(3,Look.Soft,14);
+            var course = Put(phone,new Shape((pen,r) => Course(pen,r,!F.Landscape,F.Landscape ? .6f : .74f)));
+            course.Place(0,0,0,0);
+            float size = F.Landscape ? high*.42f : wide*.38f;
+            for (int seat = 0; seat < App.Humans; seat++)
+            {
+                var paint = App.Racers[seat].Paint;
+                var pad = new Shape((pen,r) => Draw.Circle(pen,r.center,r.width/2-1,paint.Color,Color.white,2));
+                bool right = Seats.IsRight(seat), top = Seats.IsOpposite(seat);
+                pad.Place(right ? null : 4,top ? 4 : (float?)null,right ? 4 : (float?)null,top ? null : 4);
+                pad.style.width = pad.style.height = size;
+                pad.Centred();
+                // The far side reads it from there.
+                if (top) pad.style.rotate = new Rotate(180);
+                phone.Add(pad);
+                Display(pad,(seat+1).ToString(),17,paint.On);
+            }
+        }
+
+        // The circuit as a thin line in the middle, lengthwise.
+        private void Course(Painter2D pen, Rect r, bool turned, float share)
+        {
+            var path = App.Venue.Outline.Select(p => turned ? new Vector2(-p.y,p.x) : p).ToArray();
+            Vector2 low = path[0], high = path[0];
+            foreach (var p in path) { low = Vector2.Min(low,p); high = Vector2.Max(high,p); }
+            float scale = Mathf.Min(r.width*share/(high.x-low.x),r.height*share/(high.y-low.y));
+            pen.BeginPath();
+            for (int i = 0; i < path.Length; i++)
+            {
+                var at = r.center+(path[i]-(low+high)/2)*scale;
+                if (i == 0) pen.MoveTo(at); else pen.LineTo(at);
+            }
+            pen.ClosePath();
+            pen.lineJoin = LineJoin.Round;
+            pen.lineWidth = 4;
+            pen.strokeColor = Look.Light(.45f,.05f);
+            pen.Stroke();
         }
 
         // The cars on the start line, the player's in front.
@@ -115,7 +207,7 @@ namespace RoadsterRace.Runtime.UI
             var places = F.Landscape
                 ? new[] { (.66f,.78f,.05f,.30f), (.48f,.56f,.44f,.46f), (.42f,.48f,.06f,.57f), (.36f,.42f,.38f,.63f) }
                 : new[] { (.66f,1.18f,.02f,.07f), (.48f,.84f,.40f,.33f), (.42f,.74f,.04f,.45f), (.36f,.64f,.34f,.55f) };
-            for (int i = places.Length-1; i >= 0; i--)
+            for (int i = Math.Min(places.Length,App.Racers.Length)-1; i >= 0; i--)
             {
                 var (share,most,right,bottom) = places[i];
                 var car = Box(step);
@@ -137,7 +229,7 @@ namespace RoadsterRace.Runtime.UI
         // A lap being drawn: the road, the line so far in its pace colours, and the finger.
         private void Lap(Painter2D pen, Rect r)
         {
-            var path = Venue.Newport.Outline;
+            var path = App.Venue.Outline;
             Vector2 low = path[0], high = path[0];
             foreach (var p in path) { low = Vector2.Min(low,p); high = Vector2.Max(high,p); }
             low -= Vector2.one*14; high += Vector2.one*14;

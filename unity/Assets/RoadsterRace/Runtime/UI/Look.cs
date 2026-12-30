@@ -154,6 +154,9 @@ namespace RoadsterRace.Runtime.UI
             return whole < Clock.Length ? Clock[whole] : "Over 20 minutes";
         }
         private static int Hundredths(double seconds) => Math.Max(0,(int)Math.Floor(seconds*100+.5));
+        private static readonly string[] Corners = { "bottom left","bottom right","top right","top left" };
+        /// <summary>Where a player sits around the phone.</summary>
+        public static string Corner(int seat) => Corners[seat];
         public static string Laps(int laps) => laps + (laps == 1 ? " lap" : " laps");
         public static string Place(int rank) => rank + (rank == 1 ? "st" : rank == 2 ? "nd" : rank == 3 ? "rd" : "th");
 

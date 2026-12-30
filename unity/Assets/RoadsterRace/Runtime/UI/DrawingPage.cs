@@ -50,8 +50,10 @@ namespace RoadsterRace.Runtime.UI
             var rail = Box(Safe,!land,8);
             if (land) rail.Place(null,0,0,0); else rail.Place(0,null,0,0);
             rail.Centred();
-            var paint = App.Racers[0].Paint;
-            Chip(rail,1,paint,42,36,24);
+            int seat = App.Turns.Turn;
+            var paint = App.Racers[seat].Paint;
+            var chip = Chip(rail,seat+1,paint,42,36,24);
+            if (App.Turns.Humans > 1) Item(UiKind.Text,chip,App.Racers[seat].Name + ", player " + (seat+1) + " of " + App.Turns.Humans);
             var tools = Tools(rail,!land);
             var view = Turn?.Sectors;
             if (view is { Overview: true })
@@ -61,7 +63,8 @@ namespace RoadsterRace.Runtime.UI
             }
             else
             {
-                if (Preview) Tool(tools,"flag","Race","Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
+                bool several = App.Turns.Humans > 1;
+                if (Preview) Tool(tools,"flag",several ? "Lock in" : "Race",several ? "Lock in my line" : "Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
                 Tool(tools,"restart","Redraw",Preview ? "Redraw" : "Start again",App.BeginDrawing);
             }
             Tool(tools,"setup","Setup","Race setup",App.GoSetup);
@@ -195,51 +198,6 @@ namespace RoadsterRace.Runtime.UI
         {
             Draw.Circle(pen,at,16+3*pulse,null,Color.white,6);
             Draw.Circle(pen,at,16+3*pulse,null,color,3.5f);
-        }
-    }
-
-    /// <summary>
-    /// UX-14.8 "Take your corner" for one driver. Solo Race goes from the preview straight to the countdown, as on the web; the modes of
-    /// U3.3 arrive here.
-    /// </summary>
-    public sealed class ReadyPage : Page
-    {
-        private PadView _pad;
-        public override string Name => "ready";
-        public override bool Covers => false;
-
-        protected override void Build()
-        {
-            View.style.backgroundColor = Look.Dark(.45f);
-            Inside();
-            var card = Box(Safe,false,12);
-            card.style.backgroundColor = Look.Panel;
-            card.Border(0,Color.clear,6);
-            card.Padded(20,20);
-            if (F.Landscape) { card.Place(null,F.Short ? 20 : 40,null,null); card.style.width = 440; card.style.left = (F.Width-F.Left-F.Right-440)/2; }
-            else card.Place(0,F.Short ? 70 : 150,0,null);
-            var top = Box(card,true);
-            top.style.justifyContent = Justify.SpaceBetween;
-            top.style.alignItems = Align.Center;
-            var title = Display(top,"Take your corner.",F.Grown(30,1.15f));
-            Item(UiKind.Header,title,"Take your corner");
-            HomeButton(top);
-            const string line = "Tap your numbered pad. Cars pass through each other for the first 3 s.";
-            Item(UiKind.Text,Paragraph(card,line,Look.Body,Look.Soft),line);
-            var row = Box(card,true,5-52*Look.Slant);
-            Plate(row,"New lines","New lines",App.BeginDrawing,52).Fill();
-            Plate(row,"Setup","Race setup",App.GoSetup,52).Fill();
-            _pad = new PadView(true,App.Racers[0].Paint,"P1");
-            _pad.Place(null,null,PadView.Side(F),F.Bottom);
-            View.Add(_pad);
-            _pad.Show("Tap",true);
-            Item(UiKind.Pad,_pad,"Player 1, " + App.Racers[0].Name + ": tap when ready",App.RaceThisLine,null,null,() => !App.Race.Preparing);
-        }
-
-        public override void Receive(int id, Phase phase, double time, Vector2 position)
-        {
-            var pad = F.Pixels(_pad.worldBound);
-            if (phase == Phase.Began && !App.Race.Preparing && (position-pad.center).magnitude <= pad.width/2) App.RaceThisLine();
         }
     }
 }

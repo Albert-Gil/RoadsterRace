@@ -347,8 +347,6 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Until(() => App.Flow.Current == GamePhase.Preview,"the line is accepted: " + Ui.Drawing.Message);
             yield return Frames(3);
             yield return CheckLayout(problems);
-            yield return Go(GamePhase.Ready);
-            yield return CheckLayout(problems);
             Ui.RaceThisLine();
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
             Time.captureDeltaTime = .001f;
