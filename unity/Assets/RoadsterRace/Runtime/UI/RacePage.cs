@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Rules;
@@ -214,8 +215,14 @@ namespace RoadsterRace.Runtime.UI
         private float _spoken;
         private bool _resumed;
         private int _toldFinished;
-        // The race of the warm-up, or null for the one that is played.
+        private NumberLayer _layer;
+        // The countdown has stepped aside for the numbers, or need not.
+        private bool _aside;
+        private float _boxDown, _timesEnd;
+        // The race of the warm-up with its circuit, or null for the one that is played.
         private readonly RaceSession _rehearsed;
+        private readonly RaceCircuit _circuit;
+        private RaceCircuit Circuit => _circuit ?? App.Circuit;
         private RaceSession Session => _rehearsed ?? App.Race.Session;
         private int People => Session.Plan.Humans;
         private TutorialRun Lesson => _rehearsed == null ? App.Race.Lesson : null;
@@ -234,10 +241,24 @@ namespace RoadsterRace.Runtime.UI
         }
         private bool Counting => _rehearsed != null ? _rehearsed.Phase == RacePhase.Countdown : App.Phase == GamePhase.Countdown;
 
-        public RacePage(RaceSession rehearsed = null)
+        /// <summary>Where the numbers of the cars stand (U3.3.23); null for a race of one car.</summary>
+        public CarNumbers Numbers { get; private set; }
+
+        public RacePage(RaceSession rehearsed = null, RaceCircuit circuit = null)
         {
             _rehearsed = rehearsed;
+            _circuit = circuit;
             _heard = Enumerable.Range(0,Seats.Most).Select(seat => (Action<Ability>)(ability => _touched[seat*2+(int)ability] = Time.unscaledTime)).ToArray();
+        }
+
+        /// <summary>What the pads leave free of the safe area, in points from the top left.</summary>
+        public static Rect Between(UiFrame frame, int people)
+        {
+            float left = frame.Safe.xMin/frame.Scale, right = frame.Safe.xMax/frame.Scale, top = frame.Height-frame.Safe.yMax/frame.Scale, bottom = frame.Height-frame.Safe.yMin/frame.Scale;
+            Vector2 low = PadView.Middle(frame,people > 1 ? 1 : 0,people,Ability.Thrust), across = PadView.Middle(frame,0,people,Ability.Thrust);
+            const float half = PadView.ThrustSize/2;
+            if (frame.Landscape) return Rect.MinMaxRect(people > 1 ? across.x+half : left,top,low.x-half,bottom);
+            return Rect.MinMaxRect(left,people > 2 ? frame.Height-PadView.Middle(frame,2,people,Ability.Thrust).y+half : top,right,frame.Height-low.y-half);
         }
 
         public override string Name => "race";
@@ -304,7 +325,8 @@ namespace RoadsterRace.Runtime.UI
             if (Lesson != null) Card(land);
             _countBox = Box(Safe);
             // Below the tutorial's card.
-            _countBox.Place(0,Lesson != null && !_resumed ? F.Grown(land ? 110 : 150,1.2f) : 0,0,0);
+            _boxDown = Lesson != null && !_resumed ? F.Grown(land ? 110 : 150,1.2f) : 0;
+            _countBox.Place(0,_boxDown,0,0);
             _countBox.Centred();
             // The web's starting lights: one more every second.
             _countBox.Add(_lights = new Shape((pen,r) =>
@@ -313,17 +335,28 @@ namespace RoadsterRace.Runtime.UI
                 Plate(pen,r,.88f);
                 for (int i = 0; i < 3; i++) Draw.Circle(pen,r.center+new Vector2((i-1)*36,0),12,i < _lit ? Look.Red : Look.SteelHigh);
             }));
+            _lights.name = "lights";
             _lights.style.width = 150; _lights.style.height = 48; _lights.style.marginBottom = 10;
             _plate = new Shape((pen,r) => { if (_lit > 0) Plate(pen,r,.8f); });
+            _plate.name = "count";
             _plate.style.width = 190; _plate.style.height = 130;
             _plate.Centred();
             _countBox.Add(_plate);
             _count = Display(_plate,"3",120);
             _under = Display(_countBox,_resumed ? "Back to your line." : several ? "Your lines. One moment." : "Your line. Your moment.",22);
+            _under.name = "under";
             _under.style.marginTop = 10;
             // Readable over sand and road.
             _under.style.textShadow = new TextShadow { offset = new Vector2(0,1),blurRadius = 6,color = Look.Night };
             Item(UiKind.Header,_countBox,"Race",null,() => App.Phase == GamePhase.Countdown ? Words.StartsIn(Session.CountdownSeconds) : "Running");
+
+            // Over the times and the countdown, below the pads.
+            Numbers = cars > 1 ? new CarNumbers(cars,F.Text) : null;
+            _aside = Numbers == null;
+            // Points of the screen that the times take: from its left edge on its side, from the top otherwise.
+            _timesEnd = land ? several ? PadView.LeftSide(F)+(beside ? 206 : 130) : F.Left+130 : F.Top+(people > 2 ? PadView.ThrustSize+12 : 0)+Plate44;
+            // The warm-up has four cars, however many drivers the next race has.
+            if (Numbers != null) View.Add(_layer = new NumberLayer(Numbers,(_rehearsed != null ? Paint.All : racers.Select(r => r.Paint)).Take(cars).ToArray()));
 
             _pads = new (PadView, PadView)[people];
             for (int seat = 0; seat < people; seat++)
@@ -336,6 +369,68 @@ namespace RoadsterRace.Runtime.UI
             }
             Update();
         }
+
+        /// <summary>
+        /// In every countdown, and with several people for the first seconds of the race, as on the web. A car that is not on the screen has
+        /// none (RaceView.cs). The warm-up shows them all the time, so that a race finds nothing new.
+        /// </summary>
+        private void Number(RaceSession session, bool counting)
+        {
+            bool now = (counting || _rehearsed != null || People > 1 && session.Race.Time < CarNumbers.Seconds) && Circuit?.Camera.View != null, any = false;
+            if (now) any = Locate(Numbers,session,false);
+            else for (int i = 0; i < Numbers.Count; i++) Numbers.Hide(i);
+            _layer.Show(any);
+        }
+
+        private bool Locate(CarNumbers numbers, RaceSession session, bool whole)
+        {
+            bool any = false;
+            float half = (float)session.Plan.Track.CarLength/2;
+            for (int i = 0; i < numbers.Count; i++)
+            {
+                var state = session.Race.Cars[i].State;
+                if (state.Finished || state.RecoveryWaiting || state.Time < state.RecoveringUntil) { numbers.Hide(i); continue; }
+                var at = App.CarAt(i);
+                float heading = session.Pose(i).Heading;
+                numbers.Set(i,CarNumbers.On(Circuit.Camera,at,whole),CarNumbers.On(Circuit.Camera,at-new Vector3(Mathf.Sin(heading),0,Mathf.Cos(heading))*half,whole));
+                any = true;
+            }
+            if (any) numbers.Place(Between(F,People));
+            return any;
+        }
+
+        /// <summary>
+        /// The countdown stands in the middle, where on some circuits and phones the cars wait for the start. Then it steps aside, as little
+        /// as possible. Once: this changes a style. After a pause the camera is still on its way, but the cars stand still.
+        /// </summary>
+        private void StepAside(RaceSession session)
+        {
+            _aside = true;
+            var numbers = new CarNumbers(Numbers.Count,F.Text);
+            if (!Locate(numbers,session,true)) return;
+            float width = F.Width-F.Left-F.Right, high = F.Height-F.Top-F.Bottom, under = _under.MeasureTextSize(_under.text,0,VisualElement.MeasureMode.Undefined,0,VisualElement.MeasureMode.Undefined).x;
+            // As laid out in Build: the lights, the number and the line below, centred.
+            const float lights = 48, plate = 130, line = 30, gap = 10;
+            float x = F.Left+width/2, y = F.Top+_boxDown+(high-_boxDown-lights-plate-line-2*gap)/2;
+            var box = new[] { new Rect(x-75,y,150,lights),new Rect(x-95,y+lights+gap,190,plate),new Rect(x-under/2,y+lights+plate+2*gap,under,line) };
+            var taken = new List<Rect>();
+            for (int i = 0; i < numbers.Count; i++)
+            {
+                if (!numbers.Shown(i)) continue;
+                var car = CarNumbers.On(Circuit.Camera,App.CarAt(i),true);
+                taken.Add(Around(numbers[i],numbers.Radius+4));
+                taken.Add(Around(car,(car-numbers.Tail(i)).magnitude+3));
+            }
+            var free = Between(F,People);
+            // The pause button is above the pads or beside them.
+            if (F.Landscape) free.xMin = Mathf.Max(free.xMin,_timesEnd); else { free.yMin = Mathf.Max(free.yMin,_timesEnd+4); free.yMax -= People > 1 ? Look.Target+12 : 0; }
+            var move = CarNumbers.Aside(box,taken.ToArray(),free);
+            if (move == Vector2.zero) return;
+            // Not the box itself: it is what VoiceOver frames, and that stays in the safe area.
+            foreach (var part in _countBox.Children()) part.style.translate = new Translate(move.x,move.y);
+        }
+
+        private static Rect Around(Vector2 middle, float far) => new Rect(middle.x-far,middle.y-far,2*far,2*far);
 
         /// <summary>Above the course, between the times and the pads. Its texts change during the race, its styles do not: see TwoTone.</summary>
         private void Card(bool land)
@@ -521,6 +616,9 @@ namespace RoadsterRace.Runtime.UI
                 _lights.MarkDirtyRepaint();
                 _plate.MarkDirtyRepaint();
             }
+            if (Numbers != null) Number(session,counting);
+            // As soon as the camera has this screen: when the phone was turned, that is after Build.
+            if (!_aside && counting && Circuit?.Camera.View != null && Mathf.Abs((float)Circuit.Camera.Area.Width-F.Width) < 1) StepAside(session);
             if (Lesson != null) Teach(counting);
             double ghost = counting ? 0 : session.Race.GhostStartRemaining;
             var notices = App.Notices;

@@ -124,6 +124,8 @@ namespace RoadsterRace.Runtime.UI
         public RaceSession Rehearsing { get; private set; }
         /// <summary>The circuit is on the screen, fitted between the controls.</summary>
         private bool OnCourse => Shown is GamePhase.Drawing or GamePhase.Preview or GamePhase.Ready or GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching or GamePhase.Paused;
+        /// <summary>Where a car of the race is drawn.</summary>
+        internal Vector3 CarAt(int car) => _scene.CarAt(car);
         /// <summary>Several people share this phone: the camera shows all their cars, and nobody zooms.</summary>
         private bool Sharing => Race.Session.Plan.Humans > 1;
         /// <summary>
@@ -558,7 +560,7 @@ namespace RoadsterRace.Runtime.UI
             Closed(wall);
             wall.RemoveFromHierarchy();
 
-            _rehearsedPage = new RacePage(session);
+            _rehearsedPage = new RacePage(session,circuit);
             _rehearsedPage.Open(this,_unseen,Frame());
             _unseen.Query().ForEach(element => element.pickingMode = PickingMode.Ignore);
             yield return null;
