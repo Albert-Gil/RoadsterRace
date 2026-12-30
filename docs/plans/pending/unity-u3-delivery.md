@@ -81,6 +81,7 @@ Widened by Q218 A (2026-12-23), so that every file U3 touches has one owner.
 **Named exception for the Unity role, in U3.3.14 only (Q284 A, 2026-12-29):** the call in `Runtime/UI/UiHost.cs` that hands the drawn line to the scene. No change of layout or look.
 **Named exception for the Unity role, in the turn of U3.3.7 only (Q292, 2026-12-29):** connections in `Runtime/UI/UiHost.cs` for the shared camera, the tutorial's freeze and the closed lap. No change of layout or look.
 **Named exception for Graphics, in the U3.3.19 turn only (Q293, 2026-12-29):** one test about picture sizes in `Tests/EditMode/VenueTests.cs`.
+**Named exceptions for UX/UI, in the turn of U3.3.4 only (Q297 A, 2026-12-29; Q298, 2026-12-30):** `Tests/PlayMode/` `MenuPlayTests.cs`, `RacePlayTests.cs`, `SoloRacePlayTests.cs`, `ModePlayTests.cs`, `UiPlay.cs` and (Q298) `RaceFrameAllocationPlayTests.cs`, and one line in `docs/HOP.md`.
 **Named exceptions for Graphics, in the U3.2.4 turn only (Q236 A), only to connect the new visuals:** `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/Newport/CourseView.cs` (sky), `Runtime/RoadsterRace.Runtime.asmdef` if post effects need it, and matching tests in `Tests/**`.
 The rest of `Core/**` is closed in U3. A fault found there returns to Netcode with its fixture ID.
 
@@ -325,7 +326,7 @@ This may take a second Graphics turn. The Q236 file exception covers one turn, s
 | U3.4.8 · Graphics | `venue-bake.mjs coastal-launch --check` fails although nothing that feeds it changed ([record](unity-u3-evidence.md#u328b15-and-14-both-memory-tests), OI-29): a driver warning stops it, and 8 of 11 pictures differ. Find out why the browser draws differently, and make the check repeatable on this PC. `unity/Tools/venue-bake.mjs`, `venue-bake.test.mjs` | The cause is named. `--check` passes three times in a row against the committed Newport files, which are not baked again. A planted change of one mesh, one colour and one picture still fails. A real page error still stops it. **A tolerance instead of equal files, or a new bake of Newport, needs the owner's yes first.** Not solved: U3.4.1 does not start, back to the PM |
 
 - **Checks:** the [automated gates](#automated-gates). U3.3.11 also runs `test_hybrid.py`. U3.4.8 runs the `pnpm` checks if it changes something they read.
-- **OI-28 and the background of `UiHost.Lay`** stay with UX/UI in U3.3.4; the workaround of `00d25319` stays until Unity removes it in U3.3.5.
+- **OI-28 and the background of `UiHost.Lay`** are done in U3.3.4 ([record](unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)); the workaround of `00d25319` stays until Unity removes it in U3.3.5.
 - **Skills:** `unity:using-unity`, `unity-cli`, `unity-pipeline`; Graphics also `craft-game-floors`.
 - **Independent review:** U3.4.5 covers all of them, with U3.3.1 to U3.3.3 and U3.3.12 to U3.3.15.
 
@@ -488,7 +489,7 @@ Calendar targets, not acceptance deadlines. Based on the 100 recent commits exam
 | 29 Dec | Session B recorded, U3.3.9 + .10 + .11 — **completed 29 Dec**; the owner's verdict on session B (Q282) — **given 29 Dec** | Actual: Claude Code Unity, Opus 5.6; owner |
 | 29 Dec | U3.3.16 stall test, U3.3.17 iPhone memory and long frames — **completed 29 Dec**; U3.4.8 bake check, U3.3.8 ghost car — **completed 29 Dec**; U3.4.1 Fleet and LAX — **completed 29 Dec**, pictures accepted (Q287) | Actual: Claude Code Unity and Graphics, Opus 5.6 |
 | 30–31 Dec | U3.3.18 closing crash and U3.3.7 modes connected, with U3.3.14 + .15; then U3.3.19 textures | Claude Opus 5.6 XHigh; U3.3.19 High |
-| 31 Dec – 1 Jan | U3.3.4 modes UI with U3.3.12 + .13 + .20, then U3.3.5 integration and IPA C | Claude Opus 5.6 XHigh; U3.3.5 High |
+| 31 Dec – 1 Jan | U3.3.4 modes UI with U3.3.12 + .13 + .20 — **implemented 30 Dec** ([record](unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)); then U3.3.5 integration and IPA C | Claude Opus 5.6 XHigh; U3.3.5 High |
 | 1–2 Jan | Owner session C, on the day of its build | Owner |
 | 2–3 Jan | U3.4.2 + U3.4.3 remaining seven venues | Claude Opus 5.6 XHigh |
 | 3–4 Jan | U3.4.4 circuit registry and sound; U3.4.5.a/.b reviews. **4 January is the end of the Q233 window** | Claude Opus 5.6 High; Codex Astra 6.3 High |

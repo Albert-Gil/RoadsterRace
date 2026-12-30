@@ -1260,3 +1260,99 @@ A car disappears in the frame of its last finish, not at the end of an earlier l
 | PlayMode, class `NewportPlayTests` only, without a graphics card | 8 of 8 |
 
 **Not run:** iPhone, iOS export, the full PlayMode run (last passed on `726aab07`; build C repeats it), stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks, because nothing they read changed.
+
+## U3.3.4, U3.3.12, U3.3.13 and U3.3.20 The screens of every mode
+
+2026-12-29 and 30, Claude Code (UX/UI), Editor on the owner's PC with the iOS build target, simulated touches. **No iPhone, no VoiceOver:** both in session C. Pictures: git-ignored `artifacts/ui-u334/` on the owner's PC.
+
+### .20 Seven menu pictures compressed (OI-33)
+
+`7b53b499`. **37.55 MiB before, 10.7 MiB after,** read from the import in the Editor. Only the `.meta` files changed.
+
+| Picture | Before | After |
+| --- | --- | --- |
+| Six `car-*.png`, 1440×720 | RGBA32 with smaller copies, 5.27 MiB each | 2048×1024, ASTC 5×5 with smaller copies, 1.71 MiB each |
+| `circuit-coastal-launch.jpg`, 1440×810 | RGBA32 with smaller copies, 5.93 MiB | Same size, ASTC 6×6 without smaller copies, 0.49 MiB |
+
+- **The blur of U3.3.19 does not matter here.** The cars are drawn from thumbnail to full width, so they need their smaller copies and are enlarged. The circuit is drawn near its own size; there an enlargement would show, so it does without the copies. Setup and garage before and after, largest and smallest iPhone, both ways up: no visible change (`u3320/`).
+- **For U3.4.4:** the nine other circuit pictures follow the circuit's rule. `MenuPictureTests` fails when a large picture is not compressed.
+
+### .12 Button sizes and .13 The choice of sectors
+
+- **.12, `1392a7b8`, Q295 A.** Thrust is 80 points instead of 73.6, Hop stays 66. THRUST and HOP are 17 points instead of 19, the words of the drawing rail 13 instead of 14. Menus are unchanged. On a phone 375 points high the pause button moves up, clear of the larger pad (`u3312/`).
+- **.13, `72ef5636`, Q294 A.** The choice stood alone at the far edge, and a finger on the course before it did nothing. Now **Sectors** is the red first button of the rail, where Race comes later, with **Whole lap** beside it. A touch on the course says "Choose Sectors or Whole lap first." The drawing of sectors itself is unchanged (`u3313/`).
+- The owner approved pictures of both before code. He judges them on the iPhone in session C.
+
+### OI-28 Two fingers on a menu
+
+`2b202286`. With several fingers on the screen UI Toolkit gives each the place of the last, so the click of the first is dropped. `Page.Touch` now follows every finger itself, from its own control to the release. Lists and text fields keep UI Toolkit's events. `ManyFingersPlayTests`: 0 of 5 before, 5 of 5 after, with up to eight presses at once. In the same commit `UiHost.Lay` clears its background when no page is open, so U3.3.5 can remove the workaround of `00d25319`.
+
+### .4 The screens
+
+`c68e1859`, `62ca9eb2`, `e6bb05da`, `95b445c9`, corrected in `dab04d4d` and `3286445a`, after the approved layouts of [UX-14](game-mode-consolidation.md#ux-14--screen-redesigns-owner-2026-12-12).
+
+| Mode | Path, walked by one test from Home to the result |
+| --- | --- |
+| Two to four people | Setup with a garage for each → stages → draw, "Lock in", "Pass to Maya" → "Take your corner" → race with a Thrust and a Hop pad in every corner → results, where all vote on what comes next |
+| Time Trial | Setup with the ghost on or off → stages → draw → race with the time of the lap and the best lap → all laps and what changed |
+| Tournament | Setup → stages with the strip of races → draw and race → points → next race → champions, also shared ones. "Take a pit stop?" before anybody leaves |
+| Saved tournament | Card on Home with progress, leader, Resume and Discard. Discarding or replacing it asks first, and the red answer keeps it. A tournament of an old version gets a notice |
+| Tutorial | Three stages → a card for each step → the player's line or an example → a race that stops twice, for Thrust and for Hop, where only that pad works → "You're ready to race." Nothing is stored |
+
+- **Layout:** every new screen on six iPhones, both ways up, normal and largest text, with names of 18 wide letters: nothing cut, covered or outside the safe area; every control 44 points or more with a spoken label of its own.
+- **For the first version (Q296 A):** a tournament is a Custom Tour of 2 to 12 races on Newport Island. Fleet and LAX can join in U3.3.5; Full Tour, order and cups follow with U3.4.4 and U3.5.2.
+- **Found by looking at the pictures, not by a test:** the example line of the tutorial was accepted but not drawn on the course; on a phone on its side the card for Hop covered the car. Both corrected; the first now has a test.
+- **Found by the full runs:**
+  - The drawing screen read the circuit a second time when a test opened it directly; six tests failed. Corrected in `dab04d4d`.
+  - **The Hop card could allocate in a race.** Unity's worker threads keep text buffers that grow with the longest text so far. The card has 144 letters, the text of the warm-up had 120: 5,184 bytes in one of six runs of the allocation test. The warm-up's text is longer now (`3286445a`), and the tutorial test compares it with every text of the race page. It failed before the change. The warm-up takes as long as before.
+- **Different from the mockups:** on the shortest phones on their side with four people, the two time plates stand side by side between the pads. "Take a pit stop?" stands over the page that is left.
+
+**Found for others, not changed:**
+
+1. **`Runtime/App/RaceView.cs`, line 48,** shows the line of player 1 also when several people race. The web hides all lines in Multiplayer.
+2. While everybody takes a corner, the web shows the cars on the grid, and at the start a number over each car. Unity has neither.
+3. `Game/Camera/ScreenArea.cs` still keeps 73.6 points free for the pads. Thrust now needs 80.
+4. `SaveFolder.Delete` throws when the folder does not exist; the tests work around it.
+
+### The allocation test and what a collection finds late
+
+Three of the five full PlayMode runs before `26d66762` failed in `RaceFrameAllocationPlayTests`, each time in another case, though **every measured race allocated 0 bytes**. The owner had it corrected before the push (Q298).
+
+**One cause: Unity's collector now and then finds dead objects only much later,** and the test did not allow for it.
+
+| Failure | What happened |
+| --- | --- |
+| "Elements of the apps before are still in memory" | The test goes from one app to the next and waited up to 100 collections for the pages of the last app. Mostly one is enough, now and then a hundred are not |
+| "Allocations on the finalizer thread", 9 found of 10 | Of the ten objects that the test plants, sometimes only nine are collected at once (2 of 5 races in one logged run). If the tenth dies while the profiler is off for reading, it was expected but could not be found |
+
+**It is not the new screens.** The same experiment with the code before this turn and after it, about eight minutes each:
+
+| Code | Changes of app | Three collections or more | Reached 100 |
+| --- | --- | --- | --- |
+| `c727555c`, before | 69 | 6 | 1 |
+| `3286445a`, after | 72 | 5 | 0 |
+
+No static field and no Unity object leads to such a page (2 to 3 million objects searched), and clearing the unused stack of the main and the worker threads did not free it. **What holds it is not known.** A phone has one app and never makes this change.
+
+**`26d66762`:** what 20 collections leave of an app before stays until the measured race is over, and only what died while the profiler was on is expected. The limit stays 0 bytes, and what the app itself leaves for a race still counts.
+
+| Shown | Result |
+| --- | --- |
+| Two new checks, before the correction | Failed with the messages of the two real failures; pass now |
+| The whole app before is held and let go in the middle of the race (local change) | 5 of 5 races pass with 0 bytes |
+| Closed pages are not kept in the race (local change, as for OI-27) | Fails in both cases, 6,616 and 7,144 bytes |
+
+The tools of the experiment are in git-ignored `artifacts/ui-u334/memory-hunt/`.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| PlayMode on `26d66762`, with the graphics card | 141 of 141 in 1,870 s; every measured race 0 bytes. In the Time Trial case 94 of 315 elements were left after 20 collections, the state that failed before |
+| PlayMode on `26d66762`, without it, as the export runs | 141 of 141 in 1,840 s; every measured race 0 bytes |
+| EditMode on `3286445a`, without it; nothing it reads changed since | 232 of 232 |
+| `git diff --check`, links in the changed records | Passed |
+
+**Before U3.3.5:** `export_ios.py` stops PlayMode after 1,800 s. The full run takes longer now.
+
+**Not run:** iPhone, VoiceOver and iOS export (build C and session C); stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks (nothing they read changed).

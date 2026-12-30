@@ -4,6 +4,13 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-29 (Q294 to Q297, in the UX/UI turn of U3.3.4, U3.3.12, U3.3.13 and U3.3.20; "approved, recommended for Q294 to Q297", with the plan of the turn and the pictures of U3.3.12 and U3.3.13; [what was done](pending/unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)).
+- **Q294 A** the choice between Sectors and Whole lap stands in the lower rail, where Race comes later.
+- **Q295 A** Thrust is 80 points, Hop stays 66, their labels are 17 points and the words of the drawing rail 13. Menus are unchanged.
+- **Q296 A** build C offers one kind of tournament: a Custom Tour of 2 to 12 races on Newport Island. San Diego Fleet and LAX can join in U3.3.5; Full Tour and cups come later.
+- **Q297 A** for this turn only, UX/UI may edit `MenuPlayTests.cs`, `RacePlayTests.cs`, `SoloRacePlayTests.cs`, `ModePlayTests.cs` and `UiPlay.cs` in `Tests/PlayMode/`, one line in `docs/HOP.md`, and the rows of OI-28 and OI-33 ([exception](pending/unity-u3-delivery.md#file-ownership-q200-a)).
+- **Q298** (2026-12-30, "fix first") the test that fails now and then is corrected before the push, not left to the Unity role as an open issue; for this UX/UI may also edit `Tests/PlayMode/RaceFrameAllocationPlayTests.cs` in this turn.
+
 Owner decision 2026-12-29 (**Q293**, in the Graphics turn of U3.3.19): Graphics may change one test of the Unity role, `PicturesKeepTheirDisplayValuesAndSize` in `Tests/EditMode/VenueTests.cs`. It demanded the baked size, but iOS compresses only powers of two. It now expects the next power of two and a compressed format ([record](pending/unity-u3-evidence.md#u3319-three-newport-textures-compressed-oi-33)).
 
 Owner decision 2026-12-29 (**Q292**, in the Unity turn of U3.3.18 and U3.3.7; "approved, including the UiHost.cs edits"): for this turn only, Unity may edit `Runtime/UI/UiHost.cs` to connect the shared camera, the tutorial's freeze and the closed lap, without a change of layout or look ([exception](pending/unity-u3-delivery.md#file-ownership-q200-a), [what was done](pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)). The gate of U3.3.7 had said to return to the PM for that file. Later in the turn he also approved the changes of three PlayMode test files in U3.3.18, which had been planned without code ("approved, including the test file changes").

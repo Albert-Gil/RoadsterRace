@@ -86,16 +86,23 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 | `Look.cs`, `Shapes.cs`, `Page.cs` | The design system: colours, type and sizes; slanted plates, bands and floors; buttons, choices, lists and headers. A new page extends `Page` |
 | `UiFrame.cs` | Screen, safe area, points and text size (1 to 1.35), with the rules for small phones |
 | `ScreenReader.cs` | VoiceOver, from the same items as the picture and the tests: every control is an `Item` with a spoken label |
-| `HomePage`, `SetupPage`, `GaragePage`, `SettingsPage`, `TouchTestPage`, `ErrorPage` | The menus |
-| `StagesPage`, `DrawingPage`, `RacePage`, `ResultsPage` | Stage screen; drawing, preview and ready; race display, pads and pause; results |
+| `HomePage`, `SetupPage`, `RacesPage`, `GaragePage`, `SettingsPage`, `TouchTestPage`, `ErrorPage` | The menus. Home holds the card of a saved tournament; `RacesPage` shows the races of a new one |
+| `StagesPage`, `DrawingPage`, `RacePage` | Stage screen of every mode; drawing and preview; race display, pads and pause |
+| `PassPage`, `ReadyPage` | For two to four people: "Pass to …" after each line, then everybody takes a corner |
+| `ResultsPage.cs`, `TourResultsPage.cs` | Results of a race, a Time Trial and the tutorial; points and champions of a tournament. Several people vote on what comes next |
+| `Coach.cs` | What the tutorial says, taken from the tested rules where it names seconds |
+| `Tours.cs` | Words and sums about a tournament that more than one page needs |
 | `DrawingTurn.cs`, `RaceCircuit.cs` | One driver's turn at the line; the circuit read beside the main thread |
 
 - **Racing frames create no garbage.** Texts that change come from the tables in `Words`; times use `Digits`, one label per digit. **Change no style during a race:** UI Toolkit copies memory for
   every changed colour, opacity or display. Change a text or redraw a `Shape` instead, as `RacePage` does. `RaceFrameAllocationPlayTests` names the culprit with its call stack.
-- **Touches.** Pads and drawing read touches by ID (`TouchInput`); only menus use UI Toolkit's own events.
+- **Touches.** Everything reads touches by ID (`TouchInput`): `Page.Touch` follows each finger from its own control to the release, because UI Toolkit drops a click when a second finger lands
+  elsewhere (OI-28). Only lists and text fields use UI Toolkit's own events. A new control needs an `Item` with a `Press`, not a click handler.
+- **No text on the race page may be longer than `LongText` in `UiHost.cs`,** or Unity's worker threads grow their buffers in a race. The tutorial test compares them.
+- **A spoken label is unique on its page.** The tests, the sounds and VoiceOver find a control by it.
 - **Colours.** Unity blends in linear light. Use `Look.Dark` and `Look.Light` for see-through black and white, or they look weaker than in the mockups.
 - **Pictures** come from `Art/UI/Source~/build.mjs` ([README](Assets/RoadsterRace/Art/UI/Source~/README.md)); rights in [ASSET_RIGHTS](../docs/ASSET_RIGHTS.md).
-- **Tests:** `MenuPlayTests` and `RacePlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
+- **Tests:** `MenuPlayTests`, `RacePlayTests`, `ModeScreenPlayTests` (every mode from Home to its result) and `ManyFingersPlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
 
 ### How Solo Race is connected (U3.2.7)
 

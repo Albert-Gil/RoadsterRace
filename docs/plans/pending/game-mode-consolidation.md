@@ -93,13 +93,13 @@ The two-browser lobby check passed in 375 × 667 portrait and 667 × 375 landsca
 | ID | Screen | Status |
 | --- | --- | --- |
 | UX-14.1 | Home (key art, mode buttons, Settings gear) | **layout approved 2026-12-24 (Q245)**, [spec](#ux-141-home-approved-layout); built in U3.2.5 |
-| UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247), with the garage of UX-14.6 as its driver page (Q251)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, other modes in U3.3.4 and U3.4.4 |
-| UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); single race built in U3.2.6, tournament in U3.3.4 |
+| UX-14.2 | Race setup (numbered sections, circuit cards) | **layout approved 2026-12-24 (Q247), with the garage of UX-14.6 as its driver page (Q251)**, [spec](#ux-142-race-setup-approved-layout); Solo built in U3.2.5, the other modes in U3.3.4 (2026-12-30), circuits in U3.4.4 |
+| UX-14.3 | Results (single race and tournament) | **layout approved 2026-12-24 (Q248)**, [spec](#ux-143-results-approved-layout); built in U3.2.6 and, for tournaments, Time Trial and votes, U3.3.4 (2026-12-30) |
 | UX-14.4 | Online lobbies (Private Race and Speed Cup) | deferred until after U6, Unity only |
 | UX-14.5 | [The whole app: menu structure, style and every screen](#ux-145-redesign-of-the-whole-app-q249) | **not chosen** (Q251, 2026-12-24); kept as a record and for its [research](ux-14-layouts/redesign/RESEARCH.md) |
 | UX-14.6 | [The combined design: approved look, new structure](#ux-146-the-combined-design-q250) | **not chosen** (Q251, 2026-12-24), except its garage, which is now part of UX-14.2 |
 | UX-14.7 | [Home once the tutorial starts by itself](#ux-147-home-once-the-tutorial-starts-by-itself-deferred) | deferred; the owner's idea for later (Q251) |
-| UX-14.8 | [The stages of a race](#ux-148-the-stages-of-a-race) | **approved 2026-12-24 (Q252, Q253)**; Solo built in U3.2.6, the rest in U3.3.4 |
+| UX-14.8 | [The stages of a race](#ux-148-the-stages-of-a-race) | **approved 2026-12-24 (Q252, Q253)**; Solo built in U3.2.6, the rest in U3.3.4 (2026-12-30) |
 
 **Layout turn (Q243; UX/UI, no code).** It does not depend on the UI framework, so it need not wait for iPhone session A.
 
@@ -294,7 +294,7 @@ Shown to the owner on a private page (owner only): https://claude.ai/artifact/J5
 - **Pictures:** only the circuit's outline and the car pictures in the drivers' paints, so nothing new is needed per circuit. The colours of the example line come from the bends of the outline; they are not a suggested line.
 - **Exception to a rule, from Q252:** `AGENTS.md` keeps explanatory copy in the Tutorial only and bans drawing instructions. This screen names the stages with one line each. Drawing, preview, countdown and racing stay free of it.
 - **Spoken:** "Stage 1 of 2: Draw your line. One lap. Your finger sets the pace."; on the small bar "Stage 2 of 3: Corners, now".
-- **Built in:** Solo in U3.2.6; Time Trial, friends and tournaments in U3.3.4.
+- **Built in:** Solo in U3.2.6; Time Trial, friends, tournaments and the tutorial in U3.3.4. The tutorial opens with the same screen: Draw a line, Thrust, Hop. It waits for a tap on "Start tutorial".
 - **Checked** (this PC's Chrome only): all screens together, 852 combinations of screen, iPhone, direction and text size; Start from seven kinds of race with its exact target, the 3 seconds, skipping them and going back; the pictures looked at for all ten circuits, twelve races and an 18-letter name.
 
 ##### UX-14.7 Home once the tutorial starts by itself (deferred)
