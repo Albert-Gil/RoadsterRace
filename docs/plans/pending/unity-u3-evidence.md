@@ -1351,7 +1351,7 @@ The tools of the experiment are in git-ignored `artifacts/ui-u334/memory-hunt/`.
 | PlayMode on `26d66762`, with the graphics card | 141 of 141 in 1,870 s; every measured race 0 bytes. In the Time Trial case 94 of 315 elements were left after 20 collections, the state that failed before |
 | PlayMode on `26d66762`, without it, as the export runs | 141 of 141 in 1,840 s; every measured race 0 bytes |
 | EditMode on `3286445a`, without it; nothing it reads changed since | 232 of 232 |
-| `git diff --check`, links in the changed records | Passed |
+| `git diff --check` (apart from the spaces that Unity writes in `.meta` files), links in the changed records | Passed |
 
 **Before U3.3.5:** `export_ios.py` stops PlayMode after 1,800 s. The full run takes longer now.
 
