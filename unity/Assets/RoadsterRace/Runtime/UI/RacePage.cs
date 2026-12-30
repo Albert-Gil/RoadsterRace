@@ -6,6 +6,7 @@ using RoadsterRace.Core.Simulation;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.TimeTrial;
+using RoadsterRace.Game.Tutorial;
 using RoadsterRace.Runtime.App;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -188,6 +189,14 @@ namespace RoadsterRace.Runtime.UI
         private readonly float[] _touched = Enumerable.Repeat(-9f,Seats.Most*2).ToArray();
         private readonly Action<Ability>[] _heard;
         private Digits _time, _noteTime, _best;
+        // The tutorial's card, and what it says now.
+        private VisualElement _cardRow;
+        private Shape _card;
+        private Label _title, _body, _action;
+        private Coach _coach;
+        private Ability? _asked;
+        private string _after;
+        private float _afterUntil;
         private Label _lap, _third, _noteName, _note, _count, _under;
         private (PadView Thrust, PadView Hop)[] _pads = Array.Empty<(PadView, PadView)>();
         private int[] _ranks;
@@ -209,6 +218,7 @@ namespace RoadsterRace.Runtime.UI
         private readonly RaceSession _rehearsed;
         private RaceSession Session => _rehearsed ?? App.Race.Session;
         private int People => Session.Plan.Humans;
+        private TutorialRun Lesson => _rehearsed == null ? App.Race.Lesson : null;
         private TimeTrialRun Trial => _rehearsed == null ? App.Race.Trial : null;
         /// <summary>
         /// The time for eye and ear: it stops when a single player finishes, although others still race. In a Time Trial it is the time of
@@ -289,8 +299,12 @@ namespace RoadsterRace.Runtime.UI
             _note = Write(_noteBox,"",Look.Body);
             _noteBox.Add(_noteTime = new Digits(18,false));
 
+            _coach = null;
+            _card = null;
+            if (Lesson != null) Card(land);
             _countBox = Box(Safe);
-            _countBox.Place(0,0,0,0);
+            // Below the tutorial's card.
+            _countBox.Place(0,Lesson != null && !_resumed ? F.Grown(land ? 110 : 150,1.2f) : 0,0,0);
             _countBox.Centred();
             // The web's starting lights: one more every second.
             _countBox.Add(_lights = new Shape((pen,r) =>
@@ -323,6 +337,48 @@ namespace RoadsterRace.Runtime.UI
             Update();
         }
 
+        /// <summary>Above the course, between the times and the pads. Its texts change during the race, its styles do not: see TwoTone.</summary>
+        private void Card(bool land)
+        {
+            float most = F.Short ? 1.12f : 1.25f;
+            _cardRow = Box(Safe,true);
+            _cardRow.Place(land ? 122 : 0,land ? 0 : 56,land ? 14 : 0,null);
+            _cardRow.style.justifyContent = Justify.Center;
+            _cardRow.Add(_card = new Shape((pen,r) => { if (_coach != null) Draw.Rounded(pen,r,6,Look.Dark(.88f)); }));
+            _card.style.maxWidth = 470;
+            _card.style.flexShrink = 1;
+            _card.Padded(12,16);
+            _title = Display(_card,"",F.Grown(26,most));
+            _body = Paragraph(_card,"",F.Grown(15,most)/F.Text);
+            _body.style.marginTop = 4;
+            _action = Write(_card,"",F.Grown(17,most),Look.Gold);
+            Item(UiKind.Text,_card,"Coach",null,() => _coach?.Spoken ?? "Nothing now");
+        }
+
+        /// <summary>The card for this moment, and for a while a word about the ability that was just used.</summary>
+        private void Teach(bool counting)
+        {
+            var awaiting = Lesson.Awaiting;
+            if (_asked.HasValue && !awaiting.HasValue)
+            {
+                _after = _asked == Ability.Thrust ? Coach.AfterThrust : Coach.AfterHop;
+                _afterUntil = Time.unscaledTime+3;
+                if (ScreenReader.On) ScreenReader.Say(_after);
+            }
+            _asked = awaiting;
+            if (awaiting.HasValue) _afterUntil = 0;
+            var coach = counting ? _resumed ? null : Coach.Start : awaiting.HasValue ? Coach.For(awaiting.Value) : null;
+            if (coach == _coach) return;
+            _coach = coach;
+            _title.text = coach?.Title ?? "";
+            _body.text = coach?.Body ?? "";
+            _action.text = coach?.Action ?? "";
+            _card.MarkDirtyRepaint();
+            // On a phone on its side the car waits for Hop at the top of the course. The race stands still now, so a style may change.
+            if (coach == Coach.Hop && F.Landscape) { _cardRow.style.top = StyleKeyword.Auto; _cardRow.Place(122,null,104,0); }
+            if (coach != null && ScreenReader.On) ScreenReader.Say(coach.Spoken);
+        }
+
         private void Pad(PadView view, int seat, Ability ability)
         {
             View.Add(view);
@@ -335,7 +391,7 @@ namespace RoadsterRace.Runtime.UI
             {
                 // iOS may report a thumb on the pad as an activation too.
                 if (Time.unscaledTime-_touched[seat*2+(int)ability] > Lately) App.Race.Press(seat,ability);
-            },() => State(seat,ability,out _),null,() => App.Phase == GamePhase.Racing && !Session.Race.Cars[seat].State.Finished);
+            },() => State(seat,ability,out _),null,() => (App.Phase == GamePhase.Racing || App.Phase == GamePhase.Coaching && Lesson?.Awaiting == ability) && !Session.Race.Cars[seat].State.Finished);
         }
 
         private void Plate(Painter2D pen, Rect r, float dark)
@@ -418,6 +474,8 @@ namespace RoadsterRace.Runtime.UI
             double left = (thrust ? state.ThrustReadyAt : state.HopReadyAt)-state.Time;
             ready = false;
             if (state.Finished) return "Done";
+            // While the tutorial waits, only the pad it asks for works.
+            if (Lesson?.Awaiting is Ability asked && asked != ability) return "Wait";
             if (state.RecoveryWaiting || state.Time < state.RecoveringUntil) return "Wait";
             if (left > .001) return Words.Left(left);
             if (!thrust && state.Movement == "airborne") return "Air";
@@ -463,9 +521,10 @@ namespace RoadsterRace.Runtime.UI
                 _lights.MarkDirtyRepaint();
                 _plate.MarkDirtyRepaint();
             }
+            if (Lesson != null) Teach(counting);
             double ghost = counting ? 0 : session.Race.GhostStartRemaining;
             var notices = App.Notices;
-            string note = notices.Text ?? (ghost > 0 ? Words.Ghost(ghost) : null), name = notices.Name ?? "";
+            string note = notices.Text ?? (Time.unscaledTime < _afterUntil ? _after : ghost > 0 ? Words.Ghost(ghost) : null), name = notices.Name ?? "";
             if (!ReferenceEquals(note,_noted) || !ReferenceEquals(name,_noteName.text))
             {
                 _note.text = note ?? "";

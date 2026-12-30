@@ -13,7 +13,8 @@ const ARTS = ['thruster-hop', 'drivers-grid', 'door-to-door', 'water-jump', 'can
 const ICONS = ['home', 'gear', 'go', 'back', 'close', 'restart', 'draw', 'undo', 'warn', 'sound', 'helmet', 'people', 'watch', 'setup', 'up', 'pause', 'flag'];
 const stroke = { go: 2.5, up: 2.6, check: 3 };
 const extra = { check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>', lap: '<ellipse cx="12" cy="12.5" rx="9" ry="6.5"/><path d="M12 3v6"/>',
-  less: '<path d="M5 12h14"/>', more: '<path d="M5 12h14M12 5v14"/>', higher: '<path d="m6 14 6-6 6 6"/>', lower: '<path d="m6 10 6 6 6-6"/>' };
+  less: '<path d="M5 12h14"/>', more: '<path d="M5 12h14M12 5v14"/>', higher: '<path d="m6 14 6-6 6 6"/>', lower: '<path d="m6 10 6 6 6-6"/>',
+  example: '<path d="M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V16h5v-.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z"/>' };
 
 const browser = await chromium.launch({ channel: 'chrome' });
 try {

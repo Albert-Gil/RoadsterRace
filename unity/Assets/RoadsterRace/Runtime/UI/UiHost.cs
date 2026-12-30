@@ -12,6 +12,7 @@ using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Saves;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.Tournaments;
+using RoadsterRace.Game.Tutorial;
 using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.Cameras;
 using RoadsterRace.Runtime.Diagnostics;
@@ -305,13 +306,13 @@ namespace RoadsterRace.Runtime.UI
                 // Their questions stand on the page that asks them.
                 GamePhase.Welcome or GamePhase.TourResume => new HomePage(),
                 GamePhase.Setup or GamePhase.TourReplace => new SetupPage(),
-                GamePhase.TourIntro => new StagesPage(),
+                GamePhase.TourIntro or GamePhase.TutorialIntro => new StagesPage(),
                 GamePhase.Drawing or GamePhase.Preview => new DrawingPage(),
                 GamePhase.Handoff => new PassPage(),
                 GamePhase.Ready => new ReadyPage(),
                 GamePhase.Countdown or GamePhase.Racing or GamePhase.Coaching => new RacePage(),
                 GamePhase.Paused => new PausedPage(),
-                GamePhase.Results => Race.Tour.Active != null ? new TourResultsPage() : Race.Trial != null ? new TrialResultsPage() : new RaceResultsPage(),
+                GamePhase.Results => Race.Tour.Active != null ? new TourResultsPage() : Race.Lesson != null ? new TutorialDonePage() : Race.Trial != null ? new TrialResultsPage() : new RaceResultsPage(),
                 GamePhase.Error => new ErrorPage(),
                 _ => null,
             },
@@ -602,11 +603,11 @@ namespace RoadsterRace.Runtime.UI
             if (Drawing == null || !(Shown is GamePhase.Drawing or GamePhase.Preview)) return;
             Drawing.Update();
             // An accepted lap shows the step that closes it (OI-32), and an undo takes it away again.
-            int revision = (Drawing.Session.Turn*100003+Drawing.Session.Revision)*2+(Drawing.Session.Closing.HasValue ? 1 : 0);
+            int revision = (Drawing.Session.Turn*100003+Drawing.Session.Revision)*2+(Drawing.Session.Closing.HasValue || Drawing.Line != Drawing.Session.Shown ? 1 : 0);
             if (revision == _drawn) return;
             _drawn = revision;
             Drawing.Session.Dirty = false;
-            if (_scene.DrawLine(Drawing.Session.Shown,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
+            if (_scene.DrawLine(Drawing.Line,p => CourseCamera.ToUnity(Circuit.Camera.Surface.Place(p))))
                 DiagnosticsRecorder.Instance?.InkLatency.InkUpdated(Time.realtimeSinceStartupAsDouble);
         }
 
@@ -745,7 +746,7 @@ namespace RoadsterRace.Runtime.UI
             if (Circuit == null) return;
             var frame = Frame();
             if (Circuit.Camera.View == null) Fit(Circuit,frame);
-            int sectors = DrawingSectors.Count(Venue.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),false);
+            int sectors = DrawingSectors.Count(Venue.Sectors,Settings.Race.DrawingMode,DrawingSectors.PhoneSized(true,frame.Width,frame.Height),Mode == GameMode.Tutorial);
             var turn = Drawing = new DrawingTurn(Circuit,Race,sectors,() => Calm);
             turn.Changed += () => { if (Drawing == turn && Page is DrawingPage) Lay(); };
             turn.Accepted += () => _flow.Go(GamePhase.Preview);
@@ -799,7 +800,7 @@ namespace RoadsterRace.Runtime.UI
 
         private void Begin()
         {
-            Race.Start(Turns.Race(Circuit.Track,Settings.Race.Laps,Mode,Settings.Difficulty,_seed,Race.Tour.Active),Mode);
+            Race.Start(Mode == GameMode.Tutorial ? TutorialRun.Race(Circuit.Track,Turns.Lines[0]) : Turns.Race(Circuit.Track,Settings.Race.Laps,Mode,Settings.Difficulty,_seed,Race.Tour.Active),Mode);
             Refresh();
         }
 
@@ -812,8 +813,8 @@ namespace RoadsterRace.Runtime.UI
         {
             // The race's own sounds follow, or silence.
             "Pause race" or "Resume" or "Race this line" or "Sound" => SoundCue.None,
-            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" or "Back" or "Keep it" or "Save and exit" or "Leave tournament" => SoundCue.UiBack,
-            "Start" or "Start tournament" or "Resume tournament" or "Draw now" or "Restart with the same lines" or "Keep playing" or "Race tournament again" => SoundCue.UiConfirm,
+            "Home" or "Race setup" or "Start again" or "New lines" or "Draw new lines" or "Back" or "Keep it" or "Save and exit" or "Leave tournament" or "Leave tutorial" => SoundCue.UiBack,
+            "Start" or "Start tournament" or "Resume tournament" or "Draw now" or "Restart with the same lines" or "Keep playing" or "Race tournament again" or "Start tutorial" or "Try the tutorial again" => SoundCue.UiConfirm,
             _ => SoundCue.UiSelect,
         };
 

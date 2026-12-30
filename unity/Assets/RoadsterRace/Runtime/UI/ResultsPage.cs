@@ -254,14 +254,16 @@ namespace RoadsterRace.Runtime.UI
             float high = F.Short ? 54 : Look.Main;
             Func<bool> free = () => !App.Race.Preparing;
             var plate = Plate(next,text,spoken,press,high,F.Grown(F.Short || F.Width < 400 ? 19 : 22,1.08f),true,icon,null,free);
-            plate.style.width = Length.Percent(43);
+            // A long name of the red button needs more of the row.
+            bool longer = main.Length > 8;
+            plate.style.width = Length.Percent(longer ? 36 : 43);
             plate.style.flexShrink = 0;
             plate.style.paddingRight = 14;
             var label = plate.Q<Label>();
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.height = StyleKeyword.Auto;
             label.style.flexShrink = 1;
-            var red = Main(next,main,mainSpoken,go,high,F.Grown(F.Short ? 28 : 32,1.08f),free);
+            var red = Main(next,main,mainSpoken,go,high,longer ? Mathf.Min(F.Grown(F.Short ? 28 : 32,1.08f),F.Landscape ? 30 : F.Width*.074f) : F.Grown(F.Short ? 28 : 32,1.08f),free);
             red.Fill();
             red.style.marginLeft = -9;
         }
@@ -430,5 +432,29 @@ namespace RoadsterRace.Runtime.UI
 
         protected override void Next(VisualElement parent) =>
             Again(parent,"draw","Draw new lines","Draw new lines",App.BeginDrawing,"Restart","Restart with the same lines",App.RestartRace);
+    }
+
+    /// <summary>The end of the tutorial: the player knows enough for a race.</summary>
+    public sealed class TutorialDonePage : ResultsPage
+    {
+        protected override string Title => "Tutorial";
+        protected override string Over => App.Venue.Name + " · " + Words.Laps(App.Race.Session.Plan.Laps);
+
+        protected override void Winner(VisualElement parent) =>
+            Hero(parent,App.Racers,"You’re ready to race.",App.Racers[0].Name + " · your lap",Words.Time(App.Race.Session.Race.Cars[0].State.LapTimes[0]));
+
+        protected override void Table(VisualElement parent)
+        {
+            var words = Paragraph(parent,Coach.Done,F.Short ? 15 : 17,Look.Soft);
+            words.style.flexShrink = 0;
+            // It leads to the buttons.
+            words.style.marginTop = StyleKeyword.Auto;
+            words.style.marginBottom = 14;
+            words.style.paddingTop = 8;
+            Item(UiKind.Text,words,Coach.Done);
+        }
+
+        protected override void Next(VisualElement parent) =>
+            Again(parent,"restart","Try again","Try the tutorial again",App.OpenTutorial,"Solo Race","Solo Race",() => App.GoSetup(GameMode.SoloRace));
     }
 }

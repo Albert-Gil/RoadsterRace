@@ -5,6 +5,7 @@ using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Core.Vehicle;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Session;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -21,6 +22,7 @@ namespace RoadsterRace.Runtime.UI
         private string _shown;
         private bool Preview => App.Shown == GamePhase.Preview;
         private DrawingTurn Turn => App.Drawing;
+        private bool Learning => App.Mode == GameMode.Tutorial;
 
         public override string Name => Preview ? "preview" : "drawing";
         public override bool Covers => false;
@@ -47,6 +49,8 @@ namespace RoadsterRace.Runtime.UI
             }
             Tell();
 
+            if (Learning && _shown == null && Turn != null && !Turn.Checking && !Turn.Session.Pointer.HasValue) Card(Preview ? Coach.Preview : Coach.Draw);
+
             var rail = Box(Safe,!land,8);
             if (land) rail.Place(null,0,0,0); else rail.Place(0,null,0,0);
             rail.Centred();
@@ -65,9 +69,10 @@ namespace RoadsterRace.Runtime.UI
             {
                 bool several = App.Turns.Humans > 1;
                 if (Preview) Tool(tools,"flag",several ? "Lock in" : "Race",several ? "Lock in my line" : "Race this line",App.RaceThisLine,true,() => Turn != null && !App.Race.Preparing);
+                if (Learning && !Preview) Tool(tools,"example","Example","Show an example line",Turn == null ? (Action)null : Turn.Example,false,() => Turn != null && !Turn.Checking,60);
                 Tool(tools,"restart","Redraw",Preview ? "Redraw" : "Start again",App.BeginDrawing);
             }
-            if (App.AsksBeforeLeaving) Tool(tools,"home","Exit","Leave tournament",App.GoHome);
+            if (App.AsksBeforeLeaving || Learning) Tool(tools,"home","Exit",Learning ? "Leave tutorial" : "Leave tournament",App.GoHome);
             else
             {
                 Tool(tools,"setup","Setup","Race setup",App.GoSetup);
@@ -90,6 +95,19 @@ namespace RoadsterRace.Runtime.UI
             if (!view.Value.Continuing) return;
             Tool(sectors,"restart","Retry","Restart this sector",() => App.Edit(t => t.Redraw(t.Session.SectorIndex)),false,resting,62);
             if (view.Value.CanUndo) Tool(sectors,"undo","Undo","Undo the last stroke",() => App.Edit(t => t.Undo()),false,resting,62);
+        }
+
+        /// <summary>What to do now, in the place of the messages. It goes when the finger lands, so it never covers a line being drawn.</summary>
+        private void Card(Coach coach)
+        {
+            float most = F.Short ? 1.15f : 1.25f;
+            _notice.style.backgroundColor = Look.Dark(.88f);
+            _notice.Border(0,Color.clear,6);
+            _notice.Padded(12,14);
+            Display(_notice,coach.Title,F.Grown(26,most));
+            var body = Paragraph(_notice,coach.Body,F.Grown(15,most)/F.Text);
+            body.style.marginTop = 4;
+            Item(UiKind.Text,_notice,coach.Spoken);
         }
 
         private VisualElement Tools(VisualElement parent, bool across)

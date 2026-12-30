@@ -13,6 +13,7 @@ using RoadsterRace.Game.Saves;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.Tournaments;
 using RoadsterRace.Runtime;
+using RoadsterRace.Runtime.App;
 using RoadsterRace.Runtime.UI;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -586,6 +587,115 @@ namespace RoadsterRace.Tests.PlayMode
                     yield return Go(GamePhase.Welcome);
                 }
             }
+            Report(problems);
+        }
+
+        // ---- The tutorial
+
+        /// <summary>One guided lap: a card for every step, and a race that stops until the ability it asks for is used.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator TheTutorialTeachesDrawingThrustAndHop()
+        {
+            Ui.Settings.Race.Drivers[0].Name = Names[0];
+            Ui.Settings.Race.Laps = 5;
+            yield return Tap(Lesson);
+            Assert.AreEqual((GamePhase.TutorialIntro,"stages"),(App.Flow.Current,Ui.Page.Name));
+            Say("Tutorial, Newport Island · 1 lap","Home");
+            CollectionAssert.AreEqual(new[] { "Draw a line","Thrust","Hop" },Labels.Where(l => l.StartsWith("Stage ")).Select(l => l.Split(':')[1].Split('.')[0].Trim()));
+            yield return Tap("Start tutorial");
+            yield return Until(() => Ui.Drawing != null,"the circuit is read");
+            yield return Frames(2);
+            bool Card(string title) => Labels.Any(l => l.StartsWith(title));
+            Assert.IsTrue(Card("Draw one lap."));
+            Assert.IsFalse(Has("Home") || Has("Race setup") || Has("Start sector 1"),"one way out, and one stroke");
+            Say("Leave tutorial");
+            yield return Draw(1,.3f,false);
+            Assert.IsFalse(Card("Draw one lap."),"nothing covers the course while the finger draws");
+            Touch(1,UnityEngine.InputSystem.TouchPhase.Canceled,Vector2.zero);
+            yield return Frames(2);
+            yield return Tap("Show an example line");
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the example becomes the player's line");
+            yield return Frames(2);
+            var scene = (TestScene)typeof(UiHost).GetField("_scene",System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(Ui);
+            Assert.Greater(scene.Touches.Ink.Count,50,"the example is on the course");
+            yield return Tap("Redraw");
+            Assert.AreEqual((GamePhase.Drawing,0),(App.Flow.Current,scene.Touches.Ink.Count),"and Redraw takes it away");
+            Assert.IsTrue(Card("Draw one lap."));
+            yield return Tap("Show an example line");
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the example once more");
+            yield return Frames(2);
+            Assert.IsTrue(Card("Your line is ready."));
+            yield return Tap("Race this line");
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            yield return Frames(2);
+            StringAssert.StartsWith("Hands off the wheel.",Item("Coach").Value());
+
+            foreach (var (asked,other) in new[] { ("Thrust","Hop"),("Hop","Thrust") })
+            {
+                yield return Until(() => App.Flow.Current == GamePhase.Racing,"it runs");
+                yield return Frames(2);
+                Assert.AreEqual("Nothing now",Item("Coach").Value());
+                for (int i = 0; i < 3000 && App.Flow.Current == GamePhase.Racing; i++) App.Race.Update(1/60.0);
+                Assert.AreEqual(GamePhase.Coaching,App.Flow.Current);
+                yield return Frames(2);
+                StringAssert.StartsWith(asked + ".",Item("Coach").Value());
+                StringAssert.EndsWith("Tap " + asked.ToUpperInvariant() + " now.",Item("Coach").Value());
+                Assert.AreEqual((true,false),(Item(asked).IsEnabled,Item(other).IsEnabled));
+                yield return Tap(other);
+                Assert.AreEqual(GamePhase.Coaching,App.Flow.Current,"the other one does nothing");
+                yield return Tap(asked);
+                Assert.AreEqual(GamePhase.Racing,App.Flow.Current);
+            }
+            Assert.AreEqual(1,App.Race.Session.Plan.Laps,"one lap, whatever race setup says");
+            yield return RaceOn();
+            Say("You’re ready to race.","Home","Try the tutorial again");
+            Assert.AreEqual(Words.Time(App.Race.Session.Race.Cars[0].State.LapTimes[0]),Item("Alber · your lap").Value());
+            Assert.IsFalse(Directory.Exists(_folder) && Directory.GetFiles(_folder).Any(f => Path.GetFileName(f).StartsWith("lap")),"it is no record");
+            yield return Tap("Try the tutorial again");
+            Assert.AreEqual(GamePhase.TutorialIntro,App.Flow.Current);
+            yield return Go(GamePhase.Drawing);
+            yield return Until(() => Ui.Drawing != null,"the circuit is read");
+            yield return Tap("Leave tutorial");
+            Assert.AreEqual("home",Ui.Page.Name,"nothing is lost, so nothing is asked");
+            Assert.AreEqual(5,Ui.Settings.Race.Laps);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator EveryStepOfTheTutorialFitsOnEveryIPhone()
+        {
+            var problems = new List<string>();
+            Ui.Settings.Race.Drivers[0].Name = LongName;
+            yield return Tap(Lesson);
+            yield return ReaderOn();
+            yield return CheckLayout(problems);
+            CheckReader();
+            yield return Tap("Start tutorial");
+            yield return Until(() => Ui.Drawing != null,"the circuit is read");
+            yield return CheckLayout(problems);
+            CheckReader();
+            Ui.Drawing.Example();
+            yield return Until(() => App.Flow.Current == GamePhase.Preview,"the example becomes the player's line");
+            yield return CheckLayout(problems);
+            Ui.RaceThisLine();
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            Time.captureDeltaTime = .001f;
+            yield return CheckLayout(problems);
+            Time.captureDeltaTime = 0;
+            foreach (var ability in new[] { Core.Host.Ability.Thrust,Core.Host.Ability.Hop })
+            {
+                if (App.Flow.Current == GamePhase.Paused) App.Race.Resume();
+                for (int i = 0; i < 3000 && App.Flow.Current != GamePhase.Coaching; i++) App.Race.Update(1/60.0);
+                Assert.AreEqual(ability,App.Race.Lesson.Awaiting);
+                yield return CheckLayout(problems);
+                CheckReader();
+                if (App.Flow.Current == GamePhase.Paused) App.Race.Resume();
+                for (int i = 0; i < 300 && App.Flow.Current != GamePhase.Coaching; i++) App.Race.Update(1/60.0);
+                App.Race.Press(0,ability);
+                yield return null;
+            }
+            yield return RaceOn();
+            yield return CheckLayout(problems);
+            CheckReader();
             Report(problems);
         }
     }

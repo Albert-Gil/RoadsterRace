@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Session;
 using RoadsterRace.Game.Tournaments;
+using RoadsterRace.Game.Tutorial;
 using UnityEngine;
 using UnityEngine.UIElements;
 using Phase = UnityEngine.InputSystem.TouchPhase;
@@ -508,7 +510,7 @@ namespace RoadsterRace.Runtime.UI
         }
 
         /// <summary>The band of the screens between race setup and the race.</summary>
-        internal VisualElement RaceBand(VisualElement head, Action back = null) => Band(head,App.ModeName,App.Venue.Name + " · " + Words.Laps(App.Settings.Race.Laps),back);
+        internal VisualElement RaceBand(VisualElement head, Action back = null) => Band(head,App.ModeName,App.Venue.Name + " · " + Words.Laps(App.Mode == GameMode.Tutorial ? TutorialRun.Laps : App.Settings.Race.Laps),back);
 
         /// <summary>A row of header buttons and a band.</summary>
         protected VisualElement Head(VisualElement parent)

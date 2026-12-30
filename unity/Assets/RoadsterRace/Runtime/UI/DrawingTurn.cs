@@ -26,10 +26,13 @@ namespace RoadsterRace.Runtime.UI
         private readonly List<(int Sample, double X, double Y)> _near = new List<(int, double, double)>();
         private CompileRequest _request;
         private Task<RouteResult> _reply;
+        private IReadOnlyList<DrawSample> _example;
         private double _progress;
         private static int _turns;
 
         public DrawingSession Session { get; private set; }
+        /// <summary>The line to show on the course: what the finger drew, or the example.</summary>
+        public IReadOnlyList<DrawSample> Line => _example ?? Session.Shown;
         /// <summary>The accepted line, or null.</summary>
         public CompiledRoute Route { get; private set; }
         /// <summary>What the player has to know: why a line failed, or what will happen on it. Null for nothing.</summary>
@@ -147,7 +150,8 @@ namespace RoadsterRace.Runtime.UI
             if (Route != null || Checking) return;
             Session.Cancel();
             _request = null;
-            _reply = _race.Compile(_circuit.Track,_circuit.Example);
+            _example = _circuit.Example;
+            _reply = _race.Compile(_circuit.Track,_example);
             Tell(null);
         }
 

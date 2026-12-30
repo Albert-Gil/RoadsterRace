@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using RoadsterRace.Core.Host;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.Tournaments;
 using UnityEngine;
@@ -27,7 +28,8 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>The tournament whose next race this is, or null.</summary>
         private Tournament Tour => App.Race.Tour.Active;
         private bool Clock => App.Mode == GameMode.TimeTrial;
-        private bool Waits => ScreenReader.On || Friends || Tour != null;
+        private bool Learning => App.Mode == GameMode.Tutorial;
+        private bool Waits => ScreenReader.On || Friends || Learning || Tour != null;
 
         private readonly struct Stage
         {
@@ -40,7 +42,9 @@ namespace RoadsterRace.Runtime.UI
             if (_opened < 0) _opened = Time.unscaledTime;
             _steps.Clear();
             string laps = Words.Laps(App.Settings.Race.Laps);
-            var stages = Friends
+            var stages = Learning
+                ? new[] { new Stage("Draw a line","Your finger sets the pace."), new Stage("Thrust","A burst of speed."), new Stage("Hop","A leap over a rival.") }
+                : Friends
                 ? new[] { new Stage("Draw your lines","One at a time, " + App.Racers[0].Name + " first."), new Stage("Take your corner","One corner for each driver."), new Stage("Race",laps + ", all together.") }
                 : new[] { new Stage("Draw your line","One lap. Your finger sets the pace."), Clock ? new Stage("Race the clock",laps + ". The fastest one counts.") : new Stage("Race",laps + " against three CPU drivers.") };
             int count = stages.Length;
@@ -68,12 +72,13 @@ namespace RoadsterRace.Runtime.UI
             else if (count > 2) { _lap.Place(null,extra,8,44); _lap.style.width = wide*.38f; }
             else { _lap.Place(null,extra+8,8,F.Short ? 132 : 126); _lap.style.width = wide*.88f; }
             if (Friends) Corners(fields[1],text);
-            Grid(fields[count-1],cut);
+            if (Learning) { Button(fields[1],text,Ability.Thrust); Button(fields[2],text,Ability.Hop); }
+            else Grid(fields[count-1],cut);
             // The left end of the floor reaches past the slanted edge.
             if (F.Landscape) for (int i = count-2; i >= 0; i--) fields[i].BringToFront();
             Inside();
             var head = Head(Safe);
-            if (Tour == null) RaceBand(head,App.Back); else Band(head,App.Venue.Name,"Custom Tour · race " + (Tour.Round+1) + " of " + Tour.Series.Rounds.Count);
+            if (Tour == null) RaceBand(head,Learning ? (Action)null : App.Back); else Band(head,App.Venue.Name,"Custom Tour · race " + (Tour.Round+1) + " of " + Tour.Series.Rounds.Count);
             HomeButton(head);
             if (Tour != null)
             {
@@ -98,7 +103,8 @@ namespace RoadsterRace.Runtime.UI
                 if (F.Landscape) Say(fields[i],i+1,stages[i],count,i == 0 ? F.Left+4 : 24,end ? F.Right+4 : i == 0 ? 66 : 60,12);
                 else Say(fields[i],i+1,stages[i],count,F.Left+4,F.Right+4,end ? 16 : cut+4);
             }
-            var main = Main(Safe,"Draw now","Draw now",() => _gone = true,null,null,null,() => Waits ? 1 : Mathf.Clamp01(Since/Seconds));
+            string go = Learning ? "Start tutorial" : "Draw now";
+            var main = Main(Safe,go,go,() => _gone = true,null,null,null,() => Waits ? 1 : Mathf.Clamp01(Since/Seconds));
             main.style.marginTop = StyleKeyword.Auto;
             _main = main;
             Move();
@@ -153,6 +159,19 @@ namespace RoadsterRace.Runtime.UI
             var words = line.Split(' ');
             for (int i = 0; i < words.Length; i++) if (words[i].Length > most) words[i] = words[i].Substring(0,most-1) + "…";
             return string.Join(" ",words);
+        }
+
+        /// <summary>The button of the race that this step is about, larger than life.</summary>
+        private void Button(VisualElement step, float text, Ability ability)
+        {
+            float w = step.style.width.value.value, h = step.style.height.value.value, size = ability == Ability.Thrust ? PadView.ThrustSize : PadView.HopSize;
+            float room = F.Landscape ? h-text-40 : h-70, large = Mathf.Clamp(room/PadView.ThrustSize,1,1.6f);
+            var pad = new PadView(ability == Ability.Thrust,App.Racers[0].Paint,"P1");
+            pad.Show("Ready",true);
+            if (F.Landscape) pad.Place(w/2+8-size/2,20+room/2-size/2,null,null);
+            else pad.Place(null,16+room/2-size/2,F.Right+24+PadView.ThrustSize*large/2-size/2,null);
+            pad.style.scale = new Scale(new Vector3(large,large,1));
+            step.Add(pad);
         }
 
         private const string Longest = "Take your corner";
