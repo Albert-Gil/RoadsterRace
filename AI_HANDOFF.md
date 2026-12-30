@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (PM) | 2026-12-30 | Close rows 1 to 3, record Q299 to Q302, queue the work before iPhone build C | `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/unity/PARITY_MATRIX.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-30 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,23 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-30 — Claude Code (PM) — The modes are closed; three small items come before iPhone build C on 1 January
+
+- **Commits.** Claim `4d2d6473` on `50eb0b7d`; `7bf65ba3` records; then this release (all `[skip ci]`).
+- **Owner decisions** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q299 to Q302, all A: the export's PlayMode time limits may rise; player numbers come before build C; Unity may edit four UI files for a simple choice of circuit; session C is on 1 January, with the build made that day. Next free number: Q303.
+- **Closed** ([log](docs/plans/CLOSED_ITEMS.md#closed-items-log-since-2026-12-10)). U3.3.4, U3.3.7, U3.3.12 to U3.3.15 and U3.3.18 to U3.3.20. None of it has run on an iPhone.
+- **New items** ([gates](docs/plans/pending/unity-u3-delivery.md#before-iphone-build-c-u337-to-u3311-and-u348)). U3.3.21 Unity, the time limit; U3.3.22 Unity, the shared race as on the web; U3.3.23 UX/UI, a number over each car. The queue has five rows in a new order; older entries use the old row numbers.
+- **Read in the code, not run.** The export has a second limit of 2,400 s around the 1,800 s. In the app the scenery is loaded by `TestScene.LoadCircuit`, which is private and starts with Newport, so U3.3.5 needs more than a menu to race on Fleet or LAX.
+- **Not queued.** `SaveFolder.Delete`: the entry below says that it throws without a folder, but the code catches that case (unchanged since 27 December). If a test shows it again, the Unity role gets it with the message. `ScreenArea.cs` keeps 73.6 points free and the Thrust pad needs 80: the owner looks at it in session C.
+- **Reviews.** None new. AUD-01.2 is due on 6 January; the PM asks about Q233 on 3 January.
+- **Forecast.** [6 to 7 January](docs/plans/pending/unity-u3-delivery.md#target-dates-and-temporary-routing), before 7 to 8; an estimate from turn counts.
+- **Housekeeping.** Three older entries moved to the [December archive](docs/handoff-archive/2026-12.md); the parity matrix names the modes that now have screens.
+- **Checks run.** Links, anchors and table columns in the changed files (one old broken anchor in the December archive, `#session-a-build`, left as it is), `git diff --check`. **Not run:** everything else (documents only; nothing the web checks read changed).
+- **Skills used.** `unity:using-unity` (index only, to name the skills in the rows).
+- **Deployment.** None: documents only, `[skip ci]`.
+- **Unresolved.** OI-25 and OI-33 (iPhone, session C), OI-34 (export of build C); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** UX/UI takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.23: `claude --agent ux-ui --model opus --effort high`.
 
 ### 2026-12-30 — Claude Code (UX/UI) — Every mode has its screens: friends, Time Trial, tournaments and the tutorial
 
