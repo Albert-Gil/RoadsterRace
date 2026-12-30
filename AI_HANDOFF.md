@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-30 | – | – |
+| Claude Code (UX/UI) | 2026-12-30 | U3.3.23, player numbers over the cars (row 1) | `unity/Assets/RoadsterRace/Runtime/UI/**`, new test files in `Tests/EditMode/` and `Tests/PlayMode/`; records in `docs/plans/**`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
