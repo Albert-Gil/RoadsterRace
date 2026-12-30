@@ -478,8 +478,8 @@ namespace RoadsterRace.Runtime.UI
 
         // ---- Warm-up
 
-        // More letters, words and lines than any text of a race.
-        private const string LongText = Letters + "\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16";
+        // More letters, words and lines than any text of a race; the longest one is the tutorial's about Hop.
+        private const string LongText = Letters + Numbers + Numbers + Numbers + Numbers, Numbers = "\n1 2 3 4 5 6 7 8\n9 10 11 12 13";
         private const int LettersAtOnce = 12, TextsAtOnce = 96, RehearsedFrames = 60;
         // Everything a race page can say, and the rest of the keyboard for the names of the drivers.
         private const string Letters = "0123456789.:/#+-– ·…’ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz,;!?'&()";

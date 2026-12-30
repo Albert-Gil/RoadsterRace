@@ -592,6 +592,21 @@ namespace RoadsterRace.Tests.PlayMode
 
         // ---- The tutorial
 
+        /// <summary>
+        /// Every worker thread of Unity keeps text buffers, and a longer text than any before makes them grow. The warm-up's text comes first,
+        /// or that happens in a race: rarely, on a worker that has had little to write, so the allocation test does not always see it.
+        /// </summary>
+        private static void NoTextIsLongerThanTheWarmUps()
+        {
+            int Words(string text) => text.Split(new[] { ' ','\n' },StringSplitOptions.RemoveEmptyEntries).Length;
+            var field = typeof(UiHost).GetField("LongText",System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            var most = (string)field.GetValue(null);
+            var texts = UnityEngine.Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
+                .SelectMany(d => UnityEngine.UIElements.UQueryExtensions.Query<UnityEngine.UIElements.TextElement>(d.rootVisualElement).ToList()).Select(t => t.text ?? "").ToArray();
+            Assert.Greater(texts.Length,5,"the texts of the race page");
+            CollectionAssert.IsEmpty(texts.Where(t => t.Length > most.Length || Words(t) > Words(most)).Select(t => t.Length + " letters, " + Words(t) + " words, more than " + most.Length + " and " + Words(most) + ": " + t));
+        }
+
         /// <summary>One guided lap: a card for every step, and a race that stops until the ability it asks for is used.</summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator TheTutorialTeachesDrawingThrustAndHop()
@@ -629,6 +644,7 @@ namespace RoadsterRace.Tests.PlayMode
             yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
             yield return Frames(2);
             StringAssert.StartsWith("Hands off the wheel.",Item("Coach").Value());
+            NoTextIsLongerThanTheWarmUps();
 
             foreach (var (asked,other) in new[] { ("Thrust","Hop"),("Hop","Thrust") })
             {
@@ -640,6 +656,7 @@ namespace RoadsterRace.Tests.PlayMode
                 yield return Frames(2);
                 StringAssert.StartsWith(asked + ".",Item("Coach").Value());
                 StringAssert.EndsWith("Tap " + asked.ToUpperInvariant() + " now.",Item("Coach").Value());
+                NoTextIsLongerThanTheWarmUps();
                 Assert.AreEqual((true,false),(Item(asked).IsEnabled,Item(other).IsEnabled));
                 yield return Tap(other);
                 Assert.AreEqual(GamePhase.Coaching,App.Flow.Current,"the other one does nothing");
