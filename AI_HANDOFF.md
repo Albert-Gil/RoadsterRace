@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-31 | U3.3.21, U3.3.22 and the code of U3.3.5 (row 2); no hosted build before 1 January | `unity/Tools/export_ios.py`, `unity/Tools/test_hybrid.py`; in `unity/Assets/RoadsterRace/`: `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/BootstrapInfo.cs`, `Runtime/UI/` `Look.cs`, `SetupPage.cs`, `RacesPage.cs` and `UiHost.cs` (Q301 A), `Tests/**`; `unity/README.md`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-31 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,19 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-31 — Claude Code (Unity) — Race setup offers Newport, San Diego Fleet and LAX; the code for iPhone build C is ready
+
+- **Commits.** Claim `2c59a430` on `8dcaefca`; `908142cd` (U3.3.21); `44f31c1f` (U3.3.22); `c8acbaad` (U3.3.5); `58699187` (a clearer test message); `51080f12` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3321-u3322-and-u335-the-export-limit-the-shared-race-and-three-circuits)**; everything in the Editor on the owner's PC, no iPhone.
+- **Done.** PlayMode may take an hour in the export. A race of several people shows no line. "Change" in race setup steps through three circuits, and the scenery follows the race; tournaments and the tutorial stay on Newport Island. The workaround of `00d25319` is gone.
+- **Owner decisions Q305 A, Q306 A and Q307** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q307: the Unity session goes on with one Unity item after another until he says otherwise, each with its own claim. Next free number: Q308.
+- **Checks run.** EditMode 259 of 259; PlayMode 166 tests in five parts, none skipped, without a graphics card; 0 bytes per frame in six races, now also on Fleet with a crash; `test_hybrid.py` 55 of 55; `git diff --check`. **One test failed once and then passed every time, cause not found: OI-35.** **Not run:** iPhone, VoiceOver, iOS export; stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy (nothing they read changed).
+- **Two risks for the export on 1 January.** (1) All PlayMode tests in one Editor, as the export runs them, are not proven on this code: the run was stopped at 4.7 GB because the PC ran short of memory. Close other programs first. (2) OI-35 could stop it by chance; no exception applies.
+- **For the PM.** (1) Close U3.3.21, U3.3.22 and U3.3.23. (2) `docs/unity/PARITY_MATRIX.md`, lines 32 and 33, still says that the player numbers are missing. (3) Q306 A: schedule the starting grid of Fleet under the time plates after session C, together with the 73.6 points that `ScreenArea.cs` keeps free for a Thrust pad of 80.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** OI-25 and OI-33 (iPhone, session C), OI-34 (export of build C), OI-35 (new); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
+- **Next action.** Unity makes a trial iOS export and the checks for build C on this PC, without a hosted build ([plan row U3.3.5](docs/plans/pending/unity-u3-delivery.md#u33--other-modes-on-newport-island)): `claude --agent unity --model opus --effort high`.
 
 ### 2026-12-30 — Claude Code (UX/UI) — Every car has its player number at the start; a skipped test would have stopped iPhone build C
 
@@ -90,17 +103,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: `[skip ci]`; no web or server file changed.
 - **Unresolved.** OI-33 (iPhone), OI-25, OI-28, OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
 - **Next action.** UX/UI takes [row 3](docs/plans/PROGRESS.md#next-queue), U3.3.4 with U3.3.12, U3.3.13 and U3.3.20; the owner approves pictures of U3.3.12 and U3.3.13 before code: `claude --agent ux-ui --model opus --effort xhigh`.
-
-### 2026-12-29 — Claude Code (Unity) — The modes run in the app, the closed lap shows, finished cars disappear; the export is free of the closing crash
-
-- **Commits.** Claim `13f1cc4d` on `0077e9a4`; `6ab9c609` (U3.3.18); `3d46ac19`, `25744c4b`, `726aab07` (U3.3.7); `45b4d5cd` (U3.3.14); `0319f3be` (U3.3.15); `3944b174` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3318-u337-u3314-and-u3315-the-closing-crash-the-modes-in-the-app-the-closed-lap-and-finished-cars)** of all four; everything in the Editor on the owner's PC, no iPhone.
-- **U3.3.18, OI-34.** No crash on closing in two full PlayMode runs without a graphics card, as the export makes them, nor in two with it and a new cache file. An outdated cache was probably the cause; not proven. **Found:** the export of build C would have stopped anyway, because four tests failed without a graphics card. Fixed in three test files, with unchanged limits.
-- **U3.3.7.** Time Trial with its ghost, tournaments, multiplayer and the tutorial run in the app, with pads for four people. Stored races of 2 to 4 people give their hashes with up to eight fingers; 0 bytes per racing frame in every mode; nothing is written while racing. **No screen starts these modes before U3.3.4**; the record lists what it calls and what is missing.
-- **U3.3.14, OI-32,** and **U3.3.15, OI-31.** Gates met; both rows are removed from the issue list. The owner sees both on the iPhone in session C.
-- **Owner decision Q292** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)): connections in `Runtime/UI/UiHost.cs`, and afterwards the test file changes of U3.3.18. Next free number: Q293.
-- **Checks run on `726aab07`.** EditMode 230 of 230 and PlayMode 119 of 119 without a graphics card; PlayMode 119 of 119 with it; 80 of 80 recorded races; .NET 386 passed, 1 skipped as before; `git diff --check`. **Not run:** iPhone, VoiceOver, iOS export; `pnpm`, browser, duel and legacy (nothing they read changed).
-- **For the PM.** (1) Close U3.3.18, U3.3.7, U3.3.14 and U3.3.15. (2) **`export_ios.py` stops PlayMode after 1,800 s; it needs 1,630 s now, and U3.3.4 adds tests.** Give a Unity item the higher limit before U3.3.5. (3) Delete OI-34 when that export has passed.
-- **Skills used.** `unity:using-unity`, `unity-cli`, `unity-pipeline`, `superpowers:systematic-debugging`, `superpowers:test-driven-development`.
-- **Deployment.** None: `[skip ci]`; no web or server file changed.
-- **Unresolved.** OI-25 (which program holds the Windows lock; the iPhone part until session C), OI-28, OI-33, OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
-- **Next action.** Graphics takes [row 2](docs/plans/PROGRESS.md#next-queue), U3.3.19: `claude --agent graphics --model opus --effort high`.
