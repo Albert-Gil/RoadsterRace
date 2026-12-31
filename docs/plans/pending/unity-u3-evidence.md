@@ -1437,4 +1437,17 @@ All 153 tests take about 1,950 s, against 1,840 to 1,870 s for 141 before.
 
 **One process is not proven.** The run of all PlayMode tests in one Editor, as the export makes it, was stopped by Claude Code after 17 minutes because the PC was short of memory: the Editor had 4.7 GB, 2.4 of 15.7 GB were free. Unity writes its results at the end, so there are none of this run. The export needs that run on 1 January.
 
-**Not run:** iPhone, VoiceOver, iOS export; stored races and .NET (`Core/**` and `Game/**` unchanged); `pnpm`, browser, duel and legacy checks (nothing they read changed).
+**Not run:** iPhone, VoiceOver, iOS export; .NET tests (`Core/**` and `Game/**` unchanged); `pnpm`, browser, duel and legacy checks (nothing they read changed).
+
+### Before iPhone build C
+
+2026-12-31, on `14840b8d`, on the owner's PC.
+
+| Check | Result |
+| --- | --- |
+| All 80 stored races in the Editor, `corpus-result.mjs` | `result: 0 DIVERGENCES` |
+| `venue-bake.mjs --check` for Newport, San Diego Fleet and LAX | Passed; the committed files are what the web game gives |
+| `node --test` for `unity/Tools` | 55 of 55 |
+| Trial of `export_ios.py`, run `hybrid-hkloabpp` | **No result.** Claude Code stopped it after one minute, while the project was being imported, because the PC was short of memory (4.2 of 15.7 GB free) |
+
+For 1 January: start the PC again, open nothing else, and run the export in a PowerShell window of its own.
