@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-31 | – | – |
+| Claude Code (Unity) | 2026-12-31 | U3.5.1.1, the medals part of U3.5.1, brought forward (Q307): medals earned in the running app | in `unity/Assets/RoadsterRace/`: `Game/Progression/**`, `Runtime/App/RaceRunner.cs`, `Runtime/BootstrapInfo.cs`, `Tests/**`; `dotnet/RoadsterRace.Game.Tests/**`; `unity/README.md`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
