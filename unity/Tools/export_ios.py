@@ -12,6 +12,8 @@ from hybrid_archive import GIB, PIN, digest, manifest, pack, require, verify
 
 ROOT = Path(__file__).resolve().parents[2]
 REVISION = PIN + " (2fdaaa454674)"
+# Seconds: Unity's own limit, and the one around it. All PlayMode tests take over half an hour (Q299 A).
+LIMIT, PLAYMODE_LIMIT = (1800, 2400), (3600, 4200)
 
 
 def git(*args):
@@ -53,10 +55,10 @@ def check_report(report):
     require(all(report[key] == value and type(report[key]) == type(value) for key, value in expected.items()))
 
 
-def unity(run, stage, *args):
+def unity(run, stage, limit, *args):
     with (run / (stage + ".log")).open("xb") as log:
         subprocess.run(["unity", *args], cwd=run, stdout=log, stderr=subprocess.STDOUT,
-                       timeout=2400, check=True)
+                       timeout=limit, check=True)
 
 
 def export():
@@ -78,12 +80,13 @@ def export():
         require((project / "ProjectSettings/ProjectVersion.txt").read_text().splitlines() ==
                 ["m_EditorVersion: " + PIN, "m_EditorVersionWithRevision: " + REVISION])
         before = snapshot(project)
-        common = [str(project), "--editor-version", PIN, "--timeout", "1800", "--non-interactive"]
+        common = [str(project), "--editor-version", PIN, "--non-interactive"]
         counts = []
         for mode in ("EditMode", "PlayMode"):
             stage = mode
             xml = run / (stage + ".xml")
-            unity(run, stage, "test", *common, "--mode", stage, "--output", str(xml), "--",
+            inner, outer = PLAYMODE_LIMIT if mode == "PlayMode" else LIMIT
+            unity(run, stage, outer, "test", *common, "--timeout", str(inner), "--mode", stage, "--output", str(xml), "--",
                   "-nographics", "-logFile", str(run / (stage + "-editor.log")))
             counts.append(test_count(xml))
             stage = mode + "-integrity"
@@ -94,7 +97,7 @@ def export():
         xcode = run / "xcode"
         report = run / "unity-build.json"
         log = run / "export-editor.log"
-        unity(run, stage, "run", *common, "--log-file", str(log), "--no-tail", "--",
+        unity(run, stage, LIMIT[1], "run", *common, "--timeout", str(LIMIT[0]), "--log-file", str(log), "--no-tail", "--",
               "-nographics", "-buildTarget", "iOS", "-executeMethod", "RoadsterRace.EditorTools.BuildIOS.Build",
               "-buildOutput", str(xcode), "-buildSummary", str(report))
         stage = "build-report"

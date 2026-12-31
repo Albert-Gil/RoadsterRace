@@ -121,6 +121,37 @@ class ArchiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 export_ios.test_count(xml)
 
+    def test_only_playmode_gets_more_time(self):
+        """Q299 A: Unity's own limit and the one around it, for each of the export's three calls."""
+        calls = {}
+
+        class Stop(Exception):
+            pass
+
+        def run(command, **options):
+            stage = command[command.index("--mode") + 1] if command[1] == "test" else "export"
+            calls[stage] = (command[command.index("--timeout") + 1], options["timeout"])
+            if stage == "export":
+                raise Stop
+            Path(command[command.index("--output") + 1]).write_text(
+                '<test-run testcasecount="1" total="1" passed="1" failed="0" skipped="0" inconclusive="0" '
+                'result="Passed"><test-case result="Passed"/></test-run>')
+
+        def git(*args):
+            settings = "unity/ProjectSettings/ProjectVersion.txt"
+            with ZipFile(args[args.index("-o") + 1], "w") as source:
+                source.writestr(settings, f"m_EditorVersion: {archive.PIN}\nm_EditorVersionWithRevision: {export_ios.REVISION}\n")
+
+        out = io.StringIO()
+        with patch.object(export_ios, "ROOT", self.root.resolve()), patch.object(export_ios, "clean_main", return_value=COMMIT), \
+                patch.object(export_ios, "git", side_effect=git), patch.object(export_ios.subprocess, "run", side_effect=run), \
+                patch.object(export_ios.shutil, "disk_usage", return_value=Mock(free=20 * archive.GIB)), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            (self.root / "unity").mkdir()
+            self.assertEqual(export_ios.export(), 1)
+        self.assertIn("FAIL stage=export", out.getvalue())
+        self.assertEqual(calls, {"EditMode": ("1800", 2400), "PlayMode": ("3600", 4200), "export": ("1800", 2400)})
+
     def test_exact_ref(self):
         for ref in ("refs/heads/Main", "refs/tags/main", "refs/heads/main/x", ""):
             with patch.object(export_ios, "git", return_value=ref), self.assertRaises(ValueError):
