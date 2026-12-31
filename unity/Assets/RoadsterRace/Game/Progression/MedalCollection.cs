@@ -108,11 +108,14 @@ namespace RoadsterRace.Game.Progression
             return new MedalCollection(circuits, CupList.Where(c => Cups.Contains(c.Id) || other.Cups.Contains(c.Id)).Select(c => c.Id).ToArray());
         }
 
+        /// <summary>A lap without a barrier, another car or a recovery.</summary>
+        public static bool IsClean(in LapSummary lap) => lap.Duration > 0 && lap.BarrierContacts == 0 && lap.CarContacts == 0 && lap.Recoveries == 0;
+
         public MedalCollection Award(in ProgressEvidence e)
         {
             if (!e.Counts) return this;
             var earned = Medals.None;
-            if (e.Lap is LapSummary lap && lap.Duration > 0 && lap.BarrierContacts == 0 && lap.CarContacts == 0 && lap.Recoveries == 0) earned |= Medals.Clean;
+            if (e.Lap is LapSummary lap && IsClean(lap)) earned |= Medals.Clean;
             if (e.Finished) earned |= Medals.Finish;
             if (e.Finished && e.Mode == GameMode.SoloRace && (e.Difficulty == Difficulty.Normal || e.Difficulty == Difficulty.Hard) && e.Rank == 1) earned |= Medals.Rival;
             var circuits = earned == Medals.None ? Empty.Circuits : new[] { new KeyValuePair<string, Medals>(e.TrackId, earned) };

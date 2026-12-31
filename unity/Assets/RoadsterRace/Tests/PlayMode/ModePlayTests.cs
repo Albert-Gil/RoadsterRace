@@ -33,7 +33,7 @@ namespace RoadsterRace.Tests.PlayMode
     /// </summary>
     public sealed class ModePlayTests : UiPlay
     {
-        private const string LapFile = "lap-coastal-launch.v1.json", TourFile = "tournament.v1.json";
+        private const string LapFile = "lap-coastal-launch.v1.json", TourFile = "tournament.v1.json", MedalFile = "progression.v1.json";
         private static RaceScript s_newport;
         private readonly Dictionary<(int Seat, Ability Ability), int> _down = new Dictionary<(int Seat, Ability Ability), int>();
         private string _folder;
@@ -387,6 +387,76 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.IsTrue(OnDisk().Saved.Complete);
         }
 
+        // ---- Medals
+
+        private Medals Stored() => new MedalStore(new SaveFolder(_folder)).Collection.Of(Newport.Track.Id);
+
+        /// <summary>A clean lap is noted while racing and stored at the pause, here because the app is left; the finish comes at the finish.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator MedalsAreStoredWhenNobodyRaces()
+        {
+            yield return OpenWithStorage();
+            yield return OpenSetup();
+            yield return DrawLine();
+            var line = App.Race.Compile(Newport.Track,Stored("1p-1l").Lines[0]);
+            yield return Until(() => line.IsCompleted,"the recorded line is checked");
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Newport.Track,line.Result.Route) { Laps = 2 },GameMode.TimeTrial));
+            yield return Started();
+            var session = App.Race.Session;
+            int second = 0;
+            yield return Play(null,() =>
+            {
+                Assert.IsFalse(File.Exists(InFolder(MedalFile)),"tick " + session.Tick);
+                if (session.Race.Cars[0].State.LapTimes.Length == 0 || ++second != 60) return;
+                App.SendMessage("OnApplicationPause",true);
+                App.SendMessage("OnApplicationPause",false);
+            });
+            Assert.AreEqual((GamePhase.Paused,Medals.Clean),(App.Flow.Current,Stored()));
+            string before = File.ReadAllText(InFolder(MedalFile));
+            Assert.IsTrue(App.Race.Resume());
+            yield return Play(null,() =>
+            {
+                if (App.Flow.Current == GamePhase.Racing) Assert.AreEqual(before,File.ReadAllText(InFolder(MedalFile)),"nothing is written while racing");
+            });
+            Assert.AreEqual((GamePhase.Results,Medals.Clean | Medals.Finish),(App.Flow.Current,Stored()));
+        }
+
+        /// <summary>A Solo Race that is won on Normal, also when it was started again. The person has the line of a CPU driver on Hard.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AWonSoloRaceGivesTheRivalMedal()
+        {
+            yield return OpenWithStorage();
+            yield return OpenSetup();
+            yield return DrawLine();
+            Assert.IsTrue(App.Race.Start(new RaceSetup(Newport.Track,Ui.Drawing.Route) { Rivals = 3, Difficulty = Difficulty.Hard, Seed = 1 }));
+            yield return Started();
+            // Which line wins is found out in the same simulation first, with Thrust at the same ticks, so the race in the app is that race.
+            void Thrusts(RaceSession race) { for (int tick = 1; tick < 6000; tick += 300) race.Press(tick,0,Ability.Thrust); }
+            RaceSetup wins = null;
+            var routes = App.Race.Session.Plan.Routes.Skip(1).ToArray();
+            for (int i = 0; i < 27 && wins == null; i++)
+            {
+                var setup = new RaceSetup(Newport.Track,routes[i%3]) { Rivals = 1+i/3%3, Laps = 1+i/9, Difficulty = Difficulty.Normal, Seed = 1 };
+                var tried = App.Race.Rehearse(setup);
+                yield return Until(() => tried.IsCompleted,"the race is built",60);
+                Thrusts(tried.Result);
+                while (tried.Result.Phase != RacePhase.Results) tried.Result.Advance(1/60.0);
+                if (tried.Result.Standings.Standings().Single(s => s.Player == 0).Rank == 1) wins = setup;
+            }
+            Assert.IsNotNull(wins,"no line wins");
+            yield return Go(GamePhase.Paused);
+            yield return DrawLine();
+            Assert.IsTrue(App.Race.Start(wins));
+            yield return Started();
+            yield return Go(GamePhase.Paused);
+            yield return Again();
+            var session = App.Race.Session;
+            Thrusts(session);
+            yield return Play();
+            Assert.AreEqual((GamePhase.Results,1),(App.Flow.Current,session.Standings.Standings().Single(s => s.Player == 0).Rank),"the person has to win here");
+            Assert.AreEqual(Medals.Finish | Medals.Rival,Stored() & (Medals.Finish | Medals.Rival));
+        }
+
         // ---- The tutorial
 
         [UnityTest, Timeout(600000)]
@@ -456,7 +526,7 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
             Assert.AreEqual((alone.Tick,StateHash.Compute(alone.Race.Snapshot())),(session.Tick,StateHash.Compute(session.Race.Snapshot())));
             yield return Frames(3);
-            CollectionAssert.IsEmpty(Directory.Exists(_folder) ? Directory.GetFiles(_folder).Select(Path.GetFileName).Where(f => f.StartsWith("lap") || f.StartsWith("tour") || f.StartsWith("medal") || f.StartsWith("challenge")) : Array.Empty<string>(),"the tutorial stores nothing");
+            CollectionAssert.IsEmpty(Directory.Exists(_folder) ? Directory.GetFiles(_folder).Select(Path.GetFileName).Where(f => f.StartsWith("lap") || f.StartsWith("tour") || f == MedalFile || f.StartsWith("challenge")) : Array.Empty<string>(),"the tutorial stores nothing");
 
             // Once more: it asks again.
             yield return Again();

@@ -2,10 +2,12 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using RoadsterRace.Core.Computer;
 using RoadsterRace.Core.Host;
 using RoadsterRace.Core.Route;
 using RoadsterRace.Core.Track;
 using RoadsterRace.Game.Flow;
+using RoadsterRace.Game.Progression;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.TimeTrial;
 using RoadsterRace.Game.Tournaments;
@@ -31,6 +33,8 @@ namespace RoadsterRace.Runtime.App
         private CancellationTokenSource _cancel;
         private readonly RacePads[] _pads = new RacePads[Seats.Most];
         private readonly Func<bool> _ghost;
+        private readonly MedalStore _medals;
+        private Difficulty? _difficulty;
 
         /// <summary>The first player's Thrust and Hop. The screen that shows a race places them.</summary>
         public RacePads Pads => _pads[0];
@@ -44,6 +48,8 @@ namespace RoadsterRace.Runtime.App
         public GameMode Mode { get; private set; }
         /// <summary>The recorder and the ghost of a Time Trial; null in other races.</summary>
         public TimeTrialRun Trial { get; private set; }
+        /// <summary>The medals that the people in this race earn.</summary>
+        public RaceMedals Medals { get; private set; }
         /// <summary>The prompts of a tutorial race; null in other races.</summary>
         public TutorialRun Lesson { get; private set; }
         /// <summary>The current race, also while it is paused and behind its results; otherwise null.</summary>
@@ -55,11 +61,12 @@ namespace RoadsterRace.Runtime.App
         private RaceWorker Worker => _worker ??= new RaceWorker();
 
         /// <param name="ghost">Whether the player wants to see the ghost; asked when a Time Trial begins.</param>
-        public RaceRunner(PhaseMachine flow, LapStore laps, TournamentDesk tour, Func<bool> ghost)
+        public RaceRunner(PhaseMachine flow, LapStore laps, TournamentDesk tour, MedalStore medals, Func<bool> ghost)
         {
             for (int i = 0; i < _pads.Length; i++) _pads[i] = new RacePads();
             Laps = laps;
             Tour = tour;
+            _medals = medals;
             _ghost = ghost;
             _flow = flow;
             _flow.Changed += Follow;
@@ -87,6 +94,7 @@ namespace RoadsterRace.Runtime.App
         {
             if (!Begin(cancel => Worker.Prepare(setup,cancel))) return false;
             Mode = mode;
+            _difficulty = setup.Rivals > 0 ? setup.Difficulty : (Difficulty?)null;
             // The ghost of the first lap must be there when the race begins.
             if (mode == GameMode.TimeTrial) _bestLap = Laps.Load(LapRecord.KeyOf(setup.Track));
             return true;
@@ -173,6 +181,7 @@ namespace RoadsterRace.Runtime.App
             DiagnosticsRecorder.Note("takes over the built race");
             Session = next.Result;
             Trial = Mode == GameMode.TimeTrial ? new TimeTrialRun(Session,Laps,_ghost()) : null;
+            Medals = new RaceMedals(Session,_medals,Mode,_difficulty);
             Lesson = Mode == GameMode.Tutorial ? new TutorialRun(Session) : null;
             _flow.Go(GamePhase.Countdown);
         }
@@ -188,8 +197,12 @@ namespace RoadsterRace.Runtime.App
         {
             Cancel();
             if (to != GamePhase.Racing) foreach (var pads in _pads) pads.CancelAll();
-            // A pause, also one because the app was left, or the finish. Without a new best lap it does nothing.
-            if (from == GamePhase.Racing) Trial?.Save();
+            // A pause, also one because the app was left, or the finish. Without a new best lap or medal they do nothing.
+            if (from == GamePhase.Racing)
+            {
+                Trial?.Save();
+                Medals?.Save();
+            }
             switch (to)
             {
                 case GamePhase.Paused:
@@ -208,6 +221,7 @@ namespace RoadsterRace.Runtime.App
                 case GamePhase.Error:
                     Session = null;
                     Trial = null;
+                    Medals = null;
                     Lesson = null;
                     break;
             }

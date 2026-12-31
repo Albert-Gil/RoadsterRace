@@ -311,6 +311,7 @@ namespace RoadsterRace.Tests.PlayMode
             finally { End(); }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
             if (mode == GameMode.TimeTrial) Assert.IsTrue(App.Race.Trial.NewBest && _ghosts > 1000,$"laps of {string.Join(" and ",App.Race.Session.Race.Cars[0].State.LapTimes)} s with a new best one, and {_ghosts} frames with the ghost");
+            if (mode == GameMode.TimeTrial) Assert.IsTrue(App.Race.Medals.CleanLap,"no medal was earned in the measured race");
             if (mode == GameMode.Multiplayer) Assert.AreEqual((2,8),(App.Race.Tour.Active.Round,_held),"rounds, and pads held at once");
             if (mode == GameMode.Tutorial) Assert.AreEqual(2,_freezes);
             Judge(mode.ToString(),apart);

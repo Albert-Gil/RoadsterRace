@@ -66,8 +66,9 @@ namespace RoadsterRace.Runtime
             _input = new TouchInput(Receive);
             var saves = Saves ?? new SaveFolder(Path.Combine(Application.persistentDataPath,"saves"));
             var settings = new GameSettings(saves);
-            var tour = new TournamentDesk(saves,CircuitVersions.Of,new MedalStore(saves),new ChallengeStore(saves));
-            Race = new RaceRunner(Flow,new LapStore(saves),tour,() => settings.Race.Ghost);
+            var medals = new MedalStore(saves);
+            var tour = new TournamentDesk(saves,CircuitVersions.Of,medals,new ChallengeStore(saves));
+            Race = new RaceRunner(Flow,new LapStore(saves),tour,medals,() => settings.Race.Ghost);
             _test.Leave();
             Ui = new UiHost(Flow,Race,_test,_sound,settings,Camera.main,transform);
             _sound.Enter(Flow.Current);
