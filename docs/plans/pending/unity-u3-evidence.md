@@ -1405,3 +1405,36 @@ The tools of the experiment are in git-ignored `artifacts/ui-u334/memory-hunt/`.
 All 153 tests take about 1,950 s, against 1,840 to 1,870 s for 141 before.
 
 **Not run:** all PlayMode tests in one process on this code, as the export runs them (build C); iPhone, VoiceOver and iOS export; stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy checks (nothing they read changed).
+
+## U3.3.21, U3.3.22 and U3.3.5 The export limit, the shared race and three circuits
+
+2026-12-31, Claude Code (Unity), Editor on the owner's PC with the iOS build target, simulated touches. **No iPhone and no iOS export:** the hosted build is made on 1 January (Q302 A). `908142cd`, `44f31c1f`, `c8acbaad`, `58699187`.
+
+- **U3.3.21.** In `export_ios.py` only the PlayMode run has 3,600 s, with 4,200 s around it. EditMode and the build keep 1,800 and 2,400 s.
+- **U3.3.22.** With two to four people the race shows no line, as on the web. One person still sees it, and the web does the same in a Solo Race, so there is nothing to note for the PM.
+- **U3.3.5, choice.** "Change" beside the name of the circuit in race setup steps through Newport Island, San Diego Fleet and LAX and keeps the choice, for a single race, Multiplayer and Time Trial. Tournaments and the tutorial stay on Newport Island. Fleet and LAX have a plain dark ground instead of a picture (Q305 A).
+- **U3.3.5, scenery.** The scenery was always Newport's; now it follows the circuit of the race. It changes only behind a menu, a warm-up race on the circuit before ends first, and the textures of that circuit leave the memory. LAX's scenery took 0.09 s in the Editor with the graphics card; not measured on an iPhone.
+- **U3.3.5, modes.** Every mode already had a test from Home to its result (`ModeScreenPlayTests`, `ASoloRaceFromHomeToTheResultsAndAgain`). New are races from Home on Fleet and LAX. The workaround of `00d25319` is gone and `TheTestSceneIsBehindSettingsAndItsStatsLeadBack` passes.
+- **Looked at,** 440 × 956 both ways up, setup to race on Fleet and LAX: outline, start box, line, cars and scenery belong together. Pictures: git-ignored `unity/Builds/u335/pic/` on the owner's PC.
+
+**0 bytes per frame also on a raised circuit.** The first measurement on Fleet found 360 bytes in the frame of a crash. They were the fixed texts of the reset (such as "recovery" and "unavailable"), which the Editor makes once per app start, when it first compiles that code: the race before the measured one had no crash. With a recorded race with crashes first, the same race with the same crash makes 0 bytes. `Core/**` is unchanged. How the iPhone's compiler makes these texts was not measured.
+
+### Checks
+
+| Check | Result |
+| --- | --- |
+| `test_only_playmode_gets_more_time` | Failed before the change; `test_hybrid.py` 55 of 55 after it |
+| New PlayMode tests before the code | 10 of 12 failed as intended; the other two are what had to stay (one person's line, Newport's layout) |
+| The two repairs taken out on purpose: the textures and the start box, then the end of the warm-up | 3 of 3 failed, both times |
+| EditMode, without a graphics card | 259 of 259 |
+| PlayMode, without it, in five parts | 166 tests, none skipped. **165 passed at first; `HomeLetsGoOfTheRaceAndTheCircuit` failed once** (next section). The same part again: 38 of 38 |
+| Racing frames | 0 bytes in six races: Solo twice, Time Trial, Multiplayer, tutorial, and Fleet with a crash |
+| `git diff --check` | Passed |
+
+### A memory test that failed once (OI-35)
+
+`HomeLetsGoOfTheRaceAndTheCircuit` found something of round 1 still in memory. It did not happen again: twice alone, once after its neighbours, once in the same part in the same order, and in ten more blocks of four rounds in one Editor, where everything was released. So nothing piles up. **Cause not found.** The test now names what is held and whether later collections find it; what passes and fails is unchanged, and a race held on purpose still fails it.
+
+**One process is not proven.** The run of all PlayMode tests in one Editor, as the export makes it, was stopped by Claude Code after 17 minutes because the PC was short of memory: the Editor had 4.7 GB, 2.4 of 15.7 GB were free. Unity writes its results at the end, so there are none of this run. The export needs that run on 1 January.
+
+**Not run:** iPhone, VoiceOver, iOS export; stored races and .NET (`Core/**` and `Game/**` unchanged); `pnpm`, browser, duel and legacy checks (nothing they read changed).

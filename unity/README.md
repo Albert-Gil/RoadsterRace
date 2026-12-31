@@ -90,10 +90,13 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 | `StagesPage`, `DrawingPage`, `RacePage` | Stage screen of every mode; drawing and preview; race display, pads and pause |
 | `PassPage`, `ReadyPage` | For two to four people: "Pass to …" after each line, then everybody takes a corner |
 | `ResultsPage.cs`, `TourResultsPage.cs` | Results of a race, a Time Trial and the tutorial; points and champions of a tournament. Several people vote on what comes next |
+| `CarNumbers.cs` | The player number behind every car in the countdown, and with several people in the first 2 s of the race |
 | `Coach.cs` | What the tutorial says, taken from the tested rules where it names seconds |
 | `Tours.cs` | Words and sums about a tournament that more than one page needs |
 | `DrawingTurn.cs`, `RaceCircuit.cs` | One driver's turn at the line; the circuit read beside the main thread |
 
+- **Which circuit.** Race setup steps through the circuits of `Venue.All` in `Look.cs`: Newport Island, San Diego Fleet and LAX (iPhone build C, Q301 A; all ten with U3.4.4). Tournaments and the tutorial stay on Newport Island.
+  `UiHost.Fetch` reads the circuit and opens its scenery with `TestScene.Open`, only behind a menu; the scenery before leaves the memory and a warm-up race on it ends first.
 - **Racing frames create no garbage.** Texts that change come from the tables in `Words`; times use `Digits`, one label per digit. **Change no style during a race:** UI Toolkit copies memory for
   every changed colour, opacity or display. Change a text or redraw a `Shape` instead, as `RacePage` does. `RaceFrameAllocationPlayTests` names the culprit with its call stack.
 - **Touches.** Everything reads touches by ID (`TouchInput`): `Page.Touch` follows each finger from its own control to the release, because UI Toolkit drops a click when a second finger lands
@@ -102,7 +105,7 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 - **A spoken label is unique on its page.** The tests, the sounds and VoiceOver find a control by it.
 - **Colours.** Unity blends in linear light. Use `Look.Dark` and `Look.Light` for see-through black and white, or they look weaker than in the mockups.
 - **Pictures** come from `Art/UI/Source~/build.mjs` ([README](Assets/RoadsterRace/Art/UI/Source~/README.md)); rights in [ASSET_RIGHTS](../docs/ASSET_RIGHTS.md).
-- **Tests:** `MenuPlayTests`, `RacePlayTests`, `ModeScreenPlayTests` (every mode from Home to its result) and `ManyFingersPlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
+- **Tests:** `MenuPlayTests`, `RacePlayTests`, `ModeScreenPlayTests` (every mode from Home to its result), `CircuitPlayTests` (the choice of the circuit, and a race on each), `CarNumbersPlayTests` and `ManyFingersPlayTests` press the real screens with simulated touches, on six iPhone sizes, both ways up, at normal and largest text. They are no device evidence.
 
 ### How Solo Race is connected (U3.2.7)
 

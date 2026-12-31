@@ -4,6 +4,11 @@ Part of the [roadmap](PROGRESS.md), moved from it word for word on 2026-12-23 (D
 
 ## Decision log (owner decisions from 2026-12-14)
 
+Owner decisions 2026-12-31 (Q305 to Q307, in the Unity turn of U3.3.5; "approved, recommended for Q305 and Q306", then two instructions during the turn; [what was done](pending/unity-u3-evidence.md#u3321-u3322-and-u335-the-export-limit-the-shared-race-and-three-circuits)).
+- **Q305 A** race setup shows a plain dark ground for San Diego Fleet and LAX in build C; their pictures come with U3.4.4. Declined (B): the web's pictures now.
+- **Q306 A** the starting grid of San Diego Fleet that lies under the time plates (four people, iPhone SE upright) is not corrected in build C. The PM schedules it after session C, because the correction makes the course smaller on every upright iPhone with three or four people. Declined (B): correct it now.
+- **Q307** "I want you to automatically proceed with all you have mentioned"; then "move some features of build D to now, proceed and finish those; advance whatever you can with no input; run autonomously and continuously until further instruction; always decide for your recommended option". Until he says otherwise the Unity session takes one Unity item after another, each with its own claim, checks and release, and records every choice it makes. U3.4.2 may also start before build C. Not covered, as told to him in the same turn: an exception for a failed test, a hosted build before 1 January (Q302 A), and work of other roles in the Unity session.
+
 Owner decisions 2026-12-30 (Q303 and Q304, in the UX/UI turn of U3.3.23; "yes" to the plan of the turn with A for both; [what was done](pending/unity-u3-evidence.md#u3323-player-numbers-over-the-cars)). After seeing the pictures he approved the look the same day, with number 4 touching the edge of the "Leader lap" plate on the iPhone SE on its side at the largest text.
 - **Q303 A** a thin line leads from each number to its car. The web has no such line.
 - **Q304 A** the "Take your corner" card stays as approved; the cars and their numbers appear from the countdown on. The part of U3.3.22 that puts the cars on the grid while people take their corners is dropped; its other part, no line of player 1 with several people, stays.
