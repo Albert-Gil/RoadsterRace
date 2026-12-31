@@ -671,7 +671,12 @@ namespace RoadsterRace.Tests.PlayMode
             Assert.AreEqual(counts[2],counts[3]);
             for (int i = 0; i < 5; i++) { GC.Collect(); yield return null; }
             // Nothing of the rounds before; the last one is asked for by itself.
-            for (int round = 0; round < 3; round++) Assert.IsFalse(circuits[round].IsAlive || races[round].IsAlive,"round " + (round+1) + " is still held");
+            string Held() => string.Join(", ",Enumerable.Range(0,3).SelectMany(r => new[] { circuits[r].IsAlive ? $"circuit {r+1}" : null, races[r].IsAlive ? $"race {r+1}" : null }).Where(n => n != null));
+            string held = Held(), later = held;
+            // It failed once by chance (OI-35). Whether more collections find it does not save the test, but says what kind of fault it is.
+            int more = 0;
+            for (; later != "" && more < 20; more++) { yield return null; GC.Collect(); GC.WaitForPendingFinalizers(); later = Held(); }
+            Assert.IsEmpty(held,$"still held; after {more} more collections: {(later == "" ? "nothing" : later)}");
             for (int i = 0; i < 5; i++) { yield return null; GC.Collect(); GC.WaitForPendingFinalizers(); }
             Assert.IsFalse(circuits[3].IsAlive,"the last circuit is still held");
             Assert.IsFalse(races[3].IsAlive,"the last race is still held");
