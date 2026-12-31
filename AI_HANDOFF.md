@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| Claude Code (Unity) | 2026-12-31 | U3.5.1.1, the medals part of U3.5.1, brought forward (Q307): medals earned in the running app | in `unity/Assets/RoadsterRace/`: `Game/Progression/**`, `Runtime/App/RaceRunner.cs`, `Runtime/BootstrapInfo.cs`, `Tests/**`; `dotnet/RoadsterRace.Game.Tests/**`; `unity/README.md`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
+| none | 2026-12-31 | – | – |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
@@ -30,6 +30,17 @@ and release the turn on GitHub. Use the current row and newest relevant entries 
 Older entries are in the [December](docs/handoff-archive/2026-12.md) and [November](docs/handoff-archive/2026-11.md) handoff archives.
 
 ## Entries
+
+### 2026-12-31 — Claude Code (Unity) — Medals are earned in the running app; Unity has nothing left that can start today
+
+- **Commits.** Claim `47151247` on `b4bb7ef9`; `b660780f` (U3.5.1.1); then this release with the records (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u3511-medals-in-the-running-app)**; Editor only, no iPhone.
+- **Done.** Finish, clean and rival medals from real races, stored when the race pauses or ends or the app is left, never while racing. No screen shows them yet (U3.5.2).
+- **Checks run.** .NET 391 passed, 1 skipped as before; EditMode 259 of 259; PlayMode 168 of 168 in six parts, none skipped, without a graphics card; 0 bytes per frame in six races. `HomeLetsGoOfTheRaceAndTheCircuit` (OI-35) passed. **Not run:** iPhone, iOS export, all PlayMode tests in one Editor; `pnpm`, browser, duel and legacy (nothing they read changed).
+- **For the PM.** (1) Close U3.5.1.1; the rest of U3.5.1 waits for the Challenges screen and all ten circuits. (2) The list of the first Unity entry of today.
+- **Skills used.** `unity:using-unity`, `unity-cli`, `superpowers:test-driven-development`, `superpowers:verification-before-completion`.
+- **Deployment.** None: `[skip ci]`; no web or server file changed.
+- **Unresolved.** As in the first Unity entry of today.
+- **Next action.** Graphics takes [row 4](docs/plans/PROGRESS.md#next-queue), U3.4.2, which may start now: `claude --agent graphics --model opus --effort xhigh`. **On 1 January Unity makes build C first** (row 2).
 
 ### 2026-12-31 — Claude Code (Unity) — The checks for iPhone build C pass; the trial export was stopped for lack of memory
 
@@ -84,18 +95,3 @@ Older entries are in the [December](docs/handoff-archive/2026-12.md) and [Novemb
 - **Deployment.** None: documents only, `[skip ci]`.
 - **Unresolved.** OI-25 and OI-33 (iPhone, session C), OI-34 (export of build C); OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
 - **Next action.** UX/UI takes [row 1](docs/plans/PROGRESS.md#next-queue), U3.3.23: `claude --agent ux-ui --model opus --effort high`.
-
-### 2026-12-30 — Claude Code (UX/UI) — Every mode has its screens: friends, Time Trial, tournaments and the tutorial
-
-- **Commits.** Claim `c727555c` on `d95d8b6f`; `7b53b499` (U3.3.20); `1392a7b8` (U3.3.12); `72ef5636` (U3.3.13); `2b202286` (OI-28); `c68e1859`, `62ca9eb2`, `e6bb05da`, `95b445c9`, `dab04d4d`, `3286445a` (U3.3.4); `26d66762` (allocation test); `dcef94c2` records; then this release (all `[skip ci]`). **[Record](docs/plans/pending/unity-u3-evidence.md#u334-u3312-u3313-and-u3320-the-screens-of-every-mode)** of all four; everything in the Editor on the owner's PC, no iPhone.
-- **U3.3.4.** All modes start from Home and are played to their end: two to four people, Time Trial, a Custom Tour, a saved tournament, the tutorial. Every new screen fits six iPhones, both ways up, at normal and largest text. A press no longer gets lost when a second finger lands (OI-28).
-- **U3.3.12, U3.3.13, U3.3.20.** Thrust 80 points and smaller labels; Sectors is the red first button of the rail; seven menu pictures 10.7 MiB instead of 37.55.
-- **Owner decisions Q294 to Q298** ([log](docs/plans/DECISIONS.md#decision-log-owner-decisions-from-2026-12-14)). Q297 and Q298 let this turn edit six test files of other roles. Next free number: Q299.
-- **The allocation test failed now and then.** Unity's collector sometimes finds dead objects late, before this turn too; the test allows for it now, still with a limit of 0 bytes. What holds them is not known.
-- **Found for others** ([list](docs/plans/pending/unity-u3-evidence.md#4-the-screens)). `RaceView.cs` shows the line of player 1 with several people, the web hides it; cars and numbers on the grid are missing before the start; `ScreenArea.cs` still keeps 73.6 points free for the pads; `SaveFolder.Delete` throws without a folder.
-- **Checks run on `26d66762`.** PlayMode 141 of 141 with the graphics card and 141 of 141 without it; every measured race 0 bytes. EditMode 232 of 232 without a graphics card on `3286445a` (nothing it reads changed since); `git diff --check`, apart from Unity's own `.meta` files; links. **Not run:** iPhone, VoiceOver, iOS export; stored races and .NET (no rule or game code changed); `pnpm`, browser, duel and legacy (nothing they read changed).
-- **For the PM.** (1) Close U3.3.4, U3.3.12, U3.3.13 and U3.3.20. (2) **Before U3.3.5, Unity raises the 1,800 s limit of PlayMode in `export_ios.py`: the full run takes about 1,850 s.** (3) U3.3.5 can remove the workaround of `00d25319`, and needs a named exception in `Runtime/UI` for its choice of circuits. (4) `docs/unity/PARITY_MATRIX.md`, line 27, still says that no screen starts these modes.
-- **Skills used.** `unity:using-unity`, `create-ui`, `craft-game-floors`, `unity-cli`, `unity-pipeline`, `superpowers:brainstorming`, `superpowers:test-driven-development`, `superpowers:systematic-debugging`, `superpowers:verification-before-completion`.
-- **Deployment.** None: `[skip ci]`; no web or server file changed.
-- **Unresolved.** OI-25, OI-33 (iPhone), OI-34; OI-8, OI-13, OI-15, OI-16, OI-19, OI-20, OI-22 and OI-23 not looked at again.
-- **Next action.** Unity takes [row 4](docs/plans/PROGRESS.md#next-queue), U3.3.5, first the time limit in `export_ios.py`: `claude --agent unity --model opus --effort high`.

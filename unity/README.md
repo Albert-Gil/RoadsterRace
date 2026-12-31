@@ -118,6 +118,7 @@ The app opens on Home. The test scene is behind **Settings › Test scene** unti
 | Camera | Follows the player's car while he races, if **Settings › Race camera** says so; two fingers beside the pads zoom. The zoom is stored when the race stops, never during it. Turning the phone pauses the countdown and the race |
 | Paint | `UiHost.Dress` paints the cars when a race is ready. The test scene puts its own colours back |
 | Sound | `GameSound` belongs to the app and also plays the test scene's three sounds. `UiHost.Hear` gives each button its sound, by its spoken name |
+| Medals (U3.5.1.1) | `RaceMedals` notes a clean lap while racing; `RaceRunner` stores the medals when racing stops, in `progression.v1.json`. No screen shows them yet |
 | Saves | `saves/` in the app's data folder. `BootstrapInfo.Saves` names another one before the scene opens; the PlayMode tests use none |
 | Graphics | Auto measures every frame but steps down only on a screen where nobody draws or drives |
 | Release | Home lets go of the race, the circuit and the worker's data |

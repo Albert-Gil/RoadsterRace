@@ -1451,3 +1451,22 @@ All 153 tests take about 1,950 s, against 1,840 to 1,870 s for 141 before.
 | Trial of `export_ios.py`, run `hybrid-hkloabpp` | **No result.** Claude Code stopped it after one minute, while the project was being imported, because the PC was short of memory (4.2 of 15.7 GB free) |
 
 For 1 January: start the PC again, open nothing else, and run the export in a PowerShell window of its own.
+
+## U3.5.1.1 Medals in the running app
+
+2026-12-31, Claude Code (Unity), `b660780f`, Editor on the owner's PC. **No iPhone.** The medals part of U3.5.1, brought forward from build D (Q307). It needs none of the circuits that are missing.
+
+- **What it does.** `RaceMedals` (`Game/Progression/`) reads one race. A clean lap of a person is noted while racing and stored at the pause, the finish or when the app is left; "finish" and "rival" come with the results. CPU drivers and the tutorial earn nothing. The rules themselves are those of U3.3.2, unchanged.
+- **Unlike the web,** a clean lap is not written at once (Q278). If iOS ends the app in the middle of a race without a pause, that lap's medal is lost, like a best lap.
+- **Not yet:** no screen shows medals, news or unlocked paints (U3.5.2). Challenge stamps need the Challenges screen that starts an attempt. Cups and the Full Tour need all ten circuits (U3.4.4). U3.5.1 stays open for these.
+- **A check that could not fail.** The tutorial test looked for a file called `medal…`; the file is `progression.v1.json`. It now looks for the real name and passes.
+
+| Check | Result |
+| --- | --- |
+| `RaceMedalsTests`, .NET | 3 of 4 failed as intended with an empty class; 5 of 5 pass, one of them written after the code. 70 stored races give the medals that their own events and places say: 4 with a clean lap of a person, 26 where only a CPU driver had one. None is won by its person, so another test gives the person a CPU driver's line: 2 won, 4 lost, and Easy gives no rival medal |
+| `MedalsAreStoredWhenNobodyRaces`, `AWonSoloRaceGivesTheRivalMedal`, PlayMode | Failed before the connection, pass with it: no file while racing, the clean lap after the app is left, the rest at the finish, also after a restart |
+| Racing frames | 0 bytes in six races; in the Time Trial one a clean lap is earned |
+| .NET | 391 passed, 1 skipped as before |
+| EditMode and PlayMode, without a graphics card | 259 of 259; 168 of 168 in six parts, none skipped |
+
+**Not run:** iPhone, iOS export, all PlayMode tests in one Editor; the 80 stored races again (`Core/**` unchanged since they passed on `14840b8d`); `pnpm`, browser, duel and legacy checks (nothing they read changed).
