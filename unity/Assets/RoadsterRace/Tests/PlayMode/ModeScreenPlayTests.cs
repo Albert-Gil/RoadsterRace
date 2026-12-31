@@ -309,6 +309,22 @@ namespace RoadsterRace.Tests.PlayMode
             Say("Alber, player 1 of 4");
         }
 
+        /// <summary>U3.3.22: as on the web (showRaceLines in src/main.ts), one person sees his line in the race and several see none.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator OnlyOnePersonSeesTheLineInTheRace([Values(1,2,3,4)] int people)
+        {
+            yield return Tap(people == 1 ? Solo : Friends);
+            if (people > 2) yield return Tap(people + " players");
+            yield return Race();
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the race is built");
+            yield return Frames(2);
+            int Line() => App.GetComponentsInChildren<MeshFilter>(true).Single(f => f.sharedMesh && f.sharedMesh.name == "Route line").sharedMesh.vertexCount;
+            Assert.AreEqual(people == 1,Line() > 0,"in the countdown");
+            yield return Racing();
+            Assert.AreEqual(people,App.Race.Session.Plan.Humans);
+            Assert.AreEqual(people == 1,Line() > 0,"in the race");
+        }
+
         /// <summary>With two, three and four people, whose names are as wide as possible; a screen reader finds everything too.</summary>
         [UnityTest, Timeout(300000)]
         public IEnumerator EveryScreenOfFriendsFitsOnEveryIPhone()

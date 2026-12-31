@@ -10,7 +10,7 @@ using UnityEngine;
 namespace RoadsterRace.Runtime.App
 {
     /// <summary>
-    /// U3.1.5: draws a played race on a loaded circuit: every car at the session's pose for this frame, the player's line, the effects and,
+    /// U3.1.5: draws a played race on a loaded circuit: every car at the session's pose for this frame, the line of a player who races alone on the phone, the effects and,
     /// in a Time Trial, the ghost (U3.3.7).
     /// </summary>
     public sealed class RaceView
@@ -45,7 +45,8 @@ namespace RoadsterRace.Runtime.App
                     _cars[i].Rest();
                     _cars[i].Show(session != null && i < session.Race.Cars.Count);
                 }
-                _route.Show(session?.Plan.Routes[0]);
+                // As on the web, several people see no line, also not that of player 1 (U3.3.22).
+                _route.Show(session != null && session.Plan.Humans == 1 ? session.Plan.Routes[0] : null);
                 _effects.Clear();
                 _effects.Flush();
                 _seconds = 0;
