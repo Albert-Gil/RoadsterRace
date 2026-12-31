@@ -2,12 +2,15 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using NUnit.Framework;
 using RoadsterRace.Core.Host;
+using RoadsterRace.Game.Drawings;
 using RoadsterRace.Game.Flow;
 using RoadsterRace.Game.Session;
 using RoadsterRace.Game.Tournaments;
@@ -208,6 +211,53 @@ namespace RoadsterRace.Tests.PlayMode
             finally { End(); }
             Assert.AreEqual(GamePhase.Results,App.Flow.Current);
             Judge("SoloRace, reader " + reader,apart);
+        }
+
+        /// <summary>
+        /// The same on a circuit with decks and ramps (U3.3.5), where every car also asks for the road below it. A recorded lap, because the
+        /// one drawn here takes much longer.
+        /// </summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ARaceFrameOnARaisedCircuitAllocatesNothing()
+        {
+            const string circuit = "san-diego-fleet";
+            Ui.Settings.FollowCamera = true;
+            Ui.Settings.Race.CircuitId = circuit;
+            Ui.Settings.Race.DrawingMode = DrawingMode.Whole;
+            yield return OpenPreview();
+            var track = Ui.Circuit.Track;
+            Assert.AreEqual((circuit,circuit,true),(track.Id,App.Course.id,App.Course.Raised));
+            using var stream = new GZipStream(new MemoryStream(Resources.Load<TextAsset>("Corpus/" + circuit).bytes),CompressionMode.Decompress);
+            var script = RaceScript.Read(stream);
+            // The Editor makes the fixed texts of a method once, when it first compiles it. The race before the measured one may have no crash,
+            // so a recorded race has one first: crash, reset and all.
+            var crashes = script.Races.First(r => r.Id == circuit + "-4p-1l");
+            var host = new RaceHost(script,crashes,RaceHost.Plan(script,crashes));
+            while (!host.Finished) host.Step();
+            Assert.Greater(host.Race.Cars.Sum(c => c.State.RecoveryCount),0,"the recorded race has no crash");
+            var quick = App.Race.Compile(track,script.Races.First(r => r.Id == circuit + "-1p-1l").Lines[0]);
+            yield return Until(() => quick.IsCompleted,"the recorded line");
+            Assert.IsTrue(App.Race.Start(new RaceSetup(track,quick.Result.Route) { Rivals = 3, Difficulty = Core.Computer.Difficulty.Easy, Seed = 1 }));
+            yield return Until(() => App.Flow.Current == GamePhase.Countdown,"the first race");
+            yield return Frames(3);
+            PlacePads();
+            yield return DriveAll();
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            int apart = s_before.Count;
+            yield return LetGoOfTheAppsBefore();
+
+            Begin();
+            try
+            {
+                yield return Frames(3);
+                Assert.IsTrue(App.Race.Restart());
+                yield return Until(() => App.Flow.Current is GamePhase.Countdown or GamePhase.Racing,"the measured race");
+                yield return DriveAll();
+                yield return Collect();
+            }
+            finally { End(); }
+            Assert.AreEqual(GamePhase.Results,App.Flow.Current);
+            Judge($"SoloRace on {circuit} with {App.Race.Session.Race.Cars.Sum(c => c.State.RecoveryCount)} resets",apart);
         }
 
         /// <summary>

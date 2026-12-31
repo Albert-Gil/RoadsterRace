@@ -117,8 +117,9 @@ namespace RoadsterRace.Runtime.UI
         private static readonly Racer[] Rivals = { new Racer("Apex","cobalt",true), new Racer("Vector","solar",true), new Racer("Pulse","verdant",true) };
         // The mode of the race on the screen, or of the next one.
         private GameMode Raced => Race.Session != null ? Race.Mode : Mode;
-        /// <summary>The circuit that is raced next, or now.</summary>
-        public Venue Venue => Venue.Of(Race.Tour.Active?.Series.Rounds[Race.Tour.Round].CircuitId);
+        /// <summary>The circuit that is raced next, or now. Tournaments and the tutorial are on Newport Island (Q301 A).</summary>
+        public Venue Venue => Race.Tour.Active != null ? Venue.Of(Race.Tour.Active.Series.Rounds[Race.Tour.Round].CircuitId)
+            : Mode == GameMode.Tutorial || Touring && Mode != GameMode.TimeTrial ? Venue.Newport : Venue.Of(Settings.Race.CircuitId);
 
         /// <summary>The race that is being rehearsed behind a menu, or null.</summary>
         public RaceSession Rehearsing { get; private set; }
@@ -403,9 +404,16 @@ namespace RoadsterRace.Runtime.UI
 
         // ---- The circuit behind the race screens
 
-        // Reads a circuit unless it is there or on its way. The one before goes.
+        // Reads a circuit unless it is there or on its way. The one before goes, with its scenery and a warm-up on it.
         private void Fetch(Venue venue)
         {
+            if (_scene.Course.id != venue.Id)
+            {
+                EndRehearsal();
+                // The circuit and the screen change in one frame: one run of the recorder, not two.
+                if (DiagnosticsRecorder.Instance) DiagnosticsRecorder.Instance.Hold();
+                _scene.Open(venue.Id);
+            }
             _sound.SetVenue(venue.Id);
             if (_fetched == venue.Id && (Circuit != null || _loading != null)) return;
             Circuit = null;
@@ -683,9 +691,23 @@ namespace RoadsterRace.Runtime.UI
         /// <summary>From race setup to the screen with the stages of the race. A tournament in place of a saved one asks first.</summary>
         public void StartRace()
         {
-            if (!Touring || Mode == GameMode.TimeTrial) Turn(Extra.Stages);
+            if (!Touring || Mode == GameMode.TimeTrial)
+            {
+                // Not with every step through the circuits: this one is raced.
+                Fetch(Venue);
+                Turn(Extra.Stages);
+            }
             else if (Race.Tour.WouldReplace) _flow.Go(GamePhase.TourReplace);
             else StartTour();
+        }
+
+        /// <summary>Race setup steps to the next circuit and stores it. It is read when the player starts.</summary>
+        public void ChangeCircuit()
+        {
+            Settings.Race.CircuitId = Venue.Next.Id;
+            Settings.SaveRace();
+            Repaint();
+            ScreenReader.Say(Venue.Spoken);
         }
 
         // ---- Tournaments

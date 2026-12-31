@@ -111,7 +111,7 @@ namespace RoadsterRace.Runtime.UI
             },F.Short ? 44 : Look.Choice,F.Grown(15,1.2f)),true);
         }
 
-        // The circuit, or the races of a tournament, which can be changed.
+        // The circuit, or the races of a tournament. Both can be changed.
         private void Course(VisualElement parent)
         {
             var venue = App.Venue;
@@ -141,11 +141,13 @@ namespace RoadsterRace.Runtime.UI
             var words = Box(line);
             words.Fill();
             // Beside it stands the plate to change the races.
-            Display(words,title,Fitted(title,F.Grown(F.Short ? 32 : Look.Title,1.15f),Touring ? wide-52-F.Grown(15,1.25f)*3.6f : wide));
+            Display(words,title,Fitted(title,F.Grown(F.Short ? 32 : Look.Title,1.15f),wide-52-F.Grown(15,1.25f)*3.6f));
             Caption(words,!Touring ? venue.Facts : F.Short && F.Landscape ? races : races + " · " + first,Look.Soft,15,1.25f).Cut().style.marginTop = 3;
-            if (!Touring) { Item(UiKind.Text,words,venue.Spoken); return; }
-            var button = (Press)box;
-            var change = Put(line,new Shape((pen,r) => Draw.Fill(pen,button.Held ? Look.SteelHigh : Look.Steel,Draw.Slanted(r,r.height*Look.Slant))));
+            if (!Touring) Item(UiKind.Text,words,venue.Spoken);
+            var button = box as Press;
+            void Plate(Painter2D pen, Rect r) => Draw.Fill(pen,button.Held ? Look.SteelHigh : Look.Steel,Draw.Slanted(r,r.height*Look.Slant));
+            // The whole of a tournament is one button, and this is only its plate. A single race has a button for the next circuit (U3.3.5).
+            VisualElement change = Touring ? Put(line,new Shape(Plate)) : button = Pressable(line,"Change circuit",App.ChangeCircuit,(_,pen,r) => Plate(pen,r));
             change.style.height = Look.Target;
             change.style.flexShrink = 0;
             change.style.paddingLeft = change.style.paddingRight = 19;

@@ -28,10 +28,11 @@ namespace RoadsterRace.Runtime.App
     /// <summary>
     /// The test scene behind Settings: the Newport and Tahoe replays, Tahoe Live, Corpus and the Stats controls (U1.3 to U2.2). It is
     /// the Diagnostics phase and stays in test builds throughout U3 (Q240 A). It also holds the circuit and the cars of the race, until
-    /// the other circuits need a place of their own (U3.3).
+    /// the circuits get a place of their own (U3.4.4).
     /// </summary>
     public sealed class TestScene : IDisposable
     {
+        private const string Newport = "coastal-launch";
         private readonly Transform _root;
         private readonly IDiagnosticsPlatform _platform;
         private readonly VehicleView[] _views = new VehicleView[4];
@@ -79,7 +80,7 @@ namespace RoadsterRace.Runtime.App
             var ground = GameObject.Find("Ground");
             if (ground) ground.SetActive(false);
             _assets = new SceneMeshes();
-            LoadCircuit("coastal-launch");
+            LoadCircuit(Newport);
             var car = _assets.Read("Roadster","Body","Fixed brakes","Front left","Front right","Rear left","Rear right");
             var whole = CarMesh.Join(_assets,car);
             _effects = new RaceEffects(_root,_assets,_views.Length,Course.scale) { Water = _water };
@@ -110,13 +111,13 @@ namespace RoadsterRace.Runtime.App
         }
 
         /// <summary>
-        /// Another phase takes over the circuit and the cars (U3.1.5): the replay, Live, the ink and the gate go, and the circuit is the
-        /// raced one again.
+        /// Another phase takes over the circuit and the cars (U3.1.5): the replay, Live, the ink and the gate go, and the circuit is
+        /// Newport Island again. A race on another one opens it itself.
         /// </summary>
         public void Leave()
         {
             Hide();
-            OpenNewport();
+            Open(Newport);
             if (Live != null) SetLive(false);
             Touches.Discard();
             _route.Refresh(Touches,_length);
@@ -188,18 +189,21 @@ namespace RoadsterRace.Runtime.App
             return _route.Refresh(Touches,_length);
         }
 
-        /// <summary>A played race needs Newport.</summary>
-        public void OpenNewport()
+        /// <summary>The circuit of the next race (U3.3.5). It takes a moment: only while a menu covers the course.</summary>
+        public void Open(string circuit)
         {
-            if (Course.id == "coastal-launch") return;
-            LoadCircuit("coastal-launch");
+            if (Course.id == circuit) return;
+            LoadCircuit(circuit);
             Reframe();
+            // The test scene shows its start box itself.
+            if (_gate) _gate.gameObject.SetActive(false);
         }
 
         /// <summary>The test scene is back: its replay starts again.</summary>
         public void Return()
         {
             PresentRace(null);
+            Open(Newport);
             foreach (var view in _views) view.Dress(Course);
             _audio.SetActive(true);
             SetCars(CarCount);
@@ -229,11 +233,11 @@ namespace RoadsterRace.Runtime.App
             _audio.SetInterrupted(_interrupted);
         }
 
-        /// <summary>Opens a circuit by its ID. Until U3.4.4 no button leads to the ones after Newport and Tahoe.</summary>
         private void LoadCircuit(string circuit)
         {
             double start = Time.realtimeSinceStartupAsDouble;
-            if (_venue)
+            bool another = _venue;
+            if (another)
             {
                 Touches.CancelAll();
                 Touches.Discard();
@@ -268,6 +272,8 @@ namespace RoadsterRace.Runtime.App
                 if (_effects != null) _effects.Water = _water;
                 _gate = Add(IslandGeometry.TouchGate(Course));
             }
+            // The pictures of the circuit before stay loaded until somebody asks. Unity does that in the next frames, when its scenery is gone.
+            if (another) Resources.UnloadUnusedAssets();
             _elapsed = 0;
             StopLive();
             double ms = (Time.realtimeSinceStartupAsDouble-start)*1000;
@@ -428,7 +434,7 @@ namespace RoadsterRace.Runtime.App
                     Apply(RenderTier.Medium);
                     break;
                 case Control.Circuit:
-                    LoadCircuit(Course.Tahoe ? "coastal-launch" : "snowy-tahoe");
+                    LoadCircuit(Course.Tahoe ? Newport : "snowy-tahoe");
                     Reframe();
                     Notice(Course.Name);
                     break;
