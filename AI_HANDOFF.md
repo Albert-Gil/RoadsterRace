@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-30 | – | – |
+| Claude Code (Unity) | 2026-12-31 | U3.3.21, U3.3.22 and the code of U3.3.5 (row 2); no hosted build before 1 January | `unity/Tools/export_ios.py`, `unity/Tools/test_hybrid.py`; in `unity/Assets/RoadsterRace/`: `Runtime/App/RaceView.cs`, `Runtime/App/TestScene.cs`, `Runtime/BootstrapInfo.cs`, `Runtime/UI/` `Look.cs`, `SetupPage.cs`, `RacesPage.cs` and `UiHost.cs` (Q301 A), `Tests/**`; `unity/README.md`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/2026-12.md`, `AI_HANDOFF.md` |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
