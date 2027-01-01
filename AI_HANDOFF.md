@@ -7,7 +7,7 @@ Keep entries short; link plans, reviews, issues and commits instead of repeating
 
 | Holder | Since | Working on | Files claimed |
 | --- | --- | --- | --- |
-| none | 2026-12-31 | – | – |
+| Claude Code (Unity) | 2027-01-01 | U3.3.5, second part: iPhone build C. The owner exports and uploads **this commit** in his own window, so nobody commits or pushes until the hosted build has passed | `unity/README.md`; records in `docs/plans/**`, `docs/OPEN_ISSUES.md`, `docs/handoff-archive/**`, `AI_HANDOFF.md`. No app file |
 Follow the [working agreement](AGENTS.md#working-agreement-for-every-coding-agent-claude-code-chatgptcodex-cursor) to claim
 and release the turn on GitHub. Use the current row and newest relevant entries to resume work.
 
